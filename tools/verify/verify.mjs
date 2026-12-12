@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Builds and checks everything CI checks, as fast as this machine allows: install, then format, lint, unit tests
 // and the production build with its budget side by side, then its gzipped initial bundle and the Playwright
-// behaviour specs; beside them, the backend's format check, then its build and tests. Prints each step's time and
+// behaviour specs; beside them, the backend's format check, and its Release build and tests after a shared restore. Prints each step's time and
 // the total; exits non-zero on the first failure, with that step's output.
 //
 //   node tools/verify/verify.mjs
+import { behaviour } from './behaviour.mjs';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,10 +17,14 @@ const frontend = join(root, 'frontend');
 const started = performance.now();
 const seconds = (from) => ((performance.now() - from) / 1000).toFixed(1).padStart(6) + 's';
 
-function step(name, command, cwd = root) {
+function step(name, command, cwd = root, env = {}) {
   const from = performance.now();
   return new Promise((resolve, reject) => {
-    const child = spawn(command, { cwd, shell: true, env: { ...process.env, FORCE_COLOR: '0' } });
+    const child = spawn(command, {
+      cwd,
+      shell: true,
+      env: { ...process.env, ...env, FORCE_COLOR: '0' },
+    });
     let output = '';
     child.stdout.on('data', (d) => (output += d));
     child.stderr.on('data', (d) => (output += d));
@@ -63,20 +68,38 @@ const backend = join(root, 'backend');
 /** dotnet format as the backend's lint, then its build and every test (acceptance tests through the API). */
 const api = async () => {
   if (!existsSync(join(backend, 'Telo.Ride.slnx'))) return;
-  await step('backend format', 'dotnet format Telo.Ride.slnx --verify-no-changes', backend);
-  await step('backend build and tests', 'dotnet test --solution Telo.Ride.slnx', backend);
+  await step('backend restore', 'dotnet restore Telo.Ride.slnx', backend);
+  await Promise.all([
+    step(
+      'backend format',
+      'dotnet format Telo.Ride.slnx --no-restore --verify-no-changes',
+      backend,
+    ),
+    step(
+      'backend Release build and tests',
+      'dotnet test --solution Telo.Ride.slnx -c Release --no-restore',
+      backend,
+    ),
+  ]);
 };
 
 const web = async () => {
   await install();
   await Promise.all([
-    step('format', 'npm run format:check', frontend),
+    step('format', 'npm run format:check -- --cache --cache-strategy content', frontend),
     step('lint', 'npm run lint', frontend),
     unitTests(),
     (async () => {
-      await step('production build and budget', 'npm run build', frontend);
+      await Promise.all([
+        step('production build and budget', 'npm run build', frontend),
+        step(
+          'development build',
+          'npm run ng -- build ride --configuration development --output-path dist/ride-development',
+          frontend,
+        ),
+      ]);
       await step('initial bundle gzipped', 'npm run bundle:size', frontend);
-      await step('behaviour specs', 'npm run e2e', frontend);
+      await behaviour(frontend, step);
     })(),
     step('marketing build and budget', 'npm run build:marketing', frontend),
   ]);
@@ -85,7 +108,8 @@ const web = async () => {
 try {
   await Promise.all([web(), api()]);
   console.log(`${seconds(started)}  TOTAL — everything passed`);
-} catch {
+} catch (error) {
+  console.error(error.message);
   console.error(`${seconds(started)}  TOTAL — failed`);
   process.exit(1);
 }

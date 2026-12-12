@@ -481,7 +481,17 @@ test.describe('a course', () => {
         world: true,
         catalogue,
       });
-      await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+      // Startup measures 30 frames. Advance five at a time without spending
+      // a 50 ms locator timeout on each frame of every course.
+      await expect
+        .poll(
+          async () => {
+            await page.clock.runFor(80);
+            return race.backend.isVisible();
+          },
+          { intervals: [0], timeout: 90_000 },
+        )
+        .toBe(true);
 
       expect(loaded).toContain(`/courses/${course}.glb`);
       expect(loaded).toContain(`/courses/${course}.course.json`);
