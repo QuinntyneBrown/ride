@@ -32,6 +32,7 @@ import {
   Quaternion,
   SphereGeometry,
   SRGBColorSpace,
+  type Texture,
   TorusGeometry,
   Vector3,
 } from 'three/webgpu';
@@ -39,6 +40,12 @@ import { type RiderBody, TURN_SECONDS, triangleMiddles } from './rider-body';
 import { type KitDesign, type RiderLook, riderLook } from './rider-look';
 import { occlusion } from './rider-shade';
 import { type BodyRegion, regionOf, turnTime } from './rider-turn';
+
+/** Optional pre-baked surface textures for jersey knit fabric and bike carbon finish (#2651). */
+export interface RiderSurfaceTextures {
+  readonly jerseyWeave?: CanvasImageSource | null;
+  readonly bikeCarbon?: Texture | null;
+}
 
 /** What the course's renderer asks of a rider: where it stands, and how it pedals. */
 export interface RiderModel {
@@ -56,6 +63,12 @@ export interface RiderModel {
 
 // The bike, in metres: a 56 cm road frame on 700c wheels. Rear axle at +z.
 const WHEEL = 0.34;
+export const WHEELS = {
+  axleHeight: WHEEL,
+  axle: 0.5,
+  rimFrom: (WHEEL - 0.024) * 0.8,
+  hub: 0.012,
+} as const;
 const REAR = new Vector3(0, WHEEL, 0.5);
 const FRONT = new Vector3(0, WHEEL, -0.5);
 const BB = new Vector3(0, 0.28, 0.09);
@@ -360,6 +373,7 @@ export class CourseCyclistKit {
   private readonly glow: MeshBasicMaterial | null = null;
   private readonly lampGlow: BufferGeometry | null = null;
   private readonly roadGlow: BufferGeometry | null = null;
+  readonly bikeMaterial: MeshStandardMaterial | null = null;
 
   /**
    * `plain` draws everything coloured by vertex: the renderer's own material for the riders. With `lights` the bikes
@@ -373,8 +387,18 @@ export class CourseCyclistKit {
     /** A simple build, for a slow device: the lamps throw no pools on the road. */
     readonly simple = false,
     readonly pursuit = false,
+    /** Optional pre-baked jersey fabric and bike carbon detail maps. */
+    readonly surfaces?: RiderSurfaceTextures,
   ) {
     this.spokeTexture.center.set(0.5, 0.5);
+    if (surfaces?.bikeCarbon) {
+      this.bikeMaterial = new MeshStandardMaterial({
+        vertexColors: true,
+        map: surfaces.bikeCarbon,
+        roughness: 0.48,
+        metalness: 0.18,
+      });
+    }
     if (!lights) return;
     this.glowTexture = glowTexture();
     this.glow = new MeshBasicMaterial({
@@ -393,8 +417,8 @@ export class CourseCyclistKit {
    * A rider in `jersey`, race `number` pinned to their back; `lit` false leaves their bike's lights off. `detail`
    * is how finely they are made, 1 for the finest: less for a rider seen from further off or on a slower device.
    */
-  make(jersey: Color, number: number, lit = true, detail = 1): RiderModel {
-    return new CourseCyclist(this, this.plain, jersey, number, lit, detail);
+  make(jersey: Color, number: number, lit = true, detail = 1, project = false): RiderModel {
+    return new CourseCyclist(this, this.plain, jersey, number, lit, detail, project);
   }
 
   /** How shaded each vertex of a rider's still meshes is (rider-shade.ts), by the meshes' sizes. */
@@ -476,6 +500,7 @@ export class CourseCyclistKit {
       this.glow,
       this.lampGlow,
       this.roadGlow,
+      this.bikeMaterial,
     ]) {
       d?.dispose();
     }
@@ -511,6 +536,7 @@ class CourseCyclist implements RiderModel {
     number: number,
     lit: boolean,
     detail: number,
+    project: boolean,
   ) {
     // Everything made from here to the end of this rider is made this finely.
     fineness = detail;
@@ -523,16 +549,24 @@ class CourseCyclist implements RiderModel {
     this.rig.scale.set(look.scale * look.build, look.scale, look.scale);
     this.group.add(this.rig);
     const still = mergeGeometries(bike(colours), false)!;
-    this.still = new Mesh(still, plain);
+    if (kit.bikeMaterial) addBikeUvs(still);
+    this.still = new Mesh(still, kit.bikeMaterial ?? plain);
     this.rig.add(this.still);
     this.owned.push(still);
 
     // The body: one skin on its own bones, the finer of its two finenesses for a rider made finely enough. Its
     // trunk and sleeves are drawn with the rider's own kit (its panels, pockets and lettering); the rest is painted
     // in their skin, their shorts, their socks, their gloves and their hair.
-    const body = kit.body.make(detail >= FINE_BODY);
+    const body = kit.body.make(detail >= FINE_BODY, project);
     const fabric = new MeshStandardMaterial({
-      map: kitTexture(jersey, look.design, new Color(look.trim), number, kit.pursuit),
+      map: kitTexture(
+        jersey,
+        look.design,
+        new Color(look.trim),
+        number,
+        kit.pursuit,
+        kit.surfaces?.jerseyWeave,
+      ),
       roughness: 0.62,
       vertexColors: true,
     });
@@ -952,12 +986,24 @@ const KIT_TRUNK = 0.7;
  * panels; three pockets across the small of the back; the team's name between the shoulders; a pale collar; a
  * dark cuff with a pale line.
  */
+/** Projects seamless triplanar UVs onto the merged static bike mesh for carbon weave sampling. */
+function addBikeUvs(geometry: BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv[i * 2] = (pos.getX(i) + pos.getZ(i)) * 4;
+    uv[i * 2 + 1] = pos.getY(i) * 4;
+  }
+  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+}
+
 function kitTexture(
   jersey: Color,
   design: KitDesign,
   second: Color,
   number: number,
   pursuit: boolean,
+  jerseyWeave?: CanvasImageSource | null,
 ): CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -1048,6 +1094,19 @@ function kitTexture(
     ctx.fillStyle = pale;
     ctx.fillRect(trunk, y(design === 'yoke' ? 0.8 : 0.45), size - trunk, 6);
     cloth(ctx, size, trunk, back, y);
+    if (jerseyWeave) {
+      const pattern = ctx.createPattern(jerseyWeave, 'repeat');
+      if (pattern) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = 0.36;
+        ctx.fillStyle = pattern;
+        // Modulate the jersey trunk and sleeves above the shorts while leaving the race plate crisp.
+        ctx.fillRect(0, 0, trunk, y(0.24));
+        ctx.fillRect(trunk, 0, size - trunk, size);
+        ctx.restore();
+      }
+    }
     // The race number, pinned over the pockets where a number is worn: painted on the kit, so it follows the back
     // and costs nothing to draw. 16 cm by 11.5 cm; the trunk's wrap is some 420 px a metre round it and 800 px a
     // metre up it, so the plate is drawn 67 px by 92 px and its digits stretched to match.

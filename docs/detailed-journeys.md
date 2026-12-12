@@ -28,13 +28,13 @@ slice is merged into `telo-ride`; each slice sets its own row, and the total, wh
 | 6.2 | Class library | Classes listed by length and tier with cover, coach and duration; locked tiers say what opens them. | 3 | 6. Browse and start a class | 100% |
 | 6.3 | Class start | Parked video, plan, ride alone; Start class opens the ride. | 3 | 6. Browse and start a class | 100% |
 | 7.1 | Browse maps | Map list with distance, climb and stars; locked maps shown. | 3 | 7. Race the ghost and bots | 100% |
-| 7.2 | Set up a race | Choose the map and opponents (your best-time ghost and bots), then start the race. | 2 | 7. Race the ghost and bots | 100% |
+| 7.2 | Set up a race | Race your best directly or choose opponents and start the race. | 2 | 7. Race the ghost and bots | 100% |
 | 7.3 | Ride a race | Power to speed, distance and position; gradient sets resistance. | 4 | 7. Race the ghost and bots | 100% |
 | 7.4 | Ghost and bots | Best-time ghost replay and paced bots on the board. | 3 | 7. Race the ghost and bots | 100% |
 | 7.5 | Finish, pause or leave a race | Finish line and placing; pause, leave or lose the bike. | 3 | 7. Race the ghost and bots | 100% |
 | 8.1 | Load the world library | Lazy `world` chunk, backend probe, canvas host, dispose on leave. | 3 | 8. See the race world | 100% |
-| 8.2 | Draw the route world | Road, terrain and sky for one map; camera follows distance with [Monte Zoncolan framing checks](screenshots/monte-zoncolan/2647.md) and [Bathsheba tyre clearance and reef checks](screenshots/bathsheba-barbados/2470.md). [Adelaide expo motion](screenshots/adelaide/README.md) follows the ride clock. | 4 | 8. See the race world | 100% |
-| 8.3 | Draw riders and ghost | Instanced riders in jersey colours, translucent gold ghost and [Caribana cadence and pedal contact](screenshots/caribana-parade/2487.md). | 3 | 8. See the race world | 100% |
+| 8.2 | Draw the route world | Road, terrain and sky for one map; camera follows distance with [Ride One lighting](screenshots/ibiza-sunset-strip/2658.md), [Monte Zoncolan framing checks](screenshots/monte-zoncolan/2647.md) and [Bathsheba tyre clearance and reef checks](screenshots/bathsheba-barbados/2470.md). [Adelaide expo motion](screenshots/adelaide/README.md) follows the ride clock. | 4 | 8. See the race world | 100% |
+| 8.3 | Draw riders and ghost | Shared course cyclists with moving player shadows, translucent gold ghost and [Caribana cadence and pedal contact](screenshots/caribana-parade/2487.md). | 3 | 8. See the race world | 100% |
 | 8.4 | Quality levels | Four levels of techniques; WebGL 2 caps at High. | 4 | 8. See the race world | 100% |
 | 8.5 | Step down when frames drop | After two 2-second windows in a row with slow frames, the world drops one quality level for the rest of the race. | 2 | 8. See the race world | 100% |
 | 8.6 | Panorama and hidden tab | Panorama without 3D; drawing stops while the tab is hidden. | 2 | 8. See the race world | 100% |

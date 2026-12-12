@@ -25,6 +25,7 @@ for (const [section, offsetMetres] of [
       api.answer('GET', '/api/maps', [map]);
       api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [map.id] });
       const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Performance.enable');
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       await worldRide.pin('low', 'webgl2');
       await bluetooth.remember(echelonBike);
@@ -41,7 +42,7 @@ for (const [section, offsetMetres] of [
       await setup.mode('Your best time').click();
       await setup.start.click();
       await assets;
-      await expect(race.backend).toBeVisible();
+      await expect(race.backend).toBeVisible({ timeout: 60_000 });
       let active = true;
       const pedal = (async () => {
         while (active) {
@@ -124,6 +125,11 @@ for (const [section, offsetMetres] of [
             );
           }
         }
+        const { metrics } = await cdp.send('Performance.getMetrics');
+        const jsHeapUsedMb =
+          Math.round(
+            ((metrics.find((m) => m.name === 'JSHeapUsedSize')?.value ?? 0) / (1024 * 1024)) * 10,
+          ) / 10;
         const sorted = intervals.sort((a, b) => a - b);
         const result = {
           section,
@@ -136,6 +142,7 @@ for (const [section, offsetMetres] of [
           p95Ms: sorted[Math.floor(sorted.length * 0.95)],
           longestMs: sorted.at(-1),
           maxDrawCalls,
+          jsHeapUsedMb,
           backend,
           browser: browser.version(),
           platform: process.platform,

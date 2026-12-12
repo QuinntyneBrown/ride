@@ -168,6 +168,11 @@ export class RaceSetupStore {
     this.chosen.set(mode);
   }
 
+  startBest(): void {
+    this.choose('solo');
+    this.start();
+  }
+
   /** Opens the race the choice leads to (L2-050 AC1, AC2), in full screen when Settings asks for it (L2-164 AC6). */
   start(): void {
     enterFullScreenOnStart(this.settings(), this.fullscreen);

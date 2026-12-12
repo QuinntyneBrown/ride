@@ -1,5 +1,13 @@
 # Render the race world
 
+## Ride One lessons (#2658)
+
+Use one course cyclist kit for player and scene cyclists. A coarse body on the same bones, the moving shoes and crank and the bicycle cast the player's daylight shadow. Draw their silhouette into a reusable 128–256 px target every two or three frames. Project it along the sun onto a strip sampled at the actual lane and road profile, with firm tyre contacts and increasing blur above ground. Draw over paint and restore the main scene even if the pass fails. Preserve cheaper field silhouettes and the lamp system. Release targets, geometries, materials and skeletons with the scene.
+
+Share cached directional shadows on compatible daytime scenery. Use the road's metre coordinates for aggregate, repairs, worn tracks and shoulders, and the course haze colour for the distant transition. Keep custom materials and night lights. Ease the regular chase distance from the grid and into the finish with a minimum tyre clearance, preserving course overrides. Reduced motion uses the cruising distance.
+
+Use paused-clock course views to review eight bearings relative to the sun, grid, bend, climb and finish at Low and High. Compare WebGL 2 with WebGPU when available. Keep review captures opt-in and report the backend actually used.
+
 ## Overview
 
 Every map is a route through a 3D world. During a race the world fills the screen behind the
@@ -385,6 +393,12 @@ All tiers use the baked street in `worlds/caribana/caribana-tablet.glb`. The 24 
 | Busy waterfront stretch | Layered crowds, tree cover and water, Gardiner spans, cream pavilion and stable CN Tower beyond the near band | Real 08–09, 12–14 and game 04–05 |
 
 Use paired normal-HUD shots on a simulated bike. Count actual renderer submissions as well as animation callbacks over two moving samples on the production build, with the original benchmark’s viewport, CPU throttle and warm-up. The original 59.65 FPS callback measurement provides historical context. Compare the retained art against the [Caribana iteration record](../../../screenshots/caribana/README.md) and [source credits](../../../worlds/caribana/SOURCES.md).
+
+#### Nano Banana artwork pilot (#2651)
+
+1. **Pre-baked compressed textures only.** `tools/blender/caribana/pack_pilot.mjs` composites the checked-in Nano Banana source sheets (`tools/blender/caribana/pilot-sources/`) into the exact `Art_*`, `Mas_*` and `Asphalt_*` UV rectangles of `worlds/caribana/caribana-tablet.glb` (encoded with `EXT_texture_webp` for the alpha cutout atlas and clean spike-filtered dappled tree shadows on the 3-strip road texture) plus two 256 × 256 seamless rider detail maps (`riders/jersey-weave.webp`, `riders/bike-carbon.webp`). No runtime image-generation call exists.
+2. **On-demand loading & disposal.** `world-caribana-tablet.ts` and `caribana-cyclists.ts` load the GLBs and rider textures only when the lazy world chunk starts; every texture, material and geometry is registered in `disposables` / `owned` and released on race exit. `ngsw-config.json` caches `/worlds/**`, `/riders/**` and `/maps/**` lazily so a loaded ride finishes offline when connectivity drops.
+3. **Matching previews & legible telemetry.** `maps/caribana-parade.jpg` and `maps/caribana-parade-photo.jpg` are captured directly from the updated chase camera (`caribana-views.perf.ts`). Home, Map Select and Race HUD mocks (`docs/mocks/pages/home/caribana-pilot.html`, `docs/mocks/pages/map-select/caribana-pilot.html`, `docs/mocks/pages/race/caribana-*.html`) keep all controls, text and live cadence telemetry accessible in Angular and SVG over bright and shaded scenery. See the [art guide](../../../worlds/caribana/art-guide.md) and [pilot measurements](../../../screenshots/caribana-parade/2651.md).
 
 ### Central Park Loop
 

@@ -140,6 +140,8 @@ import type { CampolongoLifts } from './campolongo-lifts';
 import type { CabotWildlife } from './cabot-wildlife';
 import type { ParkTraffic } from './park-traffic';
 import type { ChampsParade } from './champs-parade';
+import { shadowSun } from './ride-one/sun-shadow-frame';
+import { SunShadow } from './ride-one/sun-shadow';
 import { RiderBatch } from './rider-batch';
 import { RiderBody } from './rider-body';
 import { bendLean } from './rider-lean';
@@ -299,7 +301,7 @@ import { PROBE_KEY, readWorldRideProbe } from './world-ride-probe';
 
 /** The chase camera: this far behind the rider and above the road, looking this far ahead. */
 const eveningUniform = () => uniform(0);
-const CAMERA_BACK = 2.75;
+const CAMERA_BACK = 4.45;
 const CAMERA_UP = 1.8;
 /** Following distance in metres for courses calibrated against the tablet route panel. */
 const FOLLOW_DISTANCE = new Map<string, number>([
@@ -352,8 +354,7 @@ const FRAME_RISE = 0.19;
 const LOOK_AHEAD = 14;
 const LOOK_UP = 1.35;
 /** At the start line and the finish line the camera closes in to this, eased over these metres either side. */
-const CLOSE_BACK = 2.4;
-const CLOSE_UP = 1.65;
+const APPROACH = 0.2;
 const CLOSE_START = 45;
 const CLOSE_FINISH = 70;
 /** Each rider's shadow: a dark blob on the road, this long down-sun and this wide, in metres. */
@@ -786,6 +787,7 @@ export class CourseRenderer implements WorldRenderer {
   private readonly sun = new DirectionalLight(0xff9a5a, 2.6);
   private sky: Object3D | null = null;
   /** How long the riders' shadows in the sun lie on the road, in metres. */
+  private playerShadow: SunShadow | null = null;
   private shadowLong = 3.4;
   /** Moves the sky's cloud on to a second of the ride's clock. */
   private skyClock: ((seconds: number) => void) | null = null;
@@ -896,6 +898,10 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    chaseDistance: 0,
+    shadowFigures: 0,
+    shadowReach: 0,
+    shadowOff: 0,
     shadowTiltDegrees: null as number | null,
     rearTyreY: null as number | null,
     crankRadians: 0,
@@ -3121,11 +3127,6 @@ export class CourseRenderer implements WorldRenderer {
         this.bathsheba = new BathshebaCoast(photo);
         this.camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
       }
-      if (this.bathsheba || this.zoncolan) {
-        this.enableSceneryShadows();
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = PCFShadowMap;
-      }
       this.build(
         gltf.scene,
         canvas,
@@ -4341,6 +4342,7 @@ export class CourseRenderer implements WorldRenderer {
     this.galibier = null;
     this.gardena = null;
     this.shadows.clear();
+    this.playerShadow = null;
     this.casting.clear();
     this.lampShadows = null;
     this.blob = null;
@@ -4749,6 +4751,24 @@ export class CourseRenderer implements WorldRenderer {
     if (this.glastonbury) Object.assign(materials, this.glastonbury.materials);
     if (this.park) Object.assign(materials, this.park.materials);
     if (this.canyon) Object.assign(materials, this.canyon.materials);
+    // Only the shared daylight road and explicitly supported custom surfaces
+    // participate. Animated light and street lamps already own their shadows.
+    let sharedRoad = false;
+    if (
+      !lamps &&
+      !this.evening &&
+      !this.course!.file.night &&
+      materials['Ground'] === ground.material
+    ) {
+      map.traverse((part) => {
+        if (part.name.split('_')[0] === 'Ground') sharedRoad = true;
+      });
+    }
+    if (sharedRoad || this.bathsheba || this.zoncolan) {
+      this.enableSceneryShadows();
+      this.renderer!.shadowMap.enabled = true;
+      this.renderer!.shadowMap.type = PCFShadowMap;
+    }
     const painted: Mesh[] = [];
     map.traverse((part) => {
       const mesh = part as Mesh;
@@ -4831,13 +4851,14 @@ export class CourseRenderer implements WorldRenderer {
       if (!material) return;
       for (const loaded of [mesh.material].flat()) loaded.dispose();
       mesh.material = material;
-      if (this.bathsheba) {
+      if (sharedRoad || this.bathsheba) {
         mesh.castShadow =
-          group === 'Foliage' ||
-          group === 'Land' ||
-          group === 'Solid' ||
-          group === 'Leaves' ||
-          group === 'Walls';
+          !material.transparent &&
+          (group === 'Foliage' ||
+            group === 'Land' ||
+            group === 'Solid' ||
+            group === 'Leaves' ||
+            group === 'Walls');
         mesh.receiveShadow = mesh.castShadow || group === 'Ground';
       }
       if (this.zoncolan) {
@@ -5031,8 +5052,7 @@ export class CourseRenderer implements WorldRenderer {
     }
 
     const fill = new HemisphereLight(look.fill[0], look.fill[1], 1.5);
-    // The low sun throws each rider's shadow long across the road: a soft dark blob, with no shadow map to draw.
-    // Each rider's shadow in the sun: a square on the road drawn with the rider's own outline, from the side or
+    // The distant field's shadows in the sun: a square on the road drawn with the rider's own outline, from the side or
     // end on as the sun stands (rider-shadow-shape.ts, shadow-silhouette.ts). Along it, away from the sun, is +z.
     const square = new PlaneGeometry(1, 1);
     square.rotateX(-Math.PI / 2);
@@ -5068,13 +5088,20 @@ export class CourseRenderer implements WorldRenderer {
     // The rider wears the You jersey of the race board (L2-060).
     // The rider the camera follows is made as finely as the device's tier allows; the others, seen from further
     // off, more coarsely (RIDER_DETAIL, OTHERS_DETAIL).
-    const you = kit.make(jerseyColour(canvas, 'you'), 4, true, RIDER_DETAIL[this.tier] ?? 1);
+    const project = !this.lampShadows && !this.course!.file.night;
+    const you = kit.make(
+      jerseyColour(canvas, 'you'),
+      4,
+      true,
+      RIDER_DETAIL[this.tier] ?? 1,
+      project,
+    );
     this.you = you;
     // Every rider's moving parts of a plain colour are drawn by one batch (rider-batch.ts), in the material that
     // draws their still ones.
     // A rider is lit by the course's lamps where it has them, and by its daylight where it does not.
     if (!this.lampGlow) {
-      const [x, y, z] = this.course!.file.sun;
+      const { x, y, z } = shadowSun(this.course!.file.sun);
       this.sunGlow = new SunGlow(
         new Vector3(x, y, z).normalize(),
         this.sun.color,
@@ -5093,7 +5120,14 @@ export class CourseRenderer implements WorldRenderer {
     this.disposables.push(this.riderBatch);
     this.riderBatch.add(you);
     this.lamplight(you);
-    this.shadow(you);
+    if (project) {
+      const file = this.course!.file;
+      const shadow = new SunShadow(file.sun, courseLook(file), this.tier, this.drawn, this.sun);
+      this.playerShadow = shadow;
+      this.disposables.push(shadow);
+      shadow.cast(you.group);
+      this.scene.add(shadow.mesh);
+    } else this.shadow(you);
     if (this.sun.castShadow)
       you.group.traverse((part) => {
         part.receiveShadow = true;
@@ -5150,6 +5184,7 @@ export class CourseRenderer implements WorldRenderer {
       'YXZ',
     );
     if (this.casting.has(cyclist) && cyclist.group.visible) this.lampShadows?.add(metres, lane);
+    if (cyclist === this.you) this.playerShadow?.at(at, metres, this.course!, lane);
     // The shadow lies on the road, stretched away from the sun.
     const shadow = this.shadows.get(cyclist);
     if (shadow) {
@@ -5180,7 +5215,7 @@ export class CourseRenderer implements WorldRenderer {
       1 - Math.abs(metres - course.length) / CLOSE_FINISH,
       0,
     );
-    const close = near * near * (3 - 2 * near);
+    const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
     const distance = this.marinaBoats
       ? 4.65
@@ -5244,14 +5279,14 @@ export class CourseRenderer implements WorldRenderer {
       : this.bathsheba
         ? 4.85
         : tyreClearance
-          ? tyreClearance - (reducedMotion ? 0 : 0.15 * close)
+          ? tyreClearance - 0.15 * close
           : calobra
             ? 6.9
             : this.boardwalk
               ? 5.0
               : this.copacabana || this.commuters
                 ? 4.4
-                : distance + (CLOSE_BACK - distance) * close;
+                : distance - APPROACH * close;
     const up = this.zoncolan
       ? 1.78
       : this.bathsheba
@@ -5266,7 +5301,7 @@ export class CourseRenderer implements WorldRenderer {
                 ? 2.05
                 : this.commuters
                   ? 2.0
-                  : eye + (CLOSE_UP - eye) * close;
+                  : eye;
     const lap = this.railway ? metres % 1750 : 0;
     const bridge = this.railway ? Math.max(0, 1 - Math.abs(lap - 460) / 67) : 0;
     const skyline = this.railway ? Math.max(0, 1 - Math.abs(lap - 670) / 105) : 0;
@@ -5529,9 +5564,9 @@ export class CourseRenderer implements WorldRenderer {
     if (centre === this.shadeCentre) return;
     this.shadeCentre = centre;
     const at = course.place(centre);
-    const [x, , z] = course.file.sun;
+    const { x, y, z } = shadowSun(course.file.sun);
     this.sun.target.position.set(at.x, at.y, at.z);
-    this.sun.position.set(at.x + x * 70, at.y + 34, at.z + z * 70);
+    this.sun.position.set(at.x + x * 70, at.y + y * 70, at.z + z * 70);
     this.sun.target.updateMatrixWorld();
     this.sun.shadow.needsUpdate = true;
   }
@@ -5843,6 +5878,7 @@ export class CourseRenderer implements WorldRenderer {
     const renderer = this.renderer;
     if (!renderer) return;
     if (this.pinned) renderer.info.reset();
+    this.playerShadow?.draw(renderer, this.scene);
     if (this.pipeline && TIERS[this.tier]!.bloom) this.pipeline.render();
     else renderer.render(this.scene, this.camera);
     if (this.pinned) this.report(renderer);
@@ -5860,6 +5896,10 @@ export class CourseRenderer implements WorldRenderer {
     }
     const ghost = this.riders.get('ghost');
     if (this.you) {
+      drawn.chaseDistance = Math.hypot(
+        this.camera.position.x - this.you.group.position.x,
+        this.camera.position.z - this.you.group.position.z,
+      );
       const shadow = this.shadows.get(this.you);
       if (shadow) {
         const normal = this.projected.set(0, 1, 0).applyQuaternion(shadow.quaternion);
@@ -6183,6 +6223,7 @@ export class CourseRenderer implements WorldRenderer {
 
   private step(by: number): void {
     this.tier += by;
+    this.playerShadow?.detail(this.tier);
     this.resize(...this.size);
   }
 }
