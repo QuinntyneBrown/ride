@@ -367,7 +367,7 @@ All tiers use the baked street in `worlds/caribana/caribana-tablet.glb`. The 24 
 
 #### Rider sightlines and feedback (#2487)
 
-1. The interval panel pairs the active segment’s cadence aim with the resistance controller’s target. Keep the next stage and the separate bike readings. Allow for the two-row race bar on tablets.
+1. The interval panel pairs the active segment’s cadence aim with the resistance controller’s target. Keep the next stage and the separate bike readings. Allow for the two-row race bar on tablets. Fit the callout between the power and standings panels so Mute cannot intercept touches on the standings title.
 2. Pass measured rpm through the lazy scene inputs to the driver for Caribana. Integrate revolutions over frame time, including zero rpm. Retain speed-based rotation without telemetry. Keep the rig’s baked joint poses, wheel travel and turn lean. Hold the pose for reduced motion.
 3. Frame the chase view with clear space above the route profile. Paint short paired lane marks inside the barricades and ground the tyres with a soft contact patch. Keep the road centre clear. Compare Low at the opening, band and waterfront with the same HUD and distance.
 4. Use the existing world music preference and player for the local parade track. Stop playback on pause, hide and teardown. Preserve the distinct ride sound setting.

@@ -113,6 +113,21 @@ test('Ride One matches bike cadence through changes of pace', async ({
 
 test.describe('Caribana tablet', () => {
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
+  test('touching the standings title during a climb does not mute the announcer', async ({
+    page,
+    bluetooth,
+    api,
+  }) => {
+    const race = await startRace(page, bluetooth, api, caribanaCourseMap.id, 'mode=solo', {
+      catalogue: [caribanaCourseMap],
+    });
+    await page.clock.fastForward('02:01');
+    await page.clock.runFor(100);
+    await expect(race.callout).toContainText('Target resistance up to 18');
+    // Touch the first word, beside the announcer controls.
+    await race.boardTitle.tap({ position: { x: 22, y: 10 }, timeout: 2000 });
+    await expect(race.callout).toContainText('Mute');
+  });
   test('the rear tyre clears the route and reduced motion holds the pedals and parade', async ({
     page,
     api,

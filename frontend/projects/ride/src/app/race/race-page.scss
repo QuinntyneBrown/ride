@@ -19,6 +19,14 @@
   }
 }
 
+@media (min-width: 64rem) {
+  .race--caribana .race__callout {
+    top: var(--race-hud-top-lg);
+    // Leave a gutter beside the wider of the two side panels.
+    width: min(35rem, calc(100% - 2 * (var(--race-hud-interval-width) + var(--space-8))));
+  }
+}
+
 .race-scene {
   position: absolute;
   inset: 0;

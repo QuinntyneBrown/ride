@@ -60,6 +60,7 @@
     </wz-race-bar>
     @if (announcer.activeCallout(); as callout) {
       <wz-race-callout-banner
+        class="race__callout"
         [callout]="callout"
         [muted]="announcer.muted()"
         (muteToggled)="announcer.toggleMute()"
