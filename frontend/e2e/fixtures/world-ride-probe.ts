@@ -23,6 +23,8 @@ export interface WorldRideReport {
   paradeMetres?: number;
   /** Crank angle sent to the local rider in radians. */
   crankRadians?: number;
+  /** Rear tyre contact point as a fraction of the viewport height from the top. */
+  rearTyreY?: number;
   /** Draw calls in the latest frame, every pass included. */
   drawCalls: number;
   /** Shader programs alive. */

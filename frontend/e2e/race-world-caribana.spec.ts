@@ -104,3 +104,34 @@ test('Ride One matches bike cadence through changes of pace', async ({
     expect(turn / (2 * Math.PI)).toBeCloseTo((rpm * 0.24) / 60, 1);
   }
 });
+
+test.describe('Caribana tablet', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
+  test('the rear tyre clears the route and reduced motion holds the pedals and parade', async ({
+    page,
+    api,
+    bluetooth,
+    worldRide,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await worldRide.pin('low', 'webgl2');
+    const race = await startRace(page, bluetooth, api, caribanaCourseMap.id, 'mode=solo', {
+      catalogue: [caribanaCourseMap],
+      world: true,
+    });
+    await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+    await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
+    await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(90));
+    const route = await race.routePanel.boundingBox();
+    for (let i = 0; i < 10; i++) {
+      await page.clock.fastForward(250);
+      const report = await worldRide.report();
+      expect(report!.rearTyreY! * 768).toBeLessThan(route!.y - 12);
+      expect(report!.crankRadians).toBe(0);
+      expect(report!.paradeMetres).toBe(0);
+    }
+    await race.pause.tap();
+    await page.clock.runFor(100);
+    await expect(race.resume).toBeVisible();
+  });
+});
