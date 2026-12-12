@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Shuttle switchbacks and cloud forest | 3660 m | 0.11 km to 0.95 km | 118.23 | 118.07 | 10.9 ms | 148.4 ms | 44 |
 
 Reproduce from the frontend workspace with `npm run perf -- machupicchu-tablet --headed`.
+
+## Rider and camera review (#2551)
+
+The first view into the switchback left little more than the jersey visible. The camera eases back as the eye rises over the gorge and terraces, keeping the rider on the road in the lower half of the frame.
+
+Compare the [course brief](../../worlds/machupicchu/README.md), [credited photographs and game views](../../worlds/machupicchu/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=FAnOx-UOXfg). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2551-before-opening.jpg) | [After](2551-after-opening.jpg) |
+| Busy section near 3,880 m | [Before](2551-before-busy.jpg) | [After](2551-after-busy.jpg) |
+| First work interval | [Before](2551-before-effort.jpg) | [After](2551-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

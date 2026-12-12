@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Breakwater nightlife | 5850 m | 0.12 km to 0.95 km | 120.76 | 120.00 | 9.7 ms | 15.9 ms | 73 |
 
 Reproduce from the frontend workspace with `npm run perf -- miami-tablet --headed`.
+
+## Rider and camera review (#2557)
+
+Looking at the Breakwater used to hide most of the cyclist. The new camera pulls back with the rise of the facade and keeps the neon reflections visible on the road.
+
+Compare the [course brief](../../worlds/miami/README.md), [credited photographs and game views](../../worlds/miami/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=tK2Mk-yrqi4). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2557-before-opening.jpg) | [After](2557-after-opening.jpg) |
+| Busy section near 6,040 m | [Before](2557-before-busy.jpg) | [After](2557-after-busy.jpg) |
+| First work interval | [Before](2557-before-effort.jpg) | [After](2557-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

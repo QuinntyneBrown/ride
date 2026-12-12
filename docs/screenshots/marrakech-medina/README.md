@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Semmarine lamps and covered lane | 6440 m | 0.12 km to 0.95 km | 120.21 | 119.97 | 10.0 ms | 27.4 ms | 52 |
 
 Reproduce from the frontend workspace with `npm run perf -- marrakech-tablet --headed`.
+
+## Rider and camera review (#2554)
+
+The rider disappeared into the panel under the roof of the souk. The new camera leaves the beams visible above the bike and the lane clear between the stalls.
+
+Compare the [course brief](../../worlds/marrakech/README.md), [credited photographs and game views](../../worlds/marrakech/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=z7Vh8Wg2Qdw). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2554-before-opening.jpg) | [After](2554-after-opening.jpg) |
+| Busy section near 6,680 m | [Before](2554-before-busy.jpg) | [After](2554-after-busy.jpg) |
+| First work interval | [Before](2554-before-effort.jpg) | [After](2554-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

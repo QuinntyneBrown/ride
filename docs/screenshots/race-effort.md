@@ -51,6 +51,14 @@ Before the changes, 23 of 24 camera checks failed. Nassau cleared the route in t
 
 All 24 checks passed with the revised lens shifts and camera turns. The 12 control and sound checks and 19 landmark tests passed. The crank checks covered Kona at 72 and 110 rpm, Koppenberg at 62 and 90 rpm and Kwaremont at 60 and 90 rpm. In the first revision at the crater, the glow was at 865 px while the standings started at 744 px. Looking further along the rim brought it between the panels. Both motion modes, stage controls, sound and landmark movement passed again after that change.
 
+## Alto de Letras through Monaco
+
+All 24 original camera checks failed at the grid. The back tyre landed between 638 and 733 px down the 768 px viewport. The 65 degree lens with 13% shift keeps the rider visible at the start. Each of six landmarks per course has a check in both motion modes.
+
+At Santa Luzia the first pullback moved the camera behind a balcony despite the tyre projecting above the panel. The eye reached 7.06 m from the centre line on the exit. At both terraces the new view stays inside a 4.8 m arc. The clearance check covers the approach and exit.
+
+All 24 camera checks, 12 stage and audio checks and 12 landmark tests passed. The cadence tests covered Mardi Gras and Miami from 60 to 110 rpm and Marrakech from 64 to 110 rpm. Both motion modes, controls, sound and moving landmarks passed again after the Lisbon correction.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.

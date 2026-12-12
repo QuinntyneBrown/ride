@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Masked krewe float and spectators | 4510 m | 0.12 km to 0.95 km | 120.31 | 120.00 | 9.8 ms | 16.6 ms | 33 |
 
 Reproduce from the frontend workspace with `npm run perf -- mardigras-tablet --headed`.
+
+## Rider and camera review (#2552)
+
+The float occupies the road beyond the rider between the oaks and streetcar tracks. The old view cropped the rider below the jersey. The new sightline leaves room for the bike on the approach.
+
+Compare the [course brief](../../worlds/mardigras/README.md), [credited photographs and game views](../../worlds/mardigras/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=Pk0-gWA1hmo). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2552-before-opening.jpg) | [After](2552-after-opening.jpg) |
+| Busy section near 4,740 m | [Before](2552-before-busy.jpg) | [After](2552-after-busy.jpg) |
+| First work interval | [Before](2552-before-effort.jpg) | [After](2552-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
