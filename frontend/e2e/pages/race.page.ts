@@ -48,6 +48,8 @@ export class RacePage {
   readonly grade: Locator;
   readonly climbed: Locator;
   readonly distance: Locator;
+  /** The cadence readout in rpm. */
+  readonly cadence: Locator;
   /** The speed readout in km/h, one decimal. */
   readonly speed: Locator;
   readonly profile: Locator;
@@ -115,6 +117,10 @@ export class RacePage {
     this.grade = page.locator('.race-route__grade');
     this.climbed = page.locator('.race-route__climb');
     this.distance = page.locator('.race-route__km');
+    this.cadence = page
+      .locator('.race-power__stats > div')
+      .filter({ has: page.locator('.race-power__stat-label', { hasText: 'Cadence' }) })
+      .locator('.race-power__stat-value');
     this.speed = page
       .locator('.race-power__stats > div')
       .filter({ has: page.locator('.race-power__stat-label', { hasText: 'Speed' }) })

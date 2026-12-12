@@ -21,6 +21,8 @@ test('the mas band and Caribana music move together and hold on pause', async ({
   page,
   worldRide,
 }) => {
+  // Software WebGL compilation plus pause/resume frame steps can exceed 30 s on Windows/CI.
+  test.setTimeout(60_000);
   const music = await WorldMusic.install(page);
   api.answer('GET', '/api/maps', [caribanaCourseMap]);
   api.answer('GET', '/api/progress', {
@@ -93,6 +95,8 @@ test('Ride One matches bike cadence through changes of pace', async ({
   api,
   worldRide,
 }) => {
+  // Three cadence windows stepped under software WebGL can exceed the 30 s default timeout.
+  test.setTimeout(60_000);
   await worldRide.pin('low', 'webgl2');
   const race = await startRace(page, bluetooth, api, caribanaCourseMap.id, 'mode=solo', {
     catalogue: [caribanaCourseMap],
@@ -159,4 +163,83 @@ test.describe('Caribana tablet', () => {
     await page.clock.runFor(100);
     await expect(race.resume).toBeVisible();
   });
+});
+
+test('Caribana loads pilot rider textures on demand and keeps cadence legible over the course', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  api.answer('GET', '/api/maps', [caribanaCourseMap]);
+  api.answer('GET', '/api/progress', {
+    ...newRiderProgress,
+    openMapIds: [caribanaCourseMap.id],
+  });
+  await worldRide.pin('low', 'webgl2');
+  await bluetooth.remember(echelonBike);
+
+  const loadedUrls: string[] = [];
+  page.on('response', (res) => {
+    if (res.ok()) loadedUrls.push(res.url());
+  });
+
+  const maps = new MapSelectPage(page);
+  await maps.open();
+  const row = maps.row(caribanaCourseMap.name);
+  await expect(row.thumbnail).toHaveAttribute('src', /caribana-parade\.jpg$/);
+  await expect.poll(() => row.thumbnailDrawn()).toBe(true);
+  // Pilot world and rider assets must stay unloaded while browsing Map Select.
+  expect(loadedUrls.some((u) => u.endsWith('/jersey-weave.webp'))).toBe(false);
+  expect(loadedUrls.some((u) => u.endsWith('/caribana-tablet.glb'))).toBe(false);
+
+  await row.root.click();
+  const setup = new RaceSetupPage(page);
+  await setup.mode('Your best time').click();
+  await setup.start.click();
+
+  const race = new RacePage(page);
+  await expect(race.backend).toBeVisible({ timeout: 90_000 });
+  expect(loadedUrls.some((u) => u.endsWith('/caribana-tablet.glb'))).toBe(true);
+  expect(loadedUrls.some((u) => u.endsWith('/jersey-weave.webp'))).toBe(true);
+  expect(loadedUrls.some((u) => u.endsWith('/bike-carbon.webp'))).toBe(true);
+
+  await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(13));
+  await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(90));
+  await expect(race.cadence).toContainText('90');
+  await expect(race.interval).toContainText('80 rpm');
+});
+
+test('a loaded Caribana Parade ride continues offline when connectivity drops', async ({
+  api,
+  bluetooth,
+  context,
+  page,
+  worldRide,
+}) => {
+  await worldRide.pin('low', 'webgl2');
+  const race = await startRace(page, bluetooth, api, caribanaCourseMap.id, 'mode=solo', {
+    catalogue: [caribanaCourseMap],
+    world: true,
+  });
+  await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+
+  // Drop connectivity after the course and rider assets are loaded.
+  await context.setOffline(true);
+  try {
+    const beforeKm = parseFloat((await race.distance.textContent())!);
+    for (let i = 0; i < 6; i++) {
+      await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
+      await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(92));
+      await page.clock.fastForward(500);
+    }
+    const afterKm = parseFloat((await race.distance.textContent())!);
+    expect(afterKm).toBeGreaterThan(beforeKm);
+    const report = await worldRide.report();
+    expect(report?.drawCalls).toBeGreaterThan(0);
+    await expect(race.cadence).toContainText('92');
+    await expect(race.interval).toContainText('80 rpm');
+  } finally {
+    await context.setOffline(false);
+  }
 });
