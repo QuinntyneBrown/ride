@@ -1,6 +1,8 @@
 import { newRiderProgress } from '../fixtures/api';
 import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { expect, test } from '../fixtures/test';
+import { MapSelectPage } from '../pages/map-select.page';
+import { RaceSetupPage } from '../pages/race-setup.page';
 import { RacePage } from '../pages/race.page';
 import { frameRun } from './frames';
 
@@ -8,6 +10,7 @@ import { frameRun } from './frames';
 export function courseTablet(
   map: { id: string; name: string; world: string },
   sections: readonly [section: string, offsetMetres: number][],
+  courseTextures?: readonly string[],
 ) {
   test.use({
     viewport: { width: 1024, height: 768 },
@@ -28,11 +31,21 @@ export function courseTablet(
         await bluetooth.remember(echelonBike);
         const race = new RacePage(page);
         const assets = Promise.all(
-          [map.world + '.glb', map.world + '.course.json', 'rider.glb'].map((file) =>
-            page.waitForResponse((r) => r.url().endsWith('/' + file) && r.ok()),
-          ),
+          [
+            map.world + '.glb',
+            map.world + '.course.json',
+            'rider.glb',
+            ...(courseTextures ?? []),
+          ].map((file) => page.waitForResponse((r) => r.url().endsWith('/' + file) && r.ok())),
         );
-        await race.open(map.id, 'mode=solo');
+        if (courseTextures) {
+          const maps = new MapSelectPage(page);
+          const setup = new RaceSetupPage(page);
+          await maps.open();
+          await maps.row(map.name).root.click();
+          await setup.mode('Your best time').click();
+          await setup.start.click();
+        } else await race.open(map.id, 'mode=solo');
         await assets;
         await worldRide.startAt(offsetMetres);
         // Loading and shader compilation under CPU throttle precede the warm-up.
@@ -53,73 +66,105 @@ export function courseTablet(
           const before = await race.distance.textContent();
           // CourseRenderer publishes the pinned course report immediately after each render.
           // Sample that publication so skipping a world draw cannot appear as a successful frame.
-          const { intervals, displayIntervals, maxDrawCalls, longestStationaryMs, backend } =
-            await page.evaluate(async () => {
-              type Report = { metres: number; drawCalls: number; backend: string };
-              const hook = (window as unknown as { __wzWorldRide: { course: Report } })
-                .__wzWorldRide;
-              let latest = hook.course;
-              const start = performance.now();
-              let previous = start;
-              let lastMove = start;
-              let lastMetres = latest.metres;
-              let longestStationaryMs = 0;
-              let maxDrawCalls = 0;
-              const intervals: number[] = [];
+          const {
+            intervals,
+            displayIntervals,
+            maxDrawCalls,
+            longestStationaryMs,
+            fromMetres,
+            toMetres,
+            backend,
+          } = await page.evaluate(async () => {
+            interface Report {
+              metres: number;
+              drawCalls: number;
+              backend: string;
+            }
+            const hook = (window as unknown as { __wzWorldRide: { course: Report } }).__wzWorldRide;
+            let latest = hook.course;
+            const start = performance.now();
+            let previous = start;
+            let lastMove = start;
+            const fromMetres = latest.metres;
+            let lastMetres = fromMetres;
+            let longestStationaryMs = 0;
+            let maxDrawCalls = 0;
+            const intervals: number[] = [];
+            Object.defineProperty(hook, 'course', {
+              configurable: true,
+              get: () => latest,
+              set(value: Report) {
+                latest = value;
+                const now = performance.now();
+                if (value.metres > lastMetres) {
+                  longestStationaryMs = Math.max(longestStationaryMs, now - lastMove);
+                  lastMove = now;
+                  lastMetres = value.metres;
+                }
+                intervals.push(now - previous);
+                previous = now;
+                maxDrawCalls = Math.max(maxDrawCalls, value.drawCalls);
+              },
+            });
+            const displayIntervals: number[] = [];
+            let previousTick = 0;
+            try {
+              await new Promise<void>((resolve) => {
+                function tick(now: number) {
+                  if (previousTick) displayIntervals.push(now - previousTick);
+                  previousTick = now;
+                  if (now - start >= 60000) resolve();
+                  else requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+              });
+              const end = performance.now();
+              intervals.push(end - previous);
+              longestStationaryMs = Math.max(longestStationaryMs, end - lastMove);
+            } finally {
               Object.defineProperty(hook, 'course', {
                 configurable: true,
-                get: () => latest,
-                set(value: Report) {
-                  latest = value;
-                  const now = performance.now();
-                  if (value.metres > lastMetres) {
-                    longestStationaryMs = Math.max(longestStationaryMs, now - lastMove);
-                    lastMove = now;
-                    lastMetres = value.metres;
-                  }
-                  intervals.push(now - previous);
-                  previous = now;
-                  maxDrawCalls = Math.max(maxDrawCalls, value.drawCalls);
-                },
+                writable: true,
+                value: latest,
               });
-              const displayIntervals: number[] = [];
-              let previousTick = 0;
-              try {
-                await new Promise<void>((resolve) => {
-                  function tick(now: number) {
-                    if (previousTick) displayIntervals.push(now - previousTick);
-                    previousTick = now;
-                    if (now - start >= 60000) resolve();
-                    else requestAnimationFrame(tick);
-                  }
-                  requestAnimationFrame(tick);
-                });
-                const end = performance.now();
-                intervals.push(end - previous);
-                longestStationaryMs = Math.max(longestStationaryMs, end - lastMove);
-              } finally {
-                Object.defineProperty(hook, 'course', {
-                  configurable: true,
-                  writable: true,
-                  value: latest,
-                });
-              }
-              return {
-                intervals,
-                displayIntervals,
-                maxDrawCalls,
-                longestStationaryMs,
-                backend: latest.backend,
-              };
-            });
+            }
+            return {
+              intervals,
+              displayIntervals,
+              maxDrawCalls,
+              longestStationaryMs,
+              fromMetres,
+              toMetres: latest.metres,
+              backend: latest.backend,
+            };
+          });
           // Include any stall at either end. The two partial intervals span one frame interval together.
           intervals[0] += intervals.pop()!;
-          const { averageFps } = frameRun(intervals);
+          const { averageFps, longestBelow30Ms } = frameRun(intervals);
+          // Track sustained dips before sorting intervals for percentiles.
+          let windowMs = 0;
+          let first = 0;
+          let slowestFiveSecondsFps = Infinity;
+          for (const [last, ms] of intervals.entries()) {
+            windowMs += ms;
+            while (windowMs - intervals[first] >= 5000) windowMs -= intervals[first++];
+            if (windowMs >= 5000) {
+              slowestFiveSecondsFps = Math.min(
+                slowestFiveSecondsFps,
+                ((last - first + 1) * 1000) / windowMs,
+              );
+            }
+          }
           const sorted = intervals.sort((a, b) => a - b);
           const result = {
             section,
+            fromMetres,
+            toMetres,
             offsetMetres,
             averageFps,
+            slowestFiveSecondsFps,
+            longestBelow30Ms,
+            submittedFrames: intervals.length,
             displayFps: frameRun(displayIntervals).averageFps,
             p95Ms: sorted[Math.floor(sorted.length * 0.95)],
             longestMs: sorted.at(-1),
@@ -138,6 +183,7 @@ export function courseTablet(
           });
           console.log(JSON.stringify(result));
           expect(parseFloat(result.toKm!) - parseFloat(before!)).toBeGreaterThan(0.25);
+          expect(toMetres - fromMetres).toBeGreaterThan(250);
           expect(backend).toBe('webgl2');
           expect(maxDrawCalls).toBeGreaterThan(0);
           // Two fake-bike notifications must never pass without the scene advancing.

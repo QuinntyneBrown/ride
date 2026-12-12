@@ -1,5 +1,7 @@
 # Monte Zoncolan from the saddle
 
+[Updated camera, forest shade and tablet results for #2647](2647.md)
+
 The historical 30-minute Strength Builder & Quad Burner class sets 15 stages on the 12.375 km ascent from Ovaro. The six matched comparisons keep the simulated bike at 90 rpm and the HUD visible.
 
 | Viewpoint | Original | Revised | References and details |
