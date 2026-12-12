@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Chenonceau gallery, trees and water | 6300 m | 0.12 km to 0.95 km | 120.57 | 120.00 | 9.7 ms | 29.8 ms | 67 |
 
 Reproduce from the frontend workspace with `npm run perf -- loire-tablet --headed`.
+
+## Rider and camera review (#2550)
+
+The old view cropped the cyclist while looking across the water towards Chenonceau. The new arc keeps both wheels on the riverbank road with the arches beyond.
+
+Compare the [course brief](../../worlds/loire/README.md), [credited photographs and game views](../../worlds/loire/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=GWDvmJiY9AM). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2550-before-opening.jpg) | [After](2550-after-opening.jpg) |
+| Busy section near 6,580 m | [Before](2550-before-busy.jpg) | [After](2550-after-busy.jpg) |
+| First work interval | [Before](2550-before-effort.jpg) | [After](2550-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { mix, positionWorld, texture, vertexColor } from 'three/tsl';
 import {
   DoubleSide,
@@ -219,15 +220,7 @@ export class KoppenbergBanks {
     if (!share) return;
     const rider = this.course.place(metres, 0, this.origin);
     const steeple = this.course.place(5405, -53, this.sample);
-    const dx = steeple.x - rider.x,
-      dz = steeple.z - rider.z,
-      n = Math.hypot(dx, dz);
-    camera.x += (rider.x - (5.2 * dx) / n - camera.x) * share;
-    camera.z += (rider.z - (5.2 * dz) / n - camera.z) * share;
-    camera.y += (rider.y + 3.1 - camera.y) * share;
-    ahead.x += (rider.x + (13 * dx) / n - ahead.x) * share;
-    ahead.z += (rider.z + (13 * dz) / n - ahead.z) * share;
-    ahead.y += (rider.y + 0.25 - ahead.y) * share;
+    roadView(camera, ahead, rider, steeple.x, steeple.z, share, 1.3, 0.25, 6.65);
   }
   report() {
     return this.drawn;

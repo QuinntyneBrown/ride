@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -249,12 +250,8 @@ export class WiesnParade {
       dx = t.x - p.x,
       dz = t.z - p.z,
       len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5 * dx) / len - camera.x) * k;
-    camera.z += (p.z - (5 * dz) / len - camera.z) * k;
-    camera.y += (p.y + 2.28 - camera.y) * k;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * k;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * k;
-    ahead.y += (p.y + 2.28 + (19 * (t.y + stop[3] - p.y - 2.28)) / (len + 5) - ahead.y) * k;
+    const pitch = 2.28 + (19 * (t.y + stop[3] - p.y - 2.28)) / (len + 5);
+    landmarkView(camera, ahead, p, t, k, pitch, 0.48, false);
   }
   report() {
     return this.pose;

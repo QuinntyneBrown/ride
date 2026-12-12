@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Cathedral square sprint | 10320 m | 0.12 km to 0.95 km | 118.62 | 118.58 | 10.7 ms | 144.7 ms | 99 |
 
 Reproduce from the frontend workspace with `npm run perf -- oldtown-tablet --headed`.
+
+## Rider and camera review (#2573)
+
+At 10,450 m the rear tyre projected to 803 px, below the screen. Raising the framing alone still left the key prompt across the cyclist. The prompt now sits below Power on the tablet. The cobbles, both wheels and the cathedral approach remain visible.
+
+Compare the [course brief](../../worlds/oldtown/README.md), [credited photographs and game views](../../worlds/oldtown/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=IE3aK9F0ZAI). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2573-before-opening.jpg) | [After](2573-after-opening.jpg) |
+| Busy section near 10,450 m | [Before](2573-before-busy.jpg) | [After](2573-after-busy.jpg) |
+| First work interval | [Before](2573-before-effort.jpg) | [After](2573-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

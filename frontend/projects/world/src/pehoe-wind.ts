@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -206,13 +207,9 @@ export class PehoeWind {
     const dx = t.x - r.x,
       dz = t.z - r.z,
       len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.5 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5.5 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.4 - camera.y) * f;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * f;
     const height = s[0] === 7220 ? 84 + s[3] : t.y + s[3];
-    ahead.y += (r.y + 2.4 + (19.5 * (height - r.y - 2.4)) / (len + 5.5) - ahead.y) * f;
+    const pitch = 2.4 + (19.5 * (height - r.y - 2.4)) / (len + 5.5);
+    landmarkView(camera, ahead, r, t, f, pitch, 0.6, false);
   }
   report() {
     return this.readings;

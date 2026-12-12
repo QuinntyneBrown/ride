@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Heceta Head and Pacific surf | 14230 m | 0.12 km to 0.95 km | 120.27 | 119.95 | 9.9 ms | 26.6 ms | 64 |
 
 Reproduce from the frontend workspace with `npm run perf -- oregon-tablet --headed`.
+
+## Rider and camera review (#2574)
+
+The old lighthouse view showed the cap and shoulders above the panel. The wider turn now shows the bicycle on Highway 101 with the guardrail separating it from the sea. The headland views retain their higher eye position.
+
+Compare the [course brief](../../worlds/oregon/README.md), [credited photographs and game views](../../worlds/oregon/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=axOEoyeth8Q). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2574-before-opening.jpg) | [After](2574-after-opening.jpg) |
+| Busy section near 14,340 m | [Before](2574-before-busy.jpg) | [After](2574-after-busy.jpg) |
+| First work interval | [Before](2574-before-effort.jpg) | [After](2574-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

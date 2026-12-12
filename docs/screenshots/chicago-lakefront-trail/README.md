@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Oak Street Beach and active trail users | 7560 m | 0.12 km to 0.95 km | 120.12 | 120.00 | 9.8 ms | 18.7 ms | 79 |
 
 Reproduce from the frontend workspace with `npm run perf -- lakefront-tablet --headed`.
+
+## Rider and camera review (#2546)
+
+The original camera cropped the wheel against the beach at Oak Street. The side view now shows the rider, the sand and the edge of the lake above the route.
+
+Compare the [course brief](../../worlds/lakefront/README.md), [credited photographs and game views](../../worlds/lakefront/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=EbpokwldAME). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2546-before-opening.jpg) | [After](2546-after-opening.jpg) |
+| Busy section near 7,840 m | [Before](2546-before-busy.jpg) | [After](2546-after-busy.jpg) |
+| First work interval | [Before](2546-before-effort.jpg) | [After](2546-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

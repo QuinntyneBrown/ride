@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { positionWorld, texture, vertexColor, vec2, uv } from 'three/tsl';
 import {
   Color,
@@ -194,16 +195,8 @@ export class MojaveClimbers {
       if (delta > 85) continue;
       const a = this.course.place(metres, 0, this.rider),
         b = this.course.place(station, lane, this.target);
-      const dx = b.x - a.x,
-        dz = b.z - a.z,
-        length = Math.max(1, Math.hypot(dx, dz));
       const share = Math.cos((delta * Math.PI) / 170) ** 2;
-      camera.x += (a.x - (5 * dx) / length - camera.x) * share;
-      camera.z += (a.z - (5 * dz) / length - camera.z) * share;
-      camera.y += 0.35 * share;
-      ahead.x += (a.x + (14 * dx) / length - ahead.x) * share;
-      ahead.z += (a.z + (14 * dz) / length - ahead.z) * share;
-      ahead.y += rise * share;
+      roadView(camera, ahead, a, b.x, b.z, share, 0.35, rise, 5.35 + 0.55 * rise);
       break;
     }
   }

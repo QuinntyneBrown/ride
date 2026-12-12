@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Kouri Bridge over the lagoon | 5370 m | 0.12 km to 0.95 km | 119.62 | 119.37 | 9.9 ms | 95.7 ms | 37 |
 
 Reproduce from the frontend workspace with `npm run perf -- okinawa-tablet --headed`.
+
+## Rider and camera review (#2571)
+
+The Kouri Bridge view now shows the whole bicycle and its shadow between the railings. The elevated shoreline views retain their individual eye heights and targets above the water.
+
+Compare the [course brief](../../worlds/okinawa/README.md), [credited photographs and game views](../../worlds/okinawa/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=yOD8ZbxnqMs). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2571-before-opening.jpg) | [After](2571-after-opening.jpg) |
+| Busy section near 5,470 m | [Before](2571-before-busy.jpg) | [After](2571-after-busy.jpg) |
+| First work interval | [Before](2571-before-effort.jpg) | [After](2571-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

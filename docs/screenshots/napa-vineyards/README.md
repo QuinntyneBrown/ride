@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Mission winery and tasting traffic | 7730 m | 0.12 km to 0.95 km | 120.61 | 119.77 | 9.8 ms | 51.6 ms | 58 |
 
 Reproduce from the frontend workspace with `npm run perf -- napa-tablet --headed`.
+
+## Rider and camera review (#2567)
+
+The roadside winery tower was visible but the bike disappeared below it. The new view leaves the rider on the asphalt with the tower above the ghost.
+
+Compare the [course brief](../../worlds/napa/README.md), [credited photographs and game views](../../worlds/napa/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=dO5aVtX2V_A). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2567-before-opening.jpg) | [After](2567-after-opening.jpg) |
+| Busy section near 7,840 m | [Before](2567-before-busy.jpg) | [After](2567-after-busy.jpg) |
+| First work interval | [Before](2567-before-effort.jpg) | [After](2567-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

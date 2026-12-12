@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Plaza de la República at dusk | 17400 m | 0.12 km to 0.95 km | 120.18 | 119.95 | 10.1 ms | 23.7 ms | 160 |
 
 Reproduce from the frontend workspace with `npm run perf -- nuevedejulio-tablet --headed`.
+
+## Rider and camera review (#2570)
+
+The old view lost the bike behind the route at the plaza. The revised frame keeps the Obelisco visible beyond the rider with traffic on either side.
+
+Compare the [course brief](../../worlds/nuevedejulio/README.md), [credited photographs and game views](../../worlds/nuevedejulio/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=PRZxWOmxpmc). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2570-before-opening.jpg) | [After](2570-after-opening.jpg) |
+| Busy section near 17,530 m | [Before](2570-before-busy.jpg) | [After](2570-after-busy.jpg) |
+| First work interval | [Before](2570-before-effort.jpg) | [After](2570-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

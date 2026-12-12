@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Jumbo Rocks campground and climbing walls | 12050 m | 0.12 km to 0.95 km | 120.21 | 119.82 | 9.8 ms | 57.7 ms | 54 |
 
 Reproduce from the frontend workspace with `npm run perf -- joshuatree-tablet --headed`.
+
+## Rider and camera review (#2537)
+
+On Park Boulevard the original grid cut off the rear tyre. The new camera keeps the rider on screen as it turns towards Jumbo Rocks. The pullback increases with the height of the landmark.
+
+Compare the [course brief](../../worlds/joshuatree/README.md), [credited photographs and game views](../../worlds/joshuatree/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=i4h4_07K1-M). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2537-before-opening.jpg) | [After](2537-after-opening.jpg) |
+| Busy section near 12,370 m | [Before](2537-before-busy.jpg) | [After](2537-after-busy.jpg) |
+| First work interval | [Before](2537-before-effort.jpg) | [After](2537-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

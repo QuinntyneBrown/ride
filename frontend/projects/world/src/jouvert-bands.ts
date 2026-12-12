@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { texture, positionWorld, uniform, uv, vec2 } from 'three/tsl';
 import type { Vector3 } from 'three/webgpu';
 import {
@@ -376,15 +377,8 @@ export class JouvertBands {
     if (Math.abs(metres - 4820) > 95) return;
     const q = this.course.place(metres, 0, this.rider),
       t = this.course.place(4875, -32, this.target);
-    const dx = t.x - q.x,
-      dz = t.z - q.z,
-      len = Math.max(1, Math.hypot(dx, dz)),
-      share = Math.min(1, (1 - Math.abs(metres - 4820) / 95) * 1.5);
-    camera.x += (q.x - (5.3 * dx) / len - camera.x) * share;
-    camera.z += (q.z - (5.3 * dz) / len - camera.z) * share;
-    ahead.x += (q.x + (14 * dx) / len - ahead.x) * share;
-    ahead.z += (q.z + (14 * dz) / len - ahead.z) * share;
-    ahead.y += 1.05 * share;
+    const share = Math.min(1, (1 - Math.abs(metres - 4820) / 95) * 1.5);
+    roadView(camera, ahead, q, t.x, t.z, share, 0, 1.05, 5.3);
   }
   dispose() {
     for (const b of this.batches) {

@@ -16,6 +16,7 @@ export function roadView(
   lift: number,
   pitch: number,
   distance: number,
+  panoramic = false,
 ) {
   const dx = rider.x - camera.x;
   const dz = rider.z - camera.z;
@@ -26,7 +27,8 @@ export function roadView(
   if (!length || !radius) return;
   // Ease out over the last part of the approach instead of looking backwards.
   const dot = (dx * tx + dz * tz) / (radius * length);
-  const forward = Math.min(1, Math.max(0, (dot + 0.2) / 0.6));
+  // The caldera spans the side of the road, including the dusk view over the shoulder.
+  const forward = panoramic ? 1 : Math.min(1, Math.max(0, (dot + 0.2) / 0.6));
   const weight = blend * forward * forward * (3 - 2 * forward);
   if (!weight) return;
   const angle = Math.atan2(dx * tz - dz * tx, dx * tx + dz * tz) * weight;
@@ -42,4 +44,24 @@ export function roadView(
   ahead.x += (ux - dx / radius) * 14 + (rider.x + (14 * dx) / radius - ahead.x) * weight;
   ahead.z += (uz - dz / radius) * 14 + (rider.z + (14 * dz) / radius - ahead.z) * weight;
   ahead.y += (rider.y + pitch - ahead.y) * weight;
+}
+
+/** Preserve the grade to the landmark, expressed at the 14 m chase sightline.
+ * Allow room below the wheel both when the eye rises and when it tilts up. */
+export function landmarkView(
+  camera: Point,
+  ahead: Point,
+  rider: Point,
+  target: Point,
+  blend: number,
+  rise: number,
+  lift = 0.37,
+  followGrade = true,
+) {
+  const span = Math.hypot(target.x - rider.x, target.z - rider.z);
+  if (!span) return;
+  const grade = followGrade ? (target.y - rider.y) / span : 0;
+  const pitch = rise + 14 * grade;
+  const distance = 4.85 + 1.2 * lift + 0.75 * Math.max(0, pitch);
+  roadView(camera, ahead, rider, target.x, target.z, blend, lift, pitch, distance);
 }

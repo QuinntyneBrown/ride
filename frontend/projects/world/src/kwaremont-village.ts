@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { mix, positionWorld, texture, vertexColor } from 'three/tsl';
 import {
   DoubleSide,
@@ -229,15 +230,7 @@ export class KwaremontVillage {
     const share = Math.min(1, (1 - Math.abs(view.station - metres) / 82) * 1.6);
     const rider = this.course.place(metres, 0, this.origin);
     const goal = this.course.place(view.target, view.lane, this.sample);
-    const dx = goal.x - rider.x,
-      dz = goal.z - rider.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (rider.x - (5.2 * dx) / len - camera.x) * share;
-    camera.z += (rider.z - (5.2 * dz) / len - camera.z) * share;
-    camera.y += (rider.y + 2.35 - camera.y) * share;
-    ahead.x += (rider.x + (12 * dx) / len - ahead.x) * share;
-    ahead.z += (rider.z + (12 * dz) / len - ahead.z) * share;
-    ahead.y += (rider.y + view.rise - ahead.y) * share;
+    roadView(camera, ahead, rider, goal.x, goal.z, share, 0.55, view.rise, 5.85);
   }
   report() {
     return this.drawn;

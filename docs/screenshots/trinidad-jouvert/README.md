@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Crowd around the soca truck and pan side | 2490 m | 0.12 km to 0.95 km | 120.39 | 119.98 | 9.8 ms | 26.8 ms | 50 |
 
 Reproduce from the frontend workspace with `npm run perf -- jouvert-tablet --headed`.
+
+## Rider and camera review (#2538)
+
+The front of the sound truck fills the road behind the rider on Frederick Street. The rear tyre used to disappear behind the route panel in the dark. The wide lens now leaves the whole wheel visible.
+
+Compare the [course brief](../../worlds/jouvert/README.md), [credited photographs and game views](../../worlds/jouvert/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=gUOkQoDylIE). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2538-before-opening.jpg) | [After](2538-after-opening.jpg) |
+| Busy section near 2,680 m | [Before](2538-before-busy.jpg) | [After](2538-after-busy.jpg) |
+| First work interval | [Before](2538-before-effort.jpg) | [After](2538-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

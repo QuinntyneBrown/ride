@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { color, positionWorld, texture, uniform } from 'three/tsl';
 import {
   BufferGeometry,
@@ -94,6 +95,7 @@ export class KilaueaVents {
     ventRise: null as number | null,
     sulphurDrift: null as number | null,
     lakeGlow: null as number | null,
+    craterGlowX: null as number | null,
   };
   static async load(course: Course) {
     const map = await new TextureLoader().loadAsync('courses/kilauea-lake.webp');
@@ -216,22 +218,35 @@ export class KilaueaVents {
     if (fade <= 0) return;
     const p = this.course.place(metres, 0, this.point);
     const t = this.course.place(
-      crater ? (station === 5680 ? 5734 : 7210) : station + (station === 3940 ? 28 : 18),
+      crater ? (station === 5680 ? 5788 : 7210) : station + (station === 3940 ? 28 : 18),
       crater ? -82 : station === 3940 ? 11 : 10,
       this.lookout,
     );
-    const dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.max(1, Math.hypot(dx, dz));
     const share = Math.min(1, 1.55 * fade);
-    camera.x += (p.x - (dx / len) * 5.55 - camera.x) * share;
-    camera.z += (p.z - (dz / len) * 5.55 - camera.z) * share;
-    if (crater) camera.y += 3.7 * share;
-    ahead.x += (p.x + (dx / len) * 14 - ahead.x) * share;
-    ahead.z += (p.z + (dz / len) * 14 - ahead.z) * share;
-    ahead.y += (p.y - (crater ? 0.85 : 0) - ahead.y) * share;
+    roadView(
+      camera,
+      ahead,
+      p,
+      t.x,
+      t.z,
+      share,
+      crater ? 3.7 : 0,
+      station === 5680 ? 0.6 : crater ? -0.85 : 0,
+      crater ? 8.5 : 5.55,
+      crater,
+    );
   }
-  report() {
+  report(camera: PerspectiveCamera) {
+    this.drawn.craterGlowX = null;
+    let closest = Infinity;
+    for (let i = 0; i < this.glowBank.count; i++) {
+      this.glowBank.getMatrixAt(i, this.joint.matrix);
+      const centre = this.joint.position.setFromMatrixPosition(this.joint.matrix).project(camera);
+      if (Math.abs(centre.z) > 1 || Math.abs(centre.y) > 1 || Math.abs(centre.x) >= closest)
+        continue;
+      this.drawn.craterGlowX = (1 + centre.x) / 2;
+      closest = Math.abs(centre.x);
+    }
     return this.drawn;
   }
   dispose() {

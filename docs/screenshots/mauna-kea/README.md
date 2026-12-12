@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Observatory ridge above the clouds | 21740 m | 0.12 km to 0.95 km | 120.27 | 119.99 | 9.8 ms | 24.1 ms | 46 |
 
 Reproduce from the frontend workspace with `npm run perf -- maunakea-tablet --headed`.
+
+## Rider and camera review (#2555)
+
+The original observatory view lost the rider behind the route. The new turn follows the steep grade and leaves space beneath the domes for the whole bike.
+
+Compare the [course brief](../../worlds/maunakea/README.md), [credited photographs and game views](../../worlds/maunakea/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=D7LY2TDFETI). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2555-before-opening.jpg) | [After](2555-after-opening.jpg) |
+| Busy section near 21,960 m | [Before](2555-before-busy.jpg) | [After](2555-after-busy.jpg) |
+| First work interval | [Before](2555-before-effort.jpg) | [After](2555-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

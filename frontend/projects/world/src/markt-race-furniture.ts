@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   CanvasTexture,
@@ -206,12 +207,8 @@ export class MarktRaceFurniture {
       dx = t.x - p.x,
       dz = t.z - p.z,
       len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5 * dx) / len - camera.x) * blend;
-    camera.z += (p.z - (5 * dz) / len - camera.z) * blend;
-    camera.y += (p.y + 2.2 - camera.y) * blend;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * blend;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * blend;
-    ahead.y += (p.y + 2.2 + (19 * (t.y + s[3] - p.y - 2.2)) / (len + 5) - ahead.y) * blend;
+    const pitch = 2.2 + (19 * (t.y + s[3] - p.y - 2.2)) / (len + 5);
+    landmarkView(camera, ahead, p, t, blend, pitch, 0.4, false);
   }
   report() {
     return this.readings;

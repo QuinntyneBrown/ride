@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import { positionWorld, sin, texture, vec2, vertexColor } from 'three/tsl';
 import {
   BoxGeometry,
@@ -276,16 +277,8 @@ export class WashingtonSummit {
     if (!stop) return;
     const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 90) * 1.65);
     const p = this.course.place(metres, 0, this.p),
-      t = this.course.place(stop[1], stop[2], this.t),
-      dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5 * dx) / len - camera.x) * blend;
-    camera.z += (p.z - (5 * dz) / len - camera.z) * blend;
-    camera.y += (p.y + 2.16 - camera.y) * blend;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * blend;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * blend;
-    ahead.y += (p.y + stop[3] + (14 * (t.y - p.y)) / len - ahead.y) * blend;
+      t = this.course.place(stop[1], stop[2], this.t);
+    landmarkView(camera, ahead, p, t, blend, stop[3], 0.36);
   }
   report() {
     return this.shown;

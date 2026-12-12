@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { mix, positionWorld, texture, vertexColor } from 'three/tsl';
 import {
   Color,
@@ -177,15 +178,7 @@ export class KonaTriathlon {
     const share = Math.min(1, (1 - Math.abs(metres - station) / 95) * 1.6);
     const at = this.course.place(metres, 0, this.origin);
     const point = this.course.place(target, lane, this.sample);
-    const dx = point.x - at.x,
-      dz = point.z - at.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (at.x - (5.4 * dx) / len - camera.x) * share;
-    camera.z += (at.z - (5.4 * dz) / len - camera.z) * share;
-    camera.y += (at.y + 2.35 - camera.y) * share;
-    ahead.x += (at.x + (12 * dx) / len - ahead.x) * share;
-    ahead.z += (at.z + (12 * dz) / len - ahead.z) * share;
-    ahead.y += (at.y + rise - ahead.y) * share;
+    roadView(camera, ahead, at, point.x, point.z, share, 0.55, rise, 5.65);
   }
   private readonly origin = position();
   report() {

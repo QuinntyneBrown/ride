@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Santa Luzia and the Tagus | 3100 m | 0.12 km to 0.95 km | 119.13 | 118.97 | 10.5 ms | 76.5 ms | 44 |
 
 Reproduce from the frontend workspace with `npm run perf -- lisbon-tablet --headed`.
+
+## Rider and camera review (#2549)
+
+Pulling back at Santa Luzia exposed the water but also put the camera behind a balcony. The shorter arc now stays inside the row of railings with the tram tracks visible beneath the wheels.
+
+Compare the [course brief](../../worlds/lisbon/README.md), [credited photographs and game views](../../worlds/lisbon/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=oBbB09WWSW4). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2549-before-opening.jpg) | [After](2549-after-opening.jpg) |
+| Busy section near 3,360 m | [Before](2549-before-busy.jpg) | [After](2549-after-busy.jpg) |
+| First work interval | [Before](2549-before-effort.jpg) | [After](2549-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

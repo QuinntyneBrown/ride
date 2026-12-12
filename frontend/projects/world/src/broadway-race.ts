@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import {
   DoubleSide,
   MeshBasicMaterial,
@@ -123,14 +124,17 @@ export class BroadwayRace {
     const share = Math.min(1, (1 - Math.abs(metres - landmark.station) / landmark.window) * 1.5);
     const at = this.course.place(metres, 0, this.origin);
     const goal = this.course.place(landmark.target, landmark.lateral, this.sample);
-    const dx = goal.x - at.x,
-      dz = goal.z - at.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (at.x - (dx / len) * 5.5 - camera.x) * share;
-    camera.z += (at.z - (dz / len) * 5.5 - camera.z) * share;
-    ahead.x += (at.x + (dx / len) * 14 - ahead.x) * share;
-    ahead.z += (at.z + (dz / len) * 14 - ahead.z) * share;
-    ahead.y += landmark.rise * share;
+    roadView(
+      camera,
+      ahead,
+      at,
+      goal.x,
+      goal.z,
+      share,
+      0,
+      landmark.rise,
+      5.5 + 0.55 * landmark.rise,
+    );
   }
   dispose() {
     for (const item of this.owned) item.dispose();

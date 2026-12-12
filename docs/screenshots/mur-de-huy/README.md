@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Crowd on the steepest bend | 4740 m | 0.12 km to 0.95 km | 119.54 | 119.31 | 10.1 ms | 127.8 ms | 46 |
 
 Reproduce from the frontend workspace with `npm run perf -- murdehuy-tablet --headed`.
+
+## Rider and camera review (#2566)
+
+Only the top of the rider was visible at the steep bend. The new view keeps the bike and its shadow on the climb between the crowd barriers.
+
+Compare the [course brief](../../worlds/murdehuy/README.md), [credited photographs and game views](../../worlds/murdehuy/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=HeVv3iD7VWA). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2566-before-opening.jpg) | [After](2566-after-opening.jpg) |
+| Busy section near 4,810 m | [Before](2566-before-busy.jpg) | [After](2566-after-busy.jpg) |
+| First work interval | [Before](2566-before-effort.jpg) | [After](2566-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
