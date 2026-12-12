@@ -20,3 +20,17 @@ Run `npm run perf -- 'angkor-tablet\.perf\.ts$' --headed` from the frontend work
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Angkor Wat moat | 120.65 | 120.00 | 9.8 ms | 17.1 ms | 16 |
 | South Gate causeway | 120.07 | 119.98 | 9.7 ms | 28.5 ms | 26 |
+
+## Rider and camera review (#2461)
+
+The cycling previews show dense foliage. The credited moat photographs give a better reference for the dawn silhouette. The towers sit between the HUD panels at the start. Approaching the gate, the longer view shows the shadow extending away from the wheel without covering the opening.
+
+Compare the [course brief](../../worlds/angkor/README.md), [credited photographs and game views](../../worlds/angkor/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=3SPhWsXREHE). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2461-before-opening.jpg) | [After](2461-after-opening.jpg) |
+| Busy section near 575 m | [Before](2461-before-busy.jpg) | [After](2461-after-busy.jpg) |
+| First work interval | [Before](2461-before-effort.jpg) | [After](2461-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

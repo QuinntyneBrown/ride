@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Brighton club bunch | 790 m | 0.12 km to 0.95 km | 120.30 | 120.00 | 9.6 ms | 14.2 ms | 57 |
 
 Reproduce from the frontend workspace with `npm run perf -- beachroad-tablet --headed`.
+
+## Rider and camera review (#2472)
+
+The credited photographs show the Brighton bathing boxes and the low coastal horizon more clearly than the ride previews. At the club bunch, the earlier crop obscured the rear wheel just as the gap to the riders ahead closed. The new frame retains the group on the left and the bay on the right.
+
+Compare the [course brief](../../worlds/beachroad/README.md), [credited photographs and game views](../../worlds/beachroad/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=g1IifbsuDuE). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2472-before-opening.jpg) | [After](2472-after-opening.jpg) |
+| Busy section near 1,690 m | [Before](2472-before-busy.jpg) | [After](2472-after-busy.jpg) |
+| First work interval | [Before](2472-before-effort.jpg) | [After](2472-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

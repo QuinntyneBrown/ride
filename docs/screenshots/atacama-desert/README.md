@@ -22,3 +22,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Chaxa lagoon | 890 m | 0.12 km to 0.96 km | 119.90 | 119.47 | 10.4 ms | 68.7 ms | 21 |
 
 Reproduce from the frontend workspace with `npm run perf -- atacama-tablet --headed`.
+
+## Rider and camera review (#2466)
+
+The preview shows the contrast between pale salt, blue water and the ridge beyond. Against the open salar the original close view lost the contact patch. The shadow is now visible on the dark road. At Chaxa the lagoon remains on the right and the volcano above the road.
+
+Compare the [course brief](../../worlds/atacama/README.md), [credited photographs and game views](../../worlds/atacama/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=VvrjZbF4fYE). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2466-before-opening.jpg) | [After](2466-after-opening.jpg) |
+| Busy section near 1,180 m | [Before](2466-before-busy.jpg) | [After](2466-after-busy.jpg) |
+| First work interval | [Before](2466-before-effort.jpg) | [After](2466-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

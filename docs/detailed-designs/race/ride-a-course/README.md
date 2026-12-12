@@ -89,7 +89,7 @@ All of it is in the `world` library; nothing outside it changes.
 
 Resolve the local soundtrack through the same world catalogue as the scene. After the renderer starts, use WorldMusicPlayer at half volume under ride sound. Preserve the dedicated tracks and distance cues for Ghent, Lee Valley, Yosemite, Valais and Blue Mountains. Only load audio when enabled and visible. Release the player with the race directive.
 
-On Adelaide and Aguascalientes override the default start and finish zoom. Follow at 4.25 m on the road and 4.7 m on the oval, closing by 0.15 m at the lines. Retain the 1.8 m eye height, grade and restrained bank roll. Keep a constant following distance under reduced motion. The test probe projects the contact point 0.5 m behind the rider origin and compares it with the route panel at the start, on the road and at the finish.
+On the courses listed in L2-166 AC9, override the default start and finish zoom. Follow at 4.25 m on the road and 4.7 m on the oval, closing by 0.15 m at the lines. Retain the 1.8 m eye height, grade and restrained bank roll. Keep a constant following distance under reduced motion. The test probe projects the contact point 0.5 m behind the rider origin and compares it with the route panel at the start, on the road and at the finish.
 
 Orient each shadow plane with course heading, pitch and bank. Turn it away from the sun about the local road normal. Position its centre along that plane so the silhouette neither sinks into the boards nor floats over the downhill side. The cyclist’s additional bend lean never rotates the road.
 

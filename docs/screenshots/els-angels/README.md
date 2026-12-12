@@ -22,3 +22,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro with a 1024 × 768 touch viewport, 
 | Wooded training climb | 120.38 | 120.00 | 9.7 ms | 18.7 ms | 47 |
 
 Reproduce from the frontend workspace with `npm run perf -- 'angels-(views|tablet)\.perf\.ts$' --headed`.
+
+## Rider and camera review (#2460)
+
+The climb preview shows the tree line following the slope. Compare the Onyar buildings at the grid with the darker trunks along the winding climb. Showing the road below the bicycle makes the switch from town to the wooded gradient easier to follow. The summit sanctuary is outside these three views.
+
+Compare the [course brief](../../worlds/angels/README.md), [credited photographs and game views](../../worlds/angels/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=2NF2O8DKuzg). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2460-before-opening.jpg) | [After](2460-after-opening.jpg) |
+| Busy section near 1,420 m | [Before](2460-before-busy.jpg) | [After](2460-after-busy.jpg) |
+| First work interval | [Before](2460-before-effort.jpg) | [After](2460-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

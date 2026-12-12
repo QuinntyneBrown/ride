@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | corrie headwall and hairpins | 6790 m | 0.12 km to 0.95 km | 120.40 | 120.00 | 9.7 ms | 15.2 ms | 25 |
 
 Reproduce from the frontend workspace with `npm run perf -- bealach-tablet --headed`.
+
+## Rider and camera review (#2473)
+
+The cycling preview shows the rocky slopes above the pass. On this narrow road a small change in lean matters. At the first hairpin both tyres now fit above the panel and the ghost stays to the outside, leaving the road edge visible on the left.
+
+Compare the [course brief](../../worlds/bealach/README.md), [credited photographs and game views](../../worlds/bealach/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=0QKV6pL1HBY). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2473-before-opening.jpg) | [After](2473-after-opening.jpg) |
+| Busy section near 6,860 m | [Before](2473-before-busy.jpg) | [After](2473-after-busy.jpg) |
+| First work interval | [Before](2473-before-effort.jpg) | [After](2473-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

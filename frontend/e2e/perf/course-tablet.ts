@@ -11,6 +11,7 @@ export function courseTablet(
   map: { id: string; name: string; world: string },
   sections: readonly [section: string, offsetMetres: number][],
   courseTextures?: readonly string[],
+  minimumKm = 0.25,
 ) {
   test.use({
     viewport: { width: 1024, height: 768 },
@@ -157,6 +158,7 @@ export function courseTablet(
           }
           const sorted = intervals.sort((a, b) => a - b);
           const result = {
+            world: map.world,
             section,
             fromMetres,
             toMetres,
@@ -182,8 +184,8 @@ export function courseTablet(
             contentType: 'application/json',
           });
           console.log(JSON.stringify(result));
-          expect(parseFloat(result.toKm!) - parseFloat(before!)).toBeGreaterThan(0.25);
-          expect(toMetres - fromMetres).toBeGreaterThan(250);
+          expect(parseFloat(result.toKm!) - parseFloat(before!)).toBeGreaterThan(minimumKm);
+          expect(toMetres - fromMetres).toBeGreaterThan(minimumKm * 1000);
           expect(backend).toBe('webgl2');
           expect(maxDrawCalls).toBeGreaterThan(0);
           // Two fake-bike notifications must never pass without the scene advancing.

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | McWay Cove and the surf | 5520 m | 0.12 km to 0.95 km | 120.61 | 120.00 | 9.5 ms | 17.1 ms | 28 |
 
 Reproduce from the frontend workspace with `npm run perf -- bigsur-tablet --headed`.
+
+## Rider and camera review (#2474)
+
+The footage previews show the scale of the coast. The bridge photographs show the arch more clearly. At the Bixby overlook the old frame obscured where the leaning bike met the double yellow line. The new frame shows that point and preserves the bridge on the right.
+
+Compare the [course brief](../../worlds/bigsur/README.md), [credited photographs and game views](../../worlds/bigsur/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=ozxi5w1Gnnc). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2474-before-opening.jpg) | [After](2474-after-opening.jpg) |
+| Busy section near 1,110 m | [Before](2474-before-busy.jpg) | [After](2474-after-busy.jpg) |
+| First work interval | [Before](2474-before-effort.jpg) | [After](2474-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

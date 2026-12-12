@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Litor tunnels and livestock | 2740 m | 0.12 km to 0.95 km | 120.85 | 120.00 | 9.7 ms | 17.4 ms | 19 |
 
 Reproduce from the frontend workspace with `npm run perf -- aubisque-tablet --headed`.
+
+## Rider and camera review (#2468)
+
+The cycling preview shows stone walls at road level. At the first rock bore the close camera hid where the front and rear shadows met the road. The wider framing shows the lean into the tunnel with the parapet still visible on the left.
+
+Compare the [course brief](../../worlds/aubisque/README.md), [credited photographs and game views](../../worlds/aubisque/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=Wl7xiPkkh_Y). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2468-before-opening.jpg) | [After](2468-after-opening.jpg) |
+| Busy section near 2,820 m | [Before](2468-before-busy.jpg) | [After](2468-after-busy.jpg) |
+| First work interval | [Before](2468-before-effort.jpg) | [After](2468-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

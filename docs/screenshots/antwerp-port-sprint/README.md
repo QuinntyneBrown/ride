@@ -22,3 +22,17 @@ The two runs used headed Chromium 159.0.8154.6 on an Apple M5 Pro, 1024 × 768, 
 | Final port sprint | 120.08 | 119.84 | 9.9 ms | 39.0 ms | 37 |
 
 Reproduce from the frontend workspace with `npm run perf -- antwerp-tablet --headed`.
+
+## Rider and camera review (#2463)
+
+The port previews show the height of the quayside structures. Het Steen stays clear of the standings on the opening straight. On the final sprint the gantry frames both riders and the rear tyre is visible against the quay. The MAS and Port House belong to the Eilandje and port sections.
+
+Compare the [course brief](../../worlds/antwerp/README.md), [credited photographs and game views](../../worlds/antwerp/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=6f-_zEpiU5c). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2463-before-opening.jpg) | [After](2463-after-opening.jpg) |
+| Busy section near 20,810 m | [Before](2463-before-busy.jpg) | [After](2463-after-busy.jpg) |
+| First work interval | [Before](2463-before-effort.jpg) | [After](2463-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

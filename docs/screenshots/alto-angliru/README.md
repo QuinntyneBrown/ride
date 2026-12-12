@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on an Apple M5 Pro ran at 1024 × 768, DPR 1, Low/W
 | Cueña les Cabres crowd corridor | 120.31 | 119.98 | 10.0 ms | 20.9 ms | 32 |
 
 Reproduce from the frontend workspace with `npm run perf -- angliru-tablet --headed`. The separate `angliru-views` run captures the six matched positions.
+
+## Rider and camera review (#2462)
+
+The climb previews show how close spectators stand to the concrete. The opening view had the lowest projected tyre at the start of this group of tests. Pulling back exposes the light concrete between the contact patch and the profile even with spectators on both sides.
+
+Compare the [course brief](../../worlds/angliru/README.md), [credited photographs and game views](../../worlds/angliru/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=gGkUSmri0kI). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2462-before-opening.jpg) | [After](2462-after-opening.jpg) |
+| Busy section near 14,890 m | [Before](2462-before-busy.jpg) | [After](2462-after-busy.jpg) |
+| First work interval | [Before](2462-before-effort.jpg) | [After](2462-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -22,3 +22,17 @@ Headed Chromium 159.0.8154.6 ran on an Apple M5 Pro at 1024 × 768, DPR 1 and 4�
 | Forest pavé | 120.54 | 120.00 | 9.6 ms | 13.6 ms | 23 |
 
 Reproduce from the frontend workspace with `npm run perf -- arenberg-tablet --headed`.
+
+## Rider and camera review (#2464)
+
+The Roubaix previews show riders close together. The credited sector photographs give a clearer view of the straight vanishing point. The new framing keeps a strip of pavé beneath the wheel and separates the rider from the vehicle at the left edge. Both lines of trunks still lead into the distance.
+
+Compare the [course brief](../../worlds/arenberg/README.md), [credited photographs and game views](../../worlds/arenberg/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=9vW4_xQqDfI). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2464-before-opening.jpg) | [After](2464-after-opening.jpg) |
+| Busy section near 1,250 m | [Before](2464-before-busy.jpg) | [After](2464-after-busy.jpg) |
+| First work interval | [Before](2464-before-effort.jpg) | [After](2464-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
