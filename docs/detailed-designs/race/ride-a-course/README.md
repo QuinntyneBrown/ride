@@ -99,6 +99,8 @@ Feed measured cadence from the race store into the scene driver on every map. Re
 
 Both rider loaders split the same baked turn (ADR 0036, L2-166 AC29). Select keys 0–30 and 31–61 with cut points halfway between neighbouring frames. A key stored just below frame 31 belongs to the standing stroke. Keep the ankle within 4 mm of its pedal target at each full pose. Check the standing stroke on the upper Alpe climb and cadence changes on Caribana Parade.
 
+**Jersey fabric & bike equipment detail (#2651).** `caribana-cyclists.ts` optionally loads two small seamless WebP maps (`riders/jersey-weave.webp` and `riders/bike-carbon.webp`) on demand alongside `riders/rider.glb`. The jersey weave multiplies onto `kitTexture` so each rider keeps their assigned jersey colour, trim and race number while gaining breathable micro-mesh grain; the carbon weave dresses the static bike frame material without adding draw calls or altering tube geometry, hand-to-hood contact, foot-to-pedal contact or cadence-driven pedalling. Both textures dispose with `CourseCyclistKit`.
+
 **The field.** On a race's first frame `makeField` makes every rider (the first twelve) and draws them once, before
 the frame the rider sees (L2-166 AC25).
 

@@ -1,0 +1,88 @@
+{
+  "issue": 2651,
+  "environment": {
+    "browser": "Chromium 159.0.8154.6 (headed)",
+    "platform": "win32",
+    "arch": "x64",
+    "viewport": "1024x768",
+    "dpr": 1,
+    "cpuThrottle": 4,
+    "tier": "low",
+    "backend": "webgl2",
+    "warmupSeconds": 9,
+    "sampleSeconds": 60
+  },
+  "initialBundle": {
+    "before": { "rawKb": 298.08, "gzipKb": 89.19 },
+    "after": { "rawKb": 298.08, "gzipKb": 89.19 }
+  },
+  "assetsBytes": {
+    "caribanaTabletGlb": { "before": 8887824, "after": 4185340 },
+    "paradeAtlasEmbedded": { "before": 5052503, "after": 580930 },
+    "roadEmbedded": { "before": 663898, "after": 433002 },
+    "boulevardGlb": { "before": 6332, "after": 6332 },
+    "riderGlb": { "before": 443076, "after": 443076 },
+    "jerseyWeaveWebp": { "before": 0, "after": 21198 },
+    "bikeCarbonWebp": { "before": 0, "after": 5992 }
+  },
+  "before": [
+    {
+      "section": "Opening band",
+      "offsetMetres": 0,
+      "fromKm": "0.12 km",
+      "toKm": "0.96 km",
+      "submittedFrames": 1136,
+      "averageFps": 18.89409659274428,
+      "displayFps": 18.895786822228104,
+      "slowestFiveSecondsFps": 12.672263583067572,
+      "p95Ms": 98.5,
+      "longestMs": 217.60000002384186,
+      "maxDrawCalls": 74,
+      "jsHeapUsedMb": 29.4
+    },
+    {
+      "section": "Parade and waterfront",
+      "offsetMetres": 160,
+      "fromKm": "0.29 km",
+      "toKm": "1.12 km",
+      "submittedFrames": 1292,
+      "averageFps": 21.51221550844041,
+      "displayFps": 21.504874826969882,
+      "slowestFiveSecondsFps": 15.323383084577115,
+      "p95Ms": 84.90000000596046,
+      "longestMs": 153.5,
+      "maxDrawCalls": 77,
+      "jsHeapUsedMb": 26.3
+    }
+  ],
+  "after": [
+    {
+      "section": "Opening band",
+      "offsetMetres": 0,
+      "fromKm": "0.12 km",
+      "toKm": "0.96 km",
+      "submittedFrames": 1135,
+      "averageFps": 18.90025494528167,
+      "displayFps": 18.889642179538217,
+      "slowestFiveSecondsFps": 12.320410150472012,
+      "p95Ms": 97.09999999403954,
+      "longestMs": 218.19999998807907,
+      "maxDrawCalls": 74,
+      "jsHeapUsedMb": 39.0
+    },
+    {
+      "section": "Parade and waterfront",
+      "offsetMetres": 160,
+      "fromKm": "0.30 km",
+      "toKm": "1.12 km",
+      "submittedFrames": 1051,
+      "averageFps": 17.471038138731153,
+      "displayFps": 17.471027213204767,
+      "slowestFiveSecondsFps": 8.287456342854162,
+      "p95Ms": 124.5,
+      "longestMs": 240.59999999403954,
+      "maxDrawCalls": 77,
+      "jsHeapUsedMb": 19.8
+    }
+  ]
+}
