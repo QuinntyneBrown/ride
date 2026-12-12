@@ -1,13 +1,14 @@
 // Adapted from QuinntyneBrown/ride-one, commit 7e0c035b (MIT, see LICENSE).
-// The rider's shadow in the sun, drawn (L2-166 AC35). Each frame the rider's own figure is drawn once more, small
+// The rider's shadow in the sun, drawn (L2-166 AC35). The rider's own figure is drawn once more, small
 // and plain white on black, as the sun sees it; that picture is then laid on the road along the sun's rays, dark
-// where the figure is, blurred more the further the shadow lies from what throws it. No shadow map: nothing is
-// compared in depth and nothing but the road under the rider reads the picture. sun-shadow-frame.ts says which way
+// where the figure is, blurred more the further the shadow lies from what throws it. The rider needs no depth map.
+// Only the road under the rider reads the picture. sun-shadow-frame.ts says which way
 // the rays run and how deep the shade is.
 import {
   mix,
   positionLocal,
   positionWorld,
+  shadow,
   smoothstep,
   texture,
   uniform,
@@ -20,6 +21,7 @@ import {
   BufferGeometry,
   Color,
   CustomBlending,
+  type DirectionalLight,
   DoubleSide,
   DynamicDrawUsage,
   LinearFilter,
@@ -124,6 +126,7 @@ export class SunShadow {
   /** The shadow on the road. */
   readonly mesh: Mesh;
   private readonly sun: ShadowSun;
+  private readonly sunlight?: Node<'vec3'>;
   private readonly shade: readonly number[];
   private readonly target: RenderTarget;
   private readonly eye = new OrthographicCamera(-HALF, HALF, HALF, -HALF, 0.1, 40);
@@ -161,8 +164,15 @@ export class SunShadow {
     look: CourseLook,
     tier: number,
     report: ShadowDrawn,
+    scenery: DirectionalLight,
   ) {
     this.sun = shadowSun(sun);
+    if (scenery.castShadow) {
+      // Share Three's directional shadow node with the terrain. No second depth pass.
+      const visibility = shadow(scenery);
+      Object.assign(scenery.shadow, { shadowNode: visibility });
+      this.sunlight = visibility as unknown as Node<'vec3'>;
+    }
     const light = new Color(look.light.colour).multiplyScalar(look.light.intensity);
     const sky = new Color(look.fill[0]).multiplyScalar(SKY);
     const shade = shadowShade(
@@ -209,6 +219,10 @@ export class SunShadow {
       'position',
       new BufferAttribute(new Float32Array((ROWS + 1) * 2 * 3), 3).setUsage(DynamicDrawUsage),
     );
+    // Shadow normal bias needs the road normal, even on an unlit overlay.
+    const normals = new Float32Array((ROWS + 1) * 2 * 3);
+    for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
+    this.geometry.setAttribute('normal', new BufferAttribute(normals, 3));
     const faces: number[] = [];
     for (let row = 0; row < ROWS; row++) {
       const a = row * 2;
@@ -427,7 +441,8 @@ export class SunShadow {
     const filled = smoothstep(0, shadowReach(HEAD, altitude) * 1.15, along)
       .mul(FILLED)
       .oneMinus();
-    const thrown = dark!.mul(filled);
+    // Where the canopy already blocks the sun, keep just ambient tyre contact.
+    const thrown = dark!.mul(filled).mul(this.sunlight?.r ?? 1);
     // Under the bike the road is dark whatever the sun does: the sky cannot see it past the rider, least of all
     // where each tyre meets it. Measured along the bike and across it.
     const under = positionWorld.xz.sub(this.rider);

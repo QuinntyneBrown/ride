@@ -1,0 +1,130 @@
+{
+  "budget": [
+    {
+      "metres": 0,
+      "triangles": 95461,
+      "calls": 75
+    },
+    {
+      "metres": 550,
+      "triangles": 86870,
+      "calls": 91
+    },
+    {
+      "metres": 1100,
+      "triangles": 80484,
+      "calls": 85
+    },
+    {
+      "metres": 1650,
+      "triangles": 83000,
+      "calls": 84
+    },
+    {
+      "metres": 2200,
+      "triangles": 96653,
+      "calls": 98
+    },
+    {
+      "metres": 2750,
+      "triangles": 87173,
+      "calls": 93
+    },
+    {
+      "metres": 3300,
+      "triangles": 72963,
+      "calls": 77
+    },
+    {
+      "metres": 3850,
+      "triangles": 68365,
+      "calls": 80
+    },
+    {
+      "metres": 4400,
+      "triangles": 64988,
+      "calls": 78
+    },
+    {
+      "metres": 4950,
+      "triangles": 73523,
+      "calls": 82
+    },
+    {
+      "metres": 5500,
+      "triangles": 68483,
+      "calls": 70
+    },
+    {
+      "metres": 6050,
+      "triangles": 67905,
+      "calls": 69
+    },
+    {
+      "metres": 6600,
+      "triangles": 56495,
+      "calls": 56
+    },
+    {
+      "metres": 7150,
+      "triangles": 59340,
+      "calls": 63
+    },
+    {
+      "metres": 7700,
+      "triangles": 57970,
+      "calls": 66
+    },
+    {
+      "metres": 8433,
+      "triangles": 82566,
+      "calls": 72
+    }
+  ],
+  "motion": [
+    {
+      "world": "ibiza",
+      "section": "Sunset strip opening",
+      "fromMetres": 134.06806032468043,
+      "toMetres": 957.0621237286181,
+      "offsetMetres": 0,
+      "averageFps": 120.96344097485927,
+      "slowestFiveSecondsFps": 120.73721664676796,
+      "longestBelow30Ms": 0,
+      "submittedFrames": 7258,
+      "displayFps": 120.00060000300003,
+      "p95Ms": 9.699999988079071,
+      "longestMs": 12.599999964237213,
+      "maxDrawCalls": 74,
+      "longestStationaryMs": 12.599999964237213,
+      "backend": "webgl2",
+      "browser": "159.0.8154.6",
+      "platform": "darwin",
+      "arch": "arm64",
+      "fromKm": "0.12 km",
+      "toKm": "0.95 km"
+    },
+    {
+      "world": "ibiza",
+      "section": "Final clubs and finish",
+      "fromMetres": 7634.080405071035,
+      "toMetres": 8457.056637174683,
+      "offsetMetres": 7500,
+      "averageFps": 120.024931588146,
+      "slowestFiveSecondsFps": 119.91366216267109,
+      "longestBelow30Ms": 0,
+      "submittedFrames": 7202,
+      "displayFps": 120.00200003333389,
+      "p95Ms": 9.799999952316284,
+      "longestMs": 14.799999952316284,
+      "maxDrawCalls": 71,
+      "longestStationaryMs": 16.899999976158142,
+      "backend": "webgl2",
+      "browser": "159.0.8154.6",
+      "platform": "darwin",
+      "arch": "arm64",
+      "fromKm": "0.12 km",
+      "toKm": "0.95 km"
+    }
+  ]
+}

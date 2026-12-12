@@ -13,8 +13,8 @@ Estimates are working days for one intermediate developer, using `docs/detailed-
 | 4 | Control resistance | Plan sets target resistance; rider can raise, lower or take over. | 5 | 100% |
 | 5 | Ride a solo class | Video in sync, plan drives resistance, clock, pause, leave or finish. | 12 | 100% |
 | 6 | Browse and start a class | Class library by tier, class start with plan and ride choice. | 8 | 100% |
-| 7 | Race the ghost and bots | Browse maps, set up, ride the race HUD, finish against ghost and bots. | 15 | 100% |
-| 8 | See the race world | Three.js world with WebGPU or WebGL 2, quality tiers, panorama fallback, [Monte Zoncolan](screenshots/monte-zoncolan/2647.md), [Bathsheba](screenshots/bathsheba-barbados/2470.md), [Adelaide continuity checks](screenshots/adelaide/README.md) and [Caribana rider checks](screenshots/caribana-parade/2487.md). | 20 | 100% |
+| 7 | Race the ghost and bots | Browse maps, race your best or choose opponents, ride the race HUD, finish against ghost and bots. | 15 | 100% |
+| 8 | See the race world | Three.js world with WebGPU or WebGL 2, quality tiers, panorama fallback, [Ride One lighting](screenshots/ibiza-sunset-strip/2658.md), [Monte Zoncolan](screenshots/monte-zoncolan/2647.md), [Bathsheba](screenshots/bathsheba-barbados/2470.md), [Adelaide continuity checks](screenshots/adelaide/README.md) and [Caribana rider checks](screenshots/caribana-parade/2487.md). | 20 | 100% |
 | 9 | Sign in with an email code | Email code sign-in, stay signed in, display name, sign out, delete account. | 10 | 100% |
 | 10 | Earn XP, levels and streaks | Rides earn XP and rider levels; progress kept on the backend. | 10 | 100% |
 | 11 | See results | Results with XP, stars and personal best; unlocks celebrated. | 8 | 100% |

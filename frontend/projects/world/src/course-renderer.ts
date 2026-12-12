@@ -5105,7 +5105,7 @@ export class CourseRenderer implements WorldRenderer {
     this.lamplight(you);
     if (project) {
       const file = this.course!.file;
-      const shadow = new SunShadow(file.sun, courseLook(file), this.tier, this.drawn);
+      const shadow = new SunShadow(file.sun, courseLook(file), this.tier, this.drawn, this.sun);
       this.playerShadow = shadow;
       this.disposables.push(shadow);
       shadow.cast(you.group);
