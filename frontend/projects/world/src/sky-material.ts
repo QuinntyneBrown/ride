@@ -112,8 +112,9 @@ export function skyMaterial(
   const haze = new Color(look.haze);
   sky = mix(
     sky,
-    vec3(haze.r, haze.g, haze.b).mul(night ? 1.5 : 1.05),
-    height.mul(-9).exp().mul(0.75),
+    vec3(haze.r, haze.g, haze.b).mul(night ? 1.5 : 1),
+    // Meet the terrain fog exactly on the horizon, then expose the course palette.
+    night ? height.mul(-9).exp().mul(0.75) : smoothstep(0, 0.19, height).oneMinus(),
   );
 
   if (coastalSquall) {

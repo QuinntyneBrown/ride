@@ -1,4 +1,9 @@
-import { ibizaCourseMap, zoncolanOvaroCourseMap } from './fixtures/course';
+import {
+  adelaideCourseMap,
+  docklandsCourseMap,
+  ibizaCourseMap,
+  zoncolanOvaroCourseMap,
+} from './fixtures/course';
 import { enterCourse } from './fixtures/landmarks';
 import { expect, test } from './fixtures/test';
 
@@ -26,3 +31,34 @@ for (const [map, places] of [
     },
   );
 }
+
+// Given a sunlit road, the scenery shades the same patch as the rider moves,
+// then a new stretch comes into sunlight without dragging shade down the road.
+for (const map of [ibizaCourseMap, adelaideCourseMap]) {
+  test(
+    map.name + ' keeps scenery shade fixed to the road',
+    async ({ api, page, bluetooth, worldRide }) => {
+      await enterCourse(map, 82, { api, page, bluetooth, worldRide });
+      expect(await worldRide.drawnCourseSections('Ground')).toBeGreaterThan(0);
+      const centre = () => worldRide.coursePose('shadeCentre');
+      const first = await centre();
+      expect(first).toBeGreaterThan(82);
+      await worldRide.startAt(86);
+      await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(86, 0);
+      expect(await centre()).toBe(first);
+      await worldRide.startAt(132);
+      await expect.poll(centre).toBeGreaterThan(first!);
+    },
+  );
+}
+
+test('the night ride in Docklands keeps the street lamps as its light source', async ({
+  api,
+  page,
+  bluetooth,
+  worldRide,
+}) => {
+  await enterCourse(docklandsCourseMap, 80, { api, page, bluetooth, worldRide });
+  expect(await worldRide.coursePose('shadeCentre')).toBe(0);
+  expect(await worldRide.coursePose('shadowFigures')).toBe(0);
+});

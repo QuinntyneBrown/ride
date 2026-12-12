@@ -140,6 +140,7 @@ import type { CampolongoLifts } from './campolongo-lifts';
 import type { CabotWildlife } from './cabot-wildlife';
 import type { ParkTraffic } from './park-traffic';
 import type { ChampsParade } from './champs-parade';
+import { shadowSun } from './ride-one/sun-shadow-frame';
 import { SunShadow } from './ride-one/sun-shadow';
 import { RiderBatch } from './rider-batch';
 import { RiderBody } from './rider-body';
@@ -3106,11 +3107,6 @@ export class CourseRenderer implements WorldRenderer {
         this.bathsheba = new BathshebaCoast(photo);
         this.camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
       }
-      if (this.bathsheba || this.zoncolan) {
-        this.enableSceneryShadows();
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = PCFShadowMap;
-      }
       this.build(
         gltf.scene,
         canvas,
@@ -4738,6 +4734,24 @@ export class CourseRenderer implements WorldRenderer {
     if (this.glastonbury) Object.assign(materials, this.glastonbury.materials);
     if (this.park) Object.assign(materials, this.park.materials);
     if (this.canyon) Object.assign(materials, this.canyon.materials);
+    // Only the shared daylight road and explicitly supported custom surfaces
+    // participate. Animated light and street lamps already own their shadows.
+    let sharedRoad = false;
+    if (
+      !lamps &&
+      !this.evening &&
+      !this.course!.file.night &&
+      materials['Ground'] === ground.material
+    ) {
+      map.traverse((part) => {
+        if (part.name.split('_')[0] === 'Ground') sharedRoad = true;
+      });
+    }
+    if (sharedRoad || this.bathsheba || this.zoncolan) {
+      this.enableSceneryShadows();
+      this.renderer!.shadowMap.enabled = true;
+      this.renderer!.shadowMap.type = PCFShadowMap;
+    }
     const painted: Mesh[] = [];
     map.traverse((part) => {
       const mesh = part as Mesh;
@@ -4820,13 +4834,14 @@ export class CourseRenderer implements WorldRenderer {
       if (!material) return;
       for (const loaded of [mesh.material].flat()) loaded.dispose();
       mesh.material = material;
-      if (this.bathsheba) {
+      if (sharedRoad || this.bathsheba) {
         mesh.castShadow =
-          group === 'Foliage' ||
-          group === 'Land' ||
-          group === 'Solid' ||
-          group === 'Leaves' ||
-          group === 'Walls';
+          !material.transparent &&
+          (group === 'Foliage' ||
+            group === 'Land' ||
+            group === 'Solid' ||
+            group === 'Leaves' ||
+            group === 'Walls');
         mesh.receiveShadow = mesh.castShadow || group === 'Ground';
       }
       if (this.zoncolan) {
@@ -5020,8 +5035,7 @@ export class CourseRenderer implements WorldRenderer {
     }
 
     const fill = new HemisphereLight(look.fill[0], look.fill[1], 1.5);
-    // The low sun throws each rider's shadow long across the road: a soft dark blob, with no shadow map to draw.
-    // Each rider's shadow in the sun: a square on the road drawn with the rider's own outline, from the side or
+    // The distant field's shadows in the sun: a square on the road drawn with the rider's own outline, from the side or
     // end on as the sun stands (rider-shadow-shape.ts, shadow-silhouette.ts). Along it, away from the sun, is +z.
     const square = new PlaneGeometry(1, 1);
     square.rotateX(-Math.PI / 2);
@@ -5070,7 +5084,7 @@ export class CourseRenderer implements WorldRenderer {
     // draws their still ones.
     // A rider is lit by the course's lamps where it has them, and by its daylight where it does not.
     if (!this.lampGlow) {
-      const [x, y, z] = this.course!.file.sun;
+      const { x, y, z } = shadowSun(this.course!.file.sun);
       this.sunGlow = new SunGlow(
         new Vector3(x, y, z).normalize(),
         this.sun.color,
@@ -5536,9 +5550,9 @@ export class CourseRenderer implements WorldRenderer {
     if (centre === this.shadeCentre) return;
     this.shadeCentre = centre;
     const at = course.place(centre);
-    const [x, , z] = course.file.sun;
+    const { x, y, z } = shadowSun(course.file.sun);
     this.sun.target.position.set(at.x, at.y, at.z);
-    this.sun.position.set(at.x + x * 70, at.y + 34, at.z + z * 70);
+    this.sun.position.set(at.x + x * 70, at.y + y * 70, at.z + z * 70);
     this.sun.target.updateMatrixWorld();
     this.sun.shadow.needsUpdate = true;
   }
