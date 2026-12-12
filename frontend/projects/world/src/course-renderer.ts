@@ -2795,6 +2795,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.zoncolan = valley;
+        this.camera.setViewOffset(1, 1, 0, 0.085, 1, 1);
         this.camera.far = 42000;
         this.camera.updateProjectionMatrix();
         this.scene.add(valley.root);

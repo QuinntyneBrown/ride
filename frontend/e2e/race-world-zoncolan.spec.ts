@@ -69,9 +69,9 @@ test.describe('Ovaro road tablet', () => {
         for (const metres of [140, 2150, 4910, 9700, 10910, 12180, 4905]) {
           await worldRide.startAt(metres);
           await page.clock.runFor(96);
-          expect((await worldRide.courseBike()).rearTyreY * 768, String(metres)).toBeLessThan(
-            route!.y - 12,
-          );
+          const tyre = (await worldRide.courseBike()).rearTyreY * 768;
+          expect(tyre, String(metres)).toBeLessThan(route!.y - 12);
+          expect(tyre, String(metres)).toBeGreaterThan(route!.y - 130);
         }
         const tau = 2 * Math.PI;
         for (const rpm of [80, 100, 0]) {

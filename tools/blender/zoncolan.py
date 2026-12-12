@@ -57,7 +57,7 @@ def scenery(k):
         a,b,c,e=uv;picture(mesh,pts,((a,b),(c,b),(c,e),(a,e)))
     def card(mesh,at,w,ht,a,b):
         panel(mesh,[at(0,v,z) for v,z in ((w/2,0),(-w/2,0),(-w/2,ht),(w/2,ht))],(a,0,b,1))
-    names=(4919,4938,4980,5049,9716,12197,12228)
+    names=(4919,4931,4944,4980,5049,9716,12197,12228)
     for j,d in enumerate(range(-40,12430,11)):
         for side in (-1,1):
             if d<2210 and j%2==0:
@@ -66,6 +66,14 @@ def scenery(k):
                 art.box(at(0,side*2.95,-.14),(w*.82,5.65,ht*(.56 if idx==2 else .66)),h,stone)
                 art.roof(at(0,side*2.95,ht*(.56 if idx==2 else .66)-.14),w*.81,5.6,2.3,h,slate if idx==2 else red)
                 panel(facades,[at(x,-side*.068,z) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))],(idx/4,0,(idx+1)/4,1))
+                # Recessed shutters and pale stone sills on the gable facing uphill traffic.
+                for z in (1.1,3.55):
+                    for offset in (-1.34,1.34):
+                        bay=side*2.95+offset
+                        art.box(at(-w*.41-.03,bay,z),(.10,1.15,1.42),h,slate)
+                        art.box(at(-w*.41-.08,bay,z-.08),(.2,1.38,.12),h,cream)
+                        for edge in (-.72,.72):
+                            art.box(at(-w*.41-.04,bay+edge,z),(.1,.28,1.46),h,wood)
             if 1760<d<8970:
                 for row in range(3 if d<8050 else 1):
                     v=side*(k.rng.uniform(3.6,6.2) if row==0 else k.rng.uniform(8,14) if row==1 else k.rng.uniform(15,26));at,h=site(k,d+row*4+k.rng.uniform(-2,2),v)
@@ -91,7 +99,7 @@ def scenery(k):
                     idx=(j+row+side)%4;lift=ground(d,v)-elevation(d)
                     card(fans,lambda x,y,z:at(x,y,z+lift),4.24,2.03,idx/4,(idx+1)/4)
     for j,d in enumerate(names):
-        v=.13*(-1)**j
+        v=.68*(-1)**j
         pts=[k.road.pos(d+x,v+y,.073) for x,y in ((-1.95,1.55),(-1.95,-1.55),(1.95,-1.55),(1.95,1.55))]
         panel(chalk,pts,((j%4)/4,0,(j%4+1)/4,1))
     for j,start in enumerate((9730,9890,10062)):
