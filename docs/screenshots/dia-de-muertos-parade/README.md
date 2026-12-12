@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Alebrije float and lowriders | 5400 m | 0.12 km to 0.95 km | 120.30 | 119.97 | 9.9 ms | 24.5 ms | 63 |
 
 Reproduce from the frontend workspace with `npm run perf -- muertos-tablet --headed`.
+
+## Rider and camera review (#2564)
+
+The marigold lane leads past floats and spectators on Reforma. The lower part of the rider was hidden behind the route. The revised view shows the wheels and the shadow against the road.
+
+Compare the [course brief](../../worlds/muertos/README.md), [credited photographs and game views](../../worlds/muertos/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=QlKBD4tudpU). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2564-before-opening.jpg) | [After](2564-after-opening.jpg) |
+| Busy section near 5,520 m | [Before](2564-before-busy.jpg) | [After](2564-after-busy.jpg) |
+| First work interval | [Before](2564-before-effort.jpg) | [After](2564-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

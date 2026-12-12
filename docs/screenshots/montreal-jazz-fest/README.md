@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Place des Festivals main stage | 1630 m | 0.12 km to 0.95 km | 117.23 | 116.95 | 10.6 ms | 336.7 ms | 42 |
 
 Reproduce from the frontend workspace with `npm run perf -- montreal-tablet --headed`.
+
+## Rider and camera review (#2561)
+
+The main stage and audience filled the frame at Place des Festivals. The camera now eases back to include the bike below the crowd line without cropping the stage roof.
+
+Compare the [course brief](../../worlds/montreal/README.md), [credited photographs and game views](../../worlds/montreal/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=dUspZALq3hs). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2561-before-opening.jpg) | [After](2561-after-opening.jpg) |
+| Busy section near 1,760 m | [Before](2561-before-busy.jpg) | [After](2561-after-busy.jpg) |
+| First work interval | [Before](2561-before-effort.jpg) | [After](2561-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

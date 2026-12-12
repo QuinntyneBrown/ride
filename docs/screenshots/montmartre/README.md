@@ -32,3 +32,17 @@ Fixes to how the road bends and climbs here (L2-101 AC6, L2-110 AC9), from the s
 | Capture | Fix |
 | --- | --- |
 | [026 · The paint lies on the butte's cobbles](bend-026-paint-on-the-butte.jpg) | The fans' WATTZUP and VAS-Y painted on the cobbled lanes up the butte were laid level, so on the 7–8% climb to the Sacré-Cœur they sank into the setts. They now lie along the slope, and the props behind the rider stand on the road there. |
+
+## Rider and camera review (#2560)
+
+At Place du Tertre the original view cut the rider off at the waist. The wider lens shows the cobbles under the wheels as well as the cafe fronts around the square.
+
+Compare the [course brief](../../worlds/montmartre/README.md), [credited photographs and game views](../../worlds/montmartre/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=gsWbhnCQZ7s). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2560-before-opening.jpg) | [After](2560-after-opening.jpg) |
+| Busy section near 4,380 m | [Before](2560-before-busy.jpg) | [After](2560-after-busy.jpg) |
+| First work interval | [Before](2560-before-effort.jpg) | [After](2560-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
