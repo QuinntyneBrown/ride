@@ -56,6 +56,12 @@ export interface RiderModel {
 
 // The bike, in metres: a 56 cm road frame on 700c wheels. Rear axle at +z.
 const WHEEL = 0.34;
+export const WHEELS = {
+  axleHeight: WHEEL,
+  axle: 0.5,
+  rimFrom: (WHEEL - 0.024) * 0.8,
+  hub: 0.012,
+} as const;
 const REAR = new Vector3(0, WHEEL, 0.5);
 const FRONT = new Vector3(0, WHEEL, -0.5);
 const BB = new Vector3(0, 0.28, 0.09);
@@ -393,8 +399,8 @@ export class CourseCyclistKit {
    * A rider in `jersey`, race `number` pinned to their back; `lit` false leaves their bike's lights off. `detail`
    * is how finely they are made, 1 for the finest: less for a rider seen from further off or on a slower device.
    */
-  make(jersey: Color, number: number, lit = true, detail = 1): RiderModel {
-    return new CourseCyclist(this, this.plain, jersey, number, lit, detail);
+  make(jersey: Color, number: number, lit = true, detail = 1, project = false): RiderModel {
+    return new CourseCyclist(this, this.plain, jersey, number, lit, detail, project);
   }
 
   /** How shaded each vertex of a rider's still meshes is (rider-shade.ts), by the meshes' sizes. */
@@ -511,6 +517,7 @@ class CourseCyclist implements RiderModel {
     number: number,
     lit: boolean,
     detail: number,
+    project: boolean,
   ) {
     // Everything made from here to the end of this rider is made this finely.
     fineness = detail;
@@ -530,7 +537,7 @@ class CourseCyclist implements RiderModel {
     // The body: one skin on its own bones, the finer of its two finenesses for a rider made finely enough. Its
     // trunk and sleeves are drawn with the rider's own kit (its panels, pockets and lettering); the rest is painted
     // in their skin, their shorts, their socks, their gloves and their hair.
-    const body = kit.body.make(detail >= FINE_BODY);
+    const body = kit.body.make(detail >= FINE_BODY, project);
     const fabric = new MeshStandardMaterial({
       map: kitTexture(jersey, look.design, new Color(look.trim), number, kit.pursuit),
       roughness: 0.62,

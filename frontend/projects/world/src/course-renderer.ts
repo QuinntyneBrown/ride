@@ -140,6 +140,7 @@ import type { CampolongoLifts } from './campolongo-lifts';
 import type { CabotWildlife } from './cabot-wildlife';
 import type { ParkTraffic } from './park-traffic';
 import type { ChampsParade } from './champs-parade';
+import { SunShadow } from './ride-one/sun-shadow';
 import { RiderBatch } from './rider-batch';
 import { RiderBody } from './rider-body';
 import { bendLean } from './rider-lean';
@@ -766,6 +767,7 @@ export class CourseRenderer implements WorldRenderer {
   private readonly sun = new DirectionalLight(0xff9a5a, 2.6);
   private sky: Object3D | null = null;
   /** How long the riders' shadows in the sun lie on the road, in metres. */
+  private playerShadow: SunShadow | null = null;
   private shadowLong = 3.4;
   /** Moves the sky's cloud on to a second of the ride's clock. */
   private skyClock: ((seconds: number) => void) | null = null;
@@ -876,6 +878,9 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    shadowFigures: 0,
+    shadowReach: 0,
+    shadowOff: 0,
     shadowTiltDegrees: null as number | null,
     rearTyreY: null as number | null,
     crankRadians: 0,
@@ -4324,6 +4329,7 @@ export class CourseRenderer implements WorldRenderer {
     this.galibier = null;
     this.gardena = null;
     this.shadows.clear();
+    this.playerShadow = null;
     this.casting.clear();
     this.lampShadows = null;
     this.blob = null;
@@ -5051,7 +5057,14 @@ export class CourseRenderer implements WorldRenderer {
     // The rider wears the You jersey of the race board (L2-060).
     // The rider the camera follows is made as finely as the device's tier allows; the others, seen from further
     // off, more coarsely (RIDER_DETAIL, OTHERS_DETAIL).
-    const you = kit.make(jerseyColour(canvas, 'you'), 4, true, RIDER_DETAIL[this.tier] ?? 1);
+    const project = !this.lampShadows && !this.course!.file.night;
+    const you = kit.make(
+      jerseyColour(canvas, 'you'),
+      4,
+      true,
+      RIDER_DETAIL[this.tier] ?? 1,
+      project,
+    );
     this.you = you;
     // Every rider's moving parts of a plain colour are drawn by one batch (rider-batch.ts), in the material that
     // draws their still ones.
@@ -5076,7 +5089,14 @@ export class CourseRenderer implements WorldRenderer {
     this.disposables.push(this.riderBatch);
     this.riderBatch.add(you);
     this.lamplight(you);
-    this.shadow(you);
+    if (project) {
+      const file = this.course!.file;
+      const shadow = new SunShadow(file.sun, courseLook(file), this.tier, this.drawn);
+      this.playerShadow = shadow;
+      this.disposables.push(shadow);
+      shadow.cast(you.group);
+      this.scene.add(shadow.mesh);
+    } else this.shadow(you);
     if (this.sun.castShadow)
       you.group.traverse((part) => {
         part.receiveShadow = true;
@@ -5133,6 +5153,7 @@ export class CourseRenderer implements WorldRenderer {
       'YXZ',
     );
     if (this.casting.has(cyclist) && cyclist.group.visible) this.lampShadows?.add(metres, lane);
+    if (cyclist === this.you) this.playerShadow?.at(at, metres, this.course!, lane);
     // The shadow lies on the road, stretched away from the sun.
     const shadow = this.shadows.get(cyclist);
     if (shadow) {
@@ -5829,6 +5850,7 @@ export class CourseRenderer implements WorldRenderer {
     const renderer = this.renderer;
     if (!renderer) return;
     if (this.pinned) renderer.info.reset();
+    this.playerShadow?.draw(renderer, this.scene);
     if (this.pipeline && TIERS[this.tier]!.bloom) this.pipeline.render();
     else renderer.render(this.scene, this.camera);
     if (this.pinned) this.report(renderer);
@@ -6169,6 +6191,7 @@ export class CourseRenderer implements WorldRenderer {
 
   private step(by: number): void {
     this.tier += by;
+    this.playerShadow?.detail(this.tier);
     this.resize(...this.size);
   }
 }

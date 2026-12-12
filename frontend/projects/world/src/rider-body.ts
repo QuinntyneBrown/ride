@@ -6,6 +6,7 @@
 import { riderClips } from './rider-clips';
 export { TURN_SECONDS } from './rider-clips';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FIGURE_LAYER, NO_SHADOW } from './ride-one/sun-shadow-frame';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import {
   type AnimationClip,
@@ -62,16 +63,27 @@ export class RiderBody {
   }
 
   /** A body for one rider, the finer of the two where `fine`. */
-  make(fine: boolean): RiderBodyParts {
+  make(fine: boolean, project = false): RiderBodyParts {
     const root = clone(this.scene);
     // The file holds both finenesses on the one armature: this rider keeps one.
-    root.getObjectByName(fine ? 'body-coarse' : 'body')?.removeFromParent();
+    // A rider made finely keeps the coarse one too, unseen: it throws their shadow (sun-shadow.ts), which needs a
+    // quarter of the triangles to be the same shape on the road.
+    const coarse = fine && project ? root.getObjectByName('body-coarse') : null;
+    if (!coarse) root.getObjectByName(fine ? 'body-coarse' : 'body')?.removeFromParent();
     let kit: SkinnedMesh | null = null;
     let plain: SkinnedMesh | null = null;
     const owned: { dispose(): void }[] = [];
     root.traverse((child) => {
       const mesh = child as SkinnedMesh;
       if (!mesh.isSkinnedMesh) return;
+      mesh.frustumCulled = false;
+      if (coarse && (mesh === coarse || mesh.parent === coarse)) {
+        // Drawn for the shadow's figure and by nothing else; it follows the same bones.
+        mesh.layers.set(FIGURE_LAYER);
+        owned.push(mesh.skeleton);
+        return;
+      }
+      if (coarse) mesh.userData[NO_SHADOW] = true;
       // The rider's own copy: their colours are painted in its vertices.
       mesh.geometry = mesh.geometry.clone();
       // It is wherever its bones are, which is not where it was made.

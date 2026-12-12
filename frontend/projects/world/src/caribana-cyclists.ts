@@ -1,7 +1,7 @@
 import type { Color, Material, Mesh } from 'three/webgpu';
 import type { Cyclist } from './world-cyclist';
-import { CourseCyclistKit } from './ride-one/course-cyclist';
-import { RiderBody } from './ride-one/rider-body';
+import { CourseCyclistKit } from './course-cyclist';
+import { RiderBody } from './rider-body';
 
 export type SceneRider = Pick<Cyclist, 'group' | 'pose' | 'wheelBlur' | 'setCastShadow'>;
 

@@ -17,6 +17,7 @@ const metal = !process.env['CI'] && process.platform === 'darwin';
 const worldSpecs = [
   '**/race-world*.spec.ts',
   '**/race-course.spec.ts',
+  '**/race-effort.spec.ts',
   '**/pursuit-timing.spec.ts',
   '**/coastal-boats.spec.ts',
 ];
