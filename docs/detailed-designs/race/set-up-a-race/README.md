@@ -1,5 +1,9 @@
 # Set up a race
 
+## Personal best (#2658)
+
+Show an outline “Race your best” action above Race against when a best is available and the main action would start a different mode. Reuse the existing solo choice, planner and navigation to retain light, fullscreen and bike checks. The solo HUD already shows the gap and Results offers Race it again.
+
 ## Overview
 
 Race Setup (`/race/:mapId`) is the screen between choosing a map and riding it. It shows the

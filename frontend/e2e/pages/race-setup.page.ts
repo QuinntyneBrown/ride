@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 /** Race Setup at `/race/:mapId` (docs/mocks/pages/race-setup/). */
 export class RaceSetupPage {
+  readonly raceBest: Locator;
   readonly back: Locator;
   readonly photo: Locator;
   readonly title: Locator;
@@ -21,6 +22,7 @@ export class RaceSetupPage {
   readonly start: Locator;
 
   constructor(private readonly page: Page) {
+    this.raceBest = page.getByRole('button', { name: 'Race your best', exact: true });
     this.back = page.locator('.setup-header').getByRole('link', { name: 'Maps' });
     this.photo = page.locator('.setup-map__photo img');
     this.title = page.getByRole('heading', { level: 1 });

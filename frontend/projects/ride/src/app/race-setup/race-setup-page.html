@@ -20,6 +20,18 @@
           @if (store.goal(); as goal) {
             <wz-setup-goal [goal]="goal.goal" [opens]="goal.opens" />
           }
+          @if (store.bestSeconds() !== null && store.mode() !== 'solo') {
+            <button
+              wz-button
+              type="button"
+              variant="outline"
+              size="lg"
+              [block]="true"
+              (click)="store.startBest()"
+            >
+              Race your best
+            </button>
+          }
           <h2 class="setup-ride__title" id="race-against">Race against</h2>
           <wz-mode-options
             [options]="store.modes()"
