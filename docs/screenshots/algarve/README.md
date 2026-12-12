@@ -13,3 +13,17 @@ Caribana keeps buildings readable behind its foreground spectators. Here the roa
 ## Moving-frame measurement
 
 The race crossed the arch, cave and cape during the 60-second sample from 0.12 to 0.95 km. The renderer submitted 120.04 frames/s, and independent display callbacks averaged 119.58/s. The p95 interval between submissions was 9.80 ms, the longest interval was 161.90 ms and draw calls peaked at 21. The average met the nominal 60 FPS criterion, with one long stall still present in the sample. Headed Chromium 159.0.8154.6 ran on an Apple M5 Pro with 24 GB RAM at 1024 × 768, DPR 1, Low/WebGL 2 and 4× CPU throttling after a nine-second warm-up. The GPU ran at its normal speed.
+
+## Rider and camera review (#2457)
+
+On the right bend the ghost and the rider overlapped the pale shoulder in the lower part of the view. The wider view shows both bikes against dark tarmac and leaves the bend visible. The coastal photographs show much stronger separation between water and sandstone than this particular turn does. The arch and turquoise water are clearer on the earlier headland approach above. The Lagos previews mostly show the beach.
+
+Compare the [course brief](../../worlds/algarve/README.md), [credited photographs and game views](../../worlds/algarve/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=-rqZ354fpJY). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2457-before-opening.jpg) | [After](2457-after-opening.jpg) |
+| Busy section near 530 m | [Before](2457-before-busy.jpg) | [After](2457-after-busy.jpg) |
+| First work interval | [Before](2457-before-effort.jpg) | [After](2457-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

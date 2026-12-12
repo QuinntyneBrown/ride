@@ -21,3 +21,17 @@ Headed Chromium 159.0.8154.6 running WebGL 2 on an Apple M5 Pro, DPR 1, touch em
 | Herengracht bridge | 120.30 | 119.88 | 9.8 ms | 45.1 ms | 43 |
 
 From the frontend workspace run `npm run perf -- 'amsterdam-(tablet|views)\.perf\.ts$' --headed` against the production build. To capture the earlier world, serve the main-branch build on the configured E2E port and set `AMSTERDAM_CAPTURE=before`.
+
+## Rider and camera review (#2459)
+
+The rush-hour footage shows cyclists framed by close brick façades. The brick paving previously disappeared behind the panel before the back wheel met it. The bridge view now shows the wheel on the bricks and preserves the canal edge to the left and gables to the right.
+
+Compare the [course brief](../../worlds/amsterdam/README.md), [credited photographs and game views](../../worlds/amsterdam/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=GJV5vEFe9d4). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2459-before-opening.jpg) | [After](2459-after-opening.jpg) |
+| Busy section near 130 m | [Before](2459-before-busy.jpg) | [After](2459-after-busy.jpg) |
+| First work interval | [Before](2459-before-effort.jpg) | [After](2459-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -21,3 +21,17 @@ Headed Chromium 159.0.8154.6 on an Apple M5 Pro with 24 GB, macOS arm64. Simulat
 | Dutch corner | 120.23 | 120.00 | 9.90 | 15.70 | 49 |
 
 Run from `frontend/` with `npm run perf -- 'alpe-tablet\.perf\.ts$' --headed`. For the four HUD views use `npm run perf -- 'alpe-views\.perf\.ts$' --headed`. The baseline uses the previous production build and the same simulated bike, catalogue fixture, distances and viewport.
+
+## Rider and camera review (#2458)
+
+The Dutch Corner crowd in the Tour previews makes the road feel narrow. At the old distance the jersey covered most of the painted lettering. Now the lettering runs out on both sides and the orange spectators frame the turn. The numbered bend and stacked road are easier to identify in the wider scenery views above.
+
+Compare the [course brief](../../worlds/alpe/README.md), [credited photographs and game views](../../worlds/alpe/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=ogryZJbKiZc). The previews provide context only. The game references informed the space around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2458-before-opening.jpg) | [After](2458-after-opening.jpg) |
+| Busy section near 4,860 m | [Before](2458-before-busy.jpg) | [After](2458-after-busy.jpg) |
+| First work interval | [Before](2458-before-effort.jpg) | [After](2458-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
