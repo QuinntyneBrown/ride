@@ -958,6 +958,8 @@ export class CourseRenderer implements WorldRenderer {
     coralWashRadius: 0,
     shadeCentre: 0,
     headlandX: 0,
+    cascadeArea: 0,
+    sideLandmarkX: null as number | null,
     reefCrest: null as number | null,
     eveningLight: null as number | null,
     ferryX: null as number | null,
@@ -2181,7 +2183,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.seaPoint = detail;
         this.camera.far = 21500;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(detail.root);
         this.disposables.push(detail);
       }
@@ -2195,7 +2197,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.sellaClimb = detail;
         this.camera.far = 21500;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(detail.root);
         this.disposables.push(detail);
       }
@@ -2208,6 +2210,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.sellaRonda = detail;
+        landmarkLens(this.camera);
         this.scene.add(detail.root);
         this.disposables.push(detail);
       }
@@ -2220,6 +2223,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.serpentine = lake;
+        landmarkLens(this.camera);
         this.scene.add(lake.root);
         this.disposables.push(lake);
       }
@@ -2232,6 +2236,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.downs = downs;
+        landmarkLens(this.camera);
         this.scene.add(downs.root);
         this.disposables.push(downs);
       }
@@ -2244,6 +2249,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.sanFrancisco = city;
+        landmarkLens(this.camera);
         this.scene.add(city.root);
         this.disposables.push(city);
       }
@@ -2256,6 +2262,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.tokyo = tokyo;
+        landmarkLens(this.camera);
         this.scene.add(tokyo.root);
         this.disposables.push(tokyo);
       }
@@ -2268,6 +2275,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.silverstone = track;
+        landmarkLens(this.camera);
         this.scene.add(track.root);
         this.disposables.push(track);
       }
@@ -2280,6 +2288,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.skye = glen;
+        landmarkLens(this.camera);
         this.scene.add(glen.root);
         this.disposables.push(glen);
       }
@@ -2292,6 +2301,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.khaoSan = street;
+        landmarkLens(this.camera);
         this.scene.add(street.root);
         this.disposables.push(street);
       }
@@ -2304,6 +2314,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.southBeachDrive = ocean;
+        landmarkLens(this.camera);
         this.scene.add(ocean.root);
         this.disposables.push(ocean);
       }
@@ -2316,6 +2327,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.stampede = park;
+        landmarkLens(this.camera);
         this.scene.add(park.root);
         this.disposables.push(park);
       }
@@ -5330,20 +5342,22 @@ export class CourseRenderer implements WorldRenderer {
               3.3 * lagoon,
             this.there,
           );
+    if (this.rivieraRace || this.downs) {
+      // The Poggio hairpins shorten the chord. On Seven Sisters the road
+      // winds across the downs, stretching it beyond the station interval.
+      const rider = course.place(metres, 0, this.here);
+      const eye = this.camera.position;
+      const dx = eye.x - rider.x;
+      const dz = eye.z - rider.z;
+      const chord = Math.hypot(dx, dz);
+      if (chord > 0) {
+        eye.x = rider.x + dx * (follow / chord);
+        eye.z = rider.z + dz * (follow / chord);
+      }
+    }
     if (steepBends) {
       // Follow the slope under the bike before tilting up to a steeper ramp ahead.
       const rider = course.place(metres, 0, this.here);
-      if (this.rivieraRace) {
-        // On the Poggio hairpins the chord is shorter than the road behind the bike.
-        const eye = this.camera.position;
-        const dx = eye.x - rider.x;
-        const dz = eye.z - rider.z;
-        const chord = Math.hypot(dx, dz);
-        if (chord > 0) {
-          eye.x = rider.x + dx * (follow / chord);
-          eye.z = rider.z + dz * (follow / chord);
-        }
-      }
       const grade = (rider.y - this.camera.position.y + up) / follow;
       ahead.y = Math.min(ahead.y, rider.y + lookAhead * grade + 0.45);
     }
@@ -5362,12 +5376,6 @@ export class CourseRenderer implements WorldRenderer {
       const rider = course.place(metres, 0, this.here);
       roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
-    this.sellaRonda?.frameView(metres, this.camera.position, ahead);
-    this.serpentine?.frameView(metres, this.camera.position, ahead);
-    this.downs?.frameView(metres, this.camera.position, ahead);
-    this.sanFrancisco?.frameView(metres, this.camera.position, ahead);
-    this.southBeachDrive?.frameView(metres, this.camera.position, ahead);
-    this.stampede?.frameView(metres, this.camera.position, ahead);
     this.seawall?.frameView(metres, this.camera.position, ahead);
     this.hospiceRoad?.frameView(metres, this.camera.position, ahead);
     this.stelvio?.frameView(metres, this.camera.position, ahead);
@@ -5467,11 +5475,19 @@ export class CourseRenderer implements WorldRenderer {
       this.cactusForest?.sightline(metres, this.camera.position, ahead);
       this.rioParade?.sightline(metres, this.camera.position, ahead);
       this.pacificPark?.sightline(metres, this.camera.position, ahead);
+      this.seaPoint?.sightline(metres, this.camera.position, ahead);
+      this.sellaClimb?.sightline(metres, this.camera.position, ahead);
+      this.sellaRonda?.frameView(metres, this.camera.position, ahead);
+      this.serpentine?.frameView(metres, this.camera.position, ahead);
+      this.downs?.frameView(metres, this.camera.position, ahead);
+      this.sanFrancisco?.frameView(metres, this.camera.position, ahead);
+      this.tokyo?.frameView(metres, this.camera.position, ahead);
+      this.silverstone?.frameView(metres, this.camera.position, ahead);
+      this.skye?.frameView(metres, this.camera.position, ahead);
+      this.khaoSan?.frameView(metres, this.camera.position, ahead);
+      this.southBeachDrive?.frameView(metres, this.camera.position, ahead);
+      this.stampede?.frameView(metres, this.camera.position, ahead);
     }
-    this.tokyo?.frameView(metres, this.camera.position, ahead);
-    this.silverstone?.frameView(metres, this.camera.position, ahead);
-    this.skye?.frameView(metres, this.camera.position, ahead);
-    this.khaoSan?.frameView(metres, this.camera.position, ahead);
     this.trainingHighlands?.sightline(metres, this.camera.position, ahead);
     if (!reducedMotion && this.holi && Math.abs(metres - 2920) < 100) {
       const palace = Math.max(0, 1 - Math.abs(metres - 2920) / 100);
@@ -5493,8 +5509,6 @@ export class CourseRenderer implements WorldRenderer {
       this.jouvert?.aim(metres, this.camera.position, ahead);
       this.climbers?.aim(metres, this.camera.position, ahead);
     }
-    this.seaPoint?.sightline(metres, this.camera.position, ahead);
-    this.sellaClimb?.sightline(metres, this.camera.position, ahead);
     this.camera.lookAt(
       ahead.x,
       ahead.y + (calobra ? 1.2 : this.arena ? 2.45 : LOOK_UP) + rise - Math.abs(shoulder) * 0.12,
@@ -5864,7 +5878,11 @@ export class CourseRenderer implements WorldRenderer {
     // test that watches the frame rate is not measuring its own report.
     const drawn = this.drawn;
     for (const group in drawn.groups) drawn.groups[group] = 0;
+    drawn.cascadeArea = 0;
     for (const { mesh, group } of this.chunks) {
+      if (mesh.visible && group === 'FairyPools' && this.skye) {
+        drawn.cascadeArea += this.skye.projectedArea(mesh, this.camera, this.projected);
+      }
       if (mesh.visible) drawn.groups[group] = (drawn.groups[group] ?? 0) + 1;
     }
     const ghost = this.riders.get('ghost');
@@ -6025,6 +6043,15 @@ export class CourseRenderer implements WorldRenderer {
     drawn.drawCalls = renderer.info.render.drawCalls;
     drawn.triangles = renderer.info.render.triangles;
     if (this.sellaRonda) Object.assign(drawn, this.sellaRonda.report());
+    const side =
+      this.serpentine?.sideLandmark ??
+      this.skye?.sideLandmark ??
+      this.khaoSan?.sideLandmark ??
+      this.stampede?.sideLandmark;
+    if (side) {
+      const point = this.projected.set(side.x, side.y, side.z).project(this.camera);
+      drawn.sideLandmarkX = Math.abs(point.z) <= 1 ? (1 + point.x) / 2 : null;
+    }
     if (this.serpentine) Object.assign(drawn, this.serpentine.report());
     if (this.downs) Object.assign(drawn, this.downs.report());
     if (this.sanFrancisco) Object.assign(drawn, this.sanFrancisco.report());

@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   Color,
@@ -241,18 +242,9 @@ export class SellaRondaRide {
       site.z += (680 * oz) / horizontal;
       site.y += 86;
     }
-    const dx = site.x - rider.x,
-      dz = site.z - rider.z;
-    const distance = Math.max(1, Math.hypot(dx, dz));
     const u = Math.min(1, (58 - Math.abs(view[0] - metres)) / 24);
     const w = u * u * (3 - 2 * u);
-    camera.x += (rider.x - (5.2 * dx) / distance - camera.x) * w;
-    camera.z += (rider.z - (5.2 * dz) / distance - camera.z) * w;
-    camera.y += (rider.y + 2.6 - camera.y) * w;
-    ahead.x += (rider.x + (14 * dx) / distance - ahead.x) * w;
-    ahead.z += (rider.z + (14 * dz) / distance - ahead.z) * w;
-    ahead.y +=
-      (rider.y + 1.7 + (19 * (site.y + view[3] - rider.y - 2.6)) / (distance + 5.2) - ahead.y) * w;
+    aimAtLandmark(camera, ahead, rider, site, w, view[3], 2.6, 5.2, 19);
   }
   report() {
     return this.reads;

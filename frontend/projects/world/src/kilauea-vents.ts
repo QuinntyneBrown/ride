@@ -233,7 +233,7 @@ export class KilaueaVents {
       crater ? 3.7 : 0,
       station === 5680 ? 0.6 : crater ? -0.85 : 0,
       crater ? 8.5 : 5.55,
-      crater,
+      crater ? 'panorama' : 'forward',
     );
   }
   report(camera: PerspectiveCamera) {

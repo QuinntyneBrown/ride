@@ -31,6 +31,11 @@ import {
   saguaroCourseMap,
   sambadromeCourseMap,
   santamonicaCourseMap,
+  seaPointCourseMap,
+  sellaCourseMap,
+  serpentineCourseMap,
+  sevenSistersCourseMap,
+  sfhillsCourseMap,
   zoncolanOvaroCourseMap,
 } from './fixtures/course';
 import { prairieCourseMap } from './fixtures/race-effort';
@@ -179,6 +184,41 @@ for (const [map, samples] of [
     ],
   ],
   [santamonicaCourseMap, [[80, 80]]],
+  [
+    seaPointCourseMap,
+    [
+      [80, 120],
+      [1940, 120],
+    ],
+  ],
+  [
+    sellaCourseMap,
+    [
+      [80, 110],
+      [9740, 110],
+    ],
+  ],
+  [
+    serpentineCourseMap,
+    [
+      [80, 90],
+      [4510, 90],
+    ],
+  ],
+  [
+    sevenSistersCourseMap,
+    [
+      [100, 95],
+      [5450, 95],
+    ],
+  ],
+  [
+    sfhillsCourseMap,
+    [
+      [100, 100],
+      [6720, 100],
+    ],
+  ],
 ] as const) {
   test(
     map.name + ' keeps the tyres and shadow on the paving',
