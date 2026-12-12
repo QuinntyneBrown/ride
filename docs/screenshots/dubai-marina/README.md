@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Marina Walk cafés and sprint crowds | 3300 m | 0.12 km to 0.95 km | 120.29 | 120.00 | 9.8 ms | 18.6 ms | 105 |
 
 Reproduce from the frontend workspace with `npm run perf -- dubai-tablet --headed`.
+
+## Rider and camera review (#2508)
+
+The walking preview shows how the tower fronts enclose the promenade. Retaining a 2.55 m eye height keeps the crowd barriers converging ahead. The smaller grid zoom exposes the tiled surface and shadow beneath the rear wheel.
+
+Compare the [course brief](../../worlds/dubai/README.md), [credited photographs and game views](../../worlds/dubai/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=K0IuKApxCUk). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2508-before-opening.jpg) | [After](2508-after-opening.jpg) |
+| Busy section near 3,500 m | [Before](2508-before-busy.jpg) | [After](2508-after-busy.jpg) |
+| First work interval | [Before](2508-before-effort.jpg) | [After](2508-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

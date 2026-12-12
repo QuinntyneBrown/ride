@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Quay, pasty shops and waterfront visitors | 640 m | 0.12 km to 0.95 km | 119.98 | 119.87 | 9.8 ms | 53.6 ms | 47 |
 
 Reproduce from the frontend workspace with `npm run perf -- cornwall-tablet --headed`.
+
+## Rider and camera review (#2500)
+
+The harbour preview shows how closely traffic and pedestrians share the quay. In the original first turn the rear wheel disappeared under the route. The revised view shows the lean against the kerb while keeping the visitors to the right of the rider on the waterfront.
+
+Compare the [course brief](../../worlds/cornwall/README.md), [credited photographs and game views](../../worlds/cornwall/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=jb_FFn14g2E). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2500-before-opening.jpg) | [After](2500-after-opening.jpg) |
+| Busy section near 840 m | [Before](2500-before-busy.jpg) | [After](2500-after-busy.jpg) |
+| First work interval | [Before](2500-before-effort.jpg) | [After](2500-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

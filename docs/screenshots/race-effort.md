@@ -27,6 +27,12 @@ The original camera put the tyre at 672–840 px on the 12 opening grids. Both t
 
 The three raised paths retain their eye heights and use the standard vertical lens shift. Coney Island follows at 5 m. Copacabana and Copenhagen follow at 4.4 m. All 12 stage, control and audio checks passed. The crank checks cover the Tidal Basin loop at 63, 78, 85 and 110 rpm and Cliffside Coast at 70, 72 and 98 rpm.
 
+## Cornish Harbour through Mount Etna
+
+On all 12 grids the original contact point fell below the 768 px viewport, at 810 to 1,014 px. The 13 clearance checks now pass, including both Cypress overlooks with normal and reduced motion. All 28 local movement and pause tests passed. All 12 courses passed the stage target, resistance, music and pause checks. Measured pedal rotation and coasting passed at 65 and 100 rpm on Marine Drive and at 80 and 93 rpm on Etna.
+
+Seven roads use the standard 4.25 m distance. Cypress follows at 4.4 m and eases back another 1.2 m as the eye rises 0.52 m at the overlooks. Reduced motion suppresses both changes. Dubai, Edinburgh, Engadin and Etna retain their elevated eye heights and follow at 5.35, 5.1, 5.55 and 5.2 m respectively. All use the standard 19% lens shift.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.
