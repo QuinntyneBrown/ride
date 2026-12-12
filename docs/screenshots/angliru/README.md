@@ -8,7 +8,7 @@ The live 3D world behind the ride HUD for [5 Gruelling Minutes](http://localhost
 
 ## Reproducing a capture
 
-Build the app (`npm run build` in `frontend/`), serve `dist/wattzup/browser` on port 4300 with `node scripts/serve-dist.mjs 4300`, open `/classes/5-gruelling-minutes?simulate`, click **Ride in Angliru**, wait for `/world`, let the scene settle for eight seconds and capture the viewport at 1440 × 900.
+Build the app (`npm run build` in `frontend/`), serve `dist/ride/browser` on port 4300 with `node scripts/serve-dist.mjs 4300`, open `/classes/5-gruelling-minutes?simulate`, click **Ride in Angliru**, wait for `/world`, let the scene settle for eight seconds and capture the viewport at 1440 × 900.
 
 ## Bends and elevation
 

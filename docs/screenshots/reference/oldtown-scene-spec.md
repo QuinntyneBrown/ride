@@ -6,7 +6,7 @@ on the render-quality rubric). It records what Old Town draws, where, how big, i
 and why, down to the pot plants by the front doors, so a new world can be built to the same
 standard with the same structure.
 
-Source of truth: `frontend/projects/wattzup/src/app/core/world-oldtown.ts` (the street),
+Source of truth: `frontend/projects/ride/src/app/core/world-oldtown.ts` (the street),
 `world-renderer.ts` (sky, light, road, camera, riders), `pacers.ts`, `world-cyclist.ts`,
 `worlds.ts` and `world-kit.ts` (the shared pieces new worlds build on). Where this document and
 the code disagree, the code wins; fix the document.

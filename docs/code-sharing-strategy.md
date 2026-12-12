@@ -2,8 +2,8 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-26
-- **Covers:** Telo Ride (`wattzup`), Telo Ride 1 (`ride-one`) and Gattsby (`gattsby`)
-- **Kept in:** `wattzup/docs/` until the kit repositories exist; it then moves to them, and each app keeps
+- **Covers:** Telo Ride (`ride`), Telo Ride 1 (`ride-one`) and Gattsby (`gattsby`)
+- **Kept in:** `ride/docs/` until the kit repositories exist; it then moves to them, and each app keeps
   only its own ADR (section 12).
 - **Decided by the owner:** the kits are mounted as git submodules, with no npm packages; Telo Ride 1's
   build of Ibiza Sunset Strip is the course.
@@ -20,7 +20,7 @@
    textures and its scenery code. Telo Ride 1 mounts the worlds kit and not the courses kit, so it holds
    Ibiza Sunset Strip and nothing else, and sharing does not change what Telo Ride 1 is.
 4. **One cyclist.** The rider (`rider.glb`, `RiderBody`, `CourseCyclistKit` and the look, lean, stance and
-   shadow helpers) is one library. The copy vendored at `wattzup/frontend/projects/world/src/ride-one/` and
+   shadow helpers) is one library. The copy vendored at `ride/frontend/projects/world/src/ride-one/` and
    the fork beside it are deleted.
 5. **One renderer core, with course plugins.** The 141 KB `course-renderer.ts` in Telo Ride and the 39 KB
    one in Telo Ride 1 are reconciled into a core that knows no course by name. A course's scenery arrives
@@ -41,7 +41,7 @@ Measured on 2026-11-26 from the three checkouts.
 
 ### 2.1 The worlds and the cyclist
 
-| Fact | Telo Ride (`wattzup`) | Telo Ride 1 (`ride-one`) |
+| Fact | Telo Ride (`ride`) | Telo Ride 1 (`ride-one`) |
 | --- | --- | --- |
 | `world` library | 345 source files, 138,905 lines of non-test TypeScript | 58 source files, 5,938 lines |
 | of which `main`'s street scenes (`world-*.ts`) | 103 files, 103,131 lines | none (removed by ADR 0047) |

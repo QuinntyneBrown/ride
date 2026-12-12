@@ -83,12 +83,12 @@ Each of these is a place where the design, the redesign plan, and `docs/specs/` 
 disagree. None of them was settled quietly; the mocks follow the design.
 
 1. **Product name.** The design is branded *Telo Ride* (“from the Telo family”, signal orange,
-   Barlow Condensed). The repository, specs and `AGENTS.md` say *Wattzup*. The mocks use Telo Ride.
+   Barlow Condensed). The repository is `ride`.
 2. **The progression system has no requirements.** XP, levels, stars, map unlocks, class tiers, race
    modes, the race lobby and race results are not in `docs/specs/L2.md`. Screens built only on them
    (Home, the progression parts of Map Select and Results) carry no requirement IDs yet.
 3. **A backend.** The plan designs live peer racing and group classes against a .NET realtime
-   backend (SignalR). ADR 0019 says Wattzup has no backend, and L2-112 to L2-127 describe a group
+   backend (SignalR). ADR 0025 supersedes the earlier no-backend decision, and L2-112 to L2-127 describe a group
    ride *service option*. The prototype simulates peers.
 4. **Progress and Session Summary are gone.** The plan says Profile replaces them. L2-084 to L2-087
    (ending a ride opens its summary, the Progress page, streaks and achievements) need rewriting

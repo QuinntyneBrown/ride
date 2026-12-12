@@ -1,6 +1,6 @@
-# Contributing to Wattzup
+# Contributing to Telo Ride
 
-Thank you for your interest in Wattzup. This guide explains how to propose a change and what a
+Thank you for your interest in Telo Ride. This guide explains how to propose a change and what a
 pull request needs before it can be merged.
 
 By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
@@ -40,15 +40,13 @@ Security vulnerabilities are never reported in a public issue; see [`SECURITY.md
 3. For anything larger than a small fix, open an issue first so the approach can be agreed before
    you write code.
 
-Every change serves what Wattzup is for: turning an Echelon bike into a live training display,
-with real-time cadence, speed and resistance and interval workouts that set the resistance for
-the rider. A change that cannot be traced back to that does not belong here.
+Every change serves Telo Ride’s purpose of turning a smart bike at home into a game.
 
 Use the words the requirements use (`docs/specs/`) in code, docs and UI; do not invent synonyms.
 
 ## How a change is made
 
-Wattzup is built requirement first and test first.
+Telo Ride is built requirement first and test first.
 
 1. **Requirement.** Every change to production behaviour has a requirement with acceptance
    criteria in `docs/specs/`.
@@ -87,9 +85,9 @@ there as the reference for behaviour.
 - Selectors use `wz-*`; class, file and folder names omit the prefix.
 - Presentation components go in the `components` library, named as in the design system, and
   take inputs and emit outputs; the contracts and their types go in the `api` library; their
-  in-browser implementations (protocol, Web Bluetooth, engine, storage) in the `browser` library;
-  everything else is the `wattzup` app (`frontend/projects/`, ADR 0013).
-- Only `@wattzup/browser`'s `lib/bluetooth/` touches `navigator.bluetooth`.
+  in-browser implementations (protocol, Web Bluetooth, engine, storage) in the `domain` library;
+  the `ride` app composes them (`frontend/projects/`, ADR 0024).
+- Only `@telo/domain`'s `lib/bluetooth/` touches `navigator.bluetooth`.
 - Keep the state and session shapes (snake_case names, nulls written) stable, so exported
   histories keep importing.
 - A contract refuses with a `ContractError` whose `code` a screen branches on.
@@ -126,5 +124,5 @@ production build and the behaviour specs pass (`node tools/verify/verify.mjs`).
 
 ## Licensing of contributions
 
-Wattzup is licensed under the [MIT License](LICENSE). By submitting a contribution you agree that
+Telo Ride is licensed under the [MIT License](LICENSE). By submitting a contribution you agree that
 it is licensed under the same terms, and you confirm that you have the right to submit it.

@@ -108,7 +108,7 @@ The live 3D world behind the ride HUD for [Beginner Training Session](http://loc
 
 ## Reproducing a capture
 
-Build the app in development mode (`npx ng build wattzup --configuration development` in `frontend/`; the simulated bike answers only in a development build), serve `dist/wattzup/browser` on port 4300 with `node scripts/serve-dist.mjs 4300`, open `/?simulate` and press **Connect bike**, go through **Library** to **Beginner Training Session**, click **Ride in Amsterdam Canals**, wait for `/world`, let the scene settle for eight seconds and capture the viewport at 1440 × 900. From iteration 003 the browser asks for reduced motion, so the frame is free of motion blur (the street then holds its commuters still). From iteration 002 on, the Render quality and Realism scores each capture was given are listed beside it; the current ones are in [the class list](../../class-worlds.md).
+Build the app in development mode (`npx ng build ride --configuration development` in `frontend/`; the simulated bike answers only in a development build), serve `dist/ride/browser` on port 4300 with `node scripts/serve-dist.mjs 4300`, open `/?simulate` and press **Connect bike**, go through **Library** to **Beginner Training Session**, click **Ride in Amsterdam Canals**, wait for `/world`, let the scene settle for eight seconds and capture the viewport at 1440 × 900. From iteration 003 the browser asks for reduced motion, so the frame is free of motion blur (the street then holds its commuters still). From iteration 002 on, the Render quality and Realism scores each capture was given are listed beside it; the current ones are in [the class list](../../class-worlds.md).
 
 ## Bends and elevation
 

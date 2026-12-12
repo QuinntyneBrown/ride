@@ -10,7 +10,7 @@ Ride Temple Road from Map Select. GCN published the class as *60 Minute Reverse 
 | Bayon, 0.93 km | [Before](before-bayon.jpg) | [After](after-bayon.jpg) | Four carved faces look out from each stepped tower. Roadside figures and parasols sit below the canopy. Real 04, 14–15 and games 03, 05. |
 | Ta Prohm, 1.18 km | [Before](before-roots.jpg) | [After](after-roots.jpg) | Roots fan from a pale trunk across sandstone courses and the doorway. The dark recess separates the roots from the background wall. Real 12–13 and game 05. |
 
-Caribana separates its skyline from the moving parade. Here the temple and reflection stay fixed as the rider turns along the moat. The canopy, masonry and figures are grouped into static meshes. A bounded pair of shared vehicles follows the road on ride time, holds its position when paused and resumes with the clock. The carved faces, leaves and reflected spires use simplified geometry and baked colour. [Reference credits](../../worlds/angkor/SOURCES.md) · [Earlier rider feedback about the trees](https://github.com/QuinntyneBrown/wattzup/issues/929)
+Caribana separates its skyline from the moving parade. Here the temple and reflection stay fixed as the rider turns along the moat. The canopy, masonry and figures are grouped into static meshes. A bounded pair of shared vehicles follows the road on ride time, holds its position when paused and resumes with the clock. The carved faces, leaves and reflected spires use simplified geometry and baked colour. [Reference credits](../../worlds/angkor/SOURCES.md) · [Earlier rider feedback about the trees](https://github.com/QuinntyneBrown/ride/issues/929)
 
 ## Simulated tablet
 

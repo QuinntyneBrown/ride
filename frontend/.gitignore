@@ -43,7 +43,7 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Wattzup
+# Telo Ride
 /.angular
 /test-results
 /playwright-report

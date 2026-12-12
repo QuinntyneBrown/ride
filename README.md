@@ -4,7 +4,7 @@
 
 # Telo Ride
 
-[![CI](https://github.com/QuinntyneBrown/wattzup/actions/workflows/ci.yml/badge.svg)](https://github.com/QuinntyneBrown/wattzup/actions/workflows/ci.yml)
+[![CI](https://github.com/QuinntyneBrown/ride/actions/workflows/ci.yml/badge.svg)](https://github.com/QuinntyneBrown/ride/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Angular 22](https://img.shields.io/badge/Angular-22-DD0031.svg)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4.svg)
@@ -102,8 +102,8 @@ and [ADR 0024](docs/adr/0024-telo-ride-workspace.md).
 ## Getting started
 
 ```shell
-git clone https://github.com/QuinntyneBrown/wattzup.git
-cd wattzup
+git clone https://github.com/QuinntyneBrown/ride.git
+cd ride
 git checkout telo-ride
 cd frontend
 npm ci
@@ -155,7 +155,7 @@ Unit tests run only locally.
 ## Repository structure
 
 ```
-wattzup/
+ride/
 ├── frontend/                        The Angular workspace and its Playwright specs
 │   ├── projects/api/                  @telo/api: contracts, tokens, HTTP and SignalR clients
 │   ├── projects/domain/               @telo/domain: protocol, Bluetooth, engine, storage

@@ -2,7 +2,7 @@
 
 ## How to get help
 
-This project uses [GitHub Issues](https://github.com/QuinntyneBrown/wattzup/issues) to track bugs,
+This project uses [GitHub Issues](https://github.com/QuinntyneBrown/ride/issues) to track bugs,
 feature requests and questions. Search the existing issues before you open a new one, to avoid
 duplicates.
 
@@ -19,5 +19,5 @@ are answered there.
 
 ## Support policy
 
-Wattzup is maintained on a best-effort basis. There is no service-level agreement, and response
+Telo Ride is maintained on a best-effort basis. There is no service-level agreement, and response
 times vary.

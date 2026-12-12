@@ -211,9 +211,9 @@ Downloaded 20 November 2026.
 ## Rider feedback
 
 Overseas Highway's track, Saint Kitts Bay, is the best music of any world
-([#935](https://github.com/QuinntyneBrown/wattzup/issues/935)), and Brooklyn Bridge Commute's,
+([#935](https://github.com/QuinntyneBrown/ride/issues/935)), and Brooklyn Bridge Commute's,
 Beautiful Boom Bap, the third best
-([#938](https://github.com/QuinntyneBrown/wattzup/issues/938)). Keep both tracks, and use them as
+([#938](https://github.com/QuinntyneBrown/ride/issues/938)). Keep both tracks, and use them as
 the reference when choosing music for other worlds.
 
 ## Ghent Six-Day race

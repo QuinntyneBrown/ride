@@ -1,12 +1,12 @@
 # Security policy
 
-The security of Wattzup and of the people who use it matters. Wattzup controls a piece of exercise
+The security of Telo Ride and of the people who use it matters. Telo Ride controls a piece of exercise
 equipment someone is riding: it sets the bike's resistance over Bluetooth and exposes an API that
 can change it. We treat every report seriously.
 
 ## Supported versions
 
-Wattzup is under active development and has no released versions yet. Security fixes are made on
+Telo Ride is under active development and has no released versions yet. Security fixes are made on
 the `main` branch only.
 
 | Version | Supported |
@@ -19,7 +19,7 @@ the `main` branch only.
 **Do not report a security vulnerability in a public GitHub issue, discussion or pull request.**
 
 Report it privately through GitHub's
-[private vulnerability reporting](https://github.com/QuinntyneBrown/wattzup/security/advisories/new)
+[private vulnerability reporting](https://github.com/QuinntyneBrown/ride/security/advisories/new)
 for this repository. If that is not available to you, contact the repository owner privately
 through their [GitHub profile](https://github.com/QuinntyneBrown).
 
@@ -51,5 +51,5 @@ Out of scope: denial-of-service testing, social engineering, physical attacks, w
 bike's own firmware or in the Bluetooth Low Energy protocol itself, and findings in third-party
 dependencies that are already publicly known (report those to the dependency's maintainers).
 
-Test only against your own copy of Wattzup and your own bike, and never change a bike's
+Test only against your own copy of Telo Ride and your own bike, and never change a bike's
 resistance while someone else is riding it.

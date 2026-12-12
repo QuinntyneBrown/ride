@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Wattzup does not work as the requirements say it should.
+description: Something in Telo Ride does not work as the requirements say it should.
 labels: [bug]
 body:
   - type: markdown

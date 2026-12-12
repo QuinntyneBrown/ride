@@ -8,7 +8,7 @@ The live 3D world behind the ride HUD for [In & Out of the Saddle Hill Climb Rep
 
 ## Reproducing a capture
 
-Build the app (`npm run build` in `frontend/`), serve `dist/wattzup/browser` on port 4300 with `node scripts/serve-dist.mjs 4300`, open `/classes/in-and-out-of-the-saddle-hill-climb-reps?simulate`, click **Ride in Mont Ventoux**, wait for `/world`, let the scene settle for eight seconds and capture the viewport at 1440 × 900.
+Build the app (`npm run build` in `frontend/`), serve `dist/ride/browser` on port 4300 with `node scripts/serve-dist.mjs 4300`, open `/classes/in-and-out-of-the-saddle-hill-climb-reps?simulate`, click **Ride in Mont Ventoux**, wait for `/world`, let the scene settle for eight seconds and capture the viewport at 1440 × 900.
 
 ## Bends and elevation
 

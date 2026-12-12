@@ -9,7 +9,7 @@ Map Select → Amsterdam Canals → Herengracht → Solo. The original and revis
 | Bridge crest, 0.13 km | [Before](before-crest.jpg) | [After](after-crest.jpg) | On the raised riding deck the brick parapets, pale coping, iron rails and parked bikes pass close to the rider. The transverse bridge remains open at the canal junction. Real 02, 08 and 14. |
 | Moorings, 0.30 km | [Before](before-moorings.jpg) | [After](after-moorings.jpg) | Real 10–13 and games 03, 05. A glass tour boat and commuters travel on ride time. Planted houseboats, red-brown bollards and moored skiffs mark the quays. |
 
-Caribana uses painted surfaces, shared geometry and a visible middle distance to keep its procession legible. Here the clinker and façade atlases retain detail at riding distance, the elms use cutout leaves, and each cluster of façades shares a material. Benchmarks count actual world draws after shader warm-up. [Reference credits](../../worlds/amsterdam/SOURCES.md) · [Earlier rider feedback](https://github.com/QuinntyneBrown/wattzup/issues/903)
+Caribana uses painted surfaces, shared geometry and a visible middle distance to keep its procession legible. Here the clinker and façade atlases retain detail at riding distance, the elms use cutout leaves, and each cluster of façades shares a material. Benchmarks count actual world draws after shader warm-up. [Reference credits](../../worlds/amsterdam/SOURCES.md) · [Earlier rider feedback](https://github.com/QuinntyneBrown/ride/issues/903)
 
 ## Simulated tablet
 

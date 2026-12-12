@@ -1,6 +1,6 @@
 # Echelon BLE frame structure
 
-This page describes the bytes Wattzup and the Echelon bike exchange over Bluetooth, down to the bit.
+This page describes the bytes Telo Ride and the Echelon bike exchange over Bluetooth, down to the bit.
 
 It draws on three sources:
 
@@ -10,8 +10,8 @@ It draws on three sources:
 
 Each field has a **Status**:
 
-- **Decoded:** Wattzup reads the field. A requirement fixes it.
-- **Observed:** the capture supports this reading, but Wattzup does not use the field and no
+- **Decoded:** Telo Ride reads the field. A requirement fixes it.
+- **Observed:** the capture supports this reading, but Telo Ride does not use the field and no
   requirement covers it.
 - **Unknown:** the capture shows the value but not what it means.
 
@@ -61,13 +61,13 @@ length (L2-005).
 checksum = (byte[0] + byte[1] + … + byte[3+N−1]) mod 256
 ```
 
-This is the low 8 bits of the sum of every byte before the checksum. Wattzup computes it for each
+This is the low 8 bits of the sum of every byte before the checksum. Telo Ride computes it for each
 command it sends. It does not check the checksum on incoming frames, and neither did the
 prototype. All 5,686 captured frames carry a correct checksum.
 
 ## Frame types
 
-| Type | Direction | Name | Total length (bytes) | *N* | Handled by Wattzup |
+| Type | Direction | Name | Total length (bytes) | *N* | Handled by Telo Ride |
 |---|---|---|---|---|---|
 | `A0` | to bike | Keepalive | 5 | 1 | Sent once per second (L2-003) |
 | `A1` | to bike | Device info request | 4 | 0 | Sent at init (L2-002) |
@@ -86,7 +86,7 @@ frames are undocumented. Decoding rejects these frames (L2-005):
 - any frame of a type not listed above as decoded;
 - any `D1` frame shorter than 13 bytes.
 
-## Commands (Wattzup to bike)
+## Commands (Telo Ride to bike)
 
 ### `A1` Device info request: 32 bits
 
@@ -154,7 +154,7 @@ Examples (L2-008):
 | 12 | `F0 B1 01 0C AE` |
 | 32 | `F0 B1 01 20 C2` |
 
-## Notifications (bike to Wattzup)
+## Notifications (bike to Telo Ride)
 
 ### `D2` Resistance: 40 bits
 
@@ -192,7 +192,7 @@ Notes on the Observed fields:
   Bytes 5–6 are always `00` in the capture, so the field may be 16 bits wide (bytes 7–8) rather
   than 32.
 
-Wattzup derives speed from cadence because the bike has no wheel sensor (L2-007):
+Telo Ride derives speed from cadence because the bike has no wheel sensor (L2-007):
 
 - `speed_kmh = round(cadence × 0.37497622, 1)`
 - `speed_mph = round(cadence × 0.37497622 ÷ 1.609344, 1)`, using the unrounded km/h value
@@ -219,4 +219,4 @@ Example (L2-007): `F0 D1 09 00 05 00 00 00 00 00 50 00 1F`
 | 24–31 | 3 | 8 | Payload | `01` (all 4 captured frames) | Unknown |
 | 32–39 | 4 | 8 | Checksum | `C2` | Observed |
 
-Bytes: `F0 D0 01 01 C2`. Wattzup ignores this frame, and it raises no error (L2-005).
+Bytes: `F0 D0 01 01 C2`. Telo Ride ignores this frame, and it raises no error (L2-005).

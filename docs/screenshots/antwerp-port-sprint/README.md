@@ -10,7 +10,7 @@ Choose Antwerp Port Sprint in Map Select and start a solo race on Scheldt Quays.
 | Port House, 1.15 km | [Before](before-port-house.jpg) | [After](after-port-house.jpg) | Look for the pointed prow, alternating glass facets, inclined supports and the old station’s repeated window bays. Real 01 and 14. |
 | Final sprint, 20.81 km | [Before](before-sprint.jpg) | [After](after-sprint.jpg) | Fans, buses, Flanders flags and the railings lead from the red kite to the chequered finish. Behind the convoy the working quays include cranes, container stacks and Red Star Line sheds. Real 05, 06 and 11–13 and games 01–04. |
 
-The port skyline stays fixed like Caribana’s skyline. The original scene’s moving wind turbines, dock cranes, shipping, working sheds and bunch finish remain part of the race. The four moving riders share the course’s rider resources. Flags share one folded mesh and a yellow lion texture. A small number of soft clouds cross the docks on ride time. Static rail joints, brick openings and window bands carry through to Low. [Original references and credits](../../worlds/antwerp/SOURCES.md) · [Rider feedback](https://github.com/QuinntyneBrown/wattzup/issues/928)
+The port skyline stays fixed like Caribana’s skyline. The original scene’s moving wind turbines, dock cranes, shipping, working sheds and bunch finish remain part of the race. The four moving riders share the course’s rider resources. Flags share one folded mesh and a yellow lion texture. A small number of soft clouds cross the docks on ride time. Static rail joints, brick openings and window bands carry through to Low. [Original references and credits](../../worlds/antwerp/SOURCES.md) · [Rider feedback](https://github.com/QuinntyneBrown/ride/issues/928)
 
 ## Simulated tablet
 
