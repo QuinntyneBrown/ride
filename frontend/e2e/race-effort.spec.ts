@@ -6,6 +6,10 @@ import {
   austinCourseMap,
   aubisqueCourseMap,
   bayOfIslandsCourseMap,
+  blackpoolCourseMap,
+  blueMountainsCourseMap,
+  bundCourseMap,
+  calobraCourseMap,
 } from './fixtures/course';
 import { effortCourses } from './fixtures/race-effort';
 import {
@@ -78,6 +82,10 @@ for (const [map, aims] of [
   [austinCourseMap, [78, 100, 120]],
   [aubisqueCourseMap, [70, 80]],
   [bayOfIslandsCourseMap, [85, 110]],
+  [blackpoolCourseMap, [75, 95]],
+  [blueMountainsCourseMap, [62, 87, 108]],
+  [bundCourseMap, [80, 105]],
+  [calobraCourseMap, [72, 110]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',

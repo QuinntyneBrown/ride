@@ -6,7 +6,7 @@ At 1024 × 768 the old chase camera placed the rear contact point 803–829 pixe
 
 The road camera now follows 4.25 m back at an eye height of 1.8 m. It advances 15 cm near a line during normal riding and stays at a fixed distance with reduced motion. This keeps the wheel in view without moving the HUD over the horizon. The oval at Aguascalientes uses 4.7 m to allow for banking. The change affects the view only. It adds no scene assets.
 
-The paired JPEGs use the same production renderer, Low/WebGL 2, 1024 × 768 touch viewport, DPR 1, simulated bike, course and clock. The earlier views include the shared cadence, music and contact shadow fixes from #2455 and #2456. For #2457–#2469 and #2471–#2474 the second pair uses a scene offset one second into the ride. The HUD still shows actual elapsed time. The third pair advances through the warm-up without the offset. The bike reports 80 rpm initially and 85 rpm for the transition, independently of the prescribed aim.
+The paired JPEGs use the same production renderer, Low/WebGL 2, 1024 × 768 touch viewport, DPR 1, simulated bike, course and clock. The earlier views include the shared cadence, music and contact shadow fixes from #2455 and #2456. For #2457–#2469 and #2471–#2486 the second pair uses a scene offset one second into the ride. The HUD still shows actual elapsed time. The third pair advances through the warm-up without the offset. The bike reports 80 rpm initially and 85 rpm for the transition, independently of the prescribed aim.
 
 ## Checks
 
@@ -14,6 +14,12 @@ The paired JPEGs use the same production renderer, Low/WebGL 2, 1024 × 768 touc
 - [Ride captures](../../frontend/e2e/perf/race-effort-views.perf.ts) check the first work interval against each plan. All 19 rides displayed the standings and correct targets, accepted a tap to raise resistance and Enter to lower it, played the local track at half volume and suspended it on pause. Set EFFORT_CAPTURE to check to exercise the controls without writing images.
 - The same [cyclist and bike](caribana-parade/2487.md) serve these courses. That rig review measures hands, hips, knees and ankles against the model. The new crank checks follow the rendered ankle at each quarter of a complete revolution, then check coasting at zero cadence. Adelaide and Aguascalientes cover 80 and 100 rpm. Alpe covers 60, 75, 80, 90 and 100 rpm. Austin adds 78 and 120 rpm, Aubisque adds 70 rpm and Bay of Islands adds 85 and 110 rpm. Checking the full range of travel avoids a false failure when a quarter turn puts the foot at the same forward coordinate on opposite sides of the stroke. The [standing pose check](../../frontend/e2e/race-world-alpe.spec.ts) passed at 6,724 m with a 4 mm ankle tolerance. The [scene driver](../../frontend/projects/world/src/scene-driver.spec.ts) separates pedal rotation from distance travelled.
 - A review of stills and simulated controls cannot establish rider comfort. Independent feedback on road visibility, cadence readability and camera movement remains outstanding.
+
+## Blackpool through Campolongo
+
+At the next 12 grids (#2475–#2486) the tyre projected to 642–824 px on the original camera. All 12 failed the 12 px gap. Eleven use the road settings above. Sa Calobra keeps its unshifted 60 degree lens, 2.1 m height and 24 m look-ahead. Increasing the following distance to 6.9 m preserves the opening under the knot bridge. All 12 passed the grid, landmark and finish checks. Fifteen separate tests cover local movement and pause.
+
+All 12 also passed the work interval and controls checks. Blue Mountains plays its sound system only near Roots Yard and the second bend. The other 11 play their course tracks at half volume. The four-quarter crank measurement covers Blackpool at 75 and 95 rpm, Blue Mountains at 62, 87 and 108 rpm, the Bund at 80 and 105 rpm and Sa Calobra at 72 and 110 rpm.
 
 ## Moving tablet samples
 

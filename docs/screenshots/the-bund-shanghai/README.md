@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Huangpu Park and Waibaidu Bridge | 1540 m | 0.12 km to 0.95 km | 120.26 | 120.00 | 9.8 ms | 15.9 ms | 51 |
 
 Reproduce from the frontend workspace with `npm run perf -- bund-tablet --headed`.
+
+## Rider and camera review (#2483)
+
+The night walk shows clusters of people separating the waterfront lights from the viewer. At the busy section the new framing shows more paving below the rider and keeps the skyline visible between the panels. The dark wheel shadow is subtler against the paving than it is on the daytime courses.
+
+Compare the [course brief](../../worlds/bund/README.md), [credited photographs and game views](../../worlds/bund/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=w0EMdF4mkQY). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2483-before-opening.jpg) | [After](2483-after-opening.jpg) |
+| Busy section near 810 m | [Before](2483-before-busy.jpg) | [After](2483-after-busy.jpg) |
+| First work interval | [Before](2483-before-effort.jpg) | [After](2483-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

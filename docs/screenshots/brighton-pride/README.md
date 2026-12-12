@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Palace Pier and Channel | 1450 m | 0.12 km to 0.95 km | 120.11 | 120.00 | 9.6 ms | 15.3 ms | 38 |
 
 Reproduce from the frontend workspace with `npm run perf -- brighton-tablet --headed`.
+
+## Rider and camera review (#2481)
+
+The Brighton previews show the open seafront and the credited photographs show the scale of the parade. The revised view leaves more space to the side of the rider as the parade approaches. Rainbow stripes remain visible beyond the standings at the change of pace.
+
+Compare the [course brief](../../worlds/brighton/README.md), [credited photographs and game views](../../worlds/brighton/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=rx2EeiiHDjY). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2481-before-opening.jpg) | [After](2481-after-opening.jpg) |
+| Busy section near 850 m | [Before](2481-before-busy.jpg) | [After](2481-after-busy.jpg) |
+| First work interval | [Before](2481-before-effort.jpg) | [After](2481-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

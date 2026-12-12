@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Mile boards and the mirage | 1350 m | 0.12 km to 0.95 km | 120.33 | 120.00 | 9.9 ms | 16.1 ms | 45 |
 
 Reproduce from the frontend workspace with `npm run perf -- bonneville-tablet --headed`.
+
+## Rider and camera review (#2479)
+
+The Speed Week previews show the contrast between cars and white salt. The new frame shows tyre contact with the dark timing line while the mile board stays above the cyclist. The translucent ghost is less distinct against the bright salt.
+
+Compare the [course brief](../../worlds/bonneville/README.md), [credited photographs and game views](../../worlds/bonneville/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=6S4ip1iCSd8). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2479-before-opening.jpg) | [After](2479-after-opening.jpg) |
+| Busy section near 1,570 m | [Before](2479-before-busy.jpg) | [After](2479-after-busy.jpg) |
+| First work interval | [Before](2479-before-effort.jpg) | [After](2479-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

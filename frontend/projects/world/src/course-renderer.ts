@@ -324,6 +324,17 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['beachroad', 4.25],
   ['bealach', 4.25],
   ['bigsur', 4.25],
+  ['blackpool', 4.25],
+  ['bluemountains', 4.25],
+  ['blueridge', 4.25],
+  ['bondi', 4.25],
+  ['bonneville', 4.25],
+  ['brickyard', 4.25],
+  ['brighton', 4.25],
+  ['brooklyn', 4.25],
+  ['bund', 4.25],
+  ['cabot', 4.25],
+  ['campolongo', 4.25],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
@@ -5264,7 +5275,7 @@ export class CourseRenderer implements WorldRenderer {
         : tyreClearance
           ? tyreClearance - 0.15 * close
           : calobra
-            ? 5.5
+            ? 6.9
             : this.boardwalk
               ? 5.0
               : this.copacabana

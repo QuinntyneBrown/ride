@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Traffic and ferries at midspan | 1520 m | 0.12 km to 0.95 km | 120.29 | 120.00 | 9.7 ms | 14.8 ms | 55 |
 
 Reproduce from the frontend workspace with `npm run perf -- brooklyn-tablet --headed`.
+
+## Rider and camera review (#2482)
+
+The bridge ride preview shows the cables converging at the portal. With the new view the yellow line continues under the rear tyre and the ghost stays alongside the rider. Both sides of the timber deck lead into the opening.
+
+Compare the [course brief](../../worlds/brooklyn/README.md), [credited photographs and game views](../../worlds/brooklyn/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=bsWAhnjBdD0). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2482-before-opening.jpg) | [After](2482-after-opening.jpg) |
+| Busy section near 1,230 m | [Before](2482-before-busy.jpg) | [After](2482-after-busy.jpg) |
+| First work interval | [Before](2482-before-effort.jpg) | [After](2482-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
