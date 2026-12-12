@@ -14,13 +14,13 @@
 
 // At tablet width the route and bike push the controls onto a second line.
 @media (min-width: 64rem) and (max-width: 75rem) {
-  .race--caribana {
+  .race {
     --race-hud-top-lg: var(--space-24);
   }
 }
 
 @media (min-width: 64rem) {
-  .race--caribana .race__callout {
+  .race__callout {
     top: var(--race-hud-top-lg);
     // Leave a gutter beside the wider of the two side panels.
     width: min(35rem, calc(100% - 2 * (var(--race-hud-interval-width) + var(--space-8))));
