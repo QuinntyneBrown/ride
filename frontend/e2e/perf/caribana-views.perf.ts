@@ -70,7 +70,9 @@ test('Ride Lake Shore Boulevard through the Toronto Caribbean Carnival', async (
   await expect(race.intervalLabel).toHaveText('Work');
   // A change of place animates independently of the paused ride clock.
   await race.board.evaluate(async (board) => {
-    await Promise.all(board.getAnimations({ subtree: true }).map((animation) => animation.finished));
+    await Promise.all(
+      board.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    );
   });
   const surge = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 91 });
   await writeFile(
