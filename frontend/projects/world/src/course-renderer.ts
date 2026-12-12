@@ -311,6 +311,16 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['angliru', 4.25],
   ['antwerp', 4.25],
   ['arenberg', 4.25],
+  ['artmuseum', 4.25],
+  ['atacama', 4.25],
+  ['atlanticroad', 4.25],
+  ['aubisque', 4.25],
+  ['austin', 4.25],
+  ['bathsheba', 4.25],
+  ['bayofislands', 4.25],
+  ['beachroad', 4.25],
+  ['bealach', 4.25],
+  ['bigsur', 4.25],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the

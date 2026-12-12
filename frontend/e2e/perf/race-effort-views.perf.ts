@@ -1,16 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import {
-  adelaideCourseMap,
-  aguascalientesCourseMap,
-  algarveCourseMap,
-  alpeCourseMap,
-  amsterdamCourseMap,
-  angelsCourseMap,
-  angkorCourseMap,
-  angliruCourseMap,
-  antwerpCourseMap,
-  arenbergCourseMap,
-} from '../fixtures/course';
+import { effortCourses } from '../fixtures/race-effort';
 import {
   ECHELON_NOTIFY,
   resistanceFrame,
@@ -28,18 +17,7 @@ test.use({
   hasTouch: true,
 });
 
-for (const [issue, map, busySecond, folder, offset] of [
-  [2455, adelaideCourseMap, 26, 'adelaide', 0],
-  [2456, aguascalientesCourseMap, 10, 'aguascalientes', 0],
-  [2457, algarveCourseMap, 1, 'algarve', 530],
-  [2458, alpeCourseMap, 1, 'alpe', 4860],
-  [2459, amsterdamCourseMap, 1, 'amsterdam-canals', 130],
-  [2460, angelsCourseMap, 1, 'els-angels', 1420],
-  [2461, angkorCourseMap, 1, 'angkor-temples', 575],
-  [2462, angliruCourseMap, 1, 'alto-angliru', 14890],
-  [2463, antwerpCourseMap, 1, 'antwerp-port-sprint', 20810],
-  [2464, arenbergCourseMap, 1, 'arenberg-forest', 1250],
-] as const) {
+for (const [issue, map, busySecond, folder, offset] of effortCourses) {
   test(
     map.name + ' at the start, busiest stretch and change of pace',
     async ({ api, bluetooth, page, worldRide }) => {

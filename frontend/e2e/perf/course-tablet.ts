@@ -122,6 +122,7 @@ export function courseTablet(
           const { averageFps, longestBelow30Ms } = frameRun(intervals);
           const sorted = intervals.sort((a, b) => a - b);
           const result = {
+            world: map.world,
             section,
             offsetMetres,
             averageFps,

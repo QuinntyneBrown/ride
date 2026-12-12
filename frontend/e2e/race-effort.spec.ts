@@ -2,15 +2,12 @@
 import {
   adelaideCourseMap,
   aguascalientesCourseMap,
-  algarveCourseMap,
   alpeCourseMap,
-  amsterdamCourseMap,
-  angelsCourseMap,
-  angkorCourseMap,
-  angliruCourseMap,
-  antwerpCourseMap,
-  arenbergCourseMap,
+  austinCourseMap,
+  aubisqueCourseMap,
+  bayOfIslandsCourseMap,
 } from './fixtures/course';
+import { effortCourses } from './fixtures/race-effort';
 import {
   ECHELON_NOTIFY,
   resistanceFrame,
@@ -74,7 +71,14 @@ for (const [map, warmup, target] of [
   );
 }
 
-for (const map of [adelaideCourseMap, aguascalientesCourseMap, alpeCourseMap]) {
+for (const [map, aims] of [
+  [adelaideCourseMap, [80, 100]],
+  [aguascalientesCourseMap, [80, 100]],
+  [alpeCourseMap, [60, 75, 80, 90, 100]],
+  [austinCourseMap, [78, 100, 120]],
+  [aubisqueCourseMap, [70, 80]],
+  [bayOfIslandsCourseMap, [85, 110]],
+] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
     async ({ page, bluetooth, api, worldRide }) => {
@@ -90,18 +94,25 @@ for (const map of [adelaideCourseMap, aguascalientesCourseMap, alpeCourseMap]) {
       });
       await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
       await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
-      for (const rpm of map === alpeCourseMap ? [60, 75, 80, 90, 100] : [80, 100]) {
+      for (const rpm of aims) {
         await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
         await page.clock.runFor(64);
-        const start = await worldRide.riderAnkle();
-        expect(start).not.toBeNull();
+        // A quarter turn either side of the forward extremum has the same Z.
+        // Check the full stroke regardless of the crank angle at a pace change.
+        const stroke: number[] = [];
         const period = 60000 / rpm;
-        await page.clock.runFor(Math.floor(period / 4));
-        const quarter = await worldRide.riderAnkle();
-        await page.clock.runFor(Math.ceil((period * 3) / 4));
+        let elapsed = 0;
+        for (let quarter = 0; quarter <= 4; quarter++) {
+          const target = Math.round((period * quarter) / 4);
+          if (target > elapsed) await page.clock.runFor(target - elapsed);
+          elapsed = target;
+          const ankle = await worldRide.riderAnkle();
+          expect(ankle).not.toBeNull();
+          stroke.push(ankle!);
+        }
         // Allow one 16 ms animation frame of travel around the crank.
-        expect(Math.abs((await worldRide.riderAnkle())! - start!)).toBeLessThan(0.035);
-        expect(Math.abs(quarter! - start!)).toBeGreaterThan(0.05);
+        expect(Math.abs(stroke[4]! - stroke[0]!), rpm + ' rpm').toBeLessThan(0.035);
+        expect(Math.max(...stroke) - Math.min(...stroke), rpm + ' rpm').toBeGreaterThan(0.18);
       }
       await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(0));
       await page.clock.runFor(64);
@@ -112,25 +123,14 @@ for (const map of [adelaideCourseMap, aguascalientesCourseMap, alpeCourseMap]) {
   );
 }
 
-for (const [map, points] of [
-  [adelaideCourseMap, [320, 14115]],
-  [aguascalientesCourseMap, [65, 125]],
-  [algarveCourseMap, [330, 530]],
-  [alpeCourseMap, [4550, 4860]],
-  [amsterdamCourseMap, [380, 130]],
-  [angelsCourseMap, [1360, 1420]],
-  [angkorCourseMap, [480, 575]],
-  [angliruCourseMap, [14200, 14890]],
-  [antwerpCourseMap, [19900, 20810]],
-  [arenbergCourseMap, [1250]],
-] as const) {
+for (const [, map, , , offset, points] of effortCourses) {
   test(
     map.name + ' keeps the rear tyre clear of the route with reduced motion',
     async ({ page, api, bluetooth, worldRide }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
       const route = await race.routePanel.boundingBox();
-      for (const metres of [0, ...points, map.distanceKm * 1000 - 5]) {
+      for (const metres of new Set([0, offset, ...points, map.distanceKm * 1000 - 5])) {
         await worldRide.startAt(metres);
         await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
         const tyre = await worldRide.coursePose('rearTyreY');
