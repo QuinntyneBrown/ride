@@ -98,7 +98,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#111111', ink: '#ffd200', text: 'VLAANDEREN' },
   { fill: '#d8283a', ink: '#ffffff', text: 'LOW CADENCE' },
   { fill: '#f2efe6', ink: '#111111', text: 'KASSEIEN' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#2f3b4c', ink: '#ffffff', text: 'STRENGTH BUILDER' },
 ];
 /** What the fans paint on the cobbles, its colour and how far off the crown. */
@@ -108,7 +108,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['KOPPENBERG', '#ffffff', -1.8],
   ['FLANDRIEN', '#ffd200', 1.8],
   ['KASSEI', '#ffffff', -1.8],
-  ['WATTZUP', '#d7ff3a', 1.8],
+  ['RIDE', '#d7ff3a', 1.8],
 ];
 /** Flat paint reads only in the first 25 m or so ahead, so some must always be that close. */
 const ROAD_PAINT_EVERY = 25;

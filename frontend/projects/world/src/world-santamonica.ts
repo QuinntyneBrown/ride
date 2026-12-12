@@ -87,18 +87,18 @@ const BEACH: Wardrobe = {
 const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#1d4f8f', ink: '#ffffff', text: 'SANTA MONICA' },
   { fill: '#ffd23a', ink: '#1b1e24', text: 'PIER RIDE' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#ff6a5a', ink: '#ffffff', text: 'CALIFORNIA' },
   { fill: '#ffffff', ink: '#1d4f8f', text: 'LOSE WEIGHT FAST' },
   { fill: '#2fc8d8', ink: '#1b1e24', text: 'LA' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['SANTA MONICA · PIER RIDE', '#1d4f8f', '#ffffff', 300],
-  ['WATTZUP · CARDIO 20', '#ff6a5a', '#ffffff', 440],
+  ['RIDE · CARDIO 20', '#ff6a5a', '#ffffff', 440],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['SANTA MONICA', '#1d4f8f', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['CALIFORNIA', '#ff6a5a', '#ffffff'],
   ['PIER RIDE', '#ffd23a', '#1b1e24'],
 ];
@@ -117,7 +117,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['SANTA MONICA', '#ffffff'],
   ['TO THE PIER', '#ffd23a'],
-  ['WATTZUP', '#d7ff3a'],
+  ['RIDE', '#d7ff3a'],
 ];
 /** The front's beach houses and low hotels: their paint, from white stucco to sun-faded pastel. */
 const STUCCO = ['#f6f0e4', '#f2dcc0', '#e8c8b0', '#cfe0e4', '#f4e8c8', '#e0d0e8', '#fbfaf6'];

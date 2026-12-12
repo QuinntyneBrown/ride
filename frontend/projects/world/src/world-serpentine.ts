@@ -112,7 +112,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#1d2f5c', ink: '#ffffff', text: 'SERPENTINE' },
   { fill: '#c8102e', ink: '#ffffff', text: 'LONDON' },
   { fill: '#f2efe6', ink: '#1d2f5c', text: 'LAKESIDE' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#2f6f9a', ink: '#ffffff', text: 'KENSINGTON' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string])[] = [
@@ -124,7 +124,7 @@ const FEATHERS: readonly FeatherWord[] = [
   ['SERPENTINE', '#1d2f5c', '#ffffff'],
   ['GO', '#c8102e', '#ffffff'],
   ['HYDE PARK', '#1f5a3a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
 ];
 const FEATHER_EVERY = 16;
 /**
@@ -136,7 +136,7 @@ const TENTS: readonly (readonly [string, string, string, number, number])[] = [
   ['WATER', '#1f4e79', '#ffffff', 108, 9.8],
   ['LAKESIDE RIDE', '#2c5e3a', '#ffffff', 118, 10.4],
   ['ICE CREAMS', '#f2a7c3', '#5a1f33', 128, 9.9],
-  ['WATTZUP', '#d7ff3a', '#1b1e24', 210, 9.8],
+  ['RIDE', '#d7ff3a', '#1b1e24', 210, 9.8],
   ['BIKE REPAIR', '#c8202f', '#ffffff', 220, 10.3],
   ['FIRST AID', '#f2efe6', '#c8202f', 340, 9.8],
   ['WATER', '#1f4e79', '#ffffff', 430, 9.6],
@@ -148,7 +148,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['GO ON', '#ffffff', -1.8],
   ['LONDON', '#ff8a6a', 1.8],
   ['ALLEZ', '#ffffff', -1.8],
-  ['WATTZUP', '#d7ff3a', 1.8],
+  ['RIDE', '#d7ff3a', 1.8],
   ['HUP HUP', '#ffffff', -1.8],
   ['PUSH', '#f2b134', 1.8],
 ];

@@ -107,7 +107,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#2f3b4c', ink: '#ffbf3c', text: 'JFK DRIVE' },
   { fill: '#ffbf3c', ink: '#2f3b4c', text: 'HIIT SPRINTS' },
   { fill: '#f2efe6', ink: '#c0362c', text: 'OCEAN BEACH' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#4f86c6', ink: '#ffffff', text: 'FOG CITY' },
 ];
 /** Feather flags along the barriers: the word down each and its colours. */
@@ -116,7 +116,7 @@ const FEATHERS: readonly FeatherWord[] = [
   ['GOLDEN GATE', '#2f3b4c', '#ffbf3c'],
   ['GO', '#ffbf3c', '#2f3b4c'],
   ['FOG CITY', '#4f86c6', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
 ];
 /** A feather flag every so many metres along each barrier, the sides staggered. */
 const FEATHER_EVERY = 14;
@@ -131,7 +131,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['SPRINT', '#ffffff', -1.8],
   ['FOG CITY', '#ff8a6a', 1.8],
   ['BISON', '#ffffff', -1.8],
-  ['WATTZUP', '#d7ff3a', 1.8],
+  ['RIDE', '#d7ff3a', 1.8],
   ['OCEAN', '#ffffff', -1.8],
   ['ALLEZ', '#ffbf3c', 1.8],
 ];

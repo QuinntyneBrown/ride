@@ -88,18 +88,18 @@ const SUMMER: Wardrobe = {
 const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#1d3c8f', ink: '#ffffff', text: 'CONEY ISLAND' },
   { fill: '#d8283a', ink: '#ffffff', text: 'BROOKLYN' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#ffffff', ink: '#d8283a', text: 'BOARDWALK' },
   { fill: '#f2c230', ink: '#1b1e24', text: 'SPIN TO WIN' },
   { fill: '#1b1e24', ink: '#ffffff', text: 'NYC' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['CONEY ISLAND · SPIN TO WIN', '#d8283a', '#ffffff', 96],
-  ['WATTZUP · BROOKLYN', '#1d3c8f', '#ffffff', 300],
+  ['RIDE · BROOKLYN', '#1d3c8f', '#ffffff', 300],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['CONEY ISLAND', '#d8283a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['BROOKLYN', '#1d3c8f', '#ffffff'],
   ['NYC', '#f2c230', '#1b1e24'],
 ];
@@ -121,7 +121,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['CONEY ISLAND', '#ffffff'],
   ['SPIN TO WIN', '#f2c230'],
-  ['WATTZUP', '#d7ff3a'],
+  ['RIDE', '#d7ff3a'],
 ];
 /** The arcades and clam bars along the boardwalk: their signs and their colours. */
 const STALLS: readonly (readonly [string, string, string])[] = [

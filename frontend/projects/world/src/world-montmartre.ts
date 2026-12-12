@@ -93,7 +93,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#1d2a6a', ink: '#ffffff', text: 'MONTMARTRE' },
   { fill: '#ffffff', ink: '#c8283a', text: 'PARIS 18e' },
   { fill: '#c8283a', ink: '#ffffff', text: 'SACRÉ-CŒUR' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#f2e6c8', ink: '#1d2a6a', text: 'LA BUTTE' },
   { fill: '#2f5a3a', ink: '#ffffff', text: 'RUE LEPIC' },
 ];
@@ -104,14 +104,14 @@ const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
 const FEATHERS: readonly FeatherWord[] = [
   ['MONTMARTRE', '#1d2a6a', '#ffffff'],
   ['PARIS', '#c8283a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['ALLEZ', '#ffffff', '#1d2a6a'],
 ];
 const FEATHER_EVERY = 18;
 /** What the fans chalk and paint on the cobbles, its colour and how far off the crown. */
 const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['ALLEZ SOPHIE', '#ffffff', -1.6],
-  ['WATTZUP', '#d7ff3a', 1.6],
+  ['RIDE', '#d7ff3a', 1.6],
   ['VAS-Y MAYA', '#ffffff', 1.4],
   ['ALLEZ', '#f2c230', -1.4],
   ['GO KENJI', '#ffffff', -1.6],

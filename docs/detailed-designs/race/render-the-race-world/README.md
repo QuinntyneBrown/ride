@@ -7,6 +7,8 @@ HUD and moves with the rider: the camera sits at the rider's place on the route 
 forward at the rider's virtual speed. Other riders appear at their places in their jersey
 colours; the ghost appears translucent gold.
 
+Use RIDE on branded course signs and road paint. Keep the existing panel colours, local slogans and texture dimensions. See the [barrier mock](../../../mocks/pages/race/ride-barrier.html).
+
 > **world** — lit, textured 3D scene of one map's route, drawn behind the race HUD
 
 > **renderer tag** — label in the race top bar naming the GPU API that draws the world, "WebGPU" or "WebGL 2"

@@ -54,3 +54,28 @@ for (const [actor, metres, part] of [
     await expect.poll(() => worldRide.parkMotion(part)).not.toBe(held);
   });
 }
+
+test('course barriers carry the RIDE name at Coney Island', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  api.answer('GET', '/api/maps', [coneyCourseMap]);
+  api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [coneyCourseMap.id] });
+  await worldRide.pin('low', 'webgl2');
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...args) {
+      if (args[0] === 'RIDE') performance.mark('ride-sign');
+      return draw.apply(this, args);
+    };
+  });
+  await bluetooth.remember(echelonBike);
+  const race = new RacePage(page);
+  await race.open(coneyCourseMap.id, 'mode=solo');
+  await expect(race.backend).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => performance.getEntriesByName('ride-sign').length))
+    .toBeGreaterThan(0);
+});

@@ -96,18 +96,18 @@ const PARTY: Wardrobe = {
 const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#ff4a9a', ink: '#ffffff', text: 'IBIZA' },
   { fill: '#1b1e24', ink: '#f2c230', text: 'SUNSET STRIP' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#3ac8e8', ink: '#1b1e24', text: 'SANT ANTONI' },
   { fill: '#ff7a3a', ink: '#ffffff', text: 'DROP THE BASS' },
   { fill: '#8a5ae8', ink: '#ffffff', text: '128 BPM' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['IBIZA · SUNSET STRIP', '#ff4a9a', '#ffffff', 118],
-  ['WATTZUP · INTERVALS TO THE BEAT', '#1b1e24', '#d7ff3a', 215],
+  ['RIDE · INTERVALS TO THE BEAT', '#1b1e24', '#d7ff3a', 215],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['IBIZA', '#ff4a9a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['SUNSET', '#ff7a3a', '#ffffff'],
   ['128 BPM', '#8a5ae8', '#ffffff'],
 ];
@@ -131,7 +131,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['IBIZA', '#ff4a9a'],
   ['DROP THE BASS', '#f2c230'],
-  ['WATTZUP', '#d7ff3a'],
+  ['RIDE', '#d7ff3a'],
   ['SUNSET STRIP', '#3ae8ff'],
 ];
 /** A row of paint every few metres: two names either side of the crown, every third a slogan. */
@@ -144,7 +144,7 @@ const CLUB_NAMES: readonly (readonly [string, string])[] = [
   ['CALA BEAT', '#d7ff3a'],
   ['MAR BLAU', '#5a9aff'],
   ['ATARDECER', '#ff7a3a'],
-  ['WATTZUP CLUB', '#d7ff3a'],
+  ['RIDE CLUB', '#d7ff3a'],
   ['BLUE BAY', '#b88aff'],
 ];
 /** The DJ terrace's beams. */
@@ -878,6 +878,6 @@ function screenTexture(): CanvasTexture {
     g.fillText('SUNSET SESSIONS', 256, 70, 490);
     g.fillStyle = '#d7ff3a';
     g.font = 'bold 40px sans-serif';
-    g.fillText('WATTZUP · 128 BPM', 256, 128, 470);
+    g.fillText('RIDE · 128 BPM', 256, 128, 470);
   });
 }

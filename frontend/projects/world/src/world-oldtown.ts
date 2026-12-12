@@ -100,7 +100,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#f2efe6', ink: '#b8322c', text: 'CATHEDRAL CIRCUIT' },
   { fill: '#2d4e7a', ink: '#ffffff', text: 'COBBLED SPRINT' },
   { fill: '#b8322c', ink: '#ffffff', text: 'RACE DAY' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#f2efe6', ink: '#1b1e24', text: 'ALLEZ !' },
 ];
 /** The banners across the street: their words, cloth and ink. */

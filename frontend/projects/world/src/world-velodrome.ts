@@ -96,19 +96,19 @@ const STANDS: Wardrobe = {
 const FENCE_PANELS: readonly BannerPanel[] = [
   { fill: '#012169', ink: '#ffffff', text: 'LEE VALLEY VELOPARK' },
   { fill: '#ffffff', ink: '#c8102e', text: 'SPIN TO WIN' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#c8102e', ink: '#ffffff', text: 'LONDON' },
   { fill: '#1b1e24', ink: '#ffffff', text: 'TRACK CYCLING' },
   { fill: '#ffffff', ink: '#012169', text: 'GB' },
 ];
 const HANGING: readonly (readonly [string, string, string, number])[] = [
   ['LEE VALLEY VELOPARK', '#012169', '#ffffff', 40],
-  ['SPIN TO WIN · WATTZUP', '#1b1e24', '#d7ff3a', 120],
+  ['SPIN TO WIN · RIDE', '#1b1e24', '#d7ff3a', 120],
   ['LONDON 2012 · TRACK', '#c8102e', '#ffffff', 200],
 ];
 const TEAMS: readonly FeatherWord[] = [
   ['GB', '#012169', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['LONDON', '#c8102e', '#ffffff'],
   ['TRACK', '#1b1e24', '#ffffff'],
 ];
@@ -126,7 +126,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['LEE VALLEY', '#012169'],
   ['SPIN TO WIN', '#c8102e'],
-  ['WATTZUP', '#1b1e24'],
+  ['RIDE', '#1b1e24'],
 ];
 
 interface Prop {

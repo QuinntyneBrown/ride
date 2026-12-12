@@ -114,7 +114,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#3e5a2a', ink: '#f4e8c8', text: 'VINEYARD RIDE' },
   { fill: '#e8b04a', ink: '#3a2410', text: 'CALIFORNIA' },
   { fill: '#f2efe6', ink: '#7a1f3d', text: 'HARVEST' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#2f5d8a', ink: '#ffffff', text: 'SILVERADO' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string])[] = [
@@ -125,7 +125,7 @@ const FEATHERS: readonly FeatherWord[] = [
   ['NAPA', '#7a1f3d', '#ffffff'],
   ['GO', '#e8b04a', '#3a2410'],
   ['VINEYARD', '#3e5a2a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
 ];
 const FEATHER_EVERY = 16;
 /**
@@ -137,7 +137,7 @@ const TENTS: readonly (readonly [string, string, string, number, -1 | 1])[] = [
   ['WATER', '#2f5d8a', '#ffffff', 119, 1],
   ['WINE TASTING', '#7a1f3d', '#ffffff', 135, -1],
   ['WATER', '#2f5d8a', '#ffffff', 142, -1],
-  ['WATTZUP', '#d7ff3a', '#1b1e24', 162, 1],
+  ['RIDE', '#d7ff3a', '#1b1e24', 162, 1],
   ['GRAPE JUICE', '#5a2a6a', '#f4e8c8', 160, -1],
   ['BIKE REPAIR', '#c8202f', '#ffffff', 190, 1],
   ['FIRST AID', '#f2efe6', '#c8202f', 260, -1],
@@ -150,7 +150,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['GO GO', '#ffffff', -1.8],
   ['CHEERS', '#ff9a8a', 1.8],
   ['VAMOS', '#ffffff', -1.8],
-  ['WATTZUP', '#d7ff3a', 1.8],
+  ['RIDE', '#d7ff3a', 1.8],
   ['PUSH', '#ffffff', -1.8],
   ['SALUD', '#f2c230', 1.8],
 ];

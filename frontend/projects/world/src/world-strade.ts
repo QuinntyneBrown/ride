@@ -106,18 +106,18 @@ const TIFOSI: Wardrobe = {
 const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#111111', ink: '#ffffff', text: 'STRADE BIANCHE' },
   { fill: '#ffffff', ink: '#111111', text: 'SIENA' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#f080a8', ink: '#111111', text: 'TOSCANA' },
   { fill: '#111111', ink: '#f2c230', text: 'SETTORE 8' },
   { fill: '#1f8a3a', ink: '#ffffff', text: 'FORZA!' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['SETTORE 8 · MONTE SANTE MARIE ★★★★★', '#111111', '#ffffff', 104],
-  ['STRADE BIANCHE · WATTZUP', '#ffffff', '#111111', 300],
+  ['STRADE BIANCHE · RIDE', '#ffffff', '#111111', 300],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['STRADE BIANCHE', '#111111', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['SIENA', '#ffffff', '#111111'],
   ['SETTORE 8', '#f080a8', '#111111'],
 ];
@@ -139,7 +139,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['STRADE BIANCHE', '#1b1e24'],
   ['FORZA', '#d22630'],
-  ['WATTZUP', '#1d3c8f'],
+  ['RIDE', '#1d3c8f'],
   ['SETTORE 8', '#1b1e24'],
 ];
 const ROAD_PAINT_EVERY = 8;

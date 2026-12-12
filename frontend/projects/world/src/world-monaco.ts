@@ -85,18 +85,18 @@ const FANS: Wardrobe = {
 const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#d8283a', ink: '#ffffff', text: 'MONACO' },
   { fill: '#ffffff', ink: '#d8283a', text: 'STREET CIRCUIT' },
-  { fill: '#1b1e24', ink: '#d7ff3a', text: 'WATTZUP' },
+  { fill: '#1b1e24', ink: '#d7ff3a', text: 'RIDE' },
   { fill: '#1d3c8f', ink: '#ffffff', text: 'PORT HERCULE' },
   { fill: '#f2c230', ink: '#1b1e24', text: 'SPRINT' },
   { fill: '#d8283a', ink: '#ffffff', text: 'MONTE-CARLO' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['MONACO · STREET CIRCUIT', '#d8283a', '#ffffff', 70],
-  ['WATTZUP · NON-STOP SPRINTING', '#1b1e24', '#d7ff3a', 420],
+  ['RIDE · NON-STOP SPRINTING', '#1b1e24', '#d7ff3a', 420],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['MONACO', '#d8283a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['SPRINT', '#1d3c8f', '#ffffff'],
   ['RACE WEEKEND', '#ffffff', '#d8283a'],
 ];
@@ -375,9 +375,7 @@ export class MonacoStreet implements SceneStreet {
     const fascia = new Mesh(
       new PlaneGeometry(LENGTH, 1.4),
       this.material({
-        map: this.track(
-          clothBannerTexture('MONACO · STREET CIRCUIT · WATTZUP', '#d8283a', '#ffffff'),
-        ),
+        map: this.track(clothBannerTexture('MONACO · STREET CIRCUIT · RIDE', '#d8283a', '#ffffff')),
       }),
     );
     this.disposables.push(fascia.geometry);

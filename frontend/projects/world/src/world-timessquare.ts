@@ -93,7 +93,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#1d3c8f', ink: '#ffffff', text: 'TIMES SQUARE' },
   { fill: '#6a2a9a', ink: '#f2c230', text: "NEW YEAR'S EVE" },
   { fill: '#f2c230', ink: '#1b1e24', text: '2027' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#c8283a', ink: '#ffffff', text: 'COUNTDOWN' },
   { fill: '#111111', ink: '#ffffff', text: 'NYC' },
 ];
@@ -104,7 +104,7 @@ const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
 const FEATHERS: readonly FeatherWord[] = [
   ['2027', '#f2c230', '#1b1e24'],
   ['TIMES SQ', '#1d3c8f', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['HAPPY NEW YEAR', '#6a2a9a', '#ffffff'],
 ];
 const FEATHER_EVERY = 16;
@@ -113,7 +113,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['HAPPY NEW YEAR', '#f2c230', -1.6],
   ['2027', '#ffffff', 1.6],
   ['GO MAYA', '#ff6ab4', 1.6],
-  ['WATTZUP', '#d7ff3a', -1.6],
+  ['RIDE', '#d7ff3a', -1.6],
   ['TIMES SQ', '#ffffff', -1.6],
   ['10 9 8 7', '#5ab4ff', 1.6],
 ];
@@ -123,7 +123,7 @@ const BOARDS: readonly (readonly [string, string, string, string])[] = [
   ['HAPPY NEW YEAR', '#6a2a9a', '#f2c230', 'burst'],
   ['2027', '#0a0a1a', '#ffd84a', 'digits'],
   ['BROADWAY', '#c8283a', '#ffffff', 'marquee'],
-  ['WATTZUP', '#1b1e24', '#d7ff3a', 'stripes'],
+  ['RIDE', '#1b1e24', '#d7ff3a', 'stripes'],
   ['COUNTDOWN', '#0a1a3a', '#5ab4ff', 'digits'],
   ['THE GREAT WHITE WAY', '#f4f0e6', '#1b1e24', 'marquee'],
   ['TIMES SQ', '#1d3c8f', '#ffffff', 'stripes'],

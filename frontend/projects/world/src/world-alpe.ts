@@ -114,7 +114,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#f2c230', ink: '#1b1e24', text: '21 VIRAGES' },
   { fill: '#d8283a', ink: '#ffffff', text: 'OISANS' },
   { fill: '#ffffff', ink: '#1d3c8f', text: 'ISÈRE' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#2a8a4a', ink: '#ffffff', text: 'GRANDES ROUSSES' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
@@ -125,7 +125,7 @@ const FEATHERS: readonly FeatherWord[] = [
   ["ALPE D'HUEZ", '#1d3c8f', '#ffffff'],
   ['ALLEZ', '#d8283a', '#ffffff'],
   ['21 VIRAGES', '#f2c230', '#1b1e24'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
 ];
 const FEATHER_EVERY = 16;
 /**
@@ -157,7 +157,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 /** Cries painted big, right across the road. */
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['ALLEZ', '#ffffff'],
-  ['WATTZUP', '#d7ff3a'],
+  ['RIDE', '#d7ff3a'],
   ['21 VIRAGES', '#f2c230'],
   ['HUP HUP HUP', '#ff8c1a'],
 ];

@@ -81,18 +81,18 @@ const DESERT: Wardrobe = {
 const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#c8501a', ink: '#ffffff', text: 'DEATH VALLEY' },
   { fill: '#1b1e24', ink: '#ff8a1a', text: 'SUFFERFEST' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#ffffff', ink: '#c8501a', text: 'BADWATER' },
   { fill: '#f2c230', ink: '#1b1e24', text: '-282 FT' },
   { fill: '#8a3a1a', ink: '#ffffff', text: 'FEEL THE HEAT' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['SUFFERFEST · DEATH VALLEY', '#c8501a', '#ffffff', 300],
-  ['WATTZUP · BADWATER -282 FT', '#1b1e24', '#ff8a1a', 440],
+  ['RIDE · BADWATER -282 FT', '#1b1e24', '#ff8a1a', 440],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['DEATH VALLEY', '#c8501a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['SUFFERFEST', '#1b1e24', '#ff8a1a'],
   ['BADWATER', '#ffffff', '#c8501a'],
 ];
@@ -102,7 +102,7 @@ const AID: readonly (readonly [string, string, string])[] = [
   ['WATER', '#3ac8e8', '#ffffff'],
   ['ICE', '#ffffff', '#1d4f8f'],
   ['SUFFERFEST', '#1b1e24', '#ff8a1a'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
 ];
 const AID_EVERY = 120;
 /** The names and cries chalked on the road. */

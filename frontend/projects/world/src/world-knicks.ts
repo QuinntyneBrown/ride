@@ -109,7 +109,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: ORANGE, ink: '#ffffff', text: 'CANYON OF HEROES' },
   { fill: '#ffffff', ink: BLUE, text: 'NEW YORK' },
   { fill: BLUE, ink: '#ffffff', text: 'FLOAT SPRINT' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: ORANGE, ink: BLUE, text: 'GO NY GO' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string])[] = [
@@ -139,7 +139,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['DEFENSE', '#ffffff', 2.0],
   ['NY NY', '#ff8a2a', -2.0],
   ['PARADE', '#5b9bff', 2.0],
-  ['WATTZUP', '#d7ff3a', -2.0],
+  ['RIDE', '#d7ff3a', -2.0],
   ['BROADWAY', '#ffffff', 2.0],
 ];
 /** Flat paint reads only in the first 25 m or so ahead, so some must always be that close. */

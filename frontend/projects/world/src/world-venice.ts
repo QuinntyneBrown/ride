@@ -134,7 +134,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#2ec4b6', ink: '#1b1e24', text: 'OCEAN FRONT WALK' },
   { fill: '#ffbf3c', ink: '#1b1e24', text: '10 ON 20 OFF' },
   { fill: '#1b1e24', ink: '#ffbf3c', text: 'PALM SPRINT' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#4f86c6', ink: '#ffffff', text: 'DOGTOWN' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string])[] = [
@@ -147,7 +147,7 @@ const FEATHERS: readonly FeatherWord[] = [
   ['SPRINT', '#ff5d8f', '#ffffff'],
   ['VENICE', '#2ec4b6', '#ffffff'],
   ['GO', '#ffbf3c', '#1b1e24'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
 ];
 /** What the fans paint on the path, its colour and how far off the centre line. */
 const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
@@ -157,7 +157,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['10 ON', '#ffffff', 2.0],
   ['20 OFF', '#7ad0ff', -2.0],
   ['SPRINT', '#ffffff', 2.0],
-  ['WATTZUP', '#d7ff3a', -2.0],
+  ['RIDE', '#d7ff3a', -2.0],
   ['BREEZE', '#7ad0ff', 2.0],
 ];
 /** Flat paint reads only in the first 25 m or so ahead, so some must always be that close. */

@@ -97,14 +97,14 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#1d3c8f', ink: '#ffffff', text: 'BONNEVILLE' },
   { fill: '#ffffff', ink: '#d8283a', text: 'SALT FLATS' },
   { fill: '#d8283a', ink: '#ffffff', text: 'TEAM TIME TRIAL' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#f2c230', ink: '#1b1e24', text: 'SPEED WEEK' },
   { fill: '#111111', ink: '#ffffff', text: 'UTAH' },
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['BONNEVILLE', '#1d3c8f', '#ffffff'],
   ['TTT', '#d8283a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['SPEED WEEK', '#f2c230', '#1b1e24'],
 ];
 const FEATHER_EVERY = 20;
@@ -127,7 +127,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['BONNEVILLE', '#1d3c8f'],
   ['TEAM TIME TRIAL', '#d8283a'],
-  ['WATTZUP', '#1b1e24'],
+  ['RIDE', '#1b1e24'],
   ['SPEED WEEK', '#1d3c8f'],
 ];
 /** A row of paint every few metres: two names either side of the line, every third a slogan. */
@@ -136,7 +136,7 @@ const ROAD_PAINT_EVERY = 7;
 const CANOPIES: readonly (readonly [string, string, string])[] = [
   ['SALT TEAM', '#d8283a', '#ffffff'],
   ['SPEED WEEK', '#f2c230', '#1b1e24'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['BONNEVILLE', '#1d3c8f', '#ffffff'],
   ['TIMING', '#111111', '#f2c230'],
   ['PIT 12', '#2a8a4a', '#ffffff'],
@@ -145,7 +145,7 @@ const CANOPIES: readonly (readonly [string, string, string])[] = [
 const HAULERS: readonly (readonly [string, string, string])[] = [
   ['SALT DEMONS RACING', '#d8283a', '#ffffff'],
   ['200 MPH CLUB', '#1d3c8f', '#f2c230'],
-  ['WATTZUP SPEED', '#1b1e24', '#d7ff3a'],
+  ['RIDE SPEED', '#1b1e24', '#d7ff3a'],
   ['LAND SPEED RACING', '#f2c230', '#1b1e24'],
   ['BONNEVILLE BOYS', '#2a8a4a', '#ffffff'],
 ];

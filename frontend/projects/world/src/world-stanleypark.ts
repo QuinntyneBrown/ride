@@ -109,7 +109,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#2e8b57', ink: '#ffffff', text: 'SEAWALL' },
   { fill: '#d8283a', ink: '#ffffff', text: 'VANCOUVER' },
   { fill: '#f2efe6', ink: '#1f4e79', text: 'ENGLISH BAY' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#4fa3c7', ink: '#ffffff', text: 'LIONS GATE' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string])[] = [
@@ -121,7 +121,7 @@ const FEATHERS: readonly FeatherWord[] = [
   ['SEAWALL', '#1f4e79', '#ffffff'],
   ['GO', '#d8283a', '#ffffff'],
   ['STANLEY', '#2e8b57', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
 ];
 const FEATHER_EVERY = 16;
 /**
@@ -131,7 +131,7 @@ const FEATHER_EVERY = 16;
 const TENTS: readonly (readonly [string, string, string, number, number])[] = [
   ['WATER', '#1f4e79', '#ffffff', 112, 9.6],
   ['SEAWALL RIDE', '#2e8b57', '#ffffff', 122, 10.2],
-  ['WATTZUP', '#d7ff3a', '#1b1e24', 182, 9.8],
+  ['RIDE', '#d7ff3a', '#1b1e24', 182, 9.8],
   ['BIKE REPAIR', '#d8283a', '#ffffff', 192, 10.4],
   ['VANCOUVER', '#4fa3c7', '#ffffff', 203, 9.7],
   ['FIRST AID', '#f2efe6', '#d8283a', 330, 9.8],
@@ -144,7 +144,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['PUSH', '#ffffff', -1.8],
   ['VAN CITY', '#ff8a6a', 1.8],
   ['ALLEZ', '#ffffff', -1.8],
-  ['WATTZUP', '#d7ff3a', 1.8],
+  ['RIDE', '#d7ff3a', 1.8],
   ['STANLEY', '#ffffff', -1.8],
   ['EASY', '#ffbf3c', 1.8],
 ];

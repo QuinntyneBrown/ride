@@ -99,18 +99,18 @@ const MARINA: Wardrobe = {
 const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#111111', ink: '#e8c060', text: 'DUBAI MARINA' },
   { fill: '#ffffff', ink: '#1b1e24', text: 'MARINA SPRINT' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#1f8a5a', ink: '#ffffff', text: 'DUBAI' },
   { fill: '#d8283a', ink: '#ffffff', text: 'SPRINT' },
   { fill: '#1b2a44', ink: '#e8c060', text: 'MARINA WALK' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['DUBAI MARINA SPRINT', '#111111', '#e8c060', 118],
-  ['WATTZUP · SPRINT INTO THE EFFORT', '#1b1e24', '#d7ff3a', 300],
+  ['RIDE · SPRINT INTO THE EFFORT', '#1b1e24', '#d7ff3a', 300],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['DUBAI', '#1f8a5a', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['MARINA', '#111111', '#e8c060'],
   ['SPRINT', '#d8283a', '#ffffff'],
 ];
@@ -134,7 +134,7 @@ const ROAD_PAINT: readonly (readonly [string, string])[] = [
 const ROAD_SLOGANS: readonly (readonly [string, string])[] = [
   ['DUBAI MARINA', '#1d3c8f'],
   ['SPRINT', '#c81e32'],
-  ['WATTZUP', '#1b1e24'],
+  ['RIDE', '#1b1e24'],
   ['YALLA YALLA', '#0e7a6a'],
 ];
 const ROAD_PAINT_EVERY = 7;

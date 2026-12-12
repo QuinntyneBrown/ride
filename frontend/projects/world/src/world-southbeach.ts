@@ -94,7 +94,7 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#fdf5e4', ink: '#0f8f9a', text: 'OCEAN DRIVE' },
   { fill: '#2fd3cf', ink: '#1b1e24', text: 'SUNRISE CHASE' },
   { fill: '#ffb23f', ink: '#1b1e24', text: 'MIAMI BEACH' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#1b1e24', ink: '#ff9ec9', text: 'VAMOS !' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string])[] = [
@@ -114,7 +114,7 @@ const ROAD_PAINT: readonly (readonly [string, string, number])[] = [
   ['SOBE', '#ffe14a', -2.0],
   ['CHASE IT', '#fdf5e4', 2.0],
   ['ALLEZ', '#ff9ec9', -2.0],
-  ['WATTZUP', '#d7ff3a', 2.0],
+  ['RIDE', '#d7ff3a', 2.0],
 ];
 /**
  * Fans' writing on the tarmac every ROAD_PAINT_EVERY metres, twice round the list: flat paint

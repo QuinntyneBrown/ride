@@ -71,17 +71,17 @@ const BARRIER_PANELS: readonly BannerPanel[] = [
   { fill: '#1d4f8f', ink: '#ffffff', text: 'SELLARONDA' },
   { fill: '#ffffff', ink: '#1d4f8f', text: 'BIKE DAY' },
   { fill: '#2a8a4a', ink: '#ffffff', text: 'PASSO GARDENA' },
-  { fill: '#d7ff3a', ink: '#1b1e24', text: 'WATTZUP' },
+  { fill: '#d7ff3a', ink: '#1b1e24', text: 'RIDE' },
   { fill: '#d8283a', ink: '#ffffff', text: 'GRÖDNERJOCH' },
   { fill: '#1b1e24', ink: '#f2c230', text: '2121 M' },
 ];
 const STREET_BANNERS: readonly (readonly [string, string, string, number])[] = [
   ['SELLARONDA BIKE DAY · PASSO GARDENA', '#1d4f8f', '#ffffff', 300],
-  ['WATTZUP · GRÖDNERJOCH 2121 M', '#2a8a4a', '#ffffff', 440],
+  ['RIDE · GRÖDNERJOCH 2121 M', '#2a8a4a', '#ffffff', 440],
 ];
 const FEATHERS: readonly FeatherWord[] = [
   ['SELLARONDA', '#1d4f8f', '#ffffff'],
-  ['WATTZUP', '#d7ff3a', '#1b1e24'],
+  ['RIDE', '#d7ff3a', '#1b1e24'],
   ['BIKE DAY', '#2a8a4a', '#ffffff'],
   ['GARDENA', '#ffffff', '#1d4f8f'],
 ];
