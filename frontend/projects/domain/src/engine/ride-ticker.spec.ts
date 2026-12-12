@@ -47,6 +47,15 @@ describe('RideTicker', () => {
     expect(ticker.second()).toBe(3);
   });
 
+  it('publishes a second crossed while scheduling the next tick (L2-134 AC2)', () => {
+    // A fractional timeout wakes just early. The next read is already at 1000 ms.
+    vi.spyOn(clock, 'elapsedMs').mockReturnValueOnce(999.9);
+    vi.advanceTimersByTime(1001);
+    expect(ticks).toEqual([1]);
+    vi.advanceTimersByTime(999);
+    expect(ticks).toEqual([1, 2]);
+  });
+
   it('publishes the second of a clock started in the past at once, as a late rider joins a live session (L2-121 AC3)', () => {
     ticker.stop();
     clock.start(Date.now() - 4_500);

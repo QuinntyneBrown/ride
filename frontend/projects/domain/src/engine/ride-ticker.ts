@@ -43,17 +43,19 @@ export class RideTicker {
   }
 
   private tick(): void {
-    const second = Math.floor(this.clock.elapsedMs() / 1000);
+    // A second boundary between two clock reads would skip the next tick.
+    const elapsed = this.clock.elapsedMs();
+    const second = Math.floor(elapsed / 1000);
     if (second !== this.published()) {
       this.published.set(second);
       this.beat.next(second);
     }
-    this.scheduleNext();
+    this.scheduleNext(elapsed);
   }
 
-  private scheduleNext(): void {
+  private scheduleNext(elapsed: number): void {
     if (this.timer !== null) clearTimeout(this.timer);
-    const delay = this.clock.running() ? 1000 - (this.clock.elapsedMs() % 1000) : 1000;
+    const delay = this.clock.running() ? Math.ceil(1000 - (elapsed % 1000)) : 1000;
     this.timer = setTimeout(() => this.tick(), delay);
   }
 }

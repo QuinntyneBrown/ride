@@ -34,7 +34,9 @@ integrations sit in the `ride` application, scoped to the ride route.
   up paused intervals in `pause()` and `resume()`, and answers `elapsedMs()` as the difference.
   It never counts ticks.
 - **`RideTicker`** — service in `domain/engine`. It schedules the next tick with `setTimeout` at
-  the next whole second of `RideClock.elapsedMs()` (a second later while paused). On each tick
+  the next whole second of `RideClock.elapsedMs()` (a second later while paused). Use the same elapsed
+  time for publication and scheduling, rounding the delay up to the next millisecond. Otherwise
+  two reads can straddle a boundary and leave the road still for a second. On each tick
   that reaches a new whole second it publishes it as the signal `second` and on `ticks`, so a
   paused ride publishes nothing. It listens for `visibilitychange` and ticks at once when the tab
   becomes visible. `stop()` clears the timer and removes the listener, and so does destroying
