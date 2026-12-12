@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Steam and the Halemaʻumaʻu overlook | 5480 m | 0.12 km to 0.95 km | 120.08 | 120.00 | 9.6 ms | 14.2 ms | 40 |
 
 Reproduce from the frontend workspace with `npm run perf -- kilauea-tablet --headed`.
+
+## Rider and camera review (#2540)
+
+At the first caldera overlook the route panel hid the rider and the rear contact point projected to 785 px on a 768 px screen. The panoramic view now backs away to 8.5 m as it rises above the rim.
+
+Compare the [course brief](../../worlds/kilauea/README.md), [credited photographs and game views](../../worlds/kilauea/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=biLH6XZatR4). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2540-before-opening.jpg) | [After](2540-after-opening.jpg) |
+| Busy section near 5,680 m | [Before](2540-before-busy.jpg) | [After](2540-after-busy.jpg) |
+| First work interval | [Before](2540-before-effort.jpg) | [After](2540-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -45,6 +45,12 @@ Seven courses retain the standard chase. The paired frames for these roads recor
 
 On Independence Pass and the Isle of Man the camera turns around the bike. The checks cover the return to the road as well as the centre of the view. Reduced motion skips the turn. The 12 course control checks, three cadence checks and 45 landmark checks passed before the final Hardknott adjustment. All five Hardknott checks passed again after the adjustment, including the fort gateway and 30% warning sign.
 
+## Holi in Jaipur through Lake Louise
+
+Before the changes, 23 of 24 camera checks failed. Nassau cleared the route in the landmark view, but reduced motion still changed the following distance at Parliament Square. On the other 11 courses the starting grid placed the contact point behind the route panel. At the first crater overlook on Kilauea it projected to 785 px on a 768 px screen.
+
+All 24 checks passed with the revised lens shifts and camera turns. The 12 control and sound checks and 19 landmark tests passed. The crank checks covered Kona at 72 and 110 rpm, Koppenberg at 62 and 90 rpm and Kwaremont at 60 and 90 rpm. In the first revision at the crater, the glow was at 865 px while the standings started at 744 px. Looking further along the rim brought it between the panels. Both motion modes, stage controls, sound and landmark movement passed again after that change.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.

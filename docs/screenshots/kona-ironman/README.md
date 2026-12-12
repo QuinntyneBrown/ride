@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Aid station and time-trial riders | 4670 m | 0.12 km to 0.95 km | 120.08 | 120.00 | 9.8 ms | 22.4 ms | 70 |
 
 Reproduce from the frontend workspace with `npm run perf -- kona-tablet --headed`.
+
+## Rider and camera review (#2542)
+
+The aid station opens out beyond the rider on the Queen K. The wheel stays above the panel across the highway and as the camera turns towards the coast.
+
+Compare the [course brief](../../worlds/kona/README.md), [credited photographs and game views](../../worlds/kona/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=aTvvDr1R2rs). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2542-before-opening.jpg) | [After](2542-after-opening.jpg) |
+| Busy section near 4,920 m | [Before](2542-before-busy.jpg) | [After](2542-after-busy.jpg) |
+| First work interval | [Before](2542-before-effort.jpg) | [After](2542-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

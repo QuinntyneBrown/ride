@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Canoe dock and hikers | 1100 m | 0.12 km to 0.95 km | 120.12 | 119.63 | 10.1 ms | 82.6 ms | 86 |
 
 Reproduce from the frontend workspace with `npm run perf -- lakelouise-tablet --headed`.
+
+## Rider and camera review (#2547)
+
+At the canoe dock the original view cropped the bike below the saddle. Pulling back as the camera rises keeps both wheels visible with the dock and turquoise water behind them.
+
+Compare the [course brief](../../worlds/lakelouise/README.md), [credited photographs and game views](../../worlds/lakelouise/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=mUnZooCtBoo). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2547-before-opening.jpg) | [After](2547-after-opening.jpg) |
+| Busy section near 1,220 m | [Before](2547-before-busy.jpg) | [After](2547-after-busy.jpg) |
+| First work interval | [Before](2547-before-effort.jpg) | [After](2547-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

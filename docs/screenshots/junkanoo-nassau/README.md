@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Massed drummers and the Saxons lead piece | 4510 m | 0.12 km to 0.95 km | 120.26 | 120.00 | 9.8 ms | 18.6 ms | 57 |
 
 Reproduce from the frontend workspace with `npm run perf -- junkanoo-tablet --headed`.
+
+## Rider and camera review (#2539)
+
+Bay Street already left room beneath the tyre. The camera still moved out to 5.4 m at Parliament Square under reduced motion. It now follows the road at the same distance throughout in that mode.
+
+Compare the [course brief](../../worlds/junkanoo/README.md), [credited photographs and game views](../../worlds/junkanoo/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=W8erZkfokqo). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2539-before-opening.jpg) | [After](2539-after-opening.jpg) |
+| Busy section near 4,760 m | [Before](2539-before-busy.jpg) | [After](2539-after-busy.jpg) |
+| First work interval | [Before](2539-before-effort.jpg) | [After](2539-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
