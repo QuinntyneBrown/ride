@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Engineers Gate and reservoir club ride | 1960 m | 0.12 km to 0.95 km | 120.23 | 120.00 | 9.9 ms | 16.7 ms | 74 |
 
 Reproduce from the frontend workspace with `npm run perf -- centralpark-tablet --headed`.
+
+## Rider and camera review (#2488)
+
+The cycling preview shows runners and riders sharing Park Drive. At the reservoir, the club group comes alongside on the right. The longer view shows a separate contact patch for the rider and leaves room to read the lane divider beside the group.
+
+Compare the [course brief](../../worlds/centralpark/README.md), [credited photographs and game views](../../worlds/centralpark/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=ap1c0s1TSkA). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2488-before-opening.jpg) | [After](2488-after-opening.jpg) |
+| Busy section near 2,480 m | [Before](2488-before-busy.jpg) | [After](2488-after-busy.jpg) |
+| First work interval | [Before](2488-before-effort.jpg) | [After](2488-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

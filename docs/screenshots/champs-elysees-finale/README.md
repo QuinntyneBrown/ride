@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Final 300 metres | 10090 m | 0.12 km to 0.95 km | 118.49 | 118.48 | 10.6 ms | 134.6 ms | 116 |
 
 Reproduce from the frontend workspace with `npm run perf -- champs-tablet --headed`.
+
+## Rider and camera review (#2489)
+
+The Paris preview shows the scale of the crowds. The credited race photographs show the cobbles and flags more clearly. The new view reveals the cobbles below the rear tyre and keeps the Arc visible above the cyclist on the final approach.
+
+Compare the [course brief](../../worlds/champs/README.md), [credited photographs and game views](../../worlds/champs/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=n2FHPJinicc). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2489-before-opening.jpg) | [After](2489-after-opening.jpg) |
+| Busy section near 10,200 m | [Before](2489-before-busy.jpg) | [After](2489-after-busy.jpg) |
+| First work interval | [Before](2489-before-effort.jpg) | [After](2489-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Kite festival and waterside crowds | 1930 m | 0.12 km to 0.95 km | 120.60 | 120.00 | 9.8 ms | 22.0 ms | 55 |
 
 Reproduce from the frontend workspace with `npm run perf -- cherryblossom-tablet --headed`.
+
+## Rider and camera review (#2490)
+
+The walking preview shows a low horizon across the water. At the kite festival the original upward tilt put the rear contact point at 1,021 px. Following farther back during that tilt exposes the entire bicycle while retaining the kites above the tents. Reduced motion avoids the vertical sweep.
+
+Compare the [course brief](../../worlds/cherryblossom/README.md), [credited photographs and game views](../../worlds/cherryblossom/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=QU-1DgfsSbg). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2490-before-opening.jpg) | [After](2490-after-opening.jpg) |
+| Busy section near 2,160 m | [Before](2490-before-busy.jpg) | [After](2490-after-busy.jpg) |
+| First work interval | [Before](2490-before-effort.jpg) | [After](2490-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

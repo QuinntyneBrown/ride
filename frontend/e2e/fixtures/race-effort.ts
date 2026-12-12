@@ -30,7 +30,21 @@ import {
   cabotCourseMap,
   calobraCourseMap,
   campolongoCourseMap,
+  centralParkCourseMap,
+  champsCourseMap,
+  cherryBlossomCourseMap,
+  chicagoCourseMap,
+  chichenCourseMap,
+  cinqueTerreCourseMap,
+  comoCourseMap,
+  comuna13CourseMap,
+  coneyCourseMap,
+  copacabanaCourseMap,
+  copenhagenCourseMap,
 } from './course';
+import { maps } from './maps';
+
+export const cliffsideCoast = maps.find((map) => map.id === 'cliffside-coast')!;
 
 // Issue, course, elapsed second, evidence folder, scene offset and additional
 // landmark distances. The grid and finish are always checked independently.
@@ -66,4 +80,16 @@ export const effortCourses = [
   [2484, cabotCourseMap, 1, 'cabot-trail', 24100, [23900]],
   [2485, calobraCourseMap, 1, 'sa-calobra-mallorca', 9810, [9650]],
   [2486, campolongoCourseMap, 1, 'passo-campolongo', 5100, [4960]],
+  [2488, centralParkCourseMap, 1, 'central-park-loop', 2480, [1960]],
+  [2489, champsCourseMap, 1, 'champs-elysees-finale', 10200, [10090]],
+  [2490, cherryBlossomCourseMap, 1, 'cherry-blossom-festival-dc', 2160, [1930, 2830]],
+  [2491, chicagoCourseMap, 1, 'chicago-loop-crit', 1130, [987, 220, 670]],
+  [2492, chichenCourseMap, 1, 'chichen-itza', 7260, [7180, 3180, 8100]],
+  [2493, cinqueTerreCourseMap, 1, 'cinque-terre-corniche', 4100, [3950]],
+  [2494, cliffsideCoast, 1, 'cliffside-coast', 690, [580]],
+  [2495, comoCourseMap, 1, 'lake-como', 2210, [2080]],
+  [2496, comuna13CourseMap, 1, 'comuna-13-medellin', 2780, [2420]],
+  [2497, coneyCourseMap, 1, 'coney-island-boardwalk', 2460, [2440]],
+  [2498, copacabanaCourseMap, 1, 'copacabana-promenade', 2190, [1870]],
+  [2499, copenhagenCourseMap, 1, 'copenhagen-cycle-superhighway', 2450, [2180]],
 ] as const;

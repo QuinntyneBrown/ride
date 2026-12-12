@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Ferry landing and villas | 2080 m | 0.12 km to 0.95 km | 120.81 | 120.00 | 9.6 ms | 13.2 ms | 30 |
 
 Reproduce from the frontend workspace with `npm run perf -- como-tablet --headed`.
+
+## Rider and camera review (#2495)
+
+The Tremezzo preview shows railings along the narrow lakeside path. On the ferry approach the wider frame shows the reflected light below the tyre, and the pink effort markings remain separate from the lake edge.
+
+Compare the [course brief](../../worlds/como/README.md), [credited photographs and game views](../../worlds/como/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=lUdvVB9Nr6g). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2495-before-opening.jpg) | [After](2495-after-opening.jpg) |
+| Busy section near 2,210 m | [Before](2495-before-busy.jpg) | [After](2495-after-busy.jpg) |
+| First work interval | [Before](2495-before-effort.jpg) | [After](2495-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

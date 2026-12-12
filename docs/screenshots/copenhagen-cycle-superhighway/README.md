@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Cykelslangen and the harbour approaches | 2180 m | 0.12 km to 0.95 km | 120.77 | 120.00 | 9.5 ms | 15.7 ms | 27 |
 
 Reproduce from the frontend workspace with `npm run perf -- copenhagen-tablet --headed`.
+
+## Rider and camera review (#2499)
+
+The preview shows the distinct cycle track and riders passing on either side. The revised view exposes the tyre between the railings on Cykelslangen. At the work transition the cyclist on the right remains visible above the lower controls.
+
+Compare the [course brief](../../worlds/copenhagen/README.md), [credited photographs and game views](../../worlds/copenhagen/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=S32-zCIOqqU). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2499-before-opening.jpg) | [After](2499-after-opening.jpg) |
+| Busy section near 2,450 m | [Before](2499-before-busy.jpg) | [After](2499-after-busy.jpg) |
+| First work interval | [Before](2499-before-effort.jpg) | [After](2499-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

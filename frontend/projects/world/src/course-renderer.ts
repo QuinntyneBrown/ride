@@ -335,6 +335,15 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['bund', 4.25],
   ['cabot', 4.25],
   ['campolongo', 4.25],
+  ['centralpark', 4.25],
+  ['champs', 4.25],
+  ['cherryblossom', 4.25],
+  ['chicago', 4.25],
+  ['chichen', 4.25],
+  ['cinqueterre', 4.25],
+  ['coast', 4.25],
+  ['como', 4.25],
+  ['comuna13', 4.25],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
@@ -3322,7 +3331,6 @@ export class CourseRenderer implements WorldRenderer {
         if (this.disposed) return false;
         this.boardwalk = new ConeyBoardwalk(this.course, this.disposables);
         this.scene.add(this.boardwalk.group);
-        this.camera.setViewOffset(1, 1, 0, 0.025, 1, 1);
       }
       if (this.course.file.id === 'copacabana') {
         const [{ CopacabanaBeach }, { copacabanaPromenade }] = await Promise.all([
@@ -3338,7 +3346,6 @@ export class CourseRenderer implements WorldRenderer {
         this.copacabanaPromenade = promenade;
         this.scene.add(promenade.root);
         this.disposables.push(promenade);
-        this.camera.setViewOffset(1, 1, 0, 0.07, 1, 1);
         this.copacabana = new CopacabanaBeach(this.course, this.scene);
         this.disposables.push(this.copacabana);
       }
@@ -3358,7 +3365,6 @@ export class CourseRenderer implements WorldRenderer {
         this.disposables.push(street);
         this.commuters = new CopenhagenCommuters(this.course, this.scene);
         this.disposables.push(this.commuters);
-        this.camera.setViewOffset(1, 1, 0, 0.08, 1, 1);
       }
       if (this.path === 'courses/cypress') {
         const [{ CypressLift }, { cypressForest }] = await Promise.all([
@@ -5278,11 +5284,9 @@ export class CourseRenderer implements WorldRenderer {
             ? 6.9
             : this.boardwalk
               ? 5.0
-              : this.copacabana
-                ? 4.1
-                : this.commuters
-                  ? 4.1
-                  : distance - APPROACH * close;
+              : this.copacabana || this.commuters
+                ? 4.4
+                : distance - APPROACH * close;
     const up = this.zoncolan
       ? 1.78
       : this.bathsheba
@@ -5298,13 +5302,22 @@ export class CourseRenderer implements WorldRenderer {
                 : this.commuters
                   ? 2.0
                   : eye;
+    const lap = this.railway ? metres % 1750 : 0;
+    const bridge = this.railway ? Math.max(0, 1 - Math.abs(lap - 460) / 67) : 0;
+    const skyline = this.railway ? Math.max(0, 1 - Math.abs(lap - 670) / 105) : 0;
+    const train = this.railway ? Math.max(0, 1 - Math.abs(lap - 220) / 74) : 0;
+    const view = this.basin?.sightline(metres) ?? this.plaza?.sightline(metres);
+    const rim = this.plaza && !reducedMotion ? Math.max(0, 1 - Math.abs(metres - 3180) / 105) : 0;
+    // Pull back as the camera looks up so the wheel stays on screen. The
+    // cenote also raises the eye itself, in proportion to the same approach.
+    const rise = reducedMotion ? 0 : (view?.rise ?? 0) + 1.8 * skyline + 1.2 * train;
+    const follow = behind + 0.75 * Math.max(0, rise) + 2.6 * rim * rim;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
     const back = course.place(
-      metres - behind,
+      metres - follow,
       this.lasseterRoadTrain ? -1.45 : this.bathsheba || this.zoncolan ? -0.48 : sway,
       this.here,
     );
-    const rim = this.plaza ? Math.max(0, 1 - Math.abs(metres - 3180) / 105) : 0;
     const cypressOverlook = this.cypressLift
       ? Math.max(
           Math.exp(-Math.pow((metres - 5650) / 115, 4)),
@@ -5316,7 +5329,7 @@ export class CourseRenderer implements WorldRenderer {
       back.y + up + 1.6 * rim * rim + 0.52 * cypressOverlook,
       back.z,
     );
-    this.groundEye?.at(metres - behind, 0, up);
+    this.groundEye?.at(metres - follow, 0, up);
     // The last coastal bend opens onto the lagoon on the left.
     const lagoon =
       this.icelandCoast && metres > 10660 && metres < 11360
@@ -5345,11 +5358,6 @@ export class CourseRenderer implements WorldRenderer {
       this.divide && metres > 1980 && metres < 2420
         ? 2.7 * Math.sin(((metres - 1980) * Math.PI) / 440) ** 2
         : 0;
-    const lap = this.railway ? metres % 1750 : 0;
-    const bridge = this.railway ? Math.max(0, 1 - Math.abs(lap - 460) / 67) : 0;
-    const skyline = this.railway ? Math.max(0, 1 - Math.abs(lap - 670) / 105) : 0;
-    const train = this.railway ? Math.max(0, 1 - Math.abs(lap - 220) / 74) : 0;
-    const view = this.basin?.sightline(metres) ?? this.plaza?.sightline(metres);
     const ahead = this.dam
       ? course.place(metres + 22, this.dam.lookAcross(metres), this.there)
       : this.malecon
@@ -5519,12 +5527,7 @@ export class CourseRenderer implements WorldRenderer {
     this.sellaClimb?.sightline(metres, this.camera.position, ahead);
     this.camera.lookAt(
       ahead.x,
-      ahead.y +
-        (calobra ? 1.2 : this.arena ? 2.45 : LOOK_UP) +
-        (view?.rise ?? 0) +
-        1.8 * skyline +
-        1.2 * train -
-        Math.abs(shoulder) * 0.12,
+      ahead.y + (calobra ? 1.2 : this.arena ? 2.45 : LOOK_UP) + rise - Math.abs(shoulder) * 0.12,
       ahead.z,
     );
     // A restrained chase-camera roll lets the rider read the banking and still see the opposite straight.

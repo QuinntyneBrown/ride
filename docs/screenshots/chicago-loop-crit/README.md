@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Theatre, spectators and CTA stairs | 987 m | 0.12 km to 0.96 km | 120.19 | 120.00 | 9.9 ms | 14.8 ms | 50 |
 
 Reproduce from the frontend workspace with `npm run perf -- chicago-tablet --headed`.
+
+## Rider and camera review (#2491)
+
+The station preview shows the train elevated above Wabash. Previously the cyclist filled most of the gap between the tracks and the panel. Easing back as the view lifts keeps the tyre on the road, including at the train crossing and skyline view.
+
+Compare the [course brief](../../worlds/chicago/README.md), [credited photographs and game views](../../worlds/chicago/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=2NxawwKSGWY). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2491-before-opening.jpg) | [After](2491-after-opening.jpg) |
+| Busy section near 1,130 m | [Before](2491-before-busy.jpg) | [After](2491-after-busy.jpg) |
+| First work interval | [Before](2491-before-effort.jpg) | [After](2491-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
