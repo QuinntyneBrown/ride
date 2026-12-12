@@ -1,5 +1,5 @@
 // Acceptance test
-// Traces to: L2-066 AC1, AC2, AC3, AC4, AC5, AC7, AC8, AC9
+// Traces to: L2-066 AC1, AC2, AC3, AC4, AC5, AC7, AC8, AC9, AC10
 // Description: on a map that follows a real place, while its world draws, the race offers to stream the place as
 // photorealistic 3D Tiles with the rider's own Google Maps Platform key; a map with no real place, or a race on its
 // panorama, offers nothing. The key goes to Google's Map Tiles API and this device's storage only; Google refusing it
@@ -31,6 +31,43 @@ async function oldTown(fixtures: {
   await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
   return race;
 }
+
+test.describe('streaming on a tablet', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
+
+  test('keeps the cyclist visible when editing a refused key at Cathedral Square (L2-066 AC10)', async ({
+    page,
+    bluetooth,
+    api,
+    webgl,
+    worldRide,
+    mapTiles,
+  }) => {
+    mapTiles.refuse();
+    const race = await oldTown({ page, bluetooth, api, webgl, worldRide });
+    await worldRide.startAt(10450);
+    await page.clock.runFor(100);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(10450, 0);
+    const shoulder = await worldRide.coursePose('leftShoulderX');
+    expect(shoulder).not.toBeNull();
+    const checkRide = async () => {
+      const panel = (await race.scenery.boundingBox())!;
+      const interval = (await race.interval.boundingBox())!;
+      const power = (await race.power.boundingBox())!;
+      expect.soft(panel.x + panel.width, 'rider visible').toBeLessThan(shoulder! * 1024);
+      expect.soft(panel.y + panel.height, 'interval visible').toBeLessThan(interval.y);
+      expect.soft(panel.y, 'power visible').toBeGreaterThan(power.y + power.height);
+    };
+    await checkRide();
+    await race.sceneryKey.fill(KEY);
+    await stepUntil(page, () => expect(race.streamIt).toBeEnabled({ timeout: 50 }));
+    await race.streamIt.tap();
+    await stepUntil(page, () => expect(race.sceneryError).toBeVisible({ timeout: 50 }));
+    await checkRide();
+    await race.sceneryKey.tap();
+    await expect(race.sceneryKey).toBeFocused();
+  });
+});
 
 test.describe('the real-world scenery panel', () => {
   test.slow();

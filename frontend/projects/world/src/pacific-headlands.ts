@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BufferGeometry,
   DoubleSide,
@@ -214,12 +215,8 @@ export class PacificHeadlands {
       len = Math.hypot(dx, dz);
     const height = s[0] === 80 || s[0] === 9960 ? 2.2 : 3.35,
       target = s[0] === 80 || s[0] === 9960 ? t.y + s[3] : s[3];
-    camera.x += (p.x - (5.5 * dx) / len - camera.x) * f;
-    camera.z += (p.z - (5.5 * dz) / len - camera.z) * f;
-    camera.y += (p.y + height - camera.y) * f;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * f;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * f;
-    ahead.y += (p.y + height + (19.5 * (target - p.y - height)) / (len + 5.5) - ahead.y) * f;
+    const pitch = height + (19.5 * (target - p.y - height)) / (len + 5.5);
+    landmarkView(camera, ahead, p, t, f, pitch, height - 1.8, false);
   }
   report() {
     return this.shown;

@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
@@ -246,13 +247,9 @@ export class ElliottMarket {
       dx = t.x - r.x,
       dz = t.z - r.z,
       len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.2 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5.2 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.27 - camera.y) * f;
-    ahead.x += (r.x + (13.8 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (13.8 * dz) / len - ahead.z) * f;
     const target = s[0] >= 7690 ? s[3] : t.y + s[3];
-    ahead.y += (r.y + 2.27 + (19 * (target - r.y - 2.27)) / (len + 5.2) - ahead.y) * f;
+    const pitch = 2.27 + (19 * (target - r.y - 2.27)) / (len + 5.2);
+    landmarkView(camera, ahead, r, t, f, pitch, 0.47, false);
   }
   report() {
     return this.readings;

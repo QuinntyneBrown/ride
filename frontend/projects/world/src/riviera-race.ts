@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BufferGeometry,
   CylinderGeometry,
@@ -227,12 +228,8 @@ export class RivieraRace {
     const dx = t.x - r.x,
       dz = t.z - r.z,
       len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.3 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5.3 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.38 - camera.y) * f;
-    ahead.x += (r.x + (13.6 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (13.6 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.38 + (18.9 * (t.y + s[3] - r.y - 2.38)) / (len + 5.3) - ahead.y) * f;
+    const pitch = 2.38 + (18.9 * (t.y + s[3] - r.y - 2.38)) / (len + 5.3);
+    landmarkView(camera, ahead, r, t, f, pitch, 0.58, false);
   }
   report() {
     return this.readings;

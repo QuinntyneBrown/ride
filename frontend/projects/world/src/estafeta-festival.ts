@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -250,12 +251,8 @@ export class EstafetaFestival {
     const dx = t.x - r.x,
       dz = t.z - r.z,
       len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (4.6 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (4.6 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.14 - camera.y) * f;
-    ahead.x += (r.x + (12 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (12 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.14 + (16.6 * (t.y + s[3] - r.y - 2.14)) / (len + 4.6) - ahead.y) * f;
+    const pitch = 2.14 + (16.6 * (t.y + s[3] - r.y - 2.14)) / (len + 4.6);
+    landmarkView(camera, ahead, r, t, f, pitch, 0.34, false);
   }
   report() {
     return this.readings;

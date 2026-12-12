@@ -113,9 +113,21 @@ import {
   nottingHillCourseMap,
   nueveDeJulioCourseMap,
   okinawaCourseMap,
+  oktoberfestCourseMap,
+  oregonCourseMap,
+  outbackCourseMap,
+  overseasCourseMap,
+  paineCourseMap,
+  palouseCourseMap,
+  pamplonaCourseMap,
+  penllechCourseMap,
+  pikeplaceCourseMap,
+  playgroundCourseMap,
+  poggioCourseMap,
 } from './course';
 import { maps } from './maps';
 
+export const oldTownCourseMap = maps.find((map) => map.id === 'old-town-criterium')!;
 export const cliffsideCoast = maps.find((map) => map.id === 'cliffside-coast')!;
 
 // Issue, course, elapsed second, evidence folder, scene offset and additional
@@ -362,4 +374,58 @@ export const effortCourses = [
     5470,
     [5370, 80, 2760, 8910, 11830, 16190, 5525],
   ],
+  [
+    2572,
+    oktoberfestCourseMap,
+    1,
+    'oktoberfest-munich',
+    10190,
+    [10080, 80, 1860, 3410, 5790, 7710, 10245],
+  ],
+  [
+    2573,
+    oldTownCourseMap,
+    1,
+    'old-town-criterium',
+    10450,
+    [10320, 80, 2530, 4310, 6980, 14050, 10505],
+  ],
+  [2574, oregonCourseMap, 1, 'oregon-coast', 14340, [14230, 80, 3180, 6830, 9960, 18860, 14395]],
+  [2575, outbackCourseMap, 1, 'outback-highway', 1710, [1570, 80, 3620, 5410, 7880, 10210, 1765]],
+  [2576, overseasCourseMap, 1, 'overseas-highway', 2870, [2780, 80, 1510, 4420, 6310, 8020, 2925]],
+  [2577, paineCourseMap, 1, 'torres-del-paine', 7220, [7020, 80, 2240, 4570, 9820, 12540, 7275]],
+  [2578, palouseCourseMap, 1, 'the-palouse', 8250, [8060, 80, 2760, 5480, 12320, 17620, 8305]],
+  [
+    2579,
+    pamplonaCourseMap,
+    1,
+    'san-fermin-pamplona',
+    5020,
+    [4810, 80, 1540, 3160, 7170, 8920, 5075],
+  ],
+  [
+    2580,
+    penllechCourseMap,
+    1,
+    'ffordd-pen-llech',
+    11120,
+    [10840, 80, 3420, 10860, 11200, 13680, 11175],
+  ],
+  [
+    2581,
+    pikeplaceCourseMap,
+    1,
+    'pike-place-at-dawn',
+    3380,
+    [3240, 80, 1790, 5220, 7690, 10130, 3435],
+  ],
+  [
+    2582,
+    playgroundCourseMap,
+    1,
+    'playground-park-loop',
+    890,
+    [850, 80, 430, 1320, 1850, 2300, 945],
+  ],
+  [2583, poggioCourseMap, 1, 'the-poggio', 4820, [4550, 80, 1840, 7150, 8380, 11410, 4875]],
 ] as const;

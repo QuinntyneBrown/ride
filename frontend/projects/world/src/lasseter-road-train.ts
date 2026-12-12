@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   Color,
@@ -284,12 +285,8 @@ export class LasseterRoadTrain {
         dx = t.x - p.x,
         dz = t.z - p.z,
         len = Math.hypot(dx, dz);
-      camera.x += (p.x - (5.4 * dx) / len - camera.x) * f;
-      camera.z += (p.z - (5.4 * dz) / len - camera.z) * f;
-      camera.y += (p.y + 2.36 - camera.y) * f;
-      ahead.x += (p.x + (14 * dx) / len - ahead.x) * f;
-      ahead.z += (p.z + (14 * dz) / len - ahead.z) * f;
-      ahead.y += (p.y + 2.36 + (19.4 * (t.y + s[3] - p.y - 2.36)) / (len + 5.4) - ahead.y) * f;
+      const pitch = 2.36 + (19.4 * (t.y + s[3] - p.y - 2.36)) / (len + 5.4);
+      landmarkView(camera, ahead, p, t, f, pitch, 0.56, false);
     }
     camera.x += this.gust;
   }
