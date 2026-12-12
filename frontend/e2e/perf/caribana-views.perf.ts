@@ -57,5 +57,25 @@ test('Ride Lake Shore Boulevard through the Toronto Caribbean Carnival', async (
       await hidden.evaluate((style) => style.parentNode?.removeChild(style));
     }
   }
+  // Move from recovery into the first 113 rpm effort with the normal HUD visible.
+  await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(11));
+  await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(80));
+  await page.clock.fastForward(215_000);
+  await page.clock.runFor(100);
+  await expect(race.intervalLabel).toHaveText('Recover');
+  await page.clock.fastForward(3_000);
+  await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(16));
+  await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(113));
+  await page.clock.runFor(240);
+  await expect(race.intervalLabel).toHaveText('Work');
+  // A change of place animates independently of the paused ride clock.
+  await race.board.evaluate(async (board) => {
+    await Promise.all(board.getAnimations({ subtree: true }).map((animation) => animation.finished));
+  });
+  const surge = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 91 });
+  await writeFile(
+    '../docs/screenshots/caribana-parade/' + version + '-surge.jpg',
+    Buffer.from(surge.data, 'base64'),
+  );
   await cdp.detach();
 });

@@ -257,6 +257,13 @@ The same step updates **% complete** in [`detailed-journeys.md`](detailed-journe
 
 ## Log
 
+### Caribana Parade · #2487 (2026-12-12)
+
+- L38 and L43 saved time. Advancing the simulated clock after touch and keyboard actions let the HUD render before checking the result.
+- L41 exposed a timing defect. At 80 rpm the old distance-driven crank covered almost twice the expected angle. The standing pose also started one frame late because its first key rounded down when converted to seconds. Split baked animation clips halfway between frame numbers and check the loaded bone against the shoe.
+- A capture during a standings swap obscured the second row. Await the board’s animation completion independently of the simulated ride clock. A second capture at the 113 rpm stage exposed a Mute button covering the standings title.
+
+
 ### 27.2 Update to a new version (2026-11-23)
 
 **Applied from earlier**

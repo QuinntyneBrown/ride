@@ -1,0 +1,38 @@
+[
+  {
+    "section": "Opening band",
+    "offsetMetres": 0,
+    "averageFps": 120.41547170495866,
+    "slowestFiveSecondsFps": 119.9448253800392,
+    "longestBelow30Ms": 0,
+    "submittedFrames": 7226,
+    "displayFps": 120.00066657778964,
+    "p95Ms": 9.699999988079071,
+    "longestMs": 13.300000011920929,
+    "maxDrawCalls": 74,
+    "backend": "webgl2",
+    "browser": "159.0.8154.6",
+    "platform": "darwin",
+    "arch": "arm64",
+    "fromKm": "0.12 km",
+    "toKm": "0.95 km"
+  },
+  {
+    "section": "Parade and waterfront",
+    "offsetMetres": 160,
+    "averageFps": 120.29899750835409,
+    "slowestFiveSecondsFps": 119.86096128462407,
+    "longestBelow30Ms": 0,
+    "submittedFrames": 7218,
+    "displayFps": 119.99880001199988,
+    "p95Ms": 9.600000023841858,
+    "longestMs": 13.900000035762787,
+    "maxDrawCalls": 63,
+    "backend": "webgl2",
+    "browser": "159.0.8154.6",
+    "platform": "darwin",
+    "arch": "arm64",
+    "fromKm": "0.29 km",
+    "toKm": "1.11 km"
+  }
+]

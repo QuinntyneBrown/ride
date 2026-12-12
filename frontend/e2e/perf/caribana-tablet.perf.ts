@@ -30,7 +30,7 @@ for (const [section, offsetMetres] of [
       await bluetooth.remember(echelonBike);
       const race = new RacePage(page);
       const assets = Promise.all(
-        ['caribana-tablet.glb', 'rider.glb'].map((file) =>
+        ['caribana-tablet.glb', 'boulevard.glb', 'rider.glb'].map((file) =>
           page.waitForResponse((r) => r.url().endsWith('/' + file) && r.ok()),
         ),
       );
@@ -109,12 +109,29 @@ for (const [section, offsetMetres] of [
         );
         // Include any stall at either end. The two partial intervals span one frame interval together.
         intervals[0] += intervals.pop()!;
-        const { averageFps } = frameRun(intervals);
+        const { averageFps, longestBelow30Ms } = frameRun(intervals);
+        // Track sustained dips before sorting intervals for percentiles.
+        let windowMs = 0;
+        let first = 0;
+        let slowestFiveSecondsFps = Infinity;
+        for (const [last, ms] of intervals.entries()) {
+          windowMs += ms;
+          while (windowMs - intervals[first] >= 5000) windowMs -= intervals[first++];
+          if (windowMs >= 5000) {
+            slowestFiveSecondsFps = Math.min(
+              slowestFiveSecondsFps,
+              ((last - first + 1) * 1000) / windowMs,
+            );
+          }
+        }
         const sorted = intervals.sort((a, b) => a - b);
         const result = {
           section,
           offsetMetres,
           averageFps,
+          slowestFiveSecondsFps,
+          longestBelow30Ms,
+          submittedFrames: intervals.length,
           displayFps: frameRun(displayIntervals).averageFps,
           p95Ms: sorted[Math.floor(sorted.length * 0.95)],
           longestMs: sorted.at(-1),
@@ -131,7 +148,7 @@ for (const [section, offsetMetres] of [
           contentType: 'application/json',
         });
         console.log(JSON.stringify(result));
-        expect(result.toKm).not.toBe(before);
+        expect(parseFloat(result.toKm!)).toBeGreaterThan(parseFloat(before!));
         expect(backend).toBe('webgl2');
         expect(maxDrawCalls).toBeGreaterThan(0);
         expect(Math.round(result.displayFps)).toBeGreaterThanOrEqual(60);

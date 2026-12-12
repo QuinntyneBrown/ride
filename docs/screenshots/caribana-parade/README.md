@@ -1,5 +1,7 @@
 # Caribana Parade from the saddle
 
+[Rider and HUD review for #2487](2487.md) includes the latest paired captures and tablet measurements.
+
 Race → Caribana Parade opens GCN Training’s *Intense Interval Blast*. The 19 original stages total 15:00 and cover 6.555 km, with 151 m of climbing in the catalogue profile. The normal Map Select and setup screens now reach the same ride as the benchmark.
 
 | Rider view | Before | After | What to look for |
