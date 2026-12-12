@@ -854,9 +854,10 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    shadowTiltDegrees: null as number | null,
+    rearTyreY: null as number | null,
     crankRadians: 0,
     wheelRadians: 0,
-    rearTyreY: 0,
     lean: 0,
     ankleZ: null as number | null,
     ghostSeparationMetres: 0,
@@ -5102,8 +5103,12 @@ export class CourseRenderer implements WorldRenderer {
       const [sx, , sz] = this.course!.file.sun;
       // As long as the sun is low (rider-shadow-shape.ts), from the wheels away from the sun.
       const far = this.shadowLong * 0.46;
-      shadow.position.set(at.x - sx * far, at.y + 0.05, at.z - sz * far);
-      shadow.rotation.set(at.pitch, Math.atan2(-sx, -sz), 0, 'YXZ');
+      // Lay the plane on the road before turning it around the road normal.
+      // The rider's bend lean is independent of the banking under the wheels.
+      shadow.rotation.set(at.pitch, at.heading, at.bank ?? 0, 'YXZ');
+      shadow.rotateY(Math.atan2(-sx, -sz) - at.heading);
+      shadow.position.set(at.x, at.y + 0.05, at.z);
+      shadow.translateZ(Math.hypot(sx, sz) * far);
       // The rider as the sun sees them: from the side or end on, and as wide as that is.
       const shape = shadowShape(at.heading, sx, sz, this.shape);
       shadow.material = shape.side ? this.blob!.side : this.blob!.end;
@@ -5178,28 +5183,36 @@ export class CourseRenderer implements WorldRenderer {
                             : this.dam
                               ? 2.0
                               : CAMERA_UP;
+    // Leave the tyre and its contact patch above the route panel, including
+    // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
+    const tyreClearance =
+      course.file.id === 'aguascalientes' ? 4.7 : course.file.id === 'adelaide' ? 4.25 : 0;
     const behind = this.bathsheba
       ? 4.85
-      : calobra
-        ? 5.5
-        : this.boardwalk
-          ? 5.0
-          : this.copacabana
-            ? 4.1
-            : this.commuters
+      : tyreClearance
+        ? tyreClearance - (reducedMotion ? 0 : 0.15 * close)
+        : calobra
+          ? 5.5
+          : this.boardwalk
+            ? 5.0
+            : this.copacabana
               ? 4.1
-              : distance + (CLOSE_BACK - distance) * close;
+              : this.commuters
+                ? 4.1
+                : distance + (CLOSE_BACK - distance) * close;
     const up = this.bathsheba
       ? 1.91
-      : calobra
-        ? 2.1
-        : this.boardwalk
-          ? 2.35
-          : this.copacabana
-            ? 2.05
-            : this.commuters
-              ? 2.0
-              : eye + (CLOSE_UP - eye) * close;
+      : tyreClearance
+        ? CAMERA_UP
+        : calobra
+          ? 2.1
+          : this.boardwalk
+            ? 2.35
+            : this.copacabana
+              ? 2.05
+              : this.commuters
+                ? 2.0
+                : eye + (CLOSE_UP - eye) * close;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
     const back = course.place(
       metres - behind,
@@ -5766,14 +5779,18 @@ export class CourseRenderer implements WorldRenderer {
       if (mesh.visible) drawn.groups[group] = (drawn.groups[group] ?? 0) + 1;
     }
     const ghost = this.riders.get('ghost');
+    if (this.you) {
+      const shadow = this.shadows.get(this.you);
+      if (shadow) {
+        const normal = this.projected.set(0, 1, 0).applyQuaternion(shadow.quaternion);
+        drawn.shadowTiltDegrees = (Math.acos(Math.min(1, normal.y)) * 180) / Math.PI;
+      }
+      const contact = this.you.group.localToWorld(this.projected.set(0, 0, 0.5));
+      drawn.rearTyreY = (1 - contact.project(this.camera).y) / 2;
+    }
     if (this.you && hook['measureAnkle']) {
       drawn.wheelRadians = this.kit!.wheelRadians;
       drawn.lean = this.you.group.rotation.z;
-      const contact = this.projected
-        .set(0, 0, 0.5)
-        .applyMatrix4(this.you.group.matrixWorld)
-        .project(this.camera);
-      drawn.rearTyreY = (1 - contact.y) / 2;
       const ankle = this.you.group.getObjectByName('footL');
       const rig = this.you.still.parent;
       if (ankle && rig) drawn.ankleZ = rig.worldToLocal(ankle.getWorldPosition(this.projected)).z;

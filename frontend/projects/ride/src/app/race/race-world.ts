@@ -16,6 +16,7 @@ import {
   type MapDto,
   DISPLAY_PREFERENCES,
   RIDE_SETTINGS,
+  type WorldId,
   type SceneRider,
   type SceneryRequest,
   type SceneryState,
@@ -62,45 +63,39 @@ export class RaceWorld {
     const doc = inject(DOCUMENT);
     const visible = signal(!doc.hidden);
     const onVisibility = () => visible.set(!doc.hidden);
-    const music = signal<WorldMusicPlayer | null>(null);
+    const music = signal<{ player: WorldMusicPlayer; world: WorldId } | null>(null);
     let lapBell: WorldMusicPlayer | undefined;
     let trackLoaded = false;
     let destroyed = false;
     inject(DestroyRef).onDestroy(() => {
       destroyed = true;
       doc.removeEventListener('visibilitychange', onVisibility);
-      music()?.destroy();
+      music()?.player.destroy();
       lapBell?.destroy();
     });
-    void import('@telo/world').then(({ WorldScene, WorldMusicPlayer }) => {
+    void import('@telo/world').then(({ WorldScene, WorldMusicPlayer, worldForMap }) => {
       if (destroyed) return;
-      if (
-        [
-          'bathsheba',
-          'bluemountains',
-          'caribana',
-          'ghent',
-          'valais',
-          'velodrome',
-          'yosemite',
-        ].includes(this.map().world)
-      ) {
-        if (this.map().world === 'velodrome')
+      const scene = host.createComponent(WorldScene);
+      scene.instance.started.subscribe((backend) => {
+        this.started.emit(backend);
+        if (destroyed || music()) return;
+        const world = worldForMap(this.map().world).id;
+        if (world === 'velodrome')
           lapBell = new WorldMusicPlayer(() => doc.createElement('audio'), doc);
         doc.addEventListener('visibilitychange', onVisibility);
-        music.set(new WorldMusicPlayer(() => doc.createElement('audio'), doc));
-      }
-      const scene = host.createComponent(WorldScene);
-      scene.instance.started.subscribe((backend) => this.started.emit(backend));
+        visible.set(!doc.hidden);
+        music.set({ player: new WorldMusicPlayer(() => doc.createElement('audio'), doc), world });
+      });
       scene.instance.unavailable.subscribe(() => this.unavailable.emit());
       scene.instance.sceneryState.subscribe((state) => this.sceneryState.emit(state));
       this.bind(scene);
       this.scene.set(scene);
     });
     effect(() => {
-      const player = music();
-      if (!player) return;
-      if (this.map().world === 'velodrome') {
+      const soundtrack = music();
+      if (!soundtrack) return;
+      const { player, world } = soundtrack;
+      if (world === 'velodrome') {
         const audible = this.settings().worldMusic && this.running() && visible();
         const metres = this.raceMetres();
         const lapPosition = metres % 250;
@@ -112,15 +107,14 @@ export class RaceWorld {
         lapBell?.sync(ringing);
         return;
       }
-      const world = this.map().world;
-      if (world === 'ghent' || world === 'caribana' || world === 'bathsheba') {
+      if (world !== 'bluemountains' && world !== 'valais' && world !== 'yosemite') {
         const audible = this.settings().worldMusic && this.running() && visible();
         if (audible) player.load(world, world === 'ghent' ? 'music/ghent-six-day.ogg' : undefined);
         player.sync(audible);
         return;
       }
       const metres = this.raceMetres();
-      if (this.map().world === 'yosemite') {
+      if (world === 'yosemite') {
         const proximity = Math.max(
           0,
           1 - Math.abs(metres - 9670) / 310,
@@ -134,7 +128,7 @@ export class RaceWorld {
         player.sync(audible);
         return;
       }
-      const pasture = this.map().world === 'valais';
+      const pasture = world === 'valais';
       const distance = pasture
         ? Math.min(Math.abs(metres - 205), Math.abs(metres - 6730))
         : Math.min(Math.abs(metres - 1540), Math.abs(metres - 8860));

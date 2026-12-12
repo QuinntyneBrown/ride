@@ -87,6 +87,16 @@ All of it is in the `world` library; nothing outside it changes.
 | `surface-detail.ts` | The detail texture's texels, worked out on the device: grain, patches, cracks, stones. No Three.js; unit-tested. |
 | `world-renderer-loader.ts` | Returns a `MapRenderer`. It imports neither renderer, so Three.js still loads only when a world starts. |
 
+Resolve the local soundtrack through the same world catalogue as the scene. After the renderer starts, use WorldMusicPlayer at half volume under ride sound. Preserve the dedicated tracks and distance cues for Ghent, Lee Valley, Yosemite, Valais and Blue Mountains. Only load audio when enabled and visible. Release the player with the race directive.
+
+On Adelaide and Aguascalientes override the default start and finish zoom. Follow at 4.25 m on the road and 4.7 m on the oval, closing by 0.15 m at the lines. Retain the 1.8 m eye height, grade and restrained bank roll. Keep a constant following distance under reduced motion. The test probe projects the contact point 0.5 m behind the rider origin and compares it with the route panel at the start, on the road and at the finish.
+
+Orient each shadow plane with course heading, pitch and bank. Turn it away from the sun about the local road normal. Position its centre along that plane so the silhouette neither sinks into the boards nor floats over the downhill side. The cyclist’s additional bend lean never rotates the road.
+
+Use the same interval on every race course. The current segment supplies the cadence aim. The resistance control supplies target resistance, including any rider adjustment. Neither replaces the bike readings. Keep the callout between the two panels on tablets, even when the race bar wraps. Check the 80 to 85 rpm transition on both Adelaide Hills and Aguascalientes Velodrome. The two warm-ups differ in duration and target resistance.
+
+Feed measured cadence from the race store into the scene driver on every map. Retain its distance fallback only when cadence is unavailable. Sample the left ankle in the loaded rider rig over a complete stroke and on a stationary crank. Keep the wheels tied to distance and the reduced-motion pose at zero.
+
 Both rider loaders split the same baked turn (ADR 0036, L2-166 AC29). Select keys 0–30 and 31–61 with cut points halfway between neighbouring frames. A key stored just below frame 31 belongs to the standing stroke. Keep the ankle within 4 mm of its pedal target at each full pose. Check the standing stroke on the upper Alpe climb and cadence changes on Caribana Parade.
 
 **The field.** On a race's first frame `makeField` makes every rider (the first twelve) and draws them once, before
