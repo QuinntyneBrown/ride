@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   ConeGeometry,
@@ -223,15 +224,7 @@ export class ForumProcession {
       t.z = -63;
       t.y = 24;
     }
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.35 - camera.y) * f;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.35 + (19 * (t.y + v[3] - r.y - 2.35)) / (len + 5) - ahead.y) * f;
+    aimAtLandmark(camera, ahead, r, t, f, v[3], 2.35, 5, 19);
   }
   report() {
     return this.readings;

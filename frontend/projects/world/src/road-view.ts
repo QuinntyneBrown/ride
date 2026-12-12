@@ -65,3 +65,23 @@ export function landmarkView(
   const distance = 4.85 + 1.2 * lift + 0.75 * Math.max(0, pitch);
   roadView(camera, ahead, rider, target.x, target.z, blend, lift, pitch, distance);
 }
+
+/** Preserve the authored sightline from the eye to a point above the landmark.
+ * The camera can then move back along the same bearing to leave room for the bike. */
+export function aimAtLandmark(
+  camera: Point,
+  ahead: Point,
+  rider: Point,
+  target: Point,
+  blend: number,
+  targetHeight: number,
+  eyeHeight: number,
+  back: number,
+  sightline: number,
+) {
+  const span = Math.max(1, Math.hypot(target.x - rider.x, target.z - rider.z));
+  const slope = (target.y + targetHeight - rider.y - eyeHeight) / (span + back);
+  // Limit the rise to half the 14 m look-ahead to keep the tyre above the HUD.
+  const pitch = Math.min(7, eyeHeight + sightline * slope);
+  landmarkView(camera, ahead, rider, target, blend, pitch, eyeHeight - 1.8, false);
+}

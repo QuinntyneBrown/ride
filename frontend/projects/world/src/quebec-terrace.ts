@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -201,20 +202,11 @@ export class QuebecTerrace {
     const terrace = view[0] === 4630;
     const eye = terrace ? 5.8 : 2.26;
     if (terrace) {
-      this.course.place(metres, -2.25, r);
       t.x = 1280;
       t.z = 289;
       t.y = 5;
     }
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5 * dz) / len - camera.z) * f;
-    camera.y += (r.y + eye - camera.y) * f;
-    ahead.x += (r.x + (13 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (13 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + eye + (18 * (t.y + view[3] - r.y - eye)) / (len + 5) - ahead.y) * f;
+    aimAtLandmark(camera, ahead, r, t, f, view[3], eye, 5, 18);
   }
   report() {
     return this.readings;

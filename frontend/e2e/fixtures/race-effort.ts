@@ -124,9 +124,21 @@ import {
   pikeplaceCourseMap,
   playgroundCourseMap,
   poggioCourseMap,
+  pragueCourseMap,
+  prospectCourseMap,
+  provenceCourseMap,
+  pueblosCourseMap,
+  quebecCourseMap,
+  redouteCourseMap,
+  romeCourseMap,
+  route66CourseMap,
+  saguaroCourseMap,
+  sambadromeCourseMap,
+  santamonicaCourseMap,
 } from './course';
 import { maps } from './maps';
 
+export const prairieCourseMap = maps.find((map) => map.id === 'prairie-paceline')!;
 export const oldTownCourseMap = maps.find((map) => map.id === 'old-town-criterium')!;
 export const cliffsideCoast = maps.find((map) => map.id === 'cliffside-coast')!;
 
@@ -428,4 +440,51 @@ export const effortCourses = [
     [850, 80, 430, 1320, 1850, 2300, 945],
   ],
   [2583, poggioCourseMap, 1, 'the-poggio', 4820, [4550, 80, 1840, 7150, 8380, 11410, 4875]],
+  [
+    2584,
+    pragueCourseMap,
+    1,
+    'prague-old-town',
+    10840,
+    [10590, 80, 3640, 6120, 16480, 21180, 10895],
+  ],
+  [2585, prairieCourseMap, 1, 'prairie-paceline', 2480, [2280, 80, 5210, 8740, 12610, 17960, 2535]],
+  [2586, prospectCourseMap, 1, 'prospect-park', 4060, [3870, 80, 1240, 2860, 5130, 5720, 4115]],
+  [
+    2587,
+    provenceCourseMap,
+    1,
+    'provence-lavender',
+    13720,
+    [13510, 80, 3310, 6440, 9630, 17960, 13775],
+  ],
+  [
+    2588,
+    pueblosCourseMap,
+    1,
+    'andalusian-white-villages',
+    15470,
+    [15270, 80, 3420, 6210, 10660, 20910, 15525],
+  ],
+  [2589, quebecCourseMap, 1, 'old-quebec', 4630, [4410, 80, 1080, 2260, 3390, 5557.5, 4685]],
+  [2590, redouteCourseMap, 1, 'la-redoute', 12570, [12380, 80, 5430, 11640, 13390, 15560, 12625]],
+  [2591, romeCourseMap, 1, 'rome-colosseum-loop', 1370, [1010, 80, 520, 910, 2210, 11150, 1425]],
+  [2592, route66CourseMap, 1, 'route-66-desert', 5130, [4930, 80, 1160, 2640, 3860, 7260, 5185]],
+  [2593, saguaroCourseMap, 1, 'saguaro-desert', 4810, [4610, 80, 1210, 2680, 7320, 9740, 4865]],
+  [
+    2594,
+    sambadromeCourseMap,
+    1,
+    'rio-sambadrome',
+    340,
+    [282, 80, 210, 220, 335, 346, 351, 354, 359, 363, 2340, 2350, 4290, 4300, 6250, 395],
+  ],
+  [
+    2595,
+    santamonicaCourseMap,
+    1,
+    'santa-monica-pier',
+    8490,
+    [8260, 80, 1860, 3210, 5060, 8800, 8545],
+  ],
 ] as const;
