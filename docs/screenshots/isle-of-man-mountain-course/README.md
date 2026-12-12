@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Bungalow tram and the mountain footbridge | 3290 m | 0.12 km to 0.95 km | 120.40 | 120.00 | 9.6 ms | 23.3 ms | 45 |
 
 Reproduce from the frontend workspace with `npm run perf -- isleofman-tablet --headed`.
+
+## Rider and camera review (#2534)
+
+The camera used to cut across the bike near the tram. It now turns around the rider at the four viewpoints. Reduced motion skips these turns.
+
+Compare the [course brief](../../worlds/isleofman/README.md), [credited photographs and game views](../../worlds/isleofman/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=tt2wzyIAKb8). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2534-before-opening.jpg) | [After](2534-after-opening.jpg) |
+| Busy section near 3,540 m | [Before](2534-before-busy.jpg) | [After](2534-after-busy.jpg) |
+| First work interval | [Before](2534-before-effort.jpg) | [After](2534-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

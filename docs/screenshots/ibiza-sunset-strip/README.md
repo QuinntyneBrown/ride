@@ -27,3 +27,17 @@ Reproduce from the frontend workspace with `npm run perf -- ibiza-strip-tablet -
 The 16-position Low/WebGL2 bot-pack check peaked at 95,433 triangles and 87 calls. The compressed course is 1,391,036 bytes. Reproduce with `npm run perf -- ibiza-course-budget --headed`. The original class, map cards and earlier art passes are preserved.
 
 [Opening photo](photo-grid.jpg) · [Conillera photo](photo-conillera.jpg)
+
+## Rider and camera review (#2531)
+
+The chevrons pass under the wheel at the turn. The standard view keeps the palms and sunset visible between the panels.
+
+Compare the [course brief](../../worlds/ibiza/README.md), [credited photographs and game views](../../worlds/ibiza/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=H5bQGSyyswo). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2531-before-opening.jpg) | [After](2531-after-opening.jpg) |
+| Busy section near 8,220 m | [Before](2531-before-busy.jpg) | [After](2531-after-busy.jpg) |
+| First work interval | [Before](2531-before-effort.jpg) | [After](2531-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

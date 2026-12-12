@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Upper 30% hairpins | 7200 m | 0.12 km to 0.95 km | 120.52 | 120.01 | 9.6 ms | 17.1 ms | 72 |
 
 Reproduce from the frontend workspace with `npm run perf -- hardknott-tablet --headed`.
+
+## Rider and camera review (#2528)
+
+At 7,420 m the turn put the left shoulder behind Power. A shorter sightline follows the bend while the camera pitches with the grade under the wheels on the steep approach.
+
+Compare the [course brief](../../worlds/hardknott/README.md), [credited photographs and game views](../../worlds/hardknott/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=b-t1uK_yBFo). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2528-before-opening.jpg) | [After](2528-after-opening.jpg) |
+| Busy section near 7,420 m | [Before](2528-before-busy.jpg) | [After](2528-after-busy.jpg) |
+| First work interval | [Before](2528-before-effort.jpg) | [After](2528-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

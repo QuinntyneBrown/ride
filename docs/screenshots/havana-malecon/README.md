@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Breakers and moving seafront traffic | 4160 m | 0.12 km to 0.95 km | 120.57 | 120.00 | 9.6 ms | 17.4 ms | 41 |
 
 Reproduce from the frontend workspace with `npm run perf -- havana-tablet --headed`.
+
+## Rider and camera review (#2529)
+
+A shift of 11% with the wide lens keeps the tyre above the route while leaving the facades and seawall visible on the bend.
+
+Compare the [course brief](../../worlds/havana/README.md), [credited photographs and game views](../../worlds/havana/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=6r6eeiv3jlU). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2529-before-opening.jpg) | [After](2529-after-opening.jpg) |
+| Busy section near 4,380 m | [Before](2529-before-busy.jpg) | [After](2529-after-busy.jpg) |
+| First work interval | [Before](2529-before-effort.jpg) | [After](2529-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Crest, intake towers and memorial plaza | 4690 m | 0.12 km to 0.95 km | 120.51 | 120.00 | 9.6 ms | 12.3 ms | 60 |
 
 Reproduce from the frontend workspace with `npm run perf -- hoover-tablet --headed`.
+
+## Rider and camera review (#2530)
+
+The standard lens shift and a 4.9 m following distance leave room for the wheel and the towers as the view turns across the dam.
+
+Compare the [course brief](../../worlds/hoover/README.md), [credited photographs and game views](../../worlds/hoover/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=L_kkdHkBKyQ). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2530-before-opening.jpg) | [After](2530-after-opening.jpg) |
+| Busy section near 4,910 m | [Before](2530-before-busy.jpg) | [After](2530-after-busy.jpg) |
+| First work interval | [Before](2530-before-effort.jpg) | [After](2530-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

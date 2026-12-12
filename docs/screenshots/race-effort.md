@@ -39,6 +39,12 @@ The original 12 grids projected the rear contact point 822 to 993 px down a 768 
 
 All 12 stage, control and audio checks passed, including the dedicated Ghent Six-Day track. The crank checks cover Fish Hill at 50 and 100 rpm, Ghent at 80 and 120 rpm and Glastonbury at 65 and 104 rpm. All 48 movement, pause and viewpoint tests passed. Fuji passed its clearance, stage and three movement checks again with the revised lens.
 
+## Col du Granit through Iten
+
+Seven courses retain the standard chase. The paired frames for these roads record the review. On Hardknott the left shoulder projected to 193 px at 7,420 m, behind a panel ending at 248 px. The 7.5 m look-ahead cleared the panel in both motion modes. Havana keeps its 60 degree lens with an 11% shift. Hoover Dam follows at 4.9 m with the standard shift.
+
+On Independence Pass and the Isle of Man the camera turns around the bike. The checks cover the return to the road as well as the centre of the view. Reduced motion skips the turn. The 12 course control checks, three cadence checks and 45 landmark checks passed before the final Hardknott adjustment. All five Hardknott checks passed again after the adjustment, including the fort gateway and 30% warning sign.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.

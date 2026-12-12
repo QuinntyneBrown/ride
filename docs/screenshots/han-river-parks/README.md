@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Banpo fountain and bridge reflections | 4380 m | 0.12 km to 0.95 km | 120.13 | 120.00 | 9.5 ms | 15.3 ms | 25 |
 
 Reproduce from the frontend workspace with `npm run perf -- hanriver-tablet --headed`.
+
+## Rider and camera review (#2527)
+
+The path and bridge lights remain visible on either side of the rider. The standard chase works here with the moving night shadow.
+
+Compare the [course brief](../../worlds/hanriver/README.md), [credited photographs and game views](../../worlds/hanriver/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=KZSTZo8GWUY). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2527-before-opening.jpg) | [After](2527-after-opening.jpg) |
+| Busy section near 4,620 m | [Before](2527-before-busy.jpg) | [After](2527-after-busy.jpg) |
+| First work interval | [Before](2527-before-effort.jpg) | [After](2527-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

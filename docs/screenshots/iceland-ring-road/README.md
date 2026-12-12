@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Glacial river, grazing horses and lagoon | 10280 m | 0.12 km to 0.95 km | 120.38 | 120.00 | 9.6 ms | 12.6 ms | 58 |
 
 Reproduce from the frontend workspace with `npm run perf -- iceland-tablet --headed`.
+
+## Rider and camera review (#2532)
+
+The water opens up beside the road at the lagoon. The standard chase keeps the wheel and the road edge visible through the bend.
+
+Compare the [course brief](../../worlds/iceland/README.md), [credited photographs and game views](../../worlds/iceland/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=dJlwJjnJuNI). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2532-before-opening.jpg) | [After](2532-after-opening.jpg) |
+| Busy section near 10,960 m | [Before](2532-before-busy.jpg) | [After](2532-after-busy.jpg) |
+| First work interval | [Before](2532-before-effort.jpg) | [After](2532-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
