@@ -31,3 +31,24 @@ On Windows ARM64 with a Qualcomm Adreno X1-85, headed Chromium 159.0.8154.6 at 6
 | Hill, 13.89–14.71 km | 60.6298 | 59.8833 | 23.7 ms | 90.3 ms | 39 | 90.3 ms |
 
 Both averages meet the nominal 60 Hz assertion, with individual frames over budget. Before the clock fix the hill showed a 1,020.5 ms gap in movement even when the FPS assertions passed. A separate earlier run with Playwright trace recording enabled measured 59.42 submissions and 58.92 display callbacks per second on the hill. Trace recording is excluded from the table.
+
+## The Willunga road · rider review (#2455)
+
+Frames from [TNT Sports Cycling’s Willunga Hill highlights](https://www.youtube.com/watch?v=zvAMlP2x_bo) show riders between dry shoulders, scattered gum shade and roadside campers. Compare real-01–06 and game-01, 04 in the [credited references](../../worlds/adelaide/SOURCES.md). The 26 s approach keeps both the yellow bicycle and the moving orange pennant outside the racing line. The first effort shows the near edge line through the bend.
+
+| 1024 × 768, low/WebGL 2 | Before (6b3d6b75a) | After |
+| --- | --- | --- |
+| Start | [Before](2455-before-opening.jpg) | [After](2455-after-opening.jpg) |
+| Expo approach | [Before](2455-before-busy.jpg) | [After](2455-after-busy.jpg) |
+| First work interval | [Before](2455-before-effort.jpg) | [After](2455-after-effort.jpg) |
+
+The first priority was showing where the tyre meets the road. The original contact point projected below the tablet at the start. A 4.25 m following distance restores the wheel and its shadow. Reduced motion fixes the distance. The second priority was matching the rider’s effort. At 80 rpm the ankle previously missed its starting position by 106 mm after one turn. The race now drives the [same fitted rig and grip points](../caribana-parade/2487.md) from cadence, while the 0.34 m wheels turn with distance. The test tracks the loaded left ankle at 80 and 100 rpm and at rest.
+
+The interval keeps the aim and target resistance in view through a pace change. The reported resistance stays in the stepper. The standings remain reachable by touch and Enter adjusts the target. [World music](../../world-music.md) plays Kulakovka’s *Indie Rock* at half volume, pauses when hidden or paused and releases the track on exit. These are automated checks and a review of captures. No independent rider comfort rating has been recorded.
+
+Run `npm run perf -- adelaide-tablet --headed --trace off` against the production build. Both 60 s samples followed a 9 s moving warm-up. Chromium 159.0.8154.6 ran on Windows ARM64, Adreno X1-85 at 60 Hz, low/WebGL 2, 1024 × 768 touch, DPR 1, 4× CPU and 90 rpm. The offset applies to the scene only. Both samples passed the nominal 60 FPS check, with some frames over budget. These results describe this simulated workload.
+
+| Section | Offset (m) | HUD km | Submitted FPS | Display FPS | p95 ms | Longest ms | Peak draw calls | Longest stationary ms |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| vineyard expo | 0 | 0.12 km–0.95 km | 60.3607 | 59.8086 | 22.1 | 88.5 | 38 | 88.5 |
+| Old Willunga Hill expo | 13750 | 0.12 km–0.95 km | 60.7280 | 59.8502 | 21.7 | 100.2 | 39 | 100.2 |
