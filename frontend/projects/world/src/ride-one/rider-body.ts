@@ -3,12 +3,13 @@
 // of 19 bones, with one clip that holds a turn of the cranks seated and then a turn out of the saddle, baked from
 // inverse kinematics in Blender: nothing of the kind is worked out here. Each rider is given a skeleton and a copy
 // of the mesh of their own, which course-cyclist.ts paints in their colours and plays from the crank's angle.
+import { riderClips } from '../rider-clips';
+export { TURN_SECONDS } from '../rider-clips';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FIGURE_LAYER, NO_SHADOW } from './sun-shadow-frame';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import {
   type AnimationClip,
-  AnimationUtils,
   type Bone,
   type BufferGeometry,
   type Material,
@@ -18,12 +19,6 @@ import {
 
 /** Where the app serves the rider's file. */
 export const RIDER_BODY_PATH = 'riders/rider.glb';
-
-/** The file's frames a second, and how many of them one turn of the cranks is (tools/blender/rider.py). */
-const FPS = 30;
-const TURN_FRAMES = 30;
-/** How long one baked turn of the cranks lasts, in the clips' seconds. */
-export const TURN_SECONDS = TURN_FRAMES / FPS;
 
 /** One rider's body: their own bones, and their own copy of the mesh in its two materials' parts. */
 export interface RiderBodyParts {
@@ -50,16 +45,9 @@ export class RiderBody {
     private readonly scene: Object3D,
     clip: AnimationClip,
   ) {
-    // The file's one clip is the seated turn and then the standing one, each from the crank at the top round to
-    // the top again.
-    this.seated = AnimationUtils.subclip(clip, 'seated', 0, TURN_FRAMES + 1, FPS);
-    this.standing = AnimationUtils.subclip(
-      clip,
-      'standing',
-      TURN_FRAMES + 1,
-      2 * TURN_FRAMES + 2,
-      FPS,
-    );
+    const turns = riderClips(clip);
+    this.seated = turns.seated;
+    this.standing = turns.standing;
   }
 
   /** Loads the rider's file from `url`; it rejects where the file is missing or is not the rider's. */

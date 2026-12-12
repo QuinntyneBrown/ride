@@ -55,3 +55,30 @@ test('a late frame puts the Alpe rider at the distance on their HUD', async ({
   // The HUD rounds to 10 m, and the scene interpolates less than a second of travel.
   expect(Math.abs((await worldRide.courseMetres())! - metres)).toBeLessThan(20);
 });
+
+// L2-166 AC29, ADR 0036. Hold the crank at zero on the upper 9.45% climb.
+test('the standing rider keeps the ankle over the shoe on the bottom pedal', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await worldRide.pin('low', 'webgl2');
+  await page.addInitScript(() => {
+    Object.assign((window as unknown as { __wzWorldRide: object }).__wzWorldRide, {
+      from: 6724,
+      measureAnkle: true,
+    });
+  });
+  const race = await startRace(page, bluetooth, api, alpeCourseMap.id, 'mode=solo', {
+    catalogue: [alpeCourseMap],
+    world: true,
+  });
+  await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+  await page.clock.runFor(64);
+  expect(await worldRide.courseMetres()).toBeCloseTo(6724, 0);
+  // At bottom dead centre the tilted shoe puts the ankle 163.37 mm behind the bike origin.
+  const ankle = await worldRide.riderAnkle();
+  expect(ankle).not.toBeNull();
+  expect(Math.abs(ankle! - 0.16337)).toBeLessThan(0.004);
+});

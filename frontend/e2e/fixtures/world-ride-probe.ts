@@ -62,6 +62,14 @@ export interface DrawnRider {
 export class WorldRideProbe {
   constructor(private readonly page: Page) {}
 
+  async riderAnkle(): Promise<number | null> {
+    return this.page.evaluate(
+      () =>
+        (window as unknown as { __wzWorldRide?: { course?: { ankleZ?: number } } }).__wzWorldRide
+          ?.course?.ankleZ ?? null,
+    );
+  }
+
   async startAt(metres: number): Promise<void> {
     await this.page.evaluate((from) => {
       const h = (window as unknown as { __wzWorldRide?: { from?: number } }).__wzWorldRide;

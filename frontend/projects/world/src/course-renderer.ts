@@ -849,6 +849,7 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    ankleZ: null as number | null,
     ghostSeparationMetres: 0,
     boatHeight: null as number | null,
     flagDisplacement: null as number | null,
@@ -5683,6 +5684,11 @@ export class CourseRenderer implements WorldRenderer {
       if (mesh.visible) drawn.groups[group] = (drawn.groups[group] ?? 0) + 1;
     }
     const ghost = this.riders.get('ghost');
+    if (this.you && hook['measureAnkle']) {
+      const ankle = this.you.group.getObjectByName('footL');
+      const rig = this.you.still.parent;
+      if (ankle && rig) drawn.ankleZ = rig.worldToLocal(ankle.getWorldPosition(this.projected)).z;
+    }
     drawn.ghostSeparationMetres =
       this.you && ghost?.group.visible
         ? this.you.group.position.distanceTo(ghost.group.position)
