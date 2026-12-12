@@ -60,3 +60,17 @@ times, its stand-in for a low-power tablet, on a 120 Hz display.
 ## Summit road rider views
 
 [Six matched race views and tablet measurements](summit-road.md) cover the climb from Pāʻia to Science City.
+
+## Rider and camera review (#2526)
+
+The change from the wide junction to open volcanic ground is visible above the rider. The standard chase keeps the wheel on screen as the road rises.
+
+Compare the [course brief](../../worlds/haleakala/README.md), [credited photographs and game views](../../worlds/haleakala/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=_PTUYgakzUE). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2526-before-opening.jpg) | [After](2526-after-opening.jpg) |
+| Busy section near 13,400 m | [Before](2526-before-busy.jpg) | [After](2526-after-busy.jpg) |
+| First work interval | [Before](2526-before-effort.jpg) | [After](2526-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

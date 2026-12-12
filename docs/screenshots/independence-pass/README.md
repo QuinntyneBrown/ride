@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Upper switchback, snowbank and Continental Divide sign | 14370 m | 0.12 km to 0.95 km | 120.12 | 120.00 | 9.5 ms | 12.7 ms | 39 |
 
 Reproduce from the frontend workspace with `npm run perf -- independence-tablet --headed`.
+
+## Rider and camera review (#2533)
+
+At Twin Lakes the camera now swings around the bike, keeping its distance through the return to the road. Reduced motion keeps the normal chase throughout.
+
+Compare the [course brief](../../worlds/independence/README.md), [credited photographs and game views](../../worlds/independence/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=IblqJvs7YXY). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2533-before-opening.jpg) | [After](2533-after-opening.jpg) |
+| Busy section near 12,080 m | [Before](2533-before-busy.jpg) | [After](2533-after-busy.jpg) |
+| First work interval | [Before](2533-before-effort.jpg) | [After](2533-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

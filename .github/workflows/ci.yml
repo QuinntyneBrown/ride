@@ -1,5 +1,5 @@
 # Telo Ride's pipeline (L2-149 AC3, ADR 0026). On every push and pull request it runs lint, the production
-# builds and one critical acceptance path per feature, in three parallel jobs, and fails on any of them. It
+# builds and one critical acceptance path per feature, in four parallel jobs, and fails on any of them. It
 # runs no unit tests and no visual, responsive, accessibility or heap sweep: `node tools/verify/verify.mjs`
 # runs everything locally. No job touches Bluetooth hardware, a real backend or a database: the Playwright
 # specs answer them from fixtures and the backend tests run on EF Core InMemory (AGENTS.md).
@@ -139,19 +139,9 @@ jobs:
         if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install chromium
         working-directory: frontend
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: backend/global.json
-      - uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
       - name: Playwright specs tagged @critical (Chromium)
         run: npx playwright test --grep @critical
         working-directory: frontend
-      - name: Backend acceptance tests marked Critical
-        run: dotnet test --solution Telo.Ride.slnx --filter-trait "Category=Critical"
-        working-directory: backend
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -159,13 +149,32 @@ jobs:
           path: frontend/test-results/
           retention-days: 7
 
+  backend-acceptance:
+    name: Critical backend acceptance paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: backend
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+      - name: Backend acceptance tests marked Critical
+        run: dotnet test --solution Telo.Ride.slnx --filter-trait "Category=Critical"
+        working-directory: backend
+
   # A push to main that passes is published to the App Service, which serves the app and its backend
   # as one origin (ADR 0026). The job signs in with GitHub's OIDC token (no stored credential), migrates
   # the database with the new build, and only then deploys it, so the new version starts on a migrated
   # schema. Skipped until TELO_RIDE_WEBAPP names the host (docs/deployment.md).
   deploy:
     name: Deploy
-    needs: [lint, build, acceptance]
+    needs: [lint, build, acceptance, backend-acceptance]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TELO_RIDE_WEBAPP != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Iten market, matatus and boda-bodas | 12420 m | 0.12 km to 0.96 km | 120.04 | 119.60 | 10.2 ms | 60.0 ms | 41 |
 
 Reproduce from the frontend workspace with `npm run perf -- iten-tablet --headed`.
+
+## Rider and camera review (#2535)
+
+On the red road into town the standard chase leaves the tyre and the shadow visible against the dirt, with the roadside buildings above the ghost.
+
+Compare the [course brief](../../worlds/iten/README.md), [credited photographs and game views](../../worlds/iten/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=d2ElO1ylBrg). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2535-before-opening.jpg) | [After](2535-after-opening.jpg) |
+| Busy section near 12,810 m | [Before](2535-before-busy.jpg) | [After](2535-after-busy.jpg) |
+| First work interval | [Before](2535-before-effort.jpg) | [After](2535-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

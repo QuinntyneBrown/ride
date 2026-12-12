@@ -41,10 +41,11 @@ App Service runs `Telo.Ride.Api`, which serves the app's build as well as the ba
     on `backend/`;
   - `build` — production build of `ride` with the `angular.json` budgets (the gzipped-size check
     of `performance/meet-performance-budgets` joins in slice 19.1), and `dotnet build -c Release`;
-  - `acceptance` — the critical acceptance path per feature: Playwright specs tagged `@critical`
-    (`npx playwright test --grep @critical`) and backend acceptance tests marked
+  - `acceptance` — Playwright specs tagged `@critical`
+    (`npx playwright test --grep @critical`)
+  - `backend-acceptance` — backend acceptance tests marked
     `[Trait("Category", "Critical")]` (`dotnet test --filter-trait "Category=Critical"`);
-  - `deploy` — on `main` only, after the three jobs pass, publishes the API with the frontend
+  - `deploy` — on `main` only, after all four jobs pass, publishes the API with the frontend
     build in its `wwwroot`, runs the `migrate` command (`platform/structure-the-backend`), and
     then deploys the package, so the new API version starts on a migrated database. It is
     skipped until the repository variables of `docs/deployment.md` are set.

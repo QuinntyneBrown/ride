@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import type { cornwallVisitors } from './cornwall-visitors';
 import type { CornwallHarbour } from './cornwall-harbour';
 import type { cypressForest } from './cypress-forest';
@@ -929,6 +930,8 @@ export class CourseRenderer implements WorldRenderer {
     shadowOff: 0,
     shadowTiltDegrees: null as number | null,
     rearTyreY: null as number | null,
+    leftShoulderX: null as number | null,
+    rightShoulderX: null as number | null,
     crankRadians: 0,
     wheelRadians: 0,
     lean: 0,
@@ -3107,7 +3110,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'havana') {
         const { malecon } = await import('./malecon');
         if (this.disposed) return false;
-        this.camera.clearViewOffset();
+        this.camera.setViewOffset(1, 1, 0, 0.11, 1, 1);
         this.camera.fov = 60;
         this.camera.updateProjectionMatrix();
         this.malecon = malecon(this.course);
@@ -3116,8 +3119,6 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'hoover') {
         const { blackCanyon } = await import('./black-canyon');
         if (this.disposed) return false;
-        this.camera.clearViewOffset();
-        this.camera.updateProjectionMatrix();
         this.dam = blackCanyon(this.course);
         this.disposables.push(this.dam);
       }
@@ -5241,7 +5242,7 @@ export class CourseRenderer implements WorldRenderer {
     );
     const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
-    const distance = this.malecon ? 5.5 : this.dam ? 4.5 : CAMERA_BACK;
+    const distance = this.malecon ? 5.5 : this.dam ? 4.9 : CAMERA_BACK;
     const eye = this.marinaBoats
       ? 2.55
       : this.street
@@ -5346,7 +5347,7 @@ export class CourseRenderer implements WorldRenderer {
       shoulder = 4.1 * glance(5650, 100) - 4.3 * glance(9320, 110) + 2.2 * glance(17905, 54);
     }
     const overlook =
-      this.divide && metres > 11780 && metres < 12380
+      this.divide && !reducedMotion && metres > 11780 && metres < 12380
         ? Math.sin(((metres - 11780) * Math.PI) / 600) ** 2
         : 0;
     const summit =
@@ -5357,12 +5358,14 @@ export class CourseRenderer implements WorldRenderer {
       this.divide && metres > 1980 && metres < 2420
         ? 2.7 * Math.sin(((metres - 1980) * Math.PI) / 440) ** 2
         : 0;
+    // On tight bends a long sightline turns past the rider before the bike reaches the apex.
+    const lookAhead = calobra ? 24 : this.arena || this.fells ? 7.5 : LOOK_AHEAD;
     const ahead = this.dam
       ? course.place(metres + 22, this.dam.lookAcross(metres), this.there)
       : this.malecon
         ? course.place(metres + 24, this.malecon.lookAcross(metres), this.there)
         : course.place(
-            metres + (calobra ? 24 : this.arena ? 7.5 : LOOK_AHEAD),
+            metres + lookAhead,
             (view?.lane ?? 0) +
               summit +
               river -
@@ -5373,6 +5376,13 @@ export class CourseRenderer implements WorldRenderer {
               3.3 * lagoon,
             this.there,
           );
+    if (this.fells) {
+      // The road changes from 5% to 27% in one sample. Follow the slope
+      // under the bike before tilting up to the steeper road beyond it.
+      const rider = course.place(metres, 0, this.here);
+      const grade = (rider.y - this.camera.position.y + up) / follow;
+      ahead.y = Math.min(ahead.y, rider.y + lookAhead * grade + 0.45);
+    }
     if (overlook > 0) {
       // Keep the rider in frame as Highway 82 rounds the outside of the lake overlook.
       // The glacial basin lies 460 m ahead and 94 m left of the road at the viewpoint.
@@ -5386,15 +5396,7 @@ export class CourseRenderer implements WorldRenderer {
       const lakeX = ox + (460 * dx + 94 * dz) * scale;
       const lakeZ = oz + (460 * dz - 94 * dx) * scale;
       const rider = course.place(metres, 0, this.here);
-      const length = Math.hypot(lakeX - rider.x, lakeZ - rider.z);
-      const ux = (lakeX - rider.x) / length;
-      const uz = (lakeZ - rider.z) / length;
-      this.camera.position.x += (rider.x - 5.2 * ux - this.camera.position.x) * overlook;
-      this.camera.position.z += (rider.z - 5.2 * uz - this.camera.position.z) * overlook;
-      this.camera.position.y += 1.7 * overlook;
-      ahead.x += (rider.x + 14 * ux - ahead.x) * overlook;
-      ahead.z += (rider.z + 14 * uz - ahead.z) * overlook;
-      ahead.y += (rider.y - 1.4 - ahead.y) * overlook;
+      roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
     this.stCharlesParade?.sightline(metres, this.camera.position, ahead);
     this.marktSquare?.furniture.sightline(metres, this.camera.position, ahead);
@@ -5444,7 +5446,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.zoncolan) ahead.y -= 0.85;
     this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead);
-    this.mountain?.frameView(metres, this.camera.position, ahead);
+    if (!reducedMotion) this.mountain?.frameView(metres, this.camera.position, ahead);
     this.rush?.sightline(metres, this.camera.position, ahead);
     this.vents?.sightline(metres, this.camera.position, ahead);
     this.broadway?.sightline(metres, this.camera.position, ahead);
@@ -5909,6 +5911,11 @@ export class CourseRenderer implements WorldRenderer {
       }
       const contact = this.you.group.localToWorld(this.projected.set(0, 0, 0.5));
       drawn.rearTyreY = (1 - contact.project(this.camera).y) / 2;
+      // Project the width of the jersey at shoulder height with the rider's lean.
+      const left = this.you.group.localToWorld(this.projected.set(-0.25, 1.35, -0.15));
+      drawn.leftShoulderX = (1 + left.project(this.camera).x) / 2;
+      const right = this.you.group.localToWorld(this.projected.set(0.25, 1.35, -0.15));
+      drawn.rightShoulderX = (1 + right.project(this.camera).x) / 2;
     }
     if (this.you && hook['measureAnkle']) {
       drawn.wheelRadians = this.kit!.wheelRadians;

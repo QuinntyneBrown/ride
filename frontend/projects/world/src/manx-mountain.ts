@@ -17,6 +17,7 @@ import {
 } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Course } from './course';
+import { roadView } from './road-view';
 import { canvasTexture } from './world-kit';
 
 function carriage(): Mesh {
@@ -179,16 +180,19 @@ export class ManxMountain {
     const blend = Math.cos(((metres - centre) * Math.PI) / (2 * range)) ** 2;
     const rider = this.course.place(metres, 0, this.riderPlace);
     const target = this.course.place(targetDistance, lane, this.targetPlace);
-    const length = Math.hypot(target.x - rider.x, target.z - rider.z);
-    const ux = (target.x - rider.x) / length,
-      uz = (target.z - rider.z) / length;
-    camera.x += (rider.x - 4.1 * ux - camera.x) * blend;
-    camera.z += (rider.z - 4.1 * uz - camera.z) * blend;
-    camera.y += blend * (centre === 7410 ? 1.35 : 0.38);
-    ahead.x += (rider.x + 14 * ux - ahead.x) * blend;
-    ahead.z += (rider.z + 14 * uz - ahead.z) * blend;
-    const pitch = centre === 1810 ? 4.9 : centre === 7410 ? -1.1 : 0.31;
-    ahead.y += (rider.y + pitch - ahead.y) * blend;
+    const sea = centre === 7410;
+    const pitch = centre === 1810 ? 2.2 : sea ? -1.1 : 0.31;
+    roadView(
+      camera,
+      ahead,
+      rider,
+      target.x,
+      target.z,
+      blend,
+      sea ? 1.35 : 0.38,
+      pitch,
+      sea ? 6.4 : 5.6,
+    );
   }
   private readonly riderPlace = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
   private readonly targetPlace = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };

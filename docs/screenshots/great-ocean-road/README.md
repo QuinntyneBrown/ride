@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Twelve Apostles and Loch Ard approaches | 4770 m | 0.12 km to 0.95 km | 120.15 | 120.00 | 9.5 ms | 15.8 ms | 61 |
 
 Reproduce from the frontend workspace with `npm run perf -- greatocean-tablet --headed`.
+
+## Rider and camera review (#2525)
+
+The stacks appear beyond the ghost on the coastal bend. The standard chase preserves the double line beneath the bike and the gap between the two riders.
+
+Compare the [course brief](../../worlds/greatocean/README.md), [credited photographs and game views](../../worlds/greatocean/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=17Zm9J4hOnE). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2525-before-opening.jpg) | [After](2525-after-opening.jpg) |
+| Busy section near 5,050 m | [Before](2525-before-busy.jpg) | [After](2525-after-busy.jpg) |
+| First work interval | [Before](2525-before-effort.jpg) | [After](2525-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

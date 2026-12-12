@@ -16,6 +16,9 @@ import {
   fishhillCourseMap,
   ghentCourseMap,
   glastonburyCourseMap,
+  hanRiverCourseMap,
+  ibizaCourseMap,
+  itenCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -99,6 +102,9 @@ for (const [map, aims] of [
   [fishhillCourseMap, [50, 100]],
   [ghentCourseMap, [80, 120]],
   [glastonburyCourseMap, [65, 104]],
+  [hanRiverCourseMap, [80, 110]],
+  [ibizaCourseMap, [65, 110]],
+  [itenCourseMap, [80, 110]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -145,7 +151,17 @@ for (const [map, aims] of [
 }
 
 for (const [, map, , , offset, points] of effortCourses) {
-  const raisedView = ['cherryblossom', 'chicago', 'chichen', 'cypress'].includes(map.world);
+  const raisedView = [
+    'cherryblossom',
+    'chicago',
+    'chichen',
+    'cypress',
+    'independence',
+    'isleofman',
+    'hardknott',
+    'havana',
+    'hoover',
+  ].includes(map.world);
   for (const motion of raisedView
     ? (['reduce', 'no-preference'] as const)
     : (['reduce'] as const)) {
@@ -157,11 +173,28 @@ for (const [, map, , , offset, points] of effortCourses) {
         await page.emulateMedia({ reducedMotion: motion });
         const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
         const route = await race.routePanel.boundingBox();
+        const shoulders = map.world === 'hardknott' || map.world === 'hoover';
+        const power = shoulders ? await race.power.boundingBox() : null;
+        const board = shoulders ? await race.board.boundingBox() : null;
+        const approach = await worldRide.coursePose('chaseDistance');
         for (const metres of new Set([0, offset, ...points, map.distanceKm * 1000 - 5])) {
           await worldRide.startAt(metres);
           await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+          if (shoulders) {
+            const left = await worldRide.coursePose('leftShoulderX');
+            const right = await worldRide.coursePose('rightShoulderX');
+            expect(left).not.toBeNull();
+            expect(right).not.toBeNull();
+            expect
+              .soft(left! * 1024, 'left shoulder at ' + metres + ' m')
+              .toBeGreaterThan(power!.x + power!.width);
+            expect.soft(right! * 1024, 'right shoulder at ' + metres + ' m').toBeLessThan(board!.x);
+          }
           const tyre = await worldRide.coursePose('rearTyreY');
           expect(tyre).not.toBeNull();
+          if (motion === 'reduce' && (map.world === 'independence' || map.world === 'isleofman')) {
+            expect.soft(await worldRide.coursePose('chaseDistance')).toBeCloseTo(approach!, 1);
+          }
           expect.soft(tyre! * 768, 'rear tyre at ' + metres + ' m').toBeLessThan(route!.y - 12);
         }
       },

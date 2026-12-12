@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Stacked hairpins | 5650 m | 0.12 km to 0.96 km | 120.26 | 120.00 | 9.8 ms | 14.9 ms | 63 |
 
 Reproduce from the frontend workspace with `npm run perf -- granite-tablet --headed`.
+
+## Rider and camera review (#2524)
+
+The cliff edge and pines mark the inside of the climb. The standard chase leaves the back tyre clear of the route panel on the approach and beside the rock face.
+
+Compare the [course brief](../../worlds/granite/README.md), [credited photographs and game views](../../worlds/granite/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=Ab_WJg6Eq5Q). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2524-before-opening.jpg) | [After](2524-after-opening.jpg) |
+| Busy section near 6,240 m | [Before](2524-before-busy.jpg) | [After](2524-after-busy.jpg) |
+| First work interval | [Before](2524-before-effort.jpg) | [After](2524-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
