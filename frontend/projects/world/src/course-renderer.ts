@@ -299,6 +299,19 @@ import { PROBE_KEY, readWorldRideProbe } from './world-ride-probe';
 const eveningUniform = () => uniform(0);
 const CAMERA_BACK = 2.75;
 const CAMERA_UP = 1.8;
+/** Following distance in metres for courses calibrated against the tablet route panel. */
+const FOLLOW_DISTANCE = new Map<string, number>([
+  ['adelaide', 4.25],
+  ['aguascalientes', 4.7],
+  ['algarve', 4.25],
+  ['alpe', 4.25],
+  ['amsterdam', 4.25],
+  ['angels', 4.25],
+  ['angkor', 4.25],
+  ['angliru', 4.25],
+  ['antwerp', 4.25],
+  ['arenberg', 4.25],
+]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
  * screen, and the rider's wheels and the road under them are to show above it. The lens is shifted, as a view
@@ -5130,8 +5143,7 @@ export class CourseRenderer implements WorldRenderer {
                               : CAMERA_UP;
     // Leave the tyre and its contact patch above the route panel, including
     // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
-    const tyreClearance =
-      course.file.id === 'aguascalientes' ? 4.7 : course.file.id === 'adelaide' ? 4.25 : 0;
+    const tyreClearance = FOLLOW_DISTANCE.get(course.file.id);
     const behind = tyreClearance
       ? tyreClearance - (reducedMotion ? 0 : 0.15 * close)
       : calobra

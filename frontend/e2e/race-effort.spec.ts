@@ -1,5 +1,16 @@
 // L2-064, L2-166. Stage targets stay separate from the bike's readings.
-import { adelaideCourseMap, aguascalientesCourseMap } from './fixtures/course';
+import {
+  adelaideCourseMap,
+  aguascalientesCourseMap,
+  algarveCourseMap,
+  alpeCourseMap,
+  amsterdamCourseMap,
+  angelsCourseMap,
+  angkorCourseMap,
+  angliruCourseMap,
+  antwerpCourseMap,
+  arenbergCourseMap,
+} from './fixtures/course';
 import {
   ECHELON_NOTIFY,
   resistanceFrame,
@@ -97,18 +108,27 @@ for (const [map, warmup, target] of [
       await expect.poll(track).toBeUndefined();
     },
   );
+}
 
+for (const [map, points] of [
+  [adelaideCourseMap, [320, 14115]],
+  [aguascalientesCourseMap, [65, 125]],
+  [algarveCourseMap, [330, 530]],
+  [alpeCourseMap, [4550, 4860]],
+  [amsterdamCourseMap, [380, 130]],
+  [angelsCourseMap, [1360, 1420]],
+  [angkorCourseMap, [480, 575]],
+  [angliruCourseMap, [14200, 14890]],
+  [antwerpCourseMap, [19900, 20810]],
+  [arenbergCourseMap, [1250]],
+] as const) {
   test(
     map.name + ' keeps the rear tyre clear of the route with reduced motion',
     async ({ page, api, bluetooth, worldRide }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
       const route = await race.routePanel.boundingBox();
-      for (const metres of [
-        0,
-        ...(map.world === 'adelaide' ? [320, 14115] : [65, 125]),
-        map.distanceKm * 1000 - 5,
-      ]) {
+      for (const metres of [0, ...points, map.distanceKm * 1000 - 5]) {
         await worldRide.startAt(metres);
         await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
         const tyre = await worldRide.coursePose('rearTyreY');
