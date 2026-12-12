@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import { positionWorld, sin, uniform, vec3, vertexColor } from 'three/tsl';
 import {
   CylinderGeometry,
@@ -153,15 +154,7 @@ export class MontrealFestival {
     const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 88) * 1.7),
       p = this.course.place(metres, 0, this.p),
       t = this.course.place(stop[1], stop[2], this.t);
-    const dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5 * dx) / len - camera.x) * blend;
-    camera.z += (p.z - (5 * dz) / len - camera.z) * blend;
-    camera.y += (p.y + 2.14 - camera.y) * blend;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * blend;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * blend;
-    ahead.y += (p.y + stop[3] + (14 * (t.y - p.y)) / len - ahead.y) * blend;
+    landmarkView(camera, ahead, p, t, blend, stop[3], 0.34);
   }
   report() {
     return this.shown;

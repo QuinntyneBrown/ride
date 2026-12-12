@@ -25,6 +25,10 @@ import {
   mardigrasCourseMap,
   marrakechCourseMap,
   miamiCourseMap,
+  napaCourseMap,
+  okinawaCourseMap,
+  overseasCourseMap,
+  penllechCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -117,6 +121,10 @@ for (const [map, aims] of [
   [mardigrasCourseMap, [60, 110]],
   [marrakechCourseMap, [64, 110]],
   [miamiCourseMap, [60, 110]],
+  [napaCourseMap, [60, 100]],
+  [okinawaCourseMap, [80, 110]],
+  [overseasCourseMap, [60, 120]],
+  [penllechCourseMap, [60, 80]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -190,6 +198,30 @@ for (const [, map, , , offset, points] of effortCourses) {
     'miami',
     'moab',
     'monaco',
+    'montmartre',
+    'montreal',
+    'montroyal',
+    'mountwashington',
+    'muertos',
+    'mulholland',
+    'murdehuy',
+    'napa',
+    'northshore',
+    'nottinghill',
+    'nuevedejulio',
+    'okinawa',
+    'oktoberfest',
+    'oldtown',
+    'oregon',
+    'outback',
+    'overseas',
+    'paine',
+    'palouse',
+    'pamplona',
+    'penllech',
+    'pikeplace',
+    'playground',
+    'poggio',
   ].includes(map.world);
   const raisedView =
     fixedChase ||
@@ -207,7 +239,7 @@ for (const [, map, , , offset, points] of effortCourses) {
         await page.emulateMedia({ reducedMotion: motion });
         const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
         const route = await race.routePanel.boundingBox();
-        const shoulders = map.world === 'hardknott' || map.world === 'hoover';
+        const shoulders = ['hardknott', 'hoover', 'overseas', 'palouse'].includes(map.world);
         const power = shoulders ? await race.power.boundingBox() : null;
         const board = shoulders ? await race.board.boundingBox() : null;
         const approach = await worldRide.coursePose('chaseDistance');

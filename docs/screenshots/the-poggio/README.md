@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | flower terraces and climbing bends | 4550 m | 0.12 km to 0.95 km | 118.58 | 118.53 | 10.2 ms | 216.8 ms | 51 |
 
 Reproduce from the frontend workspace with `npm run perf -- poggio-tablet --headed`.
+
+## Rider and camera review (#2583)
+
+The greenhouse bend put the back wheel behind the panel. The first change still shortened the chase by 6 cm at 4,875 m. The camera now measures the straight distance to the cyclist through the hairpin and follows the nearer stretch of road.
+
+Compare the [course brief](../../worlds/poggio/README.md), [credited photographs and game views](../../worlds/poggio/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=SRnkpXLlp9g). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2583-before-opening.jpg) | [After](2583-after-opening.jpg) |
+| Busy section near 4,820 m | [Before](2583-before-busy.jpg) | [After](2583-after-busy.jpg) |
+| First work interval | [Before](2583-before-effort.jpg) | [After](2583-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

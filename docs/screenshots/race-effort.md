@@ -59,6 +59,20 @@ At Santa Luzia the first pullback moved the camera behind a balcony despite the 
 
 All 24 camera checks, 12 stage and audio checks and 12 landmark tests passed. The cadence tests covered Mardi Gras and Miami from 60 to 110 rpm and Marrakech from 64 to 110 rpm. Both motion modes, controls, sound and moving landmarks passed again after the Lisbon correction.
 
+## Montmartre through Okinawa
+
+The original views projected the wheel between 667 and 738 px down the 768 px screen at the grid. The summit on Mount Washington and the steep bend on the Mur de Huy lost most of the rider behind the panels. The revised frames show the full bike and the road beneath it. On Okinawa the camera still rises to 3.9 m over the islets and cape and 5.4 m above the coral beach.
+
+All 24 camera checks passed with six viewpoints per course in both motion modes. The 12 stage and audio checks and 12 movement and pause tests passed. Napa covered 60 and 100 rpm and Okinawa covered 80 and 110 rpm, including the transition to coasting.
+
+## Oktoberfest through the Poggio
+
+All 24 camera checks failed originally. Eleven starting grids placed the rear tyre 649–716 px down the screen. On Old Town Criterium the tyre dropped to 803 px at Cathedral Square. The new camera follows the rider’s lane on Overseas Highway and The Palouse, with both shoulders between Power and the standings. On Ffordd Pen Llech and the Poggio it follows the nearer slope through tight turns. The Poggio also holds the distance to the rider across the inside of the curve.
+
+After the first adjustment 21 checks passed. The tyre still reached 610 px on Ffordd Pen Llech and 608 px on the Poggio. Both courses passed in both motion modes after correcting the bends. The 12 stage and sound checks and 25 landmark checks passed. Overseas Highway covered 60 and 120 rpm and Ffordd Pen Llech covered 60 and 80 rpm, including coasting.
+
+The Old Town prompt still covered the bike with the route clear. The [scenery test](../../frontend/e2e/race-scenery.spec.ts) checks the rider, Power and interval with and without a refused key. At 1024 × 768 the panel now sits between Power and the interval.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.

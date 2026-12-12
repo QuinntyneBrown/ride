@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Kahuku shrimp truck queues | 8380 m | 0.12 km to 0.95 km | 120.50 | 119.77 | 10.2 ms | 56.9 ms | 80 |
 
 Reproduce from the frontend workspace with `npm run perf -- northshore-tablet --headed`.
+
+## Rider and camera review (#2568)
+
+At the shrimp trucks the route covered the rear wheel. The camera now turns around the rider with the queue and truck behind the bike.
+
+Compare the [course brief](../../worlds/northshore/README.md), [credited photographs and game views](../../worlds/northshore/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=e98rUhiyA9k). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2568-before-opening.jpg) | [After](2568-after-opening.jpg) |
+| Busy section near 8,490 m | [Before](2568-before-busy.jpg) | [After](2568-after-busy.jpg) |
+| First work interval | [Before](2568-before-effort.jpg) | [After](2568-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

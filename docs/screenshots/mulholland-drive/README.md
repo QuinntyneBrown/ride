@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Scenic overlook and Los Angeles basin | 16280 m | 0.12 km to 0.95 km | 120.20 | 120.00 | 9.8 ms | 16.3 ms | 33 |
 
 Reproduce from the frontend workspace with `npm run perf -- mulholland-tablet --headed`.
+
+## Rider and camera review (#2565)
+
+The previous view cut through the wheel at the overlook. The new arc keeps the rider visible on the ridge against the light of the basin.
+
+Compare the [course brief](../../worlds/mulholland/README.md), [credited photographs and game views](../../worlds/mulholland/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=npSI8ec0qyY). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2565-before-opening.jpg) | [After](2565-after-opening.jpg) |
+| Busy section near 16,420 m | [Before](2565-before-busy.jpg) | [After](2565-after-busy.jpg) |
+| First work interval | [Before](2565-before-effort.jpg) | [After](2565-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

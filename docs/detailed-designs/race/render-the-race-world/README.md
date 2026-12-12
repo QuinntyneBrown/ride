@@ -35,7 +35,8 @@ first (AGENTS.md, Low-power rendering).
 Some maps follow a real place. On those maps a scenery panel offers to stream the real place as
 photorealistic 3D Tiles with a Google Maps Platform key the rider pastes. The key stays in the
 browser and goes only to Google's Map Tiles API. If Google refuses the key, the built-in world
-stays.
+stays. From 1024 × 768, put the panel between Power and the interval, using the interval width.
+Allow the title to wrap. Keep the prompt, any refusal and the credit off the rider at Cathedral Square.
 
 ### Adelaide Hills on the Willunga road
 

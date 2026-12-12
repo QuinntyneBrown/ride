@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
@@ -263,13 +264,9 @@ export class SevenMileChannel {
     const dx = t.x - rider.x,
       dz = t.z - rider.z,
       len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (rider.x - (5.2 * dx) / len - camera.x) * f;
-    camera.z += (rider.z - (5.2 * dz) / len - camera.z) * f;
-    camera.y += (rider.y + 2.38 - camera.y) * f;
-    ahead.x += (rider.x + (14 * dx) / len - ahead.x) * f;
-    ahead.z += (rider.z + (14 * dz) / len - ahead.z) * f;
     const height = s[0] === 80 || s[0] === 8020 ? t.y + s[3] : s[3];
-    ahead.y += (rider.y + 2.38 + (19.2 * (height - rider.y - 2.38)) / (len + 5.2) - ahead.y) * f;
+    const pitch = 2.38 + (19.2 * (height - rider.y - 2.38)) / (len + 5.2);
+    landmarkView(camera, ahead, rider, t, f, pitch, 0.58, false);
   }
   report() {
     return this.readings;

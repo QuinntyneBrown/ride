@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | splash jets and family promenade | 850 m | 0.12 km to 0.95 km | 118.98 | 118.78 | 10.8 ms | 118.7 ms | 88 |
 
 Reproduce from the frontend workspace with `npm run perf -- playground-tablet --headed`.
+
+## Rider and camera review (#2582)
+
+The splash pad turn cut off the bike behind the route. The new view leaves pavement below the wheels and shows the curve alongside the play equipment, with the trees framing the path ahead.
+
+Compare the [course brief](../../worlds/playground/README.md), [credited photographs and game views](../../worlds/playground/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=7TXTy-_5nCM). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2582-before-opening.jpg) | [After](2582-after-opening.jpg) |
+| Busy section near 890 m | [Before](2582-before-busy.jpg) | [After](2582-after-busy.jpg) |
+| First work interval | [Before](2582-before-effort.jpg) | [After](2582-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
