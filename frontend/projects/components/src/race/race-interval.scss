@@ -80,6 +80,13 @@
   }
 }
 
+.race-interval__targets {
+  margin-top: var(--space-2);
+  color: var(--color-fg);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
 .race-interval__next {
   margin-top: var(--space-2);
   overflow: hidden;

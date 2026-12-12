@@ -255,6 +255,7 @@ export class RaceStore {
   readonly distance = computed(() => (this.ridden() / 1000).toFixed(2));
 
   /** The bike's reported resistance (L2-063 AC1), and whether Lower and Raise can reach it (L2-028 AC4). */
+  readonly targetResistance = this.resistanceControl.target;
   readonly resistance = this.telemetry.resistance;
   readonly canControl = this.resistanceControl.canControl;
 

@@ -1,7 +1,13 @@
 // L2-064. The mas band moves relative to the fixed spectator barricades on the ride clock.
+import { startRace } from './fixtures/race';
 import { newRiderProgress } from './fixtures/api';
 import { caribanaCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
+import {
+  ECHELON_NOTIFY,
+  resistanceFrame,
+  targetResistanceWrite,
+  echelonBike,
+} from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
 import { MapSelectPage } from './pages/map-select.page';
 import { RaceSetupPage } from './pages/race-setup.page';
@@ -48,4 +54,28 @@ test('the mas band marches past the kerb and holds on pause', async ({
   expect(await displacement()).toBe(held);
   await race.resume.click();
   await expect.poll(() => displacement()).not.toBe(held);
+});
+
+test('Caribana keeps the cadence aim and target resistance distinct from bike readings', async ({
+  page,
+  bluetooth,
+  api,
+}) => {
+  const race = await startRace(page, bluetooth, api, caribanaCourseMap.id, 'mode=solo', {
+    catalogue: [caribanaCourseMap],
+  });
+  await expect(race.interval).toContainText('80 rpm · Target resistance 13');
+  await page.clock.fastForward('02:01');
+  await page.clock.runFor(100);
+  await expect(race.interval).toContainText('85 rpm · Target resistance 18');
+  await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(16));
+  await page.clock.runFor(100);
+  await expect(race.raise).toBeEnabled();
+  await race.raise.press('Enter');
+  await expect
+    .poll(() => bluetooth.writes().map((w) => w.hex))
+    .toContain(targetResistanceWrite(19));
+  await page.clock.runFor(100);
+  await expect(race.resistance).toHaveAccessibleName('Resistance 16 of 32');
+  await expect(race.interval).toContainText('85 rpm · Target resistance 19');
 });

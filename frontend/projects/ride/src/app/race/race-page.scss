@@ -12,6 +12,13 @@
   }
 }
 
+// At tablet width the route and bike push the controls onto a second line.
+@media (min-width: 64rem) and (max-width: 75rem) {
+  .race--caribana {
+    --race-hud-top-lg: var(--space-24);
+  }
+}
+
 .race-scene {
   position: absolute;
   inset: 0;
