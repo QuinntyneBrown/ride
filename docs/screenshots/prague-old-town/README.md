@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Charles Bridge statues and the Vltava | 10590 m | 0.12 km to 0.95 km | 119.72 | 119.60 | 9.9 ms | 134.6 ms | 92 |
 
 Reproduce from the frontend workspace with `npm run perf -- prague-tablet --headed`.
+
+## Rider and camera review (#2584)
+
+On Charles Bridge only the top of the jersey cleared the panel. The new view shows the wheels against the cobbles between the statues, with the bridge towers and Vltava still visible.
+
+Compare the [course brief](../../worlds/prague/README.md), [credited photographs and game views](../../worlds/prague/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=HwLlJuerYIM). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2584-before-opening.jpg) | [After](2584-after-opening.jpg) |
+| Busy section near 10,840 m | [Before](2584-before-busy.jpg) | [After](2584-after-busy.jpg) |
+| First work interval | [Before](2584-before-effort.jpg) | [After](2584-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Colosseum arcade and tourist crowds | 1010 m | 0.12 km to 0.95 km | 119.67 | 119.50 | 10.1 ms | 80.3 ms | 63 |
 
 Reproduce from the frontend workspace with `npm run perf -- rome-tablet --headed`.
+
+## Rider and camera review (#2591)
+
+The masonry arch filled the original frame and hid the cyclist behind the route. The revised view leaves cobbles beneath the wheels. The check includes the later Colosseum approach at 11,150 m.
+
+Compare the [course brief](../../worlds/rome/README.md), [credited photographs and game views](../../worlds/rome/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=76DV4Zt_ddc). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2591-before-opening.jpg) | [After](2591-after-opening.jpg) |
+| Busy section near 1,370 m | [Before](2591-before-busy.jpg) | [After](2591-after-busy.jpg) |
+| First work interval | [Before](2591-before-effort.jpg) | [After](2591-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

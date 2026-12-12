@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | weekend market and runners | 3870 m | 0.12 km to 0.95 km | 119.89 | 119.60 | 10.4 ms | 61.3 ms | 45 |
 
 Reproduce from the frontend workspace with `npm run perf -- prospect-tablet --headed`.
+
+## Rider and camera review (#2586)
+
+The turn toward the weekend stalls hid the wheels. The new camera leaves room for the cyclist on the park drive alongside the stalls and runners before returning to the road for the next lap.
+
+Compare the [course brief](../../worlds/prospect/README.md), [credited photographs and game views](../../worlds/prospect/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=83CfNPYwNss). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2586-before-opening.jpg) | [After](2586-after-opening.jpg) |
+| Busy section near 4,060 m | [Before](2586-before-busy.jpg) | [After](2586-after-busy.jpg) |
+| First work interval | [Before](2586-before-effort.jpg) | [After](2586-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
