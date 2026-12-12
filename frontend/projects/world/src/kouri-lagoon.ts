@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BufferGeometry,
   DoubleSide,
@@ -202,21 +203,14 @@ export class KouriLagoon {
     if (!s) return;
     const blend = Math.min(1, (1 - Math.abs(metres - s[0]) / 90) * 1.65);
     const p = this.course.place(metres, 0, this.p),
-      t = this.course.place(s[1], s[2], this.t),
-      dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5 * dx) / len - camera.x) * blend;
-    camera.z += (p.z - (5 * dz) / len - camera.z) * blend;
+      t = this.course.place(s[1], s[2], this.t);
     const overlook = s[0] >= 8910;
-    const cameraHeight = s[0] === 11830 ? 5.4 : overlook ? 3.9 : 2.16;
-    camera.y += (p.y + cameraHeight - camera.y) * blend;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * blend;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * blend;
+    const height = s[0] === 11830 ? 5.4 : overlook ? 3.9 : 2.16;
     const subjectHeight = overlook ? (s[0] === 16190 ? 7.4 : 2) : t.y + s[3];
-    ahead.y +=
-      (p.y + cameraHeight + (19 * (subjectHeight - p.y - cameraHeight)) / (len + 5) - ahead.y) *
-      blend;
+    // The last three views look down to a fixed height above the water.
+    const span = Math.hypot(t.x - p.x, t.z - p.z);
+    const pitch = height + (19 * (subjectHeight - p.y - height)) / (span + 5);
+    landmarkView(camera, ahead, p, t, blend, pitch, height - 1.8, false);
   }
   report() {
     return this.shown;

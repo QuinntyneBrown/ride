@@ -25,6 +25,8 @@ import {
   mardigrasCourseMap,
   marrakechCourseMap,
   miamiCourseMap,
+  napaCourseMap,
+  okinawaCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -117,6 +119,8 @@ for (const [map, aims] of [
   [mardigrasCourseMap, [60, 110]],
   [marrakechCourseMap, [64, 110]],
   [miamiCourseMap, [60, 110]],
+  [napaCourseMap, [60, 100]],
+  [okinawaCourseMap, [80, 110]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -190,6 +194,18 @@ for (const [, map, , , offset, points] of effortCourses) {
     'miami',
     'moab',
     'monaco',
+    'montmartre',
+    'montreal',
+    'montroyal',
+    'mountwashington',
+    'muertos',
+    'mulholland',
+    'murdehuy',
+    'napa',
+    'northshore',
+    'nottinghill',
+    'nuevedejulio',
+    'okinawa',
   ].includes(map.world);
   const raisedView =
     fixedChase ||

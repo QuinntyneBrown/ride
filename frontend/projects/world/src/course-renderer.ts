@@ -1673,8 +1673,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.montmartreSquare = square;
         this.scene.add(square.root);
         this.disposables.push(square);
@@ -1688,8 +1687,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.montrealFestival = festival;
         this.scene.add(festival.root);
         this.disposables.push(festival);
@@ -1703,8 +1701,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.montRoyalPark = trail;
         this.scene.add(trail.root);
         this.disposables.push(trail);
@@ -1718,8 +1715,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.washingtonSummit = summit;
         this.scene.add(summit.root);
         this.disposables.push(summit);
@@ -1733,8 +1729,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.muertosParade = parade;
         this.scene.add(parade.root);
         this.disposables.push(parade);
@@ -1748,8 +1743,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.mulhollandOverlook = overlook;
         this.scene.add(overlook.root);
         this.disposables.push(overlook);
@@ -1763,8 +1757,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.huyClimb = climb;
         this.scene.add(climb.root);
         this.disposables.push(climb);
@@ -1778,8 +1771,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.silveradoTrail = trail;
         this.scene.add(trail.root);
         this.disposables.push(trail);
@@ -1793,8 +1785,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.northShoreSurf = surf;
         this.scene.add(surf.root);
         this.disposables.push(surf);
@@ -1808,8 +1799,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.londonCarnival = carnival;
         this.scene.add(carnival.root);
         this.disposables.push(carnival);
@@ -1823,8 +1813,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.buenosAiresTraffic = traffic;
         this.scene.add(traffic.root);
         this.disposables.push(traffic);
@@ -1838,8 +1827,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.kouriLagoon = lagoon;
         this.scene.add(lagoon.root);
         this.disposables.push(lagoon);
@@ -5448,19 +5436,19 @@ export class CourseRenderer implements WorldRenderer {
       this.oceanDrive?.sightline(metres, this.camera.position, ahead);
       this.moabTrail?.sightline(metres, this.camera.position, ahead);
       this.monacoHarbour?.sightline(metres, this.camera.position, ahead);
+      this.montmartreSquare?.sightline(metres, this.camera.position, ahead);
+      this.montrealFestival?.sightline(metres, this.camera.position, ahead);
+      this.montRoyalPark?.sightline(metres, this.camera.position, ahead);
+      this.washingtonSummit?.sightline(metres, this.camera.position, ahead);
+      this.muertosParade?.sightline(metres, this.camera.position, ahead);
+      this.mulhollandOverlook?.sightline(metres, this.camera.position, ahead);
+      this.huyClimb?.sightline(metres, this.camera.position, ahead);
+      this.silveradoTrail?.sightline(metres, this.camera.position, ahead);
+      this.northShoreSurf?.sightline(metres, this.camera.position, ahead);
+      this.londonCarnival?.sightline(metres, this.camera.position, ahead);
+      this.buenosAiresTraffic?.sightline(metres, this.camera.position, ahead);
+      this.kouriLagoon?.sightline(metres, this.camera.position, ahead);
     }
-    this.montmartreSquare?.sightline(metres, this.camera.position, ahead);
-    this.montrealFestival?.sightline(metres, this.camera.position, ahead);
-    this.montRoyalPark?.sightline(metres, this.camera.position, ahead);
-    this.washingtonSummit?.sightline(metres, this.camera.position, ahead);
-    this.muertosParade?.sightline(metres, this.camera.position, ahead);
-    this.mulhollandOverlook?.sightline(metres, this.camera.position, ahead);
-    this.huyClimb?.sightline(metres, this.camera.position, ahead);
-    this.silveradoTrail?.sightline(metres, this.camera.position, ahead);
-    this.northShoreSurf?.sightline(metres, this.camera.position, ahead);
-    this.londonCarnival?.sightline(metres, this.camera.position, ahead);
-    this.buenosAiresTraffic?.sightline(metres, this.camera.position, ahead);
-    this.kouriLagoon?.sightline(metres, this.camera.position, ahead);
     this.wiesnParade?.sightline(metres, this.camera.position, ahead);
     this.pacificHeadlands?.sightline(metres, this.camera.position, ahead);
     this.lasseterRoadTrain?.sightline(metres, this.camera.position, ahead);
