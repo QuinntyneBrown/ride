@@ -1,6 +1,7 @@
+import { WorldMusic } from './fixtures/world-music';
 // Zoncolan (#2253). Each moving landmark follows the ride clock while it is in view.
 import { zoncolanOvaroCourseMap } from './fixtures/course';
-import { movingLandmarks } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { startRace, stepUntil } from './fixtures/race';
 import { ECHELON_NOTIFY, workoutFrame, resistanceFrame } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
@@ -101,4 +102,31 @@ test.describe('Ovaro road tablet', () => {
       },
     );
   }
+});
+
+// Given the forest ramp, shade stays on the painted climb as the rider passes it.
+test('forest shade follows the climb and the Zoncolan track pauses with the rider', async ({
+  page,
+  bluetooth,
+  api,
+  worldRide,
+}) => {
+  const music = await WorldMusic.install(page);
+  const race = await enterCourse(zoncolanOvaroCourseMap, 4910, { page, bluetooth, api, worldRide });
+  const track = async () => (await music.tracks()).find((t) => t.src === 'music/zoncolan.ogg');
+  await expect.poll(track).toMatchObject({ paused: false });
+  expect(await worldRide.drawnCourseSections('CarnicTrees')).toBeGreaterThan(0);
+  expect(await worldRide.drawnCourseSections('GiroChalk')).toBeGreaterThan(0);
+  const shade = async () => (await worldRide.coastView()).shadeCentre;
+  const first = await shade();
+  expect(first).toBeGreaterThan(4910);
+  await worldRide.startAt(4911);
+  await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(4911, 0);
+  expect(await shade()).toBe(first);
+  await worldRide.startAt(4960);
+  await expect.poll(shade).toBeGreaterThan(first);
+  await race.pause.click();
+  await expect.poll(track).toMatchObject({ paused: true });
+  await race.resume.press('Enter');
+  await expect.poll(track).toMatchObject({ paused: false });
 });

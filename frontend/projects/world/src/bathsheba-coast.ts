@@ -15,13 +15,11 @@ import {
   type Camera,
   Vector3,
   type DataTexture,
-  type DirectionalLight,
   MeshBasicNodeMaterial,
   MeshLambertNodeMaterial,
   SRGBColorSpace,
   type Texture,
 } from 'three/webgpu';
-import type { Course } from './course';
 
 // The far point of the Scotland District is at 54.5% of the panorama. Compass
 // bearings stay fixed through the bends. Only the nearby water moves with parallax.
@@ -29,33 +27,8 @@ const SPAN = 3.4;
 const CENTRE = 0.46;
 const HEADLAND_BEARING = (0.545 - CENTRE) * SPAN;
 export class BathshebaCoast {
-  shadeCentre = -Infinity;
-  constructor(
-    private readonly photo: Texture,
-    private readonly sun: DirectionalLight,
-  ) {
+  constructor(private readonly photo: Texture) {
     photo.colorSpace = SRGBColorSpace;
-    const shadow = sun.shadow;
-    sun.castShadow = true;
-    shadow.autoUpdate = false;
-    shadow.mapSize.set(1024, 1024);
-    shadow.bias = -0.00045;
-    shadow.normalBias = 0.035;
-    Object.assign(shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 120 });
-    shadow.camera.updateProjectionMatrix();
-  }
-
-  // Only static scenery casts into this map. Reuse it across 16 m of travel.
-  sunlight(course: Course, metres: number): void {
-    const centre = Math.floor(metres / 16) * 16 + 20;
-    if (centre === this.shadeCentre) return;
-    this.shadeCentre = centre;
-    const at = course.place(centre);
-    const [x, , z] = course.file.sun;
-    this.sun.target.position.set(at.x, at.y, at.z);
-    this.sun.position.set(at.x + x * 70, at.y + 34, at.z + z * 70);
-    this.sun.target.updateMatrixWorld();
-    this.sun.shadow.needsUpdate = true;
   }
 
   private readonly point = new Vector3();

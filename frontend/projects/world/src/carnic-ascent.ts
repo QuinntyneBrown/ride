@@ -7,6 +7,8 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
+  MeshLambertNodeMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   SphereGeometry,
@@ -14,7 +16,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, normalWorld, positionWorld, smoothstep, texture } from 'three/tsl';
+import { color, mix, normalWorld, positionWorld, smoothstep, texture, uv } from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
@@ -23,7 +25,11 @@ export class CarnicAscent {
   readonly root = new Group();
   readonly materials: Record<
     string,
-    MeshBasicMaterial | MeshBasicNodeMaterial | MeshStandardMaterial
+    | MeshBasicMaterial
+    | MeshBasicNodeMaterial
+    | MeshLambertMaterial
+    | MeshLambertNodeMaterial
+    | MeshStandardMaterial
   >;
   private readonly geo = new Set<BufferGeometry>();
   private readonly local: MeshBasicMaterial[] = [];
@@ -75,27 +81,35 @@ export class CarnicAscent {
     const [grass, panorama, village, murals, trees, fans, chalk] = maps;
     grass!.wrapS = grass!.wrapT = RepeatWrapping;
     const world = positionWorld.xz;
-    const land = new MeshBasicNodeMaterial({ side: DoubleSide });
+    const land = new MeshLambertNodeMaterial({ side: DoubleSide });
     land.colorNode = texture(grass!, world.mul(0.16)).rgb.mul(
       normalWorld.y.abs().mul(0.21).add(0.79),
     );
-    const road = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const patch = texture(grass!, world.mul(0.31)).r;
+    const road = new MeshLambertNodeMaterial({ side: DoubleSide });
+    // Coarse repairs and fine aggregate stay fixed to the ground across chunk edges.
+    const patch = texture(grass!, world.mul(0.095)).g;
+    const grain = texture(grass!, world.mul(0.88)).r;
     road.colorNode = mix(
-      color(0x525259),
-      color(0x79767a),
-      patch.mul(0.55).add(smoothstep(0.46, 0.49, patch).mul(0.19)),
+      color(0x595960),
+      color(0x989490),
+      grain.mul(1.5).add(smoothstep(0.13, 0.17, patch).mul(0.31)),
+    );
+    const peaks = new MeshBasicNodeMaterial({ fog: false, side: DoubleSide });
+    peaks.colorNode = mix(
+      color(course.file.haze),
+      texture(panorama!).rgb,
+      smoothstep(0, 0.18, uv().y),
     );
     const cut = (m: Texture, alphaTest = 0.48) =>
       new MeshBasicMaterial({ map: m, alphaTest, side: DoubleSide });
     this.materials = {
       CarnicPasture: land,
       ZoncolanAsphalt: road,
-      CarnicPeaks: new MeshBasicMaterial({ map: panorama, fog: false, side: DoubleSide }),
+      CarnicPeaks: peaks,
       CarnicVillages: cut(village!),
       CarnicTrees: cut(trees!),
       GiroFans: cut(fans!, 0.9),
-      GiroChalk: cut(chalk!),
+      GiroChalk: new MeshLambertMaterial({ map: chalk!, alphaTest: 0.34, side: DoubleSide }),
       ClimberMurals: cut(murals!),
     };
     const unit = new BoxGeometry();

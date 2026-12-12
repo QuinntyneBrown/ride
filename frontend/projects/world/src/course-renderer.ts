@@ -3075,10 +3075,13 @@ export class CourseRenderer implements WorldRenderer {
           this.loadCourseTexture('-coast.webp'),
         ]);
         if (this.disposed) return false;
-        this.bathsheba = new BathshebaCoast(photo, this.sun);
+        this.bathsheba = new BathshebaCoast(photo);
+        this.camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
+      }
+      if (this.bathsheba || this.zoncolan) {
+        this.enableSceneryShadows();
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = PCFShadowMap;
-        this.camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
       }
       this.build(
         gltf.scene,
@@ -4797,6 +4800,16 @@ export class CourseRenderer implements WorldRenderer {
           group === 'Walls';
         mesh.receiveShadow = mesh.castShadow || group === 'Ground';
       }
+      if (this.zoncolan) {
+        mesh.castShadow =
+          group === 'CarnicTrees' ||
+          group === 'CarnicVillages' ||
+          group === 'GiroFans' ||
+          group === 'Solid' ||
+          group === 'Land';
+        mesh.receiveShadow =
+          group === 'CarnicPasture' || group === 'ZoncolanAsphalt' || group === 'GiroChalk';
+      }
       if (group === 'Sky') {
         // The map's own sky: its sectors ride with the camera, behind everything.
         mesh.renderOrder = -1;
@@ -5041,7 +5054,7 @@ export class CourseRenderer implements WorldRenderer {
     this.riderBatch.add(you);
     this.lamplight(you);
     this.shadow(you);
-    if (this.bathsheba)
+    if (this.sun.castShadow)
       you.group.traverse((part) => {
         part.receiveShadow = true;
       });
@@ -5450,7 +5463,7 @@ export class CourseRenderer implements WorldRenderer {
     if (back.bank) this.camera.rotateZ(back.bank * 0.32);
     this.sky?.position.copy(this.camera.position);
     this.gardenaTrees?.follow(back.x, back.z);
-    if (this.bathsheba) return this.bathsheba.sunlight(course, metres);
+    if (this.sun.castShadow) return this.sunlight(course, metres);
     const [x, , z] = course.file.sun;
     this.sun.target.position.set(ahead.x, ahead.y, ahead.z);
     this.sun.position.set(
@@ -5459,6 +5472,32 @@ export class CourseRenderer implements WorldRenderer {
       ahead.z + z * 70,
     );
     this.sun.target.updateMatrixWorld();
+  }
+
+  private shadeCentre = -Infinity;
+  private enableSceneryShadows(): void {
+    const sun = this.sun;
+    const shadow = sun.shadow;
+    sun.castShadow = true;
+    shadow.autoUpdate = false;
+    shadow.mapSize.set(1024, 1024);
+    shadow.bias = -0.00045;
+    shadow.normalBias = 0.035;
+    Object.assign(shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 120 });
+    shadow.camera.updateProjectionMatrix();
+  }
+
+  // Only static scenery casts into this map. Reuse it across 16 m of travel.
+  private sunlight(course: Course, metres: number): void {
+    const centre = Math.floor(metres / 16) * 16 + 20;
+    if (centre === this.shadeCentre) return;
+    this.shadeCentre = centre;
+    const at = course.place(centre);
+    const [x, , z] = course.file.sun;
+    this.sun.target.position.set(at.x, at.y, at.z);
+    this.sun.position.set(at.x + x * 70, at.y + 34, at.z + z * 70);
+    this.sun.target.updateMatrixWorld();
+    this.sun.shadow.needsUpdate = true;
   }
 
   private placeTrainingGroup(frame: SceneFrame, metres: number): void {
@@ -5813,8 +5852,8 @@ export class CourseRenderer implements WorldRenderer {
     drawn.cirqueSun = this.weather ? this.sun.intensity : null;
     drawn.horseLane = this.livestock?.horseLane ?? null;
     drawn.guitarHand = this.performers?.guitarHand ?? null;
+    if (this.sun.castShadow) drawn.shadeCentre = this.shadeCentre;
     if (this.bathsheba) {
-      drawn.shadeCentre = this.bathsheba.shadeCentre;
       drawn.headlandX = this.bathsheba.headlandX(this.camera);
     }
     drawn.coralWashRadius = this.reef?.washRadius ?? 0;
