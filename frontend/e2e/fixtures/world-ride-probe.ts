@@ -62,6 +62,23 @@ export interface DrawnRider {
 export class WorldRideProbe {
   constructor(private readonly page: Page) {}
 
+  async courseBike() {
+    return this.page.evaluate(() => {
+      type Bike = {
+        metres: number;
+        crankRadians: number;
+        wheelRadians: number;
+        rearTyreY: number;
+        lean: number;
+        ankleZ: number;
+      };
+      const { metres, crankRadians, wheelRadians, rearTyreY, lean, ankleZ } = (
+        window as unknown as { __wzWorldRide: { course: Bike } }
+      ).__wzWorldRide.course;
+      return { metres, crankRadians, wheelRadians, rearTyreY, lean, ankleZ };
+    });
+  }
+
   async riderAnkle(): Promise<number | null> {
     return this.page.evaluate(
       () =>

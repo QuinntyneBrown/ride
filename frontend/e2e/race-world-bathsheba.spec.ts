@@ -82,4 +82,55 @@ test.describe('East Coast Road tablet', () => {
     await expect(race.interval).toContainText('Target resistance 15');
     await expect(race.resistance).toHaveAccessibleName('Resistance 11 of 32');
   });
+  for (const reduced of [false, true]) {
+    test(
+      reduced
+        ? 'reduced motion holds the stroke and surf above the route'
+        : 'pedals track 80 and 90 rpm through the Soup Bowl bend',
+      async ({ page, bluetooth, api, worldRide }) => {
+        await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+        await worldRide.pin('low', 'webgl2');
+        await page.addInitScript(() =>
+          Object.assign((window as unknown as { __wzWorldRide: object }).__wzWorldRide, {
+            from: 1225,
+            measureAnkle: true,
+          }),
+        );
+        const race = await startRace(page, bluetooth, api, bathshebaCourseMap.id, 'mode=solo', {
+          catalogue: [bathshebaCourseMap],
+          world: true,
+        });
+        await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+        await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(14));
+        const route = await race.routePanel.boundingBox();
+        const tau = 2 * Math.PI;
+        for (const rpm of [80, 90, 0]) {
+          await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
+          await page.clock.runFor(128);
+          const crest = await worldRide.reefCrest();
+          let before = await worldRide.courseBike();
+          for (let i = 0; i < 8; i++) {
+            await page.clock.runFor(96);
+            const bike = await worldRide.courseBike();
+            const a = bike.crankRadians;
+            const turn = (a - before.crankRadians + tau) % tau;
+            expect(turn / tau).toBeCloseTo(reduced ? 0 : (rpm * 0.096) / 60, 2);
+            const pitch = -0.22 - 0.2 * Math.cos(a - 0.5);
+            const ankle =
+              0.09 - 0.1725 * Math.sin(a) + 0.085 * Math.sin(pitch) + 0.115 * Math.cos(pitch);
+            expect(Math.abs(bike.ankleZ - ankle)).toBeLessThan(0.004);
+            expect(
+              Math.sin(
+                bike.wheelRadians - before.wheelRadians - (bike.metres - before.metres) / 0.34,
+              ),
+            ).toBeCloseTo(0, 4);
+            expect(Math.abs(bike.lean)).toBeLessThan(0.35);
+            expect(bike.rearTyreY * 768).toBeLessThan(route!.y - 12);
+            before = bike;
+          }
+          if (reduced) expect(await worldRide.reefCrest()).toBe(crest);
+        }
+      },
+    );
+  }
 });

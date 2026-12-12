@@ -12,7 +12,7 @@
           [raceMetres]="store.raceMetres()"
           [elapsed]="store.elapsed()"
           [speedKmh]="store.speedKmh()"
-          [cadence]="map.world === 'caribana' ? store.pedalCadence() : null"
+          [cadence]="showTargets ? store.pedalCadence() : null"
           [running]="store.running()"
           [riders]="store.sceneRiders()"
           [scenery]="store.scenery()"

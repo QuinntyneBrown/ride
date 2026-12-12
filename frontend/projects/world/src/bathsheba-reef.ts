@@ -2,6 +2,7 @@ import {
   DoubleSide,
   Group,
   InstancedMesh,
+  Mesh,
   MeshBasicMaterial,
   Object3D,
   PlaneGeometry,
@@ -14,6 +15,18 @@ import { canvasTexture } from './world-kit';
 /** A crest travels from the outer shelf to the beach, dividing around exposed coral. */
 export class BathshebaReef {
   readonly group = new Group();
+  private readonly shade = canvasTexture(64, 128, (g) => {
+    g.scale(32, 64);
+    const fade = g.createRadialGradient(1, 1, 0, 1, 1, 1);
+    fade.addColorStop(0, 'rgba(20,14,12,.68)');
+    fade.addColorStop(1, 'rgba(20,14,12,0)');
+    g.fillStyle = fade;
+    g.fillRect(0, 0, 2, 2);
+  });
+  private readonly contact = new Mesh(
+    new PlaneGeometry(0.95, 2.6).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ map: this.shade, transparent: true, depthWrite: false }),
+  );
   private readonly foam = canvasTexture(256, 64, (g) => {
     for (let x = 0; x < 256; x++) {
       const y = 18 + 6 * Math.sin(x * 0.054) + 3 * Math.sin(x * 0.17);
@@ -80,11 +93,14 @@ export class BathshebaReef {
 
   constructor(private readonly course: Course) {
     this.waves.frustumCulled = this.pools.frustumCulled = false;
-    this.group.add(this.pools, this.waves, ...this.banks);
+    this.group.add(this.contact, this.pools, this.waves, ...this.banks);
     this.update(0, 0);
   }
 
   update(metres: number, time: number): void {
+    this.course.place(metres, 0, this.at);
+    this.contact.position.set(this.at.x, this.at.y + 0.035, this.at.z);
+    this.contact.rotation.set(this.at.pitch, this.at.heading, 0, 'YXZ');
     const first = Math.floor((metres - 75) / 37);
     let index = 0;
     for (let row = 0; row < 12; row++) {
@@ -132,6 +148,9 @@ export class BathshebaReef {
   dispose(): void {
     this.group.removeFromParent();
     for (const resource of [
+      this.shade,
+      this.contact.geometry,
+      this.contact.material,
       this.waves,
       this.pools,
       this.geometry,

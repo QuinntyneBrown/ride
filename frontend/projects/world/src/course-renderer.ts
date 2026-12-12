@@ -849,6 +849,10 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    crankRadians: 0,
+    wheelRadians: 0,
+    rearTyreY: 0,
+    lean: 0,
     ankleZ: null as number | null,
     ghostSeparationMetres: 0,
     boatHeight: null as number | null,
@@ -3718,7 +3722,9 @@ export class CourseRenderer implements WorldRenderer {
     this.kit?.roll(metres);
     this.marinaBoats?.follow(metres);
     this.marinaTrees?.follow(metres, frame.reducedMotion ? 0 : frame.time);
-    you.pose(frame.reducedMotion ? 0 : frame.crank, standing);
+    const crank = frame.reducedMotion ? 0 : frame.crank;
+    you.pose(crank, standing);
+    if (this.pinned) this.drawn.crankRadians = crank;
     this.basin?.update(frame.reducedMotion ? 0 : frame.time);
     this.railway?.update(frame.reducedMotion ? 0 : frame.time);
     this.plaza?.update(frame.reducedMotion ? 0 : frame.time, metres);
@@ -5105,26 +5111,34 @@ export class CourseRenderer implements WorldRenderer {
                             : this.dam
                               ? 2.0
                               : CAMERA_UP;
-    const behind = calobra
-      ? 5.5
-      : this.boardwalk
-        ? 5.0
-        : this.copacabana
-          ? 4.1
-          : this.commuters
+    const behind = this.reef
+      ? 4.35
+      : calobra
+        ? 5.5
+        : this.boardwalk
+          ? 5.0
+          : this.copacabana
             ? 4.1
-            : distance + (CLOSE_BACK - distance) * close;
-    const up = calobra
-      ? 2.1
-      : this.boardwalk
-        ? 2.35
-        : this.copacabana
-          ? 2.05
-          : this.commuters
-            ? 2.0
-            : eye + (CLOSE_UP - eye) * close;
+            : this.commuters
+              ? 4.1
+              : distance + (CLOSE_BACK - distance) * close;
+    const up = this.reef
+      ? 2.0
+      : calobra
+        ? 2.1
+        : this.boardwalk
+          ? 2.35
+          : this.copacabana
+            ? 2.05
+            : this.commuters
+              ? 2.0
+              : eye + (CLOSE_UP - eye) * close;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
-    const back = course.place(metres - behind, this.lasseterRoadTrain ? -1.45 : sway, this.here);
+    const back = course.place(
+      metres - behind,
+      this.lasseterRoadTrain ? -1.45 : this.reef ? -0.48 : sway,
+      this.here,
+    );
     const rim = this.plaza ? Math.max(0, 1 - Math.abs(metres - 3180) / 105) : 0;
     const cypressOverlook = this.cypressLift
       ? Math.max(
@@ -5685,6 +5699,13 @@ export class CourseRenderer implements WorldRenderer {
     }
     const ghost = this.riders.get('ghost');
     if (this.you && hook['measureAnkle']) {
+      drawn.wheelRadians = this.kit!.wheelRadians;
+      drawn.lean = this.you.group.rotation.z;
+      const contact = this.projected
+        .set(0, 0, 0.5)
+        .applyMatrix4(this.you.group.matrixWorld)
+        .project(this.camera);
+      drawn.rearTyreY = (1 - contact.y) / 2;
       const ankle = this.you.group.getObjectByName('footL');
       const rig = this.you.still.parent;
       if (ankle && rig) drawn.ankleZ = rig.worldToLocal(ankle.getWorldPosition(this.projected)).z;
