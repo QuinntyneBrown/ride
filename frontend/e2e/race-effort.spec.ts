@@ -13,6 +13,9 @@ import {
   cherryBlossomCourseMap,
   diwaliCourseMap,
   etnaCourseMap,
+  fishhillCourseMap,
+  ghentCourseMap,
+  glastonburyCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -93,6 +96,9 @@ for (const [map, aims] of [
   [cliffsideCoast, [70, 72, 98]],
   [diwaliCourseMap, [65, 100]],
   [etnaCourseMap, [80, 93]],
+  [fishhillCourseMap, [50, 100]],
+  [ghentCourseMap, [80, 120]],
+  [glastonburyCourseMap, [65, 104]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
