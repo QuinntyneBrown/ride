@@ -22,3 +22,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Lookout and headland | 580 m | 0.12 km to 0.95 km | 120.14 | 119.97 | 10.3 ms | 16.0 ms | 29 |
 
 Reproduce from the frontend workspace with `npm run perf -- coast-tablet --headed`.
+
+## Rider and camera review (#2494)
+
+The Pacific highway preview shows low sunlight across the lane. The revised camera shows both yellow centre lines under the bicycle before the headland bend, leaving the right-hand sea view visible beyond the barrier.
+
+Compare the [course brief](../../worlds/coast/README.md), [credited photographs and game views](../../worlds/coast/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=z0W1A6vLW1U). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2494-before-opening.jpg) | [After](2494-after-opening.jpg) |
+| Busy section near 690 m | [Before](2494-before-busy.jpg) | [After](2494-after-busy.jpg) |
+| First work interval | [Before](2494-before-effort.jpg) | [After](2494-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

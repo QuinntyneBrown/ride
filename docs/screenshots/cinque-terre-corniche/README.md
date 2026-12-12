@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Vernazza harbour and piazza | 3950 m | 0.12 km to 0.96 km | 118.76 | 118.61 | 10.3 ms | 165.1 ms | 29 |
 
 Reproduce from the frontend workspace with `npm run perf -- cinqueterre-tablet --headed`.
+
+## Rider and camera review (#2493)
+
+The Vernazza previews show pastel façades close together above the harbour. The new view keeps both sides of the corniche visible and leaves a strip of dark road below the wheel. The coastal barrier still frames the left side of the approach.
+
+Compare the [course brief](../../worlds/cinqueterre/README.md), [credited photographs and game views](../../worlds/cinqueterre/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=fKMPlWwQ2zQ). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2493-before-opening.jpg) | [After](2493-after-opening.jpg) |
+| Busy section near 4,100 m | [Before](2493-before-busy.jpg) | [After](2493-after-busy.jpg) |
+| First work interval | [Before](2493-before-effort.jpg) | [After](2493-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

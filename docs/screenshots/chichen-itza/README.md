@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Warriors temple and colonnade | 7180 m | 0.12 km to 0.96 km | 120.58 | 120.00 | 9.6 ms | 16.1 ms | 44 |
 
 Reproduce from the frontend workspace with `npm run perf -- chichen-tablet --headed`.
+
+## Rider and camera review (#2492)
+
+The preview shows the steep stepped silhouette against the sky. On the white sacbé the visible shadow helps locate the tyre. At the cenote the old lift pushed the contact point to 1,051 px. The camera now retreats with the lift and keeps the surface visible beneath the wheel.
+
+Compare the [course brief](../../worlds/chichen/README.md), [credited photographs and game views](../../worlds/chichen/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=lYmIou8-hb0). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2492-before-opening.jpg) | [After](2492-after-opening.jpg) |
+| Busy section near 7,260 m | [Before](2492-before-busy.jpg) | [After](2492-after-busy.jpg) |
+| First work interval | [Before](2492-before-effort.jpg) | [After](2492-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

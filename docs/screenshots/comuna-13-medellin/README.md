@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Escalator landing and dance terrace | 2420 m | 0.12 km to 0.95 km | 120.42 | 120.00 | 9.6 ms | 15.8 ms | 35 |
 
 Reproduce from the frontend workspace with `npm run perf -- comuna13-tablet --headed`.
+
+## Rider and camera review (#2496)
+
+The preview shows a crowded lane lined with murals. Now the contrasting kerbs and a thin shadow below the tyre make the slope easier to read. The houses remain in view beyond the dance terrace.
+
+Compare the [course brief](../../worlds/comuna13/README.md), [credited photographs and game views](../../worlds/comuna13/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=BvF5IqthS5M). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2496-before-opening.jpg) | [After](2496-after-opening.jpg) |
+| Busy section near 2,780 m | [Before](2496-before-busy.jpg) | [After](2496-after-busy.jpg) |
+| First work interval | [Before](2496-before-effort.jpg) | [After](2496-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Luna Park and the Cyclone | 2440 m | 0.12 km to 0.95 km | 107.23 | 107.22 | 11.6 ms | 18.1 ms | 436 |
 
 Reproduce from the frontend workspace with `npm run perf -- coney-tablet --headed`.
+
+## Rider and camera review (#2497)
+
+The boardwalk previews show a broad wooden path between attractions and the beach. The existing elevated camera kept the path ahead visible but lost the wheel under the panel. Restoring the standard lens shift shows the changes in plank direction below the tyre and preserves the approach to Luna Park.
+
+Compare the [course brief](../../worlds/coney/README.md), [credited photographs and game views](../../worlds/coney/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=54kP3Vzfx-A). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2497-before-opening.jpg) | [After](2497-after-opening.jpg) |
+| Busy section near 2,460 m | [Before](2497-before-busy.jpg) | [After](2497-after-busy.jpg) |
+| First work interval | [Before](2497-before-effort.jpg) | [After](2497-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

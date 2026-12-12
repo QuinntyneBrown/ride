@@ -6,7 +6,7 @@ At 1024 × 768 the old chase camera placed the rear contact point 803–829 pixe
 
 The road camera now follows 4.25 m back at an eye height of 1.8 m. It advances 15 cm near a line during normal riding and stays at a fixed distance with reduced motion. This keeps the wheel in view without moving the HUD over the horizon. The oval at Aguascalientes uses 4.7 m to allow for banking. The change affects the view only. It adds no scene assets.
 
-The paired JPEGs use the same production renderer, Low/WebGL 2, 1024 × 768 touch viewport, DPR 1, simulated bike, course and clock. The earlier views include the shared cadence, music and contact shadow fixes from #2455 and #2456. For #2457–#2469 and #2471–#2486 the second pair uses a scene offset one second into the ride. The HUD still shows actual elapsed time. The third pair advances through the warm-up without the offset. The bike reports 80 rpm initially and 85 rpm for the transition, independently of the prescribed aim.
+The paired JPEGs use the same production renderer, Low/WebGL 2, 1024 × 768 touch viewport, DPR 1, simulated bike, course and clock. The earlier views include the shared cadence, music and contact shadow fixes from #2455 and #2456. For #2457–#2469, #2471–#2486 and #2488–#2499 the second pair uses a scene offset one second into the ride. The HUD still shows actual elapsed time. The third pair advances through the warm-up without the offset. The bike reports 80 rpm initially and 85 rpm for the transition, independently of the prescribed aim.
 
 ## Checks
 
@@ -20,6 +20,12 @@ The paired JPEGs use the same production renderer, Low/WebGL 2, 1024 × 768 touc
 At the next 12 grids (#2475–#2486) the tyre projected to 642–824 px on the original camera. All 12 failed the 12 px gap. Eleven use the road settings above. Sa Calobra keeps its unshifted 60 degree lens, 2.1 m height and 24 m look-ahead. Increasing the following distance to 6.9 m preserves the opening under the knot bridge. All 12 passed the grid, landmark and finish checks. Fifteen separate tests cover local movement and pause.
 
 All 12 also passed the work interval and controls checks. Blue Mountains plays its sound system only near Roots Yard and the second bend. The other 11 play their course tracks at half volume. The four-quarter crank measurement covers Blackpool at 75 and 95 rpm, Blue Mountains at 62, 87 and 108 rpm, the Bund at 80 and 105 rpm and Sa Calobra at 72 and 110 rpm.
+
+## Central Park through Copenhagen
+
+The original camera put the tyre at 672–840 px on the 12 opening grids. Both the grid and the busy stretch matter. Three courses also raise the camera or look up. The tests follow the kite festival and monument on the Tidal Basin loop, the train and skyline on Wabash, and the cenote and temple at Chichén Itzá with normal and reduced motion. All 15 clearance checks passed with the new framing.
+
+The three raised paths retain their eye heights and use the standard vertical lens shift. Coney Island follows at 5 m. Copacabana and Copenhagen follow at 4.4 m. All 12 stage, control and audio checks passed. The crank checks cover the Tidal Basin loop at 63, 78, 85 and 110 rpm and Cliffside Coast at 70, 72 and 98 rpm.
 
 ## Moving tablet samples
 

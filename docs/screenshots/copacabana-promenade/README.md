@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Volleyball courts and the Palace | 1870 m | 0.12 km to 0.93 km | 119.37 | 119.16 | 10.0 ms | 123.7 ms | 24 |
 
 Reproduce from the frontend workspace with `npm run perf -- copacabana-tablet --headed`.
+
+## Rider and camera review (#2498)
+
+The sunset walk shows long shadows across the promenade. The extra 30 cm of following distance and standard lens shift expose the full bicycle on the red lane while retaining the wave pattern on the seaward side.
+
+Compare the [course brief](../../worlds/copacabana/README.md), [credited photographs and game views](../../worlds/copacabana/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=lkVmrWnD60o). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2498-before-opening.jpg) | [After](2498-after-opening.jpg) |
+| Busy section near 2,190 m | [Before](2498-before-busy.jpg) | [After](2498-after-busy.jpg) |
+| First work interval | [Before](2498-before-effort.jpg) | [After](2498-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
