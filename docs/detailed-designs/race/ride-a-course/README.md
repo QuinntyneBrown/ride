@@ -89,6 +89,8 @@ All of it is in the `world` library; nothing outside it changes.
 
 Use the same interval on every race course. The current segment supplies the cadence aim. The resistance control supplies target resistance, including any rider adjustment. Neither replaces the bike readings. Keep the callout between the two panels on tablets, even when the race bar wraps. Check the 80 to 85 rpm transition on both Adelaide Hills and Aguascalientes Velodrome. The two warm-ups differ in duration and target resistance.
 
+Feed measured cadence from the race store into the scene driver on every map. Retain its distance fallback only when cadence is unavailable. Sample the left ankle in the loaded rider rig over a complete stroke and on a stationary crank. Keep the wheels tied to distance and the reduced-motion pose at zero.
+
 Both rider loaders split the same baked turn (ADR 0036, L2-166 AC29). Select keys 0–30 and 31–61 with cut points halfway between neighbouring frames. A key stored just below frame 31 belongs to the standing stroke. Keep the ankle within 4 mm of its pedal target at each full pose. Check the standing stroke on the upper Alpe climb and cadence changes on Caribana Parade.
 
 **The field.** On a race's first frame `makeField` makes every rider (the first twelve) and draws them once, before
