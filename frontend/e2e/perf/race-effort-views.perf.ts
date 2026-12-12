@@ -67,7 +67,13 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
         await expect(race.boardTitle).toBeVisible();
         const track = async () =>
           (await music.tracks()).find((t) => t.src === 'music/' + map.world + '.ogg');
-        await expect.poll(track).toMatchObject({ paused: false, volume: 0.5 });
+        if (map.world === 'bluemountains') {
+          // The first interval is beyond Roots Yard. The sound system plays only in earshot.
+          await expect.poll(() => music.played()).toContain('music/bluemountains.ogg');
+          await expect.poll(track).toMatchObject({ paused: true });
+        } else {
+          await expect.poll(track).toMatchObject({ paused: false, volume: 0.5 });
+        }
         await race.raise.tap();
         await page.clock.runFor(100);
         await expect
