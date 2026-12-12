@@ -864,6 +864,7 @@ export class CourseRenderer implements WorldRenderer {
     cirqueSun: null as number | null,
     horseLane: null as number | null,
     guitarHand: null as number | null,
+    coralWashRadius: 0,
     reefCrest: null as number | null,
     eveningLight: null as number | null,
     ferryX: null as number | null,
@@ -5723,6 +5724,7 @@ export class CourseRenderer implements WorldRenderer {
     drawn.cirqueSun = this.weather ? this.sun.intensity : null;
     drawn.horseLane = this.livestock?.horseLane ?? null;
     drawn.guitarHand = this.performers?.guitarHand ?? null;
+    drawn.coralWashRadius = this.reef?.washRadius ?? 0;
     drawn.reefCrest = this.reef?.crest ?? null;
     drawn.eveningLight = this.evening?.value ?? null;
     drawn.ferryX = this.bayBoats?.ferryX ?? this.ferries?.ferryX ?? null;

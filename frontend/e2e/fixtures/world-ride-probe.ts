@@ -600,6 +600,14 @@ export class WorldRideProbe {
     );
   }
 
+  async coralWashRadius() {
+    return this.page.evaluate(
+      () =>
+        (window as unknown as { __wzWorldRide: { course: { coralWashRadius?: number } } })
+          .__wzWorldRide.course.coralWashRadius ?? 0,
+    );
+  }
+
   async reefCrest(): Promise<number | null> {
     return this.page.evaluate(
       () =>

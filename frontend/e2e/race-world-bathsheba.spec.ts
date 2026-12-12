@@ -38,11 +38,15 @@ test('the Soup Bowl crest rolls over the reef and holds on pause', async ({
       return Math.max(...samples) - Math.min(...samples);
     })
     .toBeGreaterThan(0.09);
+  const wash = await worldRide.coralWashRadius();
+  expect(wash).toBeGreaterThan(4);
+  await expect.poll(() => worldRide.coralWashRadius()).not.toBe(wash);
   const track = async () => (await music.tracks()).find((t) => t.src === 'music/bathsheba.ogg');
   await expect.poll(track).toMatchObject({ paused: false });
   await race.pause.click();
   await expect.poll(track).toMatchObject({ paused: true });
   await expect(race.resume).toBeVisible();
+  const heldWash = await worldRide.coralWashRadius();
   const held = await worldRide.reefCrest();
   await page.evaluate(
     () =>
@@ -53,6 +57,7 @@ test('the Soup Bowl crest rolls over the reef and holds on pause', async ({
       ),
   );
   expect(await worldRide.reefCrest()).toBe(held);
+  expect(await worldRide.coralWashRadius()).toBe(heldWash);
   await race.resume.click();
   await expect.poll(track).toMatchObject({ paused: false });
   await expect.poll(() => worldRide.reefCrest()).not.toBe(held);

@@ -55,13 +55,25 @@ def land(road,col,theme,bc):
     return b.build(col),lambda x,y:0
 
 def road(road,st,length,col,bc):
+    verge=bc.Builder('Coral gravel','terrain');verge.colours=[]
     asphalt=bc.Builder('Road','asphalt');mark=bc.Builder('RoadPaint','paint')
     for i in range(len(road.s)-1):
         d=road.s[i]['d'];w=3.66+.29*math.sin(d/515)
         def band(b,l,r,z):b.quad(road.at(i,r,z),road.at(i+1,r,z),road.at(i+1,l,z),road.at(i,l,z))
         band(asphalt,w,-w,0)
+        # A sloped limestone lip closes the gap from asphalt to the sandy bank.
+        for side in (-1,1):
+            pts=[]
+            for j in (i,i+1):
+                at=road.s[j]['d'];edge=3.66+.29*math.sin(at/515)
+                width=.54+.13*math.sin(at/11+side)+.07*math.cos(at/3)
+                pts.extend((road.at(j,side*(edge-.025),-.008),road.at(j,side*(edge+width),-.21)))
+            inner=lin(0xD8C9A8 if math.sin(d*.39)>0 else 0xC6BA9F)
+            outer=lin(0xADAC77)
+            order=(0,2,3,1) if side>0 else (0,1,3,2)
+            verge.quad(*(pts[n] for n in order));verge.colours.extend((inner,outer)[n%2] for n in order)
         if 220<d%1500<450 and i%3==0:band(mark,.045,-.045,.014)
-    asphalt.build(col);mark.build(col)
+    asphalt.build(col);mark.build(col);verge.build(col)
 
 THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':True},'land':{'mid':0x829D58},
        'sky':[0xB1DAE5,0x8CCDDC,0x5AB0D7,0x3F94C8,0x327BBA],'haze':0xA5CFD7,
@@ -113,7 +125,7 @@ def beam(art,a,b,width,height,colour):
 def rock(art,x,y,r,h,rng):
     """An old coral boulder on a small, dark base undercut by Atlantic breakers."""
     n=19; wob=[rng.uniform(.83,1.13) for _ in range(n)]
-    levels=((-1,.56),(.08,.57),(.17,.50),(.25,.72),(.31,.97),(.62,1),(.83,.81),(.98,.44),(1.02,.08))
+    levels=((-1,.56),(.08,.57),(.17,.42),(.25,.74),(.31,.97),(.62,1),(.83,.81),(.98,.44),(1.02,.08))
     rows=[]
     for j,(z,rad) in enumerate(levels):
         row=[]
@@ -124,15 +136,20 @@ def rock(art,x,y,r,h,rng):
     for j in range(len(rows)-1):
         for i in range(n):
             q=(i+1)%n;f=(rows[j][i],rows[j][q],rows[j+1][q],rows[j+1][i])
-            if j<3:low,hi=0x524D42,0x736856
+            if j<3:low,hi=0x332F2C,0x544B40
             else:low,hi=rng.choice(((0x867E6D,0xAAA491),(0xA09A87,0xC2B9A3),(0x908F7B,0xAFAA92)))
             art.face(f,(lin(low),lin(low),lin(hi),lin(hi)))
+    # Pin the fractured limestone facets to the cap instead of free-floating specks.
     for i in range(58):
-        t=rng.random()*math.tau;z=rng.uniform(.35,.83);rad=1.0-.28*abs(z-.55)
-        q=int(t*n/math.tau)%n;mark=rng.uniform(.06,.22)*r
-        px=x+.22*r*z+r*rad*wob[q]*math.cos(t);py=y+.86*r*rad*wob[q]*math.sin(t)
-        a=(px,py,z*h);b=(px-mark*math.sin(t),py+mark*math.cos(t),z*h+.2*mark);c=(px,py,z*h+mark)
-        co=lin(rng.choice((0x877F70,0xB9B39E,0x797B6A)));art.face((a,b,c),(co,)*3);art.face((c,b,a),(co,)*3)
+        t=rng.random()*math.tau;z=rng.uniform(.35,.83)
+        q=int(t*n/math.tau)%n;mark=rng.uniform(.06,.22)
+        j=4 if z<.62 else 5
+        a,b,c=(Vector(v) for v in (rows[j][q],rows[j][(q+1)%n],rows[j+1][q]))
+        origin=a.lerp(c,(z-levels[j][0])/(levels[j+1][0]-levels[j][0]))
+        tip=origin+Vector((math.cos(t),math.sin(t),.35))*mark*r*.34
+        co=lin(rng.choice((0x877F70,0xB9B39E,0x797B6A)))
+        art.face((origin,origin+(b-a)*.62,tip),(co,)*3)
+        art.face((tip,origin+(b-a)*.62,c),(co,)*3)
 
 def cottage(k,art,d,l,paint,rum=False):
     x,y,_=k.road.pos(d,l);z=surface(d,l);yaw=head(d)+(math.pi if l<0 else 0);cs,sn=math.cos(yaw),math.sin(yaw)
@@ -175,10 +192,13 @@ def scenery(k):
     import sys
     bc=sys.modules['__main__'];art=Painted(k);distant=Painted(k,'peaks');rng=k.rng
     for base in (1240,4140,8170):
-        for d,l,r,h in ((base+22,-27,7.8,9.6),(base+57,-43,4.8,4.1),(base+105,-32,5.2,4.8),(base+142,-61,3.2,3.1)):
+        for d,l,r,h in ((base+22,-27,7.8,9.6),(base+57,-43,7.1,8.4),(base+105,-32,5.2,4.8),(base+142,-61,3.2,3.1)):
             x,y,_=k.road.pos(d,l);rock(art,x,y,r,h,rng)
     for d in range(30,10690,36):
-        l=rng.choice((8.3,11.5,-8.9,-12.4));x,y,_=k.road.pos(d,l)
+        l=rng.choice((8.3,11.5,-8.9,-12.4))
+        # Keep the approach to the mushroom rocks open on the seaward side.
+        if 1220<=d<=1300:l=abs(l)
+        x,y,_=k.road.pos(d,l)
         if any(abs(d-q)<11 for q in (98,129,609,1121,2024,2220)):continue
         if d%5<2:bc.palm(k.B,x,y,surface(d,l),rng,rng.uniform(7,12),head(d)-.97)
         else:k.palm(x,y,surface(d,l))

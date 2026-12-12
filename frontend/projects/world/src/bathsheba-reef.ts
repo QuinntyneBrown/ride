@@ -12,6 +12,16 @@ import {
 import type { Course, CoursePlace } from './course';
 import { canvasTexture } from './world-kit';
 
+// Chainage, right offset and cap radius in tools/blender/bathsheba.py.
+const reefs = [1240, 4140, 8170] as const;
+const coral = [
+  [22, 27, 7.8],
+  [57, 43, 7.1],
+  [105, 32, 5.2],
+  [142, 61, 3.2],
+] as const;
+const arcs = 10;
+
 /** A crest travels from the outer shelf to the beach, dividing around exposed coral. */
 export class BathshebaReef {
   readonly group = new Group();
@@ -32,7 +42,7 @@ export class BathshebaReef {
       const y = 18 + 6 * Math.sin(x * 0.054) + 3 * Math.sin(x * 0.17);
       for (let j = 0; j < 20; j++) {
         const noise = (1 + Math.sin(x * 153.7 + j * 39.7)) * 0.5;
-        const alpha = Math.sin((Math.PI * x) / 256) * Math.exp(-j * 0.13) * (0.3 + 0.65 * noise);
+        const alpha = Math.sin((Math.PI * x) / 256) * Math.exp(-j * 0.13) * (0.58 + 0.78 * noise);
         g.fillStyle = 'rgba(245,250,239,' + alpha + ')';
         g.fillRect(x, y + j + noise * 1.6, 1, 2.2);
       }
@@ -45,7 +55,11 @@ export class BathshebaReef {
     side: DoubleSide,
   });
   private readonly geometry = new PlaneGeometry(1, 1);
-  private readonly waves = new InstancedMesh(this.geometry, this.material, 96);
+  private readonly waves = new InstancedMesh(
+    this.geometry,
+    this.material,
+    96 + arcs * coral.length,
+  );
   private readonly reefColour = canvasTexture(96, 96, (g) => {
     const bed = g.createRadialGradient(47, 49, 2, 47, 49, 46);
     bed.addColorStop(0, 'rgba(96,196,179,.85)');
@@ -90,6 +104,7 @@ export class BathshebaReef {
   private readonly at: CoursePlace = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
   private readonly part = new Object3D();
   crest = 0;
+  washRadius = 0;
 
   constructor(private readonly course: Course) {
     this.waves.frustumCulled = this.pools.frustumCulled = false;
@@ -121,19 +136,44 @@ export class BathshebaReef {
           const reef = 8 * Math.exp(-(((d - 1262) / 13) ** 2));
           const lane = shore + 3 + (1 - phase) * 31 + reef + 2.7 * Math.sin(d / 16 + band);
           this.course.place(d, lane, this.at);
-          this.part.position.set(this.at.x, 0.12 + 0.61 * rise, this.at.z);
+          this.part.position.set(this.at.x, 0.2 + 1.06 * rise, this.at.z);
           this.part.rotation.set(
-            -Math.PI / 2 + 0.26 * rise,
+            -Math.PI / 2 + 0.39 * rise,
             0,
             Math.PI / 2 - this.at.heading + 0.13 * Math.sin(d / 15),
           );
-          this.part.scale.set(14 * rise + 0.001, 4.4 * rise + 0.001, 1);
+          this.part.scale.set(17 * rise + 0.001, 6.4 * rise + 0.001, 1);
           this.part.updateMatrix();
           this.waves.setMatrixAt(index++, this.part.matrix);
           if (row === 3 && band === 0 && piece === 0) this.crest = lane;
         }
       }
     }
+    // Break around each undercut foot in the same draw as the open-water crests.
+    this.washRadius = 0;
+    for (const base of reefs) {
+      if (metres < base - 320 || metres > base + 210) continue;
+      for (const [offset, lane, cap] of coral) {
+        this.course.place(base + offset, lane, this.at);
+        const swell = (1 + Math.cos(2 * Math.PI * (time * 0.292 + offset / 95))) / 2;
+        const radius = cap * (0.68 + 0.6 * swell);
+        if (offset === 22) this.washRadius = radius;
+        for (let i = 0; i < arcs; i++) {
+          const angle = (i * 2 * Math.PI) / arcs;
+          const r = radius + 0.38 * Math.sin(3 * angle + time);
+          this.part.position.set(
+            this.at.x + r * Math.sin(angle),
+            0.42 + 0.84 * (1 - swell),
+            this.at.z + r * Math.cos(angle),
+          );
+          this.part.rotation.set(-Math.PI / 2 + 0.34 * (1 - swell), angle, 0, 'YXZ');
+          this.part.scale.set(r * 1.3, cap * 0.82, 1);
+          this.part.updateMatrix();
+          this.waves.setMatrixAt(index++, this.part.matrix);
+        }
+      }
+    }
+    this.waves.count = index;
     this.waves.instanceMatrix.needsUpdate = this.pools.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < this.banks.length; i++) {
       const j = Math.floor((metres - i * 360) / 1080);
