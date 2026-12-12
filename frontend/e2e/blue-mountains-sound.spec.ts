@@ -1,6 +1,6 @@
 import { blueMountainsCourseMap } from './fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from './fixtures/echelon';
-import { startRace } from './fixtures/race';
+import { startRace, stepUntil } from './fixtures/race';
 import { expect, test } from './fixtures/test';
 import { WorldMusic } from './fixtures/world-music';
 
@@ -17,6 +17,7 @@ test('the Roots Yard sound system follows the rider through the bend', async ({
     catalogue: [blueMountainsCourseMap],
     world: true,
   });
+  await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
   async function rideTo(km: number): Promise<void> {
     while (parseFloat((await race.distance.textContent())!) < km) {
       await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
