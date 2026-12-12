@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Soup Bowl reef and surf | 1020 m | 0.12 km to 0.96 km | 120.08 | 119.98 | 10.0 ms | 22.8 ms | 28 |
 
 Reproduce from the frontend workspace with `npm run perf -- bathsheba-tablet --headed`.
+
+## Rider and camera review (#2470)
+
+The surf previews show breaking white water. At Soup Bowl the wider view gives the rider and ghost room on the grey road while keeping the offshore rocks in view. The pale ghost is still less distinct against sea spray than it is against asphalt.
+
+Compare the [course brief](../../worlds/bathsheba/README.md), [credited photographs and game views](../../worlds/bathsheba/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=4nvfiqb8GdE). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2470-before-opening.jpg) | [After](2470-after-opening.jpg) |
+| Busy section near 1,230 m | [Before](2470-before-busy.jpg) | [After](2470-after-busy.jpg) |
+| First work interval | [Before](2470-before-effort.jpg) | [After](2470-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

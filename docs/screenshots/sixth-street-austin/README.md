@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Live stages and crowds | 594 m | 0.12 km to 0.95 km | 120.10 | 119.98 | 9.7 ms | 18.5 ms | 109 |
 
 Reproduce from the frontend workspace with `npm run perf -- austin-tablet --headed`.
+
+## Rider and camera review (#2469)
+
+The night walk shows bright lettering against dark façades and crowds near the kerb. At the grid the crossing stripes now provide a reference for the rear tyre. At the stage the new distance separates the two riders from the barriers without placing the neon behind the target text.
+
+Compare the [course brief](../../worlds/austin/README.md), [credited photographs and game views](../../worlds/austin/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=eTnBupYgSN8). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2469-before-opening.jpg) | [After](2469-after-opening.jpg) |
+| Busy section near 640 m | [Before](2469-before-busy.jpg) | [After](2469-after-busy.jpg) |
+| First work interval | [Before](2469-before-effort.jpg) | [After](2469-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

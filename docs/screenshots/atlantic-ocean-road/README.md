@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Storseisundet | 790 m | 0.12 km to 0.95 km | 120.65 | 119.91 | 9.8 ms | 24.8 ms | 20 |
 
 Reproduce from the frontend workspace with `npm run perf -- atlantic-tablet --headed`.
+
+## Rider and camera review (#2467)
+
+The driving previews show the low approach roads. The credited bridge photographs give a better view of the curved crest. The change opens a gap below the cyclist without moving the guardrail across the crest. The road remains distinct from the water on the right.
+
+Compare the [course brief](../../worlds/atlanticroad/README.md), [credited photographs and game views](../../worlds/atlanticroad/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=Gy_xSRegJXc). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2467-before-opening.jpg) | [After](2467-after-opening.jpg) |
+| Busy section near 1,090 m | [Before](2467-before-busy.jpg) | [After](2467-after-busy.jpg) |
+| First work interval | [Before](2467-before-effort.jpg) | [After](2467-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -22,3 +22,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Museum approach, stairs and return | 120.86 | 120.00 | 9.6 ms | 14.2 ms | 46 |
 
 Run `npm run perf -- artmuseum-tablet --headed` in the frontend workspace to repeat the measurement.
+
+## Rider and camera review (#2465)
+
+The Parkway walking footage shows the scale of the boulevard and the wide steps. At the museum the original camera cut off the tyre where the paving narrows in perspective. The whole bicycle now fits between the profile and the museum columns.
+
+Compare the [course brief](../../worlds/artmuseum/README.md), [credited photographs and game views](../../worlds/artmuseum/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=TbdQnSmToCA). The footage previews provide context for the stills. The cycling game references informed the clearance around the bike.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2465-before-opening.jpg) | [After](2465-after-opening.jpg) |
+| Busy section near 1,840 m | [Before](2465-before-busy.jpg) | [After](2465-after-busy.jpg) |
+| First work interval | [Before](2465-before-effort.jpg) | [After](2465-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
