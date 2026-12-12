@@ -37,7 +37,7 @@ can stream as photorealistic 3D Tiles (L2-066), and only `main`'s renderer can d
 - **Streaming a real place hands the canvas to `main`'s renderer.** Old Town rides its Blender course; when the
   rider streams the real Bruges, `MapRenderer` disposes the course and starts `main`'s renderer on the same
   canvas, which streams the place as before.
-- **Each course has a 20-second film**, rendered with EEVEE by `tools/blender/render_film.py` into the
+- **Each course can be previewed in a 20-second film**, rendered with EEVEE by `tools/blender/render_film.py` into the
   repository's `blender/` folder: an aerial of its turns and hills, then a drone chasing the rider and three
   bots out of the start, up the twistiest climb and into the finish.
 
@@ -51,4 +51,5 @@ can stream as photorealistic 3D Tiles (L2-066), and only `main`'s renderer can d
   when the catalogue gets one, and the course is rebuilt.
 - The longer maps are larger downloads: Dolomites' 38.5 km is about 525,000 triangles. Draco compression
   (ADR 0034) matters more.
-- The films are build artefacts kept in the repository (a few MB each), rebuilt with the course.
+- The films are generated locally on demand. Git ignores the output directory so course changes do
+  not require committing new videos.

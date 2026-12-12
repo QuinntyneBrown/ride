@@ -22,10 +22,21 @@ It writes:
 | `tools/blender/scenes/<id>.blend` | The Blender scene: open it to look the map over or model it further. The `Guides` collection holds the centre line and is left out of the glb. |
 
 `--preview <dir>` also renders four stills with Cycles (an overview, the start, the steepest climb and
-the finale). `--out` and `--blend` move the outputs. `--video blender/<id>.mp4` stages a 20-second film of
+the finale). `--out` and `--blend` move the outputs.
+
+### Course previews
+
+From the repository root, replace `prairie` with the course file’s base name to render another map.
+This also rebuilds the course model, road data and Blender scene, so save any manual edits first.
+
+```sh
+blender --background --factory-startup --python tools/blender/render_film.py -- prairie
+```
+
+`--video blender/<id>.mp4` stages a 20-second film of
 the map after the build (an aerial of its turns and hills, then a drone chasing the rider and three bots out
 of the start, up the twistiest climb and in to the finish, rendered with EEVEE at 1280 x 720, 30 fps);
-`--render` renders it there and then. The films live in the repository's `blender/` folder.
+`--render` renders it there and then. Git ignores the local `blender/` output folder.
 
 ### From a running Blender (the Blender MCP)
 
