@@ -62,6 +62,23 @@ export interface DrawnRider {
 export class WorldRideProbe {
   constructor(private readonly page: Page) {}
 
+  async courseBike() {
+    return this.page.evaluate(() => {
+      type Bike = {
+        metres: number;
+        crankRadians: number;
+        wheelRadians: number;
+        rearTyreY: number;
+        lean: number;
+        ankleZ: number;
+      };
+      const { metres, crankRadians, wheelRadians, rearTyreY, lean, ankleZ } = (
+        window as unknown as { __wzWorldRide: { course: Bike } }
+      ).__wzWorldRide.course;
+      return { metres, crankRadians, wheelRadians, rearTyreY, lean, ankleZ };
+    });
+  }
+
   async riderAnkle(): Promise<number | null> {
     return this.page.evaluate(
       () =>
@@ -580,6 +597,23 @@ export class WorldRideProbe {
       () =>
         (window as unknown as { __wzWorldRide?: { course?: { guitarHand?: number } } })
           .__wzWorldRide?.course?.guitarHand ?? null,
+    );
+  }
+
+  async coastView() {
+    return this.page.evaluate(() => {
+      type Coast = { headlandX: number; shadeCentre: number };
+      const { headlandX, shadeCentre } = (window as unknown as { __wzWorldRide: { course: Coast } })
+        .__wzWorldRide.course;
+      return { headlandX, shadeCentre };
+    });
+  }
+
+  async coralWashRadius() {
+    return this.page.evaluate(
+      () =>
+        (window as unknown as { __wzWorldRide: { course: { coralWashRadius?: number } } })
+          .__wzWorldRide.course.coralWashRadius ?? 0,
     );
   }
 

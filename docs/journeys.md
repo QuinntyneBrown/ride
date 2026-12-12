@@ -14,7 +14,7 @@ Estimates are working days for one intermediate developer, using `docs/detailed-
 | 5 | Ride a solo class | Video in sync, plan drives resistance, clock, pause, leave or finish. | 12 | 100% |
 | 6 | Browse and start a class | Class library by tier, class start with plan and ride choice. | 8 | 100% |
 | 7 | Race the ghost and bots | Browse maps, set up, ride the race HUD, finish against ghost and bots. | 15 | 100% |
-| 8 | See the race world | Three.js world with WebGPU or WebGL 2, quality tiers, panorama fallback and [Caribana rider checks](screenshots/caribana-parade/2487.md). | 20 | 100% |
+| 8 | See the race world | Three.js world with WebGPU or WebGL 2, quality tiers, panorama fallback, [Bathsheba](screenshots/bathsheba-barbados/2470.md) and [Caribana rider checks](screenshots/caribana-parade/2487.md). | 20 | 100% |
 | 9 | Sign in with an email code | Email code sign-in, stay signed in, display name, sign out, delete account. | 10 | 100% |
 | 10 | Earn XP, levels and streaks | Rides earn XP and rider levels; progress kept on the backend. | 10 | 100% |
 | 11 | See results | Results with XP, stars and personal best; unlocks celebrated. | 8 | 100% |

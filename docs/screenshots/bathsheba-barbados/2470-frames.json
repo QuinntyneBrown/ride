@@ -1,0 +1,38 @@
+[
+  {
+    "section": "Chattel village",
+    "offsetMetres": 0,
+    "averageFps": 120.16386284324807,
+    "slowestFiveSecondsFps": 119.94242763530698,
+    "longestBelow30Ms": 0,
+    "submittedFrames": 7210,
+    "displayFps": 120.00180002700043,
+    "p95Ms": 9.600000023841858,
+    "longestMs": 11.800000011920929,
+    "maxDrawCalls": 28,
+    "backend": "webgl2",
+    "browser": "159.0.8154.6",
+    "platform": "darwin",
+    "arch": "arm64",
+    "fromKm": "0.12 km",
+    "toKm": "0.95 km"
+  },
+  {
+    "section": "Soup Bowl reef and surf",
+    "offsetMetres": 1020,
+    "averageFps": 120.45642787024983,
+    "slowestFiveSecondsFps": 119.72816310213872,
+    "longestBelow30Ms": 0,
+    "submittedFrames": 7228,
+    "displayFps": 119.9839332529996,
+    "p95Ms": 9.600000023841858,
+    "longestMs": 23.69999998807907,
+    "maxDrawCalls": 28,
+    "backend": "webgl2",
+    "browser": "159.0.8154.6",
+    "platform": "darwin",
+    "arch": "arm64",
+    "fromKm": "1.14 km",
+    "toKm": "1.98 km"
+  }
+]
