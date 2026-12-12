@@ -2,7 +2,7 @@
 
 ## Ride One lessons (#2658)
 
-Use one course cyclist kit for player and scene cyclists. A coarse body on the same bones, the moving shoes and crank and the bicycle cast the player's daylight shadow. Draw their silhouette into a reusable 128–256 px target every two or three frames. Project it along the sun onto a strip sampled at the actual lane and road profile, with firm tyre contacts and increasing blur above ground. Draw over paint and restore the main scene even if the pass fails. Preserve cheaper field silhouettes and the lamp system. Release targets, geometries, materials and skeletons with the scene.
+Use one course cyclist kit for player and scene cyclists. A coarse body on the same bones, the moving shoes and crank and the bicycle cast the player's shadow wherever a directional light lights the rider, including at night without a street lamp layout. Draw their silhouette into a reusable 128–256 px target every two or three frames. Project it along that light onto a strip sampled at the actual lane and road profile, with firm tyre contacts and increasing blur above ground. Draw over paint and restore the main scene even if the pass fails. Preserve cheaper field silhouettes and the lamp system. Release targets, geometries, materials and skeletons with the scene.
 
 Share cached directional shadows on compatible daytime scenery. Use the road's metre coordinates for aggregate, repairs, worn tracks and shoulders, and the course haze colour for the distant transition. Keep custom materials and night lights. Ease the regular chase distance from the grid and into the finish with a minimum tyre clearance, preserving course overrides. Reduced motion uses the cruising distance.
 

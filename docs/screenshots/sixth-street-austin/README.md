@@ -37,3 +37,9 @@ Compare the [course brief](../../worlds/austin/README.md), [credited photographs
 | First work interval | [Before](2469-before-effort.jpg) | [After](2469-after-effort.jpg) |
 
 [Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
+
+## Moving shadow on Sixth Street
+
+The earlier camera review predates the night shadow correction. Compare the [fixed wheel outlines](night-shadow-before.png) with the [moving rider projection](night-shadow-after.png) near 630 m. Both frames use Low/WebGL 2 at 1024 × 768 with the same 90 rpm input and resistance 18. Their road positions differ by 22 cm.
+
+In 14 frames sampled 160 ms apart, the original silhouette held the same pose throughout the pedal stroke. The revised rider casts the shape of the wheels, crank, shoes and body. The projection updated 43 times between the first and last samples. Raising the directional light reduced the level-road reach from 3.40 m in the first moving version to 1.50 m. The paint remains visible under the rear tyre. Blackpool uses the same light model. Docklands retains shadows from its street lamps.

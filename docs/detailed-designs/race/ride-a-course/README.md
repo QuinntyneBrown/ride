@@ -137,8 +137,10 @@ leaves to 210 m, confetti to 300 m; the haze (200 m to 1500 m) covers the rest. 
 are drawn. A rider's body is one skinned mesh in two draws (the kit's texture, and what is coloured by vertex:
 `rider-body.ts`); their bike's still parts are one vertex-coloured mesh (`course-cyclist.ts`), and the shoes, cranks
 and pedals of all riders are drawn as one (`rider-batch.ts`): some 6 draw calls a rider. The pedalling is a baked
-clip played from the crank's angle (ADR 0036): no kinematics are worked out in a frame. Each rider's shadow is a dark blob
-stretched away from the sun, or under street lamps the lamps' own shadows (`rider-shadows.ts`); there is no shadow map.
+clip played from the crank's angle (ADR 0036): no kinematics are worked out in a frame. Where the course supplies a street lamp layout, `rider-shadows.ts` follows those lamps.
+Otherwise project the player through `SunShadow` along the course’s directional light, including at night
+on Sixth Street and Blackpool. At night keep the authored bearing and raise the light to at least 1.1 m for each horizontal metre. This limits the shadow of a seated rider to 1.5 m. Use the ambient fill without daylight contrast enhancement. Reuse the moving figure and road strip at the selected detail level.
+Keep bike lights tied to night, leave the ghost unlit by shadows and reserve the static silhouettes for opponents.
 
 **Tiers.** Cheapest first: 0.75, 1, 1.5 device pixels a CSS pixel, then 1.5 and 2 with bloom. The ride opens on 1
 with no bloom (L2-111 AC3's rule). Every 90 frames the average frame time is compared with the display's period:

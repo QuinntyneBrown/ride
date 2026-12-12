@@ -165,6 +165,7 @@ export class SunShadow {
     tier: number,
     report: ShadowDrawn,
     scenery: DirectionalLight,
+    night: boolean,
   ) {
     this.sun = shadowSun(sun);
     if (scenery.castShadow) {
@@ -179,7 +180,7 @@ export class SunShadow {
       [light.r, light.g, light.b],
       [sky.r, sky.g, sky.b],
       this.sun.altitude,
-      DEPTH,
+      night ? 1 : DEPTH,
     );
     // Only part of the sky's tint is taken: a shadow as blue as the arithmetic makes it turns yellow paint green.
     const grey = (shade[0] + shade[1] + shade[2]) / 3;

@@ -1,11 +1,31 @@
 import {
   adelaideCourseMap,
+  austinCourseMap,
+  blackpoolCourseMap,
   docklandsCourseMap,
   ibizaCourseMap,
   zoncolanOvaroCourseMap,
 } from './fixtures/course';
 import { enterCourse } from './fixtures/landmarks';
 import { expect, test } from './fixtures/test';
+
+// L2-166 AC16. These night courses have a directional light and no street lamp layout.
+for (const map of [austinCourseMap, blackpoolCourseMap]) {
+  test(
+    map.name + ' projects a moving rider shadow at night',
+    async ({ api, bluetooth, page, worldRide }) => {
+      await enterCourse(map, 594, { api, bluetooth, page, worldRide });
+      const first = await worldRide.coursePose('shadowFigures');
+      await worldRide.startAt(640);
+      await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(640, 0);
+      await expect.poll(() => worldRide.coursePose('shadowFigures')).toBeGreaterThan(first!);
+      expect(await worldRide.coursePose('shadowOff')).toBeCloseTo(0, 1);
+      const reach = await worldRide.coursePose('shadowReach');
+      expect(reach).toBeGreaterThan(0);
+      expect(reach).toBeLessThanOrEqual(1.65);
+    },
+  );
+}
 
 // Given the player in daylight, when the road bends and rises, the moving
 // rider's figure is projected along the sun onto the road under the bike.
