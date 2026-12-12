@@ -30,9 +30,13 @@ for (const [section, offsetMetres] of [
       await bluetooth.remember(echelonBike);
       const race = new RacePage(page);
       const assets = Promise.all(
-        ['bathsheba.glb', 'bathsheba.course.json', 'rider.glb'].map((file) =>
-          page.waitForResponse((r) => r.url().endsWith('/' + file) && r.ok()),
-        ),
+        [
+          'bathsheba.glb',
+          'bathsheba.course.json',
+          'bathsheba-coast.webp',
+          'bathsheba-foliage.webp',
+          'rider.glb',
+        ].map((file) => page.waitForResponse((r) => r.url().endsWith('/' + file) && r.ok())),
       );
       const maps = new MapSelectPage(page);
       const setup = new RaceSetupPage(page);

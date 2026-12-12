@@ -102,7 +102,7 @@ export class BathshebaCoast {
 
   pasture(detail: DataTexture) {
     const material = new MeshLambertNodeMaterial({ flatShading: true });
-    const p = positionWorld.xz.add(positionWorld.y.mul(vec2(0.61,0.73)));
+    const p = positionWorld.xz.add(positionWorld.y.mul(vec2(0.61, 0.73)));
     const blades = texture(detail, p.mul(0.83)).r;
     const clumps = texture(detail, p.mul(0.18)).g;
     const slope = texture(detail, p.mul(0.022)).r;

@@ -78,7 +78,7 @@ def road(road,st,length,col,bc):
 THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':True},'land':{'mid':0x829D58},
        'sky':[0xB1DAE5,0x8CCDDC,0x5AB0D7,0x3F94C8,0x327BBA],'haze':0xA5CFD7,
        'light':[0xFFF1CD,3.35],'fill':[0xCCE4EC,0xA2A278],'sun_azimuth':-.92,'sun_altitude':.79,
-       'palette':{'asphalt':0x737878}}
+       'palette':{'asphalt':0x596269}}
 
 @lru_cache(maxsize=96)
 def lettering(text):
@@ -166,6 +166,15 @@ def cottage(k,art,d,l,paint,rum=False):
         box(u,-2.69,1.13,1.46,.14,1.35,trim);box(u,-2.8,1.23,1.25,.12,1.14,0x4B6562)
         for side in (-1,1):
             for n in range(7):box(u+.85*side,-2.81,1.2+n*.16,.41,.11,.10,paint)
+    # Shuttered gable windows face riders approaching along the road.
+    end=1 if l<0 else -1
+    for v in (-1.14,1.14):
+        box(end*4.17,v,1.12,.12,1.32,1.49,trim)
+        box(end*4.25,v,1.21,.09,1.14,1.31,0x254344)
+        for n in range(8):
+            box(end*4.31,v,1.23+n*.16,.08,1.12,.054,0x57827B)
+        box(end*4.27,v,1.08,.31,1.46,.095,trim)
+    box(end*4.18,0,3.13,.16,5.32,.17,trim)
     if rum:
         box(0,-4.13,2.69,6.5,.11,.67,0xF0DEBC)
         words(art,'RUM SHOP',p(0,-4.21,2.81),(cs,sn,0),(0,0,1),.52,5.4,0x924C45)
@@ -189,40 +198,57 @@ def boat(k,art,d,l,colour):
     for u in (-1,0,1):art.box(p(u,0,.6),(.25,1.18,.09),yaw,lin(0xB48E65))
 
 def scenery(k):
-    import sys
-    bc=sys.modules['__main__'];art=Painted(k);rng=k.rng
+    art=Painted(k);rng=k.rng
     for base in (1240,4140,8170):
         for d,l,r,h in ((base+22,-27,7.8,9.6),(base+57,-43,7.1,8.4),(base+105,-32,5.2,4.8),(base+142,-61,3.2,3.1)):
             x,y,_=k.road.pos(d,l);rock(art,x,y,r,h,rng)
-    for d in range(30,10690,36):
-        l=rng.choice((8.3,11.5,-8.9,-12.4))
-        # Keep the approach to the mushroom rocks open on the seaward side.
-        if 1220<=d<=1300:l=abs(l)
-        x,y,_=k.road.pos(d,l)
+    # Reuse the chunked foliage group and its UV channel. Two oblique planes
+    # per crown give each tree depth and a silhouette from either approach.
+    leaves=Painted(k,'arenberg-foliage')
+    leaves.b.uvs=[]
+    def spray(x,y,z,width,height,angle,tile):
+        u=.5*(tile%2);v=.5 if tile<2 else 0
+        dx=width*.5*math.cos(angle);dy=width*.5*math.sin(angle)
+        leaves.face(((x-dx,y-dy,z),(x+dx,y+dy,z),(x+dx,y+dy,z+height),(x-dx,y-dy,z+height)),(lin(0xFFFFFF),)*4)
+        leaves.b.uvs.extend(((u+.003,v+.006),(u+.497,v+.006),(u+.497,v+.494),(u+.003,v+.494)))
+
+    def palm(d,l,h):
+        x,y,_=k.road.pos(d,l);z=surface(d,l)
+        a=head(d);lean=rng.uniform(.6,1.9)*(1 if l<0 else -1)
+        last=(x,y,z-.53)
+        for i in range(1,9):
+            t=i/8
+            top=(x-lean*math.sin(a)*t*t,y+lean*math.cos(a)*t*t,z+h*t)
+            w=.39-.19*t
+            beam(art,last,top,w,w,lin(rng.choice((0x75604B,0x69594A,0x88735D))))
+            last=top
+        for tile in range(2):
+            spray(top[0],top[1],top[2]-2.1,10.2,4.95,a+1+tile*1.44,tile)
+
+    for d in range(30,10690,25):
         if any(abs(d-q)<11 for q in (98,129,609,1121,2024,2220)):continue
-        if d%5<2:bc.palm(k.B,x,y,surface(d,l),rng,rng.uniform(7,12),head(d)-.97)
-        else:k.palm(x,y,surface(d,l))
+        l=rng.choice((6.7,10.5,-6.4,-9.1))
+        if 1210<=d<=1320:l=abs(l)
+        palm(d,l,rng.uniform(7,12))
+    for d,l,h in ((96,-5.9,9.6),(109,-6.4,8.1),(1244,-6.6,9.5),(3742,-6.4,9.8)):
+        palm(d,l,h)
     for i,d in enumerate((98,129,166,212,455,609,1121,2024,2220,3692,3821,5250,6830,7260,8953,9790,10471)):
         cottage(k,art,d,11.8+(i%4)*2,(0x6BB4A5,0xD69D7D,0xE5C58D,0x87A9B1)[i%4] if d not in (609,3821,8953) else 0xAC4C42,d in (609,3821,8953))
     cottage(k,art,620,-10.2,0xAD4941,True)
     cottage(k,art,115,-11.4,0x66B1A4)
     for d in (2217,2225,2233):
         boat(k,art,d,-6.9,rng.choice((0x407F9E,0xCE654F,0xD3AD4D)))
-    # Low spreading sea grape above the beach, with grey trunks and clusters of broad leaves.
-    for i in range(200):
-        d=45+rng.uniform(0,10580);lane=rng.choice((1,-1))*rng.uniform(6.6,16.8)
-        if any(abs(d-q)<16 for q in (115,620,1262,2222)):continue
-        x,y,_=k.road.pos(d,lane);z=surface(d,lane)
-        for j in range(3):
-            angle=rng.random()*math.tau;r=rng.uniform(.8,2.2)
-            u,v=x+r*math.cos(angle),y+r*math.sin(angle);h=rng.uniform(1.2,2.4)
-            beam(art,(x,y,z),(u,v,z+h),.15,.13,lin(0x82765B))
-            for n in range(8):
-                a=n*math.tau/8;b=(n+1)*math.tau/8
-                rim=(u+1.6*math.cos(a),v+1.3*math.sin(a),z+h)
-                next_rim=(u+1.6*math.cos(b),v+1.3*math.sin(b),z+h)
-                top=(u+.1,v-.1,z+h+.66);co=lin(rng.choice((0x66804B,0x78934E,0x779454,0x5D854D)))
-                art.face((rim,next_rim,top),(co,co,lin(0x93A563)))
+    # Layers of sea grape and grass. The seaward bank stays low at the reef.
+    for d in range(0,10700,4):
+        for lane in (rng.uniform(5.5,8.5),-rng.uniform(5.5,7.7),rng.uniform(15,24)):
+            if lane<0 and (2180<d<2290 or 106<d<125):continue
+            at=d+rng.uniform(-1.8,1.8)
+            x,y,_=k.road.pos(at,lane)
+            bush=lane>12 or (rng.random()<.36 and (lane>0 or not 1170<at<1360))
+            size=rng.uniform(6,11) if lane>12 else rng.uniform(1.5,3.4) if bush else rng.uniform(.65,1.6)
+            z=surface(at,lane)-size*.11
+            for angle in (.84,2.23):
+                spray(x,y,z,size,size*.56,head(at)+angle,2 if bush else 3)
     for d in (2251,2259,2265,5298,5304,8037):boat(k,art,d,-shore(d)+4,rng.choice((0x6598AA,0xC87A60,0x70A186)))
     for d in range(235,10230,5):
         if d%1780>675 or 2184<d<2278:continue

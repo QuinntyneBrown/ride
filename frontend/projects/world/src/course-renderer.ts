@@ -497,6 +497,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
 
 /** A distance one course alone asks for, where another course draws a group of the same name. */
 const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  bathsheba: { Land: 400, Foliage: 400 },
   southbeach: { OceanDrive: 330 },
   serpentine: { ParkVisitors: 195 },
   silverstone: { CircuitBoards: 420 },
@@ -1081,7 +1082,9 @@ export class CourseRenderer implements WorldRenderer {
         RiderBody.load(),
         _world.id === 'amsterdam' ? import('./amsterdam-clinker') : null,
         _world.id === 'amsterdam' ? this.loadCourseTexture('-fronts.webp') : null,
-        _world.id === 'amsterdam' ? this.loadCourseTexture('-foliage.webp') : null,
+        _world.id === 'amsterdam' || _world.id === 'bathsheba'
+          ? this.loadCourseTexture('-foliage.webp')
+          : null,
       ]);
       if (this.disposed) {
         body.dispose();
@@ -4358,7 +4361,9 @@ export class CourseRenderer implements WorldRenderer {
               : this.mountain
                 ? ([650, 4100] as const)
                 : FOG;
-    this.scene.fog = new Fog(look.haze, fogRange[0], fogRange[1]);
+    this.scene.fog = this.bathsheba
+      ? new Fog(look.haze, 75, 350)
+      : new Fog(look.haze, fogRange[0], fogRange[1]);
     this.scene.background = new Color(look.haze);
     this.sun.color.setHex(look.light.colour);
     this.sun.intensity = look.light.intensity;
@@ -4471,6 +4476,13 @@ export class CourseRenderer implements WorldRenderer {
     // from that (ground-material.ts). A map built before it has no such group.
     const detail = surfaceTexture();
     if (this.bathsheba) {
+      materials['Foliage'] = new MeshBasicMaterial({
+        map: foliage,
+        alphaTest: 0.42,
+        side: DoubleSide,
+        toneMapped: false,
+      });
+      this.disposables.push(materials['Foliage']);
       materials['Land'] = this.bathsheba.pasture(detail);
       this.disposables.push(materials['Land']);
     }
@@ -4760,8 +4772,12 @@ export class CourseRenderer implements WorldRenderer {
       mesh.material = material;
       if (this.bathsheba) {
         mesh.castShadow =
-          group === 'Land' || group === 'Solid' || group === 'Leaves' || group === 'Walls';
-        mesh.receiveShadow = mesh.castShadow || group === 'Ground' || group === 'Land';
+          group === 'Foliage' ||
+          group === 'Land' ||
+          group === 'Solid' ||
+          group === 'Leaves' ||
+          group === 'Walls';
+        mesh.receiveShadow = mesh.castShadow || group === 'Ground';
       }
       if (group === 'Sky') {
         // The map's own sky: its sectors ride with the camera, behind everything.
@@ -5007,6 +5023,10 @@ export class CourseRenderer implements WorldRenderer {
     this.riderBatch.add(you);
     this.lamplight(you);
     this.shadow(you);
+    if (this.bathsheba)
+      you.group.traverse((part) => {
+        part.receiveShadow = true;
+      });
     this.scene.add(you.group);
     this.disposables.push(kit, ...you.owned, this.frameMaterial, this.plain);
   }

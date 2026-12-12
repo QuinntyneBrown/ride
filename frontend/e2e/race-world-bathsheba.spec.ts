@@ -164,9 +164,11 @@ test('the headland shifts on the bend while village shade stays anchored until t
     return worldRide.coastView();
   }
   const opening = await view(82);
+  expect(await worldRide.drawnCourseSections('Foliage')).toBeGreaterThan(0);
   expect(opening.shadeCentre).toBeGreaterThan(82);
   expect((await view(84)).shadeCentre).toBe(opening.shadeCentre);
   expect((await view(175)).shadeCentre).toBeGreaterThan(opening.shadeCentre);
   const bend = await view(1180);
+  expect(await worldRide.drawnCourseSections('Foliage')).toBeGreaterThan(0);
   expect(Math.abs(bend.headlandX - opening.headlandX)).toBeGreaterThan(0.15);
 });
