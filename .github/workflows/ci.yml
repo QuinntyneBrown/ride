@@ -97,6 +97,9 @@ jobs:
       - name: The ride app, within its budgets
         run: npm run build
         working-directory: frontend
+      - name: Report course sizes and flag large embedded PNGs
+        run: npm run assets:size
+        working-directory: frontend
       - name: The ride app's initial bundle, at most 300 KB gzipped
         run: npm run bundle:size
         working-directory: frontend
