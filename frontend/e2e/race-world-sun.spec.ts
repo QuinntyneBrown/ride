@@ -62,3 +62,37 @@ test('the night ride in Docklands keeps the street lamps as its light source', a
   expect(await worldRide.coursePose('shadeCentre')).toBe(0);
   expect(await worldRide.coursePose('shadowFigures')).toBe(0);
 });
+
+test.describe('Ibiza chase view', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
+  for (const reduced of [false, true]) {
+    test(
+      reduced
+        ? 'reduced motion keeps a fixed chase distance'
+        : 'the grid and finish ease toward the rider without covering the tyre',
+      async ({ api, page, bluetooth, worldRide }) => {
+        await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+        const race = await enterCourse(ibizaCourseMap, 0, { api, page, bluetooth, worldRide });
+        const panel = await race.routePanel.boundingBox();
+        const distances: number[] = [];
+        for (const m of [0, 22, 50, 8355, 8399, 8434]) {
+          await worldRide.startAt(m);
+          await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(m, 0);
+          expect((await worldRide.courseBike()).rearTyreY * 768, String(m)).toBeLessThan(
+            panel!.y - 12,
+          );
+          distances.push((await worldRide.coursePose('chaseDistance'))!);
+        }
+        const [start, out, cruise, home, approach, finish] = distances;
+        if (reduced) {
+          for (const d of distances) expect(d).toBeCloseTo(cruise, 1);
+        } else {
+          expect(start).toBeLessThan(out);
+          expect(out).toBeLessThan(cruise);
+          expect(home).toBeGreaterThan(approach);
+          expect(approach).toBeGreaterThan(finish);
+        }
+      },
+    );
+  }
+});

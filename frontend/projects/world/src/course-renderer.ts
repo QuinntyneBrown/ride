@@ -301,7 +301,7 @@ import { PROBE_KEY, readWorldRideProbe } from './world-ride-probe';
 
 /** The chase camera: this far behind the rider and above the road, looking this far ahead. */
 const eveningUniform = () => uniform(0);
-const CAMERA_BACK = 2.75;
+const CAMERA_BACK = 4.45;
 const CAMERA_UP = 1.8;
 /** Following distance in metres for courses calibrated against the tablet route panel. */
 const FOLLOW_DISTANCE = new Map<string, number>([
@@ -334,8 +334,7 @@ const FRAME_RISE = 0.19;
 const LOOK_AHEAD = 14;
 const LOOK_UP = 1.35;
 /** At the start line and the finish line the camera closes in to this, eased over these metres either side. */
-const CLOSE_BACK = 2.4;
-const CLOSE_UP = 1.65;
+const APPROACH = 0.2;
 const CLOSE_START = 45;
 const CLOSE_FINISH = 70;
 /** Each rider's shadow: a dark blob on the road, this long down-sun and this wide, in metres. */
@@ -879,6 +878,7 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    chaseDistance: 0,
     shadowFigures: 0,
     shadowReach: 0,
     shadowOff: 0,
@@ -5198,7 +5198,7 @@ export class CourseRenderer implements WorldRenderer {
       1 - Math.abs(metres - course.length) / CLOSE_FINISH,
       0,
     );
-    const close = near * near * (3 - 2 * near);
+    const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
     const distance = this.marinaBoats
       ? 4.65
@@ -5262,7 +5262,7 @@ export class CourseRenderer implements WorldRenderer {
       : this.bathsheba
         ? 4.85
         : tyreClearance
-          ? tyreClearance - (reducedMotion ? 0 : 0.15 * close)
+          ? tyreClearance - 0.15 * close
           : calobra
             ? 5.5
             : this.boardwalk
@@ -5271,7 +5271,7 @@ export class CourseRenderer implements WorldRenderer {
                 ? 4.1
                 : this.commuters
                   ? 4.1
-                  : distance + (CLOSE_BACK - distance) * close;
+                  : distance - APPROACH * close;
     const up = this.zoncolan
       ? 1.78
       : this.bathsheba
@@ -5286,7 +5286,7 @@ export class CourseRenderer implements WorldRenderer {
                 ? 2.05
                 : this.commuters
                   ? 2.0
-                  : eye + (CLOSE_UP - eye) * close;
+                  : eye;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
     const back = course.place(
       metres - behind,
@@ -5882,6 +5882,10 @@ export class CourseRenderer implements WorldRenderer {
     }
     const ghost = this.riders.get('ghost');
     if (this.you) {
+      drawn.chaseDistance = Math.hypot(
+        this.camera.position.x - this.you.group.position.x,
+        this.camera.position.z - this.you.group.position.z,
+      );
       const shadow = this.shadows.get(this.you);
       if (shadow) {
         const normal = this.projected.set(0, 1, 0).applyQuaternion(shadow.quaternion);
