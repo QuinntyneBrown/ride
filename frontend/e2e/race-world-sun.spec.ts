@@ -4,6 +4,22 @@ import {
   blackpoolCourseMap,
   docklandsCourseMap,
   ibizaCourseMap,
+  edinburghCourseMap,
+  engadinCourseMap,
+  etnaCourseMap,
+  fensCourseMap,
+  fishhillCourseMap,
+  fujiCourseMap,
+  furkaCourseMap,
+  galibierCourseMap,
+  gardenaCourseMap,
+  graniteCourseMap,
+  kwaremontCourseMap,
+  nottingHillCourseMap,
+  pamplonaCourseMap,
+  pikeplaceCourseMap,
+  playgroundCourseMap,
+  poggioCourseMap,
   pragueCourseMap,
   prospectCourseMap,
   provenceCourseMap,
@@ -24,6 +40,118 @@ import { expect, test } from './fixtures/test';
 // Check the actual rider and projected strip against the surface heights in the
 // course meshes, in millimetres above the route used to calculate grade.
 for (const [map, samples] of [
+  [
+    edinburghCourseMap,
+    [
+      [80, 90],
+      [2570, 90],
+    ],
+  ],
+  [
+    engadinCourseMap,
+    [
+      [80, 70],
+      [12820, 70],
+    ],
+  ],
+  [
+    etnaCourseMap,
+    [
+      [80, 92],
+      [10750, 92],
+    ],
+  ],
+  [
+    fensCourseMap,
+    [
+      [80, 65],
+      [10720, 65],
+    ],
+  ],
+  [
+    fishhillCourseMap,
+    [
+      [80, 95],
+      [3720, 95],
+    ],
+  ],
+  [
+    fujiCourseMap,
+    [
+      [80, 95],
+      [12910, 95],
+    ],
+  ],
+  [
+    furkaCourseMap,
+    [
+      [80, 95],
+      [12280, 95],
+    ],
+  ],
+  [
+    galibierCourseMap,
+    [
+      [80, 95],
+      [18420, 95],
+    ],
+  ],
+  [
+    gardenaCourseMap,
+    [
+      [80, 95],
+      [5430, 95],
+    ],
+  ],
+  [
+    graniteCourseMap,
+    [
+      [80, 65],
+      [6240, 65],
+    ],
+  ],
+  [
+    kwaremontCourseMap,
+    [
+      [80, 90],
+      [14120, 90],
+    ],
+  ],
+  [
+    nottingHillCourseMap,
+    [
+      [80, 72],
+      [3090, 72],
+    ],
+  ],
+  [
+    pamplonaCourseMap,
+    [
+      [80, 60],
+      [5020, 60],
+    ],
+  ],
+  [
+    pikeplaceCourseMap,
+    [
+      [80, 63],
+      [3380, 63],
+    ],
+  ],
+  [
+    playgroundCourseMap,
+    [
+      [80, 57],
+      [890, 57],
+    ],
+  ],
+  [
+    poggioCourseMap,
+    [
+      [80, 55],
+      [4820, 55],
+    ],
+  ],
   [pragueCourseMap, [[80, 80]]],
   [prairieCourseMap, [[80, 60]]],
   [prospectCourseMap, [[80, 60]]],
