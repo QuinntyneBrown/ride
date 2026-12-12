@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   mix,
   modelScale,
@@ -265,16 +266,8 @@ export class LoireRiver {
     if (!stop) return;
     const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 94) * 1.65);
     const p = this.course.place(metres, 0, this.origin),
-      t = this.course.place(stop[1], stop[2], this.p),
-      dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5.0 * dx) / len - camera.x) * blend;
-    camera.z += (p.z - (5.0 * dz) / len - camera.z) * blend;
-    camera.y += (p.y + 2.17 - camera.y) * blend;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * blend;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * blend;
-    ahead.y += (p.y + stop[3] + ((t.y - p.y) * 14) / len - ahead.y) * blend;
+      t = this.course.place(stop[1], stop[2], this.p);
+    landmarkView(camera, ahead, p, t, blend, stop[3]);
   }
   report() {
     return this.drawn;

@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import { mix, positionWorld, texture, uniform, vec2, vertexColor } from 'three/tsl';
 import {
   CanvasTexture,
@@ -181,15 +182,8 @@ export class UrubambaGorge {
     const w = Math.min(1, (1 - Math.abs(view[0] - metres) / 65) * 1.8),
       p = this.course.place(metres, 0, this.origin),
       t = this.course.place(view[1], view[2], this.target);
-    const dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.max(0.01, Math.hypot(dx, dz));
-    camera.x += (p.x - (5 * dx) / len - camera.x) * w;
-    camera.z += (p.z - (5 * dz) / len - camera.z) * w;
-    camera.y += (p.y + (view[0] >= 8400 || view[0] === 1740 ? 5.6 : 2.3) - camera.y) * w;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * w;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * w;
-    ahead.y += (p.y + view[3] + ((t.y - p.y) * 14) / len - ahead.y) * w;
+    const overlook = view[0] >= 8400 || view[0] === 1740;
+    landmarkView(camera, ahead, p, t, w, view[3], overlook ? 3.8 : 0.5);
   }
   report() {
     return this.drawn;

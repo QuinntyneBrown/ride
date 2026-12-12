@@ -1,3 +1,4 @@
+import { landmarkView, roadView } from './road-view';
 import { mix, positionWorld, texture, uniform, vec2, vertexColor } from 'three/tsl';
 import {
   BoxGeometry,
@@ -88,6 +89,7 @@ export class LisbonHills {
   private readonly p = point();
   private readonly origin = point();
   private readonly drawn = {
+    acrossAlfama: 0,
     tramStation: null as number | null,
     laundryLift: null as number | null,
     residentStride: null as number | null,
@@ -274,18 +276,20 @@ export class LisbonHills {
     const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 78) * 1.7);
     const p = this.course.place(metres, 0, this.origin),
       t = this.course.place(stop[1], stop[2], this.p);
-    const dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (4.8 * dx) / len - camera.x) * blend;
-    camera.z += (p.z - (4.8 * dz) / len - camera.z) * blend;
     const terrace = stop[0] === 3360 || stop[0] === 4700;
-    camera.y += (p.y + (terrace ? 4.1 : 2.12) - camera.y) * blend;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * blend;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * blend;
-    ahead.y += (p.y + stop[3] + ((t.y - p.y) * 14) / len - ahead.y) * blend;
+    if (terrace) {
+      // On the opposite side of the tram tracks balconies reach within 5 m of the centre.
+      // Keep the entire arc inside them, including the swing back to the road.
+      roadView(camera, ahead, p, t.x, t.z, blend, 0.4, stop[3], 4.8);
+    } else {
+      landmarkView(camera, ahead, p, t, blend, stop[3], 0.32);
+    }
   }
-  report() {
+  report(metres: number, camera: Vector3) {
+    const p = this.course.place(metres, 0, this.origin);
+    this.drawn.acrossAlfama = Math.abs(
+      (camera.x - p.x) * Math.cos(p.heading) - (camera.z - p.z) * Math.sin(p.heading),
+    );
     return this.drawn;
   }
   dispose() {

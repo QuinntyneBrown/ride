@@ -45,3 +45,23 @@ export function roadView(
   ahead.z += (uz - dz / radius) * 14 + (rider.z + (14 * dz) / radius - ahead.z) * weight;
   ahead.y += (rider.y + pitch - ahead.y) * weight;
 }
+
+/** Preserve the grade to the landmark, expressed at the 14 m chase sightline.
+ * Allow room below the wheel both when the eye rises and when it tilts up. */
+export function landmarkView(
+  camera: Point,
+  ahead: Point,
+  rider: Point,
+  target: Point,
+  blend: number,
+  rise: number,
+  lift = 0.37,
+  followGrade = true,
+) {
+  const span = Math.hypot(target.x - rider.x, target.z - rider.z);
+  if (!span) return;
+  const grade = followGrade ? (target.y - rider.y) / span : 0;
+  const pitch = rise + 14 * grade;
+  const distance = 4.85 + 1.2 * lift + 0.75 * Math.max(0, pitch);
+  roadView(camera, ahead, rider, target.x, target.z, blend, lift, pitch, distance);
+}

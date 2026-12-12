@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import { mix, positionWorld, texture, uniform, vec3, vertexColor } from 'three/tsl';
 import {
   Color,
@@ -258,15 +259,7 @@ export class AltoDeLetras {
     const fraction = Math.min(1, (1 - Math.abs(metres - s[0]) / 86) * 1.65);
     const p = this.course.place(metres, 0, this.rider),
       t = this.course.place(s[1], s[2], this.p);
-    const dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5.3 * dx) / len - camera.x) * fraction;
-    camera.z += (p.z - (5.3 * dz) / len - camera.z) * fraction;
-    camera.y += (p.y + 2.38 - camera.y) * fraction;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * fraction;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * fraction;
-    ahead.y += (p.y + s[3] + ((t.y - p.y) * 14) / len - ahead.y) * fraction;
+    landmarkView(camera, ahead, p, t, fraction, s[3], 0.58);
   }
   report() {
     return this.drawn;

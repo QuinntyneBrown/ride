@@ -589,6 +589,12 @@ function riderMaterial(): MeshStandardNodeMaterial {
   return material;
 }
 
+// Leave room above high landmarks and below the rear tyre at the same time.
+function landmarkLens(camera: PerspectiveCamera): void {
+  camera.fov = 65;
+  camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
+}
+
 /** Shifts a camera's lens so its picture sits `FRAME_RISE` higher in the frame. */
 function raised(camera: PerspectiveCamera): PerspectiveCamera {
   camera.setViewOffset(1, 1, 0, FRAME_RISE, 1, 1);
@@ -1499,8 +1505,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 38000;
-        this.camera.setViewOffset(1, 1, 0, 0.038, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.letras = andes;
         this.scene.add(andes.root);
         this.disposables.push(andes);
@@ -1514,8 +1519,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 20000;
-        this.camera.setViewOffset(1, 1, 0, 0.035, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.lisbonHills = alfama;
         this.scene.add(alfama.root);
         this.disposables.push(alfama);
@@ -1529,8 +1533,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.loireRiver = river;
         this.scene.add(river.root);
         this.disposables.push(river);
@@ -1544,8 +1547,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.urubambaGorge = river;
         this.scene.add(river.root);
         this.disposables.push(river);
@@ -1559,8 +1561,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.bayfrontNight = river;
         this.scene.add(river.root);
         this.disposables.push(river);
@@ -1574,8 +1575,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.jemaaSquare = river;
         this.scene.add(river.root);
         this.disposables.push(river);
@@ -1589,8 +1589,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.stCharlesParade = river;
         this.scene.add(river.root);
         this.disposables.push(river);
@@ -1604,8 +1603,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.maunaKeaSummit = summit;
         this.scene.add(summit.root);
         this.disposables.push(summit);
@@ -1619,8 +1617,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.merceFestival = festival;
         this.scene.add(festival.root);
         this.disposables.push(festival);
@@ -1634,8 +1631,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.oceanDrive = drive;
         this.scene.add(drive.root);
         this.disposables.push(drive);
@@ -1649,8 +1645,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.moabTrail = trail;
         this.scene.add(trail.root);
         this.disposables.push(trail);
@@ -1664,8 +1659,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.monacoHarbour = harbour;
         this.scene.add(harbour.root);
         this.disposables.push(harbour);
@@ -5384,7 +5378,6 @@ export class CourseRenderer implements WorldRenderer {
       const rider = course.place(metres, 0, this.here);
       roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
-    this.stCharlesParade?.sightline(metres, this.camera.position, ahead);
     this.marktSquare?.furniture.sightline(metres, this.camera.position, ahead);
     this.sellaRonda?.frameView(metres, this.camera.position, ahead);
     this.serpentine?.frameView(metres, this.camera.position, ahead);
@@ -5443,18 +5436,19 @@ export class CourseRenderer implements WorldRenderer {
       this.hanami?.sightline(metres, this.camera.position, ahead);
       this.chicagoShore?.sightline(metres, this.camera.position, ahead);
       this.lakeLouise?.sightline(metres, this.camera.position, ahead);
+      this.stCharlesParade?.sightline(metres, this.camera.position, ahead);
+      this.letras?.sightline(metres, this.camera.position, ahead);
+      this.lisbonHills?.sightline(metres, this.camera.position, ahead);
+      this.loireRiver?.sightline(metres, this.camera.position, ahead);
+      this.urubambaGorge?.sightline(metres, this.camera.position, ahead);
+      this.bayfrontNight?.sightline(metres, this.camera.position, ahead);
+      this.jemaaSquare?.sightline(metres, this.camera.position, ahead);
+      this.maunaKeaSummit?.sightline(metres, this.camera.position, ahead);
+      this.merceFestival?.sightline(metres, this.camera.position, ahead);
+      this.oceanDrive?.sightline(metres, this.camera.position, ahead);
+      this.moabTrail?.sightline(metres, this.camera.position, ahead);
+      this.monacoHarbour?.sightline(metres, this.camera.position, ahead);
     }
-    this.letras?.sightline(metres, this.camera.position, ahead);
-    this.lisbonHills?.sightline(metres, this.camera.position, ahead);
-    this.loireRiver?.sightline(metres, this.camera.position, ahead);
-    this.urubambaGorge?.sightline(metres, this.camera.position, ahead);
-    this.bayfrontNight?.sightline(metres, this.camera.position, ahead);
-    this.jemaaSquare?.sightline(metres, this.camera.position, ahead);
-    this.maunaKeaSummit?.sightline(metres, this.camera.position, ahead);
-    this.merceFestival?.sightline(metres, this.camera.position, ahead);
-    this.oceanDrive?.sightline(metres, this.camera.position, ahead);
-    this.moabTrail?.sightline(metres, this.camera.position, ahead);
-    this.monacoHarbour?.sightline(metres, this.camera.position, ahead);
     this.montmartreSquare?.sightline(metres, this.camera.position, ahead);
     this.montrealFestival?.sightline(metres, this.camera.position, ahead);
     this.montRoyalPark?.sightline(metres, this.camera.position, ahead);
@@ -6149,7 +6143,8 @@ export class CourseRenderer implements WorldRenderer {
     if (this.chicagoShore) Object.assign(drawn, this.chicagoShore.report());
     if (this.lakeLouise) Object.assign(drawn, this.lakeLouise.report());
     if (this.letras) Object.assign(drawn, this.letras.report());
-    if (this.lisbonHills) Object.assign(drawn, this.lisbonHills.report());
+    if (this.lisbonHills)
+      Object.assign(drawn, this.lisbonHills.report(drawn.metres, this.camera.position));
     if (this.loireRiver) Object.assign(drawn, this.loireRiver.report());
     if (this.urubambaGorge) Object.assign(drawn, this.urubambaGorge.report());
     if (this.bayfrontNight) Object.assign(drawn, this.bayfrontNight.report());

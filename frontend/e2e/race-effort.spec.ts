@@ -22,6 +22,9 @@ import {
   konaCourseMap,
   koppenbergCourseMap,
   kwaremontCourseMap,
+  mardigrasCourseMap,
+  marrakechCourseMap,
+  miamiCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -111,6 +114,9 @@ for (const [map, aims] of [
   [konaCourseMap, [72, 110]],
   [koppenbergCourseMap, [62, 90]],
   [kwaremontCourseMap, [60, 90]],
+  [mardigrasCourseMap, [60, 110]],
+  [marrakechCourseMap, [64, 110]],
+  [miamiCourseMap, [60, 110]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -172,6 +178,18 @@ for (const [, map, , , offset, points] of effortCourses) {
     'kyoto',
     'lakefront',
     'lakelouise',
+    'letras',
+    'lisbon',
+    'loire',
+    'machupicchu',
+    'mardigras',
+    'marinabay',
+    'marrakech',
+    'maunakea',
+    'merce',
+    'miami',
+    'moab',
+    'monaco',
   ].includes(map.world);
   const raisedView =
     fixedChase ||
@@ -203,6 +221,11 @@ for (const [, map, , , offset, points] of effortCourses) {
             const boardBox = (await race.board.boundingBox())!;
             expect.soft(glow! * 1024).toBeGreaterThan(powerBox.x + powerBox.width);
             expect.soft(glow! * 1024).toBeLessThan(boardBox.x);
+          }
+          if (map.world === 'lisbon') {
+            const lateral = await worldRide.coursePose('acrossAlfama');
+            expect(lateral).not.toBeNull();
+            expect.soft(lateral!, 'balcony clearance at ' + metres + ' m').toBeLessThan(4.9);
           }
           if (shoulders) {
             const left = await worldRide.coursePose('leftShoulderX');
