@@ -10,8 +10,9 @@ import {
   blueMountainsCourseMap,
   bundCourseMap,
   calobraCourseMap,
+  cherryBlossomCourseMap,
 } from './fixtures/course';
-import { effortCourses } from './fixtures/race-effort';
+import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
   ECHELON_NOTIFY,
   resistanceFrame,
@@ -86,6 +87,8 @@ for (const [map, aims] of [
   [blueMountainsCourseMap, [62, 87, 108]],
   [bundCourseMap, [80, 105]],
   [calobraCourseMap, [72, 110]],
+  [cherryBlossomCourseMap, [63, 78, 85, 110]],
+  [cliffsideCoast, [70, 72, 98]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -132,21 +135,28 @@ for (const [map, aims] of [
 }
 
 for (const [, map, , , offset, points] of effortCourses) {
-  test(
-    map.name + ' keeps the rear tyre clear of the route with reduced motion',
-    async ({ page, api, bluetooth, worldRide }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
-      const route = await race.routePanel.boundingBox();
-      for (const metres of new Set([0, offset, ...points, map.distanceKm * 1000 - 5])) {
-        await worldRide.startAt(metres);
-        await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
-        const tyre = await worldRide.coursePose('rearTyreY');
-        expect(tyre).not.toBeNull();
-        expect(tyre! * 768, 'rear tyre at ' + metres + ' m').toBeLessThan(route!.y - 12);
-      }
-    },
-  );
+  const raisedView = ['cherryblossom', 'chicago', 'chichen'].includes(map.world);
+  for (const motion of raisedView
+    ? (['reduce', 'no-preference'] as const)
+    : (['reduce'] as const)) {
+    test(
+      map.name +
+        ' keeps the rear tyre clear of the route with ' +
+        (motion === 'reduce' ? 'reduced motion' : 'landmark views'),
+      async ({ page, api, bluetooth, worldRide }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+        const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
+        const route = await race.routePanel.boundingBox();
+        for (const metres of new Set([0, offset, ...points, map.distanceKm * 1000 - 5])) {
+          await worldRide.startAt(metres);
+          await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+          const tyre = await worldRide.coursePose('rearTyreY');
+          expect(tyre).not.toBeNull();
+          expect.soft(tyre! * 768, 'rear tyre at ' + metres + ' m').toBeLessThan(route!.y - 12);
+        }
+      },
+    );
+  }
 }
 
 test('the contact shadow follows the 12 and 42 degree banks of the pursuit oval', async ({
