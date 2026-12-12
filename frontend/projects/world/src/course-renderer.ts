@@ -5187,36 +5187,40 @@ export class CourseRenderer implements WorldRenderer {
     // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
     const tyreClearance =
       course.file.id === 'aguascalientes' ? 4.7 : course.file.id === 'adelaide' ? 4.25 : 0;
-    const behind = this.bathsheba
-      ? 4.85
-      : tyreClearance
-        ? tyreClearance - (reducedMotion ? 0 : 0.15 * close)
-        : calobra
-          ? 5.5
-          : this.boardwalk
-            ? 5.0
-            : this.copacabana
-              ? 4.1
-              : this.commuters
+    const behind = this.zoncolan
+      ? 5.25
+      : this.bathsheba
+        ? 4.85
+        : tyreClearance
+          ? tyreClearance - (reducedMotion ? 0 : 0.15 * close)
+          : calobra
+            ? 5.5
+            : this.boardwalk
+              ? 5.0
+              : this.copacabana
                 ? 4.1
-                : distance + (CLOSE_BACK - distance) * close;
-    const up = this.bathsheba
-      ? 1.91
-      : tyreClearance
-        ? CAMERA_UP
-        : calobra
-          ? 2.1
-          : this.boardwalk
-            ? 2.35
-            : this.copacabana
-              ? 2.05
-              : this.commuters
-                ? 2.0
-                : eye + (CLOSE_UP - eye) * close;
+                : this.commuters
+                  ? 4.1
+                  : distance + (CLOSE_BACK - distance) * close;
+    const up = this.zoncolan
+      ? 1.78
+      : this.bathsheba
+        ? 1.91
+        : tyreClearance
+          ? CAMERA_UP
+          : calobra
+            ? 2.1
+            : this.boardwalk
+              ? 2.35
+              : this.copacabana
+                ? 2.05
+                : this.commuters
+                  ? 2.0
+                  : eye + (CLOSE_UP - eye) * close;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
     const back = course.place(
       metres - behind,
-      this.lasseterRoadTrain ? -1.45 : this.bathsheba ? -0.48 : sway,
+      this.lasseterRoadTrain ? -1.45 : this.bathsheba || this.zoncolan ? -0.48 : sway,
       this.here,
     );
     const rim = this.plaza ? Math.max(0, 1 - Math.abs(metres - 3180) / 105) : 0;
@@ -5348,7 +5352,8 @@ export class CourseRenderer implements WorldRenderer {
     this.westminster?.frameView(metres, this.camera.position, ahead);
     this.winnats?.frameView(metres, this.camera.position, ahead);
     this.wicklow?.frameView(metres, this.camera.position, ahead);
-    this.zoncolan?.frameView(metres, this.camera.position, ahead);
+    // Keep the tyre above the route and follow the grade without swinging toward landmarks.
+    if (this.zoncolan) ahead.y -= 0.85;
     this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead);
     this.mountain?.frameView(metres, this.camera.position, ahead);
