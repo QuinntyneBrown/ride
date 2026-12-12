@@ -34,8 +34,8 @@ Service (Linux, .NET 10, B1, WebSockets on), deployed from `main` after CI passe
   `Referrer-Policy: strict-origin-when-cross-origin`. They are set once, in
   `Telo.Ride.Api/Hosting/SecurityHeaders.cs`. The policy keeps `style-src 'unsafe-inline'` for
   Angular's component styles until slice 22.4 replaces it with a nonce.
-- **Deploy.** The `deploy` job of `.github/workflows/ci.yml` runs on `main` after `lint`, `build` and
-  `acceptance` pass. It publishes the API, copies `frontend/dist/ride/browser/` into its `wwwroot`,
+- **Deploy.** The `deploy` job of `.github/workflows/ci.yml` runs on `main` after `lint`, `build`,
+  `acceptance` and `backend-acceptance` pass. It publishes the API, copies `frontend/dist/ride/browser/` into its `wwwroot`,
   signs in to Azure with GitHub's OIDC token, runs the `migrate` command against the database, and
   only then deploys the package. Azure names come from repository variables (`docs/deployment.md`);
   the job is skipped until they are set, so CI stays green before the resources exist.
