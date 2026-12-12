@@ -8,6 +8,7 @@ import { frameRun } from './frames';
 export function courseTablet(
   map: { id: string; name: string; world: string },
   sections: readonly [section: string, offsetMetres: number][],
+  minimumKm = 0.25,
 ) {
   test.use({
     viewport: { width: 1024, height: 768 },
@@ -55,7 +56,11 @@ export function courseTablet(
           // Sample that publication so skipping a world draw cannot appear as a successful frame.
           const { intervals, displayIntervals, maxDrawCalls, longestStationaryMs, backend } =
             await page.evaluate(async () => {
-              type Report = { metres: number; drawCalls: number; backend: string };
+              interface Report {
+                metres: number;
+                drawCalls: number;
+                backend: string;
+              }
               const hook = (window as unknown as { __wzWorldRide: { course: Report } })
                 .__wzWorldRide;
               let latest = hook.course;
@@ -114,12 +119,14 @@ export function courseTablet(
             });
           // Include any stall at either end. The two partial intervals span one frame interval together.
           intervals[0] += intervals.pop()!;
-          const { averageFps } = frameRun(intervals);
+          const { averageFps, longestBelow30Ms } = frameRun(intervals);
           const sorted = intervals.sort((a, b) => a - b);
           const result = {
             section,
             offsetMetres,
             averageFps,
+            frames: intervals.length,
+            longestBelow30Ms,
             displayFps: frameRun(displayIntervals).averageFps,
             p95Ms: sorted[Math.floor(sorted.length * 0.95)],
             longestMs: sorted.at(-1),
@@ -137,7 +144,7 @@ export function courseTablet(
             contentType: 'application/json',
           });
           console.log(JSON.stringify(result));
-          expect(parseFloat(result.toKm!) - parseFloat(before!)).toBeGreaterThan(0.25);
+          expect(parseFloat(result.toKm!) - parseFloat(before!)).toBeGreaterThan(minimumKm);
           expect(backend).toBe('webgl2');
           expect(maxDrawCalls).toBeGreaterThan(0);
           // Two fake-bike notifications must never pass without the scene advancing.

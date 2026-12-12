@@ -53,42 +53,6 @@ for (const [map, warmup, target] of [
   );
 
   test(
-    map.name + ' matches pedal turns to measured cadence and holds on coasting',
-    async ({ page, bluetooth, api, worldRide }) => {
-      await worldRide.pin('low', 'webgl2');
-      await page.addInitScript(() => {
-        Object.assign((window as unknown as { __wzWorldRide: object }).__wzWorldRide, {
-          measureAnkle: true,
-        });
-      });
-      const race = await startRace(page, bluetooth, api, map.id, 'mode=solo', {
-        catalogue: [map],
-        world: true,
-      });
-      await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
-      await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
-      for (const rpm of [80, 100]) {
-        await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
-        await page.clock.runFor(64);
-        const start = await worldRide.riderAnkle();
-        expect(start).not.toBeNull();
-        const period = 60000 / rpm;
-        await page.clock.runFor(Math.floor(period / 4));
-        const quarter = await worldRide.riderAnkle();
-        await page.clock.runFor(Math.ceil((period * 3) / 4));
-        // Allow one 16 ms animation frame of travel around the crank.
-        expect(Math.abs((await worldRide.riderAnkle())! - start!)).toBeLessThan(0.035);
-        expect(Math.abs(quarter! - start!)).toBeGreaterThan(0.05);
-      }
-      await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(0));
-      await page.clock.runFor(64);
-      const coast = await worldRide.riderAnkle();
-      await page.clock.runFor(240);
-      expect(await worldRide.riderAnkle()).toBeCloseTo(coast!, 4);
-    },
-  );
-
-  test(
     map.name + ' suspends the course track while paused or hidden and releases it on exit',
     async ({ page, api, bluetooth, worldRide }) => {
       const music = await WorldMusic.install(page);
@@ -106,6 +70,44 @@ for (const [map, warmup, target] of [
       await expect.poll(track).toMatchObject({ paused: false });
       await race.end.click();
       await expect.poll(track).toBeUndefined();
+    },
+  );
+}
+
+for (const map of [adelaideCourseMap, aguascalientesCourseMap, alpeCourseMap]) {
+  test(
+    map.name + ' matches pedal turns to measured cadence and holds on coasting',
+    async ({ page, bluetooth, api, worldRide }) => {
+      await worldRide.pin('low', 'webgl2');
+      await page.addInitScript(() => {
+        Object.assign((window as unknown as { __wzWorldRide: object }).__wzWorldRide, {
+          measureAnkle: true,
+        });
+      });
+      const race = await startRace(page, bluetooth, api, map.id, 'mode=solo', {
+        catalogue: [map],
+        world: true,
+      });
+      await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+      await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
+      for (const rpm of map === alpeCourseMap ? [60, 75, 80, 90, 100] : [80, 100]) {
+        await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
+        await page.clock.runFor(64);
+        const start = await worldRide.riderAnkle();
+        expect(start).not.toBeNull();
+        const period = 60000 / rpm;
+        await page.clock.runFor(Math.floor(period / 4));
+        const quarter = await worldRide.riderAnkle();
+        await page.clock.runFor(Math.ceil((period * 3) / 4));
+        // Allow one 16 ms animation frame of travel around the crank.
+        expect(Math.abs((await worldRide.riderAnkle())! - start!)).toBeLessThan(0.035);
+        expect(Math.abs(quarter! - start!)).toBeGreaterThan(0.05);
+      }
+      await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(0));
+      await page.clock.runFor(64);
+      const coast = await worldRide.riderAnkle();
+      await page.clock.runFor(240);
+      expect(await worldRide.riderAnkle()).toBeCloseTo(coast!, 4);
     },
   );
 }
