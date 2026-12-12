@@ -47,7 +47,10 @@ test('Ride Lake Shore Boulevard through the Toronto Caribbean Carnival', async (
       await writeFile(path, Buffer.from(frame.data, 'base64'));
     };
     await capture('../docs/screenshots/caribana-parade/' + version + '-' + name + '.jpg');
-    if (version === 'after' && (name === 'band' || name === 'waterfront')) {
+    if (
+      (version === 'after' || version.endsWith('-after')) &&
+      (name === 'band' || name === 'waterfront')
+    ) {
       const asset = name === 'band' ? 'caribana-parade-photo.jpg' : 'caribana-parade.jpg';
       const hidden = await page.addStyleTag({
         content: '.race > :not(.race-scene) { visibility: hidden !important; }',
