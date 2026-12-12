@@ -262,6 +262,13 @@ The same step updates **% complete** in [`detailed-journeys.md`](detailed-journe
 - Journey 8.2 stays at 100%. Following Caribana’s L41 check, measuring changes in rendered distance alongside frame submissions revealed a one-second hold despite nominal 60 FPS. A fake clock reproduced two reads straddling the same tick. Scheduling from the first read eliminated that missed tick.
 - On Windows ARM64 the Chromium shell used SwiftShader. Selecting D3D11 in the shell used the same Adreno GPU as headed Chromium without changing installability checks. On WebGPU, resizing the canvas requested the same context again. Check context identity before diagnosing a second renderer.
 
+### Bathsheba · #2470 (2026-12-12)
+
+- L38 and L43 kept the captures aligned. Jumping directly from the warm-up to 7:01 skipped the climb cue because both stages request level 14. Visit recovery at level 11 first, then step the clock after the control input.
+- L41 exposed the mismatch between bike cadence and pedal rotation. Check the angle over known intervals independently of wheel travel, then project the tyre against the actual route panel.
+- The first revised Soup Bowl capture showed a palm crossing the enlarged rock. Clear the sightline and compare at the same ride time before measuring performance.
+- Feedback on the background and shade prompted a second pass. Compare the foreground and horizon together. A shorter draw distance for foliage than trunks left a row of bare poles at 7:02. Matching their range and checking the bend as well as the village exposed and resolved the problem.
+
 ### Caribana Parade · #2487 (2026-12-12)
 
 - L38 and L43 saved time. Advancing the simulated clock after touch and keyboard actions let the HUD render before checking the result.

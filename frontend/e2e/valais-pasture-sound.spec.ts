@@ -16,7 +16,6 @@ test('the Valais pasture bells grow louder on approach and pause with the ride',
     catalogue: [valaisCourseMap],
     world: true,
   });
-  // The distance-triggered player is bound on the first rendered frame.
   await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
   async function rideTo(km: number): Promise<void> {
     while (parseFloat((await race.distance.textContent())!) < km) {

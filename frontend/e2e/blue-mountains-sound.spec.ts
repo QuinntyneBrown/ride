@@ -17,7 +17,6 @@ test('the Roots Yard sound system follows the rider through the bend', async ({
     catalogue: [blueMountainsCourseMap],
     world: true,
   });
-  // The distance-triggered player is bound on the first rendered frame.
   await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
   async function rideTo(km: number): Promise<void> {
     while (parseFloat((await race.distance.textContent())!) < km) {
