@@ -32,6 +32,8 @@ export interface WorldRideProbeReport {
   /** Draw calls in the latest frame, every pass included. */
   drawCalls: number;
   paradeMetres?: number;
+  /** Crank angle sent to the local rider in radians. */
+  crankRadians?: number;
   /** Shader programs alive. */
   programs: number;
   /** Shader programs alive when the scene had loaded, before its first frame (L2-111 AC10). */

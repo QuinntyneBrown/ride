@@ -50,6 +50,7 @@ export class WorldScene implements AfterViewInit {
   readonly segments = input.required<readonly Segment[]>();
   readonly raceMetres = input<number>();
   readonly elapsed = input.required<number>();
+  readonly cadence = input<number | null>(null);
   readonly speedKmh = input.required<number | null>();
   readonly running = input.required<boolean>();
   /** The race's other riders, drawn at their places in their jerseys (L2-064 AC3); none outside a race. */
@@ -293,6 +294,7 @@ export class WorldScene implements AfterViewInit {
         raceMetres: this.raceMetres(),
         elapsed: this.elapsed(),
         speedKmh: this.speedKmh(),
+        cadence: this.cadence(),
         running: this.running(),
         reducedMotion: this.reducedMotion() ?? this.motion.reduced(),
         riders: this.riders(),

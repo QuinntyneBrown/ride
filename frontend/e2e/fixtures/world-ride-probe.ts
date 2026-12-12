@@ -21,6 +21,8 @@ export interface WorldRideReport {
   gpuMs: number[] | null;
   /** Longitudinal displacement of the first marching band from its roadside section. */
   paradeMetres?: number;
+  /** Crank angle sent to the local rider in radians. */
+  crankRadians?: number;
   /** Draw calls in the latest frame, every pass included. */
   drawCalls: number;
   /** Shader programs alive. */

@@ -35,6 +35,7 @@ export class RaceWorld {
   readonly sunrise = input(false);
   readonly raceMetres = input.required<number>();
   readonly elapsed = input.required<number>();
+  readonly cadence = input<number | null>(null);
   readonly speedKmh = input.required<number | null>();
   readonly running = input.required<boolean>();
   /** The race's other riders, metres from the rider (L2-064 AC3). */
@@ -153,6 +154,7 @@ export class RaceWorld {
     scene.setInput('segments', map.plan.segments);
     scene.setInput('raceMetres', this.raceMetres());
     scene.setInput('elapsed', this.elapsed());
+    scene.setInput('cadence', this.cadence());
     scene.setInput('speedKmh', this.speedKmh());
     scene.setInput('running', this.running());
     scene.setInput('riders', this.riders());

@@ -40,6 +40,23 @@ const input = (change: Partial<SceneInput> = {}): SceneInput => ({
 });
 
 describe('SceneDriver (L2-110)', () => {
+  it.each([
+    [80, 80 / 60],
+    [113, 113 / 60],
+    [0, 0],
+    [null, 2],
+  ])('turns the pedals at %s rpm independently of wheel travel', (cadence, turns) => {
+    const renderer = new FakeRenderer();
+    const driver = new SceneDriver(renderer);
+    driver.frame(0, input({ cadence }));
+    driver.frame(200, input({ cadence }));
+    driver.frame(400, input({ cadence, running: false }));
+    for (const frame of renderer.frames.slice(1)) {
+      expect(frame.s).toBe(2);
+      expect(frame.crank).toBeCloseTo(2 * Math.PI * turns * 0.2, 8);
+    }
+  });
+
   it('moves the rider at speed_kmh while running', () => {
     const renderer = new FakeRenderer();
     const driver = new SceneDriver(renderer);

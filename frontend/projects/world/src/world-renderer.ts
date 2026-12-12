@@ -3574,11 +3574,8 @@ export class ThreeWorldRenderer implements WorldRenderer {
     // The bike rocks under the pedal strokes and leans into a bend: right on a right-hander.
     const riderGrade = ahead[0]?.grade ?? 0;
     if (this.kit && 'roll' in this.kit) this.kit.roll(frame.s);
-    this.you?.pose(
-      frame.reducedMotion ? 0 : frame.crank,
-      -lean(world, frame.s, speed),
-      standing(riderGrade),
-    );
+    const crank = frame.reducedMotion ? 0 : frame.crank;
+    this.you?.pose(crank, -lean(world, frame.s, speed), standing(riderGrade));
     // It sits on the road: nose up on a climb, down on a descent.
     if (this.you) this.you.group.rotation.x = pitch(riderGrade);
     const blur = this.on.has(34) ? Math.min(0.55, speed / 14) : 0;
@@ -3600,6 +3597,7 @@ export class ThreeWorldRenderer implements WorldRenderer {
     if (this.pipeline) this.pipeline.render();
     else this.renderer.render(this.scene, this.camera);
     if (this.probe) {
+      this.probe.crankRadians = crank;
       this.probe.paradeMetres = this.scenery?.paradeMetres;
       this.probe.drawCalls = this.renderer.info.render.drawCalls;
       this.probe.programs = this.renderer.info.memory.programs;

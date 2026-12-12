@@ -1,9 +1,10 @@
 // L2-064. The mas band moves relative to the fixed spectator barricades on the ride clock.
-import { startRace } from './fixtures/race';
+import { startRace, stepUntil } from './fixtures/race';
 import { newRiderProgress } from './fixtures/api';
 import { caribanaCourseMap } from './fixtures/course';
 import {
   ECHELON_NOTIFY,
+  workoutFrame,
   resistanceFrame,
   targetResistanceWrite,
   echelonBike,
@@ -78,4 +79,28 @@ test('Caribana keeps the cadence aim and target resistance distinct from bike re
   await page.clock.runFor(100);
   await expect(race.resistance).toHaveAccessibleName('Resistance 16 of 32');
   await expect(race.interval).toContainText('85 rpm · Target resistance 19');
+});
+
+test('Ride One matches bike cadence through changes of pace', async ({
+  page,
+  bluetooth,
+  api,
+  worldRide,
+}) => {
+  await worldRide.pin('low', 'webgl2');
+  const race = await startRace(page, bluetooth, api, caribanaCourseMap.id, 'mode=solo', {
+    catalogue: [caribanaCourseMap],
+    world: true,
+  });
+  await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+  await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
+  const angle = async () => (await worldRide.report())!.crankRadians!;
+  for (const rpm of [80, 113, 0]) {
+    await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
+    await page.clock.runFor(128);
+    const start = await angle();
+    await page.clock.runFor(240);
+    const turn = ((await angle()) - start + 2 * Math.PI) % (2 * Math.PI);
+    expect(turn / (2 * Math.PI)).toBeCloseTo((rpm * 0.24) / 60, 1);
+  }
 });
