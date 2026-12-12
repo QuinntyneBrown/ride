@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | produce arcade and morning shoppers | 3240 m | 0.12 km to 0.95 km | 120.40 | 120.00 | 9.8 ms | 25.4 ms | 60 |
 
 Reproduce from the frontend workspace with `npm run perf -- pikeplace-tablet --headed`.
+
+## Rider and camera review (#2581)
+
+The old turn toward the produce stalls hid the pedals and wheels. The new view shows the bike against the brick roadway with the awning and produce above it and preserves the straight view down the market at the grid.
+
+Compare the [course brief](../../worlds/pikeplace/README.md), [credited photographs and game views](../../worlds/pikeplace/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=_66XiZsihXw). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2581-before-opening.jpg) | [After](2581-after-opening.jpg) |
+| Busy section near 3,380 m | [Before](2581-before-busy.jpg) | [After](2581-after-busy.jpg) |
+| First work interval | [Before](2581-before-effort.jpg) | [After](2581-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

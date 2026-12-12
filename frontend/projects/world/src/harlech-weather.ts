@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
@@ -203,13 +204,9 @@ export class HarlechWeather {
       len = Math.max(1, Math.hypot(dx, dz));
     const back = this.course.place(metres - 4.8, 0, this.q),
       height = Math.max(back.y + 2.4, r.y + 1.54);
-    camera.x += (r.x - (4.8 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (4.8 * dz) / len - camera.z) * f;
-    camera.y += (height - camera.y) * f;
-    ahead.x += (r.x + (12.4 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (12.4 * dz) / len - ahead.z) * f;
     const focus = this.course.place(s[0] === 11200 ? metres + 24 : s[1], s[2], this.q);
-    ahead.y += (height + (17.2 * (focus.y + s[3] - height)) / (len + 4.8) - ahead.y) * f;
+    const pitch = height - r.y + (17.2 * (focus.y + s[3] - height)) / (len + 4.8);
+    landmarkView(camera, ahead, r, focus, f, pitch, height - r.y - 1.8, false);
   }
   report() {
     return this.readings;

@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -235,12 +236,8 @@ export class ParkActivity {
     const dx = t.x - r.x,
       dz = t.z - r.z,
       len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.22 - camera.y) * f;
-    ahead.x += (r.x + (13 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (13 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.22 + (18 * (t.y + view[3] - r.y - 2.22)) / (len + 5) - ahead.y) * f;
+    const pitch = 2.22 + (18 * (t.y + view[3] - r.y - 2.22)) / (len + 5);
+    landmarkView(camera, ahead, r, t, f, pitch, 0.42, false);
   }
   report() {
     return this.readings;

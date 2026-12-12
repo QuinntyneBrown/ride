@@ -51,6 +51,28 @@ Before the changes, 23 of 24 camera checks failed. Nassau cleared the route in t
 
 All 24 checks passed with the revised lens shifts and camera turns. The 12 control and sound checks and 19 landmark tests passed. The crank checks covered Kona at 72 and 110 rpm, Koppenberg at 62 and 90 rpm and Kwaremont at 60 and 90 rpm. In the first revision at the crater, the glow was at 865 px while the standings started at 744 px. Looking further along the rim brought it between the panels. Both motion modes, stage controls, sound and landmark movement passed again after that change.
 
+## Alto de Letras through Monaco
+
+All 24 original camera checks failed at the grid. The back tyre landed between 638 and 733 px down the 768 px viewport. The 65 degree lens with 13% shift keeps the rider visible at the start. Each of six landmarks per course has a check in both motion modes.
+
+At Santa Luzia the first pullback moved the camera behind a balcony despite the tyre projecting above the panel. The eye reached 7.06 m from the centre line on the exit. At both terraces the new view stays inside a 4.8 m arc. The clearance check covers the approach and exit.
+
+All 24 camera checks, 12 stage and audio checks and 12 landmark tests passed. The cadence tests covered Mardi Gras and Miami from 60 to 110 rpm and Marrakech from 64 to 110 rpm. Both motion modes, controls, sound and moving landmarks passed again after the Lisbon correction.
+
+## Montmartre through Okinawa
+
+The original views projected the wheel between 667 and 738 px down the 768 px screen at the grid. The summit on Mount Washington and the steep bend on the Mur de Huy lost most of the rider behind the panels. The revised frames show the full bike and the road beneath it. On Okinawa the camera still rises to 3.9 m over the islets and cape and 5.4 m above the coral beach.
+
+All 24 camera checks passed with six viewpoints per course in both motion modes. The 12 stage and audio checks and 12 movement and pause tests passed. Napa covered 60 and 100 rpm and Okinawa covered 80 and 110 rpm, including the transition to coasting.
+
+## Oktoberfest through the Poggio
+
+All 24 camera checks failed originally. Eleven starting grids placed the rear tyre 649–716 px down the screen. On Old Town Criterium the tyre dropped to 803 px at Cathedral Square. The new camera follows the rider’s lane on Overseas Highway and The Palouse, with both shoulders between Power and the standings. On Ffordd Pen Llech and the Poggio it follows the nearer slope through tight turns. The Poggio also holds the distance to the rider across the inside of the curve.
+
+After the first adjustment 21 checks passed. The tyre still reached 610 px on Ffordd Pen Llech and 608 px on the Poggio. Both courses passed in both motion modes after correcting the bends. The 12 stage and sound checks and 25 landmark checks passed. Overseas Highway covered 60 and 120 rpm and Ffordd Pen Llech covered 60 and 80 rpm, including coasting.
+
+The Old Town prompt still covered the bike with the route clear. The [scenery test](../../frontend/e2e/race-scenery.spec.ts) checks the rider, Power and interval with and without a refused key. At 1024 × 768 the panel now sits between Power and the interval.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.

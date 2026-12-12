@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Helix Bridge and ArtScience Museum | 5140 m | 0.12 km to 0.95 km | 117.60 | 117.42 | 11.4 ms | 197.2 ms | 41 |
 
 Reproduce from the frontend workspace with `npm run perf -- marinabay-tablet --headed`.
+
+## Rider and camera review (#2553)
+
+The old view framed the Helix Bridge and museum above a cropped rider. The new lens keeps the wheel clear while the bridge hoops still frame the road ahead.
+
+Compare the [course brief](../../worlds/marinabay/README.md), [credited photographs and game views](../../worlds/marinabay/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=w-8fOOEqXkw). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2553-before-opening.jpg) | [After](2553-after-opening.jpg) |
+| Busy section near 5,360 m | [Before](2553-before-busy.jpg) | [After](2553-after-busy.jpg) |
+| First work interval | [Before](2553-before-effort.jpg) | [After](2553-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

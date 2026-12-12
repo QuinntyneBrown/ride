@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import { positionWorld, vertexColor } from 'three/tsl';
 import {
   BoxGeometry,
@@ -208,16 +209,8 @@ export class StCharlesParade {
     if (!view) return;
     const origin = this.course.place(metres, 0, this.origin);
     const target = this.course.place(view[1], view[2], this.p);
-    const dx = target.x - origin.x,
-      dz = target.z - origin.z,
-      len = Math.max(0.01, Math.hypot(dx, dz));
     const blend = Math.min(1, (1 - Math.abs(metres - view[0]) / 60) * 1.65);
-    camera.x += (origin.x - (dx * 4.75) / len - camera.x) * blend;
-    camera.z += (origin.z - (dz * 4.75) / len - camera.z) * blend;
-    camera.y += (origin.y + 2.17 - camera.y) * blend;
-    ahead.x += (origin.x + (13 * dx) / len - ahead.x) * blend;
-    ahead.z += (origin.z + (13 * dz) / len - ahead.z) * blend;
-    ahead.y += (origin.y + view[3] - ahead.y) * blend;
+    landmarkView(camera, ahead, origin, target, blend, view[3], 0.37, false);
   }
   report() {
     return this.drawn;

@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
@@ -223,16 +224,8 @@ export class SilveradoTrail {
     if (!s) return;
     const blend = Math.min(1, (1 - Math.abs(metres - s[0]) / 90) * 1.65);
     const p = this.course.place(metres, 0, this.p),
-      t = this.course.place(s[1], s[2], this.t),
-      dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5 * dx) / len - camera.x) * blend;
-    camera.z += (p.z - (5 * dz) / len - camera.z) * blend;
-    camera.y += (p.y + 2.16 - camera.y) * blend;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * blend;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * blend;
-    ahead.y += (p.y + s[3] + (14 * (t.y - p.y)) / len - ahead.y) * blend;
+      t = this.course.place(s[1], s[2], this.t);
+    landmarkView(camera, ahead, p, t, blend, s[3], 0.36);
   }
   report() {
     return this.shown;

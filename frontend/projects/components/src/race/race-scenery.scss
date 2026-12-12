@@ -1,4 +1,4 @@
-// Block race-scenery (docs/design-system/assets/components.css, Race): a glass panel centred above the HUD that asks
+// Block race-scenery (docs/design-system/assets/components.css, Race): a glass panel above the HUD that asks
 // for a Google Maps Platform key, says when Google refused it, and credits Google while the tiles stream.
 .race-scenery {
   position: absolute;
@@ -136,4 +136,26 @@
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
   color: var(--color-muted);
+}
+
+// Leave the road and the cyclist clear, including when a refused key adds an error.
+@media (min-width: 64rem) and (min-height: 48rem) {
+  .race-scenery {
+    left: var(--space-5);
+    bottom: calc(var(--race-scenery-bottom) + var(--space-5));
+    width: var(--race-hud-interval-width);
+    translate: none;
+  }
+
+  .race-scenery__title {
+    white-space: normal;
+  }
+
+  .race-scenery__panel {
+    padding-block: var(--space-2);
+  }
+
+  .race-scenery__form {
+    margin-top: var(--space-2);
+  }
 }

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Pigeon Key and the parallel viaduct | 2780 m | 0.14 km to 0.96 km | 120.31 | 120.00 | 9.8 ms | 15.3 ms | 43 |
 
 Reproduce from the frontend workspace with `npm run perf -- overseas-tablet --headed`.
+
+## Rider and camera review (#2576)
+
+At the grid and the first interval the bridge shoulder carried the rider toward the right edge. Following the rider’s lane 2.65 m from the centre gives space beside the jersey and keeps the rail, water and old crossing visible.
+
+Compare the [course brief](../../worlds/overseas/README.md), [credited photographs and game views](../../worlds/overseas/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=wSpIEdcJvZg). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2576-before-opening.jpg) | [After](2576-after-opening.jpg) |
+| Busy section near 2,870 m | [Before](2576-before-busy.jpg) | [After](2576-after-busy.jpg) |
+| First work interval | [Before](2576-before-effort.jpg) | [After](2576-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

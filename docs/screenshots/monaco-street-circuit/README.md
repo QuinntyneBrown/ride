@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Pit lane and grandstands | 6380 m | 0.12 km to 0.95 km | 120.22 | 119.63 | 10.0 ms | 82.2 ms | 57 |
 
 Reproduce from the frontend workspace with `npm run perf -- monaco-tablet --headed`.
+
+## Rider and camera review (#2559)
+
+The original chase cropped the rear wheel by the pit wall. The follow distance now increases through the turn towards the stands, keeping the tyre above the route.
+
+Compare the [course brief](../../worlds/monaco/README.md), [credited photographs and game views](../../worlds/monaco/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=2gt4a4dLzP8). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2559-before-opening.jpg) | [After](2559-after-opening.jpg) |
+| Busy section near 6,540 m | [Before](2559-before-busy.jpg) | [After](2559-after-busy.jpg) |
+| First work interval | [Before](2559-before-effort.jpg) | [After](2559-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
