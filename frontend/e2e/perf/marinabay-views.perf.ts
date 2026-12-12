@@ -3,6 +3,7 @@ import { marinabayCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Circle Marina Bay beneath the SkyPark, Supertrees and Singapore Flyer', as
     await capture('../docs/screenshots/marina-bay-night/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'flyer' || name === 'sands')) {
       const asset = name === 'flyer' ? 'marina-bay-night-photo.jpg' : 'marina-bay-night.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

@@ -3,6 +3,7 @@ import { chicagoCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -52,12 +53,7 @@ test('Race the Chicago Loop under the Wabash L', async ({ api, bluetooth, page, 
     await capture('../docs/screenshots/chicago-loop-crit/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'train' || name === 'theatre')) {
       const asset = name === 'train' ? 'chicago-loop-crit-photo.jpg' : 'chicago-loop-crit.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

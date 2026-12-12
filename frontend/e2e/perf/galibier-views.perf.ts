@@ -3,6 +3,7 @@ import { galibierCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Climb the Col du Galibier from Plan Lachat to the summit plinth', async ({
     await capture('../docs/screenshots/col-du-galibier/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'summit' || name === 'lachat')) {
       const asset = name === 'summit' ? 'col-du-galibier-photo.jpg' : 'col-du-galibier.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

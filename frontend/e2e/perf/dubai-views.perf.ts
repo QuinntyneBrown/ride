@@ -3,6 +3,7 @@ import { dubaiCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Sprint past Cayan Tower and the marina pontoons at dusk', async ({
     await capture('../docs/screenshots/dubai-marina/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'cayan' || name === 'pontoons')) {
       const asset = name === 'cayan' ? 'dubai-marina-photo.jpg' : 'dubai-marina.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

@@ -2,6 +2,7 @@ import { bayOfIslandsCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -52,11 +53,7 @@ test('Follow the Northland bays from Paihia to Russell and the sunset', async ({
     });
     if (version === 'after' && (name === 'paihia' || name === 'sunset')) {
       const asset = name === 'paihia' ? 'bay-of-islands-photo.jpg' : 'bay-of-islands.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + asset,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility:hidden !important; }',
-      });
+      await saveChasePreview(race, asset);
     }
     const current = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(current + 1000);

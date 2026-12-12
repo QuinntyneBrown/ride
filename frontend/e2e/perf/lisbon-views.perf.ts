@@ -3,6 +3,7 @@ import { lisbonCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Follow Tram 28 through Alfama to Castelo de São Jorge', async ({
     await capture('../docs/screenshots/lisbon-tram-hills/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'castelo' || name === 'tram')) {
       const asset = name === 'castelo' ? 'lisbon-tram-hills-photo.jpg' : 'lisbon-tram-hills.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

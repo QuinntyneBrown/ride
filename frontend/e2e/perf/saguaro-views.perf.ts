@@ -3,6 +3,7 @@ import { saguaroCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -78,12 +79,7 @@ test('Follow Cactus Forest Drive around the washes and picnic ramada at sunrise'
     await capture('../docs/screenshots/saguaro-desert/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'rincon' || name === 'entrada')) {
       const asset = name === 'rincon' ? 'saguaro-desert-photo.jpg' : 'saguaro-desert.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

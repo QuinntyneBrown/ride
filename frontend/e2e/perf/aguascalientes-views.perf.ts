@@ -3,6 +3,7 @@ import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from '../f
 import { aguascalientesCourseMap } from '../fixtures/course';
 import { expect, test } from '../fixtures/test';
 import { RacePage } from '../pages/race.page';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -44,11 +45,7 @@ test('Aguascalientes rider views with the race HUD', async ({
     });
     if (version === 'after' && (name === 'opening' || name === 'pursuit')) {
       const file = name === 'opening' ? 'aguascalientes-photo.jpg' : 'aguascalientes.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + file,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
+      await saveChasePreview(race, file);
     }
   }
 });

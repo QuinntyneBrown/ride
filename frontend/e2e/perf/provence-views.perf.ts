@@ -3,6 +3,7 @@ import { provenceCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -78,12 +79,7 @@ test('Ride the Valensole plateau past the lavender harvest and the village squar
     await capture('../docs/screenshots/provence-lavender/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'puimoisson' || name === 'd8')) {
       const asset = name === 'puimoisson' ? 'provence-lavender-photo.jpg' : 'provence-lavender.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

@@ -15,6 +15,7 @@ export class RacePage {
   readonly clock: Locator;
   readonly clockTotal: Locator;
   readonly interval: Locator;
+  readonly intervalTargets: Locator;
   readonly routePanel: Locator;
   readonly resistPanel: Locator;
   readonly power: Locator;
@@ -87,6 +88,7 @@ export class RacePage {
     this.clock = page.locator('.race-bar__clock');
     this.clockTotal = page.locator('.race-bar__total');
     this.interval = page.locator('.race-interval');
+    this.intervalTargets = this.interval.locator('.race-interval__targets');
     this.routePanel = page.locator('.race-route');
     this.resistPanel = page.locator('.race-resist');
     this.power = page.getByRole('region', { name: 'Power and position' });
@@ -145,6 +147,71 @@ export class RacePage {
     this.lost = page.getByRole('alert').filter({ has: page.locator('.race-lost__title') });
     this.reconnect = this.lost.getByRole('button', { name: 'Reconnect' });
     this.backToSetup = this.lost.getByRole('link', { name: 'Back to Race Setup' });
+  }
+
+  /** Hold the current chase frame and exclude the HUD only while capturing the preview. */
+  async chasePreview(): Promise<Buffer> {
+    const cdp = await this.page.context().newCDPSession(this.page);
+    try {
+      const hidden = await this.page.addStyleTag({
+        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
+      });
+      try {
+        // Account for the desktop backing scale when running headed on Retina.
+        const { width, height } = this.page.viewportSize()!;
+        const calibration = await cdp.send('Page.captureScreenshot', { format: 'png' });
+        const scale = width / Buffer.from(calibration.data, 'base64').readUInt32BE(16);
+        const frame = await cdp.send('Page.captureScreenshot', {
+          format: 'jpeg',
+          quality: 91,
+          clip: { x: 0, y: 0, width, height, scale },
+        });
+        return Buffer.from(frame.data, 'base64');
+      } finally {
+        await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      }
+    } finally {
+      await cdp.detach();
+    }
+  }
+
+  /** Worst text contrast with each translucent HUD panel over pure sun or deep shade. */
+  async cadenceContrast(): Promise<number> {
+    const ratios = await Promise.all(
+      [[this.cadence, this.power] as const, [this.intervalTargets, this.interval] as const].map(
+        async ([text, panel]) => {
+          const background = await panel.evaluate(
+            (element) => getComputedStyle(element).backgroundColor,
+          );
+          return text.evaluate((element, glass) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 1;
+            const ctx = canvas.getContext('2d')!;
+            function luminance() {
+              const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (byte) => {
+                const c = byte / 255;
+                return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+              });
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            }
+            return Math.min(
+              ...['white', 'black'].map((scene) => {
+                for (const paint of [scene, glass]) {
+                  ctx.fillStyle = paint;
+                  ctx.fillRect(0, 0, 1, 1);
+                }
+                const base = luminance();
+                ctx.fillStyle = getComputedStyle(element).color;
+                ctx.fillRect(0, 0, 1, 1);
+                const ink = luminance();
+                return (Math.max(ink, base) + 0.05) / (Math.min(ink, base) + 0.05);
+              }),
+            );
+          }, background);
+        },
+      ),
+    );
+    return Math.min(...ratios);
   }
 
   async open(mapId: string, query: string): Promise<void> {

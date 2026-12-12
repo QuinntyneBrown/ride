@@ -3,6 +3,7 @@ import { zoncolanOvaroCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Climb from Ovaro through the Monte Zoncolan galleries to the summit crowd'
     await capture('../docs/screenshots/monte-zoncolan/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'finish' || name === 'ovaro')) {
       const asset = name === 'finish' ? 'monte-zoncolan-photo.jpg' : 'monte-zoncolan.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(180);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

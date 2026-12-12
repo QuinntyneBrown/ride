@@ -3,6 +3,7 @@ import { miamiCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride the rain-wet neon of Ocean Drive from the Colony to the Brickell skyl
     await capture('../docs/screenshots/miami-neon-nights/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'skyline' || name === 'colony')) {
       const asset = name === 'skyline' ? 'miami-neon-nights-photo.jpg' : 'miami-neon-nights.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

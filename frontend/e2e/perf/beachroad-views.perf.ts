@@ -2,6 +2,7 @@ import { beachRoadCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -52,11 +53,7 @@ test('Ride past the Brighton boxes, club bunch and St Kilda Pier', async ({
     });
     if (version === 'after' && (name === 'pier' || name === 'sunset')) {
       const asset = name === 'pier' ? 'beach-road-melbourne-photo.jpg' : 'beach-road-melbourne.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + asset,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility:hidden !important; }',
-      });
+      await saveChasePreview(race, asset);
     }
     const current = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(current + 1000);

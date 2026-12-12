@@ -1,5 +1,11 @@
 # Render the race world
 
+## Course preview capture (#2667)
+
+The Home Race tiles and Map Select rows use the catalogue thumbnail. Next ride and Race Setup use the full photo. Both views come from the course’s Low WebGL 2 chase camera. Each course chooses two landmarks in its opt-in views script. At each landmark, check that cadence and both targets are visible and the text contrast reaches 4.5 to 1 over both white and black scenery. Capture only the scene at the viewport scale. Always restore the panels and detach the capture session. Keep buttons and the route profile in HTML and SVG outside the JPEG.
+
+Use the Caribana band and waterfront for the offline check. Cache the app, start a solo race, cut the network and ride a 400 m fixture through both landmarks to Results. The rider sees the pending XP message. The full catalogue course keeps its original distance.
+
 ## Shared rider finishes (#2668)
 
 Load neutral WebP detail alongside the baked body. Reuse the original colours if a map is missing. Modulate only the shorts, helmet shell and tyre on existing meshes, using coordinates fixed to the resting geometry. Share the maps across riders and release them with the body. Check the Low WebGL 2 chase view against the Ibiza grid with the same clock, camera and rider. Keep the initial bundle unchanged and the baked hand and foot contacts within 4 mm.

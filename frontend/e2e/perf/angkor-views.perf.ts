@@ -2,6 +2,7 @@ import { angkorCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -51,11 +52,7 @@ test('Angkor Wat across the moat, the South Gate and the roots of Ta Prohm', asy
     });
     if (version === 'after' && (name === 'moat' || name === 'gate')) {
       const asset = name === 'moat' ? 'angkor-temples-photo.jpg' : 'angkor-temples.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + asset,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility:hidden !important; }',
-      });
+      await saveChasePreview(race, asset);
     }
     const current = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(current + 1000);

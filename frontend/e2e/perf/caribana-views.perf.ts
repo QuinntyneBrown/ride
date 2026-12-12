@@ -3,6 +3,7 @@ import { caribanaCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -52,12 +53,7 @@ test('Ride Lake Shore Boulevard through the Toronto Caribbean Carnival', async (
       (name === 'band' || name === 'waterfront')
     ) {
       const asset = name === 'band' ? 'caribana-parade-photo.jpg' : 'caribana-parade.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   // Move from recovery into the first 113 rpm effort with the normal HUD visible.

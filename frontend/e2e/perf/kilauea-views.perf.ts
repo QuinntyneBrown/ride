@@ -3,6 +3,7 @@ import { kilaueaCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride Crater Rim Drive to the glow of Halemaʻumaʻu', async ({
     await capture('../docs/screenshots/kilauea-lava-road/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'sunset' || name === 'flows')) {
       const asset = name === 'sunset' ? 'kilauea-lava-road-photo.jpg' : 'kilauea-lava-road.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

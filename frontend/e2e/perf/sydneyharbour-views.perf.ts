@@ -3,6 +3,7 @@ import { sydneyHarbourCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -64,12 +65,7 @@ test('Ride the Sydney Harbour Bridge under the New Year fireworks', async ({
     if (version === 'after' && (name === 'luna' || name === 'quay')) {
       const asset =
         name === 'luna' ? 'sydney-harbour-fireworks-photo.jpg' : 'sydney-harbour-fireworks.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

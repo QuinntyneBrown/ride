@@ -3,6 +3,7 @@ import { mulhollandCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride the Hollywood Hills ridge between the Los Angeles basin and San Ferna
     await capture('../docs/screenshots/mulholland-drive/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'overlook' || name === 'ridge')) {
       const asset = name === 'overlook' ? 'mulholland-drive-photo.jpg' : 'mulholland-drive.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

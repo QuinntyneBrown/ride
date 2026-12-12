@@ -78,6 +78,10 @@ export class HomePage {
     return this.tiles.filter({ hasText: name });
   }
 
+  tileImage(name: string): Locator {
+    return this.tile(name).locator('img.map-tile__image');
+  }
+
   /** Whether anything on the page reaches past the viewport's right edge. */
   overflows(): Promise<boolean> {
     return this.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
