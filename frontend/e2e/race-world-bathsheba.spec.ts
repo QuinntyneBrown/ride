@@ -86,6 +86,12 @@ test.describe('East Coast Road tablet', () => {
     await page.clock.runFor(100);
     await expect(race.interval).toContainText('Target resistance 15');
     await expect(race.resistance).toHaveAccessibleName('Resistance 11 of 32');
+    await race.lower.tap();
+    await page.clock.runFor(100);
+    await expect(race.interval).toContainText('Target resistance 14');
+    await race.pause.tap();
+    await page.clock.runFor(100);
+    await expect(race.resume).toBeVisible();
   });
   for (const reduced of [false, true]) {
     test(
@@ -114,6 +120,7 @@ test.describe('East Coast Road tablet', () => {
           await page.clock.runFor(128);
           const crest = await worldRide.reefCrest();
           let before = await worldRide.courseBike();
+          const start = before.metres;
           for (let i = 0; i < 8; i++) {
             await page.clock.runFor(96);
             const bike = await worldRide.courseBike();
@@ -124,15 +131,14 @@ test.describe('East Coast Road tablet', () => {
             const ankle =
               0.09 - 0.1725 * Math.sin(a) + 0.085 * Math.sin(pitch) + 0.115 * Math.cos(pitch);
             expect(Math.abs(bike.ankleZ - ankle)).toBeLessThan(0.004);
-            expect(
-              Math.sin(
-                bike.wheelRadians - before.wheelRadians - (bike.metres - before.metres) / 0.34,
-              ),
-            ).toBeCloseTo(0, 4);
+            const slip =
+              bike.wheelRadians - before.wheelRadians - (bike.metres - before.metres) / 0.34;
+            expect(Math.atan2(Math.sin(slip), Math.cos(slip))).toBeCloseTo(0, 4);
             expect(Math.abs(bike.lean)).toBeLessThan(0.35);
             expect(bike.rearTyreY * 768).toBeLessThan(route!.y - 12);
             before = bike;
           }
+          if (rpm) expect(before.metres).toBeGreaterThan(start);
           if (reduced) expect(await worldRide.reefCrest()).toBe(crest);
         }
       },

@@ -257,6 +257,12 @@ The same step updates **% complete** in [`detailed-journeys.md`](detailed-journe
 
 ## Log
 
+### Bathsheba · #2470 (2026-12-12)
+
+- L38 and L43 kept the captures aligned. Jumping directly from the warm-up to 7:01 skipped the climb cue because both stages request level 14. Visit recovery at level 11 first, then step the clock after the control input.
+- L41 exposed the mismatch between bike cadence and pedal rotation. Check the angle over known intervals independently of wheel travel, then project the tyre against the actual route panel.
+- The first revised Soup Bowl capture showed a palm crossing the enlarged rock. Move the tree inland and compare at the same ride time before measuring performance.
+
 ### Caribana Parade · #2487 (2026-12-12)
 
 - L38 and L43 saved time. Advancing the simulated clock after touch and keyboard actions let the HUD render before checking the result.
