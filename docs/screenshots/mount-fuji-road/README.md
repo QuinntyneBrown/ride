@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Fifth station arrival | 12410 m | 0.12 km to 0.95 km | 120.46 | 120.00 | 9.5 ms | 16.0 ms | 92 |
 
 Reproduce from the frontend workspace with `npm run perf -- fuji-tablet --headed`.
+
+## Rider and camera review (#2514)
+
+The Fuji riding preview shows the trees and the station approach. The first camera adjustment cleared the tyre but cropped the summit behind the race header. A smaller vertical shift and wider lens keep the crest in view over the station, with the wheel on the centre marking.
+
+Compare the [course brief](../../worlds/fuji/README.md), [credited photographs and game views](../../worlds/fuji/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=kcyupIWTY1M). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2514-before-opening.jpg) | [After](2514-after-opening.jpg) |
+| Busy section near 12,910 m | [Before](2514-before-busy.jpg) | [After](2514-after-busy.jpg) |
+| First work interval | [Before](2514-before-effort.jpg) | [After](2514-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

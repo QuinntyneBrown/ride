@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Panorama turnout | 6570 m | 0.12 km to 0.95 km | 120.46 | 120.00 | 9.6 ms | 15.2 ms | 34 |
 
 Reproduce from the frontend workspace with `npm run perf -- giza-tablet --headed`.
+
+## Rider and camera review (#2519)
+
+The panorama drive shows the space between the pyramids across the plateau. The road and the long diagonal shadow now meet at a visible contact patch. The distant pyramids are small at the turnout but remain visible between the panels.
+
+Compare the [course brief](../../worlds/giza/README.md), [credited photographs and game views](../../worlds/giza/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=-nWMJc3mcm0). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2519-before-opening.jpg) | [After](2519-after-opening.jpg) |
+| Busy section near 6,820 m | [Before](2519-before-busy.jpg) | [After](2519-after-busy.jpg) |
+| First work interval | [Before](2519-before-effort.jpg) | [After](2519-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

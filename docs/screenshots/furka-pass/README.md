@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Belvédère hairpin and postbus | 11940 m | 0.12 km to 0.95 km | 120.41 | 120.00 | 9.6 ms | 13.4 ms | 66 |
 
 Reproduce from the frontend workspace with `npm run perf -- furka-tablet --headed`.
+
+## Rider and camera review (#2515)
+
+The Gletsch drive shows oncoming vehicles filling the bends. The longer view shows both road edges as the rider passes the hotel and the yellow sign. In the original grid view the route panel hid the wheel and much of the frame.
+
+Compare the [course brief](../../worlds/furka/README.md), [credited photographs and game views](../../worlds/furka/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=1w1qjPz51OI). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2515-before-opening.jpg) | [After](2515-after-opening.jpg) |
+| Busy section near 12,280 m | [Before](2515-before-busy.jpg) | [After](2515-after-busy.jpg) |
+| First work interval | [Before](2515-before-effort.jpg) | [After](2515-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

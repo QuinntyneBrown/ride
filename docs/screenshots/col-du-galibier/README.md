@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Summit tunnel, fans and flags | 17790 m | 0.12 km to 0.95 km | 119.07 | 118.98 | 9.7 ms | 327.2 ms | 83 |
 
 Reproduce from the frontend workspace with `npm run perf -- galibier-tablet --headed`.
+
+## Rider and camera review (#2516)
+
+The Galibier cycling preview shows the rider against a bare slope. At the tunnel fork the light edge of the snow wall leads into the bend. The new view shows the tyre on the dark road all the way up to the turn.
+
+Compare the [course brief](../../worlds/galibier/README.md), [credited photographs and game views](../../worlds/galibier/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=fLzT8pY1USg). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2516-before-opening.jpg) | [After](2516-after-opening.jpg) |
+| Busy section near 18,420 m | [Before](2516-before-busy.jpg) | [After](2516-after-busy.jpg) |
+| First work interval | [Before](2516-before-effort.jpg) | [After](2516-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

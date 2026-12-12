@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Merchant City crowd and rain | 9050 m | 0.12 km to 0.95 km | 120.11 | 120.00 | 9.5 ms | 17.0 ms | 46 |
 
 Reproduce from the frontend workspace with `npm run perf -- glasgow-tablet --headed`.
+
+## Rider and camera review (#2520)
+
+The Glasgow race preview shows how close the riders are to the barriers. The revised grid view keeps the George Square frontage visible. At the barriers the wet centre marking and the spray below the bicycle are clear of the controls.
+
+Compare the [course brief](../../worlds/glasgow/README.md), [credited photographs and game views](../../worlds/glasgow/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=vdmGFjRy4qM). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2520-before-opening.jpg) | [After](2520-after-opening.jpg) |
+| Busy section near 9,240 m | [Before](2520-before-busy.jpg) | [After](2520-after-busy.jpg) |
+| First work interval | [Before](2520-before-effort.jpg) | [After](2520-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

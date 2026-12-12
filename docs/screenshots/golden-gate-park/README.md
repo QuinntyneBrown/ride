@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Spreckels Lake to Bison Paddock | 3200 m | 0.12 km to 0.95 km | 120.65 | 119.99 | 9.6 ms | 29.9 ms | 65 |
 
 Reproduce from the frontend workspace with `npm run perf -- goldengate-tablet --headed`.
+
+## Rider and camera review (#2522)
+
+The park ride preview shows a tree-lined road. The change exposes the tyre against the fog-muted pavement near the paddock while keeping the line of trees in sight. The original controls covered the contact shadow.
+
+Compare the [course brief](../../worlds/goldengate/README.md), [credited photographs and game views](../../worlds/goldengate/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=2UYfSnBeh1E). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2522-before-opening.jpg) | [After](2522-after-opening.jpg) |
+| Busy section near 4,020 m | [Before](2522-before-busy.jpg) | [After](2522-after-busy.jpg) |
+| First work interval | [Before](2522-before-effort.jpg) | [After](2522-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
