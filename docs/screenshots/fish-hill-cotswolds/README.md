@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Beech cutting and A44 bends | 3500 m | 0.12 km to 0.95 km | 120.44 | 120.00 | 9.6 ms | 16.4 ms | 35 |
 
 Reproduce from the frontend workspace with `npm run perf -- fishhill-tablet --headed`.
+
+## Rider and camera review (#2513)
+
+The Broadway walk shows honey-coloured walls close to the road. The original opening hid the bicycle behind the route panel. The new framing reveals the full rider from the village to the wooded cutting and shows the lean into the work interval.
+
+Compare the [course brief](../../worlds/fishhill/README.md), [credited photographs and game views](../../worlds/fishhill/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=2gSdZhmmYEw). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2513-before-opening.jpg) | [After](2513-after-opening.jpg) |
+| Busy section near 3,720 m | [Before](2513-before-busy.jpg) | [After](2513-after-busy.jpg) |
+| First work interval | [Before](2513-before-effort.jpg) | [After](2513-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

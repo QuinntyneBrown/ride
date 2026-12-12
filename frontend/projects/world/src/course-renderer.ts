@@ -356,6 +356,18 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['edinburgh', 5.1],
   ['engadin', 5.55],
   ['etna', 5.2],
+  ['fens', 4.65],
+  ['fishhill', 4.85],
+  ['fuji', 5.4],
+  ['furka', 4.85],
+  ['galibier', 4.85],
+  ['gardena', 4.85],
+  ['ghent', 5.4],
+  ['giza', 4.25],
+  ['glasgow', 4.25],
+  ['glastonbury', 4.25],
+  ['goldengate', 4.25],
+  ['grandcanyon', 4.25],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
@@ -2947,7 +2959,6 @@ export class CourseRenderer implements WorldRenderer {
         this.fen = fen;
         this.disposables.push(fen);
         this.scene.add(fen.group);
-        this.camera.setViewOffset(1, 1, 0, 0.025, 1, 1);
         fen.at(0, 0);
       }
       if (this.course.file.id === 'fishhill') {
@@ -2961,7 +2972,6 @@ export class CourseRenderer implements WorldRenderer {
         this.escarpment = hills;
         this.disposables.push(hills);
         this.scene.add(hills.group);
-        this.camera.setViewOffset(1, 1, 0, 0.025, 1, 1);
         hills.at(0, 0);
       }
       if (this.course.file.id === 'fuji') {
@@ -2973,11 +2983,13 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.subaru = hills;
+        // Keep the summit below the race header at Fifth Station.
+        this.camera.fov = 62;
+        this.camera.setViewOffset(1, 1, 0, 0.11, 1, 1);
         this.camera.far = 19500;
         this.camera.updateProjectionMatrix();
         this.disposables.push(hills);
         this.scene.add(hills.group);
-        this.camera.setViewOffset(1, 1, 0, 0.025, 1, 1);
         hills.at(0, 0);
       }
       if (this.course.file.id === 'furka') {
@@ -2993,7 +3005,6 @@ export class CourseRenderer implements WorldRenderer {
         this.camera.updateProjectionMatrix();
         this.disposables.push(hills);
         this.scene.add(hills.group);
-        this.camera.setViewOffset(1, 1, 0, 0.025, 1, 1);
         hills.at(0, 0);
       }
       if (this.course.file.id === 'galibier') {
@@ -3009,7 +3020,6 @@ export class CourseRenderer implements WorldRenderer {
         this.camera.updateProjectionMatrix();
         this.disposables.push(hills);
         this.scene.add(hills.group);
-        this.camera.setViewOffset(1, 1, 0, 0.025, 1, 1);
         hills.at(0, 0);
       }
       if (this.course.file.id === 'gardena') {
@@ -3025,7 +3035,6 @@ export class CourseRenderer implements WorldRenderer {
         this.camera.updateProjectionMatrix();
         this.disposables.push(hills);
         this.scene.add(hills.group);
-        this.camera.setViewOffset(1, 1, 0, 0.025, 1, 1);
         hills.at(0, 0);
       }
       let gizaMaterials: Record<string, Material> | undefined;
@@ -3035,7 +3044,6 @@ export class CourseRenderer implements WorldRenderer {
         const surfaces = gizaSurfaces();
         gizaMaterials = surfaces.materials;
         this.disposables.push(surfaces);
-        this.camera.setViewOffset(1, 1, 0, 0.045, 1, 1);
       }
       if (this.course.file.id === 'glasgow') {
         const { glasgowCircuit } = await import('./glasgow-circuit');
@@ -3043,7 +3051,6 @@ export class CourseRenderer implements WorldRenderer {
         this.championship = glasgowCircuit(this.course);
         this.scene.add(this.championship.group);
         this.disposables.push(this.championship);
-        this.camera.setViewOffset(1, 1, 0, 0.075, 1, 1);
       }
       if (this.course.file.id === 'glastonbury') {
         const { glastonburyFestival } = await import('./glastonbury-festival');
@@ -3566,7 +3573,6 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.arena = arena;
         // In the Kuipke the next bend is only metres away. Leave room above it for the stands and roof.
-        this.camera.clearViewOffset();
         this.camera.fov = 68;
         this.camera.updateProjectionMatrix();
         this.scene.add(this.arena.group);
@@ -5235,25 +5241,7 @@ export class CourseRenderer implements WorldRenderer {
     );
     const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
-    const distance = this.fen
-      ? 4.4
-      : this.escarpment
-        ? 4.45
-        : this.subaru
-          ? 4.45
-          : this.furka
-            ? 4.45
-            : this.galibier
-              ? 4.45
-              : this.gardena
-                ? 4.45
-                : this.arena
-                  ? 3.8
-                  : this.malecon
-                    ? 5.5
-                    : this.dam
-                      ? 4.5
-                      : CAMERA_BACK;
+    const distance = this.malecon ? 5.5 : this.dam ? 4.5 : CAMERA_BACK;
     const eye = this.marinaBoats
       ? 2.55
       : this.street

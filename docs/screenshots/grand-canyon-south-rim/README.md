@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Navajo Point viewpoint | 9850 m | 0.12 km to 0.95 km | 120.60 | 119.93 | 9.6 ms | 33.8 ms | 90 |
 
 Reproduce from the frontend workspace with `npm run perf -- grandcanyon-tablet --headed`.
+
+## Rider and camera review (#2523)
+
+The South Rim preview shows how the viewpoints open out beyond the trees. At Navajo Point the revised view shows the rider on the double yellow line, with the canyon wall and the vehicle ahead still in sight.
+
+Compare the [course brief](../../worlds/grandcanyon/README.md), [credited photographs and game views](../../worlds/grandcanyon/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=NlAcXy9MtZs). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2523-before-opening.jpg) | [After](2523-after-opening.jpg) |
+| Busy section near 10,160 m | [Before](2523-before-busy.jpg) | [After](2523-after-busy.jpg) |
+| First work interval | [Before](2523-before-effort.jpg) | [After](2523-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

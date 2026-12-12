@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Sella hairpins and cyclists | 4950 m | 0.12 km to 0.95 km | 120.12 | 120.00 | 9.8 ms | 15.8 ms | 130 |
 
 Reproduce from the frontend workspace with `npm run perf -- gardena-tablet --headed`.
+
+## Rider and camera review (#2517)
+
+The Gardena drive shows traffic framed by rock towers. The original controls hid the bike beneath the jersey. The revised view keeps the riders ahead visible on the approach to the hairpin and shows the contact patch as the road pitches up.
+
+Compare the [course brief](../../worlds/gardena/README.md), [credited photographs and game views](../../worlds/gardena/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=PEd9nnScU1o). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2517-before-opening.jpg) | [After](2517-after-opening.jpg) |
+| Busy section near 5,430 m | [Before](2517-before-busy.jpg) | [After](2517-after-busy.jpg) |
+| First work interval | [Before](2517-before-effort.jpg) | [After](2517-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

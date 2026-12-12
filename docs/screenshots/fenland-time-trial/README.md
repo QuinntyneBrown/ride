@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Great Ouse bank and crossing | 10350 m | 0.12 km to 0.95 km | 120.45 | 120.00 | 9.6 ms | 17.3 ms | 41 |
 
 Reproduce from the frontend workspace with `npm run perf -- fens-tablet --headed`.
+
+## Rider and camera review (#2512)
+
+The fenland ride preview shows level water and narrow lanes. The high eye line keeps the distant vanishing point between the two panels. On the Great Ouse crossing the new camera shows the road surface below the tyre and water on both sides.
+
+Compare the [course brief](../../worlds/fens/README.md), [credited photographs and game views](../../worlds/fens/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=M6aTgYHturc). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2512-before-opening.jpg) | [After](2512-after-opening.jpg) |
+| Busy section near 10,720 m | [Before](2512-before-busy.jpg) | [After](2512-after-busy.jpg) |
+| First work interval | [Before](2512-before-effort.jpg) | [After](2512-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

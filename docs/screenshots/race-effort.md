@@ -33,6 +33,12 @@ On all 12 grids the original contact point fell below the 768 px viewport, at 81
 
 Seven roads use the standard 4.25 m distance. Cypress follows at 4.4 m and eases back another 1.2 m as the eye rises 0.52 m at the overlooks. Reduced motion suppresses both changes. Dubai, Edinburgh, Engadin and Etna retain their elevated eye heights and follow at 5.35, 5.1, 5.55 and 5.2 m respectively. All use the standard 19% lens shift.
 
+## Fenland through Grand Canyon
+
+The original 12 grids projected the rear contact point 822 to 993 px down a 768 px screen. All 12 revised cameras cleared the route panel, including both banks and the Madison change at the Kuipke. The wider Ghent lens and 7.5 m look-ahead keep the next bend in view. The first revision on Fuji clipped the summit behind the header. With the 62 degree lens, 11% shift and 5.4 m following distance, sky separates the summit and header at Fifth Station.
+
+All 12 stage, control and audio checks passed, including the dedicated Ghent Six-Day track. The crank checks cover Fish Hill at 50 and 100 rpm, Ghent at 80 and 120 rpm and Glastonbury at 65 and 104 rpm. All 48 movement, pause and viewpoint tests passed. Fuji passed its clearance, stage and three movement checks again with the revised lens.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.

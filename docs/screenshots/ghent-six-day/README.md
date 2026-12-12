@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Madison change and crowded banking | 2040 m | 0.12 km to 0.95 km | 120.26 | 120.00 | 9.6 ms | 17.0 ms | 64 |
 
 Reproduce from the frontend workspace with `npm run perf -- ghent-tablet --headed`.
+
+## Rider and camera review (#2518)
+
+The Kuipke preview shows how close the stands are to the painted boards. The old camera cut off the bicycle on both banks. The 68 degree lens and short look-ahead still follow the curve, with the rear wheel now visible beside the blue apron.
+
+Compare the [course brief](../../worlds/ghent/README.md), [credited photographs and game views](../../worlds/ghent/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=7qqSmiSJLPc). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2518-before-opening.jpg) | [After](2518-after-opening.jpg) |
+| Busy section near 2,040 m | [Before](2518-before-busy.jpg) | [After](2518-after-busy.jpg) |
+| First work interval | [Before](2518-before-effort.jpg) | [After](2518-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
