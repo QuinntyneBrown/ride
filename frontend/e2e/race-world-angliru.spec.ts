@@ -1,12 +1,9 @@
 // L2-064. The flag at the lower climb flutters with the race clock.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { angliruCourseMap } from './fixtures/course';
-import { ECHELON_NOTIFY, resistanceFrame, workoutFrame, echelonBike } from './fixtures/echelon';
+import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from './fixtures/echelon';
 import { startRace } from './fixtures/race';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('the Asturian flag flutters beside the climb and rests on pause', async ({
   api,
@@ -14,19 +11,7 @@ test('the Asturian flag flutters beside the climb and rests on pause', async ({
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [angliruCourseMap]);
-  api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [angliruCourseMap.id] });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  const row = maps.row(angliruCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(angliruCourseMap, 0, { api, bluetooth, page, worldRide });
   const samples: number[] = [];
   await expect
     .poll(async () => {

@@ -33,9 +33,11 @@ export default defineConfig({
   reporter: process.env['CI'] ? 'github' : 'list',
   use: {
     ...devices['Desktop Chrome'],
-    // On Windows ARM64 the headless shell uses SwiftShader. Full Chromium in
-    // headless mode uses the same D3D11 device as the headed tablet benchmark.
-    ...(process.platform === 'win32' && process.arch === 'arm64' ? { channel: 'chromium' } : {}),
+    // Select the tablet benchmark's native GPU while retaining the headless
+    // shell's installability checks. Windows ARM64 otherwise uses SwiftShader.
+    ...(process.platform === 'win32' && process.arch === 'arm64'
+      ? { launchOptions: { args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu'] } }
+      : {}),
     baseURL: `http://localhost:${port}`,
     locale: 'en-US',
     timezoneId: 'UTC',

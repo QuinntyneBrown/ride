@@ -15,7 +15,10 @@ interface RaceFixtures {
   worldRide: WorldRideProbe;
 }
 
-type Course = { id: string; name: string };
+interface Course {
+  id: string;
+  name: string;
+}
 type Landmark = [actor: string, metres: number, part: string];
 
 export async function enterCourse(
@@ -35,6 +38,9 @@ export async function enterCourse(
   const setup = new RaceSetupPage(page);
   await setup.mode('Your best time').click();
   await setup.start.click();
+  // Loading the GLB, compiling shaders and measuring the display precede
+  // the first submitted frame. Only then should the HUD identify the backend.
+  await expect.poll(() => worldRide.courseMetres(), { timeout: 20_000 }).toBeDefined();
   await expect(race.backend).toBeVisible();
   return race;
 }
