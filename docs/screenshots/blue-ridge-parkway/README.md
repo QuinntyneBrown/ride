@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Mabry Mill pond and wheel | 5950 m | 0.11 km to 0.95 km | 120.54 | 120.00 | 9.6 ms | 12.5 ms | 32 |
 
 Reproduce from the frontend workspace with `npm run perf -- blueridge-tablet --headed`.
+
+## Rider and camera review (#2477)
+
+The Parkway previews and the credited autumn photographs show trees framing a long horizon. The new view exposes the yellow lines behind the wheel. At the pond the mill stays to the right of the jersey and the bend remains in view.
+
+Compare the [course brief](../../worlds/blueridge/README.md), [credited photographs and game views](../../worlds/blueridge/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=nb2ndK0MWCo). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2477-before-opening.jpg) | [After](2477-after-opening.jpg) |
+| Busy section near 6,150 m | [Before](2477-before-busy.jpg) | [After](2477-after-busy.jpg) |
+| First work interval | [Before](2477-before-effort.jpg) | [After](2477-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

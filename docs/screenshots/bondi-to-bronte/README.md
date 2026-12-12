@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Waverley coastal boardwalk | 4110 m | 0.12 km to 0.95 km | 120.73 | 120.00 | 9.5 ms | 14.5 ms | 19 |
 
 Reproduce from the frontend workspace with `npm run perf -- bondi-tablet --headed`.
+
+## Rider and camera review (#2478)
+
+The coastal walk previews show a narrow path with pedestrians between the rider and surf. The wider frame shows the board joints beneath the tyres and the rail continuing around the bend. A passing walker appears on the right at the work transition, clear of the rider.
+
+Compare the [course brief](../../worlds/bondi/README.md), [credited photographs and game views](../../worlds/bondi/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=B3SdOe1ir7c). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2478-before-opening.jpg) | [After](2478-after-opening.jpg) |
+| Busy section near 4,320 m | [Before](2478-before-busy.jpg) | [After](2478-after-busy.jpg) |
+| First work interval | [Before](2478-before-effort.jpg) | [After](2478-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

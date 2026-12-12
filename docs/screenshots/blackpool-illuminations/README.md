@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Blackpool Tower crowds | 1020 m | 0.12 km to 0.96 km | 120.41 | 120.00 | 9.7 ms | 15.6 ms | 28 |
 
 Reproduce from the frontend workspace with `npm run perf -- blackpool-tablet --headed`.
+
+## Rider and camera review (#2475)
+
+The evening preview shows the strings of lights above the seafront. At the grid the crossing stripes now lead past the whole rear wheel. The Tower approach still has low contrast between the tyres and dark tarmac, but the red jersey is distinct from the tram route and the gold ghost.
+
+Compare the [course brief](../../worlds/blackpool/README.md), [credited photographs and game views](../../worlds/blackpool/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=30Lgro_eQFM). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2475-before-opening.jpg) | [After](2475-after-opening.jpg) |
+| Busy section near 1,100 m | [Before](2475-before-busy.jpg) | [After](2475-after-busy.jpg) |
+| First work interval | [Before](2475-before-effort.jpg) | [After](2475-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Chairlift and grazing pasture | 4960 m | 0.12 km to 0.95 km | 120.25 | 119.92 | 10.2 ms | 64.3 ms | 160 |
 
 Reproduce from the frontend workspace with `npm run perf -- campolongo-tablet --headed`.
+
+## Rider and camera review (#2486)
+
+The cycling preview and credited views show pasture opening out beyond the forest. The new frame shows the tyre against the road as the rider leans through the work transition. The chairlift is easier to see in the earlier piste views above.
+
+Compare the [course brief](../../worlds/campolongo/README.md), [credited photographs and game views](../../worlds/campolongo/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=ZKCXz_ZKOHc). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2486-before-opening.jpg) | [After](2486-after-opening.jpg) |
+| Busy section near 5,100 m | [Before](2486-before-busy.jpg) | [After](2486-after-busy.jpg) |
+| First work interval | [Before](2486-before-effort.jpg) | [After](2486-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

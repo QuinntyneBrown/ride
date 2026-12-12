@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Knot bridge and upper loop | 9650 m | 0.12 km to 0.95 km | 118.54 | 118.42 | 12.2 ms | 99.7 ms | 63 |
 
 Reproduce from the frontend workspace with `npm run perf -- calobra-tablet --headed`.
+
+## Rider and camera review (#2485)
+
+The climb preview shows the view from the handlebars. The credited photographs give the clearer view of the knot. Even the existing wide lens placed the tyre at 642 px at the start. Moving back from 5.5 m to 6.9 m keeps the bridge arch above the rider and exposes the road below the wheel. The 2.1 m eye height, unshifted horizon and 24 m look-ahead stay unchanged.
+
+Compare the [course brief](../../worlds/calobra/README.md), [credited photographs and game views](../../worlds/calobra/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=hhmNzZxSfvA). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2485-before-opening.jpg) | [After](2485-after-opening.jpg) |
+| Busy section near 9,810 m | [Before](2485-before-busy.jpg) | [After](2485-after-busy.jpg) |
+| First work interval | [Before](2485-before-effort.jpg) | [After](2485-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

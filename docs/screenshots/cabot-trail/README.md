@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Pleasant Bay fishing harbour | 23900 m | 0.12 km to 0.95 km | 120.07 | 119.42 | 10.1 ms | 59.7 ms | 29 |
 
 Reproduce from the frontend workspace with `npm run perf -- cabot-tablet --headed`.
+
+## Rider and camera review (#2484)
+
+The video previews mostly show the presenters. The credited route photographs better establish the coastline and bends. At Pleasant Bay the new view puts the double centre line beneath the wheel and leaves the water visible past the ghost.
+
+Compare the [course brief](../../worlds/cabot/README.md), [credited photographs and game views](../../worlds/cabot/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=d6EuPYe1FtI). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2484-before-opening.jpg) | [After](2484-after-opening.jpg) |
+| Busy section near 24,100 m | [Before](2484-before-busy.jpg) | [After](2484-after-busy.jpg) |
+| First work interval | [Before](2484-before-effort.jpg) | [After](2484-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

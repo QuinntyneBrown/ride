@@ -24,3 +24,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Turn Four into the bricks | 3370 m | 0.12 km to 0.95 km | 120.43 | 120.00 | 9.7 ms | 19.0 ms | 41 |
 
 Reproduce from the frontend workspace with `npm run perf -- brickyard-tablet --headed`.
+
+## Rider and camera review (#2480)
+
+The historical onboard preview shows how the stands frame the turn into the front straight. The new framing keeps the shadow and both wheels visible on the grey surface. The stands to the right and the line toward the bricks stay clear of the rider.
+
+Compare the [course brief](../../worlds/brickyard/README.md), [credited photographs and game views](../../worlds/brickyard/SOURCES.md) and three preview frames from [location footage](https://www.youtube.com/watch?v=NWRDrvgKmSk). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2480-before-opening.jpg) | [After](2480-after-opening.jpg) |
+| Busy section near 3,650 m | [Before](2480-before-busy.jpg) | [After](2480-after-busy.jpg) |
+| First work interval | [Before](2480-before-effort.jpg) | [After](2480-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
