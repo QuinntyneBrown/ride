@@ -25,6 +25,7 @@ const KINDS: Record<SegmentKind, { label: string; noun: string }> = {
 })
 export class RaceInterval {
   readonly segments = input.required<readonly Segment[]>();
+  readonly targetResistance = input<number | null>(null);
   readonly index = input.required<number>();
   /** Seconds left in the segment; the countdown shows them rounded up, so it agrees with the race clock. */
   readonly remaining = input.required<number>();

@@ -3257,6 +3257,7 @@ export class ThreeWorldRenderer implements WorldRenderer {
     { length: AHEAD + BEHIND + 1 },
     () => ({ metres: 0, height: 0, grade: 0 }),
   );
+  private readonly tyre = new Vector3();
   private readonly cameraEye = { x: 0, z: 0 };
   private readonly cameraLook = { x: 0, z: 0 };
   private readonly lampAt = { x: 0, z: 0 };
@@ -3502,6 +3503,10 @@ export class ThreeWorldRenderer implements WorldRenderer {
     if (!this.renderer || width === 0 || height === 0) return;
     this.renderer.setPixelRatio(Math.min(pixelRatio, 2));
     this.renderer.setSize(width, height, false);
+    // Shift the composition rather than steepening the camera angle on rolling rises.
+    if (this.world?.id === 'caribana') {
+      this.camera.setViewOffset(width, height, 0, height * 0.105, width, height);
+    }
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   }
@@ -3574,13 +3579,16 @@ export class ThreeWorldRenderer implements WorldRenderer {
     // The bike rocks under the pedal strokes and leans into a bend: right on a right-hander.
     const riderGrade = ahead[0]?.grade ?? 0;
     if (this.kit && 'roll' in this.kit) this.kit.roll(frame.s);
-    this.you?.pose(
-      frame.reducedMotion ? 0 : frame.crank,
-      -lean(world, frame.s, speed),
-      standing(riderGrade),
-    );
+    const crank = frame.reducedMotion ? 0 : frame.crank;
+    this.you?.pose(crank, -lean(world, frame.s, speed), standing(riderGrade));
     // It sits on the road: nose up on a climb, down on a descent.
-    if (this.you) this.you.group.rotation.x = pitch(riderGrade);
+    if (this.you) {
+      this.you.group.rotation.x = pitch(riderGrade);
+      if (this.scenery?.deck) {
+        this.you.group.position.y = this.scenery.deck.height;
+        this.you.group.rotation.x = this.scenery.deck.pitch;
+      }
+    }
     const blur = this.on.has(34) ? Math.min(0.55, speed / 14) : 0;
     for (const disc of this.wheelBlur) {
       disc.visible = blur > 0.02;
@@ -3600,6 +3608,12 @@ export class ThreeWorldRenderer implements WorldRenderer {
     if (this.pipeline) this.pipeline.render();
     else this.renderer.render(this.scene, this.camera);
     if (this.probe) {
+      if (world.id === 'caribana' && this.you) {
+        this.tyre.set(0, 0, 0.5).applyMatrix4(this.you.group.matrixWorld).project(this.camera);
+        this.probe.rearTyreY = (1 - this.tyre.y) / 2;
+      }
+      this.probe.crankRadians = crank;
+      this.probe.laneMarkMetres = this.scenery?.laneMarkMetres;
       this.probe.paradeMetres = this.scenery?.paradeMetres;
       this.probe.drawCalls = this.renderer.info.render.drawCalls;
       this.probe.programs = this.renderer.info.memory.programs;
@@ -3706,10 +3720,6 @@ export class ThreeWorldRenderer implements WorldRenderer {
     const renderer = this.renderer;
     if (!renderer || !tier) return;
     const on = techniquesAt(tier, this.backend, this.reducedMotion);
-    if (this.world?.id === 'caribana') {
-      // Preserve the baked cutout art and the Ride One kit on the low tier.
-      for (const technique of [51, 52, 54]) on.delete(technique);
-    }
     if (this.probe) this.probe.tier = tier;
     this.on = on;
     const look = this.look;
@@ -3776,10 +3786,7 @@ export class ThreeWorldRenderer implements WorldRenderer {
     this.report();
 
     const previous = this.pipeline;
-    // The tablet parade uses baked lighting and alpha-tested art. Draw it directly to avoid
-    // a full-resolution intermediate target and a second full-screen pass on mobile GPUs.
-    this.pipeline =
-      this.world?.id === 'caribana' && tier === 'low' ? null : this.pipelineFor(renderer, on);
+    this.pipeline = this.pipelineFor(renderer, on);
     // A chain swapped in carries history from the last time it was drawn, perhaps the warm-up.
     if (this.pipeline !== previous) this.freshHistory();
   }

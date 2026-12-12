@@ -197,7 +197,8 @@ export class RaceStore {
       : { text: `-${-delta} W`, tone: 'under' };
   });
 
-  readonly cadence = computed(() => formatMetric(this.telemetry.cadence(), 0));
+  readonly pedalCadence = this.telemetry.cadence;
+  readonly cadence = computed(() => formatMetric(this.pedalCadence(), 0));
   /** The bike's own heart rate; the strap joins with its slice (L2-030, L2-031). */
   readonly heart = computed(() => formatMetric(this.telemetry.heartRate(), 0));
   /** The virtual speed in km/h from power, `main`'s formula (L2-059 AC3), or the coast while the bike is lost (L2-070 AC2). */
@@ -255,6 +256,7 @@ export class RaceStore {
   readonly distance = computed(() => (this.ridden() / 1000).toFixed(2));
 
   /** The bike's reported resistance (L2-063 AC1), and whether Lower and Raise can reach it (L2-028 AC4). */
+  readonly targetResistance = this.resistanceControl.target;
   readonly resistance = this.telemetry.resistance;
   readonly canControl = this.resistanceControl.canControl;
 

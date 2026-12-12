@@ -32,6 +32,11 @@ export interface WorldRideProbeReport {
   /** Draw calls in the latest frame, every pass included. */
   drawCalls: number;
   paradeMetres?: number;
+  laneMarkMetres?: number;
+  /** Crank angle sent to the local rider in radians. */
+  crankRadians?: number;
+  /** Rear tyre contact point as a fraction of the viewport height from the top. */
+  rearTyreY?: number;
   /** Shader programs alive. */
   programs: number;
   /** Shader programs alive when the scene had loaded, before its first frame (L2-111 AC10). */

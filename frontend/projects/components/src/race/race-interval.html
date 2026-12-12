@@ -14,6 +14,12 @@
   <svg class="race-interval__track" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
     <rect class="race-interval__fill" [attr.width]="progress()" height="1" />
   </svg>
+  @if (targetResistance(); as target) {
+    <p class="race-interval__targets">
+      <strong>{{ segments()[index()].cadenceAim }} rpm</strong> · Target resistance
+      <strong>{{ target }}</strong>
+    </p>
+  }
   @if (next(); as next) {
     <p class="race-interval__next">
       Next: <span class="race-interval__next-name">{{ next.label }}</span>{{ next.rest }}

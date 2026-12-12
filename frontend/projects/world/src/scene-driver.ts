@@ -6,6 +6,8 @@ export interface SceneInput {
   /** Race distance at the last telemetry tick, including time spent off screen. */
   readonly raceMetres?: number | undefined;
   readonly elapsed: number;
+  /** Measured rpm when the ride supplies it. Zero is coasting. */
+  readonly cadence?: number | null;
   readonly speedKmh: number | null;
   readonly running: boolean;
   readonly reducedMotion: boolean;
@@ -48,7 +50,8 @@ export class SceneDriver {
         this.s += (speedKmh / 3.6) * step;
         this.interpolatedSeconds += step;
       }
-      this.crank = (this.crank + (metres / METRES_PER_TURN) * 2 * Math.PI) % (2 * Math.PI);
+      const turns = input.cadence == null ? metres / METRES_PER_TURN : (input.cadence * dt) / 60;
+      this.crank = (this.crank + turns * 2 * Math.PI) % (2 * Math.PI);
     }
     if (!input.running && input.raceMetres !== undefined) {
       this.s = input.raceMetres;

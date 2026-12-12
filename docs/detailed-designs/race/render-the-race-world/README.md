@@ -363,7 +363,14 @@ security/restrict-third-parties.
 
 The catalogue must expose the historical GCN Training class *Intense Interval Blast*. The existing performance fixture instead copies another map and supplies a Caribana ID. Use the class’s 19 stages for the catalogue, setup, HUD and finish distance. Map Select opens the existing lazy world renderer. The Caribana branch loads the Ride One rider and cadence animation, with the existing chase camera, alternating bends and two rolling rises per 360 m. [Original rider and camera work](https://github.com/QuinntyneBrown/ride/pull/2060)
 
-Low loads `worlds/caribana/caribana-tablet.glb`. The 24 m blocks share geometry and materials and draw up to 160 m ahead. The Toronto skyline uses its own material for a fixed backdrop. Higher tiers load `world-caribana.ts` and its crowd module. The detailed street already marches at 0.6 m/s. Low’s street clock currently does nothing. Keep kerbs, spectators and skyline fixed while moving selected band members with ride time. Register new GPU resources with the owning street and keep the actor count bounded across laps and screen exits.
+All tiers use the baked street in `worlds/caribana/caribana-tablet.glb`. The 24 m blocks draw up to 160 m ahead. Keep the skyline fixed and move the band at 0.6 m/s on the ride clock. Keep geometry and materials bounded and release them with the scene. Restore Low’s ink silhouette on Ride One using the standard outline pass (L2-065 AC4). Compute missing normals once when loading the unlit blocks.
+
+#### Rider sightlines and feedback (#2487)
+
+1. The interval panel pairs the active segment’s cadence aim with the resistance controller’s target. Keep the next stage and the separate bike readings. Allow for the two-row race bar on tablets. Fit the callout between the power and standings panels so Mute cannot intercept touches on the standings title.
+2. Pass measured rpm through the lazy scene inputs to the driver for Caribana. Integrate revolutions over frame time, including zero rpm. Retain speed-based rotation without telemetry. Keep the rig’s baked joint poses, wheel travel and turn lean. Hold the pose for reduced motion.
+3. Frame the chase view with clear space above the route profile. Paint short paired lane marks inside the barricades and ground the tyres with a soft contact patch. Keep the road centre clear. Compare Low at the opening, band and waterfront with the same HUD and distance.
+4. Use the existing world music preference and player for the local parade track. Stop playback on pause, hide and teardown. Preserve the distinct ride sound setting.
 
 | Rider view | Details to check | Reference |
 | --- | --- | --- |

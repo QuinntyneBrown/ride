@@ -21,6 +21,11 @@ export interface WorldRideReport {
   gpuMs: number[] | null;
   /** Longitudinal displacement of the first marching band from its roadside section. */
   paradeMetres?: number;
+  laneMarkMetres?: number;
+  /** Crank angle sent to the local rider in radians. */
+  crankRadians?: number;
+  /** Rear tyre contact point as a fraction of the viewport height from the top. */
+  rearTyreY?: number;
   /** Draw calls in the latest frame, every pass included. */
   drawCalls: number;
   /** Shader programs alive. */
@@ -56,6 +61,14 @@ export interface DrawnRider {
 
 export class WorldRideProbe {
   constructor(private readonly page: Page) {}
+
+  async riderAnkle(): Promise<number | null> {
+    return this.page.evaluate(
+      () =>
+        (window as unknown as { __wzWorldRide?: { course?: { ankleZ?: number } } }).__wzWorldRide
+          ?.course?.ankleZ ?? null,
+    );
+  }
 
   async startAt(metres: number): Promise<void> {
     await this.page.evaluate((from) => {

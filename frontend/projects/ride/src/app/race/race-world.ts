@@ -35,6 +35,7 @@ export class RaceWorld {
   readonly sunrise = input(false);
   readonly raceMetres = input.required<number>();
   readonly elapsed = input.required<number>();
+  readonly cadence = input<number | null>(null);
   readonly speedKmh = input.required<number | null>();
   readonly running = input.required<boolean>();
   /** The race's other riders, metres from the rider (L2-064 AC3). */
@@ -74,7 +75,9 @@ export class RaceWorld {
     void import('@telo/world').then(({ WorldScene, WorldMusicPlayer }) => {
       if (destroyed) return;
       if (
-        ['bluemountains', 'ghent', 'valais', 'velodrome', 'yosemite'].includes(this.map().world)
+        ['bluemountains', 'caribana', 'ghent', 'valais', 'velodrome', 'yosemite'].includes(
+          this.map().world,
+        )
       ) {
         if (this.map().world === 'velodrome')
           lapBell = new WorldMusicPlayer(() => doc.createElement('audio'), doc);
@@ -103,9 +106,10 @@ export class RaceWorld {
         lapBell?.sync(ringing);
         return;
       }
-      if (this.map().world === 'ghent') {
+      const world = this.map().world;
+      if (world === 'ghent' || world === 'caribana') {
         const audible = this.settings().worldMusic && this.running() && visible();
-        if (audible) player.load('ghent', 'music/ghent-six-day.ogg');
+        if (audible) player.load(world, world === 'ghent' ? 'music/ghent-six-day.ogg' : undefined);
         player.sync(audible);
         return;
       }
@@ -153,6 +157,7 @@ export class RaceWorld {
     scene.setInput('segments', map.plan.segments);
     scene.setInput('raceMetres', this.raceMetres());
     scene.setInput('elapsed', this.elapsed());
+    scene.setInput('cadence', this.cadence());
     scene.setInput('speedKmh', this.speedKmh());
     scene.setInput('running', this.running());
     scene.setInput('riders', this.riders());
