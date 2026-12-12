@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Santa Cristina village and the forest edge | 8200 m | 0.12 km to 0.95 km | 120.15 | 119.97 | 10.4 ms | 31.9 ms | 57 |
 
 Reproduce from the frontend workspace with `npm run perf -- dolomites-tablet --headed`.
+
+## Rider and camera review (#2507)
+
+The Val Gardena preview puts riders and buildings against steep rock faces. At the transition from the village to the forest the old framing cut through the wheel. The revised view shows the contact shadow across the centre line and the open bend ahead.
+
+Compare the [course brief](../../worlds/dolomites/README.md), [credited photographs and game views](../../worlds/dolomites/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=qtXvpkzuuCo). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2507-before-opening.jpg) | [After](2507-after-opening.jpg) |
+| Busy section near 8,400 m | [Before](2507-before-busy.jpg) | [After](2507-after-busy.jpg) |
+| First work interval | [Before](2507-before-effort.jpg) | [After](2507-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

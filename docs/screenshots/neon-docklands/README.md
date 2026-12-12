@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Cruise terminal to the third bridge | 8150 m | 0.14 km to 0.96 km | 118.95 | 118.89 | 11.6 ms | 87.7 ms | 46 |
 
 Reproduce from the frontend workspace with `npm run perf -- docklands-tablet --headed`.
+
+## Rider and camera review (#2506)
+
+The Rotterdam bridge preview provides a daylight comparison for waterfront structures. The night ride depends more on reflections. On the bend the rear tyre now follows the white line above the panel and the illuminated arch remains ahead.
+
+Compare the [course brief](../../worlds/docklands/README.md), [credited photographs and game views](../../worlds/docklands/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=3ztmJawIsQs). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2506-before-opening.jpg) | [After](2506-after-opening.jpg) |
+| Busy section near 8,360 m | [Before](2506-before-busy.jpg) | [After](2506-after-busy.jpg) |
+| First work interval | [Before](2506-before-effort.jpg) | [After](2506-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

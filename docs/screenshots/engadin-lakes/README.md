@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Silvaplana kites and village | 12480 m | 0.12 km to 0.95 km | 120.57 | 120.00 | 9.5 ms | 16.1 ms | 103 |
 
 Reproduce from the frontend workspace with `npm run perf -- engadin-tablet --headed`.
+
+## Rider and camera review (#2510)
+
+The Engadin riding preview gives context for the valley buildings. The shore photographs show the narrow gap between water and slope. A 2.65 m eye height retains the lake on the left at Silvaplana and shows where the tyre crosses the centre marking.
+
+Compare the [course brief](../../worlds/engadin/README.md), [credited photographs and game views](../../worlds/engadin/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=VEyjO3EgHM4). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2510-before-opening.jpg) | [After](2510-after-opening.jpg) |
+| Busy section near 12,820 m | [Before](2510-before-busy.jpg) | [After](2510-after-busy.jpg) |
+| First work interval | [Before](2510-before-effort.jpg) | [After](2510-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

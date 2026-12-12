@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | High Street performance pitches | 2480 m | 0.12 km to 0.95 km | 120.40 | 120.00 | 9.6 ms | 18.9 ms | 56 |
 
 Reproduce from the frontend workspace with `npm run perf -- edinburgh-tablet --headed`.
+
+## Rider and camera review (#2509)
+
+The Fringe walk shows spectators lining the performance pitches. On the Royal Mile the former zoom hid most of the bicycle on the setts. Keeping the raised view and pulling back leaves both the contact patch and the crowd on the right in view.
+
+Compare the [course brief](../../worlds/edinburgh/README.md), [credited photographs and game views](../../worlds/edinburgh/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=AO2wIly8he4). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2509-before-opening.jpg) | [After](2509-after-opening.jpg) |
+| Busy section near 2,570 m | [Before](2509-before-busy.jpg) | [After](2509-after-busy.jpg) |
+| First work interval | [Before](2509-before-effort.jpg) | [After](2509-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

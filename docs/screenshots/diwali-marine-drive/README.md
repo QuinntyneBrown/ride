@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Festival promenade and fireworks over the bay | 6040 m | 0.12 km to 0.95 km | 118.92 | 118.84 | 11.6 ms | 150.8 ms | 70 |
 
 Reproduce from the frontend workspace with `npm run perf -- diwali-tablet --headed`.
+
+## Rider and camera review (#2505)
+
+Fireworks and spectators compete for attention in the festival preview. At the work transition the sparks stay to the left of the rider. The new view exposes the full bike between the lane markings, though the dark tyre has little contrast against the asphalt.
+
+Compare the [course brief](../../worlds/diwali/README.md), [credited photographs and game views](../../worlds/diwali/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=1xMIcBRHyzI). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2505-before-opening.jpg) | [After](2505-after-opening.jpg) |
+| Busy section near 6,240 m | [Before](2505-before-busy.jpg) | [After](2505-after-busy.jpg) |
+| First work interval | [Before](2505-before-effort.jpg) | [After](2505-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

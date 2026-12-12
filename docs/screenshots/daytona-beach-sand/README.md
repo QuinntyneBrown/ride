@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Bandshell, wheel and Main Street Pier | 3370 m | 0.12 km to 0.95 km | 120.05 | 119.93 | 10.3 ms | 28.1 ms | 186 |
 
 Reproduce from the frontend workspace with `npm run perf -- daytona-tablet --headed`.
+
+## Rider and camera review (#2503)
+
+Parallel tracks in the beach references and the open strand in the walking preview make the direction of travel readable without lane markings. The new view shows the rider tracking between ruts on the approach to the wheel and pier.
+
+Compare the [course brief](../../worlds/daytona/README.md), [credited photographs and game views](../../worlds/daytona/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=--jtU3oWlb4). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2503-before-opening.jpg) | [After](2503-after-opening.jpg) |
+| Busy section near 3,480 m | [Before](2503-before-busy.jpg) | [After](2503-after-busy.jpg) |
+| First work interval | [Before](2503-before-effort.jpg) | [After](2503-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

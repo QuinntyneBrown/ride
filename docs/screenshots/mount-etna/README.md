@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Rifugio Sapienza and the cableway | 10550 m | 0.12 km to 0.95 km | 120.31 | 119.93 | 9.7 ms | 43.0 ms | 132 |
 
 Reproduce from the frontend workspace with `npm run perf -- etna-tablet --headed`.
+
+## Rider and camera review (#2511)
+
+The drive toward Rifugio Sapienza shows the transition from village traffic to the summit road. The original grid cut through the rider below the jersey. The revised view keeps the wheel on the pale surface and leaves the refuge approach visible against the lava.
+
+Compare the [course brief](../../worlds/etna/README.md), [credited photographs and game views](../../worlds/etna/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=T_vN8CC67hI). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2511-before-opening.jpg) | [After](2511-after-opening.jpg) |
+| Busy section near 10,750 m | [Before](2511-before-busy.jpg) | [After](2511-after-busy.jpg) |
+| First work interval | [Before](2511-before-effort.jpg) | [After](2511-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

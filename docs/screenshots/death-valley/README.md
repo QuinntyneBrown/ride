@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Furnace Creek aid station and ravens | 8560 m | 0.12 km to 0.95 km | 120.10 | 120.01 | 9.8 ms | 16.8 ms | 102 |
 
 Reproduce from the frontend workspace with `npm run perf -- deathvalley-tablet --headed`.
+
+## Rider and camera review (#2504)
+
+The Badwater drive shows a narrow strip of pavement between salt and rock. The original grid hid the point where the tyre met the yellow lines. Those lines now continue beneath the wheel while the cliff edge remains visible on the right.
+
+Compare the [course brief](../../worlds/deathvalley/README.md), [credited photographs and game views](../../worlds/deathvalley/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=elWZmrfgrLg). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2504-before-opening.jpg) | [After](2504-after-opening.jpg) |
+| Busy section near 8,820 m | [Before](2504-before-busy.jpg) | [After](2504-after-busy.jpg) |
+| First work interval | [Before](2504-before-effort.jpg) | [After](2504-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

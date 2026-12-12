@@ -11,6 +11,8 @@ import {
   bundCourseMap,
   calobraCourseMap,
   cherryBlossomCourseMap,
+  diwaliCourseMap,
+  etnaCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -89,6 +91,8 @@ for (const [map, aims] of [
   [calobraCourseMap, [72, 110]],
   [cherryBlossomCourseMap, [63, 78, 85, 110]],
   [cliffsideCoast, [70, 72, 98]],
+  [diwaliCourseMap, [65, 100]],
+  [etnaCourseMap, [80, 93]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -135,7 +139,7 @@ for (const [map, aims] of [
 }
 
 for (const [, map, , , offset, points] of effortCourses) {
-  const raisedView = ['cherryblossom', 'chicago', 'chichen'].includes(map.world);
+  const raisedView = ['cherryblossom', 'chicago', 'chichen', 'cypress'].includes(map.world);
   for (const motion of raisedView
     ? (['reduce', 'no-preference'] as const)
     : (['reduce'] as const)) {

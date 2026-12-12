@@ -344,6 +344,18 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['coast', 4.25],
   ['como', 4.25],
   ['comuna13', 4.25],
+  ['cornwall', 4.25],
+  ['cypress', 4.4],
+  ['dales', 4.25],
+  ['daytona', 4.25],
+  ['deathvalley', 4.25],
+  ['diwali', 4.25],
+  ['docklands', 4.25],
+  ['dolomites', 4.25],
+  ['dubai', 5.35],
+  ['edinburgh', 5.1],
+  ['engadin', 5.55],
+  ['etna', 5.2],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
@@ -1172,7 +1184,6 @@ export class CourseRenderer implements WorldRenderer {
         this.visitors = visitors;
         this.scene.add(visitors.root);
         this.disposables.push(visitors);
-        this.camera.setViewOffset(1, 1, 0, 0.09, 1, 1);
         this.harbour = new CornwallHarbour(this.course, this.scene);
         this.disposables.push(this.harbour);
       }
@@ -2923,7 +2934,6 @@ export class CourseRenderer implements WorldRenderer {
         this.etna = ascent;
         this.disposables.push(ascent);
         this.scene.add(ascent.group);
-        this.camera.setViewOffset(1, 1, 0, 0.03, 1, 1);
         ascent.at(0, 0);
       }
       if (this.course.file.id === 'fens') {
@@ -3392,7 +3402,6 @@ export class CourseRenderer implements WorldRenderer {
           this.lamplight(rider);
           this.disposables.push(...rider.owned);
         }
-        this.camera.setViewOffset(1, 1, 0, 0.1, 1, 1);
       }
       if (this.path === 'courses/dales') {
         const [{ DalesSheep }, { DalesFlags }, { dalesVerges }] = await Promise.all([
@@ -3413,7 +3422,6 @@ export class CourseRenderer implements WorldRenderer {
         this.dalesFlags = new DalesFlags(this.course, this.scene);
         this.scene.add(this.flock.mesh);
         this.disposables.push(this.flock, this.dalesFlags);
-        this.camera.setViewOffset(1, 1, 0, 0.09, 1, 1);
       }
       if (this.path === 'courses/daytona') {
         const [{ DaytonaTideLine }, { DaytonaBoardwalk }] = await Promise.all([
@@ -3425,7 +3433,6 @@ export class CourseRenderer implements WorldRenderer {
         this.disposables.push(this.daytonaBoardwalk);
         this.daytonaShore = new DaytonaTideLine(this.course, this.disposables);
         this.scene.add(this.daytonaShore.group);
-        this.camera.setViewOffset(1, 1, 0, 0.053, 1, 1);
       }
       if (this.path === 'courses/deathvalley') {
         const { DeathValleyStreet } = await import('./world-deathvalley');
@@ -3447,7 +3454,6 @@ export class CourseRenderer implements WorldRenderer {
         this.geology = geology;
         this.disposables.push(geology);
         this.scene.add(this.desertBasin.group, geology.group);
-        this.camera.setViewOffset(1, 1, 0, 0.05, 1, 1);
       }
       if (this.path === 'courses/diwali') {
         const { DiwaliFestival } = await import('./diwali-festival');
@@ -3464,7 +3470,6 @@ export class CourseRenderer implements WorldRenderer {
         this.diwaliTrees = promenade;
         this.disposables.push(promenade);
         this.scene.add(promenade.group);
-        this.camera.setViewOffset(1, 1, 0, 0.062, 1, 1);
       }
       if (this.course.file.id === 'docklands') {
         const { DocklandsQuay } = await import('./docklands-quay');
@@ -3495,7 +3500,6 @@ export class CourseRenderer implements WorldRenderer {
         this.disposables.push(forest);
       }
       if (this.course.file.id === 'dubai') {
-        this.camera.setViewOffset(1, 1, 0, 0.045, 1, 1);
         const { MarinaBoats } = await import('./marina-boats');
         if (this.disposed) return false;
         this.marinaBoats = new MarinaBoats(this.course, this.scene);
@@ -3512,7 +3516,6 @@ export class CourseRenderer implements WorldRenderer {
         this.disposables.push(promenade);
       }
       if (this.course.file.id === 'edinburgh') {
-        this.camera.setViewOffset(1, 1, 0, 0.02, 1, 1);
         const { FringePerformers } = await import('./fringe-performers');
         if (this.disposed) return false;
         this.fringe = new FringePerformers(this.course, this.scene);
@@ -3540,7 +3543,6 @@ export class CourseRenderer implements WorldRenderer {
         this.lakes = lakes;
         this.disposables.push(lakes);
         this.scene.add(lakes.group);
-        this.camera.setViewOffset(1, 1, 0, 0.055, 1, 1);
         lakes.at(0, 0);
         const { engadinShore } = await import('./engadin-shore');
         if (this.disposed) return false;
@@ -5233,33 +5235,25 @@ export class CourseRenderer implements WorldRenderer {
     );
     const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
-    const distance = this.marinaBoats
-      ? 4.65
-      : this.street
-        ? 4.55
-        : this.lakes
-          ? 4.65
-          : this.etna
-            ? 4.55
-            : this.fen
-              ? 4.4
-              : this.escarpment
+    const distance = this.fen
+      ? 4.4
+      : this.escarpment
+        ? 4.45
+        : this.subaru
+          ? 4.45
+          : this.furka
+            ? 4.45
+            : this.galibier
+              ? 4.45
+              : this.gardena
                 ? 4.45
-                : this.subaru
-                  ? 4.45
-                  : this.furka
-                    ? 4.45
-                    : this.galibier
-                      ? 4.45
-                      : this.gardena
-                        ? 4.45
-                        : this.arena
-                          ? 3.8
-                          : this.malecon
-                            ? 5.5
-                            : this.dam
-                              ? 4.5
-                              : CAMERA_BACK;
+                : this.arena
+                  ? 3.8
+                  : this.malecon
+                    ? 5.5
+                    : this.dam
+                      ? 4.5
+                      : CAMERA_BACK;
     const eye = this.marinaBoats
       ? 2.55
       : this.street
@@ -5308,7 +5302,7 @@ export class CourseRenderer implements WorldRenderer {
       : this.bathsheba
         ? 1.91
         : tyreClearance
-          ? CAMERA_UP
+          ? eye
           : calobra
             ? 2.1
             : this.boardwalk
@@ -5327,19 +5321,20 @@ export class CourseRenderer implements WorldRenderer {
     // Pull back as the camera looks up so the wheel stays on screen. The
     // cenote also raises the eye itself, in proportion to the same approach.
     const rise = reducedMotion ? 0 : (view?.rise ?? 0) + 1.8 * skyline + 1.2 * train;
-    const follow = behind + 0.75 * Math.max(0, rise) + 2.6 * rim * rim;
+    const cypressOverlook =
+      this.cypressLift && !reducedMotion
+        ? Math.max(
+            Math.exp(-Math.pow((metres - 5650) / 115, 4)),
+            Math.exp(-Math.pow((metres - 9320) / 115, 4)),
+          )
+        : 0;
+    const follow = behind + 1.2 * cypressOverlook + 0.75 * Math.max(0, rise) + 2.6 * rim * rim;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
     const back = course.place(
       metres - follow,
       this.lasseterRoadTrain ? -1.45 : this.bathsheba || this.zoncolan ? -0.48 : sway,
       this.here,
     );
-    const cypressOverlook = this.cypressLift
-      ? Math.max(
-          Math.exp(-Math.pow((metres - 5650) / 115, 4)),
-          Math.exp(-Math.pow((metres - 9320) / 115, 4)),
-        )
-      : 0;
     this.camera.position.set(
       back.x,
       back.y + up + 1.6 * rim * rim + 0.52 * cypressOverlook,

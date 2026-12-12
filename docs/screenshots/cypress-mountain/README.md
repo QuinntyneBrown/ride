@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Highview Lookout and the Vancouver skyline | 5400 m | 0.12 km to 0.95 km | 120.45 | 120.00 | 9.7 ms | 16.3 ms | 60 |
 
 Reproduce from the frontend workspace with `npm run perf -- cypress-tablet --headed`.
+
+## Rider and camera review (#2501)
+
+The North Shore riding preview and Highview references informed the opening between the trees. The camera previously lifted over the rider at 5,650 m, leaving just the torso beside the standings. The revised view shows the bicycle and the water beyond the barrier. Reduced motion keeps the lateral view without lifting.
+
+Compare the [course brief](../../worlds/cypress/README.md), [credited photographs and game views](../../worlds/cypress/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=wAkSteYoe0g). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Original camera | Revised camera |
+| --- | --- | --- |
+| Starting grid | [Before](2501-before-opening.jpg) | [After](2501-after-opening.jpg) |
+| Busy section near 5,650 m | [Before](2501-before-busy.jpg) | [After](2501-after-busy.jpg) |
+| First work interval | [Before](2501-before-effort.jpg) | [After](2501-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
