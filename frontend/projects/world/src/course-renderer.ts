@@ -1267,7 +1267,6 @@ export class CourseRenderer implements WorldRenderer {
           color: 0xd9c9bc,
         });
         this.disposables.push(aprons, this.jouvertAprons);
-        this.camera.clearViewOffset();
         this.camera.fov = 62;
         this.camera.updateProjectionMatrix();
       }
@@ -1293,7 +1292,6 @@ export class CourseRenderer implements WorldRenderer {
         atlas.anisotropy = 4;
         this.mojaveFlora = new MeshBasicMaterial({ map: atlas, side: DoubleSide, alphaTest: 0.46 });
         this.disposables.push(atlas, this.mojaveFlora);
-        this.camera.clearViewOffset();
         this.camera.fov = 62;
         this.camera.updateProjectionMatrix();
       }
@@ -1389,7 +1387,6 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.caldera = caldera;
-        this.camera.setViewOffset(1, 1, 0, 0.035, 1, 1);
         this.scene.add(caldera.root);
         this.disposables.push(caldera);
         const { KilaueaVents } = await import('./kilauea-vents');
@@ -1412,7 +1409,6 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.broadway = broadway;
-        this.camera.setViewOffset(1, 1, 0, 0.035, 1, 1);
         this.scene.add(this.broadway.root);
         this.disposables.push(this.broadway);
       }
@@ -1425,7 +1421,6 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 32000;
-        this.camera.setViewOffset(1, 1, 0, 0.045, 1, 1);
         this.camera.updateProjectionMatrix();
         this.queenK = triathlon;
         this.scene.add(triathlon.root);
@@ -1439,8 +1434,6 @@ export class CourseRenderer implements WorldRenderer {
           banks.dispose();
           return false;
         }
-        this.camera.setViewOffset(1, 1, 0, 0.045, 1, 1);
-        this.camera.updateProjectionMatrix();
         this.cobbledBanks = banks;
         this.scene.add(banks.root);
         this.disposables.push(banks);
@@ -1453,8 +1446,6 @@ export class CourseRenderer implements WorldRenderer {
           village.dispose();
           return false;
         }
-        this.camera.setViewOffset(1, 1, 0, 0.045, 1, 1);
-        this.camera.updateProjectionMatrix();
         this.kwaremontVillage = village;
         this.scene.add(village.root);
         this.disposables.push(village);
@@ -1467,8 +1458,6 @@ export class CourseRenderer implements WorldRenderer {
           walk.dispose();
           return false;
         }
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
         this.hanami = walk;
         this.scene.add(walk.root);
         this.disposables.push(walk);
@@ -1482,7 +1471,6 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 32000;
-        this.camera.setViewOffset(1, 1, 0, 0.042, 1, 1);
         this.camera.updateProjectionMatrix();
         this.chicagoShore = shore;
         this.scene.add(shore.root);
@@ -1497,7 +1485,6 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 28500;
-        this.camera.setViewOffset(1, 1, 0, 0.04, 1, 1);
         this.camera.updateProjectionMatrix();
         this.lakeLouise = valley;
         this.scene.add(valley.root);
@@ -3130,7 +3117,6 @@ export class CourseRenderer implements WorldRenderer {
           festival.dispose();
           return false;
         }
-        this.camera.clearViewOffset();
         this.camera.fov = 65;
         this.camera.updateProjectionMatrix();
         this.holi = festival;
@@ -5446,16 +5432,18 @@ export class CourseRenderer implements WorldRenderer {
     if (this.zoncolan) ahead.y -= 0.85;
     this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead);
-    if (!reducedMotion) this.mountain?.frameView(metres, this.camera.position, ahead);
-    this.rush?.sightline(metres, this.camera.position, ahead);
-    this.vents?.sightline(metres, this.camera.position, ahead);
-    this.broadway?.sightline(metres, this.camera.position, ahead);
-    this.queenK?.sightline(metres, this.camera.position, ahead);
-    this.cobbledBanks?.sightline(metres, this.camera.position, ahead);
-    this.kwaremontVillage?.sightline(metres, this.camera.position, ahead);
-    this.hanami?.sightline(metres, this.camera.position, ahead);
-    this.chicagoShore?.sightline(metres, this.camera.position, ahead);
-    this.lakeLouise?.sightline(metres, this.camera.position, ahead);
+    if (!reducedMotion) {
+      this.mountain?.frameView(metres, this.camera.position, ahead);
+      this.rush?.sightline(metres, this.camera.position, ahead);
+      this.vents?.sightline(metres, this.camera.position, ahead);
+      this.broadway?.sightline(metres, this.camera.position, ahead);
+      this.queenK?.sightline(metres, this.camera.position, ahead);
+      this.cobbledBanks?.sightline(metres, this.camera.position, ahead);
+      this.kwaremontVillage?.sightline(metres, this.camera.position, ahead);
+      this.hanami?.sightline(metres, this.camera.position, ahead);
+      this.chicagoShore?.sightline(metres, this.camera.position, ahead);
+      this.lakeLouise?.sightline(metres, this.camera.position, ahead);
+    }
     this.letras?.sightline(metres, this.camera.position, ahead);
     this.lisbonHills?.sightline(metres, this.camera.position, ahead);
     this.loireRiver?.sightline(metres, this.camera.position, ahead);
@@ -5506,23 +5494,26 @@ export class CourseRenderer implements WorldRenderer {
     this.skye?.frameView(metres, this.camera.position, ahead);
     this.khaoSan?.frameView(metres, this.camera.position, ahead);
     this.trainingHighlands?.sightline(metres, this.camera.position, ahead);
-    if (this.holi && Math.abs(metres - 2920) < 100) {
+    if (!reducedMotion && this.holi && Math.abs(metres - 2920) < 100) {
       const palace = Math.max(0, 1 - Math.abs(metres - 2920) / 100);
       const facade = course.place(2992, -38);
       const rider = course.place(metres);
-      const dx = facade.x - rider.x,
-        dz = facade.z - rider.z,
-        distance = Math.max(1, Math.hypot(dx, dz));
-      const zoom = Math.min(1, palace * 2);
-      this.camera.position.x += (rider.x - (6 * dx) / distance - this.camera.position.x) * zoom;
-      this.camera.position.z += (rider.z - (6 * dz) / distance - this.camera.position.z) * zoom;
-      this.camera.position.y += 0.5 * zoom;
-      ahead.x += (rider.x + (14 * dx) / distance - ahead.x) * zoom;
-      ahead.z += (rider.z + (14 * dz) / distance - ahead.z) * zoom;
-      ahead.y += 1.65 * zoom;
+      roadView(
+        this.camera.position,
+        ahead,
+        rider,
+        facade.x,
+        facade.z,
+        Math.min(1, palace * 2),
+        0.5,
+        1.65,
+        6,
+      );
     }
-    this.jouvert?.aim(metres, this.camera.position, ahead);
-    this.climbers?.aim(metres, this.camera.position, ahead);
+    if (!reducedMotion) {
+      this.jouvert?.aim(metres, this.camera.position, ahead);
+      this.climbers?.aim(metres, this.camera.position, ahead);
+    }
     this.pacificPark?.sightline(metres, this.camera.position, ahead);
     this.seaPoint?.sightline(metres, this.camera.position, ahead);
     this.sellaClimb?.sightline(metres, this.camera.position, ahead);
@@ -6149,7 +6140,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.winterlude) Object.assign(drawn, this.winterlude.report());
     if (this.mountain) Object.assign(drawn, this.mountain.report());
     if (this.rush) Object.assign(drawn, this.rush.report());
-    if (this.vents) Object.assign(drawn, this.vents.report());
+    if (this.vents) Object.assign(drawn, this.vents.report(this.camera));
     if (this.broadway) Object.assign(drawn, this.broadway.report());
     if (this.queenK) Object.assign(drawn, this.queenK.report());
     if (this.cobbledBanks) Object.assign(drawn, this.cobbledBanks.report());

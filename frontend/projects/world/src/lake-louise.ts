@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { cameraPosition, mix, positionWorld, texture, uniform, vec2, vertexColor } from 'three/tsl';
 import {
   BoxGeometry,
@@ -303,15 +304,7 @@ export class LakeLouise {
     const fraction = Math.min(1, (1 - Math.abs(metres - stop[0]) / 100) * 1.6);
     const p = this.course.place(metres, 0, this.origin),
       goal = this.course.place(stop[1], stop[2], this.sample);
-    const dx = goal.x - p.x,
-      dz = goal.z - p.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (p.x - (5.5 * dx) / len - camera.x) * fraction;
-    camera.z += (p.z - (5.5 * dz) / len - camera.z) * fraction;
-    camera.y += (p.y + 2.5 - camera.y) * fraction;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * fraction;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * fraction;
-    ahead.y += (p.y + stop[3] - ahead.y) * fraction;
+    roadView(camera, ahead, p, goal.x, goal.z, fraction, 0.7, stop[3], 5.75 + 0.55 * stop[3]);
   }
   report() {
     return this.drawn;

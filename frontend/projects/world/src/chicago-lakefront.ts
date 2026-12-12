@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { mix, positionWorld, texture, uniform, vec3, vertexColor } from 'three/tsl';
 import {
   BoxGeometry,
@@ -328,15 +329,17 @@ export class ChicagoLakefront {
     const share = Math.min(1, (1 - Math.abs(metres - v[0]) / 92) * 1.6);
     const rider = this.course.place(metres, 0, this.origin),
       goal = this.course.place(v[1], v[2], this.sample);
-    const dx = goal.x - rider.x,
-      dz = goal.z - rider.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (rider.x - (5.05 * dx) / len - camera.x) * share;
-    camera.z += (rider.z - (5.05 * dz) / len - camera.z) * share;
-    camera.y += (rider.y + 2.38 - camera.y) * share;
-    ahead.x += (rider.x + (13 * dx) / len - ahead.x) * share;
-    ahead.z += (rider.z + (13 * dz) / len - ahead.z) * share;
-    ahead.y += (rider.y + v[3] - ahead.y) * share;
+    roadView(
+      camera,
+      ahead,
+      rider,
+      goal.x,
+      goal.z,
+      share,
+      0.58,
+      v[3],
+      5.55 + 0.55 * Math.max(0, v[3]),
+    );
   }
   report() {
     return this.drawn;

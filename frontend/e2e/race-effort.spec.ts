@@ -19,6 +19,9 @@ import {
   hanRiverCourseMap,
   ibizaCourseMap,
   itenCourseMap,
+  konaCourseMap,
+  koppenbergCourseMap,
+  kwaremontCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -105,6 +108,9 @@ for (const [map, aims] of [
   [hanRiverCourseMap, [80, 110]],
   [ibizaCourseMap, [65, 110]],
   [itenCourseMap, [80, 110]],
+  [konaCourseMap, [72, 110]],
+  [koppenbergCourseMap, [62, 90]],
+  [kwaremontCourseMap, [60, 90]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -151,17 +157,27 @@ for (const [map, aims] of [
 }
 
 for (const [, map, , , offset, points] of effortCourses) {
-  const raisedView = [
-    'cherryblossom',
-    'chicago',
-    'chichen',
-    'cypress',
+  const fixedChase = [
     'independence',
     'isleofman',
-    'hardknott',
-    'havana',
-    'hoover',
+    'jaipur',
+    'joshuatree',
+    'jouvert',
+    'junkanoo',
+    'kilauea',
+    'knicks',
+    'kona',
+    'koppenberg',
+    'kwaremont',
+    'kyoto',
+    'lakefront',
+    'lakelouise',
   ].includes(map.world);
+  const raisedView =
+    fixedChase ||
+    ['cherryblossom', 'chicago', 'chichen', 'cypress', 'hardknott', 'havana', 'hoover'].includes(
+      map.world,
+    );
   for (const motion of raisedView
     ? (['reduce', 'no-preference'] as const)
     : (['reduce'] as const)) {
@@ -180,6 +196,14 @@ for (const [, map, , , offset, points] of effortCourses) {
         for (const metres of new Set([0, offset, ...points, map.distanceKm * 1000 - 5])) {
           await worldRide.startAt(metres);
           await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+          if (map.world === 'kilauea' && motion === 'no-preference' && metres === 5680) {
+            const glow = await worldRide.coursePose('craterGlowX');
+            expect(glow).not.toBeNull();
+            const powerBox = (await race.power.boundingBox())!;
+            const boardBox = (await race.board.boundingBox())!;
+            expect.soft(glow! * 1024).toBeGreaterThan(powerBox.x + powerBox.width);
+            expect.soft(glow! * 1024).toBeLessThan(boardBox.x);
+          }
           if (shoulders) {
             const left = await worldRide.coursePose('leftShoulderX');
             const right = await worldRide.coursePose('rightShoulderX');
@@ -192,8 +216,10 @@ for (const [, map, , , offset, points] of effortCourses) {
           }
           const tyre = await worldRide.coursePose('rearTyreY');
           expect(tyre).not.toBeNull();
-          if (motion === 'reduce' && (map.world === 'independence' || map.world === 'isleofman')) {
-            expect.soft(await worldRide.coursePose('chaseDistance')).toBeCloseTo(approach!, 1);
+          if (motion === 'reduce' && fixedChase) {
+            expect
+              .soft(await worldRide.coursePose('chaseDistance'), 'chase at ' + metres + ' m')
+              .toBeCloseTo(approach!, 1);
           }
           expect.soft(tyre! * 768, 'rear tyre at ' + metres + ' m').toBeLessThan(route!.y - 12);
         }

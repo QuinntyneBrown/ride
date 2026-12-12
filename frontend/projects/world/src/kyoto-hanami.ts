@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { mix, positionWorld, texture, uniform, uv, vec2, vertexColor } from 'three/tsl';
 import {
   DoubleSide,
@@ -244,15 +245,7 @@ export class KyotoHanami {
     const share = Math.min(1, (1 - Math.abs(metres - view.station) / 82) * 1.7);
     const rider = this.course.place(metres, 0, this.origin);
     const goal = this.course.place(view.target, view.lane, this.sample);
-    const dx = goal.x - rider.x,
-      dz = goal.z - rider.z,
-      len = Math.hypot(dx, dz);
-    camera.x += (rider.x - (4.7 * dx) / len - camera.x) * share;
-    camera.z += (rider.z - (4.7 * dz) / len - camera.z) * share;
-    camera.y += (rider.y + 2.22 - camera.y) * share;
-    ahead.x += (rider.x + (13 * dx) / len - ahead.x) * share;
-    ahead.z += (rider.z + (13 * dz) / len - ahead.z) * share;
-    ahead.y += (rider.y + view.rise - ahead.y) * share;
+    roadView(camera, ahead, rider, goal.x, goal.z, share, 0.42, view.rise, 5.25 + 0.55 * view.rise);
   }
   report() {
     return this.drawn;

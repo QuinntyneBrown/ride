@@ -16,6 +16,7 @@ export function roadView(
   lift: number,
   pitch: number,
   distance: number,
+  panoramic = false,
 ) {
   const dx = rider.x - camera.x;
   const dz = rider.z - camera.z;
@@ -26,7 +27,8 @@ export function roadView(
   if (!length || !radius) return;
   // Ease out over the last part of the approach instead of looking backwards.
   const dot = (dx * tx + dz * tz) / (radius * length);
-  const forward = Math.min(1, Math.max(0, (dot + 0.2) / 0.6));
+  // The caldera spans the side of the road, including the dusk view over the shoulder.
+  const forward = panoramic ? 1 : Math.min(1, Math.max(0, (dot + 0.2) / 0.6));
   const weight = blend * forward * forward * (3 - 2 * forward);
   if (!weight) return;
   const angle = Math.atan2(dx * tz - dz * tx, dx * tx + dz * tz) * weight;

@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import { color, mix, positionWorld, texture, uniform, uv } from 'three/tsl';
 import type { Vector3 } from 'three/webgpu';
 import {
@@ -377,14 +378,8 @@ export class JunkanooRush {
     if (fade <= 0) return;
     const p = this.course.place(metres, 0, this.pose);
     const t = this.course.place(wharf ? 12150 : 7280, wharf ? -58 : -23, this.landmark);
-    const dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.max(1, Math.hypot(dx, dz));
     const share = Math.min(1, fade * 1.45);
-    camera.x += (p.x - (dx / len) * 5.4 - camera.x) * share;
-    camera.z += (p.z - (dz / len) * 5.4 - camera.z) * share;
-    ahead.x += (p.x + (dx / len) * 15 - ahead.x) * share;
-    ahead.z += (p.z + (dz / len) * 15 - ahead.z) * share;
+    roadView(camera, ahead, p, t.x, t.z, share, 0, 0, 5.4);
   }
   report() {
     return this.submitted;
