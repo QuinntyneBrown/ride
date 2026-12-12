@@ -241,6 +241,12 @@ test.describe('a course', () => {
     expect(loaded).toContain('/courses/ibiza.course.json');
     // The rider is the one built in Blender, loaded with the course (L2-166 AC26, ADR 0036).
     expect(loaded).toContain('/riders/rider.glb');
+    for (const detail of ['bib-lycra', 'helmet-vent', 'tyre-sidewall']) {
+      expect(
+        loaded.filter((path) => path === `/riders/${detail}.webp`),
+        detail,
+      ).toHaveLength(1);
+    }
     await ride(page, bluetooth, 80);
     const first = await picture(page, race.world);
 

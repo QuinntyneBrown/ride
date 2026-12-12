@@ -9,19 +9,9 @@ import {
 } from 'three/webgpu';
 import type { Cyclist } from './world-cyclist';
 import { CourseCyclistKit, type RiderSurfaceTextures } from './course-cyclist';
-import { RiderBody } from './rider-body';
+import { RiderBody, loadImage } from './rider-body';
 
 export type SceneRider = Pick<Cyclist, 'group' | 'pose' | 'wheelBlur' | 'setCastShadow'>;
-
-function loadImage(url: string): Promise<HTMLImageElement | null> {
-  if (typeof Image === 'undefined') return Promise.resolve(null);
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
-}
 
 /**
  * Lifts the dark 3K carbon twill into a high-key multiplier (0.78–1.0) so vertex colours for

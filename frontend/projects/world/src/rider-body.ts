@@ -34,6 +34,16 @@ export interface RiderBodyParts {
   readonly owned: readonly { dispose(): void }[];
 }
 
+export function loadImage(url: string): Promise<HTMLImageElement | null> {
+  if (typeof Image === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
 export class RiderBody {
   /** A turn of the cranks in the saddle, and one out of it: both `TURN_SECONDS` long. */
   readonly seated: AnimationClip;
@@ -42,6 +52,9 @@ export class RiderBody {
   private constructor(
     private readonly scene: Object3D,
     clip: AnimationClip,
+    readonly bib: HTMLImageElement | null,
+    readonly helmet: HTMLImageElement | null,
+    readonly tyre: HTMLImageElement | null,
   ) {
     const turns = riderClips(clip);
     this.seated = turns.seated;
@@ -50,7 +63,12 @@ export class RiderBody {
 
   /** Loads the rider's file from `url`; it rejects where the file is missing or is not the rider's. */
   static async load(url: string = RIDER_BODY_PATH): Promise<RiderBody> {
-    const gltf = await new GLTFLoader().loadAsync(url);
+    const [gltf, bib, helmet, tyre] = await Promise.all([
+      new GLTFLoader().loadAsync(url),
+      loadImage('/riders/bib-lycra.webp'),
+      loadImage('/riders/helmet-vent.webp'),
+      loadImage('/riders/tyre-sidewall.webp'),
+    ]);
     const clip = gltf.animations[0];
     if (
       !clip ||
@@ -59,7 +77,7 @@ export class RiderBody {
     ) {
       throw new Error("The rider's file holds no rider.");
     }
-    return new RiderBody(gltf.scene, clip);
+    return new RiderBody(gltf.scene, clip, bib, helmet, tyre);
   }
 
   /** A body for one rider, the finer of the two where `fine`. */

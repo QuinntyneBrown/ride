@@ -1,5 +1,9 @@
 # Render the race world
 
+## Shared rider finishes (#2668)
+
+Load neutral WebP detail alongside the baked body. Reuse the original colours if a map is missing. Modulate only the shorts, helmet shell and tyre on existing meshes, using coordinates fixed to the resting geometry. Share the maps across riders and release them with the body. Check the Low WebGL 2 chase view against the Ibiza grid with the same clock, camera and rider. Keep the initial bundle unchanged and the baked hand and foot contacts within 4 mm.
+
 ## Ride One lessons (#2658)
 
 Use one course cyclist kit for player and scene cyclists. A coarse body on the same bones, the moving shoes and crank and the bicycle cast the player's shadow wherever a directional light lights the rider, including at night without a street lamp layout. Draw their silhouette into a reusable 128–256 px target every two or three frames. Project it along that light onto a strip sampled at the actual lane and road profile, with firm tyre contacts and increasing blur above ground. Draw over paint and restore the main scene even if the pass fails. Preserve cheaper field silhouettes and the lamp system. Release targets, geometries, materials and skeletons with the scene.
