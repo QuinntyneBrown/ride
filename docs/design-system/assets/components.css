@@ -2086,6 +2086,12 @@ a.map-row:hover .map-row__name, a.map-row[data-state="hover"] .map-row__name { c
 
 /* Scenery source: ask for a Google Maps Platform key (bottom-[150px], centred, w-[min(420px,100%-1.5rem)]) */
 .race-scenery { position: absolute; z-index: var(--z-hud); bottom: var(--race-scenery-bottom); left: 50%; width: min(var(--race-scenery-width), calc(100% - var(--space-6))); translate: -50% 0; }
+@media (min-width: 64rem) and (min-height: 48rem) {
+  .race-scenery { left: var(--space-5); bottom: calc(var(--race-scenery-bottom) + var(--space-5)); width: var(--race-hud-interval-width); translate: none; }
+  .race-scenery .race-scenery__title { white-space: normal; }
+  .race-scenery .race-scenery__panel { padding-block: var(--space-2); }
+  .race-scenery .race-scenery__form { margin-top: var(--space-2); }
+}
 .race-scenery__panel { border-radius: var(--radius-xl); background: color-mix(in srgb, var(--color-ink) 80%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); padding: var(--space-3) var(--space-4); }
 .race-scenery__head { display: flex; align-items: center; gap: var(--space-2); }
 .race-scenery__head .icon { color: var(--color-volt-fg); }

@@ -1,3 +1,4 @@
+import { landmarkView } from './road-view';
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -216,12 +217,8 @@ export class PalouseHarvest {
       dx = t.x - r.x,
       dz = t.z - r.z,
       len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.4 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5.4 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.35 - camera.y) * f;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.35 + (19.4 * (t.y + s[3] - r.y - 2.35)) / (len + 5.4) - ahead.y) * f;
+    const pitch = 2.35 + (19.4 * (t.y + s[3] - r.y - 2.35)) / (len + 5.4);
+    landmarkView(camera, ahead, r, t, f, pitch, 0.55, false);
   }
   report() {
     return this.readings;

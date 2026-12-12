@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | the Colfax grain siding | 8060 m | 0.12 km to 0.96 km | 119.08 | 118.92 | 10.8 ms | 57.3 ms | 155 |
 
 Reproduce from the frontend workspace with `npm run perf -- palouse-tablet --headed`.
+
+## Rider and camera review (#2578)
+
+The grain elevators filled the previous view while the route panel covered the cyclist. The chase follows the rider 1.48 m from the centre on the rolling road and turns around the bike to show the elevator frontage and approach.
+
+Compare the [course brief](../../worlds/palouse/README.md), [credited photographs and game views](../../worlds/palouse/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=oxvE4fj093Y). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2578-before-opening.jpg) | [After](2578-after-opening.jpg) |
+| Busy section near 8,250 m | [Before](2578-before-busy.jpg) | [After](2578-after-busy.jpg) |
+| First work interval | [Before](2578-before-effort.jpg) | [After](2578-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | the steep lane and upper hairpin | 10840 m | 0.14 km to 0.96 km | 118.07 | 117.73 | 10.8 ms | 328.1 ms | 45 |
 
 Reproduce from the frontend workspace with `npm run perf -- penllech-tablet --headed`.
+
+## Rider and camera review (#2580)
+
+On the steep lane the previous view lost the bike behind the route. With reduced motion the first correction still tilted up too soon at 11,200 m. A shorter view follows the slope under the bike before looking up to the next ramp.
+
+Compare the [course brief](../../worlds/penllech/README.md), [credited photographs and game views](../../worlds/penllech/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=w-BoWQMYLrQ). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2580-before-opening.jpg) | [After](2580-after-opening.jpg) |
+| Busy section near 11,120 m | [Before](2580-before-busy.jpg) | [After](2580-after-busy.jpg) |
+| First work interval | [Before](2580-before-effort.jpg) | [After](2580-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

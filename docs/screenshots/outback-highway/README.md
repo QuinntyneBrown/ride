@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Road train and its dust plume | 1570 m | 0.12 km to 0.95 km | 119.78 | 119.52 | 10.7 ms | 121.9 ms | 188 |
 
 Reproduce from the frontend workspace with `npm run perf -- outback-tablet --headed`.
+
+## Rider and camera review (#2575)
+
+The oncoming road train filled the lane beside a partly hidden cyclist. Following the left lane through the change of angle leaves road beneath the bike and shows the gap to the truck across the centre line.
+
+Compare the [course brief](../../worlds/outback/README.md), [credited photographs and game views](../../worlds/outback/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=y0slS5jkfN0). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2575-before-opening.jpg) | [After](2575-after-opening.jpg) |
+| Busy section near 1,710 m | [Before](2575-before-busy.jpg) | [After](2575-after-busy.jpg) |
+| First work interval | [Before](2575-before-effort.jpg) | [After](2575-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

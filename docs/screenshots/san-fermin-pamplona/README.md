@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | packed balconies on Calle Estafeta | 4810 m | 0.12 km to 0.95 km | 119.84 | 119.51 | 10.4 ms | 71.5 ms | 118 |
 
 Reproduce from the frontend workspace with `npm run perf -- pamplona-tablet --headed`.
+
+## Rider and camera review (#2579)
+
+The camera tilt toward the balconies left just the head visible on Calle Estafeta. The new view shows where both wheels meet the setts between the wooden rails, with the balconies and flags still visible above.
+
+Compare the [course brief](../../worlds/pamplona/README.md), [credited photographs and game views](../../worlds/pamplona/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=4mQTE0j4Bjg). The footage previews provide context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2579-before-opening.jpg) | [After](2579-after-opening.jpg) |
+| Busy section near 5,020 m | [Before](2579-before-busy.jpg) | [After](2579-after-busy.jpg) |
+| First work interval | [Before](2579-before-effort.jpg) | [After](2579-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
