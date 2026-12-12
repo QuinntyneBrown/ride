@@ -1,11 +1,7 @@
 // L2-064. The crew pushes a streamliner down the staging lane and holds still on pause.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { bonnevilleCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('the Speed Week push car and the heat shimmer move with the race and hold on pause', async ({
   api,
@@ -13,23 +9,7 @@ test('the Speed Week push car and the heat shimmer move with the race and hold o
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [bonnevilleCourseMap]);
-  api.answer('GET', '/api/progress', {
-    ...newRiderProgress,
-    openMapIds: [bonnevilleCourseMap.id],
-  });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(676);
-  const row = maps.row(bonnevilleCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(bonnevilleCourseMap, 676, { page, api, bluetooth, worldRide });
   const samples: number[] = [];
   await expect
     .poll(async () => {

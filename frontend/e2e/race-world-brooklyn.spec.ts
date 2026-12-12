@@ -1,11 +1,7 @@
 // L2-064. The yellow cab crosses the lower deck and holds still on pause.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { brooklynCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('bridge traffic and the East River ferry move with the race and hold on pause', async ({
   api,
@@ -13,23 +9,7 @@ test('bridge traffic and the East River ferry move with the race and hold on pau
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [brooklynCourseMap]);
-  api.answer('GET', '/api/progress', {
-    ...newRiderProgress,
-    openMapIds: [brooklynCourseMap.id],
-  });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(1530);
-  const row = maps.row(brooklynCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(brooklynCourseMap, 1530, { page, api, bluetooth, worldRide });
   const samples: number[] = [];
   await expect
     .poll(async () => {

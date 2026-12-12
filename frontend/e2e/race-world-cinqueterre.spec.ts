@@ -1,11 +1,7 @@
 // L2-064. The Ligurian fishing boats and walkers follow the ride clock.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { cinqueTerreCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 for (const [actor, metres, part] of [
   ['hiker at the Sentiero Azzurro crossing', 320, 'hikerX'],
@@ -17,23 +13,12 @@ for (const [actor, metres, part] of [
     page,
     worldRide,
   }) => {
-    api.answer('GET', '/api/maps', [cinqueTerreCourseMap]);
-    api.answer('GET', '/api/progress', {
-      ...newRiderProgress,
-      openMapIds: [cinqueTerreCourseMap.id],
+    const race = await enterCourse(cinqueTerreCourseMap, metres, {
+      page,
+      api,
+      bluetooth,
+      worldRide,
     });
-    await worldRide.pin('low', 'webgl2');
-    await bluetooth.remember(echelonBike);
-    const race = new RacePage(page);
-    const maps = new MapSelectPage(page);
-    await maps.open();
-    await worldRide.startAt(metres);
-    const row = maps.row(cinqueTerreCourseMap.name);
-    await row.root.click();
-    const setup = new RaceSetupPage(page);
-    await setup.mode('Your best time').click();
-    await setup.start.click();
-    await expect(race.backend).toBeVisible();
 
     const first = await worldRide.ligurianMotion(part);
     await expect.poll(() => worldRide.ligurianMotion(part)).not.toBeNull();

@@ -40,7 +40,7 @@ export async function enterCourse(
   await setup.start.click();
   // Loading the GLB, compiling shaders and measuring the display precede
   // the first submitted frame. Only then should the HUD identify the backend.
-  await expect.poll(() => worldRide.courseMetres(), { timeout: 20_000 }).toBeDefined();
+  await worldRide.waitForCourse();
   await expect(race.backend).toBeVisible();
   return race;
 }

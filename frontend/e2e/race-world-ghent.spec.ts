@@ -1,13 +1,9 @@
 // L2-065. The Madison riders and infield spectators follow the ride clock.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { ghentCourseMap } from './fixtures/course';
 import { startRace, stepUntil } from './fixtures/race';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
 import { WorldMusic } from './fixtures/world-music';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 for (const [actor, metres, part] of [
   ['resting Madison rider', 537, 'relayPosition'],
@@ -19,23 +15,7 @@ for (const [actor, metres, part] of [
     page,
     worldRide,
   }) => {
-    api.answer('GET', '/api/maps', [ghentCourseMap]);
-    api.answer('GET', '/api/progress', {
-      ...newRiderProgress,
-      openMapIds: [ghentCourseMap.id],
-    });
-    await worldRide.pin('low', 'webgl2');
-    await bluetooth.remember(echelonBike);
-    const race = new RacePage(page);
-    const maps = new MapSelectPage(page);
-    await maps.open();
-    await worldRide.startAt(metres);
-    const row = maps.row(ghentCourseMap.name);
-    await row.root.click();
-    const setup = new RaceSetupPage(page);
-    await setup.mode('Your best time').click();
-    await setup.start.click();
-    await expect(race.backend).toBeVisible();
+    const race = await enterCourse(ghentCourseMap, metres, { page, api, bluetooth, worldRide });
 
     await expect.poll(() => worldRide.ghentMotion(part)).not.toBeNull();
     const first = await worldRide.ghentMotion(part);
@@ -63,23 +43,7 @@ test('the roof stays level across the steep banking and the lap board follows di
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [ghentCourseMap]);
-  api.answer('GET', '/api/progress', {
-    ...newRiderProgress,
-    openMapIds: [ghentCourseMap.id],
-  });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(368);
-  const row = maps.row(ghentCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  await enterCourse(ghentCourseMap, 368, { page, api, bluetooth, worldRide });
 
   await expect
     .poll(async () => Math.abs((await worldRide.ghentMotion('cameraRoll')) ?? 0))
@@ -94,23 +58,7 @@ test('the Ghent brass band plays when the race begins', async ({
   worldRide,
 }) => {
   const music = await WorldMusic.install(page);
-  api.answer('GET', '/api/maps', [ghentCourseMap]);
-  api.answer('GET', '/api/progress', {
-    ...newRiderProgress,
-    openMapIds: [ghentCourseMap.id],
-  });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(0);
-  const row = maps.row(ghentCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  await enterCourse(ghentCourseMap, 0, { page, api, bluetooth, worldRide });
 
   await expect.poll(() => music.played()).toContain('music/ghent-six-day.ogg');
 });

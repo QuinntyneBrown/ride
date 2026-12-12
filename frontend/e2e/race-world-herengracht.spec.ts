@@ -26,6 +26,7 @@ test('a glass-roofed tour boat passes along the Herengracht', async ({
   const setup = new RaceSetupPage(page);
   await setup.mode('Your best time').click();
   await setup.start.click();
+  await worldRide.waitForCourse();
   await expect(race.backend).toBeVisible();
   const samples: number[] = [];
   await expect

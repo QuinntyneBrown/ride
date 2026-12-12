@@ -1,11 +1,7 @@
 // L2-065. The grazing herd and the model yachts follow the ride clock.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { goldengateCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 for (const [actor, metres, part] of [
   ['skater on the lakeside path', 3040, 'skateWheel'],
@@ -18,23 +14,12 @@ for (const [actor, metres, part] of [
     page,
     worldRide,
   }) => {
-    api.answer('GET', '/api/maps', [goldengateCourseMap]);
-    api.answer('GET', '/api/progress', {
-      ...newRiderProgress,
-      openMapIds: [goldengateCourseMap.id],
+    const race = await enterCourse(goldengateCourseMap, metres, {
+      page,
+      api,
+      bluetooth,
+      worldRide,
     });
-    await worldRide.pin('low', 'webgl2');
-    await bluetooth.remember(echelonBike);
-    const race = new RacePage(page);
-    const maps = new MapSelectPage(page);
-    await maps.open();
-    await worldRide.startAt(metres);
-    const row = maps.row(goldengateCourseMap.name);
-    await row.root.click();
-    const setup = new RaceSetupPage(page);
-    await setup.mode('Your best time').click();
-    await setup.start.click();
-    await expect(race.backend).toBeVisible();
     await expect.poll(() => worldRide.parkTreeCrowns()).toBeGreaterThan(0);
     await expect.poll(() => worldRide.goldengateMotion(part)).not.toBeNull();
     const first = await worldRide.goldengateMotion(part);
@@ -62,23 +47,12 @@ for (const [feature, metres, point] of [
   ['Ocean Beach breakers', 6220, 'surfX'],
 ] as const) {
   test('the approach frames the ' + feature, async ({ api, bluetooth, page, worldRide }) => {
-    api.answer('GET', '/api/maps', [goldengateCourseMap]);
-    api.answer('GET', '/api/progress', {
-      ...newRiderProgress,
-      openMapIds: [goldengateCourseMap.id],
+    await enterCourse(goldengateCourseMap, metres, {
+      page,
+      api,
+      bluetooth,
+      worldRide,
     });
-    await worldRide.pin('low', 'webgl2');
-    await bluetooth.remember(echelonBike);
-    const race = new RacePage(page);
-    const maps = new MapSelectPage(page);
-    await maps.open();
-    await worldRide.startAt(metres);
-    const row = maps.row(goldengateCourseMap.name);
-    await row.root.click();
-    const setup = new RaceSetupPage(page);
-    await setup.mode('Your best time').click();
-    await setup.start.click();
-    await expect(race.backend).toBeVisible();
     await expect
       .poll(async () => Math.abs((await worldRide.goldengateMotion(point)) ?? Infinity))
       .toBeLessThan(0.47);

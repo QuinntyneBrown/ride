@@ -1,11 +1,8 @@
 // L2-065. The umbrella crowd and the spray behind the bikes follow the ride clock.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { glasgowCourseMap } from './fixtures/course';
-import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from './fixtures/echelon';
+import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 for (const [actor, metres, part] of [
   ['umbrella above the championship crowd', 9240, 'umbrellaHeight'],
@@ -17,23 +14,7 @@ for (const [actor, metres, part] of [
     page,
     worldRide,
   }) => {
-    api.answer('GET', '/api/maps', [glasgowCourseMap]);
-    api.answer('GET', '/api/progress', {
-      ...newRiderProgress,
-      openMapIds: [glasgowCourseMap.id],
-    });
-    await worldRide.pin('low', 'webgl2');
-    await bluetooth.remember(echelonBike);
-    const race = new RacePage(page);
-    const maps = new MapSelectPage(page);
-    await maps.open();
-    await worldRide.startAt(metres);
-    const row = maps.row(glasgowCourseMap.name);
-    await row.root.click();
-    const setup = new RaceSetupPage(page);
-    await setup.mode('Your best time').click();
-    await setup.start.click();
-    await expect(race.backend).toBeVisible();
+    const race = await enterCourse(glasgowCourseMap, metres, { page, api, bluetooth, worldRide });
     if (part === 'sprayHeight') {
       await expect.poll(() => worldRide.drawnCourseSections('Tenements')).toBeGreaterThan(0);
       await expect.poll(() => worldRide.drawnCourseSections('RaceBoards')).toBeGreaterThan(0);
@@ -67,23 +48,7 @@ test('the finish gantry frames City Chambers on the home straight', async ({
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [glasgowCourseMap]);
-  api.answer('GET', '/api/progress', {
-    ...newRiderProgress,
-    openMapIds: [glasgowCourseMap.id],
-  });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(12980);
-  const row = maps.row(glasgowCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  await enterCourse(glasgowCourseMap, 12980, { page, api, bluetooth, worldRide });
   await expect
     .poll(async () => Math.abs((await worldRide.glasgowMotion('gantryX')) ?? Infinity))
     .toBeLessThan(0.45);

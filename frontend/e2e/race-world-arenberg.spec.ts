@@ -25,6 +25,7 @@ test('the commissaire moto moves up the forest road and holds on pause', async (
   const setup = new RaceSetupPage(page);
   await setup.mode('Your best time').click();
   await setup.start.click();
+  await worldRide.waitForCourse();
   await expect(race.backend).toBeVisible();
   const samples: number[] = [];
   await expect

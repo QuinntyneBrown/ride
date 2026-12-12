@@ -34,6 +34,7 @@ for (const [actor, metres, part] of [
     await setup.mode('Your best time').click();
     if (part === 'kiteAngle') await setup.light('Sunrise').click();
     await setup.start.click();
+    await worldRide.waitForCourse();
     await expect(race.backend).toBeVisible();
 
     await expect

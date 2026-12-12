@@ -1,11 +1,7 @@
 // L2-064. The starter waves the chequered flag and holds still on pause.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { brickyardCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('the starter’s flag and infield balloons move with the race and hold on pause', async ({
   api,
@@ -13,23 +9,7 @@ test('the starter’s flag and infield balloons move with the race and hold on p
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [brickyardCourseMap]);
-  api.answer('GET', '/api/progress', {
-    ...newRiderProgress,
-    openMapIds: [brickyardCourseMap.id],
-  });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(3960);
-  const row = maps.row(brickyardCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(brickyardCourseMap, 3960, { page, api, bluetooth, worldRide });
   const samples: number[] = [];
   await expect
     .poll(async () => {

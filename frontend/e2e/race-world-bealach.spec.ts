@@ -1,11 +1,7 @@
 // L2-064. A sheep steps aside on the Applecross road and holds still on pause.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { bealachCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('a sheep steps aside near the riding line and holds still on pause', async ({
   api,
@@ -13,20 +9,7 @@ test('a sheep steps aside near the riding line and holds still on pause', async 
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [bealachCourseMap]);
-  api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [bealachCourseMap.id] });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(3120);
-  const row = maps.row(bealachCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(bealachCourseMap, 3120, { page, api, bluetooth, worldRide });
   const firstSun = await worldRide.highlandSun();
   expect(firstSun).toBeGreaterThan(0);
   const samples: number[] = [];

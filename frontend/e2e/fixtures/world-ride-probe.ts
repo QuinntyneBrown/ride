@@ -70,6 +70,19 @@ export class WorldRideProbe {
     );
   }
 
+  /** The pinned course renderer publishes its report after submitting a frame. */
+  async waitForCourse(): Promise<void> {
+    await this.page.waitForFunction(
+      () => {
+        const hook = (window as unknown as { __wzWorldRide?: { course?: { metres?: number } } })
+          .__wzWorldRide;
+        return typeof hook?.course?.metres === 'number';
+      },
+      undefined,
+      { timeout: 20_000 },
+    );
+  }
+
   async startAt(metres: number): Promise<void> {
     await this.page.evaluate((from) => {
       const h = (window as unknown as { __wzWorldRide?: { from?: number } }).__wzWorldRide;

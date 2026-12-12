@@ -1,11 +1,7 @@
 // L2-064. Water drops into McWay Cove and holds still on pause.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { bigSurCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('the waterfall drops into McWay Cove and holds on pause', async ({
   api,
@@ -13,20 +9,7 @@ test('the waterfall drops into McWay Cove and holds on pause', async ({
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [bigSurCourseMap]);
-  api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [bigSurCourseMap.id] });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(5740);
-  const row = maps.row(bigSurCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(bigSurCourseMap, 5740, { page, api, bluetooth, worldRide });
   const samples: number[] = [];
   await expect
     .poll(async () => {

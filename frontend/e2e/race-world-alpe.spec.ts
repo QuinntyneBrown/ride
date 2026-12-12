@@ -21,6 +21,7 @@ test('orange smoke drifts above the supporters at Dutch Corner', async ({
   await bluetooth.remember(echelonBike);
   const race = new RacePage(page);
   await race.open(alpeCourseMap.id, 'mode=solo');
+  await worldRide.waitForCourse();
   await expect(race.backend).toBeVisible();
   const samples: number[] = [];
   await expect

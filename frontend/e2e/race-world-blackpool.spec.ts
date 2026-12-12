@@ -1,11 +1,7 @@
 // L2-064. A heritage tram approaches a seaward stop and holds still on pause.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { blackpoolCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('the tram moves along the Promenade and holds on pause', async ({
   api,
@@ -13,20 +9,7 @@ test('the tram moves along the Promenade and holds on pause', async ({
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [blackpoolCourseMap]);
-  api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [blackpoolCourseMap.id] });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(90);
-  const row = maps.row(blackpoolCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(blackpoolCourseMap, 90, { page, api, bluetooth, worldRide });
   const glow = await worldRide.illumination();
   expect(glow).toBeGreaterThan(0);
   await expect.poll(() => worldRide.illumination()).not.toBe(glow);
