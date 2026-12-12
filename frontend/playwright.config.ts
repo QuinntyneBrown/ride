@@ -1,6 +1,11 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 // E2E_PORT moves the spec servers when another checkout already serves 4300 (and 4301).
+// Only verify supplies both builds. Always start our own servers for those
+// bytes, even when a different checkout already owns the default ports.
+const prebuilt = process.env['VERIFY_PREBUILT'] === '1';
+const filter = prebuilt && process.env['VERIFY_GREP'];
 const port = Number(process.env['E2E_PORT'] ?? 4300);
 const developmentPort = port + 1;
 
@@ -20,10 +25,11 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.spec.ts',
   fullyParallel: true,
+  grep: filter ? new RegExp(filter) : undefined,
   forbidOnly: !!process.env['CI'],
   retries: 0,
   // Concurrent software-rendered worlds compete for one GPU on a developer machine.
-  workers: process.env['CI'] ? '100%' : 2,
+  workers: process.env['CI'] ? '100%' : metal && prebuilt ? Math.min(8, availableParallelism()) : 2,
   reporter: process.env['CI'] ? 'github' : 'list',
   use: {
     ...devices['Desktop Chrome'],
@@ -60,15 +66,15 @@ export default defineConfig({
   // Each build served statically, as the API serves it in production (ADR 0026).
   webServer: [
     {
-      command: `npx ng build ride && node scripts/serve-dist.mjs ${port}`,
+      command: `${prebuilt ? '' : 'npx ng build ride && '}node scripts/serve-dist.mjs ${port}`,
       url: `http://localhost:${port}`,
-      reuseExistingServer: !process.env['CI'],
+      reuseExistingServer: !prebuilt && !process.env['CI'],
       timeout: 180_000,
     },
     {
-      command: `npx ng build ride --configuration development --output-path dist/ride-development && node scripts/serve-dist.mjs ${developmentPort} dist/ride-development/browser`,
+      command: `${prebuilt ? '' : 'npx ng build ride --configuration development --output-path dist/ride-development && '}node scripts/serve-dist.mjs ${developmentPort} dist/ride-development/browser`,
       url: `http://localhost:${developmentPort}`,
-      reuseExistingServer: !process.env['CI'],
+      reuseExistingServer: !prebuilt && !process.env['CI'],
       timeout: 180_000,
     },
   ],
