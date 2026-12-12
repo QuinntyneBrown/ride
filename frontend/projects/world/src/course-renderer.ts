@@ -851,6 +851,7 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    shadowTiltDegrees: null as number | null,
     rearTyreY: null as number | null,
     ankleZ: null as number | null,
     ghostSeparationMetres: 0,
@@ -5047,8 +5048,12 @@ export class CourseRenderer implements WorldRenderer {
       const [sx, , sz] = this.course!.file.sun;
       // As long as the sun is low (rider-shadow-shape.ts), from the wheels away from the sun.
       const far = this.shadowLong * 0.46;
-      shadow.position.set(at.x - sx * far, at.y + 0.05, at.z - sz * far);
-      shadow.rotation.set(at.pitch, Math.atan2(-sx, -sz), 0, 'YXZ');
+      // Lay the plane on the road before turning it around the road normal.
+      // The rider's bend lean is independent of the banking under the wheels.
+      shadow.rotation.set(at.pitch, at.heading, at.bank ?? 0, 'YXZ');
+      shadow.rotateY(Math.atan2(-sx, -sz) - at.heading);
+      shadow.position.set(at.x, at.y + 0.05, at.z);
+      shadow.translateZ(Math.hypot(sx, sz) * far);
       // The rider as the sun sees them: from the side or end on, and as wide as that is.
       const shape = shadowShape(at.heading, sx, sz, this.shape);
       shadow.material = shape.side ? this.blob!.side : this.blob!.end;
@@ -5711,6 +5716,11 @@ export class CourseRenderer implements WorldRenderer {
     }
     const ghost = this.riders.get('ghost');
     if (this.you) {
+      const shadow = this.shadows.get(this.you);
+      if (shadow) {
+        const normal = this.projected.set(0, 1, 0).applyQuaternion(shadow.quaternion);
+        drawn.shadowTiltDegrees = (Math.acos(Math.min(1, normal.y)) * 180) / Math.PI;
+      }
       const contact = this.you.group.localToWorld(this.projected.set(0, 0, 0.5));
       drawn.rearTyreY = (1 - contact.project(this.camera).y) / 2;
     }

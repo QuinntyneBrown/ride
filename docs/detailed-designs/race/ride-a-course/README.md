@@ -91,6 +91,8 @@ Resolve the local soundtrack through the same world catalogue as the scene. Afte
 
 On Adelaide and Aguascalientes pull the chase camera back along the centre line, retaining the grade and restrained bank roll. Keep a constant following distance under reduced motion. The test probe projects the contact point 0.5 m behind the rider origin and compares it with the route panel at the start, on the road and at the finish.
 
+Orient each shadow plane with course heading, pitch and bank. Turn it away from the sun about the local road normal. Position its centre along that plane so the silhouette neither sinks into the boards nor floats over the downhill side. The cyclist’s additional bend lean never rotates the road.
+
 Use the same interval on every race course. The current segment supplies the cadence aim. The resistance control supplies target resistance, including any rider adjustment. Neither replaces the bike readings. Keep the callout between the two panels on tablets, even when the race bar wraps. Check the 80 to 85 rpm transition on both Adelaide Hills and Aguascalientes Velodrome. The two warm-ups differ in duration and target resistance.
 
 Feed measured cadence from the race store into the scene driver on every map. Retain its distance fallback only when cadence is unavailable. Sample the left ankle in the loaded rider rig over a complete stroke and on a stationary crank. Keep the wheels tied to distance and the reduced-motion pose at zero.

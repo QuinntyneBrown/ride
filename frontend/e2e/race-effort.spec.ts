@@ -118,3 +118,21 @@ for (const [map, warmup, target] of [
     },
   );
 }
+
+test('the contact shadow follows the 12 and 42 degree banks of the pursuit oval', async ({
+  page,
+  api,
+  bluetooth,
+  worldRide,
+}) => {
+  await enterCourse(aguascalientesCourseMap, 0, { page, api, bluetooth, worldRide });
+  for (const [metres, bank] of [
+    [0, 12],
+    [65, 42],
+    [125, 12],
+  ] as const) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    expect(await worldRide.coursePose('shadowTiltDegrees')).toBeCloseTo(bank, 1);
+  }
+});
