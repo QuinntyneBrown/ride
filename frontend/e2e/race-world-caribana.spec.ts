@@ -12,14 +12,16 @@ import {
 import { expect, test } from './fixtures/test';
 import { MapSelectPage } from './pages/map-select.page';
 import { RaceSetupPage } from './pages/race-setup.page';
+import { WorldMusic } from './fixtures/world-music';
 import { RacePage } from './pages/race.page';
 
-test('the mas band marches past the kerb and holds on pause', async ({
+test('the mas band and Caribana music move together and hold on pause', async ({
   api,
   bluetooth,
   page,
   worldRide,
 }) => {
+  const music = await WorldMusic.install(page);
   api.answer('GET', '/api/maps', [caribanaCourseMap]);
   api.answer('GET', '/api/progress', {
     ...newRiderProgress,
@@ -41,8 +43,11 @@ test('the mas band marches past the kerb and holds on pause', async ({
   const first = await displacement();
   await expect.poll(() => displacement()).not.toBeNull();
   await expect.poll(() => displacement()).not.toBe(first);
+  const track = async () => (await music.tracks()).find((t) => t.src === 'music/caribana.ogg');
+  await expect.poll(track).toMatchObject({ volume: 0.5, paused: false });
   await race.pause.click();
   await expect(race.resume).toBeVisible();
+  await expect.poll(track).toMatchObject({ paused: true });
   const held = await displacement();
   await page.evaluate(
     () =>
@@ -54,6 +59,7 @@ test('the mas band marches past the kerb and holds on pause', async ({
   );
   expect(await displacement()).toBe(held);
   await race.resume.click();
+  await expect.poll(track).toMatchObject({ paused: false });
   await expect.poll(() => displacement()).not.toBe(held);
 });
 
