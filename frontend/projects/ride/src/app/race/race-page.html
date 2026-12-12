@@ -1,9 +1,5 @@
-<main
-  id="main"
-  class="race"
-  [class.race--caribana]="store.map()?.world === 'caribana'"
-  tabindex="-1"
->
+@let showTargets = store.map()?.world === 'caribana' || store.map()?.world === 'bathsheba';
+<main id="main" class="race" [class.race--targets]="showTargets" tabindex="-1">
   @if (store.map(); as map) {
     <h1 class="visually-hidden">Race, {{ map.name }}</h1>
     <!-- The map's photo stays under the world, and alone where neither WebGPU nor WebGL 2 can draw (L2-065 AC2). -->
@@ -98,7 +94,7 @@
         <wz-race-interval
           [segments]="map.plan.segments"
           [index]="plan.index"
-          [targetResistance]="map.world === 'caribana' ? store.targetResistance() : null"
+          [targetResistance]="showTargets ? store.targetResistance() : null"
           [remaining]="plan.remainingMs / 1000"
           [progress]="plan.progress"
         />

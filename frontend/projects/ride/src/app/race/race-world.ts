@@ -75,9 +75,15 @@ export class RaceWorld {
     void import('@telo/world').then(({ WorldScene, WorldMusicPlayer }) => {
       if (destroyed) return;
       if (
-        ['bluemountains', 'caribana', 'ghent', 'valais', 'velodrome', 'yosemite'].includes(
-          this.map().world,
-        )
+        [
+          'bathsheba',
+          'bluemountains',
+          'caribana',
+          'ghent',
+          'valais',
+          'velodrome',
+          'yosemite',
+        ].includes(this.map().world)
       ) {
         if (this.map().world === 'velodrome')
           lapBell = new WorldMusicPlayer(() => doc.createElement('audio'), doc);
@@ -107,7 +113,7 @@ export class RaceWorld {
         return;
       }
       const world = this.map().world;
-      if (world === 'ghent' || world === 'caribana') {
+      if (world === 'ghent' || world === 'caribana' || world === 'bathsheba') {
         const audible = this.settings().worldMusic && this.running() && visible();
         if (audible) player.load(world, world === 'ghent' ? 'music/ghent-six-day.ogg' : undefined);
         player.sync(audible);

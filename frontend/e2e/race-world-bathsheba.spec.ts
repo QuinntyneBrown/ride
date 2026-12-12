@@ -1,7 +1,9 @@
 // L2-064. A white breaker crosses the reef and holds still on pause.
 import { newRiderProgress } from './fixtures/api';
 import { bathshebaCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
+import { startRace, stepUntil } from './fixtures/race';
+import { WorldMusic } from './fixtures/world-music';
+import { echelonBike, ECHELON_NOTIFY, workoutFrame, resistanceFrame } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
 import { MapSelectPage } from './pages/map-select.page';
 import { RaceSetupPage } from './pages/race-setup.page';
@@ -13,6 +15,7 @@ test('the Soup Bowl crest rolls over the reef and holds on pause', async ({
   page,
   worldRide,
 }) => {
+  const music = await WorldMusic.install(page);
   api.answer('GET', '/api/maps', [bathshebaCourseMap]);
   api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [bathshebaCourseMap.id] });
   await worldRide.pin('low', 'webgl2');
@@ -35,7 +38,10 @@ test('the Soup Bowl crest rolls over the reef and holds on pause', async ({
       return Math.max(...samples) - Math.min(...samples);
     })
     .toBeGreaterThan(0.09);
+  const track = async () => (await music.tracks()).find((t) => t.src === 'music/bathsheba.ogg');
+  await expect.poll(track).toMatchObject({ paused: false });
   await race.pause.click();
+  await expect.poll(track).toMatchObject({ paused: true });
   await expect(race.resume).toBeVisible();
   const held = await worldRide.reefCrest();
   await page.evaluate(
@@ -48,5 +54,32 @@ test('the Soup Bowl crest rolls over the reef and holds on pause', async ({
   );
   expect(await worldRide.reefCrest()).toBe(held);
   await race.resume.click();
+  await expect.poll(track).toMatchObject({ paused: false });
   await expect.poll(() => worldRide.reefCrest()).not.toBe(held);
+});
+
+test.describe('East Coast Road tablet', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
+  test('the climb leaves standings and resistance controls usable', async ({
+    page,
+    api,
+    bluetooth,
+  }) => {
+    const race = await startRace(page, bluetooth, api, bathshebaCourseMap.id, 'mode=solo', {
+      catalogue: [bathshebaCourseMap],
+    });
+    await expect(race.interval).toContainText('80 rpm · Target resistance 14');
+    await page.clock.fastForward('06:58');
+    await page.clock.runFor(100);
+    await page.clock.fastForward(3000);
+    await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(11));
+    await page.clock.runFor(100);
+    await expect(race.interval).toContainText('90 rpm · Target resistance 14');
+    await race.boardTitle.tap({ position: { x: 22, y: 10 }, timeout: 2000 });
+    await expect(race.callout).toContainText('Mute');
+    await race.raise.press('Enter');
+    await page.clock.runFor(100);
+    await expect(race.interval).toContainText('Target resistance 15');
+    await expect(race.resistance).toHaveAccessibleName('Resistance 11 of 32');
+  });
 });

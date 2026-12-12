@@ -235,6 +235,7 @@ Map Select loads the closed street through the lazy race world. The original GCN
 Bake static surfaces in distance chunks with vertex shade beneath awnings. Keep the skyline in a separate fixed mesh. Share geometries for the active band and crowd, update their poses from ride time, respect reduced motion and dispose the batch when leaving. Compare matched rider views and measure two moving 60-second samples on Low/WebGL2 at 1024 × 768 with 4× CPU throttling. [Reference credits](../../../worlds/austin/SOURCES.md)
 
 ### Bathsheba, Barbados
+For #2470 use the race interval target line and centred climb callout from Caribana. Play Bathsheba’s own track with the world music setting. Feed measured rpm to the baked pedal stroke and retain distance for wheel rotation. Pull the chase camera back at constant offset to show the tyre contact on the tablet. Bake sunlit shoulder strips and undercut coral into the Blender course. Reuse the reef’s foam texture for a bounded, ride-clock wash around the rock bases.
 
 The race follows the East Coast Road, with the Atlantic on one side and the eroded hills on the other. Map Select uses a baked centre line derived from the nine stages of GCN Training’s *Take It Easy*. Fix rocks, boats, houses and the inland ridges in world space. The changing sightline reveals the bay as the coast road rounds the headland.
 
