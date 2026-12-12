@@ -21,6 +21,7 @@ export interface WorldRideReport {
   gpuMs: number[] | null;
   /** Longitudinal displacement of the first marching band from its roadside section. */
   paradeMetres?: number;
+  laneMarkMetres?: number;
   /** Crank angle sent to the local rider in radians. */
   crankRadians?: number;
   /** Rear tyre contact point as a fraction of the viewport height from the top. */

@@ -44,6 +44,7 @@ export interface SceneStreet {
   readonly backdrop?: readonly Object3D[];
   /** Rendered displacement of the leading mas band relative to its original kerb. */
   readonly paradeMetres?: number;
+  readonly laneMarkMetres?: number;
   /** Contact plane under the local bike when the baked road spans several grade samples. */
   readonly deck?: { height: number; pitch: number };
   build(roadHalf: number, points: number): void;

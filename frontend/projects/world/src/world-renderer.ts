@@ -3613,6 +3613,7 @@ export class ThreeWorldRenderer implements WorldRenderer {
         this.probe.rearTyreY = (1 - this.tyre.y) / 2;
       }
       this.probe.crankRadians = crank;
+      this.probe.laneMarkMetres = this.scenery?.laneMarkMetres;
       this.probe.paradeMetres = this.scenery?.paradeMetres;
       this.probe.drawCalls = this.renderer.info.render.drawCalls;
       this.probe.programs = this.renderer.info.memory.programs;

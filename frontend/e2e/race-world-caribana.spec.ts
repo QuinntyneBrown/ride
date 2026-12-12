@@ -129,6 +129,8 @@ test.describe('Caribana tablet', () => {
     await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
     await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(90));
     const route = await race.routePanel.boundingBox();
+    const initial = (await worldRide.report())!.laneMarkMetres;
+    expect(initial).toBeDefined();
     for (let i = 0; i < 10; i++) {
       await page.clock.fastForward(250);
       const report = await worldRide.report();
@@ -136,6 +138,8 @@ test.describe('Caribana tablet', () => {
       expect(report!.crankRadians).toBe(0);
       expect(report!.paradeMetres).toBe(0);
     }
+    // The paired lane paint moves back past the bike even with decorative motion off.
+    expect((await worldRide.report())!.laneMarkMetres!).toBeLessThan(initial!);
     await race.pause.tap();
     await page.clock.runFor(100);
     await expect(race.resume).toBeVisible();

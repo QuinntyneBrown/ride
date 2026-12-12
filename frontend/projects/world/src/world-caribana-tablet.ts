@@ -1,5 +1,6 @@
 import {
   CanvasTexture,
+  DoubleSide,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -16,7 +17,11 @@ const MARCH_METRES_PER_SECOND = 0.6;
 
 /** The authored blocks have local origins on the road centre at the start of each section. */
 export async function loadTabletCaribana(): Promise<StreetFactory> {
-  const asset = await new GLTFLoader().loadAsync('worlds/caribana/caribana-tablet.glb');
+  const loader = new GLTFLoader();
+  const [asset, boulevard] = await Promise.all([
+    loader.loadAsync('worlds/caribana/caribana-tablet.glb'),
+    loader.loadAsync('worlds/caribana/boulevard.glb'),
+  ]);
   return (track, disposables): SceneStreet => {
     const group = new Group();
     // One feathered contact patch on the same plane as the tyres, independent of bike lean.
@@ -44,6 +49,17 @@ export async function loadTabletCaribana(): Promise<StreetFactory> {
     const deck = { height: 0, pitch: 0 };
     const backdrop: Mesh[] = [];
     const sections: { mesh: Mesh; start: number; marching: boolean }[] = [];
+    // Share one mesh across the loop. Its lane paint and rail banners follow each
+    // asphalt section’s shear and culling, never the independent march.
+    const strip = boulevard.scene.children[0] as Mesh;
+    const paints = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+    disposables.push(strip.geometry, paints, ...[strip.material].flat());
+    const marker = new Mesh(strip.geometry, paints);
+    for (let start = 0; start < LOOP; start += SECTION) {
+      const mesh = start === 0 ? marker : marker.clone();
+      group.add(mesh);
+      sections.push({ mesh, start, marching: false });
+    }
     let march = 0;
     const materials = new Set<Material>();
     for (const part of asset.scene.children) {
@@ -78,6 +94,9 @@ export async function loadTabletCaribana(): Promise<StreetFactory> {
     const band = group.getObjectByName('Mas_00');
     const kerb = group.getObjectByName('Art_00');
     return {
+      get laneMarkMetres() {
+        return -marker.position.z;
+      },
       get paradeMetres() {
         return band && kerb ? (kerb.position.z - band.position.z + LOOP) % LOOP : undefined;
       },
