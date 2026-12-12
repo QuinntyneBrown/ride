@@ -6,6 +6,9 @@ import {
   targetResistanceWrite,
   workoutFrame,
 } from './fixtures/echelon';
+import { enterCourse } from './fixtures/landmarks';
+import { hideTab, showTab } from './fixtures/tab';
+import { WorldMusic } from './fixtures/world-music';
 import { startRace, stepUntil } from './fixtures/race';
 import { expect, test } from './fixtures/test';
 
@@ -71,6 +74,27 @@ for (const [map, warmup, target] of [
       const coast = await worldRide.riderAnkle();
       await page.clock.runFor(240);
       expect(await worldRide.riderAnkle()).toBeCloseTo(coast!, 4);
+    },
+  );
+
+  test(
+    map.name + ' suspends the course track while paused or hidden and releases it on exit',
+    async ({ page, api, bluetooth, worldRide }) => {
+      const music = await WorldMusic.install(page);
+      const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
+      const track = async () =>
+        (await music.tracks()).find((t) => t.src === 'music/' + map.world + '.ogg');
+      await expect.poll(track).toMatchObject({ volume: 0.5, paused: false });
+      await race.pause.tap();
+      await expect.poll(track).toMatchObject({ paused: true });
+      await race.resume.tap();
+      await expect.poll(track).toMatchObject({ paused: false });
+      await hideTab(page);
+      await expect.poll(track).toMatchObject({ paused: true });
+      await showTab(page);
+      await expect.poll(track).toMatchObject({ paused: false });
+      await race.end.click();
+      await expect.poll(track).toBeUndefined();
     },
   );
 }

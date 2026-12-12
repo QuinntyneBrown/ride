@@ -87,6 +87,8 @@ All of it is in the `world` library; nothing outside it changes.
 | `surface-detail.ts` | The detail texture's texels, worked out on the device: grain, patches, cracks, stones. No Three.js; unit-tested. |
 | `world-renderer-loader.ts` | Returns a `MapRenderer`. It imports neither renderer, so Three.js still loads only when a world starts. |
 
+Resolve the local soundtrack through the same world catalogue as the scene. After the renderer starts, use WorldMusicPlayer at half volume under ride sound. Preserve the dedicated tracks and distance cues for Ghent, Lee Valley, Yosemite, Valais and Blue Mountains. Only load audio when enabled and visible. Release the player with the race directive.
+
 Use the same interval on every race course. The current segment supplies the cadence aim. The resistance control supplies target resistance, including any rider adjustment. Neither replaces the bike readings. Keep the callout between the two panels on tablets, even when the race bar wraps. Check the 80 to 85 rpm transition on both Adelaide Hills and Aguascalientes Velodrome. The two warm-ups differ in duration and target resistance.
 
 Feed measured cadence from the race store into the scene driver on every map. Retain its distance fallback only when cadence is unavailable. Sample the left ankle in the loaded rider rig over a complete stroke and on a stationary crank. Keep the wheels tied to distance and the reduced-motion pose at zero.
