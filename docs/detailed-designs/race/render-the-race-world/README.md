@@ -1,5 +1,13 @@
 # Render the race world
 
+## Ride One lessons (#2658)
+
+Use one course cyclist kit for player and scene cyclists. A coarse body on the same bones, the moving shoes and crank and the bicycle cast the player's daylight shadow. Draw their silhouette into a reusable 128–256 px target every two or three frames. Project it along the sun onto a strip sampled at the actual lane and road profile, with firm tyre contacts and increasing blur above ground. Draw over paint and restore the main scene even if the pass fails. Preserve cheaper field silhouettes and the lamp system. Release targets, geometries, materials and skeletons with the scene.
+
+Share cached directional shadows on compatible daytime scenery. Use the road's metre coordinates for aggregate, repairs, worn tracks and shoulders, and the course haze colour for the distant transition. Keep custom materials and night lights. Ease the regular chase distance from the grid and into the finish with a minimum tyre clearance, preserving course overrides. Reduced motion uses the cruising distance.
+
+Use paused-clock course views to review eight bearings relative to the sun, grid, bend, climb and finish at Low and High. Compare WebGL 2 with WebGPU when available. Keep review captures opt-in and report the backend actually used.
+
 ## Overview
 
 Every map is a route through a 3D world. During a race the world fills the screen behind the

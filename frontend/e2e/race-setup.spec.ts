@@ -30,6 +30,7 @@ test('@critical Race Setup shows the map, its facts with no best, and the stars 
   await expect(setup.sub).toHaveText('Cathedral Circuit · A cobbled European old town on race day');
   await expect(setup.factLabels).toHaveText(['Distance', 'Climbing', 'Rated']);
   await expect(setup.factValues).toHaveText(['14.2 km', '140 m', 'Easy']);
+  await expect(setup.raceBest).toHaveCount(0);
   await expect(setup.starsTitle).toBeVisible();
   await expect(setup.starRules).toHaveText([
     'Finish the race',
@@ -213,4 +214,28 @@ test('choose sunrise with the keyboard for a local Cherry Blossom race', async (
   await setup.mode('Your best time').click();
   await setup.start.click();
   await expect(page).toHaveURL('/race/cherry-blossom-festival-dc/ride?mode=solo&light=sunrise');
+});
+
+test.describe('Race your best (L2-047 AC7)', () => {
+  test.use({ hasTouch: true });
+  for (const action of ['touch', 'keyboard']) {
+    test(
+      'a saved best starts a solo race directly by ' + action,
+      async ({ page, api, bluetooth }) => {
+        api.answer('GET', '/api/progress', midRiderProgress);
+        api.answer('GET', '/api/maps/prairie-paceline/queue', { riders: 2 });
+        await bluetooth.remember(echelonBike);
+        const setup = new RaceSetupPage(page);
+        await setup.open('prairie-paceline');
+        await expect(setup.raceBest).toBeVisible();
+        await setup.mode('Your best time').click();
+        await expect(setup.raceBest).toHaveCount(0);
+        await setup.mode('Bots').click();
+        if (action === 'touch') await setup.raceBest.tap();
+        else await setup.raceBest.press('Enter');
+        await expect(page).toHaveURL('/race/prairie-paceline/ride?mode=solo');
+        await expect(new RacePage(page).route).toHaveText('Route 9 Wind Farm · vs your best');
+      },
+    );
+  }
 });

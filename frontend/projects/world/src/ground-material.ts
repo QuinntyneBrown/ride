@@ -90,11 +90,19 @@ export function groundMaterial(
   const middle = texture(detail, place.mul(0.19).add(vec2(0.37, 0.11)));
   const broad = texture(detail, place.mul(0.027).add(vec2(0.11, 0.53)));
 
-  const onRoad = smoothstep(roadHalfWidth + 0.05, roadHalfWidth - 0.05, abs(left));
+  // Break up the shoulder with the same aggregate that wears the wheel tracks.
+  // Keep the edge fixed to the road, including bends and slopes.
+  const edge = middle.g.sub(0.5).mul(0.22).add(fine.r.sub(0.5).mul(0.08));
+  const onRoad = smoothstep(
+    roadHalfWidth - 0.12,
+    roadHalfWidth + 0.12,
+    abs(left).add(edge),
+  ).oneMinus();
   // Paint is the only pale thing on the ground.
   const painted = smoothstep(0.25, 0.45, base.g);
   const grain = fine.r.mul(0.6).add(middle.r.mul(0.4));
-  const patch = mix(0.62, 1.32, broad.g);
+  const repair = smoothstep(0.61, 0.65, broad.g.mul(0.8).add(middle.g.mul(0.2)));
+  const patch = mix(0.62, 1.32, broad.g).mul(repair.mul(0.24).oneMinus());
   const cracks = middle.b.mul(broad.g.mul(0.9).add(0.45)).min(1);
   // Where the wheels run the surface is polished: a little paler and smoother.
   let worn: FloatNode = float(0);
