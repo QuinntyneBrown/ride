@@ -110,6 +110,7 @@ import {
   courseWet,
   parseCourse,
 } from './course';
+import type { AdelaideExpo } from './adelaide-expo';
 import type { AngliruRoadside } from './angliru-roadside';
 import type { AntwerpWind } from './antwerp-wind';
 import type { arenbergPave } from './arenberg-pave';
@@ -698,6 +699,7 @@ export class CourseRenderer implements WorldRenderer {
   private rioParade: RioParade | null = null;
   private trainingHighlands: ItenTraining | null = null;
   private renderer: WebGPURenderer | null = null;
+  private adelaideExpo: AdelaideExpo | null = null;
   private angliruRoadside: AngliruRoadside | null = null;
   private pave: ReturnType<typeof arenbergPave> | null = null;
   private visitors: Awaited<ReturnType<typeof cornwallVisitors>> | null = null;
@@ -906,6 +908,7 @@ export class CourseRenderer implements WorldRenderer {
     tourBoatX: null as number | null,
     trainingRiderX: null as number | null,
     tukTukX: null as number | null,
+    expoPennantAngle: null as number | null,
     asturiasFlagAngle: 0,
     echelonLeaderX: null as number | null,
     commissaireX: null as number | null,
@@ -3071,6 +3074,12 @@ export class CourseRenderer implements WorldRenderer {
         this.scene.add(this.timing.group);
         this.disposables.push(this.timing);
       }
+      if (this.course.file.id === 'adelaide') {
+        const { AdelaideExpo } = await import('./adelaide-expo');
+        if (this.disposed) return false;
+        this.adelaideExpo = new AdelaideExpo(this.course);
+        this.scene.add(this.adelaideExpo.root);
+      }
       if (this.course.file.id === 'angliru') {
         const { AngliruRoadside } = await import('./angliru-roadside');
         if (this.disposed) return false;
@@ -3969,6 +3978,12 @@ export class CourseRenderer implements WorldRenderer {
       this.placeCanalTraffic(metres, frame.reducedMotion ? 0 : frame.time);
     if (this.templeTraffic.length)
       this.placeTempleTraffic(metres, frame.reducedMotion ? 0 : frame.time);
+    if (this.adelaideExpo) {
+      this.drawn.expoPennantAngle = this.adelaideExpo.draw(
+        metres,
+        frame.reducedMotion ? 0 : frame.time,
+      );
+    }
     if (this.angliruRoadside) {
       this.drawn.asturiasFlagAngle = this.angliruRoadside.draw(
         metres,
@@ -4015,6 +4030,8 @@ export class CourseRenderer implements WorldRenderer {
 
   dispose(): void {
     this.disposed = true;
+    this.adelaideExpo?.dispose();
+    this.adelaideExpo = null;
     this.angliruRoadside?.dispose();
     this.angliruRoadside = null;
     this.pipeline?.dispose();

@@ -45,6 +45,8 @@ The Race catalogue names the map. `MapRenderer` resolves its world through `cour
 
 Compare rider-height captures with `docs/screenshots/caribana/README.md` iterations 007 (landmark silhouette), 025 (sun and haze), 070–072 (vertex occlusion) and 098 (surface wear). Measure the busiest climb separately if the opening 60 s cannot reach it. L2-064 AC6–7 apply to the built-in course; optional streamed scenery remains governed by L2-066.
 
+The baked crowd stays still. To give the expo movement without obscuring the road, place orange pennants above the approach barriers at the three expo sites in `adelaide.py` (365 m, 2,950 m and 180 m before the finish). Match the canopy in real-12 and the open sightline in game-03. Reuse a single pole and folded cloth mesh at the nearest site on both backends and every tier. Turn the cloth on the ride clock, holding its pose on pause and using time zero for reduced motion. Load with Adelaide only and dispose both meshes' resources on exit. Check the submitted cloth angle at each approach and repeat both tablet samples.
+
 ### Aguascalientes Velodrome
 
 The original world supplied a light preset and training terrain. Map Select now includes the pursuit race. The course registry resolves it to the authored oval and the starting-straight capture supplies its panorama. The original GCN *Olympic Pursuit Efforts* is recorded in `frontend/public/classes.json` at commit `a9be36f6a`. The catalogue uses its recorded time, cadence and target resistance for each stage. On the velodrome, banking runs across the timber surface. The course follows the measurement line around the oval and the rider sees the other straight across the infield.
