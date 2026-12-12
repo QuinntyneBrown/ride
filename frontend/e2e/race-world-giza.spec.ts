@@ -1,4 +1,5 @@
 // L2-065. The camels and horse cart at Panorama Point follow the ride clock.
+import { enterCourse } from './fixtures/landmarks';
 import { newRiderProgress } from './fixtures/api';
 import { gizaCourseMap } from './fixtures/course';
 import { echelonBike } from './fixtures/echelon';
@@ -17,23 +18,7 @@ for (const [actor, metres, part] of [
     page,
     worldRide,
   }) => {
-    api.answer('GET', '/api/maps', [gizaCourseMap]);
-    api.answer('GET', '/api/progress', {
-      ...newRiderProgress,
-      openMapIds: [gizaCourseMap.id],
-    });
-    await worldRide.pin('low', 'webgl2');
-    await bluetooth.remember(echelonBike);
-    const race = new RacePage(page);
-    const maps = new MapSelectPage(page);
-    await maps.open();
-    await worldRide.startAt(metres);
-    const row = maps.row(gizaCourseMap.name);
-    await row.root.click();
-    const setup = new RaceSetupPage(page);
-    await setup.mode('Your best time').click();
-    await setup.start.click();
-    await expect(race.backend).toBeVisible();
+    const race = await enterCourse(gizaCourseMap, metres, { page, api, bluetooth, worldRide });
 
     await expect.poll(() => worldRide.gizaMotion(part)).not.toBeNull();
     const first = await worldRide.gizaMotion(part);
@@ -86,6 +71,7 @@ for (const [landmark, metres, part] of [
     await setup.mode('Your best time').click();
     await setup.start.click();
     const race = new RacePage(page);
+    await worldRide.waitForCourse();
     await expect(race.backend).toBeVisible();
     await expect
       .poll(async () => Math.abs((await worldRide.gizaMotion(part)) ?? Infinity))

@@ -33,6 +33,11 @@ export default defineConfig({
   reporter: process.env['CI'] ? 'github' : 'list',
   use: {
     ...devices['Desktop Chrome'],
+    // Select the tablet benchmark's native GPU while retaining the headless
+    // shell's installability checks. Windows ARM64 otherwise uses SwiftShader.
+    ...(process.platform === 'win32' && process.arch === 'arm64'
+      ? { launchOptions: { args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu'] } }
+      : {}),
     baseURL: `http://localhost:${port}`,
     locale: 'en-US',
     timezoneId: 'UTC',

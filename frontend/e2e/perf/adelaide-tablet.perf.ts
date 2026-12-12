@@ -39,7 +39,8 @@ for (const [section, offsetMetres] of [
           (window as unknown as { __wzWorldRide: { from: number } }).__wzWorldRide.from = from;
         }, offsetMetres);
       }
-      await expect(race.backend).toBeVisible();
+      // Loading and shader compilation under CPU throttle precede the warm-up.
+      await expect(race.backend).toBeVisible({ timeout: 90_000 });
       let active = true;
       const pedal = (async () => {
         while (active) {
@@ -49,17 +50,23 @@ for (const [section, offsetMetres] of [
         }
       })();
       try {
+        await expect
+          .poll(() => worldRide.courseMetres(), { timeout: 90_000 })
+          .toBeGreaterThan(offsetMetres);
         await page.waitForTimeout(9000);
         const before = await race.distance.textContent();
         // CourseRenderer publishes the pinned course report immediately after each render.
         // Sample that publication so skipping a world draw cannot appear as a successful frame.
-        const { intervals, displayIntervals, maxDrawCalls, backend } = await page.evaluate(
-          async () => {
-            type Report = { drawCalls: number; backend: string };
+        const { intervals, displayIntervals, maxDrawCalls, longestStationaryMs, backend } =
+          await page.evaluate(async () => {
+            type Report = { metres: number; drawCalls: number; backend: string };
             const hook = (window as unknown as { __wzWorldRide: { course: Report } }).__wzWorldRide;
             let latest = hook.course;
             const start = performance.now();
             let previous = start;
+            let lastMove = start;
+            let lastMetres = latest.metres;
+            let longestStationaryMs = 0;
             let maxDrawCalls = 0;
             const intervals: number[] = [];
             Object.defineProperty(hook, 'course', {
@@ -68,6 +75,11 @@ for (const [section, offsetMetres] of [
               set(value: Report) {
                 latest = value;
                 const now = performance.now();
+                if (value.metres > lastMetres) {
+                  longestStationaryMs = Math.max(longestStationaryMs, now - lastMove);
+                  lastMove = now;
+                  lastMetres = value.metres;
+                }
                 intervals.push(now - previous);
                 previous = now;
                 maxDrawCalls = Math.max(maxDrawCalls, value.drawCalls);
@@ -85,7 +97,9 @@ for (const [section, offsetMetres] of [
                 }
                 requestAnimationFrame(tick);
               });
-              intervals.push(performance.now() - previous);
+              const end = performance.now();
+              intervals.push(end - previous);
+              longestStationaryMs = Math.max(longestStationaryMs, end - lastMove);
             } finally {
               Object.defineProperty(hook, 'course', {
                 configurable: true,
@@ -93,9 +107,14 @@ for (const [section, offsetMetres] of [
                 value: latest,
               });
             }
-            return { intervals, displayIntervals, maxDrawCalls, backend: latest.backend };
-          },
-        );
+            return {
+              intervals,
+              displayIntervals,
+              maxDrawCalls,
+              longestStationaryMs,
+              backend: latest.backend,
+            };
+          });
         // Include any stall at either end. The two partial intervals span one frame interval together.
         intervals[0] += intervals.pop()!;
         const { averageFps } = frameRun(intervals);
@@ -108,6 +127,7 @@ for (const [section, offsetMetres] of [
           p95Ms: sorted[Math.floor(sorted.length * 0.95)],
           longestMs: sorted.at(-1),
           maxDrawCalls,
+          longestStationaryMs,
           backend,
           browser: browser.version(),
           platform: process.platform,
@@ -123,6 +143,8 @@ for (const [section, offsetMetres] of [
         expect(result.toKm).not.toBe(before);
         expect(backend).toBe('webgl2');
         expect(maxDrawCalls).toBeGreaterThan(0);
+        // Two fake-bike notifications must never pass without the scene advancing.
+        expect(longestStationaryMs).toBeLessThan(1000);
         expect(Math.round(result.displayFps)).toBeGreaterThanOrEqual(60);
         expect(Math.round(averageFps)).toBeGreaterThanOrEqual(60);
       } finally {

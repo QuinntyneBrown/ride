@@ -27,6 +27,8 @@ export class FakeWebGl {
     await this.page.addInitScript(() => {
       const counted = window as unknown as { __contexts: number };
       counted.__contexts = 0;
+      // WebGPU requests the same canvas context again after a resize.
+      const seen = new WeakSet<object>();
       const original = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (
         this: HTMLCanvasElement,
@@ -34,7 +36,15 @@ export class FakeWebGl {
         ...rest: unknown[]
       ) {
         const context = (original as (...args: unknown[]) => unknown).call(this, kind, ...rest);
-        if ((kind === 'webgpu' || kind === 'webgl2') && context) counted.__contexts++;
+        if (
+          (kind === 'webgpu' || kind === 'webgl2') &&
+          context &&
+          typeof context === 'object' &&
+          !seen.has(context)
+        ) {
+          seen.add(context);
+          counted.__contexts++;
+        }
         return context;
       } as typeof original;
     });

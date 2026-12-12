@@ -20,6 +20,7 @@ test('a tuk-tuk travels along Temple Road', async ({ api, bluetooth, page, world
   const setup = new RaceSetupPage(page);
   await setup.mode('Your best time').click();
   await setup.start.click();
+  await worldRide.waitForCourse();
   await expect(race.backend).toBeVisible();
   const samples: number[] = [];
   await expect

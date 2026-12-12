@@ -26,6 +26,7 @@ test('the Girona training group rides along the course', async ({
   const setup = new RaceSetupPage(page);
   await setup.mode('Your best time').click();
   await setup.start.click();
+  await worldRide.waitForCourse();
   await expect(race.backend).toBeVisible();
   const samples: number[] = [];
   await expect

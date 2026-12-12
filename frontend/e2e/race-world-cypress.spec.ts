@@ -1,11 +1,7 @@
 // L2-065. The Cypress Mountain training riders and ski chairs follow the ride clock.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { cypressCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 for (const [actor, metres, part] of [
   ['climbing cyclist', 5510, 'climberX'],
@@ -17,23 +13,7 @@ for (const [actor, metres, part] of [
     page,
     worldRide,
   }) => {
-    api.answer('GET', '/api/maps', [cypressCourseMap]);
-    api.answer('GET', '/api/progress', {
-      ...newRiderProgress,
-      openMapIds: [cypressCourseMap.id],
-    });
-    await worldRide.pin('low', 'webgl2');
-    await bluetooth.remember(echelonBike);
-    const race = new RacePage(page);
-    const maps = new MapSelectPage(page);
-    await maps.open();
-    await worldRide.startAt(metres);
-    const row = maps.row(cypressCourseMap.name);
-    await row.root.click();
-    const setup = new RaceSetupPage(page);
-    await setup.mode('Your best time').click();
-    await setup.start.click();
-    await expect(race.backend).toBeVisible();
+    const race = await enterCourse(cypressCourseMap, metres, { page, api, bluetooth, worldRide });
 
     const first = await worldRide.mountainMotion(part);
     await expect.poll(() => worldRide.mountainMotion(part)).not.toBeNull();

@@ -1,11 +1,7 @@
 // L2-064. A crosswind echelon rides along the quays on the race clock.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { antwerpCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('an echelon moves up the Scheldt quay and holds its position on pause', async ({
   api,
@@ -13,19 +9,7 @@ test('an echelon moves up the Scheldt quay and holds its position on pause', asy
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [antwerpCourseMap]);
-  api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [antwerpCourseMap.id] });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  const row = maps.row(antwerpCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(antwerpCourseMap, 0, { api, bluetooth, page, worldRide });
   const samples: number[] = [];
   await expect
     .poll(async () => {

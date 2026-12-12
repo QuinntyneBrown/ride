@@ -1,11 +1,7 @@
 // L2-064. The Paihia ferry crosses the bay and holds still on pause.
-import { newRiderProgress } from './fixtures/api';
+import { enterCourse } from './fixtures/landmarks';
 import { bayOfIslandsCourseMap } from './fixtures/course';
-import { echelonBike } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
-import { MapSelectPage } from './pages/map-select.page';
-import { RaceSetupPage } from './pages/race-setup.page';
-import { RacePage } from './pages/race.page';
 
 test('the ferry crosses Paihia wharf and holds position on pause', async ({
   api,
@@ -13,23 +9,7 @@ test('the ferry crosses Paihia wharf and holds position on pause', async ({
   page,
   worldRide,
 }) => {
-  api.answer('GET', '/api/maps', [bayOfIslandsCourseMap]);
-  api.answer('GET', '/api/progress', {
-    ...newRiderProgress,
-    openMapIds: [bayOfIslandsCourseMap.id],
-  });
-  await worldRide.pin('low', 'webgl2');
-  await bluetooth.remember(echelonBike);
-  const race = new RacePage(page);
-  const maps = new MapSelectPage(page);
-  await maps.open();
-  await worldRide.startAt(330);
-  const row = maps.row(bayOfIslandsCourseMap.name);
-  await row.root.click();
-  const setup = new RaceSetupPage(page);
-  await setup.mode('Your best time').click();
-  await setup.start.click();
-  await expect(race.backend).toBeVisible();
+  const race = await enterCourse(bayOfIslandsCourseMap, 330, { page, api, bluetooth, worldRide });
   const samples: number[] = [];
   await expect
     .poll(async () => {

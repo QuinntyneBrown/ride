@@ -34,6 +34,7 @@ for (const [actor, metres, part] of [
     const setup = new RaceSetupPage(page);
     await setup.mode('Your best time').click();
     await setup.start.click();
+    await worldRide.waitForCourse();
     await expect(race.backend).toBeVisible();
     await expect.poll(() => worldRide.graniteMotion(part)).not.toBeNull();
     const first = await worldRide.graniteMotion(part);
@@ -77,6 +78,7 @@ for (const [feature, metres, point] of [
     const setup = new RaceSetupPage(page);
     await setup.mode('Your best time').click();
     await setup.start.click();
+    await worldRide.waitForCourse();
     await expect(race.backend).toBeVisible();
     await expect
       .poll(async () => Math.abs((await worldRide.graniteMotion(point)) ?? Infinity))
