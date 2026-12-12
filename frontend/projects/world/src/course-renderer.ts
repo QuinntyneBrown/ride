@@ -79,6 +79,7 @@ import {
   type Node,
   type Object3D,
   PerspectiveCamera,
+  PCFShadowMap,
   PlaneGeometry,
   RenderPipeline,
   Scene,
@@ -272,6 +273,7 @@ import type { AtlanticSwell } from './atlantic-swell';
 import type { AubisqueWeather } from './aubisque-weather';
 import type { AubisqueLivestock } from './aubisque-livestock';
 import type { AustinPerformers } from './austin-performers';
+import type { BathshebaCoast } from './bathsheba-coast';
 import type { BathshebaReef } from './bathsheba-reef';
 import type { BayOfIslandsBoats } from './bay-of-islands-boats';
 import type { BeachRoadBunch } from './beach-road-bunch';
@@ -496,6 +498,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
 
 /** A distance one course alone asks for, where another course draws a group of the same name. */
 const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  bathsheba: { Land: 400, Foliage: 400 },
   southbeach: { OceanDrive: 330 },
   serpentine: { ParkVisitors: 195 },
   silverstone: { CircuitBoards: 420 },
@@ -851,6 +854,10 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    crankRadians: 0,
+    wheelRadians: 0,
+    rearTyreY: 0,
+    lean: 0,
     ankleZ: null as number | null,
     ghostSeparationMetres: 0,
     boatHeight: null as number | null,
@@ -862,6 +869,9 @@ export class CourseRenderer implements WorldRenderer {
     cirqueSun: null as number | null,
     horseLane: null as number | null,
     guitarHand: null as number | null,
+    coralWashRadius: 0,
+    shadeCentre: 0,
+    headlandX: 0,
     reefCrest: null as number | null,
     eveningLight: null as number | null,
     ferryX: null as number | null,
@@ -944,6 +954,7 @@ export class CourseRenderer implements WorldRenderer {
   private weather: AubisqueWeather | null = null;
   private livestock: AubisqueLivestock | null = null;
   private performers: AustinPerformers | null = null;
+  private bathsheba: BathshebaCoast | null = null;
   private reef: BathshebaReef | null = null;
   private evening: ReturnType<typeof eveningUniform> | undefined;
   private bayBoats: BayOfIslandsBoats | null = null;
@@ -1074,7 +1085,9 @@ export class CourseRenderer implements WorldRenderer {
         RiderBody.load(),
         _world.id === 'amsterdam' ? import('./amsterdam-clinker') : null,
         _world.id === 'amsterdam' ? this.loadCourseTexture('-fronts.webp') : null,
-        _world.id === 'amsterdam' ? this.loadCourseTexture('-foliage.webp') : null,
+        _world.id === 'amsterdam' || _world.id === 'bathsheba'
+          ? this.loadCourseTexture('-foliage.webp')
+          : null,
       ]);
       if (this.disposed) {
         body.dispose();
@@ -3055,6 +3068,17 @@ export class CourseRenderer implements WorldRenderer {
         this.scene.add(festival.group);
         this.disposables.push(festival);
       }
+      if (this.course.file.id === 'bathsheba') {
+        const [{ BathshebaCoast }, photo] = await Promise.all([
+          import('./bathsheba-coast'),
+          this.loadCourseTexture('-coast.webp'),
+        ]);
+        if (this.disposed) return false;
+        this.bathsheba = new BathshebaCoast(photo, this.sun);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = PCFShadowMap;
+        this.camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
+      }
       this.build(
         gltf.scene,
         canvas,
@@ -3727,7 +3751,9 @@ export class CourseRenderer implements WorldRenderer {
     this.kit?.roll(metres);
     this.marinaBoats?.follow(metres);
     this.marinaTrees?.follow(metres, frame.reducedMotion ? 0 : frame.time);
-    you.pose(frame.reducedMotion ? 0 : frame.crank, standing);
+    const crank = frame.reducedMotion ? 0 : frame.crank;
+    you.pose(crank, standing);
+    if (this.pinned) this.drawn.crankRadians = crank;
     this.basin?.update(frame.reducedMotion ? 0 : frame.time);
     this.railway?.update(frame.reducedMotion ? 0 : frame.time);
     this.plaza?.update(frame.reducedMotion ? 0 : frame.time, metres);
@@ -4092,6 +4118,7 @@ export class CourseRenderer implements WorldRenderer {
     this.livestock = null;
     this.weather = null;
     this.performers = null;
+    this.bathsheba = null;
     this.reef = null;
     this.bayBoats = null;
     this.evening = undefined;
@@ -4351,7 +4378,9 @@ export class CourseRenderer implements WorldRenderer {
               : this.mountain
                 ? ([650, 4100] as const)
                 : FOG;
-    this.scene.fog = new Fog(look.haze, fogRange[0], fogRange[1]);
+    this.scene.fog = this.bathsheba
+      ? new Fog(look.haze, 75, 350)
+      : new Fog(look.haze, fogRange[0], fogRange[1]);
     this.scene.background = new Color(look.haze);
     this.sun.color.setHex(look.light.colour);
     this.sun.intensity = look.light.intensity;
@@ -4463,6 +4492,17 @@ export class CourseRenderer implements WorldRenderer {
     // The ground the road builds has its place on the road in its UV: its surface and the lamps' light are drawn
     // from that (ground-material.ts). A map built before it has no such group.
     const detail = surfaceTexture();
+    if (this.bathsheba) {
+      materials['Foliage'] = new MeshBasicMaterial({
+        map: foliage,
+        alphaTest: 0.42,
+        side: DoubleSide,
+        toneMapped: false,
+      });
+      this.disposables.push(materials['Foliage']);
+      materials['Land'] = this.bathsheba.pasture(detail);
+      this.disposables.push(materials['Land']);
+    }
     const ground = groundMaterial(
       detail,
       this.course!.file.roadHalfWidth,
@@ -4611,15 +4651,17 @@ export class CourseRenderer implements WorldRenderer {
     }
     // By the sea, the sheet round the land is water (water-material.ts).
     if (this.course!.file.sea === true) {
-      const water = waterMaterial(
-        look,
-        this.course!.file.sun,
-        detail,
-        this.course!.file.night === true,
-        coloured,
-        this.evening,
-        this.course!.file.id === 'coast',
-      );
+      const water =
+        this.bathsheba?.ocean(detail) ??
+        waterMaterial(
+          look,
+          this.course!.file.sun,
+          detail,
+          this.course!.file.night === true,
+          coloured,
+          this.evening,
+          this.course!.file.id === 'coast',
+        );
       materials['Sea']!.dispose();
       materials['Sea'] = water.material;
       this.waterClock = water.at;
@@ -4745,6 +4787,15 @@ export class CourseRenderer implements WorldRenderer {
       if (!material) return;
       for (const loaded of [mesh.material].flat()) loaded.dispose();
       mesh.material = material;
+      if (this.bathsheba) {
+        mesh.castShadow =
+          group === 'Foliage' ||
+          group === 'Land' ||
+          group === 'Solid' ||
+          group === 'Leaves' ||
+          group === 'Walls';
+        mesh.receiveShadow = mesh.castShadow || group === 'Ground';
+      }
       if (group === 'Sky') {
         // The map's own sky: its sectors ride with the camera, behind everything.
         mesh.renderOrder = -1;
@@ -4903,6 +4954,7 @@ export class CourseRenderer implements WorldRenderer {
     } else if (!this.fen && !this.mountain && !this.rush) {
       const dome = new SphereGeometry(9000, 24, 12);
       const sky =
+        this.bathsheba?.sky() ??
         this.cactusForest?.sky ??
         this.dam?.sky ??
         skyMaterial(
@@ -4988,6 +5040,10 @@ export class CourseRenderer implements WorldRenderer {
     this.riderBatch.add(you);
     this.lamplight(you);
     this.shadow(you);
+    if (this.bathsheba)
+      you.group.traverse((part) => {
+        part.receiveShadow = true;
+      });
     this.scene.add(you.group);
     this.disposables.push(kit, ...you.owned, this.frameMaterial, this.plain);
   }
@@ -5122,26 +5178,34 @@ export class CourseRenderer implements WorldRenderer {
                             : this.dam
                               ? 2.0
                               : CAMERA_UP;
-    const behind = calobra
-      ? 5.5
-      : this.boardwalk
-        ? 5.0
-        : this.copacabana
-          ? 4.1
-          : this.commuters
+    const behind = this.bathsheba
+      ? 4.85
+      : calobra
+        ? 5.5
+        : this.boardwalk
+          ? 5.0
+          : this.copacabana
             ? 4.1
-            : distance + (CLOSE_BACK - distance) * close;
-    const up = calobra
-      ? 2.1
-      : this.boardwalk
-        ? 2.35
-        : this.copacabana
-          ? 2.05
-          : this.commuters
-            ? 2.0
-            : eye + (CLOSE_UP - eye) * close;
+            : this.commuters
+              ? 4.1
+              : distance + (CLOSE_BACK - distance) * close;
+    const up = this.bathsheba
+      ? 1.91
+      : calobra
+        ? 2.1
+        : this.boardwalk
+          ? 2.35
+          : this.copacabana
+            ? 2.05
+            : this.commuters
+              ? 2.0
+              : eye + (CLOSE_UP - eye) * close;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
-    const back = course.place(metres - behind, this.lasseterRoadTrain ? -1.45 : sway, this.here);
+    const back = course.place(
+      metres - behind,
+      this.lasseterRoadTrain ? -1.45 : this.bathsheba ? -0.48 : sway,
+      this.here,
+    );
     const rim = this.plaza ? Math.max(0, 1 - Math.abs(metres - 3180) / 105) : 0;
     const cypressOverlook = this.cypressLift
       ? Math.max(
@@ -5368,6 +5432,7 @@ export class CourseRenderer implements WorldRenderer {
     if (back.bank) this.camera.rotateZ(back.bank * 0.32);
     this.sky?.position.copy(this.camera.position);
     this.gardenaTrees?.follow(back.x, back.z);
+    if (this.bathsheba) return this.bathsheba.sunlight(course, metres);
     const [x, , z] = course.file.sun;
     this.sun.target.position.set(ahead.x, ahead.y, ahead.z);
     this.sun.position.set(
@@ -5702,6 +5767,13 @@ export class CourseRenderer implements WorldRenderer {
     }
     const ghost = this.riders.get('ghost');
     if (this.you && hook['measureAnkle']) {
+      drawn.wheelRadians = this.kit!.wheelRadians;
+      drawn.lean = this.you.group.rotation.z;
+      const contact = this.projected
+        .set(0, 0, 0.5)
+        .applyMatrix4(this.you.group.matrixWorld)
+        .project(this.camera);
+      drawn.rearTyreY = (1 - contact.y) / 2;
       const ankle = this.you.group.getObjectByName('footL');
       const rig = this.you.still.parent;
       if (ankle && rig) drawn.ankleZ = rig.worldToLocal(ankle.getWorldPosition(this.projected)).z;
@@ -5719,6 +5791,11 @@ export class CourseRenderer implements WorldRenderer {
     drawn.cirqueSun = this.weather ? this.sun.intensity : null;
     drawn.horseLane = this.livestock?.horseLane ?? null;
     drawn.guitarHand = this.performers?.guitarHand ?? null;
+    if (this.bathsheba) {
+      drawn.shadeCentre = this.bathsheba.shadeCentre;
+      drawn.headlandX = this.bathsheba.headlandX(this.camera);
+    }
+    drawn.coralWashRadius = this.reef?.washRadius ?? 0;
     drawn.reefCrest = this.reef?.crest ?? null;
     drawn.eveningLight = this.evening?.value ?? null;
     drawn.ferryX = this.bayBoats?.ferryX ?? this.ferries?.ferryX ?? null;

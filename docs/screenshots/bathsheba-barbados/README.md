@@ -1,5 +1,7 @@
 # Bathsheba, Barbados from the saddle
 
+[Latest rider review, matched captures and tablet results for #2470](2470.md)
+
 Choose Bathsheba, Barbados in Map Select. The nine original stages of GCN Training’s *Take It Easy* run for 25:00 over 10.7 km and 31 m of climbing. The route panel samples the East Coast Road’s physical elevation every 25 m. The six matched comparisons keep the simulated bike at 90 rpm and the HUD visible.
 
 | Viewpoint | Original | Revised | References and details |

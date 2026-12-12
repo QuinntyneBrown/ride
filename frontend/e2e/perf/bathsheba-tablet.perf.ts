@@ -2,6 +2,8 @@ import { newRiderProgress } from '../fixtures/api';
 import { bathshebaCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { expect, test } from '../fixtures/test';
+import { MapSelectPage } from '../pages/map-select.page';
+import { RaceSetupPage } from '../pages/race-setup.page';
 import { RacePage } from '../pages/race.page';
 import { frameRun } from './frames';
 
@@ -28,17 +30,21 @@ for (const [section, offsetMetres] of [
       await bluetooth.remember(echelonBike);
       const race = new RacePage(page);
       const assets = Promise.all(
-        ['bathsheba.glb', 'bathsheba.course.json', 'rider.glb'].map((file) =>
-          page.waitForResponse((r) => r.url().endsWith('/' + file) && r.ok()),
-        ),
+        [
+          'bathsheba.glb',
+          'bathsheba.course.json',
+          'bathsheba-coast.webp',
+          'bathsheba-foliage.webp',
+          'rider.glb',
+        ].map((file) => page.waitForResponse((r) => r.url().endsWith('/' + file) && r.ok())),
       );
-      await race.open(map.id, 'mode=solo');
+      const maps = new MapSelectPage(page);
+      const setup = new RaceSetupPage(page);
+      await maps.open();
+      await maps.row(map.name).root.click();
+      await setup.mode('Your best time').click();
+      await setup.start.click();
       await assets;
-      if (offsetMetres) {
-        await page.evaluate((from) => {
-          (window as unknown as { __wzWorldRide: { from: number } }).__wzWorldRide.from = from;
-        }, offsetMetres);
-      }
       await expect(race.backend).toBeVisible();
       let active = true;
       const pedal = (async () => {
@@ -49,6 +55,11 @@ for (const [section, offsetMetres] of [
         }
       })();
       try {
+        await expect
+          .poll(async () => parseFloat((await race.distance.textContent())!) * 1000, {
+            timeout: 120_000,
+          })
+          .toBeGreaterThanOrEqual(offsetMetres);
         await page.waitForTimeout(9000);
         const before = await race.distance.textContent();
         // CourseRenderer publishes the pinned course report immediately after each render.
@@ -98,12 +109,29 @@ for (const [section, offsetMetres] of [
         );
         // Include any stall at either end. The two partial intervals span one frame interval together.
         intervals[0] += intervals.pop()!;
-        const { averageFps } = frameRun(intervals);
+        const { averageFps, longestBelow30Ms } = frameRun(intervals);
+        // Track sustained dips before sorting intervals for percentiles.
+        let windowMs = 0;
+        let first = 0;
+        let slowestFiveSecondsFps = Infinity;
+        for (const [last, ms] of intervals.entries()) {
+          windowMs += ms;
+          while (windowMs - intervals[first] >= 5000) windowMs -= intervals[first++];
+          if (windowMs >= 5000) {
+            slowestFiveSecondsFps = Math.min(
+              slowestFiveSecondsFps,
+              ((last - first + 1) * 1000) / windowMs,
+            );
+          }
+        }
         const sorted = intervals.sort((a, b) => a - b);
         const result = {
           section,
           offsetMetres,
           averageFps,
+          slowestFiveSecondsFps,
+          longestBelow30Ms,
+          submittedFrames: intervals.length,
           displayFps: frameRun(displayIntervals).averageFps,
           p95Ms: sorted[Math.floor(sorted.length * 0.95)],
           longestMs: sorted.at(-1),
@@ -120,7 +148,7 @@ for (const [section, offsetMetres] of [
           contentType: 'application/json',
         });
         console.log(JSON.stringify(result));
-        expect(result.toKm).not.toBe(before);
+        expect(parseFloat(result.toKm!)).toBeGreaterThan(parseFloat(before!));
         expect(backend).toBe('webgl2');
         expect(maxDrawCalls).toBeGreaterThan(0);
         expect(Math.round(result.displayFps)).toBeGreaterThanOrEqual(60);

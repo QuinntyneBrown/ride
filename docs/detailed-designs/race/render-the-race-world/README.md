@@ -238,6 +238,10 @@ Bake static surfaces in distance chunks with vertex shade beneath awnings. Keep 
 
 ### Bathsheba, Barbados
 
+Align an original trade-wind panorama to world bearings. Blend distant ocean into the animated water, keep shaded pasture and surf in front and let the sun project the actual buildings and palms onto the road. Cache a short section of static shadows and refresh it as the rider travels. Keep moving tyre contact independent of that cache. Cross pairs of cutout leaf sprays on tapered trunks, with sea grape and wild grass below, using one original foliage atlas for the route.
+
+For #2470 use the race interval target line and centred climb callout from Caribana. Play Bathsheba’s own track with the world music setting. Feed measured rpm to the baked pedal stroke and retain distance for wheel rotation. Pull the chase camera back at constant offset to show the tyre contact on the tablet. Bake sunlit shoulder strips and undercut coral into the Blender course. Reuse the reef’s foam texture for a bounded, ride-clock wash around the rock bases.
+
 The race follows the East Coast Road, with the Atlantic on one side and the eroded hills on the other. Map Select uses a baked centre line derived from the nine stages of GCN Training’s *Take It Easy*. Fix rocks, boats, houses and the inland ridges in world space. The changing sightline reveals the bay as the coast road rounds the headland.
 
 | Place | Original visual decisions |
