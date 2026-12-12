@@ -7,32 +7,29 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
+  MeshLambertNodeMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   SphereGeometry,
-  type Vector3,
   RepeatWrapping,
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, normalWorld, positionWorld, smoothstep, texture } from 'three/tsl';
+import { color, mix, normalWorld, positionWorld, smoothstep, texture, uv } from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
-const views = [
-  [140, 175, 9, 6],
-  [2150, 2184, -4, 3],
-  [4910, 4939, -0.75, 2.2],
-  [9700, 9730, 0, 3.8],
-  [10910, 10939, -5, 2],
-  [12180, 12308, 0, 4.1],
-] as const;
 export class CarnicAscent {
   readonly root = new Group();
   readonly materials: Record<
     string,
-    MeshBasicMaterial | MeshBasicNodeMaterial | MeshStandardMaterial
+    | MeshBasicMaterial
+    | MeshBasicNodeMaterial
+    | MeshLambertMaterial
+    | MeshLambertNodeMaterial
+    | MeshStandardMaterial
   >;
   private readonly geo = new Set<BufferGeometry>();
   private readonly local: MeshBasicMaterial[] = [];
@@ -40,7 +37,6 @@ export class CarnicAscent {
   private readonly herd: { head: Group; group: Group; station: number }[] = [];
   private readonly cyclists: SceneRider[] = [];
   private readonly point = place();
-  private readonly target = place();
   private readonly poses = {
     flagTip: null as number | null,
     grazingAngle: null as number | null,
@@ -85,27 +81,35 @@ export class CarnicAscent {
     const [grass, panorama, village, murals, trees, fans, chalk] = maps;
     grass!.wrapS = grass!.wrapT = RepeatWrapping;
     const world = positionWorld.xz;
-    const land = new MeshBasicNodeMaterial({ side: DoubleSide });
+    const land = new MeshLambertNodeMaterial({ side: DoubleSide });
     land.colorNode = texture(grass!, world.mul(0.16)).rgb.mul(
       normalWorld.y.abs().mul(0.21).add(0.79),
     );
-    const road = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const patch = texture(grass!, world.mul(0.31)).r;
+    const road = new MeshLambertNodeMaterial({ side: DoubleSide });
+    // Coarse repairs and fine aggregate stay fixed to the ground across chunk edges.
+    const patch = texture(grass!, world.mul(0.095)).g;
+    const grain = texture(grass!, world.mul(0.88)).r;
     road.colorNode = mix(
-      color(0x525259),
-      color(0x79767a),
-      patch.mul(0.55).add(smoothstep(0.46, 0.49, patch).mul(0.19)),
+      color(0x595960),
+      color(0x989490),
+      grain.mul(1.5).add(smoothstep(0.13, 0.17, patch).mul(0.31)),
+    );
+    const peaks = new MeshBasicNodeMaterial({ fog: false, side: DoubleSide });
+    peaks.colorNode = mix(
+      color(course.file.haze),
+      texture(panorama!).rgb,
+      smoothstep(0, 0.18, uv().y),
     );
     const cut = (m: Texture, alphaTest = 0.48) =>
       new MeshBasicMaterial({ map: m, alphaTest, side: DoubleSide });
     this.materials = {
       CarnicPasture: land,
       ZoncolanAsphalt: road,
-      CarnicPeaks: new MeshBasicMaterial({ map: panorama, fog: false, side: DoubleSide }),
+      CarnicPeaks: peaks,
       CarnicVillages: cut(village!),
       CarnicTrees: cut(trees!),
       GiroFans: cut(fans!, 0.9),
-      GiroChalk: cut(chalk!),
+      GiroChalk: new MeshLambertMaterial({ map: chalk!, alphaTest: 0.34, side: DoubleSide }),
       ClimberMurals: cut(murals!),
     };
     const unit = new BoxGeometry();
@@ -251,26 +255,6 @@ export class CarnicAscent {
       const crank = t * (5.6 + i * 0.22) + i * 1.67;
       r.pose(crank, 0.033 * Math.sin(crank), 0.27 + 0.09 * Math.sin(t * 0.59));
       if (i === 0) this.poses.pedalAngle = crank;
-    }
-  }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (50 - gap) / 23);
-      camera.x += (r.x - (4.8 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.8 * dz) / len - camera.z) * w;
-      const height = 2.56;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.8 + (18.8 * (p.y + lift - r.y - height)) / (len + 4.8) - ahead.y) * w;
     }
   }
   report() {

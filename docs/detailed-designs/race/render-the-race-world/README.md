@@ -2916,6 +2916,8 @@ The older street module establishes the race chalk, granite, tricolour, flowers 
 
 ### Monte Zoncolan (#2253)
 
+**Rider view (#2647).** Keep a fixed chase distance and a grade-relative sightline through all six landmarks. The rider sits just off centre with the tyre above the profile. Preserve measured cadence, distance-driven wheels, resistance controls, music and the race clock. Use cached sun shadows from static village, crowd and forest meshes on fine-grained asphalt and paint. Close the forest with staggered tree rows, taper the high banks before the finish and blend the peak panorama into the sky. Check Ovaro, the 23% ramp, a cadence change and the flags with the HUD in place. See [the ride review](../../../screenshots/monte-zoncolan/2647.md).
+
 Trace the normal Race entry to its catalogue profile and lazily loaded GLB. Model village architecture, church towers, balconies, guardrails and each gallery portal against the same rising centreline. Use original portraits and text for cycling murals. Open the terrain at the summit so the rider can see other cut road benches and the distant mountains. Preserve the tightly enclosed beech and spruce lower ramp. Keep moving cyclists, cattle heads and flag cloth bounded and release meshes, map textures and rider resources on exit. Real 01–02 guide crowd density, while 03–07 guide the exposed cuts, pasture and guardrail shapes. Use the game references for climbing sightlines, overtake spacing and crowd legibility.
 
 | Rider view | References | What the rider sees |

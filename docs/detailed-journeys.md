@@ -33,7 +33,7 @@ slice is merged into `telo-ride`; each slice sets its own row, and the total, wh
 | 7.4 | Ghost and bots | Best-time ghost replay and paced bots on the board. | 3 | 7. Race the ghost and bots | 100% |
 | 7.5 | Finish, pause or leave a race | Finish line and placing; pause, leave or lose the bike. | 3 | 7. Race the ghost and bots | 100% |
 | 8.1 | Load the world library | Lazy `world` chunk, backend probe, canvas host, dispose on leave. | 3 | 8. See the race world | 100% |
-| 8.2 | Draw the route world | Road, terrain and sky for one map; camera follows distance with [Bathsheba tyre clearance and reef checks](screenshots/bathsheba-barbados/2470.md). [Adelaide expo motion](screenshots/adelaide/README.md) follows the ride clock. | 4 | 8. See the race world | 100% |
+| 8.2 | Draw the route world | Road, terrain and sky for one map; camera follows distance with [Monte Zoncolan framing checks](screenshots/monte-zoncolan/2647.md) and [Bathsheba tyre clearance and reef checks](screenshots/bathsheba-barbados/2470.md). [Adelaide expo motion](screenshots/adelaide/README.md) follows the ride clock. | 4 | 8. See the race world | 100% |
 | 8.3 | Draw riders and ghost | Instanced riders in jersey colours, translucent gold ghost and [Caribana cadence and pedal contact](screenshots/caribana-parade/2487.md). | 3 | 8. See the race world | 100% |
 | 8.4 | Quality levels | Four levels of techniques; WebGL 2 caps at High. | 4 | 8. See the race world | 100% |
 | 8.5 | Step down when frames drop | After two 2-second windows in a row with slow frames, the world drops one quality level for the rest of the race. | 2 | 8. See the race world | 100% |
