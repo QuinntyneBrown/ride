@@ -195,6 +195,18 @@ export class AppDocument {
     let wraps = 0;
     for (let i = 0; i < limit; i++) {
       await this.page.keyboard.press('Tab');
+      // Chromium may finish scrolling after focus changes. Wait for that control
+      // to enter the viewport without scrolling it on the rider's behalf.
+      await this.page.waitForFunction(
+        () => {
+          const focused = document.activeElement;
+          if (!focused || focused === document.body) return true;
+          const box = focused.getBoundingClientRect();
+          return box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+        },
+        undefined,
+        { polling: 50, timeout: 3000 },
+      );
       const stop = await this.page.evaluate(() => {
         const e = document.activeElement;
         const tabbed = (window as { __tabbed?: WeakSet<Element> }).__tabbed!;
