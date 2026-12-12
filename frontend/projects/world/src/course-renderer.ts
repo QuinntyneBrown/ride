@@ -784,6 +784,7 @@ export class CourseRenderer implements WorldRenderer {
   private disposed = false;
   private readonly scene = new Scene();
   private readonly camera = raised(new PerspectiveCamera(58, 16 / 9, 0.3, 14000));
+  private nightLightHeight: number | null = null;
   private readonly sun = new DirectionalLight(0xff9a5a, 2.6);
   private sky: Object3D | null = null;
   /** How long the riders' shadows in the sun lie on the road, in metres. */
@@ -5088,7 +5089,16 @@ export class CourseRenderer implements WorldRenderer {
     // The rider wears the You jersey of the race board (L2-060).
     // The rider the camera follows is made as finely as the device's tier allows; the others, seen from further
     // off, more coarsely (RIDER_DETAIL, OTHERS_DETAIL).
-    const project = !this.lampShadows && !this.course!.file.night;
+    // Night switches on the bike lights. Only a street lamp layout replaces
+    // the directional light that projects the moving rider onto the road.
+    const project = !this.lampShadows;
+    const file = this.course!.file;
+    const [east, height, north] = file.sun;
+    // Street lighting comes from above. Keep the course bearing and share
+    // the same direction between the scene, the rider and the projection.
+    this.nightLightHeight =
+      project && file.night ? Math.max(height, 1.1 * Math.hypot(east, north)) : null;
+    const direction = [east, this.nightLightHeight ?? height, north] as const;
     const you = kit.make(
       jerseyColour(canvas, 'you'),
       4,
@@ -5101,7 +5111,7 @@ export class CourseRenderer implements WorldRenderer {
     // draws their still ones.
     // A rider is lit by the course's lamps where it has them, and by its daylight where it does not.
     if (!this.lampGlow) {
-      const { x, y, z } = shadowSun(this.course!.file.sun);
+      const { x, y, z } = shadowSun(direction);
       this.sunGlow = new SunGlow(
         new Vector3(x, y, z).normalize(),
         this.sun.color,
@@ -5121,8 +5131,14 @@ export class CourseRenderer implements WorldRenderer {
     this.riderBatch.add(you);
     this.lamplight(you);
     if (project) {
-      const file = this.course!.file;
-      const shadow = new SunShadow(file.sun, courseLook(file), this.tier, this.drawn, this.sun);
+      const shadow = new SunShadow(
+        direction,
+        courseLook(file),
+        this.tier,
+        this.drawn,
+        this.sun,
+        !!file.night,
+      );
       this.playerShadow = shadow;
       this.disposables.push(shadow);
       shadow.cast(you.group);
@@ -5539,7 +5555,10 @@ export class CourseRenderer implements WorldRenderer {
     this.sun.target.position.set(ahead.x, ahead.y, ahead.z);
     this.sun.position.set(
       ahead.x + x * 70,
-      ahead.y + 34 - 25 * (this.evening?.value ?? 0),
+      ahead.y +
+        (this.nightLightHeight === null
+          ? 34 - 25 * (this.evening?.value ?? 0)
+          : this.nightLightHeight * 70),
       ahead.z + z * 70,
     );
     this.sun.target.updateMatrixWorld();
