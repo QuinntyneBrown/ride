@@ -851,6 +851,7 @@ export class CourseRenderer implements WorldRenderer {
     clubDistance: undefined as number | undefined,
     sprintLane: undefined as number | undefined,
     backend: '' as string,
+    rearTyreY: null as number | null,
     ankleZ: null as number | null,
     ghostSeparationMetres: 0,
     boatHeight: null as number | null,
@@ -5122,24 +5123,32 @@ export class CourseRenderer implements WorldRenderer {
                             : this.dam
                               ? 2.0
                               : CAMERA_UP;
-    const behind = calobra
-      ? 5.5
-      : this.boardwalk
-        ? 5.0
-        : this.copacabana
-          ? 4.1
-          : this.commuters
+    // Leave the tyre and its contact patch above the route panel, including
+    // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
+    const tyreClearance =
+      course.file.id === 'aguascalientes' ? 4.7 : course.file.id === 'adelaide' ? 4.25 : 0;
+    const behind = tyreClearance
+      ? tyreClearance - (reducedMotion ? 0 : 0.15 * close)
+      : calobra
+        ? 5.5
+        : this.boardwalk
+          ? 5.0
+          : this.copacabana
             ? 4.1
-            : distance + (CLOSE_BACK - distance) * close;
-    const up = calobra
-      ? 2.1
-      : this.boardwalk
-        ? 2.35
-        : this.copacabana
-          ? 2.05
-          : this.commuters
-            ? 2.0
-            : eye + (CLOSE_UP - eye) * close;
+            : this.commuters
+              ? 4.1
+              : distance + (CLOSE_BACK - distance) * close;
+    const up = tyreClearance
+      ? CAMERA_UP
+      : calobra
+        ? 2.1
+        : this.boardwalk
+          ? 2.35
+          : this.copacabana
+            ? 2.05
+            : this.commuters
+              ? 2.0
+              : eye + (CLOSE_UP - eye) * close;
     const sway = calobra && !reducedMotion ? Math.sin(metres / 3) * 0.04 : 0;
     const back = course.place(metres - behind, this.lasseterRoadTrain ? -1.45 : sway, this.here);
     const rim = this.plaza ? Math.max(0, 1 - Math.abs(metres - 3180) / 105) : 0;
@@ -5701,6 +5710,10 @@ export class CourseRenderer implements WorldRenderer {
       if (mesh.visible) drawn.groups[group] = (drawn.groups[group] ?? 0) + 1;
     }
     const ghost = this.riders.get('ghost');
+    if (this.you) {
+      const contact = this.you.group.localToWorld(this.projected.set(0, 0, 0.5));
+      drawn.rearTyreY = (1 - contact.project(this.camera).y) / 2;
+    }
     if (this.you && hook['measureAnkle']) {
       const ankle = this.you.group.getObjectByName('footL');
       const rig = this.you.still.parent;

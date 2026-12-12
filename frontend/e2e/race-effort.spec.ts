@@ -97,4 +97,24 @@ for (const [map, warmup, target] of [
       await expect.poll(track).toBeUndefined();
     },
   );
+
+  test(
+    map.name + ' keeps the rear tyre clear of the route with reduced motion',
+    async ({ page, api, bluetooth, worldRide }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
+      const route = await race.routePanel.boundingBox();
+      for (const metres of [
+        0,
+        ...(map.world === 'adelaide' ? [320, 14115] : [65, 125]),
+        map.distanceKm * 1000 - 5,
+      ]) {
+        await worldRide.startAt(metres);
+        await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+        const tyre = await worldRide.coursePose('rearTyreY');
+        expect(tyre).not.toBeNull();
+        expect(tyre! * 768, 'rear tyre at ' + metres + ' m').toBeLessThan(route!.y - 12);
+      }
+    },
+  );
 }
