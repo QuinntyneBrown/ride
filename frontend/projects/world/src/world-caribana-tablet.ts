@@ -49,6 +49,8 @@ export async function loadTabletCaribana(): Promise<StreetFactory> {
     for (const part of asset.scene.children) {
       const mesh = part as Mesh;
       if (!mesh.isMesh) continue;
+      // Unlit GLB meshes omit normals, but the Low outline pass reads them.
+      if (!mesh.geometry.hasAttribute('normal')) mesh.geometry.computeVertexNormals();
       const placed = mesh.clone();
       group.add(placed);
       disposables.push(mesh.geometry);

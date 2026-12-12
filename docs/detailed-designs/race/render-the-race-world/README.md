@@ -363,7 +363,7 @@ security/restrict-third-parties.
 
 The catalogue must expose the historical GCN Training class *Intense Interval Blast*. The existing performance fixture instead copies another map and supplies a Caribana ID. Use the class’s 19 stages for the catalogue, setup, HUD and finish distance. Map Select opens the existing lazy world renderer. The Caribana branch loads the Ride One rider and cadence animation, with the existing chase camera, alternating bends and two rolling rises per 360 m. [Original rider and camera work](https://github.com/QuinntyneBrown/ride/pull/2060)
 
-All tiers use the baked street in `worlds/caribana/caribana-tablet.glb`. The 24 m blocks draw up to 160 m ahead. Keep the skyline fixed and move the band at 0.6 m/s on the ride clock. Keep geometry and materials bounded and release them with the scene.
+All tiers use the baked street in `worlds/caribana/caribana-tablet.glb`. The 24 m blocks draw up to 160 m ahead. Keep the skyline fixed and move the band at 0.6 m/s on the ride clock. Keep geometry and materials bounded and release them with the scene. Restore Low’s ink silhouette on Ride One using the standard outline pass (L2-065 AC4). Compute missing normals once when loading the unlit blocks.
 
 #### Rider sightlines and feedback (#2487)
 

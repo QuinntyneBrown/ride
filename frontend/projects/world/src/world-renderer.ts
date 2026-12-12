@@ -3719,10 +3719,6 @@ export class ThreeWorldRenderer implements WorldRenderer {
     const renderer = this.renderer;
     if (!renderer || !tier) return;
     const on = techniquesAt(tier, this.backend, this.reducedMotion);
-    if (this.world?.id === 'caribana') {
-      // Preserve the baked cutout art and the Ride One kit on the low tier.
-      for (const technique of [51, 52, 54]) on.delete(technique);
-    }
     if (this.probe) this.probe.tier = tier;
     this.on = on;
     const look = this.look;
@@ -3789,10 +3785,7 @@ export class ThreeWorldRenderer implements WorldRenderer {
     this.report();
 
     const previous = this.pipeline;
-    // The tablet parade uses baked lighting and alpha-tested art. Draw it directly to avoid
-    // a full-resolution intermediate target and a second full-screen pass on mobile GPUs.
-    this.pipeline =
-      this.world?.id === 'caribana' && tier === 'low' ? null : this.pipelineFor(renderer, on);
+    this.pipeline = this.pipelineFor(renderer, on);
     // A chain swapped in carries history from the last time it was drawn, perhaps the warm-up.
     if (this.pipeline !== previous) this.freshHistory();
   }
