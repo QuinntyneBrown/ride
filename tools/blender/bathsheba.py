@@ -29,7 +29,7 @@ def surface(d,l):
     road=elevation(d)
     if l>0:
         broad=max(0,l-4)
-        return road-.19+.06*broad+.25*broad*smooth(28,150,broad)+.17*broad*math.sin(d/350+l/104)*smooth(15,120,broad)
+        return road-.19+.055*broad+smooth(25,85,broad)*(2.7*math.sin(d/54+l/50)-4)
     v=-l;edge=shore(d)
     if v<4:return road-.18
     if v<edge:return (road-.18)*(1-smooth(4,edge,v))+.32*smooth(4,edge,v)
@@ -39,7 +39,7 @@ def land(road,col,theme,bc):
     b=bc.Builder('Beach, reef shelf and terraces','terrain');b.colours=[]
     for i in range(0,len(road.s)-1,3):
         end=min(i+3,len(road.s)-1)
-        for a,c in zip((-120,-65,-40,-30,-24,-18,-12,-7,-4,0,5,13,25,47,85,160,290),(-65,-40,-30,-24,-18,-12,-7,-4,0,5,13,25,47,85,160,290,570)):
+        for a,c in zip((-120,-65,-40,-30,-24,-18,-12,-7,-4,0,5,13,25,47,85),(-65,-40,-30,-24,-18,-12,-7,-4,0,5,13,25,47,85,135)):
             pts=[];cols=[]
             for j,l in ((i,a),(end,a),(end,c),(i,c)):
                 d=road.s[j]['d'];z=surface(d,l)
@@ -190,7 +190,7 @@ def boat(k,art,d,l,colour):
 
 def scenery(k):
     import sys
-    bc=sys.modules['__main__'];art=Painted(k);distant=Painted(k,'peaks');rng=k.rng
+    bc=sys.modules['__main__'];art=Painted(k);rng=k.rng
     for base in (1240,4140,8170):
         for d,l,r,h in ((base+22,-27,7.8,9.6),(base+57,-43,7.1,8.4),(base+105,-32,5.2,4.8),(base+142,-61,3.2,3.1)):
             x,y,_=k.road.pos(d,l);rock(art,x,y,r,h,rng)
@@ -228,12 +228,4 @@ def scenery(k):
         if d%1780>675 or 2184<d<2278:continue
         x,y,z=k.road.pos(d,-4.55);c=lin(rng.choice((0xBAAE90,0xBFB49A,0xC7BCA7)))
         art.box((x,y,z-.36),(4.75,.49,.89),head(d),c)
-    previous=None
-    for d in range(-900,13800,90):
-        x=d;y=720+156*math.sin(d/370);h=150+95*math.sin(d/770)+40*math.cos(d/201)
-        row=((x,y-380,-10),(x,y-98,h*.71),(x,y,h))
-        if previous:
-            for j in range(2):
-                co=lin((0x73986E,0x8BA589)[j]);a,b,c,e=previous[j],row[j],row[j+1],previous[j+1];distant.face((a,b,c,e),(co,)*4)
-        previous=row
     return {'efforts':0}

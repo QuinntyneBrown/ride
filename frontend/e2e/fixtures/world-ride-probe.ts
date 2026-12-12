@@ -600,6 +600,15 @@ export class WorldRideProbe {
     );
   }
 
+  async coastView() {
+    return this.page.evaluate(() => {
+      type Coast = { headlandX: number; shadeCentre: number };
+      const { headlandX, shadeCentre } = (window as unknown as { __wzWorldRide: { course: Coast } })
+        .__wzWorldRide.course;
+      return { headlandX, shadeCentre };
+    });
+  }
+
   async coralWashRadius() {
     return this.page.evaluate(
       () =>

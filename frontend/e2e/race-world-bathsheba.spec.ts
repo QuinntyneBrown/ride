@@ -145,3 +145,28 @@ test.describe('East Coast Road tablet', () => {
     );
   }
 });
+
+test('the headland shifts on the bend while village shade stays anchored until the rider passes', async ({
+  page,
+  api,
+  bluetooth,
+  worldRide,
+}) => {
+  await worldRide.pin('low', 'webgl2');
+  const race = await startRace(page, bluetooth, api, bathshebaCourseMap.id, 'mode=solo', {
+    catalogue: [bathshebaCourseMap],
+    world: true,
+  });
+  await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+  async function view(at: number) {
+    await worldRide.startAt(at);
+    await page.clock.runFor(96);
+    return worldRide.coastView();
+  }
+  const opening = await view(82);
+  expect(opening.shadeCentre).toBeGreaterThan(82);
+  expect((await view(84)).shadeCentre).toBe(opening.shadeCentre);
+  expect((await view(175)).shadeCentre).toBeGreaterThan(opening.shadeCentre);
+  const bend = await view(1180);
+  expect(Math.abs(bend.headlandX - opening.headlandX)).toBeGreaterThan(0.15);
+});

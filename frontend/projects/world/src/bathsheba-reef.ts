@@ -6,8 +6,6 @@ import {
   MeshBasicMaterial,
   Object3D,
   PlaneGeometry,
-  Sprite,
-  SpriteMaterial,
 } from 'three/webgpu';
 import type { Course, CoursePlace } from './course';
 import { canvasTexture } from './world-kit';
@@ -76,31 +74,6 @@ export class BathshebaReef {
     side: DoubleSide,
   });
   private readonly pools = new InstancedMesh(this.geometry, this.water, 12);
-  private readonly vapour = canvasTexture(128, 64, (g) => {
-    for (const [x, y, r] of [
-      [30, 37, 22],
-      [50, 29, 26],
-      [73, 31, 26],
-      [93, 39, 19],
-    ] as const) {
-      const fade = g.createRadialGradient(x, y, 0, x, y, r);
-      fade.addColorStop(0, 'rgba(255,253,237,.86)');
-      fade.addColorStop(0.55, 'rgba(245,250,239,.55)');
-      fade.addColorStop(1, 'rgba(255,255,250,0)');
-      g.fillStyle = fade;
-      g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-  });
-  private readonly clouds = new SpriteMaterial({
-    map: this.vapour,
-    transparent: true,
-    depthWrite: false,
-  });
-  private readonly banks = [
-    new Sprite(this.clouds),
-    new Sprite(this.clouds),
-    new Sprite(this.clouds),
-  ];
   private readonly at: CoursePlace = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
   private readonly part = new Object3D();
   crest = 0;
@@ -108,7 +81,7 @@ export class BathshebaReef {
 
   constructor(private readonly course: Course) {
     this.waves.frustumCulled = this.pools.frustumCulled = false;
-    this.group.add(this.contact, this.pools, this.waves, ...this.banks);
+    this.group.add(this.contact, this.pools, this.waves);
     this.update(0, 0);
   }
 
@@ -175,14 +148,6 @@ export class BathshebaReef {
     }
     this.waves.count = index;
     this.waves.instanceMatrix.needsUpdate = this.pools.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < this.banks.length; i++) {
-      const j = Math.floor((metres - i * 360) / 1080);
-      const d = (j + 1) * 1080 + i * 360;
-      const bank = this.banks[i]!;
-      this.course.place(d, 275 + 22 * Math.sin(time * 0.014 + i), this.at);
-      bank.position.set(this.at.x, 99 + i * 17, this.at.z);
-      bank.scale.set(168 + i * 21, 38 + i * 4, 1);
-    }
   }
 
   dispose(): void {
@@ -198,8 +163,6 @@ export class BathshebaReef {
       this.water,
       this.reefColour,
       this.foam,
-      this.vapour,
-      this.clouds,
     ])
       resource.dispose();
   }
