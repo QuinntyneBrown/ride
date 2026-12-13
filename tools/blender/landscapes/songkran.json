@@ -1,0 +1,10 @@
+{
+  "light": "festival",
+  "side": "both",
+  "models": [
+    "palm",
+    "festival",
+    "hibiscus"
+  ],
+  "lap": 2937.5
+}
