@@ -413,6 +413,8 @@ Use paired normal-HUD shots on a simulated bike. Count actual renderer submissio
 
 ### Central Park Loop
 
+Keep the two equal horizontal cells on the existing crossed planes. Fit the complete crowns and trunk bases inside transparent gutters. Remove white sky within branches and at the border. Use the Caribana Nano Banana maple and elm sheet for the deciduous canopy. Pack the larger portraits into one lazy WebP within the previous 217,486 bytes. No changes to the skyline, vertex colours, draw distance or number of meshes.
+
 The historical *15 Minute Cardio HIIT* supplies 16 stages and a 6.450 km finish. The catalogue currently omits the map. The concept street already provides a trotting carriage, joggers, a winged fountain and skyline, but its roadside objects recycle and towers travel with the camera. Map Select and setup must open a single physical Park Drive lap. Compress the park to the class length. The reservoir and Bethesda Fountain occupy separate bodies of water.
 
 | Station | Rider-height target | Sources |
