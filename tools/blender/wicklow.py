@@ -1,6 +1,6 @@
 """The R756 over Wicklow Gap, from the Hollywood approach toward Laragh."""
 import math
-from wicklow_landmarks import hollywood, intake, glendalough
+from wicklow_landmarks import hollywood, intake, glendalough, boundaries, lookout
 from iten_landmarks import site, pictured, picture
 from worldkit import Painted, lin
 
@@ -99,6 +99,9 @@ def scenery(k):
             for row in range(2):
                 v=side*(k.rng.uniform(3.9,7.1) if row==0 else k.rng.uniform(10,35))
                 if 2890<d<3200 and v>9:continue
+                if 10145<d<10178 and v>0:continue
+                if 6220<d<6300 and abs(v)<10:continue
+                if 143<d<190 and v>7:continue
                 offset=k.rng.uniform(-2,2)
                 idx=(j+row+side)%3;w=k.rng.uniform(1.5,3.5);ht=w*(.43 if idx<2 else .61)
                 bush(d+offset,v,idx,w,ht)
@@ -115,11 +118,16 @@ def scenery(k):
             v=k.rng.choice((-1,1))*k.rng.uniform(5.9,32);at,h=site(k,d,v);bottom=ground(d,v)-elevation(d)
             r=k.rng.uniform(.31,1.7);p=[at(x*r,y*r,z*r+bottom) for x,y,z in ((-1,-.8,0),(1,-.65,0),(.87,.8,0),(-.64,1,0),(-.6,-.39,.65),(.57,-.53,.85),(.54,.53,.73),(-.37,.54,.6))]
             for f in ((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)):patch(rock,[p[i] for i in f])
-    for d in list(range(90,440,3))+list(range(6110,6450,3))+list(range(14450,14600,3)):
-        at,h=site(k,d,-5)
-        for row in range(3):
-            n=row%2
-            art.box(at(.55*n,0,row*.29-.2),(2.93,.98-row*.12,.37),h,lin((0x959289,0xAAA79B,0x8F9087)[(d+row)%3]))
+    boundaries(k, art)
+    lookout(k, art, ground, elevation)
+    yellow = lin(0xE3B545)
+    for d in range(-76, 16080, 4):
+        if abs(d-8510) < 7 or abs(d-157) < 3 or abs(d-6259) < 3:
+            continue
+        for side in (-1, 1):
+            points = [k.road.pos(d+u,side*2.81+v,.075)
+                      for u,v in ((1,-.061),(3,-.061),(3,.061),(1,.061))]
+            art.face(points,(yellow,)*4)
     for j,(d,v,l,w) in enumerate(((2990,17,11,4),(3030,23,16,7),(3073,19,17,6),(3090,33,20,5),(3135,21,13,8))):
         pool(d,v,l,w,252.64,.19,j)
     bank=pool(8680,134,218,87,455,.045,0)

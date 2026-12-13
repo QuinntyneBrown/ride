@@ -6,7 +6,7 @@ import { Mesh, Vector3 } from 'three/webgpu';
 import { expect, it } from 'vitest';
 import { Course } from './course';
 
-it('keeps the farmhouse, reservoir intake and little belfry standing above their surroundings', async () => {
+it('marks both shoulders and keeps the Wicklow landmarks clear of the ground', async () => {
   const path = 'projects/ride/public/courses/wicklow';
   const course = new Course(JSON.parse(readFileSync(path + '.course.json', 'utf8')));
   const { scene } = await new GLTFLoader()
@@ -33,6 +33,11 @@ it('keeps the farmhouse, reservoir intake and little belfry standing above their
     });
     return top;
   }
+  // R756 paint endpoints and the summit interpretation panel.
+  for (const side of [-1, 1]) {
+    expect.soft(roof(140, 1, side * 2.81, 0.17)).toBeGreaterThan(course.place(141).y + 0.03);
+  }
+  expect.soft(roof(10172, 0, 13, 1.7)).toBeGreaterThan(course.place(10172).y + 1);
   const farm = course.place(174);
   expect.soft(roof(174, 0, 12, 2)).toBeGreaterThan(farm.y + 4);
   expect.soft(roof(8680, 109, 90, 7)).toBeGreaterThan(455 + 8);

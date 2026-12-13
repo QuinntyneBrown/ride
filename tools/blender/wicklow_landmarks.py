@@ -113,3 +113,50 @@ def glendalough(k, art, base):
     box(6, 8, -.85, .52, .55, 4.23, trim)
     box(6, 8, 2.41, .53, 1.92, .4, trim)
 
+
+def lookout(k, art, ground, elevation):
+    oak, silver, dark, blue, cream = map(lin, (0x927455, 0xB6A28A, 0x574842, 0x26616E, 0xE6DBC4))
+    # A low boardwalk bends twice on the way to the viewing deck.
+    nodes = [(10149, 4), (10159, 7), (10161, 12), (10172, 14)]
+    for (a, b), (d, v) in zip(nodes, nodes[1:]):
+        n = math.ceil(math.hypot(d-a, v-b)/.32)
+        turn = math.atan2(v-b, d-a)
+        for i in range(n):
+            t = (i+.5)/n
+            x, y = a + (d-a)*t, b + (v-b)*t
+            plank, h = site(k, x, y)
+            z = ground(x, y)-elevation(x)+.45
+            art.box(plank(0, 0, z), (.31, 1.94, .17), h+turn, (silver, oak, silver)[i%3])
+            if i%5 == 0:
+                for s in (-1, 1):
+                    art.box(plank(-s*.78*math.sin(turn), s*.78*math.cos(turn), z-1.2), (.17,.17,1.3), h+turn, dark)
+    at, h = site(k, 10172, 14)
+    level = ground(10172, 14)-elevation(10172)+.6
+    art.tube(at(0, 0, level-1.1), 3.05, 3.05, 1.17, dark, oak, 8, cap=silver)
+    art.tube(at(0, 0, level), .78, .43, 1.03, dark, oak, 8, cap=dark)
+    for s in (-1, 1):
+        art.box(at(0, -1.64+s*.8, level), (.11, .12, 1.85), h, blue)
+    art.box(at(0, -1.64, level+1.17), (.12, 2.1, 1.28), h, blue)
+    art.box(at(-.079, -1.64, level+1.27), (.06, 1.94, .92), h, cream)
+    for j in range(3):
+        art.box(at(-.12, -1.35, level+1.44+j*.19), (.04, .88, .072), h, blue)
+
+
+def boundaries(k, art):
+    granite = [lin(c) for c in (0x737166, 0x88857B, 0x9D9688, 0x908F75)]
+    red = lin(0xAD402B)
+    for start, stop, gap in ((90, 440, 157), (6110, 6450, 6259), (14450,14600,14500)):
+        for d in range(start, stop, 2):
+            if abs(d-gap) < 2: continue
+            at, h = site(k, d, -5)
+            for row in range(3):
+                art.box(at(0,0,row*.28-.49), (2.06,.9-.15*row,.34), h, granite[(d//2+row)%4])
+            for u in (-.73,-.24,.24,.73):
+                wobble = math.sin(d*17+u*6)
+                art.box(at(u,0,.35+u*.05), (.47,.58,.19+.09*wobble), h+.14*wobble, granite[(d+int(6*u))%4])
+        at, h = site(k, gap, -5)
+        for side in (-1,1):
+            art.box(at(1.82*side,0,-.65), (.38,.48,2.03), h, granite[3])
+        for z in (-.2,.13,.46,.79,1.12):
+            art.box(at(0,0,z), (3.5,.085,.073), h, red)
+        beam(art,at(-1.62,0,-.2),at(1.62,0,1.12),.096,red)
