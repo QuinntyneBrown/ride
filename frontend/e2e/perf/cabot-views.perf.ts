@@ -3,6 +3,7 @@ import { cabotCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -58,12 +59,7 @@ test('Ride from Chéticamp over French Mountain and MacKenzie Mountain to Pleasa
     await capture('../docs/screenshots/cabot-trail/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'french' || name === 'pleasant')) {
       const asset = name === 'french' ? 'cabot-trail-photo.jpg' : 'cabot-trail.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

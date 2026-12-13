@@ -2,6 +2,7 @@ import { antwerpCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -51,11 +52,7 @@ test('Antwerp from the Scheldt castle to the port sprint', async ({
     });
     if (version === 'after' && (name === 'mas' || name === 'port-house')) {
       const asset = name === 'mas' ? 'antwerp-port-sprint-photo.jpg' : 'antwerp-port-sprint.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + asset,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility:hidden !important; }',
-      });
+      await saveChasePreview(race, asset);
     }
     const current = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(current + 1000);

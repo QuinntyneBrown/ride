@@ -1,7 +1,7 @@
 // Westminster (#2247). Each moving landmark follows the ride clock while it is in view.
 import { westminsterRushCourseMap } from './fixtures/course';
-import { movingLandmarks } from './fixtures/landmarks';
-import { test } from './fixtures/test';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
+import { expect, test } from './fixtures/test';
 
 test(
   'moving landmarks follow the ride clock and hold on pause',
@@ -11,3 +11,97 @@ test(
     ['London Eye', 4620, 'wheelAngle'],
   ]),
 );
+
+test('Westminster traffic stays within the Low draw budget and holds for reduced motion', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(westminsterRushCourseMap, 140, { api, bluetooth, page, worldRide });
+  for (const metres of [0, 140, 430, 2380, 4440, 4620]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    const calls = await worldRide.coursePose('drawCalls');
+    expect(calls).toBeGreaterThan(0);
+    expect.soft(calls, 'draws at ' + metres).toBeLessThan(100);
+    const pose = () =>
+      Promise.all(
+        ['busTravel', 'cabTravel', 'wheelAngle'].map((part) => worldRide.coursePose(part)),
+      );
+    const stopped = await pose();
+    expect(stopped).not.toContain(null);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    expect(await pose()).toEqual(stopped);
+  }
+});
+
+test.describe('Westminster on a touch tablet', () => {
+  test.use({
+    viewport: { width: 1024, height: 768 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  test('Westminster lamps brighten the wet deck and the illuminated Eye clears the race bar', async ({
+    page,
+    api,
+    bluetooth,
+    worldRide,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const race = await enterCourse(westminsterRushCourseMap, 0, {
+      api,
+      bluetooth,
+      page,
+      worldRide,
+    });
+    const sample = async (metres: number) => {
+      await worldRide.startAt(metres);
+      await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+      const frame = await race.chasePreview();
+      return page.evaluate(async (data) => {
+        const image = await createImageBitmap(
+          new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]),
+        );
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(image, 0, 0, 640, 360);
+        image.close();
+        const pixels = ctx.getImageData(0, 0, 640, 360).data;
+        let amber = 0,
+          top = 360,
+          bottom = 0;
+        for (let y = 0; y < 360; y++)
+          for (let x = 0; x < 640; x++) {
+            const i = 4 * (640 * y + x);
+            const r = pixels[i]!,
+              g = pixels[i + 1]!,
+              b = pixels[i + 2]!;
+            if (y > 265 && y < 315 && x > 100 && x < 220) amber += r - b;
+            // The dusk sky is also blue. Count only bright indigo lights.
+            if (x > 195 && x < 445 && b > r + 28 && b > g + 20 && b > 170) {
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+        return { amber: amber / (119 * 49), top, bottom };
+      }, frame.toString('base64'));
+    };
+    const lit = await sample(32);
+    const dark = await sample(48);
+    expect.soft(lit.amber - dark.amber, 'warm light beneath bridge lamps').toBeGreaterThan(8);
+    const eye = await sample(4340);
+    expect.soft(eye.bottom - eye.top, 'extent of the illuminated rim').toBeGreaterThan(75);
+    const bar = (await race.bar.boundingBox())!;
+    expect((eye.top * 768) / 360).toBeGreaterThan(bar.y + bar.height + 12);
+  });
+});

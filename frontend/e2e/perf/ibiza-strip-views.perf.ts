@@ -3,6 +3,7 @@ import { ibizaCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -66,12 +67,9 @@ test('Follow the Sant Antoni sunset strip from its terraces to Conillera', async
     await capture('../docs/screenshots/ibiza-sunset-strip/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'conillera' || name === 'grid')) {
       const asset = name === 'conillera' ? 'photo-conillera.jpg' : 'photo-grid.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('../docs/screenshots/ibiza-sunset-strip/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      const file = name === 'conillera' ? 'ibiza-sunset-strip-photo.jpg' : 'ibiza-sunset-strip.jpg';
+      const preview = await saveChasePreview(race, file);
+      await writeFile('../docs/screenshots/ibiza-sunset-strip/' + asset, preview);
     }
   }
   await cdp.detach();

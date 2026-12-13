@@ -3,6 +3,7 @@ import { stpatricksCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -64,12 +65,7 @@ test('Ride the Dublin parade from the Luas median to the Liffey', async ({
     if (version === 'after' && (name === 'liffey' || name === 'median')) {
       const asset =
         name === 'liffey' ? 'st-patricks-day-dublin-photo.jpg' : 'st-patricks-day-dublin.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

@@ -3,6 +3,7 @@ import { quebecCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -78,12 +79,7 @@ test('Climb the Côte de la Montagne past Château Frontenac and ride the rampar
     await capture('../docs/screenshots/old-quebec/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'ramparts' || name === 'royale')) {
       const asset = name === 'ramparts' ? 'old-quebec-photo.jpg' : 'old-quebec.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

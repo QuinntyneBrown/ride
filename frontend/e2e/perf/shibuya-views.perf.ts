@@ -3,6 +3,7 @@ import { shibuyaCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -69,12 +70,7 @@ test('Ride the rain-lit Shibuya scramble and climb Dogenzaka beyond the 109 fork
     await capture('../docs/screenshots/shibuya-crossing/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'return' || name === 'station')) {
       const asset = name === 'return' ? 'shibuya-crossing-photo.jpg' : 'shibuya-crossing.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

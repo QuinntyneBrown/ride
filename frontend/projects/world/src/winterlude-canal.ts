@@ -1,7 +1,10 @@
+import { roadView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
   Group,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
@@ -13,28 +16,33 @@ import {
   MeshStandardMaterial,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, texture } from 'three/tsl';
+import { color, mix, positionWorld, sin, texture, uv, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
+// The lake turn follows the canal itself. On the return lane the gallery
+// is beside the rider at 11.32 km, so show it on the approach.
 const views = [
-  [140, 290, 85, 21],
-  [2260, 2292, 5, 5],
-  [4120, 4155, 13, 2.4],
-  [6320, 6352, 10, 3],
-  [7740, 7768, 0, 2],
-  [11340, 11320, 8, 2.7],
+  [140, 290, 85, 1.85],
+  [2260, 2292, 5, 1.6],
+  [4120, 4155, 13, 0.7],
+  [6320, 6352, 10, 0.9],
+  [11294, 11320, 8, 0.85],
 ] as const;
 export class WinterludeCanal {
   readonly root = new Group();
   readonly materials: Record<string, MeshBasicNodeMaterial | MeshBasicMaterial>;
   private readonly geometries: BufferGeometry[] = [];
-  private readonly paint: (MeshBasicMaterial | MeshStandardMaterial)[] = [];
+  private readonly paint: (MeshBasicMaterial | MeshBasicNodeMaterial | MeshStandardMaterial)[] = [];
 
+  private readonly layers: [InstancedMesh, InstancedMesh, InstancedMesh];
+  private readonly matrix = new Matrix4();
   private readonly point = place();
   private readonly target = place();
   private readonly skaters: {
     body: Group;
+    parts: Mesh<BufferGeometry, MeshStandardMaterial>[];
+    blades: Mesh[];
     legs: Group[];
     arms: Group[];
     lane: number;
@@ -81,7 +89,7 @@ export class WinterludeCanal {
       sin(xz.x.mul(0.017).add(xz.y.mul(0.077)))
         .mul(0.07)
         .add(0.14),
-    );
+    ).mul(vertexColor().rgb);
     const snow = new MeshBasicNodeMaterial({ side: DoubleSide });
     snow.colorNode = mix(
       color(0xcdd9e3),
@@ -130,7 +138,27 @@ export class WinterludeCanal {
       g.add(mesh);
       return mesh;
     };
-    for (let j = 0; j < (low ? 16 : 22); j++) {
+    const count = low ? 16 : 22;
+    const patch = new PlaneGeometry(1.12, 2.9).rotateX(-Math.PI / 2).rotateY(0.67);
+    const shade = new MeshBasicNodeMaterial({
+      color: 0x243d58,
+      transparent: true,
+      depthWrite: false,
+    });
+    shade.opacityNode = uv().sub(0.5).length().smoothstep(0.05, 0.5).oneMinus().mul(0.42);
+    this.geometries.push(patch);
+    this.paint.push(shade);
+    const fabric = paint(0xffffff);
+    this.layers = [
+      new InstancedMesh(ball, fabric, 14 * count),
+      new InstancedMesh(block, fabric, 2 * count),
+      new InstancedMesh(patch, shade, count),
+    ];
+    for (const layer of this.layers) {
+      layer.frustumCulled = false;
+      this.root.add(layer);
+    }
+    for (let j = 0; j < count; j++) {
       const g = new Group(),
         coat = coats[j % 5]!,
         hat = coats[(j + 2) % 5]!;
@@ -158,9 +186,15 @@ export class WinterludeCanal {
       }
       const size = (j % 5 === 4 ? 0.75 : 0.97) + (j % 3) * 0.025;
       g.scale.setScalar(size);
-      this.root.add(g);
+      // Keep the articulated rigs off scene. Only the three batches draw.
+      const parts: Mesh<BufferGeometry, MeshStandardMaterial>[] = [];
+      g.traverse((part) => {
+        if (part instanceof Mesh) parts.push(part);
+      });
       this.skaters.push({
         body: g,
+        parts,
+        blades: parts.filter((part) => part.geometry === block),
         legs,
         arms,
         lane: [-4.4, 3.7, 6.4, -7.2][j % 4]!,
@@ -198,6 +232,8 @@ export class WinterludeCanal {
     this.update(0, 0);
   }
   update(metres: number, t: number) {
+    const [clothing, steel, shadows] = this.layers;
+    for (const layer of this.layers) layer.count = 0;
     for (const [i, s] of this.skaters.entries()) {
       const phase = t * 1.62 + i * 2.1,
         speed = i % 4 === 2 ? -3.9 : 3.3,
@@ -206,8 +242,8 @@ export class WinterludeCanal {
         d = absolute + cycle * Math.floor((metres - absolute + cycle / 2) / cycle);
       s.body.visible = d >= 0 && d < this.course.length && Math.abs(d - metres) < cycle / 2 - 5;
       if (!s.body.visible) continue;
-      const q = this.course.place(d, s.lane + 0.42 * Math.sin(phase * 0.5), this.point);
-      s.body.position.set(q.x, q.y + 0.064 + 0.026 * Math.cos(phase * 2), q.z);
+      const q = this.course.pavedPlace(d, s.lane + 0.42 * Math.sin(phase * 0.5), this.point);
+      s.body.position.set(q.x, q.y, q.z);
       s.body.rotation.set(
         -0.045,
         q.heading + (speed < 0 ? Math.PI : 0),
@@ -223,7 +259,30 @@ export class WinterludeCanal {
         );
         s.arms[side]!.rotation.x = -0.48 * push;
       }
+      s.body.updateMatrixWorld(true);
+      // Lowest corner of each rotated unit box, including the skater's scale.
+      let bottom = Infinity;
+      for (const blade of s.blades) {
+        const e = blade.matrixWorld.elements;
+        bottom = Math.min(bottom, e[13] - 0.5 * (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9])));
+      }
+      for (const part of s.parts) {
+        const layer = part.geometry === steel.geometry ? steel : clothing;
+        this.matrix.copy(part.matrixWorld);
+        this.matrix.elements[13] += q.y + 0.001 - bottom;
+        layer.setColorAt(layer.count, part.material.color);
+        layer.setMatrixAt(layer.count++, this.matrix);
+      }
+      const size = s.body.scale.x;
+      this.matrix
+        .makeScale(size, 1, size)
+        .setPosition(q.x - 0.45 * size, q.y + 0.007, q.z - 0.57 * size);
+      shadows.setMatrixAt(shadows.count++, this.matrix);
       this.poses.skateAngle = s.legs[0]!.rotation.z;
+    }
+    for (const layer of this.layers) {
+      layer.instanceMatrix.needsUpdate = true;
+      if (layer.instanceColor) layer.instanceColor.needsUpdate = true;
     }
     const pos = this.cloth.getAttribute('position');
     for (let i = 0; i < pos.count; i++) {
@@ -239,24 +298,24 @@ export class WinterludeCanal {
     }
     this.poses.lightLevel = this.lights[0]!.opacity;
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    // On the two 10 m-radius turns a long chord cuts across the ice. Use
+    // the smoothed local heading so the rider stays centred on both lanes.
+    const rider = this.course.place(metres, 0, this.point);
+    const x = Math.sin(rider.heading),
+      z = Math.cos(rider.heading);
+    camera.set(rider.x + 4.6 * x, rider.y + 1.8, rider.z + 4.6 * z);
+    ahead.x = rider.x - 14 * x;
+    ahead.z = rider.z - 14 * z;
+    ahead.y = rider.y;
+    if (reducedMotion) return;
+    for (const [at, to, lane, pitch] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 48) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      camera.x += (r.x - (4.9 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.9 * dz) / len - camera.z) * w;
-      const height = 2.55;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.79 + (18.9 * (p.y + lift - r.y - height)) / (len + 4.9) - ahead.y) * w;
+      if (gap >= 42) continue;
+      const target = this.course.place(to, lane, this.target);
+      const t = Math.min(1, (42 - gap) / 30);
+      roadView(camera, ahead, rider, target.x, target.z, t * t * (3 - 2 * t), 0, pitch, 5.4);
+      break;
     }
   }
   report() {
@@ -265,6 +324,7 @@ export class WinterludeCanal {
   dispose() {
     this.root.clear();
     for (const m of [
+      ...this.layers,
       ...this.maps,
       ...this.geometries,
       ...this.paint,

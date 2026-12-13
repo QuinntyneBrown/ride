@@ -3,6 +3,7 @@ import { pueblosCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -79,12 +80,7 @@ test('Ride the white-village road from Zahara through Grazalema and Ronda to Olv
     if (version === 'after' && (name === 'olvera' || name === 'groves')) {
       const asset =
         name === 'olvera' ? 'andalusian-white-villages-photo.jpg' : 'andalusian-white-villages.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

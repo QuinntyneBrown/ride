@@ -1,0 +1,55 @@
+{
+  "sources": {
+    "flags": "../caribana/pilot-sources/crowd-strip-raw.jpg",
+    "costumes": "../caribana/pilot-sources/masqueraders-sheet-raw.jpg",
+    "spectators": "london-onlookers.webp"
+  },
+  "textures": {
+    "mas": {
+      "kind": "atlas",
+      "file": "courses/nottinghill-mas.webp",
+      "width": 1248,
+      "height": 608,
+      "quality": 0.82,
+      "layers": [
+        {
+          "source": "costumes",
+          "key": "border-and-gaps",
+          "padding": 8,
+          "boundaries": [0, 349, 670, 990],
+          "cells": [
+            [0, 0, 416, 608],
+            [416, 0, 416, 608],
+            [832, 0, 416, 608]
+          ]
+        }
+      ]
+    },
+    "crowd": {
+      "kind": "atlas",
+      "file": "courses/nottinghill-crowd.webp",
+      "width": 2048,
+      "height": 256,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "flags",
+          "key": "border-and-gaps",
+          "padding": 6,
+          "cells": [[1024, 0, 512, 256]]
+        },
+        {
+          "source": "spectators",
+          "key": "alpha",
+          "padding": 6,
+          "boundaries": [0, 384, 768, 1152],
+          "cells": [
+            [0, 0, 512, 256],
+            [512, 0, 512, 256],
+            [1536, 0, 512, 256]
+          ]
+        }
+      ]
+    }
+  }
+}

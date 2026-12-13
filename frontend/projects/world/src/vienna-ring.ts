@@ -4,6 +4,8 @@ import {
   Color,
   DoubleSide,
   Group,
+  InstancedMesh,
+  Object3D,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
@@ -13,28 +15,39 @@ import {
   type Vector3,
   SRGBColorSpace,
   TextureLoader,
+  RepeatWrapping,
 } from 'three/webgpu';
-import { color, mix, positionWorld, smoothstep, sin } from 'three/tsl';
+import {
+  color,
+  mix,
+  positionWorld,
+  smoothstep,
+  texture,
+  vertexColor,
+  uv as surfaceUV,
+} from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
+import { gradeView } from './road-view';
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 const views = [
   [140, 180, 24, 12],
   [1190, 1225, -32, 10],
-  [2020, 2053, -28, 6],
-  [2550, 2584, -131, 33],
-  [3120, 3154, -131, 29],
-  [4710, 4731, -13, 2],
+  [2020, 2070, -33, 6],
+  [2465, 2584, -131, 33],
+  [3035, 3154, -131, 29],
+  [4710, 4750, -14, 2],
 ] as const;
 export class ViennaRing {
   readonly root = new Group();
   readonly materials: Record<string, MeshBasicMaterial | MeshBasicNodeMaterial>;
   private readonly geo = new Set<BufferGeometry>();
-  private readonly local: MeshBasicMaterial[] = [];
+  private readonly local: (MeshBasicMaterial | MeshBasicNodeMaterial)[] = [];
   private readonly tram = new Group();
-  private readonly jets: Mesh[] = [];
+  private readonly jets: Object3D[] = [];
+  private readonly water: InstancedMesh;
   private readonly cyclist: SceneRider;
   private readonly target = place();
   private readonly point = place();
@@ -42,11 +55,12 @@ export class ViennaRing {
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
     const plain = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true });
-    const res = await Promise.allSettled(
-      ['oper', 'palaces', 'trees', 'tram', 'gothic'].map((n) =>
+    const res = await Promise.allSettled([
+      ...['oper', 'palaces', 'trees', 'tram', 'gothic'].map((n) =>
         loader.loadAsync('courses/vienna-' + n + '.webp'),
       ),
-    );
+      loader.loadAsync('courses/brickyard-asphalt.webp'),
+    ]);
     const maps = res.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     const err = res.find((r) => r.status === 'rejected');
     try {
@@ -76,29 +90,28 @@ export class ViennaRing {
       m.anisotropy = 4;
     }
 
-    const [oper, palaces, trees, tram, gothic] = maps;
+    const [oper, palaces, trees, tram, gothic, aggregate] = maps;
+    aggregate!.wrapS = aggregate!.wrapT = RepeatWrapping;
     const flat = (map: Texture) =>
       new MeshBasicMaterial({ map, alphaTest: 0.49, side: DoubleSide });
     const asphalt = new MeshBasicNodeMaterial({ side: DoubleSide });
     const xz = positionWorld.xz;
     asphalt.colorNode = mix(
-      color(0x716f71),
-      color(0x757375),
-      sin(xz.x.mul(2.3).add(xz.y.mul(1.9)))
-        .mul(0.5)
-        .add(0.5),
-    );
+      color(0x494952),
+      color(0x89847d),
+      texture(aggregate!, xz.mul(0.22)).g.mul(3).clamp(),
+    ).mul(vertexColor().rgb);
     const paving = new MeshBasicNodeMaterial({ side: DoubleSide });
     const tile = xz.mul(1.5).fract();
     paving.colorNode = mix(
       color(0x9c9690),
       color(0xc5c0b4),
       smoothstep(0.015, 0.045, tile.x.min(tile.y)),
-    );
+    ).mul(vertexColor().rgb);
     this.materials = {
       RingAsphalt: asphalt,
       RingPaving: paving,
-      RingCycle: new MeshBasicMaterial({ color: 0xa8776c }),
+      RingCycle: new MeshBasicMaterial({ color: 0xa8776c, vertexColors: true }),
       RingRails: new MeshBasicMaterial({ color: 0xbabbb9 }),
       RingLawns: new MeshBasicMaterial({ color: 0x859668 }),
       Staatsoper: flat(oper!),
@@ -113,24 +126,21 @@ export class ViennaRing {
     };
     const block = new BoxGeometry();
     this.geo.add(block);
-    const red = paint(0xaa3933),
-      roof = paint(0xc6c0b2),
-      window = paint(0x5b7074),
-      black = paint(0x383a3d);
-    const box = (
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      l: number,
-      mat: MeshBasicMaterial,
-    ) => {
-      const m = new Mesh(block, mat);
-      m.scale.set(w, h, l);
-      m.position.set(x, y, z);
-      this.tram.add(m);
-      return m;
+    const shell = paint(0xffffff);
+    const panels = new InstancedMesh(block, shell, 16);
+    const part = new Object3D();
+    const red = new Color(0xaa3933),
+      roof = new Color(0xc6c0b2),
+      window = new Color(0x5b7074),
+      black = new Color(0x383a3d);
+    panels.count = 0;
+    this.tram.add(panels);
+    const box = (x: number, y: number, z: number, w: number, h: number, l: number, tint: Color) => {
+      part.scale.set(w, h, l);
+      part.position.set(x, y, z);
+      part.updateMatrix();
+      panels.setMatrixAt(panels.count, part.matrix);
+      panels.setColorAt(panels.count++, tint);
     };
     for (const centre of [-7.9, 0, 7.9]) {
       box(0, 1, centre, 2.52, 1.12, 7.66, red);
@@ -155,19 +165,35 @@ export class ViennaRing {
       for (const x of [-0.87, 0.87]) box(x, 1.12, sign * 11.84, 0.26, 0.23, 0.18, roof);
     }
     box(0, 3.01, 6, 0.13, 0.16, 2.3, black);
+    const patch = new PlaneGeometry(3.8, 26).rotateX(-Math.PI / 2).translate(0, 0.014, 0);
+    this.geo.add(patch);
+    const shadow = new MeshBasicNodeMaterial({
+      color: 0x1c1a25,
+      transparent: true,
+      depthWrite: false,
+    });
+    const edge = surfaceUV().sub(0.5).abs();
+    shadow.opacityNode = edge.x
+      .smoothstep(0.26, 0.5)
+      .oneMinus()
+      .mul(edge.y.smoothstep(0.42, 0.5).oneMinus())
+      .mul(0.68);
+    this.local.push(shadow);
+    this.tram.add(new Mesh(patch, shadow));
     this.root.add(this.tram);
     const spray = new CylinderGeometry(0.049, 0.1, 1, 6);
     spray.translate(0, 0.5, 0);
     this.geo.add(spray);
     const aqua = paint(0xc3ded9);
+    this.water = new InstancedMesh(spray, aqua, 10);
+    this.root.add(this.water);
     const basin = course.place(2053, -17.2, this.point);
     for (let j = 0; j < 10; j++) {
-      const jet = new Mesh(spray, aqua),
+      const jet = new Object3D(),
         a = (j * Math.PI) / 5;
       jet.position.set(basin.x + 2.5 * Math.cos(a), basin.y + 0.8, basin.z + 2.5 * Math.sin(a));
       jet.rotation.z = 0.17 * Math.cos(a);
       jet.rotation.x = 0.17 * Math.sin(a);
-      this.root.add(jet);
       this.jets.push(jet);
     }
     this.cyclist = kit.make(new Color(0x335d77), 4);
@@ -182,8 +208,13 @@ export class ViennaRing {
     this.tram.position.set(p.x, p.y + 0.06, p.z);
     this.tram.rotation.set(p.pitch, p.heading, 0, 'YXZ');
     this.poses.tramTravel = p.x;
-    for (const [i, m] of this.jets.entries())
+    for (let i = 0; i < this.jets.length; i++) {
+      const m = this.jets[i]!;
       m.scale.y = 1.15 + 0.41 * Math.sin(t * 3.3 + i * 0.61);
+      m.updateMatrix();
+      this.water.setMatrixAt(i, m.matrix);
+    }
+    this.water.instanceMatrix.needsUpdate = true;
     this.poses.jetHeight = this.jets[0]!.scale.y;
     this.cyclist.group.visible = lap > 4350 && lap < 5050;
     if (this.cyclist.group.visible) {
@@ -195,31 +226,17 @@ export class ViennaRing {
       this.poses.pedalAngle = crank;
     }
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    metres = ((metres % 5300) + 5300) % 5300;
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(at === 4710 ? metres + 18 : to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (50 - gap) / 23);
-      camera.x += (r.x - (4.8 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.8 * dz) / len - camera.z) * w;
-      const height = 2.65;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.8 + (18.8 * (p.y + lift - r.y - height)) / (len + 4.8) - ahead.y) * w;
-    }
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    const lap = ((metres % 5300) + 5300) % 5300;
+    gradeView(this.course, lap, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;
   }
   dispose() {
+    this.root.traverse((child) => {
+      if (child instanceof InstancedMesh) child.dispose();
+    });
     this.root.clear();
     this.kit.dispose();
     this.plain.dispose();

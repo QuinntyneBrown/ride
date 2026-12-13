@@ -3,6 +3,7 @@ import { victoriaHarbourCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -34,7 +35,7 @@ test('Ride the Tsim Sha Tsui waterfront from the Clock Tower to the Symphony of 
   await mkdir('../docs/screenshots/victoria-harbour', { recursive: true });
   const version = process.env['VICTORIA_CAPTURE'] ?? 'after';
   for (const [name, km] of [
-    ['clock', 0.14],
+    ['clock', 0.09],
     ['ferry', 1.72],
     ['stars', 3.38],
     ['junk', 5.16],
@@ -63,12 +64,7 @@ test('Ride the Tsim Sha Tsui waterfront from the Clock Tower to the Symphony of 
     await capture('../docs/screenshots/victoria-harbour/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'symphony' || name === 'clock')) {
       const asset = name === 'symphony' ? 'victoria-harbour-photo.jpg' : 'victoria-harbour.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

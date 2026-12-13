@@ -21,9 +21,15 @@ def route(course,theme,bc):
 def road(r,st,length,col,bc):
     m=bc.Builder('KowloonTiles','terrain');m.colours=[];m.uvs=[]
     for i in range(len(r.s)-1):
-        for lo,hi in ((-7.2,8.2),):
-            pts=[r.at(n,v,.05) for n,v in ((i,lo),(i+1,lo),(i+1,hi),(i,hi))]
+        for lo,hi in ((-7.2,-3),(-3,1),(1,8.2)):
+            corners=((i,lo),(i+1,lo),(i+1,hi),(i,hi))
+            pts=[r.at(n,v,.05) for n,v in corners]
             picture(m,pts,[(x/6,y/6) for x,y,z in pts])
+            # Twin lamps stand at 15 + 30n m on the land side.
+            for j,(n,v) in enumerate(corners):
+                along=r.s[n]['d']%30-15
+                light=math.exp(-((along/6)**2+((v+5.9)/6.2)**2))
+                m.colours[-4+j]=(.26+.74*light,.31+.42*light,.47+.03*light,1)
     m.build(col)
 
 def land(r,col,theme,bc):
@@ -130,6 +136,8 @@ def scenery(k):
         if j//16%2:u,v=1-u,1-v
         def rim(t,z):return 4300+11000*math.cos(t),8400*math.sin(t),z
         panel(back,(rim(a,-1450),rim(b,-1450),rim(b,3050),rim(a,3050)),u,v)
+        # Continue the last row of the night sky above the laser fans.
+        picture(back,(rim(a,3050),rim(b,3050),rim(b,18000),rim(a,18000)),((u,1),(v,1),(v,1),(u,1)))
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.5,'terrain':{'sea':False},'land':{'mid':0x363745},'sky':[0x646071,0x3D4059,0x292F48,0x1A2339,0x101A2D],'haze':0x4F4B60,'light':[0xD7DCF0,1.14],'fill':[0xA2A8CB,0x897B84],'sun_altitude':.52,'sun_azimuth':-.90,'night':True}

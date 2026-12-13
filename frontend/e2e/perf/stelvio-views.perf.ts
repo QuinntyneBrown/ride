@@ -3,6 +3,7 @@ import { stelvioCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -69,12 +70,7 @@ test('Climb 48 numbered tornanti from the Trafoi larches to Passo dello Stelvio'
     await capture('../docs/screenshots/stelvio-pass/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'summit' || name === 'trafoi')) {
       const asset = name === 'summit' ? 'stelvio-pass-photo.jpg' : 'stelvio-pass.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

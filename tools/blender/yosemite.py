@@ -1,5 +1,6 @@
 """Northside Drive on the floor of Yosemite Valley."""
 import math
+import random
 from arenberg import beam
 from iten_landmarks import site, pictured, picture
 from worldkit import Painted, lin
@@ -37,15 +38,31 @@ def road(r,st,length,col,bc):
         p=[r.at(j,v,.055) for j,v in ((i,-3.8),(i+1,-3.8),(i+1,3.8),(i,3.8))]
         picture(m,p,[(x/4,y/4) for x,y,_ in p])
     m.build(col)
+CLEARINGS = ((2900, 1, None), (4820, -1, 4860), (9640, 1, 9700), (12740, 1, None))
+
+def meadow_light(d, v):
+    # Bake the darker forest floor in the existing vertex colour. Keep the
+    # meadow itself sunlit and open towards the two waterfalls.
+    for centre, side, fall in CLEARINGS:
+        if abs(d - centre) > 385 or side * v < 0:
+            continue
+        gap = abs(d - centre - (fall - centre) * abs(v) / 200) if fall else 100
+        shade = min(1, max(0, (gap - 11) / 16), max(0, (385 - abs(d - centre)) / 70))
+        depth = math.exp(-((abs(v) - 109 - 8 * math.sin(d / 31)) / 54) ** 2)
+        return 1 - shade * depth * (.81 + .08 * math.cos(d / 8))
+    return 1
+
 def land(r,col,theme,bc):
     m=bc.Builder('ValleyMeadow','terrain');m.colours=[];m.uvs=[];last=None
     for i in range(0,len(r.s),3):
         d=r.s[i]['d'];row=[]
         for v in (-1000,-440,-180,-98,-74,-56,-42,-30,-22,-13,-5,0,5,13,28,63,130,290,590,1150):
-            x,y,_=r.at(i,v);row.append((x,y,ground(d,v)))
+            x,y,_=r.at(i,v);row.append(((x,y,ground(d,v)), meadow_light(d,v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
-                p=(a,e,c,b);picture(m,p,[(x/9,y/9) for x,y,_ in p])
+                points, light = zip(a, e, c, b)
+                picture(m, points, [(x/9, y/9) for x, y, _ in points])
+                m.colours[-4:] = [(value, value, value, 1) for value in light]
         last=row
     return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.16
 
@@ -112,6 +129,29 @@ def scenery(k):
             a,b=site(k,d,5.6)
             art.box(a(0,0,-.19),(.18,.21,1.39),b,wood)
             for z in (.47,.98):beam(art,a(0,0,z),k.road.pos(d+9,5.6,z+.02),.097,wood)
+    # The far bank of each meadow is a broken forest, not an empty horizon.
+    # One broadside card per distant tree shares the existing grove batches.
+    # Keep this RNG separate so adding trees never moves a roadside object.
+    forest = random.Random(2646)
+    for centre, side, fall in CLEARINGS:
+        for row, depth in enumerate((88, 139)):
+            for station in range(centre - 335, centre + 336, 5):
+                d = station + forest.uniform(-2, 2)
+                offset = depth + forest.uniform(-12, 12) + 8 * math.sin(d / 31)
+                # Leave an opening along the line of sight to the spray.
+                if fall and abs(d - centre - (fall - centre) * offset / 200) < 16:
+                    continue
+                at, _ = site(k, d, side * offset)
+                height = (19 + 6 * row + 4 * math.sin(d / 21)) * forest.uniform(.66, 1.31)
+                width = height * forest.uniform(.46, .68)
+                base = ground(d, side * offset) - elevation(d) - .4
+                cell = forest.choice((0, 1, 1, 3))
+                left, right = cell / 4, (cell + 1) / 4
+                if forest.random() < .5:
+                    left, right = right, left
+                quad(trees, [at(x, 0, base + z) for x, z in
+                             ((-width/2, 0), (width/2, 0), (width/2, height), (-width/2, height))],
+                     (left, 0, right, 1))
     for d in range(5460,7980,12):
         a=river_edge(d);b=river_edge(d+12)
         pts=[]

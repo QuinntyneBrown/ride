@@ -3,6 +3,7 @@ import { romeCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -79,12 +80,7 @@ test('Ride Via dei Fori Imperiali around the Colosseum and past the Palatine pin
     if (version === 'after' && (name === 'colosseo' || name === 'venezia')) {
       const asset =
         name === 'colosseo' ? 'rome-colosseum-loop-photo.jpg' : 'rome-colosseum-loop.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

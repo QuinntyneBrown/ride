@@ -1,7 +1,9 @@
+import { gradeView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
   Group,
+  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
@@ -14,38 +16,47 @@ import {
   MeshStandardMaterial,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, texture, uniform } from 'three/tsl';
+import { color, mix, positionWorld, sin, texture, uniform, uv, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 const views = [
   [140, 170, 1, 2],
-  [3060, 3090, -22, -2],
+  [3060, 3125, -22, -2],
   [6240, 6268, -3.7, 1],
-  [8680, 8688, -126, -2],
-  [10150, 10176, 4.65, 3],
+  [8692, 8850, -102, -6],
+  [10150, 10210, 5, 3],
   [14870, 14951, 40, 10],
 ] as const;
 export class WicklowWeather {
   readonly root = new Group();
   readonly materials: Record<string, MeshBasicMaterial | MeshBasicNodeMaterial>;
   private readonly geometries: BufferGeometry[] = [];
-  private readonly paint: (MeshBasicMaterial | MeshStandardMaterial)[] = [];
+  private readonly paint: (MeshBasicNodeMaterial | MeshBasicMaterial | MeshStandardMaterial)[] = [];
   private readonly time = uniform(0);
   private readonly point = place();
   private readonly target = place();
-  private readonly flock: { group: Group; neck: Group; legs: Mesh[]; d: number; lane: number }[] =
-    [];
+  private readonly batches: [InstancedMesh, InstancedMesh, InstancedMesh];
+  private readonly flock: {
+    bank: Group;
+    body: Group;
+    parts: Mesh<BufferGeometry, MeshStandardMaterial>[];
+    neck: Group;
+    legs: Mesh[];
+    d: number;
+    lane: number;
+  }[] = [];
   private readonly cloud = new Group();
   private readonly cloth = new PlaneGeometry(2.4, 1.28, 8, 2);
   private readonly poses = { grazingAngle: 0, flagTip: 0, cloudTravel: 0 };
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
-    const result = await Promise.allSettled(
-      ['moor', 'flora', 'ridges', 'granite', 'signs', 'mist'].map((k) =>
+    const result = await Promise.allSettled([
+      ...['moor', 'flora', 'ridges', 'granite', 'signs', 'mist'].map((k) =>
         loader.loadAsync('courses/wicklow-' + k + '.webp'),
       ),
-    );
+      loader.loadAsync('courses/brickyard-asphalt.webp'),
+    ]);
     const maps = result.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     try {
       const e = result.find((r) => r.status === 'rejected');
@@ -61,23 +72,30 @@ export class WicklowWeather {
     private readonly maps: Texture[],
     low: boolean,
   ) {
-    const [moor, flora, ridges, granite, signs, mist] = maps;
+    const [moor, flora, ridges, granite, signs, mist, asphalt] = maps;
     for (const m of maps) {
       m.flipY = false;
       m.colorSpace = SRGBColorSpace;
       m.anisotropy = low ? 2 : 4;
     }
+    asphalt!.wrapS = asphalt!.wrapT = RepeatWrapping;
     const xz = positionWorld.xz;
     moor!.wrapS = moor!.wrapT = RepeatWrapping;
     const peat = new MeshBasicNodeMaterial({ side: DoubleSide });
     const moorland = texture(moor!, xz.mul(0.13)).rgb;
-    peat.colorNode = moorland.mul(
-      sin(xz.x.mul(0.024).add(xz.y.mul(0.035)))
-        .mul(0.09)
-        .add(0.93),
-    );
+    peat.colorNode = moorland
+      .mul(
+        sin(xz.x.mul(0.024).add(xz.y.mul(0.035)))
+          .mul(0.09)
+          .add(0.93),
+      )
+      .mul(vertexColor().rgb);
     const tar = new MeshBasicNodeMaterial({ side: DoubleSide });
-    tar.colorNode = mix(color(0x555553), color(0x727372), moorland.r.mul(0.75));
+    tar.colorNode = mix(
+      color(0x555553),
+      color(0x727372),
+      texture(asphalt!, xz.mul(0.22)).g.mul(3).clamp(),
+    ).mul(vertexColor().rgb);
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const ripple = sin(
       xz.x
@@ -95,7 +113,12 @@ export class WicklowWeather {
       WicklowWater: water,
       WicklowPeat: peat,
       WicklowGranite: flat(granite!),
-      WicklowFlora: new MeshBasicMaterial({ map: flora, alphaTest: 0.93, side: DoubleSide }),
+      WicklowFlora: new MeshBasicMaterial({
+        map: flora,
+        vertexColors: true,
+        alphaTest: 0.917,
+        side: DoubleSide,
+      }),
       WicklowSigns: flat(signs!),
       WicklowRidges: new MeshBasicMaterial({ map: ridges, side: DoubleSide, fog: false }),
     };
@@ -161,8 +184,41 @@ export class WicklowWeather {
         for (const b of [-1, 1]) {
           legs.push(shape(g, limb, dark, a * 0.18, 0.255, b * 0.32, 0.052, 0.44, 0.059));
         }
-      this.flock.push({ group: g, neck, legs, d: d!, lane: lane! });
-      this.root.add(g);
+      const bank = new Group();
+      g.rotation.y = i % 2 ? -0.74 : 1.03;
+      g.position.y = -0.035;
+      bank.add(g);
+      const parts: Mesh<BufferGeometry, MeshStandardMaterial>[] = [];
+      g.traverse((child) => {
+        if (child instanceof Mesh) parts.push(child);
+      });
+      this.flock.push({ bank, body: g, parts, neck, legs, d: d!, lane: lane! });
+    }
+    // Keep the rigs off scene and submit only the nearby flock.
+    const patch = new PlaneGeometry(1.32, 1.96).rotateX(-Math.PI / 2).translate(0, 0.085, 0);
+    this.geometries.push(patch);
+    const shadow = new MeshBasicNodeMaterial({
+      color: 0x271c17,
+      transparent: true,
+      depthWrite: false,
+    });
+    shadow.opacityNode = uv().sub(0.5).length().smoothstep(0.08, 0.5).oneMinus().mul(0.64);
+    this.paint.push(shadow);
+    const woolAndHorn = paint(0xffffff);
+    const count = this.flock.length;
+    const prototype = this.flock[0]!;
+    this.batches = [
+      new InstancedMesh(
+        ball,
+        woolAndHorn,
+        (prototype.parts.length - prototype.legs.length) * count,
+      ),
+      new InstancedMesh(limb, dark, prototype.legs.length * count),
+      new InstancedMesh(patch, shadow, count),
+    ];
+    for (const batch of this.batches) {
+      batch.frustumCulled = false;
+      this.root.add(batch);
     }
     const at = course.place(10176, 4.65, this.point),
       flag = new Group();
@@ -208,23 +264,48 @@ export class WicklowWeather {
   }
   update(metres: number, t: number) {
     this.time.value = t;
+    const [wool, legs, shade] = this.batches;
+    for (const batch of this.batches) batch.count = 0;
     for (const [i, r] of this.flock.entries()) {
-      r.group.visible = Math.abs(metres - r.d) < 230;
-      if (!r.group.visible) continue;
+      if (Math.abs(metres - r.d) >= 230) continue;
       const step = i % 3 === 0,
         phase = t * 0.87 + i * 2.3;
-      const p = this.course.place(
-        r.d + (step ? 1.35 * Math.sin(t * 0.19 + i) : 0),
-        r.lane + (step ? 0.24 * Math.cos(t * 0.29) : 0),
-        this.point,
+      const d = r.d + (step ? 1.35 * Math.sin(t * 0.19 + i) : 0);
+      const lane = r.lane + (step ? 0.24 * Math.cos(t * 0.29) : 0);
+      const p = this.course.place(d, lane, this.point);
+      // The Blender verge interpolates between samples 4 and 11 m from
+      // the road centre. Its lateral coordinate increases to the left.
+      const v = lane < 0 ? 11 : -11;
+      const slope =
+        (v > 0 ? 0.12 : -0.16) +
+        0.875 * 0.21 * (Math.sin(d / 71 + v / 26) * 0.32 + Math.cos(d / 140 - v / 37) * 0.45);
+      const verge = Math.max(0, Math.abs(lane) - 4);
+      r.bank.position.set(p.x, p.y - 0.23 + verge * slope, p.z);
+      r.bank.rotation.set(
+        p.pitch,
+        p.heading,
+        verge ? Math.atan(slope) * Math.sign(lane) : 0,
+        'YXZ',
       );
-      r.group.position.set(p.x, p.y - 0.24, p.z);
-      r.group.rotation.y = p.heading + (i % 2 ? -0.74 : 1.03);
       r.neck.rotation.x = -0.58 + 0.49 * Math.sin(phase);
       for (const [j, leg] of r.legs.entries())
         leg.rotation.x = step ? 0.22 * Math.sin(phase * 2 + j * 2.5) : 0.05;
       if (i === 0) this.poses.grazingAngle = r.neck.rotation.x;
+      r.bank.updateMatrixWorld(true);
+      for (const part of r.parts) {
+        if (part.geometry === legs.geometry) legs.setMatrixAt(legs.count++, part.matrixWorld);
+        else {
+          wool.setColorAt(wool.count, part.material.color);
+          wool.setMatrixAt(wool.count++, part.matrixWorld);
+        }
+      }
+      shade.setMatrixAt(shade.count++, r.body.matrixWorld);
     }
+    for (const batch of this.batches) {
+      batch.visible = batch.count > 0;
+      if (batch.visible) batch.instanceMatrix.needsUpdate = true;
+    }
+    if (wool.visible && wool.instanceColor) wool.instanceColor.needsUpdate = true;
     const pos = this.cloth.getAttribute('position');
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
@@ -243,31 +324,8 @@ export class WicklowWeather {
     );
     this.poses.cloudTravel = this.cloud.position.x;
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 48) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      const back = 4.9;
-      camera.x += (r.x - (back * dx) / len - camera.x) * w;
-      camera.z += (r.z - (back * dz) / len - camera.z) * w;
-      const height = at === 8680 ? 5.8 : 2.55;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y +
-          height -
-          0.79 +
-          ((14 + back) * (p.y + lift - r.y - height)) / (len + back) -
-          ahead.y) *
-        w;
-    }
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    gradeView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;
@@ -275,6 +333,7 @@ export class WicklowWeather {
   dispose() {
     this.root.clear();
     for (const m of [
+      ...this.batches,
       ...this.maps,
       ...this.geometries,
       ...this.paint,

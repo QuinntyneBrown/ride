@@ -5,6 +5,7 @@ import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
 
 const oldTownCourseMap = maps.find((map) => map.id === 'old-town-criterium')!;
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -66,12 +67,7 @@ test('Ride the cobbled Cathedral Circuit to the finish bell', async ({
     if (version === 'after' && (name === 'westfront' || name === 'steenstraat')) {
       const asset =
         name === 'westfront' ? 'old-town-criterium-photo.jpg' : 'old-town-criterium.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

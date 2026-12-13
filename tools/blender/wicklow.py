@@ -37,21 +37,30 @@ def ground(d,v):
         w=max(0,min(1,(1.7-spur)/.72));z=z*(1-w)+(elevation(14951)-4.2)*w
     if 2940<d<3220 and 8<v<42:z=min(z,252)
     return z
+def cloud_light(d,v):
+    # Broad cloud banks span the road and moor together.
+    wave=.5+.31*math.sin(d/114+v/127)+.19*math.cos(d/47-v/52)
+    light=.44+.56*wave
+    return (light,light*.95+.05,light*.78+.22,1)
+
 def road(r,st,length,col,bc):
     mesh=bc.Builder('R756Tarmac','terrain');mesh.colours=[];mesh.uvs=[]
     for i in range(len(r.s)-1):
         p=[r.at(j,v,.056) for j,v in ((i,-3.05),(i+1,-3.05),(i+1,3.05),(i,3.05))]
         picture(mesh,p,[(x/5,y/5) for x,y,z in p])
+        mesh.colours[-4:]=[cloud_light(r.s[j]['d'],v) for j,v in ((i,-3),(i+1,-3),(i+1,3),(i,3))]
     mesh.build(col)
 def land(r,col,theme,bc):
     m=bc.Builder('WicklowPeat','terrain');m.colours=[];m.uvs=[];last=None
     for i in range(0,len(r.s),3):
         d=r.s[i]['d'];row=[]
         for v in (-500,-300,-235,-180,-140,-105,-75,-46,-23,-11,-4,0,4,11,23,46,75,105,140,180,235,300,500):
-            x,y,_=r.at(i,v);row.append((x,y,ground(d,v)))
+            x,y,_=r.at(i,v);row.append(((x,y,ground(d,v)),cloud_light(d,v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
-                pts=(a,e,c,b);picture(m,pts,[(x/8,y/8) for x,y,z in pts])
+                pts,light=zip(a,e,c,b)
+                picture(m,pts,[(x/8,y/8) for x,y,z in pts])
+                m.colours[-4:]=light
         last=row
     return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.23
 def scenery(k):
@@ -73,16 +82,31 @@ def scenery(k):
             pts=((cx,cy,z),border[j],border[(j+1)%44],border[(j+2)%44])
             picture(water,pts,[(x/10,y/10) for x,y,_ in pts])
         return border
+    def bush(d,v,idx,w,ht):
+        at,_=site(k,d,v)
+        base=ground(d,v)-elevation(d)
+        sprite(plants,lambda x,y,z:at(x,y,base+z),w,ht,(idx/4,0,(idx+1)/4,1))
+        # Darker woody base, flowering tips above. The atlas is also
+        # shared with untinted spruce and rushes.
+        if idx<2:
+            tip=(1,.49,1,1) if idx==0 else (1,.96,.41,1)
+            plants.colours[-4:]=[(.4,.37,.39,1)]*2+[tip]*2
     for j,d in enumerate(range(-48,15965,9)):
         if j%2==0:
-            at,h=site(k,d);art.box(at(0,0,.066),(2.6,.104,.012),h,white)
+            stripe=[k.road.pos(d+x,v,.073) for x,v in ((-1.3,-.06),(1.3,-.06),(1.3,.06),(-1.3,.06))]
+            art.face(stripe,(white,)*4)
         for side in (-1,1):
             for row in range(2):
                 v=side*(k.rng.uniform(3.9,7.1) if row==0 else k.rng.uniform(10,35))
                 if 2890<d<3200 and v>9:continue
-                offset=k.rng.uniform(-2,2);at,h=site(k,d+offset,v);bottom=ground(d+offset,v)-elevation(d+offset)
+                offset=k.rng.uniform(-2,2)
                 idx=(j+row+side)%3;w=k.rng.uniform(1.5,3.5);ht=w*(.43 if idx<2 else .61)
-                sprite(plants,lambda x,y,z:at(x,y,z+bottom),w,ht,(idx/4,0,(idx+1)/4,1))
+                bush(d+offset,v,idx,w,ht)
+            # Stagger clusters to leave sightlines to water, signs and sheep.
+            if (d<1520 or 3250<d<5700 or 11000<d<14000) and (j%3!=0 or 90<d<420):
+                lane=side*(4.72+.29*math.sin(j+side))
+                bush(d+1.6*side,lane,0,2.85,1.6)
+                bush(d+4.4+side*1.6,lane+side*.32,1,3.22,1.84)
             if (d<1520 or 12350<d<14150 or d>15240) and j%2==0:
                 for row in range(2):
                     v=side*(16+row*17+k.rng.uniform(-4,4));at,h=site(k,d,v);bottom=ground(d,v)-elevation(d)

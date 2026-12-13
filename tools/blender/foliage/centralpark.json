@@ -1,0 +1,24 @@
+{
+  "sources": { "trees": "../caribana/pilot-sources/trees-sheet-raw.jpg" },
+  "textures": {
+    "canopy": {
+      "file": "courses/centralpark-canopy.webp",
+      "kind": "atlas",
+      "width": 1280,
+      "height": 640,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "trees",
+          "key": "white-matte",
+          "padding": 8,
+          "boundaries": [0, 735, 1344],
+          "cells": [
+            [0, 0, 640, 640],
+            [640, 0, 640, 640]
+          ]
+        }
+      ]
+    }
+  }
+}

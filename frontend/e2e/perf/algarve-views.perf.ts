@@ -3,6 +3,7 @@ import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from '../f
 import { algarveCourseMap } from '../fixtures/course';
 import { expect, test } from '../fixtures/test';
 import { RacePage } from '../pages/race.page';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -39,11 +40,7 @@ test('Algarve rider views with the race HUD', async ({ page, bluetooth, api, wor
     });
     if (version === 'after' && (name === 'opening' || name === 'cove')) {
       const file = name === 'opening' ? 'algarve-cliffs-photo.jpg' : 'algarve-cliffs.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + file,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
+      await saveChasePreview(race, file);
     }
   }
 });

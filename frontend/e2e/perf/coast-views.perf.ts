@@ -5,6 +5,7 @@ import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
 
 const cliffsideCoast = maps.find((map) => map.id === 'cliffside-coast')!;
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -64,12 +65,7 @@ test('Ride Headland Road through the sunset coves and lighthouse point', async (
     await capture('../docs/screenshots/cliffside-coast/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'tower' || name === 'crest')) {
       const asset = name === 'tower' ? 'cliffside-coast-photo.jpg' : 'cliffside-coast.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

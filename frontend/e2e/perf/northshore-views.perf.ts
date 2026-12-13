@@ -3,6 +3,7 @@ import { northShoreCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride Kamehameha Highway from Haleiwa through the surf beaches to Kahuku', 
     await capture('../docs/screenshots/north-shore-oahu/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'kahuku' || name === 'haleiwa')) {
       const asset = name === 'kahuku' ? 'north-shore-oahu-photo.jpg' : 'north-shore-oahu.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

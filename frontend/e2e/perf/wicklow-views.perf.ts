@@ -3,6 +3,7 @@ import { wicklowGapCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Race the R756 across Wicklow Gap and descend toward Glendalough', async ({
     await capture('../docs/screenshots/wicklow-gap/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'glendalough' || name === 'hollywood')) {
       const asset = name === 'glendalough' ? 'wicklow-gap-photo.jpg' : 'wicklow-gap.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(180);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

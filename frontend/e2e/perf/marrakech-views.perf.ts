@@ -3,6 +3,7 @@ import { marrakechCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride from Jemaa el-Fnaa through the lantern-lit souks of Marrakech', async
     await capture('../docs/screenshots/marrakech-medina/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'ramparts' || name === 'square')) {
       const asset = name === 'ramparts' ? 'marrakech-medina-photo.jpg' : 'marrakech-medina.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

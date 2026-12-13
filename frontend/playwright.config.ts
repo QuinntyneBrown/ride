@@ -17,6 +17,11 @@ const metal = !process.env['CI'] && process.platform === 'darwin';
 const worldSpecs = [
   '**/race-world*.spec.ts',
   '**/race-course.spec.ts',
+  '**/class-world-start.spec.ts',
+  '**/race-scenery.spec.ts',
+  '**/blue-mountains-sound.spec.ts',
+  '**/lee-valley-sound.spec.ts',
+  '**/valais-pasture-sound.spec.ts',
   '**/race-effort.spec.ts',
   '**/pursuit-timing.spec.ts',
   '**/coastal-boats.spec.ts',
@@ -29,8 +34,9 @@ export default defineConfig({
   grep: filter ? new RegExp(filter) : undefined,
   forbidOnly: !!process.env['CI'],
   retries: 0,
-  // Concurrent software-rendered worlds compete for one GPU on a developer machine.
-  workers: process.env['CI'] ? '100%' : metal && prebuilt ? Math.min(8, availableParallelism()) : 2,
+  // Eight concurrent course loads can stall GPU submission even on Metal.
+  // Bound local verification while leaving the Linux CI runner unchanged.
+  workers: process.env['CI'] ? '100%' : metal && prebuilt ? Math.min(4, availableParallelism()) : 2,
   reporter: process.env['CI'] ? 'github' : 'list',
   use: {
     ...devices['Desktop Chrome'],

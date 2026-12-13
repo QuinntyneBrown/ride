@@ -2,6 +2,7 @@ import { atlanticRoadCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -53,11 +54,7 @@ test('The Atlantic causeway, Storseisundet crest and the fishing walkway', async
     if (version === 'after' && (name === 'causeway' || name === 'approach')) {
       const asset =
         name === 'causeway' ? 'atlantic-ocean-road-photo.jpg' : 'atlantic-ocean-road.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + asset,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility:hidden !important; }',
-      });
+      await saveChasePreview(race, asset);
     }
     const current = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(current + 1000);

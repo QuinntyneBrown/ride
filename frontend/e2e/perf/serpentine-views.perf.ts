@@ -3,6 +3,7 @@ import { serpentineCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -70,12 +71,7 @@ test('Ride Serpentine Road beside five stone arches and the boats of Hyde Park',
     if (version === 'after' && (name === 'regatta' || name === 'boathouse')) {
       const asset =
         name === 'regatta' ? 'serpentine-hyde-park-photo.jpg' : 'serpentine-hyde-park.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

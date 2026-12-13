@@ -36,6 +36,13 @@ import {
   serpentineCourseMap,
   sevenSistersCourseMap,
   sfhillsCourseMap,
+  victoriaHarbourCourseMap,
+  viennaRingCourseMap,
+  westminsterRushCourseMap,
+  wicklowGapCourseMap,
+  winnatsPassCourseMap,
+  winterludeOttawaCourseMap,
+  yosemiteValleyCourseMap,
   zoncolanOvaroCourseMap,
 } from './fixtures/course';
 import { prairieCourseMap } from './fixtures/race-effort';
@@ -45,6 +52,80 @@ import { expect, test } from './fixtures/test';
 // Check the actual rider and projected strip against the surface heights in the
 // course meshes, in millimetres above the route used to calculate grade.
 for (const [map, samples] of [
+  [
+    victoriaHarbourCourseMap,
+    [
+      [140, 50],
+      [1720, 50],
+      [3380, 50],
+      [5160, 50],
+      [7180, 50],
+      [9180, 50],
+    ],
+  ],
+  [
+    viennaRingCourseMap,
+    [
+      [140, 40],
+      [1190, 40],
+      [2020, 40],
+      [2550, 40],
+      [3120, 40],
+      [4710, 40],
+      [5440, 40],
+    ],
+  ],
+  [
+    westminsterRushCourseMap,
+    [
+      [140, 50],
+      [430, 50],
+      [1220, 50],
+      [2380, 50],
+      [4620, 50],
+      [6120, 50],
+    ],
+  ],
+  [
+    wicklowGapCourseMap,
+    [
+      [140, 56],
+      [3060, 56],
+      [6240, 56],
+      [8680, 56],
+      [10150, 56],
+      [14870, 56],
+    ],
+  ],
+  [
+    winnatsPassCourseMap,
+    [
+      [140, 51],
+      [4853, 132],
+      [6380, 51],
+      [7060, 51],
+      [7878, 132],
+      [9860, 51],
+    ],
+  ],
+  [
+    winterludeOttawaCourseMap,
+    [
+      [140, 41],
+      [2292, 41],
+      [4120, 41],
+      [7740, 41],
+      [11340, 41],
+    ],
+  ],
+  [
+    yosemiteValleyCourseMap,
+    [
+      [140, 55],
+      [2900, 55],
+      [9640, 55],
+    ],
+  ],
   [
     edinburghCourseMap,
     [

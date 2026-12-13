@@ -35,12 +35,19 @@ def pos(d,v,z):
     return x+over*math.cos(h)-v*math.sin(h),y+over*math.sin(h)+v*math.cos(h),54+z
 def edges(d):
     lake=math.exp(-((d-7560)/460)**2);return -22-78*lake,39+48*lake
+BRIDGES=((2292,20,1),(736,16,0),(5260,14,0))
+def ice_light(d):
+    # Keep the scratches visible in cool skylight under the decks.
+    edge=min(abs(d-centre)-width/2 for centre,width,_ in BRIDGES)
+    sun=max(0,min(1,(edge+3)/6))
+    return (.32+.68*sun,.39+.61*sun,.5+.5*sun,1)
 def road(r,st,length,col,bc):
     m=bc.Builder('RideauIce','terrain');m.colours=[];m.uvs=[]
     for d in range(-100,L+100,5):
         a,b=edges(d);c,e=edges(d+5)
         pts=[pos(t,v,.041) for t,v in ((d,a),(d+5,c),(d+5,e),(d,b))]
         picture(m,pts,[(x/6,y/6) for x,y,z in pts])
+        m.colours[-4:]=[ice_light(t) for t in (d,d+5,d+5,d)]
     m.build(col)
 def land(r,col,theme,bc):
     m=bc.Builder('RideauSnow','terrain');m.colours=[];m.uvs=[]
@@ -80,7 +87,7 @@ def scenery(k):
                 at,h=site(k,d,edge+side*.7)
                 for n in range(8):art.box(at(0,n*side*.6,.12), (4.65,.69,n*.30+.27),h,slate if n%2 else snow)
     # Stone towers flank the lift span; diagonal lattice and overhead beams read from below.
-    for d,width,style in ((2292,20,1),(736,16,0),(5260,14,0)):
+    for d,width,style in BRIDGES:
         at,h=site(k,d,8);sidewidth=47
         art.box(at(0,0,6.5),(width,sidewidth*2,.97),h,slate)
         art.face([at(x,y,6.49) for x,y in ((-width/2,-sidewidth),(-width/2,sidewidth),(width/2,sidewidth),(width/2,-sidewidth))],(iron,)*4)

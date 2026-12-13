@@ -1,3 +1,4 @@
+import { gradeView } from './road-view';
 import {
   DoubleSide,
   Group,
@@ -12,7 +13,7 @@ import {
   MeshStandardMaterial,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, texture } from 'three/tsl';
+import { color, mix, positionWorld, sin, texture, vertexColor } from 'three/tsl';
 import { Color } from 'three/webgpu';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 type Kit = Awaited<ReturnType<typeof caribanaCyclists>>;
@@ -24,7 +25,7 @@ const views = [
   [4820, 4853, 0, 1],
   [6380, 6420, -8, 10],
   [7060, 7104, -0.8, 2],
-  [9860, 9910, -230, 91],
+  [9860, 10180, -196, 65],
   [12980, 13185, 145, 12],
 ] as const;
 export class WinnatsGorge {
@@ -42,9 +43,13 @@ export class WinnatsGorge {
     const loader = new TextureLoader();
     const plain = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true });
     const res = await Promise.allSettled(
-      ['grass', 'limestone', 'valley', 'walkers'].map((n) =>
-        loader.loadAsync('courses/winnats-' + n + '.webp'),
-      ),
+      [
+        'winnats-grass',
+        'winnats-limestone',
+        'winnats-valley',
+        'winnats-walkers',
+        'brickyard-asphalt',
+      ].map((n) => loader.loadAsync('courses/' + n + '.webp')),
     );
     const maps = res.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     const err = res.find((r) => r.status === 'rejected');
@@ -75,26 +80,29 @@ export class WinnatsGorge {
       m.anisotropy = 4;
     }
 
-    const [grass, rocks, valley, walkers] = maps;
+    const [grass, rocks, valley, walkers, asphalt] = maps;
     grass!.wrapS = grass!.wrapT = RepeatWrapping;
     rocks!.wrapS = rocks!.wrapT = RepeatWrapping;
+    asphalt!.wrapS = asphalt!.wrapT = RepeatWrapping;
     const xz = positionWorld.xz,
       turf = new MeshBasicNodeMaterial({ side: DoubleSide });
-    turf.colorNode = texture(grass!, xz.mul(0.18)).rgb.mul(
-      sin(xz.x.mul(0.021).add(xz.y.mul(0.027)))
-        .mul(0.09)
-        .add(0.9),
-    );
+    turf.colorNode = texture(grass!, xz.mul(0.18))
+      .rgb.mul(
+        sin(xz.x.mul(0.021).add(xz.y.mul(0.027)))
+          .mul(0.09)
+          .add(0.9),
+      )
+      .mul(vertexColor().rgb);
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
     road.colorNode = mix(
       color(0x535354),
       color(0x777674),
-      texture(grass!, xz.mul(0.49)).g.mul(0.67),
-    );
+      texture(asphalt!, xz.mul(0.22)).g.mul(3.2).clamp(),
+    ).mul(vertexColor().rgb);
     this.materials = {
       WinnatsLane: road,
       DerbyshireGrass: turf,
-      WinnatsCrags: new MeshBasicMaterial({ map: rocks, side: DoubleSide }),
+      WinnatsCrags: new MeshBasicMaterial({ map: rocks, vertexColors: true, side: DoubleSide }),
       HopeValley: new MeshBasicMaterial({ map: valley, side: DoubleSide, fog: false }),
       WinnatsWalkers: new MeshBasicMaterial({ map: walkers, alphaTest: 0.89, side: DoubleSide }),
     };
@@ -226,25 +234,8 @@ export class WinnatsGorge {
       if (!i) this.poses.strideAngle = step;
     }
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (50 - gap) / 23);
-      camera.x += (r.x - (4.8 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.8 * dz) / len - camera.z) * w;
-      const height = 2.58;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.8 + (18.8 * (p.y + lift - r.y - height)) / (len + 4.8) - ahead.y) * w;
-    }
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    gradeView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;

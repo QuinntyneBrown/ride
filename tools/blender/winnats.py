@@ -32,22 +32,41 @@ def rock_height(d,v):
     ridge=31*e*math.exp(-((a-62-18*math.sin(d/140+side))/26)**2)
     z+=ridge*min(a/15,1)+min(a/45,1)*(5*math.sin(d/84+v/37)+7*math.cos(d/139-v/57))
     return elevation(d)-.20+z+(1-e)*max(0,abs(v)-9)*(.085 if v>0 else -.18)
+def sky_light(d,v):
+    # The shadow edge follows the changing width of the gorge.
+    edge=1.5+8*math.cos((d-6380)/73)+3*math.sin(d/29)
+    shade=min(1,max(0,(edge-v+3)/6))*enclosure(d)
+    return 1-.56*shade
+
+def bank_light(d,v):
+    # Finite differences on the height field keep adjacent strips continuous.
+    along=(rock_height(d+1,v)-rock_height(d-1,v))/2
+    across=(rock_height(d,v+1)-rock_height(d,v-1))/2
+    angle=heading(d)+.68
+    sun=(.59-.83*(along*math.cos(angle)-across*math.sin(angle)))/math.sqrt(1+along**2+across**2)
+    light=(.32+.86*max(0,sun))*sky_light(d,v)
+    return (.94*light,.96*light,min(1,light*1.12),1)
+
 def road(r,st,length,col,bc):
     mesh=bc.Builder('WinnatsLane','terrain');mesh.colours=[];mesh.uvs=[]
     for i in range(len(r.s)-1):
         w=2.65-.31*enclosure(r.s[i]['d'])
         p=[r.at(j,v,.051) for j,v in ((i,-w),(i+1,-w),(i+1,w),(i,w))]
         picture(mesh,p,[(x/6,y/6) for x,y,z in p])
+        shade=[sky_light(r.s[j]['d'],v) for j,v in ((i,-w),(i+1,-w),(i+1,w),(i,w))]
+        mesh.colours[-4:]=[(s,s,.13+.87*s,1) for s in shade]
     mesh.build(col)
 def land(r,col,theme,bc):
     m=bc.Builder('DerbyshireGrass','terrain');m.colours=[];m.uvs=[];last=None
     for i in range(0,len(r.s),2):
         d=r.s[i]['d'];row=[]
         for v in (-310,-180,-120,-86,-64,-49,-35,-23,-15,-9,-5,-3,0,3,5,9,15,23,35,49,64,86,120,180,310):
-            x,y,_=r.at(i,v);row.append((x,y,rock_height(d,v)))
+            x,y,_=r.at(i,v);row.append(((x,y,rock_height(d,v)),bank_light(d,v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
-                pts=(a,e,c,b);picture(m,pts,[(x/8,y/8) for x,y,z in pts])
+                pts,light=zip(a,e,c,b)
+                picture(m,pts,[(x/8,y/8) for x,y,z in pts])
+                m.colours[-4:]=light
         last=row
     return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.20
 def scenery(k):
@@ -66,6 +85,11 @@ def scenery(k):
         for j in range(3):
             for i in range(7):
                 n=(i+1)%7;panel(cliffs,(rings[j][i],rings[j][n],rings[j+1][n],rings[j+1][i]),(0,0,min(2,size/5),min(2,height/7)))
+                # Each limestone facet gets a cool recess and a sunlit lip.
+                facing=max(0,math.cos(h+(i+.5)*math.tau/7+.68))
+                value=(.31+.64*facing)*sky_light(d,v)
+                cliffs.colours[-4:]=[(value*t,value*t,min(1,value*t*1.1),1)
+                                     for t in (.55+j*.17,.55+j*.17,.72+j*.17,.72+j*.17)]
         art.face(rings[-1],(stone,)*7)
     for j,d in enumerate(range(4720,7890,30)):
         for side in (-1,1):
@@ -84,7 +108,9 @@ def scenery(k):
                 art.box(at((row%2)*.62,0,base+row*.29),(2.92,.92-.13*row,.34),h,lin((0x8B897E,0xA29D8E,0xAFAA98)[(d+row)%3]))
     for d in (4853,7878):
         at,h=site(k,d);art.box(at(0,0,.061),(3.7,5.54,.027),h,dark)
-        for n in range(19):art.box(at(-1.72+n*.19,0,.10),(.086,5.36,.064),h,iron)
+        for n in range(19):
+            # Each bar follows the local grade across the 3.7 m crossing.
+            art.box(k.road.pos(d-1.72+n*.19,0,.10),(.086,5.36,.064),h,iron)
         for v in (-3.3,3.3):
             for x in (-1.9,1.9):art.box(at(x,v,-.12),(.18,.18,1.45),h,stone)
             for z in (.55,1.05):beam(art,at(-1.9,v,z),at(1.9,v,z),.064,iron)

@@ -1,13 +1,87 @@
 // Victoria Harbour (#2246). Each moving landmark follows the ride clock while it is in view.
 import { victoriaHarbourCourseMap } from './fixtures/course';
-import { movingLandmarks } from './fixtures/landmarks';
-import { test } from './fixtures/test';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
+import { expect, test } from './fixtures/test';
 
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(victoriaHarbourCourseMap, [
     ['Star Ferry', 1720, 'ferryTravel'],
     ['red-sailed junk', 5160, 'junkTravel'],
+    ['container ship', 7180, 'freighterTravel'],
     ['Symphony beam', 9180, 'beamAngle'],
   ]),
 );
+
+test.describe('Victoria Harbour on a touch tablet', () => {
+  test.use({
+    viewport: { width: 1024, height: 768 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  test('Victoria Harbour shows lamplight on the tiles and a dark sky above the ferry', async ({
+    page,
+    api,
+    bluetooth,
+    worldRide,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const race = await enterCourse(victoriaHarbourCourseMap, 0, {
+      api,
+      bluetooth,
+      page,
+      worldRide,
+    });
+    const sample = async (metres: number) => {
+      await worldRide.startAt(metres);
+      await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+      const frame = await race.chasePreview();
+      return page.evaluate(async (data) => {
+        const image = await createImageBitmap(
+          new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]),
+        );
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(image, 0, 0, 640, 360);
+        image.close();
+        const pixels = ctx.getImageData(0, 0, 640, 360).data;
+
+        let warmth = 0,
+          sky = 0;
+        for (let y = 265; y < 305; y++) {
+          for (let x = 480; x < 580; x++) {
+            const i = 4 * (640 * y + x);
+            warmth += pixels[i]! - pixels[i + 2]!;
+          }
+        }
+        for (let y = 8; y < 28; y++)
+          for (let x = 220; x < 420; x++) sky += pixels[4 * (640 * y + x)]!;
+        return { warmth: warmth / 4000, sky: sky / 4000 };
+      }, frame.toString('base64'));
+    };
+    const lamp = await sample(17);
+    const between = await sample(32);
+    expect.soft(lamp.warmth - between.warmth, 'pool of lamplight').toBeGreaterThan(12);
+    expect.soft((await sample(1720)).sky, 'night sky above the ferry').toBeLessThan(38);
+  });
+});
+
+test('Victoria Harbour keeps offshore shipping within the Low draw budget', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(victoriaHarbourCourseMap, 0, { api, bluetooth, page, worldRide });
+  for (const metres of [0, 90, 140, 7180]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    const calls = await worldRide.coursePose('drawCalls');
+    expect(calls).toBeGreaterThan(0);
+    expect.soft(calls, 'draws at ' + metres).toBeLessThan(75);
+  }
+});

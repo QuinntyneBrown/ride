@@ -147,6 +147,13 @@ import {
   songkranCourseMap,
   southbeachCourseMap,
   stampedeCourseMap,
+  victoriaHarbourCourseMap,
+  viennaRingCourseMap,
+  westminsterRushCourseMap,
+  wicklowGapCourseMap,
+  winnatsPassCourseMap,
+  winterludeOttawaCourseMap,
+  yosemiteValleyCourseMap,
 } from './course';
 import { maps } from './maps';
 
@@ -587,5 +594,80 @@ export const effortCourses = [
     'calgary-stampede',
     4540,
     [4400, 120, 2230, 4540, 6910, 9120, 12650, 4595, 4552],
+  ],
+  [
+    2640,
+    victoriaHarbourCourseMap,
+    1,
+    'victoria-harbour',
+    8580,
+    [
+      65, 90, 110, 140, 165, 177, 1690, 1720, 1745, 1760, 3350, 3380, 3405, 3413, 5130, 5160, 5185,
+      5208, 7150, 7180, 7205, 7210, 9150, 9180, 9205, 9240,
+    ],
+  ],
+  [
+    2641,
+    viennaRingCourseMap,
+    1,
+    'vienna-ringstrasse',
+    1900,
+    [
+      110, 140, 165, 180, 1160, 1190, 1215, 1225, 1990, 2020, 2045, 2053, 2435, 2465, 2495, 3005,
+      3035, 3065, 2520, 2550, 2575, 2584, 3090, 3120, 3145, 3154, 4680, 4710, 4731, 4750, 5440,
+      7320,
+    ],
+  ],
+  [
+    2642,
+    westminsterRushCourseMap,
+    1,
+    'westminster-rush-hour',
+    2380,
+    [
+      140, 300, 330, 375, 408, 430, 450, 470, 1220, 1246, 1258, 2350, 2405, 4300, 4340, 4380, 4410,
+      4440, 4460, 4590, 4620, 4640, 4656, 6090, 6120, 6145, 6160,
+    ],
+  ],
+  [
+    2643,
+    wicklowGapCourseMap,
+    1,
+    'wicklow-gap',
+    6240,
+    [
+      140, 169, 172, 3060, 3090, 6252, 6268, 6276, 8640, 8660, 8680, 8688, 8695, 8710, 10150, 10176,
+      10185, 14870, 14905,
+    ],
+  ],
+  [
+    2644,
+    winnatsPassCourseMap,
+    1,
+    'winnats-pass',
+    6380,
+    [
+      140, 4820, 4852, 4853, 4854, 4860, 6388, 6416, 6860, 7040, 7060, 7090, 7300, 7878, 9840, 9860,
+      9880, 12980,
+    ],
+  ],
+  [
+    2645,
+    winterludeOttawaCourseMap,
+    1,
+    'winterlude-ottawa',
+    4120,
+    [
+      140, 2260, 2292, 4155, 6320, 7716, 7720, 7730, 7740, 7752, 7760, 11294, 11304, 11320, 11340,
+      11376, 15470, 15488, 15504,
+    ],
+  ],
+  [
+    2646,
+    yosemiteValleyCourseMap,
+    1,
+    'yosemite-valley',
+    9640,
+    [140, 2864, 2900, 2936, 4784, 4820, 4856, 6910, 9604, 9652, 9676, 12704, 12740, 12776],
   ],
 ] as const;

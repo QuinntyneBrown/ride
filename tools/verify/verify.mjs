@@ -17,7 +17,7 @@ const frontend = join(root, 'frontend');
 const started = performance.now();
 const seconds = (from) => ((performance.now() - from) / 1000).toFixed(1).padStart(6) + 's';
 
-function step(name, command, cwd = root, env = {}) {
+function step(name, command, cwd = root, env = {}, report = false) {
   const from = performance.now();
   return new Promise((resolve, reject) => {
     const child = spawn(command, {
@@ -30,6 +30,7 @@ function step(name, command, cwd = root, env = {}) {
     child.stderr.on('data', (d) => (output += d));
     child.on('close', (code) => {
       if (code === 0) {
+        if (report) process.stdout.write(output);
         console.log(`${seconds(from)}  ${name}`);
         resolve();
       } else {
@@ -88,6 +89,7 @@ const web = async () => {
   await Promise.all([
     step('format', 'npm run format:check -- --cache --cache-strategy content', frontend),
     step('lint', 'npm run lint', frontend),
+    step('course assets', 'npm run --silent assets:size', frontend, {}, true),
     unitTests(),
     (async () => {
       await Promise.all([

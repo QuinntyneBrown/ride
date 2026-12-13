@@ -3,6 +3,7 @@ import { pikeplaceCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride from the Public Market clock past Post Alley to Elliott Bay at dawn',
     await capture('../docs/screenshots/pike-place-at-dawn/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'skyline' || name === 'clock')) {
       const asset = name === 'skyline' ? 'pike-place-at-dawn-photo.jpg' : 'pike-place-at-dawn.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

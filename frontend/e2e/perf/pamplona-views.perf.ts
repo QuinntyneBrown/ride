@@ -3,6 +3,7 @@ import { pamplonaCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Sprint through Mercaderes and Calle Estafeta into the Plaza de Toros', asy
     await capture('../docs/screenshots/san-fermin-pamplona/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'ruedo' || name === 'corral')) {
       const asset = name === 'ruedo' ? 'san-fermin-pamplona-photo.jpg' : 'san-fermin-pamplona.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

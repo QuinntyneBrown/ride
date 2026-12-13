@@ -42,9 +42,14 @@ def road(r,st,length,col,bc):
     for name,sections in (('LondonAsphalt',[(-9.4,4,.05)]),('LondonBusLane',[(4,7.4,.055)]),('LondonPaving',[(-13,-9.4,.18),(7.4,11.4,.18)])):
         mesh=bc.Builder(name,'terrain');mesh.colours=[];mesh.uvs=[]
         for i in range(len(r.s)-1):
+            # Beyond the finish the path rejoins the opening bridge. Stop
+            # the extra deck before it can cover the first lamp and lane.
+            if r.s[i]['d']>=6520:break
             for a,b,z in sections:
                 pts=[r.at(j,v,z) for j,v in ((i,a),(i+1,a),(i+1,b),(i,b))]
-                picture(mesh,pts,[(x/4,y/4) for x,y,_ in pts])
+                # The glTF exporter reverses V. Keep station and cross-road
+                # distance in metres for the wet reflections beneath each lamp.
+                picture(mesh,pts,[(r.s[j]['d'],1-v) for j,v in ((i,a),(i+1,a),(i+1,b),(i,b))])
         mesh.build(col)
 def on_land(x,y):
     return x<7 or x>392
@@ -98,8 +103,9 @@ def scenery(k):
             at,_=site(k,d,9.32 if j%3 else -11.08);idx=(j//4)%4
             panel(people,[at(0,y,z) for y,z in ((1.5,.18),(-1.5,.18),(-1.5,2.12),(1.5,2.12))],(idx/4,0,(idx+1)/4,1))
         if j%3==0:
-            at,h=site(k,d)
-            for v in (-6.3,-2.6,4):art.box(at(0,v,.068),(3.1,.14,.014),h,cream)
+            for v in (-6.3,-2.6,4):
+                dash=[k.road.pos(d+x,v+y,.078) for x,y in ((-1.55,-.07),(1.55,-.07),(1.55,.07),(-1.55,.07))]
+                art.face(dash,(cream,)*4)
         if not bridge and j%10==0 and (d<100 or 530<d<4100):
             at,h=site(k,d,-24-j%5)
             art.box(at(0,-6,-.15),(38,11.7,14+j%7),h,stone)

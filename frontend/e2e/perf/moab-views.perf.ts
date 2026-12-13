@@ -3,6 +3,7 @@ import { moabCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride Highway 128 past the Colorado River, slickrock domes and Delicate Arc
     await capture('../docs/screenshots/moab-slickrock/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'lasal' || name === 'river')) {
       const asset = name === 'lasal' ? 'moab-slickrock-photo.jpg' : 'moab-slickrock.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

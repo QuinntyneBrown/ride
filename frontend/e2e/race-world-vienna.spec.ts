@@ -1,7 +1,7 @@
 // Vienna (#2247). Each moving landmark follows the ride clock while it is in view.
 import { viennaRingCourseMap } from './fixtures/course';
-import { movingLandmarks } from './fixtures/landmarks';
-import { test } from './fixtures/test';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
+import { expect, test } from './fixtures/test';
 
 test(
   'moving landmarks follow the ride clock and hold on pause',
@@ -11,3 +11,98 @@ test(
     ['Stadtpark cyclist', 4710, 'pedalAngle'],
   ]),
 );
+test.describe('Vienna on a touch tablet', () => {
+  test.use({
+    viewport: { width: 1024, height: 768 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  test('Vienna towers break the skyline and plane trees shade the road', async ({
+    page,
+    api,
+    bluetooth,
+    worldRide,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const race = await enterCourse(viennaRingCourseMap, 0, {
+      api,
+      bluetooth,
+      page,
+      worldRide,
+    });
+    const sample = async (metres: number) => {
+      await worldRide.startAt(metres);
+      await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+      const frame = await race.chasePreview();
+      return page.evaluate(async (data) => {
+        const image = await createImageBitmap(
+          new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]),
+        );
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(image, 0, 0, 640, 360);
+        image.close();
+        const pixels = ctx.getImageData(0, 0, 640, 360).data;
+
+        // Count vertical edges in the sky above the roof line. The towers have
+        // narrow windows and open stonework against the sky.
+        let edges = 0;
+        for (let y = 65; y < 120; y++) {
+          for (let x = 276; x < 364; x++) {
+            const i = 4 * (y * 640 + x);
+            if (Math.abs(pixels[i]! - pixels[i + 8]!) > 28) edges++;
+          }
+        }
+        let red = 0;
+        for (let y = 268; y < 308; y++) {
+          for (let x = 56; x < 136; x++) red += pixels[4 * (640 * y + x)]!;
+        }
+        return { edges, road: red / (40 * 80) };
+      }, frame.toString('base64'));
+    };
+    const beneath = await sample(22);
+    const between = await sample(34);
+    expect
+      .soft(between.road - beneath.road, 'shade beneath the first avenue trees')
+      .toBeGreaterThan(10);
+    for (const [name, at] of [
+      ['Rathaus', 2465],
+      ['Votivkirche', 3035],
+    ] as const) {
+      expect.soft((await sample(at)).edges, name).toBeGreaterThan(100);
+    }
+  });
+});
+
+test('Vienna tram and fountain stay within the Low draw budget and hold for reduced motion', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(viennaRingCourseMap, 0, { api, bluetooth, page, worldRide });
+  for (const metres of [0, 140, 1900, 2020, 2465, 3035]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    const calls = await worldRide.coursePose('drawCalls');
+    expect(calls).toBeGreaterThan(0);
+    expect.soft(calls, 'draws at ' + metres).toBeLessThan(100);
+    const pose = () =>
+      Promise.all(
+        ['tramTravel', 'jetHeight', 'pedalAngle'].map((part) => worldRide.coursePose(part)),
+      );
+    const stopped = await pose();
+    expect(stopped).not.toContain(null);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    expect(await pose()).toEqual(stopped);
+  }
+});

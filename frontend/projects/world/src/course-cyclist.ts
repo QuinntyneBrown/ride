@@ -30,6 +30,7 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
   Quaternion,
+  RepeatWrapping,
   SphereGeometry,
   SRGBColorSpace,
   type Texture,
@@ -40,12 +41,6 @@ import { type RiderBody, TURN_SECONDS, triangleMiddles } from './rider-body';
 import { type KitDesign, type RiderLook, riderLook } from './rider-look';
 import { occlusion } from './rider-shade';
 import { type BodyRegion, regionOf, turnTime } from './rider-turn';
-
-/** Optional pre-baked surface textures for jersey knit fabric and bike carbon finish (#2651). */
-export interface RiderSurfaceTextures {
-  readonly jerseyWeave?: CanvasImageSource | null;
-  readonly bikeCarbon?: Texture | null;
-}
 
 /** What the course's renderer asks of a rider: where it stands, and how it pedals. */
 export interface RiderModel {
@@ -279,11 +274,17 @@ function tube(length: number, from: number, to: number, colour: Color, around = 
 }
 
 /** One of Three.js's own shapes with position, normal, one colour and one finish, not indexed, ready to merge. */
-function solid(shape: BufferGeometry, colour: Color, finish = finishOf(colour)): BufferGeometry {
+function solid(
+  shape: BufferGeometry,
+  colour: Color,
+  finish = finishOf(colour),
+  keepUv = false,
+): BufferGeometry {
   const geometry = shape.index ? shape.toNonIndexed() : shape.clone();
   shape.dispose();
   for (const name of Object.keys(geometry.attributes)) {
-    if (name !== 'position' && name !== 'normal') geometry.deleteAttribute(name);
+    if (name !== 'position' && name !== 'normal' && !(keepUv && name === 'uv'))
+      geometry.deleteAttribute(name);
   }
   const count = geometry.getAttribute('position').count;
   const colours = new Float32Array(count * 3);
@@ -373,6 +374,7 @@ export class CourseCyclistKit {
   private readonly glow: MeshBasicMaterial | null = null;
   private readonly lampGlow: BufferGeometry | null = null;
   private readonly roadGlow: BufferGeometry | null = null;
+  readonly helmetMaterial: MeshStandardMaterial | null = null;
   readonly bikeMaterial: MeshStandardMaterial | null = null;
 
   /**
@@ -388,13 +390,20 @@ export class CourseCyclistKit {
     readonly simple = false,
     readonly pursuit = false,
     /** Optional pre-baked jersey fabric and bike carbon detail maps. */
-    readonly surfaces?: RiderSurfaceTextures,
+    readonly surfaces = body.surfaces,
   ) {
     this.spokeTexture.center.set(0.5, 0.5);
-    if (surfaces?.bikeCarbon) {
+    if (body.helmet && !pursuit) {
+      const map = new CanvasTexture(body.helmet);
+      map.colorSpace = SRGBColorSpace;
+      this.helmetMaterial = new MeshStandardMaterial({ vertexColors: true, map, roughness: 0.34 });
+    }
+    const bikeMap =
+      body.tyre || surfaces?.bikeCarbon ? wheelFinish(body.tyre, surfaces?.bikeCarbon) : null;
+    if (bikeMap) {
       this.bikeMaterial = new MeshStandardMaterial({
         vertexColors: true,
-        map: surfaces.bikeCarbon,
+        map: bikeMap,
         roughness: 0.48,
         metalness: 0.18,
       });
@@ -500,6 +509,9 @@ export class CourseCyclistKit {
       this.glow,
       this.lampGlow,
       this.roadGlow,
+      this.helmetMaterial?.map,
+      this.helmetMaterial,
+      this.bikeMaterial?.map,
       this.bikeMaterial,
     ]) {
       d?.dispose();
@@ -522,6 +534,7 @@ class CourseCyclist implements RiderModel {
   /** The bone the head turns with, and how it lies at rest in the rider's own axes. */
   private readonly head: Bone;
   private readonly headRest = new Quaternion();
+  private readonly bakedHead: Quaternion;
   private readonly headTurn = new Quaternion();
   private readonly headAngles = new Euler(0, 0, 0, 'YXZ');
   /** The pools the bike's lights throw on the road, at night. */
@@ -548,8 +561,14 @@ class CourseCyclist implements RiderModel {
     // a bike is, so the difference shows in the rider.
     this.rig.scale.set(look.scale * look.build, look.scale, look.scale);
     this.group.add(this.rig);
-    const still = mergeGeometries(bike(colours), false)!;
-    if (kit.bikeMaterial) addBikeUvs(still);
+    const frame = bike(colours, !!kit.bikeMaterial);
+    if (kit.bikeMaterial) {
+      for (const piece of frame) {
+        if (!piece.hasAttribute('uv')) addBikeUvs(piece);
+      }
+    }
+    const still = mergeGeometries(frame, false)!;
+    for (const piece of frame) piece.dispose();
     this.still = new Mesh(still, kit.bikeMaterial ?? plain);
     this.rig.add(this.still);
     this.owned.push(still);
@@ -566,6 +585,7 @@ class CourseCyclist implements RiderModel {
         number,
         kit.pursuit,
         kit.surfaces?.jerseyWeave,
+        kit.body.bib,
       ),
       roughness: 0.62,
       vertexColors: true,
@@ -577,7 +597,7 @@ class CourseCyclist implements RiderModel {
     this.rig.add(body.root);
     this.owned.push(...body.owned, fabric, fabric.map!);
     // The helmet, with its cradle and straps: it turns with the head.
-    const shell = helmet(jersey, kit.pursuit);
+    const shell = helmet(jersey, kit.pursuit, !!kit.helmetMaterial);
     const worn = mergeGeometries(shell, false)!;
     for (const piece of shell) piece.dispose();
     this.owned.push(worn);
@@ -586,8 +606,9 @@ class CourseCyclist implements RiderModel {
     // The head's bone as the body was made, in the rider's own axes: the helmet is hung on it where it was made.
     body.root.updateMatrixWorld(true);
     this.head = body.head;
+    this.bakedHead = this.head.quaternion.clone();
     this.head.getWorldQuaternion(this.headRest);
-    const hat = new Mesh(worn, plain);
+    const hat = new Mesh(worn, kit.helmetMaterial ?? plain);
     hat.matrixAutoUpdate = false;
     hat.matrix.copy(this.head.matrixWorld).invert();
     this.head.add(hat);
@@ -650,7 +671,11 @@ class CourseCyclist implements RiderModel {
     this.standing.time = at;
     this.seated.setEffectiveWeight(1 - out);
     this.standing.setEffectiveWeight(out);
+    // The mixer skips unchanged tracks. Restore the last uncorrected local pose
+    // so holding the pedals still cannot compound the previous frame's lean.
+    this.head.quaternion.copy(this.bakedHead);
     this.mixer.update(0);
+    this.bakedHead.copy(this.head.quaternion);
     // The head stays level while the bike leans and rocks under it, as a rider's does, and looks into the bend.
     const lean = this.group.rotation.z;
     this.headAngles.set(
@@ -735,7 +760,7 @@ function paint(geometry: BufferGeometry, look: Palette, shorts = SHORTS): void {
 }
 
 /** The bike's still parts, in the rider's own axes. */
-function bike(look: Palette): BufferGeometry[] {
+function bike(look: Palette, sidewalls: boolean): BufferGeometry[] {
   const parts: BufferGeometry[] = [];
   const stick = (a: Vector3, b: Vector3, from: number, to: number, colour: Color, around = 8) => {
     const piece = tube(a.distanceTo(b), from, to, colour, around);
@@ -824,7 +849,15 @@ function bike(look: Palette): BufferGeometry[] {
   }
   // Wheels: tyre, a deep rim, the hub.
   for (const axle of [FRONT, REAR]) {
-    placed(new TorusGeometry(WHEEL - 0.013, 0.0135, fine(8), fine(40, 18)), TYRE, wheelAt(axle));
+    const tyre = new TorusGeometry(WHEEL - 0.013, 0.0135, fine(8), fine(40, 18));
+    // Keep the torus coordinates so the ribs run around the tyre on both sides.
+    const ring = solid(tyre, TYRE, finishOf(TYRE), sidewalls);
+    if (sidewalls) {
+      const uv = ring.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5, 0.76 + uv.getY(i) * 0.23);
+    }
+    ring.applyMatrix4(wheelAt(axle));
+    parts.push(ring);
     const rim = solid(new TorusGeometry(WHEEL - 0.046, 0.022, 6, fine(40, 18)), RIM);
     rim.applyMatrix4(new Matrix4().makeScale(1, 1, 0.5));
     rim.applyMatrix4(wheelAt(axle));
@@ -913,7 +946,7 @@ function bike(look: Palette): BufferGeometry[] {
  * The helmet, coloured by vertex, which turns with the head: a road helmet's shell, its cradle on the nape and its
  * straps down past each ear to the chin.
  */
-function helmet(jersey: Color, pursuit: boolean): BufferGeometry[] {
+function helmet(jersey: Color, pursuit: boolean, textured: boolean): BufferGeometry[] {
   const parts: BufferGeometry[] = [];
   const placed = (piece: BufferGeometry, matrix: Matrix4) => {
     piece.applyMatrix4(matrix);
@@ -966,11 +999,30 @@ function helmet(jersey: Color, pursuit: boolean): BufferGeometry[] {
       if (off > 0.25) return VENT;
       if (off > 0.215) return VENT;
       const vent = [0, 0.075, 0.15].some((at) => Math.abs(off - at) < 0.018);
-      if (!pursuit && vent && t > 0.14 && t < 0.88) return VENT;
+      if (!textured && !pursuit && vent && t > 0.14 && t < 0.88) return VENT;
       return t > 0.93 ? tail : lacquer;
     },
     28,
   );
+  if (textured) {
+    // Project only onto the crown in the shell's local axes. The underside,
+    // straps and cradle sample the plain border instead of mirroring the vents.
+    const pos = shell.getAttribute('position');
+    const uv = new BufferAttribute(new Float32Array(pos.count * 2), 2);
+    const length = brow.distanceTo(stern);
+    for (let i = 0; i < pos.count; i++) {
+      const angle = Math.atan2(pos.getX(i), -pos.getZ(i));
+      const along = pos.getY(i) / length;
+      uv.setXY(i, 0.5 + angle / Math.PI, Math.abs(angle) > Math.PI * 0.6 ? 0 : along);
+    }
+    shell.setAttribute('uv', uv);
+    for (const piece of parts) {
+      piece.setAttribute(
+        'uv',
+        new BufferAttribute(new Float32Array(piece.getAttribute('position').count * 2), 2),
+      );
+    }
+  }
   placed(shell, between(brow, stern));
 
   return parts;
@@ -979,6 +1031,35 @@ function helmet(jersey: Color, pursuit: boolean): BufferGeometry[] {
 /** The share of the kit's texture, from its left, that wraps the trunk; the rest is the sleeve. */
 const KIT_TRUNK = 0.7;
 
+/** The upper quarter holds the tyre. Leave the rest white unless the frame has a carbon finish. */
+function wheelFinish(tyre: HTMLImageElement | null, carbon?: HTMLImageElement | null): Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, 256, 256);
+  if (tyre) ctx.drawImage(tyre, 0, 0, 256, 64);
+  if (carbon) {
+    // Lift the dark twill over white so the frame keeps its vertex colours.
+    ctx.globalAlpha = 0.24;
+    ctx.drawImage(carbon, 0, 68, 256, 188);
+  }
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  map.wrapS = RepeatWrapping;
+  return map;
+}
+
+function addBikeUvs(geometry: BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv[i * 2] = (pos.getX(i) + pos.getZ(i)) * 4;
+    uv[i * 2 + 1] = Math.min(0.72, Math.max(0, pos.getY(i) * 0.6));
+  }
+  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+}
+
 /**
  * A rider's kit, drawn in their colour: the trunk's wrap on the left (the middle of the chest a quarter of the
  * way across it and the middle of the back three quarters, the pelvis at the bottom and the collar at the top) and the sleeve
@@ -986,17 +1067,6 @@ const KIT_TRUNK = 0.7;
  * panels; three pockets across the small of the back; the team's name between the shoulders; a pale collar; a
  * dark cuff with a pale line.
  */
-/** Projects seamless triplanar UVs onto the merged static bike mesh for carbon weave sampling. */
-function addBikeUvs(geometry: BufferGeometry): void {
-  const pos = geometry.getAttribute('position');
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = (pos.getX(i) + pos.getZ(i)) * 4;
-    uv[i * 2 + 1] = pos.getY(i) * 4;
-  }
-  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
-}
-
 function kitTexture(
   jersey: Color,
   design: KitDesign,
@@ -1004,6 +1074,7 @@ function kitTexture(
   number: number,
   pursuit: boolean,
   jerseyWeave?: CanvasImageSource | null,
+  bib?: CanvasImageSource | null,
 ): CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -1094,6 +1165,16 @@ function kitTexture(
     ctx.fillStyle = pale;
     ctx.fillRect(trunk, y(design === 'yoke' ? 0.8 : 0.45), size - trunk, 6);
     cloth(ctx, size, trunk, back, y);
+    if (bib) {
+      const pattern = ctx.createPattern(bib, 'repeat');
+      if (pattern) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, y(0.24), trunk, size - y(0.24));
+        ctx.restore();
+      }
+    }
     if (jerseyWeave) {
       const pattern = ctx.createPattern(jerseyWeave, 'repeat');
       if (pattern) {

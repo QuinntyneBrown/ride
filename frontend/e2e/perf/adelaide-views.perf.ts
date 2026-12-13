@@ -3,6 +3,7 @@ import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from '../f
 import { adelaideCourseMap } from '../fixtures/course';
 import { expect, test } from '../fixtures/test';
 import { RacePage } from '../pages/race.page';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -39,11 +40,7 @@ test('Adelaide rider views with the race HUD', async ({ page, bluetooth, api, wo
     });
     if (version === 'after' && (name === 'opening' || name === 'expo')) {
       const file = name === 'opening' ? 'adelaide-hills-photo.jpg' : 'adelaide-hills.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + file,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
+      await saveChasePreview(race, file);
     }
   }
 });

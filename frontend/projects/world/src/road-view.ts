@@ -1,4 +1,7 @@
-type LandmarkFraming = 'forward' | 'alongside' | 'right';
+import type { Vector3 } from 'three/webgpu';
+import type { Course, CoursePlace } from './course';
+
+type LandmarkFraming = 'forward' | 'alongside' | 'right' | 'left';
 
 interface Point {
   x: number;
@@ -32,15 +35,15 @@ export function roadView(
   // The caldera spans the side of the road, including the dusk view over the shoulder.
   // Close subjects pass beside the rider before the camera returns to the road.
   // Fade the turn before the bearing can wrap behind the camera.
-  const visibility =
-    view === 'alongside' || view === 'right' ? (dot + 0.94) / 0.37 : (dot + 0.2) / 0.6;
+  const visibility = view !== 'forward' ? (dot + 0.94) / 0.37 : (dot + 0.2) / 0.6;
   const forward = view === 'panorama' ? 1 : Math.min(1, Math.max(0, visibility));
   const weight = blend * forward * forward * (3 - 2 * forward);
   if (!weight) return;
-  // Keep small subjects to the right of the jersey. A nearby subject needs
+  // Keep small subjects beside the jersey. A nearby subject needs
   // a larger turn around the rider for the same angle at the camera.
   const bearing = Math.atan2(dx * tz - dz * tx, dx * tx + dz * tz);
-  const offset = view === 'right' ? 0.245 * (1 + Math.min(1, distance / length)) : 0;
+  const side = view === 'right' ? 1 : view === 'left' ? -1 : 0;
+  const offset = side * 0.245 * (1 + Math.min(1, distance / length));
   const angle = (bearing - offset) * weight;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -96,4 +99,51 @@ export function aimAtLandmark(
   // Limit the rise to half the 14 m look-ahead to keep the tyre above the HUD.
   const pitch = Math.min(7, eyeHeight + sightline * slope);
   landmarkView(camera, ahead, rider, target, blend, pitch, eyeHeight - 1.8, false, view);
+}
+
+/** A grade-following chase with optional landmark arcs. Reuse both scratch
+ * places each frame, including at the transitions between views. */
+export function gradeView(
+  course: Course,
+  metres: number,
+  camera: Vector3,
+  ahead: CoursePlace,
+  reducedMotion: boolean,
+  views: readonly (readonly [at: number, to: number, lane: number, lift: number])[],
+  point: CoursePlace,
+  targetPlace: CoursePlace,
+) {
+  const rider = course.place(metres, 0, point);
+  const x = Math.sin(rider.heading),
+    z = Math.cos(rider.heading);
+  const grade = Math.tan(rider.pitch);
+  // Stay the same height above the slope through climbs and descents.
+  camera.set(rider.x + 5 * x, rider.y + 1.8 - 5 * grade, rider.z + 5 * z);
+  ahead.x = rider.x - 14 * x;
+  ahead.z = rider.z - 14 * z;
+  ahead.y = rider.y + 14 * grade;
+  if (reducedMotion) return;
+  for (const [at, to, lane, lift] of views) {
+    const gap = Math.abs(at - metres);
+    if (gap >= 50) continue;
+    const target = course.place(to, lane, targetPlace);
+    const t = Math.min(1, (50 - gap) / 30, (to - metres) / 16);
+    if (t <= 0) break;
+    const rise = Math.min(
+      1.65,
+      (lift * 14) / Math.max(24, Math.hypot(target.x - rider.x, target.z - rider.z)),
+    );
+    roadView(
+      camera,
+      ahead,
+      rider,
+      target.x,
+      target.z,
+      t * t * (3 - 2 * t),
+      -5.4 * grade,
+      14 * grade + rise,
+      5.4,
+    );
+    break;
+  }
 }

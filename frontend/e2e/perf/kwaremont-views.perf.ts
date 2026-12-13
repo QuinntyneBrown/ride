@@ -3,6 +3,7 @@ import { kwaremontCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride the Kwaremont cobbles through the village and the beer tents', async 
     await capture('../docs/screenshots/oude-kwaremont/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'summit' || name === 'fields')) {
       const asset = name === 'summit' ? 'oude-kwaremont-photo.jpg' : 'oude-kwaremont.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

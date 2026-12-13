@@ -3,6 +3,7 @@ import { steppeCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -69,12 +70,7 @@ test('Ride the Mongolian steppe past the ger camp, running horses and ovoo', asy
     await capture('../docs/screenshots/mongolian-steppe/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'sunset' || name === 'ruts')) {
       const asset = name === 'sunset' ? 'mongolian-steppe-photo.jpg' : 'mongolian-steppe.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

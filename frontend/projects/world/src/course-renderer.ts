@@ -590,9 +590,9 @@ function riderMaterial(): MeshStandardNodeMaterial {
 }
 
 // Leave room above high landmarks and below the rear tyre at the same time.
-function landmarkLens(camera: PerspectiveCamera, fieldOfView = 65): void {
+function landmarkLens(camera: PerspectiveCamera, fieldOfView = 65, rise = 0.13): void {
   camera.fov = fieldOfView;
-  camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
+  camera.setViewOffset(1, 1, 0, rise, 1, 1);
 }
 
 /** Shifts a camera's lens so its picture sits `FRAME_RISE` higher in the frame. */
@@ -844,7 +844,7 @@ export class CourseRenderer implements WorldRenderer {
   /** Where the ground is seen from, for what wet ground mirrors (ground-material.ts). */
   private speedWeek: SpeedWeek | null = null;
   private saltRoad: Material | null = null;
-  private speedwaySurface: typeof speedwayAsphalt | null = null;
+  private speedwaySurface: ReturnType<typeof speedwayAsphalt> | null = null;
   private speedway: SpeedwayFlags | null = null;
   private seafrontSurface: typeof seafrontAsphalt | null = null;
   private parade: BrightonParade | null = null;
@@ -945,6 +945,8 @@ export class CourseRenderer implements WorldRenderer {
     wheelRadians: 0,
     lean: 0,
     ankleZ: null as number | null,
+    helmetTilt: null as number | null,
+    helmetOnBike: null as number | null,
     ghostSeparationMetres: 0,
     boatHeight: null as number | null,
     flagDisplacement: null as number | null,
@@ -1326,9 +1328,12 @@ export class CourseRenderer implements WorldRenderer {
         this.disposables.push(...surface.textures);
       }
       if (this.course.file.id === 'brickyard') {
-        const { speedwayAsphalt } = await import('./speedway-asphalt');
+        const [{ speedwayAsphalt }, tile] = await Promise.all([
+          import('./speedway-asphalt'),
+          this.loadCourseTexture('-asphalt.webp'),
+        ]);
         if (this.disposed) return false;
-        this.speedwaySurface = speedwayAsphalt;
+        this.speedwaySurface = speedwayAsphalt(tile);
       }
       if (this.course.file.id === 'brighton') {
         const { seafrontAsphalt } = await import('./seafront-asphalt');
@@ -2765,7 +2770,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.victoria = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera, 72, 0.09);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2779,7 +2784,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.vienna = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera, 72, 0.09);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2793,7 +2798,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.westminster = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera, 72, 0.09);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2807,7 +2812,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.winnats = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2821,7 +2826,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.wicklow = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2849,6 +2854,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.yosemite = valley;
+        landmarkLens(this.camera, 72);
         this.camera.far = 42000;
         this.camera.updateProjectionMatrix();
         this.scene.add(valley.root);
@@ -2863,6 +2869,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.winterlude = valley;
+        landmarkLens(this.camera);
         this.camera.far = 42000;
         this.camera.updateProjectionMatrix();
         this.scene.add(valley.root);
@@ -5407,15 +5414,15 @@ export class CourseRenderer implements WorldRenderer {
     this.venice?.frameView(metres, this.camera.position, ahead);
     this.ventoux?.frameView(metres, this.camera.position, ahead);
     this.verona?.frameView(metres, this.camera.position, ahead);
-    this.victoria?.frameView(metres, this.camera.position, ahead);
-    this.vienna?.frameView(metres, this.camera.position, ahead);
-    this.westminster?.frameView(metres, this.camera.position, ahead);
-    this.winnats?.frameView(metres, this.camera.position, ahead);
-    this.wicklow?.frameView(metres, this.camera.position, ahead);
+    this.victoria?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.vienna?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
     if (this.zoncolan) ahead.y -= 0.85;
-    this.yosemite?.frameView(metres, this.camera.position, ahead);
-    this.winterlude?.frameView(metres, this.camera.position, ahead);
+    if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
+    this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {
       this.mountain?.frameView(metres, this.camera.position, ahead);
       this.rush?.sightline(metres, this.camera.position, ahead);
@@ -5909,6 +5916,18 @@ export class CourseRenderer implements WorldRenderer {
     if (this.you && hook['measureAnkle']) {
       drawn.wheelRadians = this.kit!.wheelRadians;
       drawn.lean = this.you.group.rotation.z;
+      const helmet = this.you.group
+        .getObjectByName('head')
+        ?.children.find((child) => child instanceof Mesh);
+      if (helmet) {
+        const up = this.projected.setFromMatrixColumn(helmet.matrixWorld, 1).normalize();
+        drawn.helmetTilt = Math.acos(Math.min(1, Math.max(-1, up.y)));
+        // Compare the helmet with the bike's local up axis while coasting
+        // through changes in road pitch. The world angle includes the grade.
+        const bike = this.you.group.matrixWorld.elements;
+        const alignment = up.x * bike[4] + up.y * bike[5] + up.z * bike[6];
+        drawn.helmetOnBike = Math.acos(Math.min(1, Math.max(-1, alignment)));
+      }
       const ankle = this.you.group.getObjectByName('footL');
       const rig = this.you.still.parent;
       if (ankle && rig) drawn.ankleZ = rig.worldToLocal(ankle.getWorldPosition(this.projected)).z;
@@ -6047,7 +6066,8 @@ export class CourseRenderer implements WorldRenderer {
       this.serpentine?.sideLandmark ??
       this.skye?.sideLandmark ??
       this.khaoSan?.sideLandmark ??
-      this.stampede?.sideLandmark;
+      this.stampede?.sideLandmark ??
+      this.yosemite?.sideLandmark;
     if (side) {
       const point = this.projected.set(side.x, side.y, side.z).project(this.camera);
       drawn.sideLandmarkX = Math.abs(point.z) <= 1 ? (1 + point.x) / 2 : null;

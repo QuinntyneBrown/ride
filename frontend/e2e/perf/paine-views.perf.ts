@@ -3,6 +3,7 @@ import { paineCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Ride the windblown Pehoé gravel beneath the Cuernos and Torres', async ({
     await capture('../docs/screenshots/torres-del-paine/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'pehoe' || name === 'steppe')) {
       const asset = name === 'pehoe' ? 'torres-del-paine-photo.jpg' : 'torres-del-paine.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

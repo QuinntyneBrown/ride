@@ -2,6 +2,9 @@ import {
   BoxGeometry,
   DoubleSide,
   Group,
+  InstancedMesh,
+  Matrix4,
+  Color,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
@@ -12,16 +15,17 @@ import {
   AdditiveBlending,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, uniform } from 'three/tsl';
+import { color, mix, positionWorld, sin, smoothstep, uniform, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
+import { gradeView } from './road-view';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
-  [140, 177, 9.8, 19],
+  [90, 177, 9.8, 19],
   [1720, 1760, -52, 2],
   [3380, 3413, -6.6, 2.1],
   [5160, 5208, -53, 6],
-  [7180, 7210, -410, 108],
-  [9180, 9240, -340, 94],
+  [7180, 7390, -410, 108],
+  [9180, 9350, -340, 94],
 ] as const;
 export class VictoriaWaterfront {
   readonly root = new Group();
@@ -38,6 +42,7 @@ export class VictoriaWaterfront {
   private readonly target = place();
   private readonly poses = {
     ferryTravel: null as number | null,
+    freighterTravel: null as number | null,
     junkTravel: null as number | null,
     beamAngle: null as number | null,
   };
@@ -84,7 +89,7 @@ export class VictoriaWaterfront {
           .add(0.5),
       ),
       joint,
-    );
+    ).mul(vertexColor().rgb);
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const travel = xz.y.mul(1.37).add(this.time.mul(0.9));
     const rip = sin(travel.add(sin(xz.x.mul(0.47).add(this.time.mul(0.39))).mul(1.61)))
@@ -113,29 +118,38 @@ export class VictoriaWaterfront {
     };
     const block = new BoxGeometry();
     this.geometries.push(block);
-    const mat = (c: number) => {
-      const m = new MeshBasicMaterial({ color: c });
-      this.paint.push(m);
-      return m;
+    // Each hull moves as a rigid body. Set its local transforms and colours once.
+    const hullPaint = new MeshBasicMaterial();
+    this.paint.push(hullPaint);
+    const matrix = new Matrix4();
+    const tint = new Color();
+    const hullParts = (group: Group, count: number) => {
+      const mesh = new InstancedMesh(block, hullPaint, count);
+      mesh.count = 0;
+      group.add(mesh);
+      return mesh;
     };
-    const cream = mat(0xd9ceb0),
-      green = mat(0x3b6455),
-      hull = mat(0x302f32);
+    const ferryBody = hullParts(this.ferry, 3);
+    const junkBody = hullParts(this.junk, 1);
+    const cargoBody = hullParts(this.freighter, 16);
+    const tugBody = hullParts(this.tug, 2);
+    const cream = 0xd9ceb0,
+      green = 0x3b6455,
+      hull = 0x302f32;
     const bar = (
-      g: Group,
+      mesh: InstancedMesh,
       x: number,
       y: number,
       z: number,
       w: number,
       h: number,
       l: number,
-      m: MeshBasicMaterial,
+      colour: number,
     ) => {
-      const mesh = new Mesh(block, m);
-      mesh.position.set(x, y, z);
-      mesh.scale.set(w, h, l);
-      g.add(mesh);
-      return mesh;
+      matrix.makeScale(w, h, l).setPosition(x, y, z);
+      mesh.setMatrixAt(mesh.count, matrix);
+      mesh.setColorAt(mesh.count, tint.setHex(colour));
+      mesh.count++;
     };
     const skin = (g: Group, map: Texture, length: number, height: number, width: number) => {
       const geo = new PlaneGeometry(length, height);
@@ -150,21 +164,21 @@ export class VictoriaWaterfront {
         g.add(sheet);
       }
     };
-    bar(this.ferry, 0, 0.72, 0, 25.8, 1.32, 5.5, green);
-    bar(this.ferry, 0, 2.53, 0, 22.8, 0.3, 5.6, cream);
-    bar(this.ferry, 0, 4.13, 0, 21.6, 0.28, 5.47, cream);
+    bar(ferryBody, 0, 0.72, 0, 25.8, 1.32, 5.5, green);
+    bar(ferryBody, 0, 2.53, 0, 22.8, 0.3, 5.6, cream);
+    bar(ferryBody, 0, 4.13, 0, 21.6, 0.28, 5.47, cream);
     skin(this.ferry, ferry!, 29, 6.9, 6.2);
-    bar(this.junk, 0, 0.69, 0, 16.2, 1.2, 3.62, hull);
+    bar(junkBody, 0, 0.69, 0, 16.2, 1.2, 3.62, hull);
     skin(this.junk, junk!, 19.8, 14.2, 3.9);
-    bar(this.freighter, 0, 1.84, 0, 77, 3.6, 12, hull);
-    bar(this.freighter, -28, 6.03, 0, 9.6, 7.3, 10.7, cream);
+    bar(cargoBody, 0, 1.84, 0, 77, 3.6, 12, hull);
+    bar(cargoBody, -28, 6.03, 0, 9.6, 7.3, 10.7, cream);
     for (let i = 0; i < 7; i++)
       for (let j = 0; j < 2; j++) {
         const tone = [0x7d584d, 0x586c72, 0x71645a][(i + j) % 3]!;
-        bar(this.freighter, -18 + i * 7, 4.7 + j * 2.5, 0, 6.72, 2.38, 9.4, mat(tone));
+        bar(cargoBody, -18 + i * 7, 4.7 + j * 2.5, 0, 6.72, 2.38, 9.4, tone);
       }
-    bar(this.tug, 0, 0.61, 0, 11.6, 1.1, 4.1, hull);
-    bar(this.tug, -0.8, 1.85, 0, 4, 2.36, 3.3, cream);
+    bar(tugBody, 0, 0.61, 0, 11.6, 1.1, 4.1, hull);
+    bar(tugBody, -0.8, 1.85, 0, 4, 2.36, 3.3, cream);
     this.root.add(this.ferry, this.junk, this.freighter, this.tug);
     // A shared tapered translucent geometry is anchored to each emitting rooftop.
     const shaft = new CylinderGeometry(0.24, 2.1, 240, 5, 1, true);
@@ -212,6 +226,7 @@ export class VictoriaWaterfront {
     boat(this.junk, 5208 + 18 * Math.sin(t * 0.049), 48 + 5 * Math.cos(t * 0.055), -0.16);
     boat(this.freighter, 7280 + 110 * Math.sin(t * 0.012), 168 + 12 * Math.sin(t * 0.015), 0.03);
     boat(this.tug, 5310 + 36 * Math.cos(t * 0.073), 80, -0.18);
+    this.poses.freighterTravel = this.freighter.position.x;
     this.poses.ferryTravel = this.ferry.position.x;
     this.poses.junkTravel = this.junk.position.x;
     for (const [i, emitter] of this.beams.entries()) {
@@ -220,30 +235,16 @@ export class VictoriaWaterfront {
     }
     this.poses.beamAngle = this.beams[4]!.rotation.z;
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 48) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      camera.x += (r.x - (4.9 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.9 * dz) / len - camera.z) * w;
-      const height = at === 7180 ? 3.1 : 2.54;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.79 + (18.9 * (p.y + lift - r.y - height)) / (len + 4.9) - ahead.y) * w;
-    }
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    gradeView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;
   }
   dispose() {
+    this.root.traverse((part) => {
+      if (part instanceof InstancedMesh) part.dispose();
+    });
     this.root.clear();
     for (const m of [
       ...this.maps,

@@ -3,6 +3,7 @@ import { hardknottCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Climb the Hardknott hairpins above Eskdale and descend towards the Duddon 
     await capture('../docs/screenshots/hardknott-pass/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'summit' || name === 'sign')) {
       const asset = name === 'summit' ? 'hardknott-pass-photo.jpg' : 'hardknott-pass.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

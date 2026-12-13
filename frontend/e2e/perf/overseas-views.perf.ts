@@ -3,6 +3,7 @@ import { overseasCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Cross Seven Mile Bridge beside Pigeon Key and the old railway viaduct', as
     await capture('../docs/screenshots/overseas-highway/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'bahia' || name === 'marathon')) {
       const asset = name === 'bahia' ? 'overseas-highway-photo.jpg' : 'overseas-highway.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

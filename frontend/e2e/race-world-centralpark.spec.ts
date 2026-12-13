@@ -39,3 +39,28 @@ for (const [actor, metres, part] of [
     await expect.poll(() => worldRide.parkMotion(part)).not.toBe(held);
   });
 }
+
+test('Park Drive loads both detailed canopy portraits together within the original transfer size', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  const canopy = page.waitForResponse((response) =>
+    response.url().endsWith('/centralpark-canopy.webp'),
+  );
+  await enterCourse(centralParkCourseMap, 80, { api, bluetooth, page, worldRide });
+  const response = await canopy;
+  expect(response.ok()).toBe(true);
+  const bytes = await response.body();
+  expect(bytes.length).toBeLessThanOrEqual(217486);
+  const size = await page.evaluate(async (base64) => {
+    const data = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([data], { type: 'image/webp' }));
+    const { width, height } = image;
+    image.close();
+    return { width, height };
+  }, bytes.toString('base64'));
+  expect(size.width).toBe(2 * size.height);
+  expect(size.height).toBeGreaterThan(512);
+});

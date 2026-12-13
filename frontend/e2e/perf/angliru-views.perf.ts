@@ -2,6 +2,7 @@ import { angliruCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -52,11 +53,7 @@ test('Angliru from the Asturian pasture through Cueña les Cabres to the summit'
     });
     if (version === 'after' && (name === 'horreo' || name === 'crux')) {
       const asset = name === 'horreo' ? 'alto-angliru-photo.jpg' : 'alto-angliru.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + asset,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility:hidden !important; }',
-      });
+      await saveChasePreview(race, asset);
     }
     const current = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(current + 1000);

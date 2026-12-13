@@ -3,6 +3,7 @@ import { stbernardCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -70,12 +71,7 @@ test('Climb the Great St Bernard Pass past the frozen lake to the hospice and bo
     if (version === 'after' && (name === 'border' || name === 'gallery')) {
       const asset =
         name === 'border' ? 'great-st-bernard-pass-photo.jpg' : 'great-st-bernard-pass.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

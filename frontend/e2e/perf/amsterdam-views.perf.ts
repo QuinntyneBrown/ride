@@ -3,6 +3,7 @@ import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from '../f
 import { newRiderProgress } from '../fixtures/api';
 import { RacePage } from '../pages/race.page';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -48,11 +49,7 @@ test('Amsterdam Canals along the Herengracht, across a bridge and past the house
     });
     if (version === 'after' && (name === 'quay' || name === 'moorings')) {
       const asset = name === 'quay' ? 'amsterdam-canals-photo.jpg' : 'amsterdam-canals.jpg';
-      await race.world.screenshot({
-        path: 'projects/ride/public/maps/' + asset,
-        quality: 90,
-        style: '.race > :not(.race-scene) { visibility:hidden !important; }',
-      });
+      await saveChasePreview(race, asset);
     }
   }
 });

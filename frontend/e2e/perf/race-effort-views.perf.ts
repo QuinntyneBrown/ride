@@ -44,23 +44,40 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
       };
       try {
         await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(map.plan.segments[0]!.level));
-        await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(80));
+        const stops = {
+          yosemite: [140, 2900, 4820, 6910, 12740],
+          winterlude: [140, 2260, 2292, 6320, 7740, 11270, 11340],
+          victoria: [90, 140, 1720, 3380, 5160, 7180, 9180],
+          vienna: [140, 1190, 2020, 2465, 2550, 3035, 3120, 4710],
+          westminster: [140, 300, 430, 1220, 4320, 4420, 4620, 6120],
+          wicklow: [140, 3060, 8680, 10150, 14870],
+          winnats: [140, 4820, 7060, 9860, 12980],
+        } as Record<string, number[] | undefined>;
+        const landmarks = stops[map.world];
+        const usePlan = !!landmarks;
+        const warmupRpm = usePlan ? map.plan.segments[0]!.cadenceAim : 80;
+        await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(warmupRpm));
         await capture('opening');
+        const work = map.plan.segments[1]!;
+        const workRpm = usePlan ? work.cadenceAim : 85;
         // Keep the fake bike live through each whole-second race update.
         for (let second = 1; second <= map.plan.segments[0]!.duration + 1; second++) {
-          const work = second > map.plan.segments[0]!.duration;
-          await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(work ? 85 : 80));
+          const working = second > map.plan.segments[0]!.duration;
+          await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(working ? workRpm : warmupRpm));
           await page.clock.fastForward(1000);
           if (second === busySecond) {
             if (offset) await worldRide.startAt(offset);
             await capture('busy');
+            for (const metres of landmarks ?? []) {
+              await worldRide.startAt(metres);
+              await capture(String(metres));
+            }
             if (offset) await worldRide.startAt(0);
           }
         }
         await page.clock.runFor(100);
         await expect(race.intervalLabel).toHaveText('Work');
         await capture('effort');
-        const work = map.plan.segments[1]!;
         await expect(race.interval).toContainText(
           work.cadenceAim + ' rpm · Target resistance ' + work.level,
         );
@@ -68,7 +85,10 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
         const trackName = map.world === 'ghent' ? 'ghent-six-day' : map.world;
         const track = async () =>
           (await music.tracks()).find((t) => t.src === 'music/' + trackName + '.ogg');
-        if (map.world === 'bluemountains') {
+        if (map.world === 'yosemite') {
+          // Only the scene was advanced to the falls. The rider is still on Northside Drive.
+          expect(await music.played()).not.toContain('music/yosemite-falls.ogg');
+        } else if (map.world === 'bluemountains') {
           // The first interval is beyond Roots Yard. The sound system plays only in earshot.
           await expect.poll(() => music.played()).toContain('music/bluemountains.ogg');
           await expect.poll(track).toMatchObject({ paused: true });
@@ -85,7 +105,7 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
         await expect(race.interval).toContainText('Target resistance ' + work.level);
         await race.pause.tap();
         await page.clock.runFor(100);
-        await expect.poll(track).toMatchObject({ paused: true });
+        if (map.world !== 'yosemite') await expect.poll(track).toMatchObject({ paused: true });
       } finally {
         await cdp.detach();
       }

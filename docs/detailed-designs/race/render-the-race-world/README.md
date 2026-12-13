@@ -1,5 +1,21 @@
 # Render the race world
 
+## Course preview capture (#2667)
+
+The Home Race tiles and Map Select rows use the catalogue thumbnail. Next ride and Race Setup use the full photo. Both views come from the course’s Low WebGL 2 chase camera. Each course chooses two landmarks in its opt-in views script. At each landmark, check that cadence and both targets are visible and the text contrast reaches 4.5 to 1 over both white and black scenery. Capture only the scene at the viewport scale. Always restore the panels and detach the capture session. Keep buttons and the route profile in HTML and SVG outside the JPEG.
+
+Keep the jersey near the centre of the frame for the Victoria Harbour, Vienna, Westminster, Wicklow, Winnats, Winterlude and Yosemite thumbnails and setup photos. Capture Victoria Harbour at the clock approach (90 m) and the Symphony of Lights (9,180 m). For the remaining courses capture at 140 m and again at Stadtpark, Parliament, Glendalough, Hope Valley, the approach to the ice gallery or Half Dome. Verify offline Results for each course.
+
+Use the Caribana band and waterfront for the offline check. Cache the app, start a solo race, cut the network and ride a 400 m fixture through both landmarks to Results. The rider sees the pending XP message. The full catalogue course keeps its original distance.
+
+## Jersey weave and carbon frame (#2661)
+
+Load the two Caribana WebPs with RiderBody for every course. Share the decoded images with each kit. Multiply the jersey pattern into the existing canvas before drawing the number. Blend the lifted carbon weave into the frame area of the wheel map, leaving the tyre strip separate. Dispose of the combined texture with the kit. A missing image leaves that part in its original colour. Keep pursuit and ghost materials, the baked turn and the initial application bundle unchanged.
+
+## Shared rider finishes (#2668)
+
+Load neutral WebP detail alongside the baked body. Reuse the original colours if a map is missing. Modulate only the shorts, helmet shell and tyre on existing meshes, using coordinates fixed to the resting geometry. Share the maps across riders and release them with the body. Check the Low WebGL 2 chase view against the Ibiza grid with the same clock, camera and rider. Keep the initial bundle unchanged and the baked hand and foot contacts within 4 mm.
+
 ## Ride One lessons (#2658)
 
 Use one course cyclist kit for player and scene cyclists. A coarse body on the same bones, the moving shoes and crank and the bicycle cast the player's shadow wherever a directional light lights the rider, including at night without a street lamp layout. Draw their silhouette into a reusable 128–256 px target every two or three frames. Project it along that light onto a strip sampled at the actual lane and road profile, with firm tyre contacts and increasing blur above ground. Draw over paint and restore the main scene even if the pass fails. Preserve cheaper field silhouettes and the lamp system. Release targets, geometries, materials and skeletons with the scene.
@@ -405,6 +421,8 @@ Use paired normal-HUD shots on a simulated bike. Count actual renderer submissio
 
 ### Central Park Loop
 
+Keep the two equal horizontal cells on the existing crossed planes. Fit the complete crowns and trunk bases inside transparent gutters. Remove white sky within branches and at the border. Use the Caribana Nano Banana maple and elm sheet for the deciduous canopy. Pack the larger portraits into one lazy WebP within the previous 217,486 bytes. No changes to the skyline, vertex colours, draw distance or number of meshes.
+
 The historical *15 Minute Cardio HIIT* supplies 16 stages and a 6.450 km finish. The catalogue currently omits the map. The concept street already provides a trotting carriage, joggers, a winged fountain and skyline, but its roadside objects recycle and towers travel with the camera. Map Select and setup must open a single physical Park Drive lap. Compress the park to the class length. The reservoir and Bethesda Fountain occupy separate bodies of water.
 
 | Station | Rider-height target | Sources |
@@ -762,6 +780,8 @@ Rider feedback specifically praises the original World Ride road. Keep its seede
 Follow L2-064–066 and L2-159–160, ADRs 0021, 0023, 0030, 0034 and 0035, and the performance design. Like Caribana’s skyline, the ridge keeps its position while near crews and vehicles move on the ride clock. Chunk the static pits and timing equipment, instance the moving detail and release it on exit. Preserve the original visual identity on both graphics backends. Measure two submitted-frame samples of 60 moving seconds on the simulated tablet. [Reference credits](../../../worlds/bonneville/SOURCES.md)
 
 ## Indianapolis Brickyard (#2087)
+
+For #2663, sample the Caribana pilot’s unpainted aggregate in world metres. Keep the baked brick colours, staggered joints and banking. Use finer, lower contrast grain on the fired clay than on the asphalt. Preserve the long scuff pattern to break up repeats. Use the existing ground material and release the repeating WebP with the course. Compare the approach at 725 m and the brick strip at 3,996 m in Low WebGL 2.
 
 Map Select currently lacks a race catalogue entry for *90-Second Extended Accelerations*. The original class renderer’s 400 m repeating straight includes brickwork, pit crews, a waving starter and a fixed Pagoda. Its two existing rider captures document a correction that keeps the tower upright in bends. Preserve these features on the 12.00 km class course. No separate issue with Brickyard rider feedback appeared in the title search. [Original captures](../../../screenshots/brickyard/README.md)
 
@@ -1824,12 +1844,14 @@ Keep the crest of Waimea’s swell below the highway and give Pipeline a curling
 
 ## Notting Hill Carnival (#2176)
 
+For #2664 keep the three horizontal UV cells in LondonMas and the four in CarnivalPavements. Pad the feathered backpieces and flag-waving crowd with transparent pixels. Retain three distinct groups of London onlookers between flags. Keep the dancers, steel pan float and smoke on the ride clock, with their positions fixed under reduced motion.
+
 Place the London streetscape around the original ten-degree bends over 150 metres. The avenue’s street trees, stucco bays, railings and concrete flyover establish London before the carnival artists and floats enter view. Preserve the complete GCN Quick HIIT Workout.
 
 | Rider view | References | Design |
 | --- | --- | --- |
 | Ladbroke Grove, 0.08 km | Real 01, 04, 13 and 15. Games 01, 03 and 04. | Plane trees frame a broad curve between London terraces. Kerbside crowds leave an open riding line through the August street party. |
-| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | Red and gold plumes turn beside turquoise and magenta wings. Riders pass between the edge of the band and the crowd barriers. |
+| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | Red and gold plumes turn beside turquoise and coral wings. Riders pass between the edge of the band and the crowd barriers. |
 | Corner sound system, 2.13 km | Real 01–04, 09 and 10. Games 02 and 05. | A stack of bass bins and horns faces Ladbroke Grove from the corner. Caribbean flags hang from the balconies and spectators film from the kerb. |
 | Steel pan float, 3.09 km | Real 03, 09–11. Games 02 and 03. | A flatbed carries polished steel pans on racks, players and overhead bunting through pastel terraces. Confetti and powder mark the road below. |
 | Westway flyover, 4.37 km | Real 01, 04, 13 and 15. Games 01 and 05. | The broad concrete deck crosses above the road on paired supports. The riders move from August sun into its shade and back out to the procession. |
@@ -2868,7 +2890,7 @@ The 24 km race starts on the Torricelle, reaches 273 m, then descends to the Adi
 
 ### Victoria Harbour (#2246)
 
-The originals and credits were restored in commit a3b75bcdf. Use all fifteen photos and five game views in docs/worlds/victoria. Keep the promenade on the Kowloon side and the skyline and light sources fixed on Hong Kong Island. Differentiate the pier, Clock Tower and bronze statue in geometry. Vary the rail posts, promenade tiling, lamps and photographers at the near distance. The original boat artwork, surface reflections and narrow beams share the ride clock and release their drawing resources on leaving. Benchmark both the opening pier and the waterfront during the light show.
+The originals and credits were restored in commit a3b75bcdf. Use all fifteen photos and five game views in docs/worlds/victoria. Keep the camera 5 m behind the rider in reduced motion. Otherwise turn gently toward the waterfront while the subject is ahead and return to the road on passing. Keep the rider within 6 m of the camera horizontally. Seat both tyres on the tiles 50 mm above the route. Frame the clock from 90 m along the promenade. Extend the top edge of the Victoria Peak panorama above the beams. Bake warm pools every 30 m into the tiles at the twin lamp posts, leaving cool gaps between them. Keep the promenade on the Kowloon side and the skyline and light sources fixed on Hong Kong Island. Differentiate the pier, Clock Tower and bronze statue in geometry. Vary the rail posts, promenade tiling, lamps and photographers at the near distance. Draw all fourteen containers with their freighter as a single rigid group of painted boxes. The original boat artwork, surface reflections and narrow beams share the ride clock and release their drawing resources on leaving. Benchmark both the opening pier and the waterfront during the light show.
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
@@ -2881,7 +2903,7 @@ The originals and credits were restored in commit a3b75bcdf. Use all fifteen pho
 
 ### Vienna Ringstrasse (#2247)
 
-Lay a single 5.3 km closed ring with cumulative distance for the 14 km class. Share the boulevard mesh across laps. Keep the trams on their own rails with overhead wire, leaving the cycle path open. Use near summer tree crowns and park fences, middle-distance moving trams and fixed monumental facades. Compose the stepped Parliament portico, Athena pedestal, museum domes, Rathaus spire and Votivkirche towers in geometry. Reuse the original Staatsoper and palace elevations as facade material. Animate the tram, fountain and park rider from the ride clock. Release each local resource on leaving.
+Follow the road grade from 5 m behind the rider. In normal motion ease toward the landmarks on approach, keeping the road ahead in view, and turn back before passing them. Frame the Rathaus at 2.465 km and the Votivkirche at 3.035 km while their towers still lie ahead, then return to the boulevard. Repeat the view on each lap. Seat the tyres and contact shade on the 40 mm asphalt deck. Bake tree shade into the road and paving colours in Blender. Leave the open forecourts in sunlight. Repeat the shared asphalt WebP in world coordinates and release it with the course. Lay a single 5.3 km closed ring with cumulative distance for the 14 km class. Share the boulevard mesh across laps. Keep the trams on their own rails with overhead wire, leaving the cycle path open. Use near summer tree crowns and park fences, middle-distance moving trams and fixed monumental facades. Compose the stepped Parliament portico, Athena pedestal, museum domes, Rathaus spire and Votivkirche towers in geometry. Reuse the original Staatsoper and palace elevations as facade material. Batch the tram body, put a soft shadow below its trucks and draw all ten fountain jets together. Animate the tram, fountain and park rider from the ride clock and freeze each for reduced motion. Release each local resource on leaving.
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
@@ -2894,18 +2916,22 @@ Lay a single 5.3 km closed ring with cumulative distance for the 14 km class. Sh
 
 ### Westminster Rush Hour (#2248)
 
-Keep the rider on the left. Place the bus lane, approach zigzags and parapet lamps on the deck profile and drop the Thames below the pier foundations. Anchor Elizabeth Tower and Parliament to the west bank and the Eye and County Hall to the opposite bank. Use fixed geometry for the clock and its layered crowns, the bridge arches, statues and wheel supports. Give each vehicle a three-dimensional body, wheels, lights and original painted flanks. Sample the road independently under each vehicle. Rotate the Eye on its fixed axle, keeping the capsules upright. Share meshes and materials and release all owned GPU resources when the race ends.
+Draw repeated vehicle parts, painted panels and wheel spokes in batches. Align the vehicles and their shade with the deck and bus lane. End the extra deck 70 m beyond the finish before it crosses the starting lane. Keep the full route samples. Use the 32 m spacing of the roadside lamps for warm pools on textured wet asphalt. Sample the road by distance and lateral position to carry the light around bends. Show the full rim of the Eye from the approach at 4.34 km. Keep the rider on the left. Follow grade and place the wheels and contact shade on the 50 mm deck. Frame Elizabeth Tower on the approach before the clock rises above the rider. Use gentle arcs beside the statues and the Eye. Keep the road in view on exit, and hold a 5 m chase with reduced motion. Place the bus lane, approach zigzags and parapet lamps on the deck profile and drop the Thames below the pier foundations. Anchor Elizabeth Tower and Parliament to the west bank and the Eye and County Hall to the opposite bank. Use fixed geometry for the clock and its layered crowns, the bridge arches, statues and wheel supports. Give each vehicle a three-dimensional body, wheels, lights and original painted flanks. Sample the road independently under each vehicle. Rotate the Eye on its fixed axle, keeping the capsules upright. Share meshes and materials and release all owned GPU resources when the race ends.
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
 | Bridge lamps, 0.14 km | Real 04–06, 15 and games 01, 04 | Triple lanterns and green pierced parapets frame the wet bridge deck. Elizabeth Tower rises at the west landing. |
-| Elizabeth Tower, 0.43 km | Real 01–04, 09, 10, 14 and games 01, 05 | The illuminated four-faced clock and gilded details rise above the red buses. |
+| Elizabeth Tower, 0.30–0.43 km | Real 01–04, 09, 10, 14 and games 01, 05 | The illuminated four-faced clock and gilded details rise above the red buses. |
 | Parliament Square, 1.22 km | Real 09, 10, 13 and games 02, 03 | The route bends beside statues and the square lawn. A taxi crosses the junction beyond the signal. |
 | Whitehall, 2.38 km | Real 02, 09, 10, 13 and games 02, 03 | Black cabs and red buses pass lit stone buildings, phone boxes and a zebra crossing. |
-| County Hall and London Eye, 4.62 km | Real 07, 08, 11, 12 and game 04 | The Eye rotates above the South Bank and County Hall reflects its blue-hour light in the Thames. |
+| County Hall and London Eye, 4.32–4.62 km | Real 07, 08, 11, 12 and game 04 | The Eye rotates above the South Bank and County Hall reflects its blue-hour light in the Thames. |
 | Westminster riverside, 6.12 km | Real 03–06, 10, 15 and games 01, 05 | The Houses of Parliament extend along the river. The green bridge arches stand out against the lit stone. |
 
 ### Winnats Pass (#2250)
+
+Aim along the rising ridge at Mam Tor instead of directly across the lane. At 1024 px keep the shoulder span at least 40 px on the approach and exit. Keep the far plane beyond the entire Hope Valley panorama. Bake diffuse sunlight, recess shading and the shadow of the ridge into the slope, crag and lane vertex colours. Use coarse asphalt grain at rider height.
+
+Use the 51 mm road surface for tyre and shadow height. At each cattle grid follow the tops of the bars, easing onto and off the steel. Follow the slope through the ramp. Keep the horizon in view without swinging back toward a landmark once it passes. Disable landmark pans for reduced motion.
 
 Follow the existing race catalogue into a Blender-built course and its own lazily loaded scene. The 13.5 km class includes the approach and high moor around the short climb. Rise 88 m in 440 m across the upper ramp. Share sampled elevation between the camera, bikes, cattle grids and road. Model limestone faces and grass shelves at distinct depths. Scatter small scree and tuft clumps around the bases. Frame Mam Tor from the upper road and the Castleton patchwork from the overlook. Use original grass, rock, walkers and distant valley art. Keep moving limbs near the rider and release textures, geometry and rider resources on exit.
 
@@ -2919,6 +2945,8 @@ Follow the existing race catalogue into a Blender-built course and its own lazil
 | Hope Valley overlook, 12.98 km | Real 02, 09, 13–15 and games 02, 05 | Past a low stone wall, the view opens back over Castleton and the small fields of Hope Valley. |
 
 ### Wicklow Gap (#2249)
+
+Draw the flock in separate batches for wool and facial features, legs and contact shade. Ground the flock on the sampled verge and keep the original grazing and stepping rhythm. Cluster heather and gorse in alternating patches at the verge. Bake cool cloud shadows into peat and road, retain the grain of the tarmac and fit dashed paint to the grade. Lift the eye at Turlough Hill to see water over the bank and hold the view through the turn. Follow the road grade from a fixed distance in reduced motion. Otherwise ease toward each landmark on an arc and return to the road before passing the target. Keep the rider below the reservoir and above the route panel. Place the tyres and contact shade on the R756 surface 56 mm above the elevation profile.
 
 The older street module establishes the race chalk, granite, tricolour, flowers and marshals at the opening. The Race map needs fixed valleys and a true descent through the Glendalough lake district. Use original repeatable ground material at metre scale. Model the bog pools, granite outcrops, reservoir wall and tower as fixed terrain features. Place cutout vegetation in road sections, keeping the crest open. Middle-distance spruce blocks follow the lower hillside. Draw the sheep’s black heads and legs separately from their fleece so their grazing and steps remain legible beside the road. Move a near flag and low cloud on ride time. Share geometry and materials on low and release all resources with the course. Reference 01 and 06–07 show Lough Tay and inform the treatment of water and terrain. Use 08–09 for Glendalough’s actual valley and tower.
 
@@ -2948,6 +2976,14 @@ Trace the normal Race entry to its catalogue profile and lazily loaded GLB. Mode
 
 ### Yosemite Valley (#2252)
 
+Frame the granite with two uneven rows of ponderosa pine and incense cedar behind the meadow. Keep the trunks rooted in the terrain and leave a gap towards both waterfalls. The forest should extend across most of each panorama. Use the existing tree atlas and material. Break up repeated granite streaks with a second scale of stone, shade the base and vary the falling water along the length of the drop.
+
+At the six viewpoints, turn the camera on an arc around the bicycle and ease both ends of the turn. Keep the wheels clear of the route and the waterfall beside the rider. At the broadside views keep the eye within 3.5 m of the cyclist so the signposts, visitors and trees stay behind it. Follow the road at a constant distance with reduced motion, including the grid and finish. Check the opening, first acceleration and two-tier waterfall with the HUD visible.
+
+Use the finished surface for wheels and contact shade, 55 mm above the Yosemite profile and 41 mm above the Winterlude profile. Both retain the original grade.
+
+For #2646, test the shared rider on Northside Drive and the Indianapolis banking. Compute the head correction from the current baked pose on every frame. A held crank or constant bend must never accumulate the previous correction. The eyes face along the road and the helmet stays near level while the bike rocks beneath it.
+
 Place the granite landmarks as separate, grounded masses rather than a single picture. El Capitan needs a tall near-vertical face and buttress, Half Dome a rounded crown cut by a sheer vertical plane. Shape both from their distinctive silhouettes. Place Bridalveil on the opposite wall, with a thin windblown ribbon, and Yosemite Falls in two drops separated by a shelf. Share the ride clock between their moving water, river, shuttle and local waterfall sound. Keep pine and cedar foregrounds at road scale and clear the approaches to the named views. References 01–02 are Southside Drive photographs used for roadside character. Use the normal Race catalogue, route asset and low-tier renderer, with bounded motion and teardown on exit.
 
 | Rider view | References | What the rider sees |
@@ -2961,6 +2997,10 @@ Place the granite landmarks as separate, grounded masses rather than a single pi
 
 ### Winterlude, Ottawa (#2251)
 
+Keep the chase camera behind the rider at all six stops. Ease the view around the bike toward each landmark and look forward to the lit carvings on the return lane. Use a short sightline on each 10 m radius turn and maintain the follow distance along the chord. With reduced motion, skip the landmark turns. Check both modes on the approach, apex and exit.
+
+Bake cool deck shade into the ice vertices at all three crossings. Instance clothing, blades and soft contact shade separately. Align the lowest blade corner to the ice through each push.
+
 Model one winding, level canal corridor with two racing directions and smooth connecting turns. The class covers 17.35 km, returning through the same landmarks. Build the walls, snowbanks, stairs, bridge supports and warming huts once. A scratched ice material receives cold reflected light. Use original bare tree, skyline and sculpture textures. Anchor the snow and ice artworks to separate modeled plinths, with the ice gallery shaded under a canopy. Animate the skaters’ pushes, the festival flags and light colour using the ride clock. Batch repeated trees and canal sections, reduce detail on low, and release all scene resources on exit. Pair the six views at matching chainage and stage. Record 60-second moving submitted-frame samples after warm-up.
 
 | Rider view | References | What the rider sees |
@@ -2970,4 +3010,4 @@ Model one winding, level canal corridor with two racing directions and smooth co
 | Warming huts, 4.12 km | Real 06–09, 13, 14 and games 02, 04 | The ice widens by timber warming huts, a BeaverTails stand and festival tents, with families gliding past. |
 | Snow carving terrace, 6.32 km | Real 10, 11, 13 and games 01, 04 | A large snow bear and owl stand on white plinths above steps and the canal wall. |
 | Dows Lake turn, 7.74 km | Real 06–09 and games 01, 02 | The track turns at the lake in clean winter sun. Skate scratches, snowbanks and bare maples lead into the returning lane. |
-| Illuminated ice gallery, 11.34 km | Real 11, 12, 15 and games 04, 05 | Blue and violet lights pick out transparent ice carvings in a shaded festival pavilion. |
+| Illuminated ice gallery, 11.29–11.34 km | Real 11, 12, 15 and games 04, 05 | Blue and violet lights pick out transparent ice carvings in a shaded festival pavilion. |

@@ -3,6 +3,7 @@ import { okinawaCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Cross Kouri Bridge above Okinawa’s reefs and ride to Cape Manzamo', asyn
     await capture('../docs/screenshots/okinawa-coast-road/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'manzamo' || name === 'route58')) {
       const asset = name === 'manzamo' ? 'okinawa-coast-road-photo.jpg' : 'okinawa-coast-road.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();

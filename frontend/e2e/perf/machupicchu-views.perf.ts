@@ -3,6 +3,7 @@ import { machupicchuCourseMap } from '../fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { startRace, stepUntil } from '../fixtures/race';
 import { expect, test } from '../fixtures/test';
+import { saveChasePreview } from './chase-preview';
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -63,12 +64,7 @@ test('Climb the Hiram Bingham road to the Machu Picchu citadel', async ({
     await capture('../docs/screenshots/machu-picchu-road/' + version + '-' + name + '.jpg');
     if (version === 'after' && (name === 'citadel' || name === 'bridge')) {
       const asset = name === 'citadel' ? 'machu-picchu-road-photo.jpg' : 'machu-picchu-road.jpg';
-      const hidden = await page.addStyleTag({
-        content: '.race > :not(.race-scene) { visibility: hidden !important; }',
-      });
-      await page.clock.runFor(34);
-      await capture('projects/ride/public/maps/' + asset);
-      await hidden.evaluate((style) => style.parentNode?.removeChild(style));
+      await saveChasePreview(race, asset);
     }
   }
   await cdp.detach();
