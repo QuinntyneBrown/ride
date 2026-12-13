@@ -2461,6 +2461,11 @@ def main(argv: list[str] | None = None) -> dict:
         subprocess.run([node, str(ROOT / "tools/blender/meshopt_glb.mjs"), str(args.out / f"{course['id']}.glb")], check=True)
     else:
         print("meshopt_glb.mjs not run: node or frontend/node_modules/meshoptimizer is missing.", flush=True)
+    landscape = ROOT / "tools/blender/landscapes" / f"{course['id']}.json"
+    if landscape.exists():
+        if not node:
+            raise RuntimeError("Node is needed to seat the landscape models on the finished terrain")
+        subprocess.run([node, str(ROOT / "tools/blender/build_landscape.mjs"), str(args.out), course["id"]], check=True)
     bpy.data.collections["Guides"].hide_viewport = False
     if themed:
         light_scene_theme(facts["sunAzimuth"], theme)
