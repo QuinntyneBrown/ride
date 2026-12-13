@@ -2987,6 +2987,8 @@ Place the granite landmarks as separate, grounded masses rather than a single pi
 
 ### Winterlude, Ottawa (#2251)
 
+Keep the chase camera behind the rider at all six stops. Ease the view around the bike toward each landmark and look forward to the lit carvings on the return lane. Use a short sightline on each 10 m radius turn and maintain the follow distance along the chord. With reduced motion, skip the landmark turns. Check both modes on the approach, apex and exit.
+
 Model one winding, level canal corridor with two racing directions and smooth connecting turns. The class covers 17.35 km, returning through the same landmarks. Build the walls, snowbanks, stairs, bridge supports and warming huts once. A scratched ice material receives cold reflected light. Use original bare tree, skyline and sculpture textures. Anchor the snow and ice artworks to separate modeled plinths, with the ice gallery shaded under a canopy. Animate the skaters’ pushes, the festival flags and light colour using the ride clock. Batch repeated trees and canal sections, reduce detail on low, and release all scene resources on exit. Pair the six views at matching chainage and stage. Record 60-second moving submitted-frame samples after warm-up.
 
 | Rider view | References | What the rider sees |
@@ -2996,4 +2998,4 @@ Model one winding, level canal corridor with two racing directions and smooth co
 | Warming huts, 4.12 km | Real 06–09, 13, 14 and games 02, 04 | The ice widens by timber warming huts, a BeaverTails stand and festival tents, with families gliding past. |
 | Snow carving terrace, 6.32 km | Real 10, 11, 13 and games 01, 04 | A large snow bear and owl stand on white plinths above steps and the canal wall. |
 | Dows Lake turn, 7.74 km | Real 06–09 and games 01, 02 | The track turns at the lake in clean winter sun. Skate scratches, snowbanks and bare maples lead into the returning lane. |
-| Illuminated ice gallery, 11.34 km | Real 11, 12, 15 and games 04, 05 | Blue and violet lights pick out transparent ice carvings in a shaded festival pavilion. |
+| Illuminated ice gallery, 11.29–11.34 km | Real 11, 12, 15 and games 04, 05 | Blue and violet lights pick out transparent ice carvings in a shaded festival pavilion. |

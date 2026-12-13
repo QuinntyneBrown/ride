@@ -147,6 +147,7 @@ import {
   songkranCourseMap,
   southbeachCourseMap,
   stampedeCourseMap,
+  winterludeOttawaCourseMap,
   yosemiteValleyCourseMap,
 } from './course';
 import { maps } from './maps';
@@ -588,6 +589,17 @@ export const effortCourses = [
     'calgary-stampede',
     4540,
     [4400, 120, 2230, 4540, 6910, 9120, 12650, 4595, 4552],
+  ],
+  [
+    2645,
+    winterludeOttawaCourseMap,
+    1,
+    'winterlude-ottawa',
+    4120,
+    [
+      140, 2260, 2292, 4155, 6320, 7716, 7720, 7730, 7740, 7752, 7760, 11294, 11304, 11320, 11340,
+      11376, 15470, 15488, 15504,
+    ],
   ],
   [
     2646,

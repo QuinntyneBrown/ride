@@ -2868,6 +2868,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.winterlude = valley;
+        landmarkLens(this.camera);
         this.camera.far = 42000;
         this.camera.updateProjectionMatrix();
         this.scene.add(valley.root);
@@ -5420,7 +5421,7 @@ export class CourseRenderer implements WorldRenderer {
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
     if (this.zoncolan) ahead.y -= 0.85;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
-    this.winterlude?.frameView(metres, this.camera.position, ahead);
+    this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {
       this.mountain?.frameView(metres, this.camera.position, ahead);
       this.rush?.sightline(metres, this.camera.position, ahead);

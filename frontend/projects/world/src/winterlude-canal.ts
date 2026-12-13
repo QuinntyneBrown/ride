@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -17,13 +18,14 @@ import { color, mix, positionWorld, sin, texture } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
+// The lake turn follows the canal itself. On the return lane the gallery
+// is beside the rider at 11.32 km, so show it on the approach.
 const views = [
-  [140, 290, 85, 21],
-  [2260, 2292, 5, 5],
-  [4120, 4155, 13, 2.4],
-  [6320, 6352, 10, 3],
-  [7740, 7768, 0, 2],
-  [11340, 11320, 8, 2.7],
+  [140, 290, 85, 1.85],
+  [2260, 2292, 5, 1.6],
+  [4120, 4155, 13, 0.7],
+  [6320, 6352, 10, 0.9],
+  [11294, 11320, 8, 0.85],
 ] as const;
 export class WinterludeCanal {
   readonly root = new Group();
@@ -239,24 +241,24 @@ export class WinterludeCanal {
     }
     this.poses.lightLevel = this.lights[0]!.opacity;
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    // On the two 10 m-radius turns a long chord cuts across the ice. Use
+    // the smoothed local heading so the rider stays centred on both lanes.
+    const rider = this.course.place(metres, 0, this.point);
+    const x = Math.sin(rider.heading),
+      z = Math.cos(rider.heading);
+    camera.set(rider.x + 4.6 * x, rider.y + 1.8, rider.z + 4.6 * z);
+    ahead.x = rider.x - 14 * x;
+    ahead.z = rider.z - 14 * z;
+    ahead.y = rider.y;
+    if (reducedMotion) return;
+    for (const [at, to, lane, pitch] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 48) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      camera.x += (r.x - (4.9 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.9 * dz) / len - camera.z) * w;
-      const height = 2.55;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.79 + (18.9 * (p.y + lift - r.y - height)) / (len + 4.9) - ahead.y) * w;
+      if (gap >= 42) continue;
+      const target = this.course.place(to, lane, this.target);
+      const t = Math.min(1, (42 - gap) / 30);
+      roadView(camera, ahead, rider, target.x, target.z, t * t * (3 - 2 * t), 0, pitch, 5.4);
+      break;
     }
   }
   report() {

@@ -44,22 +44,29 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
       };
       try {
         await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(map.plan.segments[0]!.level));
-        await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(80));
+        const usePlan = map.world === 'yosemite' || map.world === 'winterlude';
+        const warmupRpm = usePlan ? map.plan.segments[0]!.cadenceAim : 80;
+        await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(warmupRpm));
         await capture('opening');
         const work = map.plan.segments[1]!;
+        const workRpm = usePlan ? work.cadenceAim : 85;
         // Keep the fake bike live through each whole-second race update.
         for (let second = 1; second <= map.plan.segments[0]!.duration + 1; second++) {
           const working = second > map.plan.segments[0]!.duration;
           await bluetooth.notify(
             ECHELON_NOTIFY,
-            workoutFrame(working ? (map.world === 'yosemite' ? work.cadenceAim : 85) : 80),
+            workoutFrame(working ? workRpm : warmupRpm),
           );
           await page.clock.fastForward(1000);
           if (second === busySecond) {
             if (offset) await worldRide.startAt(offset);
             await capture('busy');
-            if (map.world === 'yosemite') {
-              for (const metres of [140, 2900, 4820, 6910, 12740]) {
+            if (map.world === 'yosemite' || map.world === 'winterlude') {
+              const stops =
+                map.world === 'winterlude'
+                  ? [140, 2260, 2292, 6320, 7740, 11270, 11340]
+                  : [140, 2900, 4820, 6910, 12740];
+              for (const metres of stops) {
                 await worldRide.startAt(metres);
                 await capture(String(metres));
               }

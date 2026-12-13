@@ -256,6 +256,7 @@ for (const [, map, , , offset, points] of effortCourses) {
     'songkran',
     'southbeach',
     'stampede',
+    'winterlude',
     'yosemite',
   ].includes(map.world);
   const raisedView =
@@ -274,9 +275,14 @@ for (const [, map, , , offset, points] of effortCourses) {
         await page.emulateMedia({ reducedMotion: motion });
         const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
         const route = await race.routePanel.boundingBox();
-        const shoulders = ['hardknott', 'hoover', 'overseas', 'palouse', 'yosemite'].includes(
-          map.world,
-        );
+        const shoulders = [
+          'hardknott',
+          'hoover',
+          'overseas',
+          'palouse',
+          'winterlude',
+          'yosemite',
+        ].includes(map.world);
         const power = shoulders ? await race.power.boundingBox() : null;
         const board = shoulders ? await race.board.boundingBox() : null;
         const approach = await worldRide.coursePose('chaseDistance');
