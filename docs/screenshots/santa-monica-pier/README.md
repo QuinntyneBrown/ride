@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Pacific Park wheel and coaster | 8260 m | 0.12 km to 0.95 km | 120.47 | 119.97 | 10.1 ms | 17.8 ms | 66 |
 
 Reproduce from the frontend workspace with `npm run perf -- santamonica-tablet --headed`.
+
+## Rider and camera review (#2595)
+
+The starting view already showed the pedals. At 8,490 m the rear tyre dropped to 712 px. The revised view shows the rider beside the pilings, with a separate clearance check at the yacht harbour sign.
+
+Compare the [course brief](../../worlds/santamonica/README.md), [credited photographs and game views](../../worlds/santamonica/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=xTEGWa0kFBI). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2595-before-opening.jpg) | [After](2595-after-opening.jpg) |
+| Busy section near 8,490 m | [Before](2595-before-busy.jpg) | [After](2595-after-busy.jpg) |
+| First work interval | [Before](2595-before-effort.jpg) | [After](2595-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

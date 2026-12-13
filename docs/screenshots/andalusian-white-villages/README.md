@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Puente Nuevo gorge approach | 15270 m | 0.11 km to 0.95 km | 120.40 | 120.00 | 9.8 ms | 15.0 ms | 51 |
 
 Reproduce from the frontend workspace with `npm run perf -- pueblos-tablet --headed`.
+
+## Rider and camera review (#2588)
+
+The original view at Puente Nuevo showed the arch and little of the rider. Limiting the upward tilt brought the wheel into view but clipped the keep at Zahara. The 74 degree lens leaves room above the roof and below the tyre at 3,420 m.
+
+Compare the [course brief](../../worlds/pueblos/README.md), [credited photographs and game views](../../worlds/pueblos/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=DPDn11TTpHs). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2588-before-opening.jpg) | [After](2588-after-opening.jpg) |
+| Busy section near 15,470 m | [Before](2588-before-busy.jpg) | [After](2588-after-busy.jpg) |
+| First work interval | [Before](2588-before-effort.jpg) | [After](2588-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -1,3 +1,4 @@
+import { aimAtLandmark, landmarkView } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
@@ -196,15 +197,12 @@ export class AndalusianRoad {
     const f = Math.min(1, (1 - Math.abs(metres - view[0]) / 71) * 1.55);
     const r = this.course.place(metres, 0, this.p),
       t = this.course.place(view[1], view[2], this.q);
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.3 - camera.y) * f;
-    ahead.x += (r.x + (13 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (13 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.3 + (18 * (t.y + view[3] - r.y - 2.3)) / (len + 5) - ahead.y) * f;
+    if (view[0] === 3420) {
+      // The keep rises above the white village on the 51 m limestone crag.
+      landmarkView(camera, ahead, r, t, f, 10.7, 0.5, false);
+    } else {
+      aimAtLandmark(camera, ahead, r, t, f, view[3], 2.3, 5, 18);
+    }
   }
   report() {
     return this.readings;

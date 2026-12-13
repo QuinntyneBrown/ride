@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   Color,
@@ -63,6 +64,7 @@ export class RioParade {
   private readonly pose = new Object3D();
   private readonly readings = {
     sambadromeStation: 0,
+    acrossRunway: 0,
     dancerStep: null as number | null,
     surdoMallet: null as number | null,
     bannerTurn: null as number | null,
@@ -264,20 +266,19 @@ export class RioParade {
     const d = ((metres % LAP) + LAP) % LAP,
       v = views.find((row) => Math.abs(d - row[0]) < 29);
     if (!v) return;
-    const f = Math.min(1, (1 - Math.abs(d - v[0]) / 29) * 1.55),
-      r = this.course.place(metres, 0, this.station),
-      t = this.course.place(v[1], v[2], this.target);
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.28 - camera.y) * f;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.28 + (19 * (t.y + v[3] - r.y - 2.28)) / (len + 5) - ahead.y) * f;
+    const f = Math.min(1, (1 - Math.abs(d - v[0]) / 29) * 1.55);
+    // Keep the camera inside the costumes as a float passes alongside.
+    // At most 10.7 m back, a 1:2.25 bearing keeps the eye within 4.4 m of centre.
+    const focus = Math.max(v[1], d + 2.25 * Math.abs(v[2]));
+    const r = this.course.place(metres, 0, this.station);
+    const t = this.course.place(focus, v[2], this.target);
+    aimAtLandmark(camera, ahead, r, t, f, v[3], 2.28, 5, 19);
   }
-  report() {
+  report(metres: number, camera: Vector3) {
+    const r = this.course.place(metres, 0, this.station);
+    this.readings.acrossRunway = Math.abs(
+      (camera.x - r.x) * Math.cos(r.heading) - (camera.z - r.z) * Math.sin(r.heading),
+    );
     return this.readings;
   }
   dispose() {

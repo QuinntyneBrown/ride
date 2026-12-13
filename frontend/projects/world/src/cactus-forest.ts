@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BackSide,
   BoxGeometry,
@@ -242,15 +243,7 @@ export class CactusForest {
     const f = Math.min(1, (1 - Math.abs(metres - v[0]) / 54) * 1.65);
     const r = this.course.place(metres, 0, this.station),
       t = this.course.place(v[1], v[2], this.target);
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.17 - camera.y) * f;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.17 + (19 * (t.y + v[3] - r.y - 2.17)) / (len + 5) - ahead.y) * f;
+    aimAtLandmark(camera, ahead, r, t, f, v[3], 2.17, 5, 19);
   }
   report() {
     return this.readings;

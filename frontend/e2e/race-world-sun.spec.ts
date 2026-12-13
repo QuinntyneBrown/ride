@@ -4,10 +4,76 @@ import {
   blackpoolCourseMap,
   docklandsCourseMap,
   ibizaCourseMap,
+  pragueCourseMap,
+  prospectCourseMap,
+  provenceCourseMap,
+  pueblosCourseMap,
+  quebecCourseMap,
+  redouteCourseMap,
+  romeCourseMap,
+  route66CourseMap,
+  saguaroCourseMap,
+  sambadromeCourseMap,
+  santamonicaCourseMap,
   zoncolanOvaroCourseMap,
 } from './fixtures/course';
+import { prairieCourseMap } from './fixtures/race-effort';
 import { enterCourse } from './fixtures/landmarks';
 import { expect, test } from './fixtures/test';
+
+// Check the actual rider and projected strip against the surface heights in the
+// course meshes, in millimetres above the route used to calculate grade.
+for (const [map, samples] of [
+  [pragueCourseMap, [[80, 80]]],
+  [prairieCourseMap, [[80, 60]]],
+  [prospectCourseMap, [[80, 60]]],
+  [provenceCourseMap, [[80, 65]]],
+  [pueblosCourseMap, [[80, 64]]],
+  [
+    quebecCourseMap,
+    [
+      [80, 140],
+      [4630, 210],
+      [11242.5, 210],
+    ],
+  ],
+  [redouteCourseMap, [[80, 80]]],
+  [romeCourseMap, [[80, 120]]],
+  [route66CourseMap, [[80, 94]]],
+  [saguaroCourseMap, [[80, 100]]],
+  [
+    sambadromeCourseMap,
+    [
+      [351, 100],
+      [2218, 100],
+      [4084, 100],
+      [5951, 100],
+    ],
+  ],
+  [santamonicaCourseMap, [[80, 80]]],
+] as const) {
+  test(
+    map.name + ' keeps the tyres and shadow on the paving',
+    async ({ api, bluetooth, page, worldRide }) => {
+      await enterCourse(map, 0, { api, bluetooth, page, worldRide });
+      for (const [metres, millimetres] of samples) {
+        await worldRide.startAt(metres);
+        await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+        const tyre = await worldRide.coursePose('tyreAboveRoute');
+        const strip = await worldRide.coursePose('shadowAboveRoute');
+        expect(tyre).not.toBeNull();
+        expect(strip).not.toBeNull();
+        expect
+          .soft(Math.abs(tyre! * 1000 - millimetres), 'wheel gap at ' + metres)
+          .toBeLessThan(20);
+        expect.soft(strip! * 1000, 'shadow above paving at ' + metres).toBeGreaterThan(millimetres);
+        expect
+          .soft(strip! * 1000, 'shadow near paving at ' + metres)
+          .toBeLessThan(millimetres + 65);
+      }
+    },
+  );
+}
 
 // L2-166 AC16. These night courses have a directional light and no street lamp layout.
 for (const map of [austinCourseMap, blackpoolCourseMap]) {

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Kingman chrome diner and passing car | 4930 m | 0.12 km to 0.96 km | 120.04 | 119.88 | 10.0 ms | 72.0 ms | 53 |
 
 Reproduce from the frontend workspace with `npm run perf -- route66-tablet --headed`.
+
+## Rider and camera review (#2592)
+
+The old view cropped the bike at the chrome diner. The revised turn keeps the wheels in front of the road markings, with the diner across the road and a clear view ahead at the next interval.
+
+Compare the [course brief](../../worlds/route66/README.md), [credited photographs and game views](../../worlds/route66/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=FYEk5Q6OQvc). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2592-before-opening.jpg) | [After](2592-after-opening.jpg) |
+| Busy section near 5,130 m | [Before](2592-before-busy.jpg) | [After](2592-after-busy.jpg) |
+| First work interval | [Before](2592-before-effort.jpg) | [After](2592-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -378,15 +378,34 @@ export function parseCourse(value: unknown): CourseFile {
   return file as CourseFile;
 }
 
+// Metres above the route centre line, as built by each Blender road builder.
+// These are rendering offsets only. The workout still follows the original profile.
+const paving = new Map<string, number>([
+  ['prague', 0.08],
+  ['prairie', 0.06],
+  ['prospect', 0.06],
+  ['provence', 0.065],
+  ['pueblos', 0.064],
+  ['quebec', 0.14],
+  ['redoute', 0.08],
+  ['rome', 0.12],
+  ['route66', 0.094],
+  ['saguaro', 0.1],
+  ['sambadrome', 0.1],
+  ['santamonica', 0.08],
+]);
+
 /** The road of a course, asked by the ride's clock and by metres along it. */
 export class Course {
   readonly length: number;
   readonly duration: number;
   readonly stages: readonly CourseStage[];
+  readonly pavement: number;
   private readonly points: readonly number[];
   private readonly count: number;
 
   constructor(readonly file: CourseFile) {
+    this.pavement = paving.get(file.id) ?? 0;
     this.length = file.lengthMetres;
     this.duration = file.durationSeconds;
     this.stages = file.stages;
@@ -415,6 +434,18 @@ export class Course {
   /** The last metre of road, past the finish line. */
   get end(): number {
     return (this.count - 1 - this.file.startIndex) * this.file.step;
+  }
+
+  /** Surface for the bike and its shadow, independent of the ride's gradient. */
+  pavedPlace(metres: number, lane: number, into: CoursePlace): CoursePlace {
+    const p = this.place(metres, lane, into);
+    p.y += this.pavement;
+    if (this.file.id === 'quebec') {
+      const d = metres % 6612.5;
+      // Terrasse Dufferin's timber deck is 7 cm above the setts on both laps.
+      if (d >= 4490 && d < 4892) p.y += 0.07;
+    }
+    return p;
   }
 
   /** The gradient at `metres`, in percent: positive climbs. */

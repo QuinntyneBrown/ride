@@ -590,8 +590,8 @@ function riderMaterial(): MeshStandardNodeMaterial {
 }
 
 // Leave room above high landmarks and below the rear tyre at the same time.
-function landmarkLens(camera: PerspectiveCamera): void {
-  camera.fov = 65;
+function landmarkLens(camera: PerspectiveCamera, fieldOfView = 65): void {
+  camera.fov = fieldOfView;
   camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
 }
 
@@ -931,10 +931,13 @@ export class CourseRenderer implements WorldRenderer {
     sprintLane: undefined as number | undefined,
     backend: '' as string,
     chaseDistance: 0,
+    tyreAboveRoute: 0,
+    shadowAboveRoute: 0,
     shadowFigures: 0,
     shadowReach: 0,
     shadowOff: 0,
     shadowTiltDegrees: null as number | null,
+    zaharaRoofY: null as number | null,
     rearTyreY: null as number | null,
     leftShoulderX: null as number | null,
     rightShoulderX: null as number | null,
@@ -1994,8 +1997,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.vltavaVisitors = visitors;
         this.scene.add(visitors.root);
         this.disposables.push(visitors);
@@ -2023,8 +2025,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.brooklynPark = park;
         this.scene.add(park.root);
         this.disposables.push(park);
@@ -2038,8 +2039,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.prairieWind = wind;
         this.scene.add(wind.root);
         this.disposables.push(wind);
@@ -2053,8 +2053,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.valensoleFields = fields;
         this.scene.add(fields.root);
         this.disposables.push(fields);
@@ -2068,8 +2067,8 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        // Fit the castle above Zahara and the road beneath the wheels.
+        landmarkLens(this.camera, 74);
         this.andalusianRoad = villages;
         this.scene.add(villages.root);
         this.disposables.push(villages);
@@ -2083,8 +2082,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.quebecTerrace = terrace;
         this.scene.add(terrace.root);
         this.disposables.push(terrace);
@@ -2098,8 +2096,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.ardennesRoadside = detail;
         this.scene.add(detail.root);
         this.disposables.push(detail);
@@ -2113,8 +2110,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.forumProcession = detail;
         this.scene.add(detail.root);
         this.disposables.push(detail);
@@ -2128,8 +2124,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.arizonaRoadside = detail;
         this.scene.add(detail.root);
         this.disposables.push(detail);
@@ -2143,8 +2138,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.cactusForest = detail;
         this.scene.add(detail.root);
         this.disposables.push(detail);
@@ -2158,8 +2152,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 19000;
-        this.camera.setViewOffset(1, 1, 0, 0.036, 1, 1);
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.rioParade = detail;
         this.scene.add(detail.root);
         this.disposables.push(detail);
@@ -2173,7 +2166,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.camera.far = 21000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.pacificPark = detail;
         this.scene.add(detail.root);
         this.disposables.push(detail);
@@ -5158,8 +5151,10 @@ export class CourseRenderer implements WorldRenderer {
   private ride(cyclist: Cyclist, metres: number, lane: number): number {
     // The rider leans into a bend: by how far the road turns over the next few metres.
     const ahead = this.course!.place(metres + LEAN_AHEAD, lane, this.here).heading;
-    const at = this.course!.place(metres, lane, this.here);
-    cyclist.group.position.set(at.x, at.y + 0.02, at.z);
+    const at = this.course!.pavedPlace(metres, lane, this.here);
+    // Leave room for the quantised mesh, or the standard road paint on legacy courses.
+    const clearance = this.course!.pavement ? 0.006 : 0.02;
+    cyclist.group.position.set(at.x, at.y + clearance, at.z);
     cyclist.group.rotation.set(
       at.pitch,
       at.heading,
@@ -5460,18 +5455,19 @@ export class CourseRenderer implements WorldRenderer {
       this.harlechWeather?.sightline(metres, this.camera.position, ahead);
       this.elliottMarket?.sightline(metres, this.camera.position, ahead);
       this.parkActivity?.sightline(metres, this.camera.position, ahead);
+      this.vltavaVisitors?.sightline(metres, this.camera.position, ahead);
+      this.brooklynPark?.sightline(metres, this.camera.position, ahead);
+      this.prairieWind?.sightline(metres, this.camera.position, ahead);
+      this.valensoleFields?.sightline(metres, this.camera.position, ahead);
+      this.andalusianRoad?.sightline(metres, this.camera.position, ahead);
+      this.quebecTerrace?.sightline(metres, this.camera.position, ahead);
+      this.ardennesRoadside?.sightline(metres, this.camera.position, ahead);
+      this.forumProcession?.sightline(metres, this.camera.position, ahead);
+      this.arizonaRoadside?.sightline(metres, this.camera.position, ahead);
+      this.cactusForest?.sightline(metres, this.camera.position, ahead);
+      this.rioParade?.sightline(metres, this.camera.position, ahead);
+      this.pacificPark?.sightline(metres, this.camera.position, ahead);
     }
-    this.vltavaVisitors?.sightline(metres, this.camera.position, ahead);
-    this.brooklynPark?.sightline(metres, this.camera.position, ahead);
-    this.prairieWind?.sightline(metres, this.camera.position, ahead);
-    this.valensoleFields?.sightline(metres, this.camera.position, ahead);
-    this.andalusianRoad?.sightline(metres, this.camera.position, ahead);
-    this.quebecTerrace?.sightline(metres, this.camera.position, ahead);
-    this.ardennesRoadside?.sightline(metres, this.camera.position, ahead);
-    this.forumProcession?.sightline(metres, this.camera.position, ahead);
-    this.arizonaRoadside?.sightline(metres, this.camera.position, ahead);
-    this.cactusForest?.sightline(metres, this.camera.position, ahead);
-    this.rioParade?.sightline(metres, this.camera.position, ahead);
     this.tokyo?.frameView(metres, this.camera.position, ahead);
     this.silverstone?.frameView(metres, this.camera.position, ahead);
     this.skye?.frameView(metres, this.camera.position, ahead);
@@ -5497,7 +5493,6 @@ export class CourseRenderer implements WorldRenderer {
       this.jouvert?.aim(metres, this.camera.position, ahead);
       this.climbers?.aim(metres, this.camera.position, ahead);
     }
-    this.pacificPark?.sightline(metres, this.camera.position, ahead);
     this.seaPoint?.sightline(metres, this.camera.position, ahead);
     this.sellaClimb?.sightline(metres, this.camera.position, ahead);
     this.camera.lookAt(
@@ -5874,6 +5869,8 @@ export class CourseRenderer implements WorldRenderer {
     }
     const ghost = this.riders.get('ghost');
     if (this.you) {
+      const centre = this.course!.place(drawn.metres, this.riderLane, this.here);
+      drawn.tyreAboveRoute = this.you.group.position.y - centre.y;
       drawn.chaseDistance = Math.hypot(
         this.camera.position.x - this.you.group.position.x,
         this.camera.position.z - this.you.group.position.z,
@@ -6171,13 +6168,20 @@ export class CourseRenderer implements WorldRenderer {
     if (this.brooklynPark) Object.assign(drawn, this.brooklynPark.report());
     if (this.prairieWind) Object.assign(drawn, this.prairieWind.report());
     if (this.valensoleFields) Object.assign(drawn, this.valensoleFields.report());
-    if (this.andalusianRoad) Object.assign(drawn, this.andalusianRoad.report());
+    if (this.andalusianRoad && this.course) {
+      Object.assign(drawn, this.andalusianRoad.report());
+      // The Zahara crag and keep in tools/blender/pueblos.py rise 87.5 m above the road.
+      const keep = this.course.place(3473, -94, this.here);
+      this.projected.set(keep.x, keep.y + 87.5, keep.z).project(this.camera);
+      drawn.zaharaRoofY = (1 - this.projected.y) / 2;
+    }
     if (this.quebecTerrace) Object.assign(drawn, this.quebecTerrace.report());
     if (this.ardennesRoadside) Object.assign(drawn, this.ardennesRoadside.report());
     if (this.forumProcession) Object.assign(drawn, this.forumProcession.report());
     if (this.arizonaRoadside) Object.assign(drawn, this.arizonaRoadside.report());
     if (this.cactusForest) Object.assign(drawn, this.cactusForest.report());
-    if (this.rioParade) Object.assign(drawn, this.rioParade.report());
+    if (this.rioParade)
+      Object.assign(drawn, this.rioParade.report(drawn.metres, this.camera.position));
     if (this.tokyo) Object.assign(drawn, this.tokyo.report());
     if (this.silverstone) Object.assign(drawn, this.silverstone.report());
     if (this.skye) Object.assign(drawn, this.skye.report());

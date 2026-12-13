@@ -116,6 +116,7 @@ function bell(distance: Node<'float'>, width: number): Node<'float'> {
 }
 
 interface ShadowDrawn {
+  shadowAboveRoute: number;
   shadowFigures: number;
   shadowReach: number;
   shadowOff: number;
@@ -308,7 +309,7 @@ export class SunShadow {
         const across = side === 0 ? -HALF : HALF;
         const dx = sun.awayX * along - sun.awayZ * across;
         const dz = sun.awayZ * along + sun.awayX * across;
-        const height = course.place(
+        const height = course.pavedPlace(
           metres + dx * forwardX + dz * forwardZ,
           lane - dx * forwardZ + dz * forwardX,
           this.under,
@@ -320,6 +321,11 @@ export class SunShadow {
 
     // Read the rendered strip's two perpendicular slopes at the tyre, independent of rider lean.
     const foot = Math.min(ROWS - 1, Math.max(0, Math.floor((-near * ROWS) / length))) * 2;
+    const footHeight = (positions.getY(foot) + positions.getY(foot + 1)) / 2;
+    const nextHeight = (positions.getY(foot + 2) + positions.getY(foot + 3)) / 2;
+    const fraction = (-near * ROWS) / length - foot / 2;
+    this.report.shadowAboveRoute =
+      footHeight + fraction * (nextHeight - footHeight) - course.place(metres, lane, this.under).y;
     const crossSlope = (positions.getY(foot + 1) - positions.getY(foot)) / (2 * HALF);
     const alongSlope = ((positions.getY(foot + 2) - positions.getY(foot)) * ROWS) / length;
     this.report.shadowTiltDegrees = (Math.atan(Math.hypot(crossSlope, alongSlope)) * 180) / Math.PI;
