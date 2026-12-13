@@ -1,0 +1,34 @@
+{
+  "sources": {
+    "sakura": "sources/sakura-trees-raw.jpg",
+    "visitors": "cherryblossom-visitors.webp"
+  },
+  "textures": {
+    "shore": {
+      "file": "courses/cherryblossom-shore.webp",
+      "kind": "atlas",
+      "width": 1024,
+      "height": 1024,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "visitors",
+          "key": "alpha",
+          "padding": 0,
+          "boundaries": [0, 1024],
+          "cells": [[0, 0, 1024, 1024]]
+        },
+        {
+          "source": "sakura",
+          "key": "interior-sky",
+          "padding": 6,
+          "boundaries": [0, 718, 1344],
+          "cells": [
+            [0, 0, 512, 512],
+            [512, 0, 512, 512]
+          ]
+        }
+      ]
+    }
+  }
+}

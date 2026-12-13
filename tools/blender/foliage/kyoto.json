@@ -1,0 +1,38 @@
+{
+  "sources": { "sakura": "sources/sakura-trees-raw.jpg" },
+  "textures": {
+    "sakura": {
+      "file": "courses/kyoto-sakura.webp",
+      "kind": "atlas",
+      "width": 1024,
+      "height": 1024,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "sakura",
+          "key": "interior-sky",
+          "padding": 6,
+          "boundaries": [0, 718, 1344],
+          "cells": [
+            [0, 0, 512, 512],
+            [512, 0, 512, 512]
+          ]
+        },
+        {
+          "source": "sakura",
+          "key": "interior-sky",
+          "padding": 6,
+          "boundaries": [718, 1344],
+          "cells": [[0, 512, 512, 512]]
+        },
+        {
+          "source": "sakura",
+          "key": "interior-sky",
+          "padding": 6,
+          "boundaries": [0, 718],
+          "cells": [[512, 512, 512, 512]]
+        }
+      ]
+    }
+  }
+}

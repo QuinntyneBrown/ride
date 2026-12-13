@@ -1,9 +1,22 @@
-# Regional foliage (#2665)
+# Regional foliage cutout atlases (#2665)
 
-Run `node tools/blender/foliage/pack.mjs` from the repository root after installing the frontend dependencies and Playwright Chromium. The packer uses local files only.
+All raw sheets are generated offline with Google Nano Banana (see [How to access Nano Banana](../../docs/worlds/nano-banana-handoff.md#how-to-access-nano-banana)), checked in as untouched `.jpg` sources, and packed into compressed WebP cutout atlases with transparent gutters via `tools/blender/pack-textures.mjs`. No runtime image generation occurs.
 
-## Central Park Loop
+| Region / worlds | Raw source | Dimensions | SHA-256 | Manifest & output WebP | Bytes |
+| --- | --- | --- | --- | --- | ---: |
+| Central Park deciduous | `../caribana/pilot-sources/trees-sheet-raw.jpg` | 1344 × 756 | (pilot sheet, see Caribana art guide) | `centralpark.json` → `courses/centralpark-canopy.webp` | 149,916 |
+| Kyoto sakura | `sources/sakura-trees-raw.jpg` | 1344 × 756 | `30ac1e3fd19f2d359617220b512796a709a939b943e1d67c300e405786cc8c66` | `kyoto.json` → `courses/kyoto-sakura.webp` | 267,104 |
+| Cherry Blossom shore | `sources/sakura-trees-raw.jpg` + `cherryblossom-visitors.webp` | 1344 × 756 | `30ac1e3fd19f2d359617220b512796a709a939b943e1d67c300e405786cc8c66` | `cherryblossom.json` → `courses/cherryblossom-shore.webp` | 414,730 |
+| Stanley Park evergreens | `sources/evergreen-trees-raw.jpg` | 1344 × 756 | `1014aba280f9713bea25158d3d06c1c76808a6f7e72059aa2858854706189d5c` | `stanleypark.json` → `courses/stanleypark-cedars.webp` | 232,042 |
+| South Beach palms | `sources/coastal-palms-raw.jpg` | 1344 × 756 | `c38f1bfb243fe87fdd34279350d44a976f1363c614026db3c90d258b4cd10cb0` | `southbeach.json` → `courses/southbeach-royals.webp` | 210,476 |
+| Copacabana promenade | `sources/coastal-palms-raw.jpg` + `copacabana-beachgoers.webp` | 1344 × 756 | `c38f1bfb243fe87fdd34279350d44a976f1363c614026db3c90d258b4cd10cb0` | `copacabana.json` → `courses/copacabana-promenade.webp` | 220,226 |
+| Cinque Terre & Algarve (Mediterranean) | `sources/mediterranean-trees-raw.jpg` | 1344 × 756 | `5d4d260a31d5ef25949ef01db6dd02b9fc4730e8ab07348a4ddc4cbea276ee88` | `regional.json` → `courses/mediterranean-trees.webp` | 55,106 |
+| Ibiza, South Beach & Copacabana (Coastal palms) | `sources/coastal-palms-raw.jpg` | 1344 × 756 | `c38f1bfb243fe87fdd34279350d44a976f1363c614026db3c90d258b4cd10cb0` | `regional.json` → `courses/coastal-palms.webp` | 135,814 |
 
-[Park Drive references](../../../docs/worlds/centralpark/SOURCES.md) 01–06, 12–13 and 15 establish the scale of the trees beside the lanes. The [original Nano Banana sheet](../caribana/pilot-sources/trees-sheet-raw.jpg) and [pilot art guide](../../../docs/worlds/caribana/art-guide.md) supply the two tree portraits. The recorded prompt summary calls for a 16:9 sheet with a broad sugar maple on the left and upright green ash or elm on the right, in August sunlight against shadowless white.
+## Offline rebuild & deterministic check
 
-The maple crosses the centre of the 1344 × 756 source, so split the sheet at x = 735 in the gap between the two trees. Clear white sky inside both crowns as well as the outside background. Remove white from partially transparent edge colours before scaling. Fit each tree to the bottom of a 640 px square with an eight-pixel transparent margin. The existing crossed planes sample the two halves of `centralpark-canopy.webp`. The 1280 × 640 atlas is 149,916 bytes, down from 217,486 bytes at 1024 × 512. The course uses the same mesh batches, material, alpha threshold and skyline.
+```sh
+for m in centralpark kyoto cherryblossom stanleypark southbeach copacabana regional; do
+  node tools/blender/pack-textures.mjs tools/blender/foliage/$m.json --check
+done
+```

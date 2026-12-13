@@ -1,0 +1,31 @@
+{
+  "sources": { "evergreens": "sources/evergreen-trees-raw.jpg" },
+  "textures": {
+    "cedars": {
+      "file": "courses/stanleypark-cedars.webp",
+      "kind": "atlas",
+      "width": 1536,
+      "height": 1024,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "evergreens",
+          "key": "white-matte",
+          "padding": 8,
+          "boundaries": [0, 672, 1344],
+          "cells": [
+            [0, 0, 512, 1024],
+            [512, 0, 512, 1024]
+          ]
+        },
+        {
+          "source": "evergreens",
+          "key": "white-matte",
+          "padding": 8,
+          "boundaries": [0, 672],
+          "cells": [[1024, 0, 512, 1024]]
+        }
+      ]
+    }
+  }
+}

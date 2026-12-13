@@ -1,0 +1,46 @@
+{
+  "sources": {
+    "mediterranean": "sources/mediterranean-trees-raw.jpg",
+    "palms": "sources/coastal-palms-raw.jpg"
+  },
+  "textures": {
+    "mediterranean": {
+      "file": "courses/mediterranean-trees.webp",
+      "kind": "atlas",
+      "width": 1280,
+      "height": 640,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "mediterranean",
+          "key": "white-matte",
+          "padding": 8,
+          "boundaries": [0, 672, 1344],
+          "cells": [
+            [0, 0, 640, 640],
+            [640, 0, 640, 640]
+          ]
+        }
+      ]
+    },
+    "coastalPalms": {
+      "file": "courses/coastal-palms.webp",
+      "kind": "atlas",
+      "width": 1280,
+      "height": 640,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "palms",
+          "key": "white-matte",
+          "padding": 8,
+          "boundaries": [0, 672, 1344],
+          "cells": [
+            [0, 0, 640, 640],
+            [640, 0, 640, 640]
+          ]
+        }
+      ]
+    }
+  }
+}
