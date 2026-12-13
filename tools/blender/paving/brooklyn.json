@@ -1,0 +1,13 @@
+{
+  "sources": { "timber": "sources/brooklyn-timber-raw.jpg" },
+  "textures": {
+    "timber": {
+      "kind": "tile",
+      "source": "timber",
+      "file": "courses/brooklyn-timber.webp",
+      "size": 384,
+      "crop": 0.86,
+      "quality": 0.82
+    }
+  }
+}

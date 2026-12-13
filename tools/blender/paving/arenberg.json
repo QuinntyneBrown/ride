@@ -1,0 +1,13 @@
+{
+  "sources": { "pave": "sources/arenberg-pave-raw.jpg" },
+  "textures": {
+    "pave": {
+      "kind": "tile",
+      "source": "pave",
+      "file": "courses/arenberg-pave.webp",
+      "size": 384,
+      "crop": 0.86,
+      "quality": 0.82
+    }
+  }
+}

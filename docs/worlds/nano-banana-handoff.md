@@ -37,7 +37,7 @@ Dedicated Nano Banana sources for matte bib-short lycra (`bib-lycra-raw.jpg`), s
 | #2666 | The [course asset audit](course-assets.md) covered 195 GLBs. Both embedded images were WebP. No embedded PNG or JPEG needed conversion. |
 | #2665 | [Central Park](../../tools/blender/foliage/README.md) reuses pilot trees. Dedicated regional art remains for blossom, evergreen, Mediterranean and coastal foliage. |
 | #2664 | [Notting Hill](../screenshots/notting-hill-carnival/2664.md) combines pilot masqueraders and spectators with existing London artwork. The other seven festival worlds still need dedicated sheets. |
-| #2663 | [Brickyard](../screenshots/indianapolis-brickyard/2663.md) uses pilot asphalt. Old Town, Arenberg, Amsterdam, Brooklyn Bridge and Copacabana still need their surface work. |
+| #2663 | Complete. [Brickyard](../screenshots/indianapolis-brickyard/2663.md) plus dedicated Nano Banana seamless WebP tiles for Old Town, Arenberg, Amsterdam, Brooklyn Bridge and Copacabana ([provenance](../../tools/blender/paving/README.md)). |
 | #2662 | Added the [offline WebP and GLB packer](../../tools/blender/pack-textures.md), manifests and regeneration checks. |
 | #2661 | Shared the existing Caribana jersey and carbon maps across course riders. |
 

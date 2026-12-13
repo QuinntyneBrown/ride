@@ -1,0 +1,14 @@
+{
+  "sources": { "paving": "sources/copacabana-paving-raw.jpg" },
+  "textures": {
+    "paving": {
+      "kind": "tile",
+      "source": "paving",
+      "file": "courses/copacabana-paving.webp",
+      "size": 384,
+      "crop": 0.84,
+      "mean": 0.5,
+      "quality": 0.82
+    }
+  }
+}

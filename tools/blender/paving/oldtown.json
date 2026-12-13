@@ -1,0 +1,13 @@
+{
+  "sources": { "cobbles": "sources/oldtown-setts-raw.jpg" },
+  "textures": {
+    "setts": {
+      "kind": "tile",
+      "source": "cobbles",
+      "file": "courses/oldtown-setts.webp",
+      "size": 384,
+      "crop": 0.86,
+      "quality": 0.82
+    }
+  }
+}
