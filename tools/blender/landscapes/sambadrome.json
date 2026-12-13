@@ -1,0 +1,9 @@
+{
+  "light": "night",
+  "side": "both",
+  "models": [
+    "neon",
+    "festival"
+  ],
+  "lap": 1866.666667
+}
