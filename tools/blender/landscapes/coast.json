@@ -1,0 +1,10 @@
+{
+  "light": "ember",
+  "side": "left",
+  "models": [
+    "dunes",
+    "sandstone",
+    "boardwalk",
+    "cypress"
+  ]
+}
