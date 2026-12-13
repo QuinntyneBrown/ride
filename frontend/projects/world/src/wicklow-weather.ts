@@ -1,3 +1,4 @@
+import { mountainView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -20,10 +21,10 @@ const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 const views = [
   [140, 170, 1, 2],
-  [3060, 3090, -22, -2],
+  [3060, 3125, -22, -2],
   [6240, 6268, -3.7, 1],
-  [8680, 8688, -126, -2],
-  [10150, 10176, 4.65, 3],
+  [8660, 8810, -111, -5],
+  [10150, 10210, 5, 3],
   [14870, 14951, 40, 10],
 ] as const;
 export class WicklowWeather {
@@ -243,31 +244,8 @@ export class WicklowWeather {
     );
     this.poses.cloudTravel = this.cloud.position.x;
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 48) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      const back = 4.9;
-      camera.x += (r.x - (back * dx) / len - camera.x) * w;
-      camera.z += (r.z - (back * dz) / len - camera.z) * w;
-      const height = at === 8680 ? 5.8 : 2.55;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y +
-          height -
-          0.79 +
-          ((14 + back) * (p.y + lift - r.y - height)) / (len + back) -
-          ahead.y) *
-        w;
-    }
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    mountainView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;

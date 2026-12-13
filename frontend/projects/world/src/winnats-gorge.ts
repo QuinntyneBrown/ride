@@ -1,4 +1,4 @@
-import { roadView } from './road-view';
+import { mountainView } from './road-view';
 import {
   DoubleSide,
   Group,
@@ -235,39 +235,7 @@ export class WinnatsGorge {
     }
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
-    const rider = this.course.place(metres, 0, this.point);
-    const x = Math.sin(rider.heading),
-      z = Math.cos(rider.heading);
-    const grade = Math.tan(rider.pitch);
-    // Stay the same height above the slope through the 20% section.
-    camera.set(rider.x + 5 * x, rider.y + 1.8 - 5 * grade, rider.z + 5 * z);
-    ahead.x = rider.x - 14 * x;
-    ahead.z = rider.z - 14 * z;
-    ahead.y = rider.y + 14 * grade;
-    if (reducedMotion) return;
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap >= 50) continue;
-      const target = this.course.place(to, lane, this.target);
-      const t = Math.min(1, (50 - gap) / 30, (to - metres) / 16);
-      if (t <= 0) break;
-      const rise = Math.min(
-        1.65,
-        (lift * 14) / Math.max(24, Math.hypot(target.x - rider.x, target.z - rider.z)),
-      );
-      roadView(
-        camera,
-        ahead,
-        rider,
-        target.x,
-        target.z,
-        t * t * (3 - 2 * t),
-        -5.4 * grade,
-        14 * grade + rise,
-        5.4,
-      );
-      break;
-    }
+    mountainView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;

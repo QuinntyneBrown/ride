@@ -2944,6 +2944,8 @@ Follow the existing race catalogue into a Blender-built course and its own lazil
 
 ### Wicklow Gap (#2249)
 
+Follow the road grade from a fixed distance in reduced motion. Otherwise ease toward each landmark on an arc and return to the road before passing the target. Keep the rider below the reservoir and above the route panel. Place the tyres and contact shade on the R756 surface 56 mm above the elevation profile.
+
 The older street module establishes the race chalk, granite, tricolour, flowers and marshals at the opening. The Race map needs fixed valleys and a true descent through the Glendalough lake district. Use original repeatable ground material at metre scale. Model the bog pools, granite outcrops, reservoir wall and tower as fixed terrain features. Place cutout vegetation in road sections, keeping the crest open. Middle-distance spruce blocks follow the lower hillside. Draw the sheep’s black heads and legs separately from their fleece so their grazing and steps remain legible beside the road. Move a near flag and low cloud on ride time. Share geometry and materials on low and release all resources with the course. Reference 01 and 06–07 show Lough Tay and inform the treatment of water and terrain. Use 08–09 for Glendalough’s actual valley and tower.
 
 | Rider view | References | What the rider sees |

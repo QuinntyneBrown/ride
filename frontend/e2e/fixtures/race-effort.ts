@@ -147,6 +147,7 @@ import {
   songkranCourseMap,
   southbeachCourseMap,
   stampedeCourseMap,
+  wicklowGapCourseMap,
   winnatsPassCourseMap,
   winterludeOttawaCourseMap,
   yosemiteValleyCourseMap,
@@ -590,6 +591,17 @@ export const effortCourses = [
     'calgary-stampede',
     4540,
     [4400, 120, 2230, 4540, 6910, 9120, 12650, 4595, 4552],
+  ],
+  [
+    2643,
+    wicklowGapCourseMap,
+    1,
+    'wicklow-gap',
+    6240,
+    [
+      140, 169, 172, 3060, 3090, 6252, 6268, 6276, 8640, 8660, 8680, 8688, 8695, 8710, 10150, 10176,
+      10185, 14870, 14905,
+    ],
   ],
   [
     2644,
