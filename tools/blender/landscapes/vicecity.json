@@ -1,0 +1,10 @@
+{
+  "light": "blush",
+  "side": "both",
+  "models": [
+    "neon",
+    "palm",
+    "agave",
+    "resort"
+  ]
+}
