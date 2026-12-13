@@ -1,0 +1,9 @@
+{
+  "light": "jungle",
+  "side": "both",
+  "models": [
+    "jungle",
+    "fern",
+    "sandstone"
+  ]
+}
