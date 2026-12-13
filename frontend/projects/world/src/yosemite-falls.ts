@@ -10,7 +10,6 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
   TextureLoader,
-  SphereGeometry,
   InstancedMesh,
   Matrix4,
   Quaternion,
@@ -56,8 +55,12 @@ export class YosemiteFalls {
   private readonly road = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly time = uniform(0);
   private readonly shuttle = new Group();
-  private readonly ribbons: { geometry: PlaneGeometry; local: Float32Array; bridal: boolean }[] =
-    [];
+  private readonly ribbons: {
+    geometry: PlaneGeometry;
+    local: Float32Array;
+    bridal: boolean;
+    span: number;
+  }[] = [];
   private readonly blooms: InstancedMesh;
   private readonly tint = new Color();
   private patch = NaN;
@@ -244,49 +247,62 @@ export class YosemiteFalls {
     });
     const u = uv().x,
       v = uv().y;
-    const stream = sin(u.mul(47).add(sin(v.mul(15).add(this.time.mul(2.4)))))
-      .mul(0.5)
-      .add(0.5);
-    sheet.colorNode = mix(color(0xb6e1eb), color(0xffffff), stream);
-    // Rivulets spread and break apart as they drop. The same ride clock also
-    // stops the foam when paused or when the rider requests reduced motion.
-    const foam = sin(v.mul(64).add(this.time.mul(7)).add(stream.mul(3)))
-      .mul(0.5)
-      .add(0.5);
-    const edge = mix(0.19, 0.03, v.oneMinus()).add(foam.mul(0.085));
-    sheet.opacityNode = smoothstep(edge, edge.add(0.17), u.min(u.oneMinus())).mul(
-      stream.mul(0.3).add(foam.mul(0.21)).add(0.48),
-    );
+    // Accelerating water gathers into separate streams, then fans out and
+    // atomises. Advect the grain, rather than sliding a stripe down the cliff.
+    const drop = v.oneMinus();
+    const phase = v.pow(1.6).mul(1.65).add(this.time.mul(0.51));
+    const wind = sin(drop.mul(12).sub(this.time.mul(2)))
+      .mul(0.038)
+      .mul(drop);
+    const grain = texture(granite!, vec2(u.add(wind).mul(1.4), phase)).r;
+    const froth = texture(granite!, vec2(u.mul(3.2), phase.mul(2.6))).g;
+    const edge = u.sub(0.5).abs().add(froth.mul(0.085)).add(grain.mul(0.09));
+    const fan = drop
+      .mul(0.07)
+      .add(0.31)
+      .add(sin(drop.mul(3.14)).mul(0.085));
+    const broken = smoothstep(0.25, 0.67, grain.add(froth.mul(0.56)));
+    sheet.colorNode = mix(color(0x8eb9ce), color(0xf6fbff), broken).mul(1.48);
+    sheet.opacityNode = smoothstep(fan.sub(0.18), fan, edge)
+      .oneMinus()
+      .mul(broken.mul(0.42).add(0.56))
+      .mul(drop.mul(-0.12).add(1));
     this.paint.push(sheet);
-    for (const [d, lane, y, w, h, bridal] of [
-      [4860, 181, 76, 14, 147, true],
-      [9700, -264, 233, 19, 170, false],
-      [9700, -201, 44, 15, 84, false],
+    // Signed offsets from the drive follow the ledges in yosemite.py.
+    for (const [d, lane, end, top, bottom, width] of [
+      [4860, 221, 176, 146, -1, 32],
+      [9700, -307, -270, 209, 102, 41],
+      [9700, -270, -208, 102, 60, 38],
+      [9700, -208, -181, 60, -1, 36],
     ] as const) {
-      const geom = new PlaneGeometry(w, h, 5, 24),
+      const geom = new PlaneGeometry(width, top - bottom, 4, 24),
         mesh = new Mesh(geom, sheet),
         p = course.place(d, lane, this.point);
       mesh.frustumCulled = false;
-      mesh.position.set(p.x, p.y + y, p.z);
+      mesh.position.set(p.x, p.y + (top + bottom) * 0.5, p.z);
       mesh.rotation.y = Math.PI / 2 + p.heading;
       this.geometries.push(geom);
       this.root.add(mesh);
       this.ribbons.push({
         geometry: geom,
         local: new Float32Array(geom.getAttribute('position').array),
-        bridal,
+        bridal: d === 4860,
+        span: end - lane,
       });
     }
-    const geo = new SphereGeometry(1, 8, 5);
+    const geo = new PlaneGeometry(1, 1);
     this.geometries.push(geo);
-    const fog = new MeshBasicMaterial({
-      color: 0xe5ede8,
+    const fog = new MeshBasicNodeMaterial({
       transparent: true,
-      opacity: 0.22,
+      side: DoubleSide,
       depthWrite: false,
     });
+    const noise = texture(granite!, uv().mul(0.78).add(this.time.mul(0.032))).g;
+    const radius = uv().sub(0.5).length().add(noise.mul(0.09));
+    fog.opacityNode = smoothstep(0.04, 0.49, radius).oneMinus().pow(2).mul(0.58);
+    fog.colorNode = color(0xdaefff).mul(1.7);
     this.paint.push(fog);
-    this.mist = new InstancedMesh(geo, fog, 18);
+    this.mist = new InstancedMesh(geo, fog, 33);
     this.mist.frustumCulled = false;
     this.root.add(this.mist);
     this.update(0, 0);
@@ -418,22 +434,34 @@ export class YosemiteFalls {
         const x = r.local[i * 3]!,
           y = r.local[i * 3 + 1]!,
           fall = 0.5 - y / height;
-        p.setX(i, x + (r.bridal ? 8.6 : 1.9) * fall * Math.sin(t * 0.9 + fall * 4.3));
-        p.setZ(i, fall * (r.bridal ? 13 : 8) + 0.74 * Math.sin(fall * 18 + t * 3.5));
+        const arc = Math.sin(fall * Math.PI);
+        const drift = r.bridal
+          ? 12 * fall * Math.sin(t * 0.61 + fall * 2.4)
+          : 2.6 * arc * Math.sin(fall * 7 + t * 0.82);
+        p.setX(i, x + drift + 0.63 * arc * Math.sin(t * 3 + fall * 19 + x * 0.065));
+        p.setZ(i, fall * r.span + arc * Math.sign(r.span) * 4);
       }
       p.needsUpdate = true;
       if (r.bridal) this.poses.veilBend = p.getX(p.count - 1);
     }
-    for (let i = 0; i < 18; i++) {
-      const bridal = i < 7,
-        age = (t * 0.26 + i * 0.157) % 1,
-        anchor = this.course.place(bridal ? 4860 : 9700, bridal ? 181 : -201, this.point);
+    for (let i = 0; i < this.mist.count; i++) {
+      const bridal = i < 12,
+        shelf = i >= 24;
+      const age = (t * 0.19 + i * 0.157) % 1;
+      const anchor = this.course.place(
+        bridal ? 4860 : 9700,
+        bridal ? 174 : shelf ? -243 : -179,
+        this.point,
+      );
+      const spread = shelf ? 17 : 20;
+      const scale = Math.sin(age * Math.PI);
+      const bend = bridal ? 10 * Math.sin(t * 0.61 + 2.4) : 0;
       this.v.set(
-        anchor.x + Math.sin(i * 2.64) * 8 + age * 8,
-        anchor.y + 1.2 + age * 11,
+        anchor.x + Math.sin(i * 2.64) * spread * age + bend,
+        anchor.y + (shelf ? 91 : 0) + age * spread,
         anchor.z + Math.cos(i * 1.83) * 7,
       );
-      this.size.set(2.4 + age * 4.4, 1.5 + age * 3.2, 2.7 + age * 3.4);
+      this.size.set(scale * spread * 2.1, scale * spread * 1.4, 1);
       this.mist.setMatrixAt(i, this.matrix.compose(this.v, this.q, this.size));
     }
     this.mist.instanceMatrix.needsUpdate = true;

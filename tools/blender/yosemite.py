@@ -121,7 +121,11 @@ def scenery(k):
     art=Painted(k); granite=pictured(k,'SierraGranite');trees=pictured(k,'YosemiteTrees');signs=pictured(k,'ParkSigns');water=pictured(k,'MercedWater'); visitors=pictured(k,'ParkVisitors')
     wood,iron,pale,rock,cream,green,sand,gold=map(lin,(0x957657,0x4D5951,0xD3C5A8,0x96948C,0xE2D9C4,0x567047,0xCABB94,0xDABD68))
     def quad(mesh,pts,uv=(0,0,1,1)):
-        a,b,c,e=uv;picture(mesh,pts,((a,b),(c,b),(c,e),(a,e)))
+        a,b,c,e=uv
+        if mesh is trees:
+            inset = math.copysign(.004,c-a)
+            a,c=a+inset,c-inset
+        picture(mesh,pts,((a,b),(c,b),(c,e),(a,e)))
     valley_rim(granite)
     # The camera stays on the valley floor. Trace each crest across its face
     # and pull the ends back into the surrounding ridges.
@@ -169,6 +173,17 @@ def scenery(k):
                         sun *= .23
                     shade = max(.04,min(1,sun))
                     granite.colours[-4:] = [(1,shade,1,1)]*4
+                # Return the crest towards the high country. Without these
+                # sloping ends the sheer face reads edge-on as a paper fin.
+                summit, _ = row[-1]
+                back = at(x, side*(depth+490), top*.55-35)
+                foot = at(x, side*(depth+720), -24)
+                for a,b,c,e in ((prev[-1][0],summit,back,last_back),
+                                (last_back,back,foot,last_foot)):
+                    picture(granite,(a,b,c,e),[(u/430+v/330,z/470) for u,v,z in (a,b,c,e)])
+                    granite.colours[-4:] = [(1,.24,1,1)]*4
+            last_back = at(x, side*(depth+490), top*.55-35)
+            last_foot = at(x, side*(depth+720), -24)
             prev = row
 
     escarpment(3290, 1030, 1890, 900,
@@ -178,13 +193,31 @@ def scenery(k):
     for d,v,w,ht in ((4680,-625,1470,325),(9676,595,1810,530),
                      (10250,805,1635,434),(6860,950,2140,538),(8130,-880,1960,449)):
         escarpment(d,v,w,ht,[.23,.42,.51,.48,.72,.88,.87,1,.89,.85,.64,.61,.38,.31,.19],.51)
-    for station,offset,side,bands in ((4860,-207,-1,[(0,0,92),(85,9,80),(150,18,61)]),(9700,229,1,[(0,0,125),(86,9,114),(148,68,98),(318,80,79)])):
-        at,h=site(k,station,offset)
-        for (lo,near,w),(hi,far,v) in zip(bands,bands[1:]):
-            for n in range(16):
-                a=n/8-1;b=(n+1)/8-1
-                def ledge(x,z,off,width):return at(x*width,side*(off+6*math.sin(x*7)+4*math.cos(x*14)),z)
-                quad(granite,(ledge(a,lo,near,w),ledge(b,lo,near,w),ledge(b,hi,far,v),ledge(a,hi,far,v)),(n/6,lo/130,(n+1)/6,hi/130))
+    # Cross-sections through the lips and stepped channel. The wings turn
+    # back into the main wall so there is no floating edge seen from upstream.
+    for station,side,bands in (
+        (4860,-1,[(-6,188),(52,205),(127,218),(146,224),(150,260)]),
+        (9700,1,[(-6,192),(60,214),(71,237),(85,250),(103,287),(164,300),(209,311),(215,350)])):
+        at,_=site(k,station)
+        rng = random.Random(station)
+        previous = None
+        for j in range(-32,33):
+            x = j*7
+            flank = min(1,abs(x)/65)
+            spur = 17*math.sin(x/18)+9*math.sin(x/9)+rng.uniform(-3,3)
+            row=[]
+            for z,depth in bands:
+                wing = depth + (x/200)**4*535
+                inset = flank*(spur-24+rng.uniform(-3,3))
+                lift = z + flank*(.14*z+spur)*min(1,max(0,z/80))
+                row.append(at(x,side*(wing+inset),lift))
+            if previous:
+                for i in range(len(row)-1):
+                    points = previous[i],row[i],row[i+1],previous[i+1]
+                    picture(granite,points,[(u/113+v/197,z/95) for u,v,z in points])
+                    light = (.06+.75*flank)*rng.uniform(.53,1.2)
+                    granite.colours[-4:] = [(1,light,1,1)]*4
+            previous = row
     at,h=site(k,3290,1270)
     for j in range(5):
         x=-170+j*10;z=427+j*7

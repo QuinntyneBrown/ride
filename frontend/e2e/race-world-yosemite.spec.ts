@@ -76,22 +76,40 @@ test('valley light and landmarks stay visible from the bicycle', async ({
     await worldRide.startAt(metres);
     await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
     const frame = await race.chasePreview();
-    const pixels = await page.evaluate(async (data) => {
-      const bitmap = await createImageBitmap(
-        new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]),
-      );
-      const canvas = document.createElement('canvas');
-      canvas.width = 480;
-      canvas.height = 270;
-      const ctx = canvas.getContext('2d')!;
-      ctx.drawImage(bitmap, 0, 0, 480, 270);
-      bitmap.close();
-      return Array.from(ctx.getImageData(0, 0, 480, 270).data);
-    }, frame.toString('base64'));
-    return (top: number, bottom: number, matches: (r: number, g: number, b: number) => boolean) => {
+    const pixels = Buffer.from(
+      await page.evaluate(async (data) => {
+        const bitmap = await createImageBitmap(
+          new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]),
+        );
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 270;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(bitmap, 0, 0, 480, 270);
+        bitmap.close();
+        const bytes = ctx.getImageData(0, 0, 480, 270).data;
+        let encoded = '';
+        for (let i = 0; i < bytes.length; i += 8192)
+          encoded += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        return btoa(encoded);
+      }, frame.toString('base64')),
+      'base64',
+    );
+    return (
+      top: number,
+      bottom: number,
+      matches: (r: number, g: number, b: number) => boolean,
+      left = 0,
+      right = 480,
+    ) => {
       let n = 0;
       for (let i = 4 * 480 * top; i < 4 * 480 * bottom; i += 4)
-        if (matches(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!)) n++;
+        if (
+          (i / 4) % 480 >= left &&
+          (i / 4) % 480 < right &&
+          matches(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!)
+        )
+          n++;
       return n;
     };
   };
@@ -141,4 +159,13 @@ test('valley light and landmarks stay visible from the bicycle', async ({
       'green reach of the Merced below the crossing',
     )
     .toBeGreaterThan(1600);
+  const falls = await view(9640);
+  const whitewater = (r: number, g: number, b: number) => b > 205 && r > 180 && g > 200 && b >= r;
+  expect
+    .soft(falls(35, 119, whitewater, 157, 219), 'unbroken white water over the rock shelf')
+    .toBeGreaterThan(870);
+  const veil = await view(4820);
+  expect
+    .soft(veil(83, 139, whitewater, 253, 330), 'windblown spray below Bridalveil')
+    .toBeGreaterThan(510);
 });
