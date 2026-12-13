@@ -1,0 +1,9 @@
+{
+  "light": "frost",
+  "side": "both",
+  "models": [
+    "snowrock",
+    "chevron",
+    "snowbank"
+  ]
+}
