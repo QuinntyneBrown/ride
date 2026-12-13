@@ -31,7 +31,8 @@ def ground(d,v):
     if 5390<d<8050 and v<0:
         gap=-v-river_edge(d)
         if gap>0:base-=min(4.7,gap*.49,max(0,57-gap)*.31)
-    return base
+    # Bring the gravel up to the tarmac without a hard step at the edge.
+    return base + .196 * max(0, min(1, (5.5-abs(v))/1.7))
 def canopy(d):
     # Ease shade out as the road reaches an open meadow or the Merced.
     return min(1, *(max(0, (abs(d-centre)-span)/60) for centre,span in
@@ -63,7 +64,7 @@ def land(r,col,theme,bc):
     m=bc.Builder('ValleyMeadow','terrain');m.colours=[];m.uvs=[];last=None
     for i in range(0,len(r.s),3):
         d=r.s[i]['d'];row=[]
-        for v in (-1000,-440,-180,-98,-74,-56,-42,-30,-22,-13,-5,0,5,13,28,63,130,290,590,1150):
+        for v in (-1000,-440,-180,-98,-74,-56,-42,-30,-22,-13,-5.5,-3.8,0,3.8,5.5,13,28,63,130,290,590,1150):
             x,y,_=r.at(i,v);row.append(((x,y,ground(d,v)), meadow_light(d,v), (d, 1-v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
@@ -204,10 +205,7 @@ def scenery(k):
                  (cell/4,0,(cell+1)/4,1))
             trees.colours[-4:] = [(.16,.24,.29,1)]*2+[(.65,.83,.91,1)]*2
     for j,d in enumerate(range(-50,13210,9)):
-        at,h=site(k,d)
-        if j%2==0:art.box(at(0,0,.069),(3.5,.137,.014),h,gold)
         for side in (-1,1):
-            art.box(at(0,side*3.59,.067),(9.05,.102,.017),h,cream)
             meadow=((2490<d<3710 or 9270<d<10080 or d>12100) and side==1) or ((4430<d<5210 or 5730<d<7850) and side==-1)
             if not meadow or j%9==0:
                 for row in range(1+(1 if not meadow and j%2==0 else 0)):

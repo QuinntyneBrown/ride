@@ -121,4 +121,10 @@ test('valley light and landmarks stay visible from the bicycle', async ({
       'cool tree shade on the approach',
     )
     .toBeGreaterThan(2400);
+  expect
+    .soft(
+      drive(177, 268, (r, g, b) => r > g + 20 && g > b + 21 && r > 129),
+      'gold lane markings under the canopy',
+    )
+    .toBeGreaterThan(520);
 });

@@ -16,7 +16,7 @@ import {
   Vector3,
   RepeatWrapping,
 } from 'three/webgpu';
-import type { BufferGeometry, Texture } from 'three/webgpu';
+import type { BufferGeometry, DataTexture, Node, Texture } from 'three/webgpu';
 import {
   color,
   mix,
@@ -47,6 +47,8 @@ export class YosemiteFalls {
   private readonly paint: (MeshBasicMaterial | MeshBasicNodeMaterial)[] = [];
   private readonly point = place();
   private readonly target = place();
+  private readonly sunlight: Node<'vec3'>;
+  private readonly road = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly time = uniform(0);
   private readonly shuttle = new Group();
   private readonly ribbons: { geometry: PlaneGeometry; local: Float32Array; bridal: boolean }[] =
@@ -110,7 +112,7 @@ export class YosemiteFalls {
     const branches = smoothstep(0.18, 0.81, needles.max(oak.mul(0.91)));
     const shadeTint = mix(
       color(0xfff4db),
-      color(0x627cab),
+      color(0x879bca),
       canopy.mul(branches.mul(0.82).add(0.18)),
     );
     const meadow = new MeshBasicNodeMaterial({ side: DoubleSide });
@@ -127,17 +129,7 @@ export class YosemiteFalls {
       .mul(vertexColor().r)
       .mul(shadeTint)
       .mul(mix(color(0xffffff), color(0x4b6468), canopy.mul(smoothstep(5, 21, left.abs()))));
-    const road = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const shade = sin(xz.x.mul(0.14).add(sin(xz.y.mul(0.38))))
-      .mul(0.5)
-      .add(0.5)
-      .pow(3);
-    road.colorNode = mix(
-      color(0x65686b),
-      color(0x8d8c82),
-      shade.mul(0.34).add(texture(granite!, xz.mul(0.34)).r.mul(0.28)),
-    );
-    road.colorNode = road.colorNode.mul(shadeTint);
+    this.sunlight = shadeTint;
     const cliff = new MeshBasicNodeMaterial({ side: DoubleSide });
     const east = smoothstep(10800, 12100, xz.x);
     // Green stores baked sun exposure on granite. The blue ranges beyond
@@ -175,7 +167,7 @@ export class YosemiteFalls {
     grove.vertexColors = true;
     grove.color.setHex(0xa5c6b5);
     this.materials = {
-      NorthsideAsphalt: road,
+      NorthsideAsphalt: this.road,
       ValleyMeadow: meadow,
       SierraGranite: cliff,
       YosemiteTrees: grove,
@@ -280,6 +272,37 @@ export class YosemiteFalls {
     this.root.add(this.mist);
     this.update(0, 0);
   }
+  /** Metres along and across the actual bend. Paint and grit share one
+   * surface so the lines cannot hover, flicker or detach on a grade. */
+  pave(detail: DataTexture) {
+    const station = uv().x;
+    const across = uv().y.abs();
+    const fine = texture(detail, positionWorld.xz.mul(0.56));
+    const patch = texture(detail, positionWorld.xz.mul(0.094));
+    const worn = smoothstep(0.14, 0.46, patch.r.mul(0.46).add(fine.r.mul(0.54)));
+    const edge = across.add(fine.r.mul(0.022)).add(patch.g.mul(0.028));
+    const lines = smoothstep(0.06, 0.075, edge.sub(0.154).abs()).oneMinus();
+    const border = smoothstep(0.043, 0.06, edge.sub(3.54).abs()).oneMinus();
+    const tyre = smoothstep(0.04, 0.46, across.sub(1.83).abs().sub(0.78).abs()).oneMinus();
+    const roadGrit = fine.r
+      .mul(0.47)
+      .add(patch.g.mul(0.26))
+      .add(0.52)
+      .sub(patch.b.mul(0.47))
+      .sub(tyre.mul(0.11))
+      .add(fine.a.mul(0.85));
+    const shoulder = smoothstep(3.49, 3.99, edge.add(fine.r.mul(0.16)));
+    const tar = mix(color(0x505257), color(0x97866c), shoulder).mul(roadGrit);
+    const gold = mix(color(0xdd902a), color(0xffc03d), sin(station.mul(0.39)).mul(0.22).add(0.51));
+    const paint = mix(gold, color(0xfff4d9), border);
+    const light = this.sunlight;
+    this.road.colorNode = mix(
+      tar.mul(light),
+      paint.mul(light.mul(0.47).add(0.38)),
+      lines.max(border).mul(worn).mul(patch.b.oneMinus()),
+    );
+  }
+
   update(metres: number, t: number) {
     this.time.value = t;
     const d = 149 + t * 3.3;

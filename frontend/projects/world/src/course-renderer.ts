@@ -4776,6 +4776,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.canyon) Object.assign(materials, this.canyon.materials);
     // Moving meshes share the original vertex paint. World-space grit belongs on static terrain.
     const vehiclePaint = materials['Land'];
+    this.yosemite?.pave(detail);
     this.landscape?.surface(materials, detail);
     // Only the shared daylight road and explicitly supported custom surfaces
     // participate. Animated light and street lamps already own their shadows.
