@@ -1,9 +1,7 @@
 {
   "light": "alpine",
   "side": "both",
-  "models": [
-    "fir",
-    "raceflags",
-    "fern"
-  ]
+  "models": ["fir", "fern"],
+  "skip": [[0, 2190], [9690, 10150], [10870, 11265], [11450, 12375]],
+  "until": {"fir": 9550}
 }

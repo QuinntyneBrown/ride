@@ -2,7 +2,8 @@
 import math
 from arenberg import beam
 from iten_landmarks import site, pictured, picture
-from worldkit import Painted, lin
+from worldkit import Painted, lin, smooth
+import zoncolan_landmarks as features
 
 PROFILE=[[0, 520], [1150, 557], [2150, 631], [2990, 686], [3900, 817], [4570, 947], [4910, 1022], [5220, 1093], [6300, 1240], [7570, 1408], [8800, 1547], [9700, 1631], [10380, 1684], [10910, 1728], [11400, 1756], [12180, 1802], [12375, 1810]]
 
@@ -12,7 +13,9 @@ def elevation(d):
     return PROFILE[-1][1]
 
 def heading(d):
-    return (.56+1.41*max(0,min(1,(d-8800)/1400)))*math.tanh(2.40*math.sin((d-410)/365))+.14*math.sin(d/103)
+    # Spread the last three traverses apart. The former 1.97 rad swing put
+    # the finish directly over the galleries despite 160 m of vertical rise.
+    return (.56+.99*max(0,min(1,(d-8800)/1400)))*math.tanh(2.40*math.sin((d-410)/365))+.14*math.sin(d/103)
 
 def route(course,theme,bc):
     stages=bc.stages(course['plan']);length=stages[-1]['to'];rows=[];x=y=0
@@ -24,12 +27,14 @@ def route(course,theme,bc):
 
 def ground(d,v):
     bench=21 if d<2300 or 9450<d<10250 or d>11800 else 4
+    # Let all five cows stand on a single shelf above the guardrail.
+    bench += 8*smooth(10800,10888,d)*(1-smooth(11240,11340,d))
     e=max(0,abs(v)-bench)
     fall=-.34 if v<0 else .32
     # The final switchback looks back along the uphill bank. Round it over
     # into an open ridge before it can hide the skyline above the spectators.
     fall-=.52*min(1,max(0,(d-11100)/700))*min(1,max(0,(v-20)/55))
-    return elevation(d)-.24+e*fall+min(1,e/15)*(1+e*.035)*math.sin(d/39+v/14)*math.cos(d/73-v/16)
+    return elevation(d)-.17+e*fall-28*smooth(35,65,abs(v)) - 180*smooth(62,106,abs(v))+min(1,e/15)*(1+e*.035)*math.sin(d/39+v/14)*math.cos(d/73-v/16)
 
 def road(r,st,length,col,bc):
     m=bc.Builder('ZoncolanAsphalt','terrain');m.colours=[];m.uvs=[]
@@ -42,8 +47,8 @@ def land(r,col,theme,bc):
     m=bc.Builder('CarnicPasture','terrain');m.colours=[];m.uvs=[];last=None
     for i in range(0,len(r.s),3):
         d=r.s[i]['d'];row=[]
-        for v in (-180,-85,-40,-15,-5,-3,0,3,5,15,40,85,150):
-            n=max(-32,min(v,32));x,y,_=r.at(i,n);y+=v-n;row.append((x,y,ground(d,v)))
+        for v in (-105,-77,-64,-40,-20,-12,-5,-3,0,3,5,12,20,40,64,77,105):
+            x,y,_=r.at(i,v);row.append((x,y,ground(d,v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
                 pts=(a,e,c,b);picture(m,pts,[(x/9,y/9) for x,y,z in pts])
@@ -104,36 +109,7 @@ def scenery(k):
         panel(chalk,pts,((j%4)/4,0,(j%4+1)/4,1))
     for j,start in enumerate((9730,9890,10062)):
         length=(50,58,72)[j]
-        # Barrel vault and stone portals follow the road grade on every four-metre span.
-        for off in range(0,length,4):
-            d=start+off;e=min(d+4,start+length)
-            for n in range(13):
-                a=n*math.pi/13;b=(n+1)*math.pi/13
-                pts=[k.road.pos(t,3.23*math.cos(v),2.53+3.23*math.sin(v)) for t,v in ((d,a),(e,a),(e,b),(d,b))]
-                tint=slate if n%3 else stone;art.face(pts,(tint,)*4)
-            # A grassy rock cut covers the barrel. The road remains clear inside the vault.
-            for side in (-1,1):
-                bench=[(3.89,-.42),(3.94,2.52),(3.27,4.62),(1.44,5.98),(0,6.32)]
-                for n,((v1,z1),(v2,z2)) in enumerate(zip(bench,bench[1:])):
-                    pts=[k.road.pos(t,side*v,z) for t,v,z in ((d,v1,z1),(e,v1,z1),(e,v2,z2),(d,v2,z2))]
-                    c=stone if n<2 else green;art.face(pts,(c,)*4);art.face(pts[::-1],(c,)*4)
-                wall=[k.road.pos(t,side*v,z) for t,v,z in ((d,3.94,2.52),(e,3.94,2.52),(e,11,-.34),(d,11,-.34))]
-                art.face(wall,(stone,stone,green,green));art.face(wall[::-1],(green,green,stone,stone))
-            for side in (-1,1):
-                pts=[k.road.pos(t,side*3.23,z) for t,z in ((d,-.19),(e,-.19),(e,2.53),(d,2.53))]
-                art.face(pts,(stone,slate,slate,stone));art.face(pts[::-1],(stone,slate,slate,stone))
-                if off%12==0:
-                    pts=[k.road.pos(t,side*3.16,z) for t,z in ((d,.47),(e,.47),(e,2.38),(d,2.38))]
-                    panel(mural,pts,(j/3,0,(j+1)/3,1))
-            if off%12==0:
-                at,h=site(k,d);art.box(at(0,0,5.53),(1.2,.41,.088),h,cream)
-        for d in (start,start+length):
-            at,h=site(k,d)
-            for n in range(15):
-                a=n*math.pi/15;b=(n+1)*math.pi/15
-                pts=[at(-.1,r*math.cos(v),2.53+r*math.sin(v)) for r,v in ((3.21,a),(3.97,a),(3.97,b),(3.21,b))]
-                art.face(pts,(stone,cream,cream,stone))
-            for side in (-1,1):art.box(at(0,side*3.62,-.3),(1.32,.75,2.93),h,stone)
+        features.gallery(k,art,mural,panel,j,start,length)
     for j,d in enumerate(range(11860,12350,26)):
         v=(1 if j%2 else -1)*(9+j%4*2.7);at,h=site(k,d,v);lift=ground(d,v)-elevation(d)
         art.box(at(0,0,lift),(3.4,2.92,1.05),h,[cream,pink,green][j%3]);art.roof(at(0,0,lift+1.04),3.7,3.1,1.28,h,[red,cream,pink][j%3])
