@@ -1,0 +1,8 @@
+{
+  "light": "desert",
+  "side": "both",
+  "models": [
+    "sandstone",
+    "tussock"
+  ]
+}
