@@ -1,0 +1,9 @@
+{
+  "light": "marine",
+  "side": "both",
+  "models": [
+    "olive",
+    "sandstone",
+    "agave"
+  ]
+}
