@@ -1,0 +1,13 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "snowrock",
+    "granite",
+    "chevron",
+    "fir"
+  ],
+  "until": {
+    "fir": 7390
+  }
+}
