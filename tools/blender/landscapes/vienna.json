@@ -1,0 +1,14 @@
+{
+  "light": "dusk",
+  "side": "both",
+  "models": [
+    "paris",
+    "planter",
+    "neoclassic"
+  ],
+  "lap": 5300,
+  "widths": [
+    14.6,
+    11
+  ]
+}
