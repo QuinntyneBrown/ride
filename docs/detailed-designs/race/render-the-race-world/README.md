@@ -2444,6 +2444,8 @@ Preserve the earlier graded pavement lettering, sea to the right and sequence of
 | Siwash Rock, 4.48 km | Real 03, 09, 12 and 14. Games 01 and 05. | A solitary tree leans over a weathered sea stack with a narrow base amid surf and boulders. Waves rise and fall below the basalt cliff on the other side of the path. |
 | Lions Gate Bridge, 5.91 km | Real 02, 04–06, 10, 11, 13 and 15. Games 02, 03 and 05. | The green lattice suspension towers, stiffening truss and vertical hangers grow over the rider on the closing sprint; mountains show through the open steelwork. |
 
+Use a low coastal sun over cool water. Blend wave normals and the reflected sky with a single shared, reduced-resolution reflection above Low detail. Low keeps animated highlights and skips the extra pass. Model ferns, flowering ground cover and cedar trunks beside the shaded path. Seat Brockton Light on a rocky headland and light the lantern and bridge. Shape the hulls, rigging, sails and freight stacks in batches that move with the existing boat and freighter.
+
 Give the suspension deck depth, carry its cable down to the anchored ends and brace both tower legs. Use paired crossed cutouts for the red cedars and original cliff surface artwork. Batch rocks and rough stone coping in culled road sections. Update the boom, ship and tidal wash from ride time and release all textures, meshes and animation state on exit. Retain the existing bend comparison alongside six matched views. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Great St Bernard Pass (#2216)
