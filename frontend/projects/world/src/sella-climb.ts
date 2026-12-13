@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   Color,
@@ -275,16 +276,11 @@ export class SellaClimb {
       y = 2470;
       w = Math.min(1, (1 - Math.abs(metres - 7290) / 92) * 1.5);
     } else return;
-    const r = this.course.place(metres, 0, this.pose),
-      dx = x - r.x,
-      dz = z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.1 * dx) / len - camera.x) * w;
-    camera.z += (r.z - (5.1 * dz) / len - camera.z) * w;
-    camera.y += (r.y + 2.36 - camera.y) * w;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-    ahead.y += (r.y + 2.36 + (19 * (y - r.y - 2.36)) / (len + 5.1) - 0.75 - ahead.y) * w;
+    const r = this.course.place(metres, 0, this.pose);
+    this.focus.x = x;
+    this.focus.y = y;
+    this.focus.z = z;
+    aimAtLandmark(camera, ahead, r, this.focus, w, 0, 2.36, 5.1, 19);
   }
   report() {
     return this.reads;

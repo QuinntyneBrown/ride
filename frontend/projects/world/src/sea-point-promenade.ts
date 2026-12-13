@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   DoubleSide,
   Group,
@@ -232,17 +233,12 @@ export class SeaPointPromenade {
       z = lion < table ? 1080 : 1750;
       w = Math.min(1, (1 - Math.min(lion, table) / 120) * 1.4);
     }
-    const r = this.course.place(metres, 0, this.station),
-      dx = x - r.x,
-      dz = z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.1 * dx) / len - camera.x) * w;
-    camera.z += (r.z - (5.1 * dz) / len - camera.z) * w;
+    const r = this.course.place(metres, 0, this.station);
+    this.target.x = x;
+    this.target.y = y;
+    this.target.z = z;
     const eye = view && (view[0] === 690 || view[0] === 1130) ? 3.5 : 2.38;
-    camera.y += (r.y + eye - camera.y) * w;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-    ahead.y += (r.y + eye + (19 * (y - r.y - eye)) / (len + 5.1) - 1.35 - ahead.y) * w;
+    aimAtLandmark(camera, ahead, r, this.target, w, 0, eye, 5.1, 19);
   }
   report() {
     return this.reads;

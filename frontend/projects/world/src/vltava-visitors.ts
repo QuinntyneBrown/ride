@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -226,15 +227,7 @@ export class VltavaVisitors {
     const f = Math.min(1, (1 - Math.abs(metres - s[0]) / 78) * 1.58),
       r = this.course.place(metres, 0, this.p),
       t = this.course.place(s[1], s[2], this.q);
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.3 * dx) / len - camera.x) * f;
-    camera.z += (r.z - (5.3 * dz) / len - camera.z) * f;
-    camera.y += (r.y + 2.44 - camera.y) * f;
-    ahead.x += (r.x + (13.8 * dx) / len - ahead.x) * f;
-    ahead.z += (r.z + (13.8 * dz) / len - ahead.z) * f;
-    ahead.y += (r.y + 2.44 + (19.1 * (t.y + s[3] - r.y - 2.44)) / (len + 5.3) - ahead.y) * f;
+    aimAtLandmark(camera, ahead, r, t, f, s[3], 2.44, 5.3, 19.1);
   }
   report() {
     return this.readings;

@@ -29,6 +29,11 @@ import {
   okinawaCourseMap,
   overseasCourseMap,
   penllechCourseMap,
+  provenceCourseMap,
+  romeCourseMap,
+  saguaroCourseMap,
+  sellaCourseMap,
+  southbeachCourseMap,
 } from './fixtures/course';
 import { cliffsideCoast, effortCourses } from './fixtures/race-effort';
 import {
@@ -125,6 +130,11 @@ for (const [map, aims] of [
   [okinawaCourseMap, [80, 110]],
   [overseasCourseMap, [60, 120]],
   [penllechCourseMap, [60, 80]],
+  [provenceCourseMap, [82, 95]],
+  [romeCourseMap, [80, 120]],
+  [saguaroCourseMap, [80, 105]],
+  [sellaCourseMap, [85, 90]],
+  [southbeachCourseMap, [85, 95]],
 ] as const) {
   test(
     map.name + ' matches pedal turns to measured cadence and holds on coasting',
@@ -222,6 +232,30 @@ for (const [, map, , , offset, points] of effortCourses) {
     'pikeplace',
     'playground',
     'poggio',
+    'prague',
+    'prairie',
+    'prospect',
+    'provence',
+    'pueblos',
+    'quebec',
+    'redoute',
+    'rome',
+    'route66',
+    'saguaro',
+    'sambadrome',
+    'santamonica',
+    'seapoint',
+    'sella',
+    'sellaronda',
+    'serpentine',
+    'sevensisters',
+    'sfhills',
+    'shibuya',
+    'silverstone',
+    'skye',
+    'songkran',
+    'southbeach',
+    'stampede',
   ].includes(map.world);
   const raisedView =
     fixedChase ||
@@ -253,6 +287,41 @@ for (const [, map, , , offset, points] of effortCourses) {
             const boardBox = (await race.board.boundingBox())!;
             expect.soft(glow! * 1024).toBeGreaterThan(powerBox.x + powerBox.width);
             expect.soft(glow! * 1024).toBeLessThan(boardBox.x);
+          }
+          if (map.world === 'sambadrome' && motion === 'no-preference') {
+            const across = await worldRide.coursePose('acrossRunway');
+            expect(across).not.toBeNull();
+            expect.soft(across!, 'costume clearance at ' + metres + ' m').toBeLessThanOrEqual(4.5);
+          }
+          if (map.world === 'pueblos' && motion === 'no-preference' && metres === 3420) {
+            const keep = await worldRide.coursePose('zaharaRoofY');
+            const bar = (await race.bar.boundingBox())!;
+            expect(keep).not.toBeNull();
+            expect
+              .soft(keep! * 768, 'Zahara above the village')
+              .toBeGreaterThan(bar.y + bar.height + 12);
+          }
+          if (
+            motion === 'no-preference' &&
+            ((map.world === 'serpentine' && metres === 4522) ||
+              (map.world === 'skye' && metres >= 6332 && metres <= 6335) ||
+              (map.world === 'songkran' && metres === 9304.5) ||
+              (map.world === 'stampede' && metres === 4552))
+          ) {
+            const x = await worldRide.coursePose('sideLandmarkX');
+            expect(x).not.toBeNull();
+            const powerBox = (await race.power.boundingBox())!;
+            const standings = (await race.board.boundingBox())!;
+            expect
+              .soft(x! * 1024, 'landmark beside the rider')
+              .toBeGreaterThan(powerBox.x + powerBox.width);
+            expect.soft(x! * 1024, 'landmark beside the rider').toBeLessThan(standings.x);
+            if (map.world === 'skye') {
+              expect(await worldRide.coursePose('cascadeArea')).toBeGreaterThanOrEqual(0.015);
+            }
+            if (map.world === 'serpentine' || map.world === 'skye') {
+              expect.soft(x! * 1024 - 512, 'clear of the jersey').toBeGreaterThanOrEqual(115);
+            }
           }
           if (map.world === 'lisbon') {
             const lateral = await worldRide.coursePose('acrossAlfama');

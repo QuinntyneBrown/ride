@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | chuckwagon track | 4400 m | 0.12 km to 0.95 km | 120.81 | 119.97 | 9.8 ms | 28.8 ms | 139 |
 
 Reproduce from the frontend workspace with `npm run perf -- stampede-tablet --headed`.
+
+## Rider and camera review (#2607)
+
+The first wider view showed the bike but lost the horses as they came alongside. The camera now holds the chuckwagon team at 4,552 m. Reduced motion keeps the view down the track. The parade float, team and midway still follow the ride clock.
+
+Compare the [course brief](../../worlds/stampede/README.md), [credited photographs and game views](../../worlds/stampede/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=82wXF2yiLnc). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2607-before-opening.jpg) | [After](2607-after-opening.jpg) |
+| Busy section near 4,540 m | [Before](2607-before-busy.jpg) | [After](2607-after-busy.jpg) |
+| First work interval | [Before](2607-before-effort.jpg) | [After](2607-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
@@ -299,17 +300,9 @@ export class SevenSistersDowns {
       site.z = -34;
       site.y = 49;
     }
-    const dx = site.x - p.x,
-      dz = site.z - p.z;
-    const len = Math.max(1, Math.hypot(dx, dz));
     const u = Math.min(1, (60 - Math.abs(metres - v[0])) / 22),
       w = u * u * (3 - 2 * u);
-    camera.x += (p.x - (5.0 * dx) / len - camera.x) * w;
-    camera.z += (p.z - (5.0 * dz) / len - camera.z) * w;
-    camera.y += (p.y + 2.55 - camera.y) * w;
-    ahead.x += (p.x + (14 * dx) / len - ahead.x) * w;
-    ahead.z += (p.z + (14 * dz) / len - ahead.z) * w;
-    ahead.y += (p.y + 1.75 + (19 * (site.y + v[3] - p.y - 2.55)) / (len + 5) - ahead.y) * w;
+    aimAtLandmark(camera, ahead, p, site, w, v[3], 2.55, 5, 19);
   }
   report() {
     return this.state;

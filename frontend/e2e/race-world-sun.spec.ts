@@ -4,10 +4,244 @@ import {
   blackpoolCourseMap,
   docklandsCourseMap,
   ibizaCourseMap,
+  edinburghCourseMap,
+  engadinCourseMap,
+  etnaCourseMap,
+  fensCourseMap,
+  fishhillCourseMap,
+  fujiCourseMap,
+  furkaCourseMap,
+  galibierCourseMap,
+  gardenaCourseMap,
+  graniteCourseMap,
+  kwaremontCourseMap,
+  nottingHillCourseMap,
+  pamplonaCourseMap,
+  pikeplaceCourseMap,
+  playgroundCourseMap,
+  poggioCourseMap,
+  pragueCourseMap,
+  prospectCourseMap,
+  provenceCourseMap,
+  pueblosCourseMap,
+  quebecCourseMap,
+  redouteCourseMap,
+  romeCourseMap,
+  route66CourseMap,
+  saguaroCourseMap,
+  sambadromeCourseMap,
+  santamonicaCourseMap,
+  seaPointCourseMap,
+  sellaCourseMap,
+  serpentineCourseMap,
+  sevenSistersCourseMap,
+  sfhillsCourseMap,
   zoncolanOvaroCourseMap,
 } from './fixtures/course';
+import { prairieCourseMap } from './fixtures/race-effort';
 import { enterCourse } from './fixtures/landmarks';
 import { expect, test } from './fixtures/test';
+
+// Check the actual rider and projected strip against the surface heights in the
+// course meshes, in millimetres above the route used to calculate grade.
+for (const [map, samples] of [
+  [
+    edinburghCourseMap,
+    [
+      [80, 90],
+      [2570, 90],
+    ],
+  ],
+  [
+    engadinCourseMap,
+    [
+      [80, 70],
+      [12820, 70],
+    ],
+  ],
+  [
+    etnaCourseMap,
+    [
+      [80, 92],
+      [10750, 92],
+    ],
+  ],
+  [
+    fensCourseMap,
+    [
+      [80, 65],
+      [10720, 65],
+    ],
+  ],
+  [
+    fishhillCourseMap,
+    [
+      [80, 95],
+      [3720, 95],
+    ],
+  ],
+  [
+    fujiCourseMap,
+    [
+      [80, 95],
+      [12910, 95],
+    ],
+  ],
+  [
+    furkaCourseMap,
+    [
+      [80, 95],
+      [12280, 95],
+    ],
+  ],
+  [
+    galibierCourseMap,
+    [
+      [80, 95],
+      [18420, 95],
+    ],
+  ],
+  [
+    gardenaCourseMap,
+    [
+      [80, 95],
+      [5430, 95],
+    ],
+  ],
+  [
+    graniteCourseMap,
+    [
+      [80, 65],
+      [6240, 65],
+    ],
+  ],
+  [
+    kwaremontCourseMap,
+    [
+      [80, 90],
+      [14120, 90],
+    ],
+  ],
+  [
+    nottingHillCourseMap,
+    [
+      [80, 72],
+      [3090, 72],
+    ],
+  ],
+  [
+    pamplonaCourseMap,
+    [
+      [80, 60],
+      [5020, 60],
+    ],
+  ],
+  [
+    pikeplaceCourseMap,
+    [
+      [80, 63],
+      [3380, 63],
+    ],
+  ],
+  [
+    playgroundCourseMap,
+    [
+      [80, 57],
+      [890, 57],
+    ],
+  ],
+  [
+    poggioCourseMap,
+    [
+      [80, 55],
+      [4820, 55],
+    ],
+  ],
+  [pragueCourseMap, [[80, 80]]],
+  [prairieCourseMap, [[80, 60]]],
+  [prospectCourseMap, [[80, 60]]],
+  [provenceCourseMap, [[80, 65]]],
+  [pueblosCourseMap, [[80, 64]]],
+  [
+    quebecCourseMap,
+    [
+      [80, 140],
+      [4630, 210],
+      [11242.5, 210],
+    ],
+  ],
+  [redouteCourseMap, [[80, 80]]],
+  [romeCourseMap, [[80, 120]]],
+  [route66CourseMap, [[80, 94]]],
+  [saguaroCourseMap, [[80, 100]]],
+  [
+    sambadromeCourseMap,
+    [
+      [351, 100],
+      [2218, 100],
+      [4084, 100],
+      [5951, 100],
+    ],
+  ],
+  [santamonicaCourseMap, [[80, 80]]],
+  [
+    seaPointCourseMap,
+    [
+      [80, 120],
+      [1940, 120],
+    ],
+  ],
+  [
+    sellaCourseMap,
+    [
+      [80, 110],
+      [9740, 110],
+    ],
+  ],
+  [
+    serpentineCourseMap,
+    [
+      [80, 90],
+      [4510, 90],
+    ],
+  ],
+  [
+    sevenSistersCourseMap,
+    [
+      [100, 95],
+      [5450, 95],
+    ],
+  ],
+  [
+    sfhillsCourseMap,
+    [
+      [100, 100],
+      [6720, 100],
+    ],
+  ],
+] as const) {
+  test(
+    map.name + ' keeps the tyres and shadow on the paving',
+    async ({ api, bluetooth, page, worldRide }) => {
+      await enterCourse(map, 0, { api, bluetooth, page, worldRide });
+      for (const [metres, millimetres] of samples) {
+        await worldRide.startAt(metres);
+        await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+        const tyre = await worldRide.coursePose('tyreAboveRoute');
+        const strip = await worldRide.coursePose('shadowAboveRoute');
+        expect(tyre).not.toBeNull();
+        expect(strip).not.toBeNull();
+        expect
+          .soft(Math.abs(tyre! * 1000 - millimetres), 'wheel gap at ' + metres)
+          .toBeLessThan(20);
+        expect.soft(strip! * 1000, 'shadow above paving at ' + metres).toBeGreaterThan(millimetres);
+        expect
+          .soft(strip! * 1000, 'shadow near paving at ' + metres)
+          .toBeLessThan(millimetres + 65);
+      }
+    },
+  );
+}
 
 // L2-166 AC16. These night courses have a directional light and no street lamp layout.
 for (const map of [austinCourseMap, blackpoolCourseMap]) {

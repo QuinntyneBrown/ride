@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Birling Gap and the lighthouse approach | 5410 m | 0.12 km to 0.95 km | 120.23 | 119.98 | 9.9 ms | 22.9 ms | 62 |
 
 Reproduce from the frontend workspace with `npm run perf -- sevensisters-tablet --headed`.
+
+## Rider and camera review (#2600)
+
+The upward turn at the cottages hid the tyre. The course also varied the camera distance with the bends across the downs. Holding a constant horizontal distance under reduced motion keeps the view steady above the cliff edge at Birling Gap.
+
+Compare the [course brief](../../worlds/sevensisters/README.md), [credited photographs and game views](../../worlds/sevensisters/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=tGf0Cs9jdNs). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2600-before-opening.jpg) | [After](2600-after-opening.jpg) |
+| Busy section near 5,450 m | [Before](2600-before-busy.jpg) | [After](2600-after-busy.jpg) |
+| First work interval | [Before](2600-before-effort.jpg) | [After](2600-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

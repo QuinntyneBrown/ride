@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | rowing boats and Serpentine Bridge | 4480 m | 0.12 km to 0.95 km | 120.35 | 119.97 | 10.1 ms | 35.2 ms | 123 |
 
 Reproduce from the frontend workspace with `npm run perf -- serpentine-tablet --headed`.
+
+## Rider and camera review (#2599)
+
+The old view cut into the wheel on the first approach. The first adjustment lost the boat as the rider drew level. The camera now follows the rower at 4,522 m with the wheel still visible above the route.
+
+Compare the [course brief](../../worlds/serpentine/README.md), [credited photographs and game views](../../worlds/serpentine/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=AzMfEL1dRGQ). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2599-before-opening.jpg) | [After](2599-after-opening.jpg) |
+| Busy section near 4,510 m | [Before](2599-before-busy.jpg) | [After](2599-after-busy.jpg) |
+| First work interval | [Before](2599-before-effort.jpg) | [After](2599-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

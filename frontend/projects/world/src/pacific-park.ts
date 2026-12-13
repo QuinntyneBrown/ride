@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   Color,
@@ -256,15 +257,7 @@ export class PacificPark {
     const w = Math.min(1, (1 - Math.abs(metres - anchor) / 55) * 1.65);
     const r = this.course.place(metres, 0, this.rider),
       t = this.course.place(target, lane, this.sampled);
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    camera.x += (r.x - (5.1 * dx) / len - camera.x) * w;
-    camera.z += (r.z - (5.1 * dz) / len - camera.z) * w;
-    camera.y += (r.y + 2.4 - camera.y) * w;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-    ahead.y += (r.y + 2.4 + (19 * (t.y + lift - r.y - 2.4)) / (len + 5.1) - ahead.y) * w;
+    aimAtLandmark(camera, ahead, r, t, w, lift, 2.4, 5.1, 19);
   }
   report() {
     return this.reads;

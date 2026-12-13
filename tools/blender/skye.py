@@ -115,9 +115,40 @@ def scenery(k):
                 for yaw in (h,h+1.44):
                     dx=w*math.cos(yaw);dy=w*math.sin(yaw);u=i%2*.5;v=(1-i//2)*.5
                     picture(flora,((x-dx,y-dy,z),(x+dx,y+dy,z),(x+dx,y+dy,z+ht),(x-dx,y-dy,z+ht)),((u+.003,v+.003),(u+.497,v+.003),(u+.497,v+.497),(u+.003,v+.497)))
-    # The burn cuts the bank below the road. The relief sits on the far rock lip.
+    # Face across the burn toward the lane. Fold the pool out below the
+    # cascade and turn the rock lip back into the hillside above it.
     pool=pictured(k,'FairyPools');at,h=site(k,6331,-9.7)
-    uv(pool,[at(a,v,z) for a,v,z in ((-4,-4,-2.6),(-4,4,-2.6),(1.1,4,1.3),(1.1,-4,1.3))])
+    # Texture height, metres toward the road, height above the road.
+    profile=((0,4.8,-.56),(.24,1.7,-.5),(.37,.3,-.36),(.62,-.15,1.04),(.8,-.4,2.28),(1,-2,2.74))
+    last=None
+    for v,near,z in profile:
+        row=[]
+        for i in range(9):
+            u=i/8
+            ledge=.55*math.cos(i*1.56)+.14*math.sin(7*v+i)
+            row.append((at(9.8*(.5-u),near+ledge,z+max(0,v-.45)*ledge),(u,v)))
+        if last:
+            for a,b,c,e in zip(last,last[1:],row[1:],row):
+                picture(pool,(a[0],b[0],c[0],e[0]),(a[1],b[1],c[1],e[1]))
+        last=row
+    # Blend the cascade into the moor with gabbro and heather from the
+    # existing atlas. Recess the upper ridge and overlap the near ledges.
+    def outcrop(x,near,base,width,height,kind=3):
+        u,v=kind%2*.5,(1-kind//2)*.5
+        coords=((u+.003,v+.003),(u+.497,v+.003),(u+.497,v+.497),(u+.003,v+.497))
+        tilt=.18*width*math.sin(x)
+        picture(flora,(at(x+width,near+tilt,base),at(x-width,near-tilt,base),
+                       at(x-width,near-tilt-.65,base+height),at(x+width,near+tilt-.65,base+height)),coords)
+    for side in (-1,1):
+        outcrop(side*6.1,-1.9,-2.8,4.2,6.2)
+        outcrop(side*5.7,-.7,.8,2.9,2.45,0 if side>0 else 1)
+        outcrop(side*5.65,.85,-2.9,3,4.9)
+        outcrop(side*4.9,2.6,-2,2.25,2.8)
+        outcrop(side*5.6,3.7,-.8,1.75,1.8,2)
+        outcrop(side*4.8,4.45,-1.2,1.9,1.25)
+    for j in range(-1,2):
+        outcrop(j*4.3,-4,-2.8,4.1,5.8)
+        outcrop(j*3.8,-3.4,1.7,2.6,1.58+.26*math.sin(j*5),j%2)
     for s in (-1,1):
         at,h=site(k,6338,s*2.68)
         for j in (-3,0,3):art.box(at(j,0,-.21),(.17,.17,1.04),h,wood)

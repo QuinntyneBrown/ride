@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Becketts, Chapel and Hangar Straight | 3090 m | 0.12 km to 0.95 km | 120.37 | 120.00 | 9.7 ms | 17.3 ms | 38 |
 
 Reproduce from the frontend workspace with `npm run perf -- silverstone-tablet --headed`.
+
+## Rider and camera review (#2603)
+
+The camera facing the grandstands left too little space below the bike at Becketts. The revised view shows the wheels, their shadow and the painted kerb on the approach to Hangar Straight.
+
+Compare the [course brief](../../worlds/silverstone/README.md), [credited photographs and game views](../../worlds/silverstone/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=epINSdhKmhM). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2603-before-opening.jpg) | [After](2603-after-opening.jpg) |
+| Busy section near 3,180 m | [Before](2603-before-busy.jpg) | [After](2603-after-busy.jpg) |
+| First work interval | [Before](2603-before-effort.jpg) | [After](2603-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

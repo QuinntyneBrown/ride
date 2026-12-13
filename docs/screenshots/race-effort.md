@@ -73,6 +73,22 @@ After the first adjustment 21 checks passed. The tyre still reached 610 px on Ff
 
 The Old Town prompt still covered the bike with the route clear. The [scenery test](../../frontend/e2e/race-scenery.spec.ts) checks the rider, Power and interval with and without a refused key. At 1024 × 768 the panel now sits between Power and the interval.
 
+## Prague through Santa Monica Pier
+
+The starting grid put the tyre 648 to 653 px down the tablet on eleven courses. At Santa Monica the grid cleared the panel but the tyre reached 712 px at 8,490 m. The first camera adjustment brought the rider back into view but left a kiosk in front of the bike in Québec and feathers in front of it in Rio. Turning around the rider and keeping the eye inside the parade line cleared both. At Zahara the wider lens also keeps the tower below the race bar.
+
+All 24 camera checks passed in the two motion modes along with 25 landmark checks and 12 stage and audio checks. The cadence checks covered Provence at 82 and 95 rpm, Rome at 80 and 120 rpm and Saguaro at 80 and 105 rpm.
+
+The [contact checks](../../frontend/e2e/race-world-sun.spec.ts) failed on all twelve courses before correcting the surface height. They now pass on the raised road meshes, including both laps over the Dufferin deck and all four passes along the Rio runway. Independent rider feedback and moving tablet measurements remain pending.
+
+## Sea Point through Calgary Stampede
+
+All 24 original camera checks failed. With landmark views, the tyre reached 680 px at the Sea Point lighthouse and 772 px below the top of the screen near Passo Sella on Sella Ronda. In reduced motion all twelve views still moved toward the local landmark. The revised camera follows the road under reduced motion and turns around the cyclist in normal motion. On Seven Sisters the follow distance takes account of the curves across the downs.
+
+At Corvara, repeated points behind the starting line left just 29 cm between the eye and the bike. A reversal after 12 m put a barrier across the rider. The [starting straight check](../../frontend/e2e/race-world-sellaronda.spec.ts) now covers the first 40 m in 4 m steps plus the finish. The rebuilt loop preserves all 17 stages, the 11.65 km length, 364 m of climbing and every elevation sample.
+
+The first pass lost the subjects at the Serpentine, Fairy Pools, Songkran and Stampede when the rider drew level. The camera now holds each subject between the panels, leaving the boat and the falls clear of the jersey. Both camera modes passed for all twelve courses. The five raised-road checks, twelve stage and audio checks, twelve moving landmark tests and cadence checks for Passo Sella and South Beach passed. Independent feedback and moving tablet measurements remain pending.
+
 ## Moving tablet samples
 
 Each section starts with a new race and the loaded course, scenery and cyclist. The simulated bike reports resistance 18 and 90 rpm every 500 ms. The [benchmark](../../frontend/e2e/perf/course-tablet.ts) waits for forward movement, warms up for nine seconds and then measures 60 seconds. The host uses Windows ARM64 and an Adreno X1-85 at 60 Hz. Chromium runs headed with 4× CPU throttling, trace recording off, Low/WebGL 2 and a 1024 × 768 touch viewport at DPR 1. CPU throttling leaves the host GPU at native speed.

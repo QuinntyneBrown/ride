@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | allegorical float and bateria | 282 m | 0.12 km to 0.95 km | 120.19 | 119.73 | 10.1 ms | 47.8 ms | 121 |
 
 Reproduce from the frontend workspace with `npm run perf -- sambadrome-tablet --headed`.
+
+## Rider and camera review (#2594)
+
+The original view lost the cyclist while looking up at the macaw. The first adjustment still swung behind the costumes at 351 m. Following the runway holds the camera inside the dancers. The [intermediate view](2594-before-surface.jpg) exposed the next problem. The runway was 10 cm above the course profile, hiding the bottom of the wheels and the shadow. The bike and projection now follow the concrete on all four passes.
+
+Compare the [course brief](../../worlds/sambadrome/README.md), [credited photographs and game views](../../worlds/sambadrome/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=FqnfTPBj9X4). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2594-before-opening.jpg) | [After](2594-after-opening.jpg) |
+| Busy section near 340 m | [Before](2594-before-busy.jpg) | [After](2594-after-busy.jpg) |
+| First work interval | [Before](2594-before-effort.jpg) | [After](2594-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

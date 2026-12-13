@@ -378,15 +378,63 @@ export function parseCourse(value: unknown): CourseFile {
   return file as CourseFile;
 }
 
+// Metres above the route centre line, as built by each Blender road builder.
+// These are rendering offsets only. The workout still follows the original profile.
+type Paving = number | ((distanceFromCentre: number) => number);
+
+function crown(centre: number, edge: number, width: number, flat = 0) {
+  const slope = (centre - edge) / (width - flat);
+  return (distance: number) => centre - slope * Math.max(0, Math.min(distance, width) - flat);
+}
+
+const alpineRoad = crown(0.095, 0.006, 4.1);
+const paving = new Map<string, Paving>([
+  ['edinburgh', crown(0.09, -0.03, 7.45)],
+  ['engadin', (distance) => 0.07 - 0.006 * distance],
+  ['etna', crown(0.092, 0.034, 5.38, 0.075)],
+  ['fens', crown(0.065, 0.015, 2.28)],
+  ['fishhill', crown(0.095, 0.012, 4.3)],
+  ['fuji', crown(0.095, 0.006, 5.2)],
+  ['furka', alpineRoad],
+  ['galibier', alpineRoad],
+  ['gardena', alpineRoad],
+  ['granite', crown(0.065, 0.01, 3.05)],
+  ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
+  ['nottinghill', 0.072],
+  ['pamplona', 0.06],
+  ['pikeplace', 0.063],
+  ['playground', 0.057],
+  ['poggio', 0.055],
+  ['prague', 0.08],
+  ['prairie', 0.06],
+  ['prospect', 0.06],
+  ['provence', 0.065],
+  ['pueblos', 0.064],
+  ['quebec', 0.14],
+  ['redoute', 0.08],
+  ['rome', 0.12],
+  ['route66', 0.094],
+  ['saguaro', 0.1],
+  ['sambadrome', 0.1],
+  ['santamonica', 0.08],
+  ['seapoint', 0.12],
+  ['sella', crown(0.11, 0.06, 3.85)],
+  ['serpentine', 0.09],
+  ['sevensisters', 0.095],
+  ['sfhills', 0.1],
+]);
+
 /** The road of a course, asked by the ride's clock and by metres along it. */
 export class Course {
   readonly length: number;
   readonly duration: number;
   readonly stages: readonly CourseStage[];
+  readonly pavement: Paving;
   private readonly points: readonly number[];
   private readonly count: number;
 
   constructor(readonly file: CourseFile) {
+    this.pavement = paving.get(file.id) ?? 0;
     this.length = file.lengthMetres;
     this.duration = file.durationSeconds;
     this.stages = file.stages;
@@ -415,6 +463,18 @@ export class Course {
   /** The last metre of road, past the finish line. */
   get end(): number {
     return (this.count - 1 - this.file.startIndex) * this.file.step;
+  }
+
+  /** Surface for the bike and its shadow, independent of the ride's gradient. */
+  pavedPlace(metres: number, lane: number, into: CoursePlace): CoursePlace {
+    const p = this.place(metres, lane, into);
+    p.y += typeof this.pavement === 'number' ? this.pavement : this.pavement(Math.abs(lane));
+    if (this.file.id === 'quebec') {
+      const d = metres % 6612.5;
+      // Terrasse Dufferin's timber deck is 7 cm above the setts on both laps.
+      if (d >= 4490 && d < 4892) p.y += 0.07;
+    }
+    return p;
   }
 
   /** The gradient at `metres`, in percent: positive climbs. */

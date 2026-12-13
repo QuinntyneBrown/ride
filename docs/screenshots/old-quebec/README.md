@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Dufferin gazebos and river ferry | 4410 m | 0.12 km to 0.95 km | 120.22 | 120.00 | 9.6 ms | 23.0 ms | 50 |
 
 Reproduce from the frontend workspace with `npm run perf -- quebec-tablet --headed`.
+
+## Rider and camera review (#2589)
+
+The roof of a Dufferin kiosk filled the previous view at the ferry. Turning around the rider keeps the cyclist clear of the roof. The wheels and shadow follow the timber deck, 7 cm above the cobbles, on both laps.
+
+Compare the [course brief](../../worlds/quebec/README.md), [credited photographs and game views](../../worlds/quebec/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=rbGzS65uivY). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2589-before-opening.jpg) | [After](2589-after-opening.jpg) |
+| Busy section near 4,630 m | [Before](2589-before-busy.jpg) | [After](2589-after-busy.jpg) |
+| First work interval | [Before](2589-before-effort.jpg) | [After](2589-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

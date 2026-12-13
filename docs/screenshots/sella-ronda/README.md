@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Sassolungo and the Sella pass | 7350 m | 0.12 km to 0.95 km | 120.06 | 119.94 | 10.0 ms | 25.2 ms | 89 |
 
 Reproduce from the frontend workspace with `npm run perf -- sellaronda-tablet --headed`.
+
+## Rider and camera review (#2598)
+
+The old grid faced a wall of spectators. The road reversed after 12 m and left only 29 cm between the eye and the rider. The rebuilt starting straight puts the barriers on either side of the bike beneath the lights. The rider stays visible on the approach to Passo Sella. The four cols and every elevation sample are unchanged.
+
+Compare the [course brief](../../worlds/sellaronda/README.md), [credited photographs and game views](../../worlds/sellaronda/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=B6B6IzWgzo0). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2598-before-opening.jpg) | [After](2598-after-opening.jpg) |
+| Busy section near 7,440 m | [Before](2598-before-busy.jpg) | [After](2598-after-busy.jpg) |
+| First work interval | [Before](2598-before-effort.jpg) | [After](2598-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

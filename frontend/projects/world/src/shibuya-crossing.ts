@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   Color,
@@ -264,17 +265,8 @@ export class ShibuyaCrossing {
       if (Math.abs(at! - d) > 43) continue;
       const rider = this.course.place(metres, 0, this.place),
         site = this.course.place(to!, side!, this.target);
-      const dx = site.x - rider.x,
-        dz = site.z - rider.z,
-        len = Math.max(1, Math.hypot(dx, dz));
       const weight = Math.min(1, (43 - Math.abs(at! - d)) / 22);
-      camera.x += (rider.x - (5 * dx) / len - camera.x) * weight;
-      camera.z += (rider.z - (5 * dz) / len - camera.z) * weight;
-      camera.y += (rider.y + 2.5 - camera.y) * weight;
-      ahead.x += (rider.x + (14 * dx) / len - ahead.x) * weight;
-      ahead.z += (rider.z + (14 * dz) / len - ahead.z) * weight;
-      ahead.y +=
-        (rider.y + 1.5 + (19 * (site.y + lift! - rider.y - 2.5)) / (len + 5) - ahead.y) * weight;
+      aimAtLandmark(camera, ahead, rider, site, weight, lift!, 2.5, 5, 19);
     }
   }
   report() {

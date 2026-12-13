@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Pavilion and lighthouse | 1340 m | 0.12 km to 0.95 km | 119.44 | 119.36 | 10.3 ms | 88.0 ms | 89 |
 
 Reproduce from the frontend workspace with `npm run perf -- seapoint-tablet --headed`.
+
+## Rider and camera review (#2596)
+
+The lighthouse originally pulled the rear tyre behind the route at 1,940 m. The new turn keeps the wheel in view below the striped tower. The tyre and shadow follow Beach Road, 12 cm above the route. The swimming and breaker checks still use the ride clock.
+
+Compare the [course brief](../../worlds/seapoint/README.md), [credited photographs and game views](../../worlds/seapoint/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=9MyWrKhZsP0). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2596-before-opening.jpg) | [After](2596-after-opening.jpg) |
+| Busy section near 1,940 m | [Before](2596-before-busy.jpg) | [After](2596-after-busy.jpg) |
+| First work interval | [Before](2596-before-effort.jpg) | [After](2596-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
