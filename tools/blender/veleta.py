@@ -27,6 +27,7 @@ def ground(d,v):
     e=max(0,abs(v)-bench)
     fall=-.31 if v<0 else .23
     if v<0 and abs(d-10620)<500:fall=-.54
+    if v>0 and abs(d-5470)<200:fall=.085
     return elevation(d)-.24+e*fall+min(1,e/15)*(1+e*.035)*math.sin(d/39+v/14)*math.cos(d/73-v/16)
 
 def road(r,st,length,col,bc):
@@ -165,7 +166,7 @@ def overlook(k, art):
     # The same surface positions the whitewashed houses and their cypresses.
     at,h = site(k,10620)
     def bank(u,v):
-        gully = v - (44 + 8*math.sin(u*.081))
+        gully = v - (42 + 7*math.sin(u*.081))
         village = math.exp(-((u-9)/32)**2-((v-68)/18)**2)
         return -5 + 4.8*village - 11*math.exp(-(gully/13)**2) + 1.6*math.sin(.11*u+.33*v) + .74*math.sin(.34*u-.1*v)
     for i in range(-25,43):
@@ -182,7 +183,7 @@ def overlook(k, art):
     art.face([at(u,v,-8.4) for u,v in ((-95,-74),(155,-74),(155,-24),(-95,-24))],(blue,)*4)
     for j in range(4):
         for i in range(11):
-            u,v = 2.7*i-6+math.sin(j)*3, 2.3*j+61
+            u,v = 2.7*i-6+math.sin(j)*3, 2.3*j+64
             z = bank(u,v)
             top = k.rng.uniform(1.2,2.35)
             art.box(at(u,-v,z-2.5),(2,1.8,2.5+top),h,pale)
@@ -195,11 +196,198 @@ def overlook(k, art):
     art.box(at(13,-66,z-2),(2.6,2.6,7),h,umber)
     art.roof(at(13,-66,z+5),2.6,2.6,.84,h,cedar)
     for u in range(-37,57,2):
-        v=55+14*math.sin(u*.3)
+        v=66+4*math.sin(u*.3)
         art.tube(at(u,-v,bank(u,v)-1.7),1.36,.32,2+k.rng.uniform(1,3.3),green,lin(0x718151),7)
     for u in (-19,-14,21,24,29,32):
         z=bank(u,61)
         art.tube(at(u,-61,z-1),.9,.12,7,green,green,7)
+
+
+def terraced_bends(k,art,hillside):
+    """Bench three connected road shelves around the shoulder below Mojón del Trigo."""
+    at,h=site(k,5470)
+    ochre,stone,olive,gold,iron,pale,white,blue=map(lin,(
+        0xE87026,0x635345,0x696E37,0xFFC20D,0x394251,0xB4AC95,0xF5F0E3,0x2855AC))
+    def level(u,v):
+        return 9+.57*(v-62)+.022*u
+    def surface(u,v):
+        edge = max(0,(abs(u-19)-80)*.68)
+        return level(u,v)-edge-1.2+.43*math.cos(u*.17+v*.28)+.26*math.sin(v*.61+u*.13)
+    for i in range(-12,18):
+        for j in range(3,18):
+            x,y = i*7, j*7
+            points=[]
+            for u,v in ((x,y),(x+7,y),(x+7,y+7),(x,y+7)):
+                z=surface(u,v) if j<17 else -9
+                points.append(at(u,v,z))
+            picture(hillside,points,[(x/8+z/5,y/8) for x,y,z in points])
+    path=[]
+    for n in range(3):
+        side=1 if n%2==0 else -1
+        path.extend([(19+side*(3*j-60),62+n*18) for j in range(41)])
+        if n<2:
+            path.extend([(19+side*(60+9*math.sin(j*math.pi/14)),62+n*18+9*(1-math.cos(j*math.pi/14))) for j in range(1,14)])
+    last=None
+    for i,(x,y) in enumerate(path):
+        u,v=path[max(0,i-1)]
+        a,b=path[min(len(path)-1,i+1)]
+        length=math.hypot(a-u,b-v)
+        dx,dy=(v-b)/length,(a-u)/length
+        z=level(x,y)
+        row=[at(x+dx*s,y+dy*s,z) for s in (-3,3)]
+        if last:
+            art.face((last[0],row[0],row[1],last[1]),(pale,)*4)
+            for left,right in zip(row,last):
+                beam(art,left,right,.42,white)
+                bank=(left,right,(*right[:2],right[2]-4),(*left[:2],left[2]-4))
+                art.face(bank,(pale,pale,stone,stone))
+        if i%4==0:
+            beam(art,row[0],(*row[0][:2],z+1.1),.2,iron)
+        last=row
+    # The rebuilt observatory has one small silver dome on an orange block.
+    u,v=46,113
+    high=level(u,v)+.8
+    art.box(at(u,v,high-6),(18,9,6),h,stone)
+    art.box(at(u,v,high),(16,7,5.9),h,ochre)
+    art.box(at(u-4,v,high+5.9),(8,7,2.6),h,ochre)
+    for i in range(4):
+        art.box(at(u-5.9+i*4,v-3.52,high+1.4),(1.85,.28,2.7),h,iron)
+    for j in range(6):
+        a,b=j*math.pi/12,(j+1)*math.pi/12
+        art.tube(at(u-4,v,high+8.5+3.8*math.sin(a)),3.8*math.cos(a),3.8*math.cos(b),3.8*(math.sin(b)-math.sin(a)),pale,white,18)
+    art.face([at(u+x,v+y,high+z) for x,y,z in ((-.5,-4,8.5),(9,-4,5.9),(9,4,5.9),(-.5,4,8.5))],(iron,)*4)
+    for j in range(180):
+        x,y=k.rng.uniform(-25,78),k.rng.uniform(44,113)
+        if min(abs(y-p) for p in (62,80,98))<3.6:
+            continue
+        w=k.rng.uniform(.6,1.6)
+        art.tube(at(x,y,surface(x,y)-.66),w,w*.71,1.13,olive,olive,6,cap=gold if j%4==0 else olive)
+    for j in range(156):
+        d=5430+k.rng.uniform(0,128)
+        v=k.rng.uniform(5.6,35)
+        z=ground(d,v)-elevation(d)
+        w=k.rng.uniform(.55,1.47)
+        art.tube(k.road.pos(d,v,z-.39),w,w*.25,w*.74,lin(0x434A22),olive,8,cap=gold)
+        for i in range(4):
+            top=z+w*k.rng.uniform(.03,.36)
+            col=gold if (i+j)%3 else lin(0x8B923F)
+            a=math.pi*i*.5
+            art.tube(k.road.pos(d+.43*w*math.sin(a),v+.39*w*math.cos(a),top-.17),w*.57,w*.17,w*.49,olive,col,5,cap=col)
+    for d in range(5410,5554,3):
+        for z in (.46,.71):
+            beam(art,k.road.pos(d,-4.4,z),k.road.pos(d+3,-4.4,z),.17,pale)
+        beam(art,k.road.pos(d,-4.4,-.32),k.road.pos(d,-4.4,.8),.14,iron)
+    for d in (5450,5483,5510,5534,5557):
+        for i in range(6):
+            beam(art,k.road.pos(d,4.8,i*.58-.39),k.road.pos(d,4.8,(i+1)*.58-.39),.14,gold if i%2 else blue)
+
+
+def village_square(k,art):
+    """Paving, counters and a terrace under the two Borreguiles cables."""
+    pale,cream,slate,stone,blue,red,oak,pink,iron,glass = map(lin,(
+        0xF1F1E7,0xFFD49C,0x354354,0x938071,0x1158AF,0xFF2724,0x784427,0xE1A088,0x223439,0x1F384D))
+    for side in (-1,1):
+        for d in range(-60,635,5):
+            a,b,c,e = [k.road.pos(i,side*v,z) for i,v,z in
+                       ((d,3.95,.018),(d+5,3.95,.018),(d+5,27,.018),(d,27,.018))]
+            art.face((a,b,c,e) if side==1 else (e,c,b,a),(pink,cream,pink,pink))
+            if 58<d<285:
+                beam(art,a,c,.098,stone)
+                beam(art,a,b,.14,pale)
+        for d in range(72,270,24):
+            at,h=site(k,d,side*5.4)
+            art.tube(at(0,0,-.08),.28,.26,.87,stone,pale,9,cap=pale)
+            art.tube(at(0,0,.78),.087,.074,5.35,iron,iron,7)
+            beam(art,at(0,-.95,6.04),at(0,.95,6.04),.11,iron)
+            for j in (-1,1):
+                art.box(at(0,j*.84,5.85),(.44,.51,.23),h,pale)
+                art.box(at(0,j*.84,6.02),(.51,.55,.17),h,slate)
+        for j,d in enumerate((98,112,127,155,163,175,194,210,248,266)):
+            if side<0 and j in (1,5,7):continue
+            at,h=site(k,d,side*(8.6 if j%2 else 9.3))
+            art.tube(at(0,0,0),.073,.056,3.15,iron,pale,8)
+            art.tube(at(0,0,2.51),2.72,.08,.95,red,lin(0xFF7653),10,cap=red)
+            art.tube(at(0,0,2.13),2.72,2.72,.39,red,red,10)
+            art.tube(at(0,0,.82),.83,.83,.12,oak,cream,12,cap=cream)
+            for u,v in ((-1.23,0),(0,1.24),(1.24,0),(0,-1.24)):
+                art.box(at(u,v,-.04),(.46,.46,.51),h,oak)
+                art.box(at(u*1.17,v*1.17,.4),(.42 if v else .12,.42 if u else .12,.48),h,pale)
+        def shadow(d,v,r):
+            # Contact shade on the paved plaza follows the road gradient.
+            edge,centre = lin(0xB48676),lin(0x6D5247)
+            p=k.road.pos(d,v,.052)
+            def point(j):
+                a=j*math.tau/12
+                return k.road.pos(d+r*math.cos(a),v+r*.73*math.sin(a),.052)
+            for j in range(12):
+                art.face((p,point(j),point(j+1)),(centre,edge,edge))
+        for j,d in enumerate((4,32,60,118,164,197,232,266,304,352)):
+            v=side*(12.8 if d>=100 else 9.4)
+            d=d+(j%3-1)*side*4
+            at,h=site(k,d,v)
+            shadow(d,v,3.4)
+            art.tube(at(0,0,.02),1.08,1.08,.44,stone,cream,10,cap=oak)
+            art.tube(at(0,0,.39),.29,.14,8,oak,stone,7)
+            # Open, uneven boughs leave the bark visible through the crown.
+            for i in range(7):
+                high=1.9+i*1.07
+                w=(2.92-i*.337)*(1-.12*(j%3))
+                tint=lin((0x37553D,0x345137,0x43633D,0x658955)[i%4])
+                for q in range(8):
+                    a=q*math.tau/8+i*1.6
+                    r=w*(.7+.35*math.sin(q*7+i*.83)**2)
+                    tip=at(.18*math.cos(a),.18*math.sin(a),high+2.16)
+                    end=at(r*math.cos(a),r*math.sin(a),high+.27*math.sin(a*5))
+                    for sign in (-1,1):
+                        b=a+sign*.51
+                        sidept=at(r*.62*math.cos(b),r*.62*math.sin(b),high+.34)
+                        pts=(end,sidept,tip) if sign==1 else (sidept,end,tip)
+                        art.face(pts,(tint,lin(0x1B3D28),lin(0x314932)))
+        for d in (98,112,127,155,163,175,194,210,248,266):
+            shadow(d,side*9,2.35)
+        for d in ((143,187,232,270) if side<0 else (141,172,224,258)):
+            at,h=site(k,d,side*6.6)
+            art.box(at(0,0,0),(2,1,.62),h,oak)
+            shadow(d,side*6.6,1.6)
+            for i in range(7):
+                centre=(i-3)*.25
+                art.tube(at(centre,0,.58),.48,.09,.46+.19*math.sin(i),lin(0x315332),lin(0x7A9341),7,cap=lin(0x859F4A))
+                art.tube(at(centre,-.29,.74),.1,.12,.19,red,lin(0xFF5444),6,cap=red)
+        # Stagger a second row above the stepped street frontage.
+        for j,d in enumerate(range(30,347,26)):
+            at,h=site(k,d,side*(27+j%2*5))
+            high=13+j%3*3
+            art.box(at(0,0,-5),(21,10,high+5),h,cream if j%2 else pale)
+            art.roof(at(0,0,high),21,10,2,h,slate)
+            for u in (-7,-3,1,5,9):
+                for n in range(3):
+                    art.box(at(u,-side*5,high-3*n-2), (1.68,.17,1.5),h,glass)
+                art.box(at(u,1,high),(1,1,3),h,pale)
+            for n in range(3):
+                art.box(at(-10.5,0,high-3*n-2),(.2,6,1.6),h,glass)
+    at,h=site(k,169,5.5)
+    for i in (-1,1):
+        art.box(at(0,i*.9,-.08),(.14,.14,3.06),h,oak)
+    for n in range(3):
+        art.box(at(0,0,1.49+n*.51),(.21,2.56,.46),h,blue)
+        art.box(at(-.11,.17,1.66+n*.51),(.05,1.27,.088),h,pale)
+        art.box(at(-.11,-.95,1.57+n*.51),(.04,.23,.24),h,pale)
+    for d in range(110,687,72):
+        at,h=site(k,d,-9)
+        art.tube(at(0,0,-.4),.46,.29,10,slate,stone,10)
+        beam(art,at(0,-2.2,9.29),at(0,2.2,9.29),.32,slate)
+        for j in (-1,1):
+            beam(art,at(0,0,7.8),at(0,j*1.83,9.29),.17,iron)
+            beam(art,at(.46,j*.26,0),at(.46,j*.26,9.4),.061,iron)
+        for i in range(19):
+            beam(art,at(.46,-.26,.43+i*.45),at(.46,.26,.43+i*.45),.045,iron)
+        for v in (-1.7,1.7):
+            art.box(at(0,v,9.31),(1.9,.29,.31),h,iron)
+            def cable(j):
+                return k.road.pos(d+j*6,-9+v,9.6-.74*math.sin(math.pi*j/12))
+            if d<686:
+                for j in range(12):
+                    beam(art,cable(j),cable(j+1),.067,iron)
 
 
 def scenery(k):
@@ -214,23 +402,26 @@ def scenery(k):
         for side in (-1,1):
             at,h=site(k,d,side*(15+j%4));idx=(j+int(side==1))%3
             width=(11,15,12)[idx];high=(15,8,9)[idx]
-            art.box(at(0,side*3.1,-1),(width,6,high*.78+1),h,roof)
+            base = high*(.68 if idx==1 else .75)
+            art.box(at(0,side*3.1,-1),(width,6,base+1),h,white)
+            art.box(at(0,side*3.1,base-.28),(width+.16,6.22,.32),h,roof)
             panel(village,[at(x,0,z) for x,z in ((-width/2,0),(width/2,0),(width/2,high),(-width/2,high))],(0,.25,.51)[idx],(.25,.51,.78)[idx])
             # Texture each gable as it comes into the uphill rider's sightline.
-            panel(village,[at(-width/2-.02,v,z) for v,z in ((side*6,0),(0,0),(0,high*.80),(side*6,high*.80))],(0,.25,.51)[idx],(.25,.51,.78)[idx])
-            art.roof(at(0,side*3.1,high*.78-.1),width,6,1.2,h,roof)
-    for d in range(110,740,72):
-        at,h=site(k,d,-9)
-        art.tube(at(0,0,-.4),.45,.23,10,steel,white,10)
-        beam(art,at(0,-2.2,9.4),at(0,2.2,9.4),.24,steel)
-        for v in (-1.7,1.7):beam(art,at(0,v,9.6),k.road.pos(d+72,-9+v,9.6),.046,steel)
+            panel(village,[at(-width/2-.02,v,z) for v,z in ((side*6,0),(0,0),(0,high),(side*6,high))],(0,.25,.51)[idx],(.25,.51,.78)[idx])
+            art.roof(at(0,side*3.1,base),width,6,1.37,h,lin(0x32404C))
+            for u in (-3,3):
+                art.box(at(u,side*3.3,high*.78),(1.07,.95,2.3),h,white)
+                art.box(at(u,side*3.3,high*.78+2.3),(1.3,1.13,.22),h,steel)
+    village_square(k,art)
     for j,d in enumerate(range(-40,25290,16)):
         if d<17500:
             pts=[k.road.pos(d+x,v,.065) for x,v in ((-1.7,-.06),(1.7,-.06),(1.7,.06),(-1.7,.06))]
             art.face(pts,(white,)*4)
         v=(-1 if j%2 else 1)*k.rng.uniform(5.6,19)
         at,h=site(k,d,v);base=ground(d,v)-elevation(d)
-        if d<7400 and (d<3800 or j%3==0):
+        if d<645:
+            card(plants,lambda u,n,z:at(u,n+math.copysign(14,v),z-.12),8,10,0,.245)
+        elif d<7400 and (d<3800 or j%3==0):
             idx=j%4 if d<3100 else 1+j%3;w=(5.8,3.2,2.5,3.5)[idx];height=(7.7,2,1.4,1.2)[idx]
             card(plants,lambda u,n,z:at(u,n,z+base),w,height,(0,.255,.51,.755)[idx],(.255,.51,.755,1)[idx])
         elif j%3==0:
@@ -254,27 +445,7 @@ def scenery(k):
     windbreaks(k,art)
     overlook(k,art)
     hillside=pictured(k,'NevadaSlateBanks')
-    # Old service ramps climb the opposite shoulder in three connected traverses.
-    # Interpolate the turn ends so each upper ramp is joined by a rounded hairpin.
-    at,h=site(k,5512,0)
-    def ramp(u,v):
-        x,y,_=at(u,v);return (x,y,elevation(5512)+9+(v-38)*.52+u*.018)
-    path=[]
-    for n in range(3):
-        side=1 if n%2==0 else -1
-        path.extend([(-63*side+side*j*3,38+n*14) for j in range(43)])
-        if n<2:
-            path.extend([(63*side+side*7*math.sin(j*math.pi/12),38+n*14+7*(1-math.cos(j*math.pi/12))) for j in range(1,13)])
-    for (u,v),(x,y) in zip(path,path[1:]):
-        length=math.hypot(x-u,y-v)
-        if length<.1:continue
-        dv,du=(x-u)/length*2.2,-(y-v)/length*2.2
-        corners=[ramp(a+du*b,c+dv*b) for a,c,b in ((u,v,-1),(x,y,-1),(x,y,1),(u,v,1))]
-        art.face(corners,(lin(0x686460),)*4)
-        for j in (0,2):
-            A,B=corners[j],corners[j+1]
-            bank=(A,B,(B[0]+3,B[1]-3,B[2]-25),(A[0]+3,A[1]-3,A[2]-25))
-            picture(hillside,bank,[(x/8+z/5,y/8) for x,y,z in bank])
+    terraced_bends(k,art,hillside)
     # Laguna de la Caldera occupies a rock basin beneath the final crest.
     at,h=site(k,25028,-45)
     centre=elevation(25028)-12.3

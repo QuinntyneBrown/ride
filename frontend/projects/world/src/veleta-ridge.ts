@@ -25,8 +25,8 @@ type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 // Metres, focus, lane, height above head, target height at 14m, follow distance.
 const views = [
-  [140, 179, 2, 0.35, 2.8, 7],
-  [5470, 5520, -35, 1.6, 3.1, 8.8],
+  [140, 175, 5.3, 0.5, 3.0, 7.6],
+  [5470, 5520, -56, 1.85, 5.3, 10.85],
   [10620, 10686, 122, 2.2, -0.25, 8.9],
   [15260, 15316, -7, 0.75, 5.4, 10.7],
   [20610, 20646, 2, 0.45, 1.95, 7.6],
@@ -35,9 +35,60 @@ const views = [
 
 const observatory = 15344;
 
+// A single folded shell and continuous glass belt are shared by both lines.
+function gondola() {
+  const points: number[] = [],
+    colours: number[] = [];
+  const outline = [
+    [-0.66, 1],
+    [0, 1],
+    [0.66, 1],
+    [1, 0.66],
+    [1, 0],
+    [1, -0.66],
+    [0.66, -1],
+    [0, -1],
+    [-0.66, -1],
+    [-1, -0.66],
+    [-1, 0],
+    [-1, 0.66],
+  ] as const;
+  const band = (
+    floor: number,
+    ceiling: number,
+    w: number,
+    r: number,
+    base: number,
+    top: number,
+  ) => {
+    for (let i = 0; i < outline.length; i++) {
+      const shade = 0.74 + 0.22 * Math.cos(i * 0.53 - 0.9);
+      for (const corner of [0, 1, 2, 0, 2, 3]) {
+        const above = corner >= 2;
+        const [x, z] = outline[(i + (corner === 1 || corner === 2 ? 1 : 0)) % outline.length]!;
+        const span = above ? r : w;
+        points.push(x * span, above ? ceiling : floor, z * span * 1.14);
+        const colour = new Color(above ? top : base).multiplyScalar(shade);
+        colours.push(colour.r, colour.g, colour.b);
+      }
+    }
+  };
+  band(-0.64, -0.55, 0, 0.79, 0x111a2b, 0x344659);
+  band(-0.55, -0.4, 0.79, 0.98, 0x12283d, 0xafc6d6);
+  band(-0.4, 0.21, 0.98, 1.15, 0x0146cd, 0x007ff8);
+  band(0.21, 0.27, 1.15, 1.18, 0xdceefa, 0xdceefa);
+  band(0.27, 1.28, 1.18, 1.03, 0x091321, 0x36617c);
+  band(1.28, 1.48, 1.03, 0.88, 0x0245c3, 0x0866e5);
+  band(1.48, 1.5, 0.88, 0, 0x5e83ad, 0xa6bece);
+  const body = new BufferGeometry();
+  body.setAttribute('position', new Float32BufferAttribute(points, 3));
+  body.setAttribute('color', new Float32BufferAttribute(colours, 3));
+  return body;
+}
+
 // The 30 m reflector has seven rings. Split the vertices at the panel
 // boundaries for subtle changes in reflected sky with no extra draw calls.
-function reflector() {
+function reflector(low: boolean) {
   const points: number[] = [],
     colours: number[] = [];
   const pearl = new Color(0xfffdf5),
@@ -54,7 +105,12 @@ function reflector() {
         face
           .copy(blue)
           .lerp(pearl, 0.95 - (r / 15) * tone - shade)
-          .multiplyScalar(1.56 - 0.73 * Math.sin(a) - (ring % 2) * 0.18);
+          // High has bloom. Low needs the reflected sunlight baked into the facets.
+          .multiplyScalar(
+            low
+              ? 1.56 - 0.73 * Math.sin(a) - (ring % 2) * 0.18
+              : Math.min(1.04, 1.25 - 0.42 * Math.sin(a) - (ring % 2) * 0.16),
+          );
         colours.push(face.r, face.g, face.b);
       }
     }
@@ -98,7 +154,7 @@ export class VeletaRidge {
       if (err) throw err.reason;
       const kit = await caribanaCyclists(plain, low);
       try {
-        return new VeletaRidge(course, maps, kit, plain);
+        return new VeletaRidge(course, maps, kit, plain, low);
       } catch (error) {
         kit.dispose();
         throw error;
@@ -114,6 +170,7 @@ export class VeletaRidge {
     private readonly maps: Texture[],
     private readonly kit: Riders,
     private readonly plain: MeshStandardMaterial,
+    low: boolean,
   ) {
     for (const m of maps) {
       m.flipY = false;
@@ -174,10 +231,9 @@ export class VeletaRidge {
       this.local.push(m);
       return m;
     };
-    const iron = paint(0x52565a),
+    const iron = paint(0x243341),
       silver = paint(0xbec4c5),
-      windows = paint(0x496476),
-      cabinRed = paint(0xa73d35);
+      windows = paint(0x496476);
     const box = (
       g: Group,
       x: number,
@@ -193,13 +249,21 @@ export class VeletaRidge {
       mesh.scale.set(w, h, l);
       g.add(mesh);
     };
-    for (let i = 0; i < 4; i++) {
+    const body = gondola();
+    this.geo.add(body);
+    const blue = paint(0xffffff);
+    blue.vertexColors = true;
+    for (let i = 0; i < 16; i++) {
       const cabin = new Group();
-      box(cabin, 0, 0, 0, 1.94, 0.92, 2.18, cabinRed);
-      box(cabin, 0, 0.85, 0, 1.88, 0.83, 2.12, windows);
-      box(cabin, 0, 1.34, 0, 2.02, 0.16, 2.25, silver);
-      for (const side of [-1, 1]) box(cabin, side * 0.94, 0.82, 0, 0.07, 0.93, 0.1, iron);
-      box(cabin, 0, 2.18, 0, 0.12, 1.6, 0.12, iron);
+      cabin.add(new Mesh(body, blue));
+      for (const side of [-1, 1]) {
+        box(cabin, 0, 0.76, side * 1.28, 0.05, 1.11, 0.17, iron);
+        box(cabin, side * 1.12, 0.76, 0, 0.15, 1.11, 0.055, iron);
+      }
+      box(cabin, 0.35, 1.55, 0, 1.16, 0.18, 0.41, iron);
+      box(cabin, 0.84, 2.16, 0, 0.16, 1.19, 0.22, silver);
+      box(cabin, 0.42, 2.8, 0, 0.99, 0.16, 0.21, silver);
+      box(cabin, 0, 3, 0, 0.24, 0.38, 1.12, iron);
       this.cabins.push(cabin);
       this.root.add(cabin);
     }
@@ -230,7 +294,7 @@ export class VeletaRidge {
     const panelSkin = paint(0xffffff);
     panelSkin.vertexColors = true;
     panelSkin.toneMapped = false;
-    const bowl = reflector();
+    const bowl = reflector(low);
     this.geo.add(bowl);
     this.dish.add(new Mesh(bowl, panelSkin));
     lathe(this.dish, -1.72, 6.4, 7, 3.3, silver);
@@ -268,19 +332,29 @@ export class VeletaRidge {
   }
   update(metres: number, t: number) {
     this.materials['GranadaVega']!.visible = Math.abs(metres - 10620) < 420;
-    this.cabins.forEach((cabin, i) => {
-      cabin.visible = metres < 900;
-      if (!cabin.visible) return;
-      const progress = (t * 1.7 + i * 72) % 288;
-      const p = this.course.place(
-        i % 2 ? 110 + progress : 398 - progress,
-        i % 2 ? 7.3 : 10.7,
-        this.point,
-      );
-      cabin.position.set(p.x, p.y + 6.6 - 0.62 * Math.sin(((progress % 72) * Math.PI) / 72), p.z);
+    // Interpolate the same 6 m chords as the Blender cables. On a bend, the
+    // heading changes considerably within one 72 m span between towers.
+    let sampled = false;
+    for (let i = 0; i < this.cabins.length; i++) {
+      const cabin = this.cabins[i]!;
+      const uphill = i % 2 === 1;
+      const progress = (t * 4.8 + Math.floor(i / 2) * 72 + (uphill ? 47 : 66)) % 576;
+      const d = uphill ? 110 + progress : 686 - progress;
+      cabin.visible = Math.abs(metres - d) < 150;
+      if (!cabin.visible) continue;
+      const a = 110 + Math.floor((d - 110) / 6) * 6;
+      const phase = ((a - 110) % 72) / 72;
+      const lane = uphill ? 7.3 : 10.7;
+      const p = this.course.place(a, lane, this.point);
+      const q = this.course.place(a + 6, lane, this.target);
+      const f = (d - a) / 6;
+      const y0 = p.y + 6.6 - 0.74 * Math.sin(Math.PI * phase);
+      const y1 = q.y + 6.6 - 0.74 * Math.sin(Math.PI * (phase + 1 / 12));
+      cabin.position.set(p.x + (q.x - p.x) * f, y0 + (y1 - y0) * f, p.z + (q.z - p.z) * f);
       cabin.rotation.y = p.heading;
-      if (i === 0) this.poses.cabinHeight = cabin.position.y;
-    });
+      if (!sampled) this.poses.cabinHeight = cabin.position.y;
+      sampled = true;
+    }
     this.mount.visible = Math.abs(metres - observatory) < 800;
     if (this.mount.visible) {
       const p = this.course.place(observatory, -25, this.point);
@@ -310,7 +384,9 @@ export class VeletaRidge {
       const gap = Math.abs(at - metres);
       if (gap >= 80) continue;
       const r = this.course.place(metres, 0, this.point);
-      const target = this.course.place(to, lane, this.target);
+      // Advance the bearing as the bike passes under a cable or barrier.
+      // A fixed target can cross behind the bike in the last part of the arc.
+      const target = this.course.place(to + (metres - at), lane, this.target);
       const t = Math.min(1, (80 - gap) / 65);
       roadView(
         camera,
