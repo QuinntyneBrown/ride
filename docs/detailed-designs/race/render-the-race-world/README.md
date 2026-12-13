@@ -779,6 +779,8 @@ Follow L2-064–066 and L2-159–160, ADRs 0021, 0023, 0030, 0034 and 0035, and 
 
 ## Indianapolis Brickyard (#2087)
 
+For #2663, sample the Caribana pilot’s unpainted aggregate in world metres. Keep the baked brick colours, staggered joints and banking. Use finer, lower contrast grain on the fired clay than on the asphalt. Preserve the long scuff pattern to break up repeats. Use the existing ground material and release the repeating WebP with the course. Compare the approach at 725 m and the brick strip at 3,996 m in Low WebGL 2.
+
 Map Select currently lacks a race catalogue entry for *90-Second Extended Accelerations*. The original class renderer’s 400 m repeating straight includes brickwork, pit crews, a waving starter and a fixed Pagoda. Its two existing rider captures document a correction that keeps the tower upright in bends. Preserve these features on the 12.00 km class course. No separate issue with Brickyard rider feedback appeared in the title search. [Original captures](../../../screenshots/brickyard/README.md)
 
 Use one physical 4.00 km oval for three laps. The 19 effort stages retain their original timestamps and targets. In the course file, distance increases through the repeated coordinates. Model the trackside structures once so each lap sees identical sightlines and the final brick strip is the starting strip. Four constant-radius left turns link the front and back straights to two short chutes. Crossfall increases smoothly to nine degrees in each turn. The riding line stays level, with zero climbing across the class.

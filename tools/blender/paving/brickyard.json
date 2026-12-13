@@ -1,0 +1,14 @@
+{
+  "sources": { "asphalt": "../caribana/pilot-sources/asphalt-tile-raw.jpg" },
+  "textures": {
+    "aggregate": {
+      "kind": "tile",
+      "source": "asphalt",
+      "file": "courses/brickyard-asphalt.webp",
+      "size": 384,
+      "crop": 0.72,
+      "mean": 0.5,
+      "quality": 0.86
+    }
+  }
+}

@@ -844,7 +844,7 @@ export class CourseRenderer implements WorldRenderer {
   /** Where the ground is seen from, for what wet ground mirrors (ground-material.ts). */
   private speedWeek: SpeedWeek | null = null;
   private saltRoad: Material | null = null;
-  private speedwaySurface: typeof speedwayAsphalt | null = null;
+  private speedwaySurface: ReturnType<typeof speedwayAsphalt> | null = null;
   private speedway: SpeedwayFlags | null = null;
   private seafrontSurface: typeof seafrontAsphalt | null = null;
   private parade: BrightonParade | null = null;
@@ -1326,9 +1326,12 @@ export class CourseRenderer implements WorldRenderer {
         this.disposables.push(...surface.textures);
       }
       if (this.course.file.id === 'brickyard') {
-        const { speedwayAsphalt } = await import('./speedway-asphalt');
+        const [{ speedwayAsphalt }, tile] = await Promise.all([
+          import('./speedway-asphalt'),
+          this.loadCourseTexture('-asphalt.webp'),
+        ]);
         if (this.disposed) return false;
-        this.speedwaySurface = speedwayAsphalt;
+        this.speedwaySurface = speedwayAsphalt(tile);
       }
       if (this.course.file.id === 'brighton') {
         const { seafrontAsphalt } = await import('./seafront-asphalt');
