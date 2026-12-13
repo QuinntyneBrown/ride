@@ -1,0 +1,31 @@
+{
+  "sources": { "palms": "sources/coastal-palms-raw.jpg" },
+  "textures": {
+    "royals": {
+      "file": "courses/southbeach-royals.webp",
+      "kind": "atlas",
+      "width": 1536,
+      "height": 1024,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "palms",
+          "key": "white-matte",
+          "padding": 8,
+          "boundaries": [0, 672, 1344],
+          "cells": [
+            [0, 0, 512, 1024],
+            [512, 0, 512, 1024]
+          ]
+        },
+        {
+          "source": "palms",
+          "key": "white-matte",
+          "padding": 8,
+          "boundaries": [672, 1344],
+          "cells": [[1024, 0, 512, 1024]]
+        }
+      ]
+    }
+  }
+}

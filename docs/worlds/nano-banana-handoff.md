@@ -35,7 +35,7 @@ Dedicated Nano Banana sources for matte bib-short lycra (`bib-lycra-raw.jpg`), s
 | --- | --- |
 | #2667 | Shared chase preview capture and cadence checks. Selected courses have new previews and offline tests. The full catalogue capture pass remains unverified. |
 | #2666 | The [course asset audit](course-assets.md) covered 195 GLBs. Both embedded images were WebP. No embedded PNG or JPEG needed conversion. |
-| #2665 | [Central Park](../../tools/blender/foliage/README.md) reuses pilot trees. Dedicated regional art remains for blossom, evergreen, Mediterranean and coastal foliage. |
+| #2665 | Complete. [Regional foliage atlases](../../tools/blender/foliage/README.md) for Central Park, Cherry Blossom, Kyoto, Stanley Park, South Beach, Copacabana, Cinque Terre/Algarve (Mediterranean), and Ibiza/coastal palms. |
 | #2664 | [Notting Hill](../screenshots/notting-hill-carnival/2664.md) combines pilot masqueraders and spectators with existing London artwork. The other seven festival worlds still need dedicated sheets. |
 | #2663 | [Brickyard](../screenshots/indianapolis-brickyard/2663.md) uses pilot asphalt. Old Town, Arenberg, Amsterdam, Brooklyn Bridge and Copacabana still need their surface work. |
 | #2662 | Added the [offline WebP and GLB packer](../../tools/blender/pack-textures.md), manifests and regeneration checks. |
