@@ -71,7 +71,21 @@ test.describe('Victoria Harbour on a touch tablet', () => {
             }
           }
         }
-        return { warmth: warmth / 4000, sky: sky / 4000, masonry, arbour };
+        // Count scarlet light below the sail line, away from the rider's tail light.
+        let reflected = 0;
+        for (let y = 175; y < 225; y++) {
+          for (let x = 130; x < 510; x++) {
+            if (x > 295 && x < 345) continue;
+            const i = 4 * (640 * y + x);
+            if (
+              pixels[i]! > 120 &&
+              pixels[i]! > 1.8 * pixels[i + 1]! &&
+              pixels[i]! > 1.8 * pixels[i + 2]!
+            )
+              reflected++;
+          }
+        }
+        return { warmth: warmth / 4000, sky: sky / 4000, masonry, arbour, reflected };
       }, frame.toString('base64'));
     };
     const lamp = await sample(17);
@@ -80,6 +94,7 @@ test.describe('Victoria Harbour on a touch tablet', () => {
     expect.soft((await sample(1720)).sky, 'night sky above the ferry').toBeLessThan(38);
     expect.soft((await sample(90)).masonry, 'floodlit clock tower').toBeGreaterThan(150);
     expect.soft((await sample(3380)).arbour, 'Avenue of Stars canopy').toBeGreaterThan(150);
+    expect.soft((await sample(5160)).reflected, 'red light below the junk').toBeGreaterThan(70);
   });
 });
 

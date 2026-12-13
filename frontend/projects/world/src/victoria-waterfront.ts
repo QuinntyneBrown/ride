@@ -15,15 +15,26 @@ import {
   AdditiveBlending,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, uniform, vertexColor } from 'three/tsl';
+import {
+  cameraPosition,
+  color,
+  mix,
+  positionWorld,
+  sin,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vertexColor,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 import { gradeView } from './road-view';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [90, 177, 13, 21],
-  [1720, 1760, -52, 2],
+  [1720, 1754, -56, 3.8],
   [3380, 3413, -1, 2.1],
-  [5160, 5208, -53, 6],
+  [5160, 5222, -43, 6.5],
   [7180, 7390, -410, 108],
   [9180, 9350, -340, 94],
 ] as const;
@@ -95,20 +106,49 @@ export class VictoriaWaterfront {
       .mul(vertexColor().rgb)
       .mul(stone.mul(0.061).add(0.975));
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const travel = xz.y.mul(1.37).add(this.time.mul(0.9));
-    const rip = sin(travel.add(sin(xz.x.mul(0.47).add(this.time.mul(0.39))).mul(1.61)))
-      .mul(0.5)
-      .add(0.5);
-    const lanes = sin(
-      xz.x
-        .mul(0.076)
-        .add(sin(xz.y.mul(0.052)))
-        .add(rip.mul(0.53)),
-    )
-      .mul(0.5)
-      .add(0.5);
-    const glow = mix(color(0xde8f56), color(0x7ebcb8), sin(xz.x.mul(0.093)).mul(0.5).add(0.5));
-    water.colorNode = mix(color(0x243347), glow, rip.pow(5).mul(lanes.pow(3)).mul(0.87));
+    // Break up the original skyline's reflected band with short crossing wavelets.
+    // One atlas lookup, with no mirror camera and no extra pass over the harbour.
+    const ray = xz.sub(cameraPosition.xz);
+    const bearing = ray.normalize();
+    const chop = sin(xz.x.mul(0.51).add(xz.y.mul(1.2)).sub(this.time));
+    const ripple = sin(xz.x.mul(0.31).add(this.time.mul(0.63)).add(xz.y.mul(1.9)).add(chop));
+    const cross = sin(
+      xz.y.mul(2.68).sub(xz.x.mul(0.18)).sub(this.time.mul(1.05)).add(ripple.mul(1.53)),
+    );
+    const crest = sin(xz.y.mul(5.41).add(xz.x.mul(1.16)).add(cross.mul(2.1)).add(this.time));
+    const facets = cross.add(crest).add(ripple).mul(0.33);
+    const glints = smoothstep(-0.12, 0.73, facets);
+    const shore = texture(
+      sky!,
+      vec2(
+        bearing.x.negate().mul(0.86).add(0.99).add(facets.mul(0.027)).add(ripple.mul(0.014)).abs(),
+        cross.mul(0.067).add(0.898),
+      ),
+    ).rgb;
+    // Boat lights spread towards the eye, narrowing where they meet each hull.
+    const trail = (boat: Group, width: number, tint: number) => {
+      const centre = uniform(boat.position).xz.sub(cameraPosition.xz);
+      const forward = centre.dot(bearing).sub(ray.length());
+      const across = bearing.x
+        .mul(centre.y)
+        .sub(bearing.y.mul(centre.x))
+        .add(cross.mul(1.64))
+        .abs();
+      const reach = smoothstep(-3, 2, forward).mul(smoothstep(3, 46, forward).oneMinus());
+      const light = smoothstep(width * 0.52, width + 1.8, across)
+        .oneMinus()
+        .mul(reach);
+      const wash = smoothstep(0.2, 1.8, forward.abs())
+        .oneMinus()
+        .mul(smoothstep(width, width + 4, across).oneMinus());
+      return color(tint)
+        .rgb.mul(light.mul(glints.mul(3.1).add(0.21)))
+        .add(color(0xc3deee).rgb.mul(wash.mul(glints)));
+    };
+    water.colorNode = color(0x09162e)
+      .rgb.add(shore.mul(glints.mul(1.72).add(0.028)))
+      .add(trail(this.ferry, 17, 0xffb852))
+      .add(trail(this.junk, 14, 0xff1708));
     const flat = (map: Texture) => new MeshBasicMaterial({ map, side: DoubleSide });
     this.materials = {
       KowloonTiles: tiles,
@@ -133,8 +173,8 @@ export class VictoriaWaterfront {
       group.add(mesh);
       return mesh;
     };
-    const ferryBody = hullParts(this.ferry, 3);
-    const junkBody = hullParts(this.junk, 1);
+    const ferryBody = hullParts(this.ferry, 10);
+    const junkBody = hullParts(this.junk, 4);
     const cargoBody = hullParts(this.freighter, 16);
     const tugBody = hullParts(this.tug, 2);
     const cream = 0xd9ceb0,
@@ -162,18 +202,26 @@ export class VictoriaWaterfront {
       this.geometries.push(geo);
       const paint = new MeshBasicMaterial({ map, side: DoubleSide, alphaTest: 0.48 });
       this.paint.push(paint);
-      for (const side of [-1, 1]) {
-        const sheet = new Mesh(geo, paint);
-        sheet.position.set(0, height / 2, (side * width) / 2);
-        g.add(sheet);
-      }
+      // Only the Kowloon side faces this ride. Keep a single set of sails.
+      const sheet = new Mesh(geo, paint);
+      sheet.position.set(0, height / 2, width / 2);
+      g.add(sheet);
     };
-    bar(ferryBody, 0, 0.72, 0, 25.8, 1.32, 5.5, green);
-    bar(ferryBody, 0, 2.53, 0, 22.8, 0.3, 5.6, cream);
-    bar(ferryBody, 0, 4.13, 0, 21.6, 0.28, 5.47, cream);
-    skin(this.ferry, ferry!, 29, 6.9, 6.2);
-    bar(junkBody, 0, 0.69, 0, 16.2, 1.2, 3.62, hull);
-    skin(this.junk, junk!, 19.8, 14.2, 3.9);
+    bar(ferryBody, 0, 1.08, 0, 29, 2.15, 8.02, green);
+    bar(ferryBody, 0, 4.04, 0, 33.4, 0.27, 8.21, cream);
+    bar(ferryBody, 0, 7.31, 0, 32.6, 0.25, 8.19, cream);
+    bar(ferryBody, 0, 8.53, 0, 2.34, 2.01, 2.31, hull);
+    for (const sign of [-1, 1]) {
+      bar(ferryBody, sign * 15.5, 1.31, 0, 2.2, 1.71, 6.24, green);
+      bar(ferryBody, sign * 17.1, 1.56, 0, 1.2, 1.27, 4.55, green);
+      bar(ferryBody, sign * 15.7, 5.87, 0, 0.23, 2.52, 6.68, 0xffd37a);
+    }
+    skin(this.ferry, ferry!, 36.3, 11.7, 8.6);
+    bar(junkBody, 0, 0.71, 0, 20.2, 1.4, 4.2, hull);
+    bar(junkBody, -2.5, 2.28, 0, 17.5, 2.04, 4.9, 0x402226);
+    bar(junkBody, -5.1, 4.81, 0, 12.6, 0.32, 4.95, 0x774127);
+    bar(junkBody, 9.4, 2, 0, 3.68, 1.62, 2.74, hull);
+    skin(this.junk, junk!, 27.83, 18.6, 5.14);
     bar(cargoBody, 0, 1.84, 0, 77, 3.6, 12, hull);
     bar(cargoBody, -28, 6.03, 0, 9.6, 7.3, 10.7, cream);
     for (let i = 0; i < 7; i++)
@@ -218,7 +266,7 @@ export class VictoriaWaterfront {
     this.time.value = t;
     const boat = (g: Group, d: number, side: number, yaw: number) => {
       const p = this.course.place(d, -side, this.point);
-      g.position.set(p.x, p.y - 4.63 + 0.11 * Math.sin(t * 0.8 + d * 0.01), p.z);
+      g.position.set(p.x, p.y - 3.24 + 0.11 * Math.sin(t * 0.8 + d * 0.01), p.z);
       g.rotation.set(
         0.012 * Math.cos(t * 0.63),
         p.heading + Math.PI / 2 + yaw,
@@ -226,8 +274,8 @@ export class VictoriaWaterfront {
         'YXZ',
       );
     };
-    boat(this.ferry, 1760 + 23 * Math.sin(t * 0.043), 49 + 12 * Math.sin(t * 0.039), 0.28);
-    boat(this.junk, 5208 + 18 * Math.sin(t * 0.049), 48 + 5 * Math.cos(t * 0.055), -0.16);
+    boat(this.ferry, 1767 + 14 * Math.sin(t * 0.043), 46 + 4 * Math.sin(t * 0.039), -0.58);
+    boat(this.junk, 5184 + 14 * Math.sin(t * 0.049), 43 + 3 * Math.cos(t * 0.055), -0.63);
     boat(this.freighter, 7280 + 110 * Math.sin(t * 0.012), 168 + 12 * Math.sin(t * 0.015), 0.03);
     boat(this.tug, 5310 + 36 * Math.cos(t * 0.073), 80, -0.18);
     this.poses.freighterTravel = this.freighter.position.x;

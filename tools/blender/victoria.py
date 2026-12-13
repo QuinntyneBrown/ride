@@ -191,7 +191,7 @@ def scenery(k):
             for v in (-.73,.73):
                 beam(art,at(0,0,4.48),at(0,v,5.42),.079,iron)
                 glow.tube(at(0,v,5.33),.29,.20,.26,lamp,lamp,9,cap=lamp)
-        if j%6==1 and not 3400<d<3420:
+        if j%6==1 and not (1710<d<1763 or 3400<d<3420):
             v=(5.28 if not avenue or j%4 else -4.8);at,h=site(k,d,v)
             idx=(j//6)%4;w=3.4
             panel(people,[at(0,y,z) for y,z in ((w/2,0),(-w/2,0),(-w/2,1.96),(w/2,1.96))],idx/4,(idx+1)/4)
@@ -206,16 +206,32 @@ def scenery(k):
     clock_plaza(k, art, glow, marks)
     avenue_of_stars(k, art, glow, facades)
     # Two-storey ferry pier and the lit covered boarding galleries.
-    at,h=site(k,1689,19)
-    art.box(at(0,0,-1.95),(57,15,2.32),h,grey)
-    for z in (.33,3.4,6.3):art.box(at(0,0,z),(57.6,16.5,.34),h,cream)
-    for x in range(-27,28,4):
+    at,h=site(k,1684,20)
+    dark, mint, oak = map(lin, (0x212834,0x83AA91,0x5A3A2D))
+    art.box(at(0,-1.5,-.67),(53,20.2,1.02),h,grey)
+    for z in (.33,3.4,6.3):
+        glow.box(at(0,-1.5,z),(53.6,20.7,.32),h,mint if z==.33 else cream)
+    for x in range(-24,25,4):
         for side in (-1,1):
-            art.box(at(x,side*7.15,.59),(.26,.26,5.8),h,green)
-            beam(art,at(x,side*7.16,3.62),at(x+3.8,side*7.16,6.15),.09,cream)
-            beam(art,at(x,side*7.16,6.15),at(x+3.8,side*7.16,3.62),.09,cream)
-            art.box(at(x,side*7.25,1.58),(3.6,.09,.13),h,green)
-    art.roof(at(0,0,6.62),58,16,2.05,h,green)
+            y = -1.5 + side*9.55
+            art.tube(at(x,y,-4.15),.39,.39,4.8,dark,oak,8)
+            art.box(at(x,y,.55),(.36,.36,5.8),h,green)
+            if x<24:
+                for dx in (0,4):
+                    beam(glow,at(x+dx,y,3.62),at(x+2,y,6.15),.19,cream)
+                for z in (1.58,4.58):
+                    art.box(at(x+2,y,z),(3.8,.09,.12),h,green)
+                    glow.box(at(x+2,y,z+1.31),(2.63,.36,.085),h,lamp)
+    for j in range(11):
+        y = -11.16 + j*1.93
+        art.tube(at(26.76,y,-4.09),.44,.44,4.95,dark,oak,9,cap=oak)
+        if j%2==0:
+            art.box(at(26.24,y,.4),(.36,.36,5.92),h,green)
+            for z in (1.48,4.29):
+                if j < 10:
+                    beam(art, at(26.25,y,z),at(26.25,y+3.86,z),.105,green)
+                glow.box(at(26.18,y,z+1.3),(.22,1.21,.14),h,lamp)
+    art.roof(at(0,-1.5,6.62),54,21,1.13,h,green)
     # Bronze footwork, bent knees, extended lead arm and open trailing hand on a stone block.
     at,h=site(k,3413,6.6);art.box(at(0,0,-.13),(3.65,2.45,1.02),h,grey)
     def limb(a,b,r):beam(art,at(*a),at(*b),r,bronze)
@@ -244,7 +260,7 @@ def scenery(k):
                 for sign in (-1,1):beam(art,at(sign*w/2,-dep/2,z),at(-sign*w/2,-dep/2,z+high/3),1.0,cream)
         if style in (2,3):beam(art,at(0,0,high),at(1,0,high+42),.84,lamp)
     for d in range(-90,9510,20):
-        pts=[k.road.pos(x,v,-4.7) for x,v in ((d,8.2),(d+20,8.2),(d+20,1350),(d,1350))]
+        pts=[k.road.pos(x,v,-3.26) for x,v in ((d,8.2),(d+20,8.2),(d+20,1350),(d,1350))]
         picture(sea,pts,[(x/18,y/18) for x,y,z in pts])
     for j in range(64):
         a=j*math.tau/64;b=(j+1)*math.tau/64;u=j%16/16;v=u+1/16
