@@ -1,0 +1,80 @@
+{
+  "sources": {
+    "jersey": "pilot-sources/jersey-fabric-raw.jpg",
+    "carbon": "pilot-sources/carbon-weave-raw.jpg",
+    "asphalt": "pilot-sources/asphalt-tile-raw.jpg",
+    "trees": "pilot-sources/trees-sheet-raw.jpg",
+    "mas": "pilot-sources/masqueraders-sheet-raw.jpg",
+    "crowd": "pilot-sources/crowd-strip-raw.jpg",
+    "bake": "pilot-sources/road-orig.jpg"
+  },
+  "textures": {
+    "jersey": {
+      "kind": "tile",
+      "source": "jersey",
+      "size": 256,
+      "crop": 0.55,
+      "mean": 0.91,
+      "quality": 0.84,
+      "file": "riders/jersey-weave.webp"
+    },
+    "carbon": {
+      "kind": "tile",
+      "source": "carbon",
+      "size": 256,
+      "crop": 0.65,
+      "quality": 0.84,
+      "file": "riders/bike-carbon.webp"
+    },
+    "parade": {
+      "kind": "atlas",
+      "width": 2048,
+      "height": 2048,
+      "quality": 0.84,
+      "layers": [
+        {
+          "source": "trees",
+          "key": "interior-sky",
+          "padding": 4,
+          "cells": [
+            [4, 4, 1000, 827],
+            [1028, 4, 744, 862]
+          ]
+        },
+        {
+          "source": "mas",
+          "key": "border-and-gaps",
+          "padding": 2,
+          "cells": [
+            [4, 1028, 463, 633],
+            [516, 1028, 410, 633],
+            [1028, 1028, 440, 633],
+            [1540, 1028, 471, 633]
+          ]
+        },
+        {
+          "source": "crowd",
+          "key": "border-and-gaps",
+          "padding": 2,
+          "cells": [[4, 1667, 1149, 377]]
+        }
+      ]
+    },
+    "road": {
+      "kind": "road",
+      "source": "asphalt",
+      "bake": "bake",
+      "width": 864,
+      "height": 2400,
+      "size": 288,
+      "repeatHeight": 240,
+      "crop": 0.72,
+      "blur": 3.5,
+      "quality": 0.84
+    }
+  },
+  "model": {
+    "file": "worlds/caribana/caribana-tablet.glb",
+    "images": { "parade-atlas": "parade", "road": "road" }
+  }
+}
