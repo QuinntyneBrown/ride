@@ -1,0 +1,9 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "palm",
+    "boardwalk",
+    "dunes"
+  ]
+}
