@@ -2,9 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Mesh, Vector3 } from 'three/webgpu';
-import { expect, it } from 'vitest';
+import { Mesh, Texture, TextureLoader, Vector3 } from 'three/webgpu';
+import { expect, it, vi } from 'vitest';
 import { Course } from './course';
+import { StanleySeawall } from './stanley-seawall';
 
 it('places the planted verge, lantern and deck lights beside the graded Stanley Park route', async () => {
   const path = 'projects/ride/public/courses/stanleypark';
@@ -49,4 +50,35 @@ it('places the planted verge, lantern and deck lights beside the graded Stanley 
   expect.soft(foliage).toBe(true);
   expect.soft(beacon).toBe(true);
   expect.soft(lamps).toBe(true);
+});
+
+it('keeps every landmark turn over the 5 m path and restores reflections after Low', async () => {
+  const path = 'projects/ride/public/courses/stanleypark.course.json';
+  const course = new Course(JSON.parse(readFileSync(path, 'utf8')));
+  const textures = vi
+    .spyOn(TextureLoader.prototype, 'loadAsync')
+    .mockImplementation(async () => new Texture());
+  const coast = await StanleySeawall.load(course, true).finally(() => textures.mockRestore());
+  try {
+    const eye = new Vector3();
+    const ahead = course.place(0);
+    const rider = course.place(0);
+    let maxOffset = 0;
+    for (let m = 0; m <= 6200; m += 0.5) {
+      coast.frameView(m, eye, ahead);
+      course.place(m, 0, rider);
+      const offset =
+        (eye.x - rider.x) * Math.cos(rider.heading) - (eye.z - rider.z) * Math.sin(rider.heading);
+      maxOffset = Math.max(maxOffset, Math.abs(offset));
+    }
+    expect.soft(maxOffset).toBeLessThan(2.5);
+    const water = coast.materials.BurrardWater;
+    const low = water.colorNode;
+    coast.setLowDetail(false);
+    expect.soft(water.colorNode).not.toBe(low);
+    coast.setLowDetail(true);
+    expect(water.colorNode).toBe(low);
+  } finally {
+    coast.dispose();
+  }
 });

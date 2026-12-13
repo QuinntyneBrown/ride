@@ -29,12 +29,13 @@ import {
   vertexColor,
 } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
+// Aim beyond subjects on the water so the chase arc stays over the path.
 const views = [
   [100, 135, 2.6, 0.8],
-  [1090, 1112, -8.5, 3.6],
+  [1090, 1114, -7.6, 3.6],
   [2040, 2068, 3, 4.5],
-  [3220, 3258, 24, 2.2],
-  [4480, 4504, 13, 5],
+  [3220, 3300, 26, 2.2],
+  [4480, 4554, 25, 8.8],
   [5910, 6005, 42, 22],
 ] as const;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
@@ -56,7 +57,7 @@ export class StanleySeawall {
   private readonly boat = new Group();
   private readonly boom = new Group();
   private readonly vessels = makeVessels(this.boat, this.boom, this.ship);
-  private readonly reflection?: ReturnType<typeof reflector>;
+  private readonly reflection: ReturnType<typeof reflector>;
   private readonly simpleWater: typeof this.materials.BurrardWater.colorNode;
   private readonly reflectedWater: typeof this.materials.BurrardWater.colorNode;
   private readonly wash = uniform(0);
@@ -193,17 +194,16 @@ export class StanleySeawall {
     const surface = (reflection: typeof sky) =>
       mix(ocean, reflection, grazing.mul(0.43).add(0.2)).add(color(0xffb762).mul(light)).add(foam);
     this.simpleWater = surface(sky);
-    this.reflectedWater = this.simpleWater;
-    if (!low) {
-      // Burrard Inlet sits at −1 m throughout the graded course.
-      const mirror = reflector({ resolutionScale: 0.5, bounces: false });
-      mirror.target.position.y = -1;
-      mirror.target.rotation.x = -Math.PI / 2;
-      this.root.add(mirror.target);
-      mirror.uvNode = screenUV.flipX().add(vec2(near.g.sub(far.g).mul(0.037), ripples.mul(0.12)));
-      this.reflection = mirror;
-      this.reflectedWater = surface(mix(sky, mirror.rgb, 0.86));
-    }
+    // Three allocates the render target when the mirror first renders.
+    // Keep the node ready for an upgrade from Low, outside Low's shader.
+    // Burrard Inlet sits at −1 m throughout the graded course.
+    const mirror = reflector({ resolutionScale: 0.5, bounces: false });
+    mirror.target.position.y = -1;
+    mirror.target.rotation.x = -Math.PI / 2;
+    this.root.add(mirror.target);
+    mirror.uvNode = screenUV.flipX().add(vec2(near.g.sub(far.g).mul(0.037), ripples.mul(0.12)));
+    this.reflection = mirror;
+    this.reflectedWater = surface(mix(sky, mirror.rgb, 0.86));
     this.setLowDetail(low);
     this.root.add(this.boat, this.ship);
     this.update(0, 0);
@@ -248,7 +248,7 @@ export class StanleySeawall {
   }
   dispose() {
     this.root.clear();
-    this.reflection?.dispose();
+    this.reflection.dispose();
     this.vessels.dispose();
     for (const resource of [...this.maps, ...Object.values(this.materials)]) resource.dispose();
   }
