@@ -1,0 +1,25 @@
+{
+  "sources": { "families": "sources/diwali-families-raw.jpg" },
+  "textures": {
+    "families": {
+      "file": "courses/diwali-families.webp",
+      "kind": "atlas",
+      "width": 960,
+      "height": 896,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "families",
+          "key": "border-and-gaps",
+          "padding": 6,
+          "cells": [
+            [0, 0, 480, 448],
+            [480, 0, 480, 448],
+            [0, 448, 480, 448],
+            [480, 448, 480, 448]
+          ]
+        }
+      ]
+    }
+  }
+}

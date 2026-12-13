@@ -1,0 +1,28 @@
+{
+  "sources": { "alas": "sources/sambadrome-alas-raw.jpg" },
+  "textures": {
+    "alas": {
+      "file": "courses/sambadrome-alas.webp",
+      "kind": "atlas",
+      "width": 1152,
+      "height": 768,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "alas",
+          "key": "border-and-gaps",
+          "padding": 6,
+          "boundaries": [0, 1344],
+          "cells": [[0, 0, 1152, 384]]
+        },
+        {
+          "source": "alas",
+          "key": "border-and-gaps",
+          "padding": 6,
+          "boundaries": [0, 1344],
+          "cells": [[0, 384, 1152, 384]]
+        }
+      ]
+    }
+  }
+}
