@@ -49,7 +49,7 @@ test.describe('Westminster on a touch tablet', () => {
     hasTouch: true,
     deviceScaleFactor: 1,
   });
-  test('Westminster lamps brighten the wet deck and the illuminated Eye clears the race bar', async ({
+  test('Westminster lamps, tree-lined streets and the illuminated Eye stay visible from the bike', async ({
     page,
     api,
     bluetooth,
@@ -79,7 +79,8 @@ test.describe('Westminster on a touch tablet', () => {
         const pixels = ctx.getImageData(0, 0, 640, 360).data;
         let amber = 0,
           top = 360,
-          bottom = 0;
+          bottom = 0,
+          canopy = 0;
         for (let y = 0; y < 360; y++)
           for (let x = 0; x < 640; x++) {
             const i = 4 * (640 * y + x);
@@ -87,18 +88,26 @@ test.describe('Westminster on a touch tablet', () => {
               g = pixels[i + 1]!,
               b = pixels[i + 2]!;
             if (y > 265 && y < 315 && x > 100 && x < 220) amber += r - b;
+            // Above the pavements, excluding lawn, rider and road markings.
+            if (y < 150 && (x < 210 || x > 430) && g > r + 6 && g > b + 8) canopy++;
             // The dusk sky is also blue. Count only bright indigo lights.
             if (x > 195 && x < 445 && b > r + 28 && b > g + 20 && b > 170) {
               top = Math.min(top, y);
               bottom = Math.max(bottom, y);
             }
           }
-        return { amber: amber / (119 * 49), top, bottom };
+        return { amber: amber / (119 * 49), top, bottom, canopy };
       }, frame.toString('base64'));
     };
     const lit = await sample(32);
     const dark = await sample(48);
     expect.soft(lit.amber - dark.amber, 'warm light beneath bridge lamps').toBeGreaterThan(8);
+    for (const metres of [1220, 2380]) {
+      const street = await sample(metres);
+      expect
+        .soft(street.canopy, 'plane trees above the pavement at ' + metres)
+        .toBeGreaterThan(600);
+    }
     const eye = await sample(4340);
     expect.soft(eye.bottom - eye.top, 'extent of the illuminated rim').toBeGreaterThan(75);
     const bar = (await race.bar.boundingBox())!;

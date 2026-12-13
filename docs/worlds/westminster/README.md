@@ -14,3 +14,9 @@ Westminster Bridge. A frantic dusk dash through London traffic, elbow to elbow w
 10. **Parliament Square and Whitehall** — statues, lawn and grand stone buildings as the route turns off the bridge
 
 Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh); credits in [SOURCES.md](SOURCES.md).
+
+## Rider views
+
+This is a compressed race circuit. Use [the rider view plan](scenery/route.md)
+and the six frames in that folder for the Westminster interpretation of
+[L2-166](../../specs/L2.md#l2-166). The reference photographs are in this folder.

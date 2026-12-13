@@ -25,6 +25,7 @@ def centre(d):
 from arenberg import beam
 from iten_landmarks import pictured,picture,site
 from worldkit import Painted,lin
+from westminster_streets import furniture, whitehall
 
 PROFILE=[[0, 7], [190, 12], [420, 7], [790, 8], [1220, 11], [1950, 12], [2380, 10], [2930, 13], [3550, 10], [4100, 8], [4620, 6], [5110, 7], [5580, 9], [6120, 7], [6450, 8]]
 def elev(d):
@@ -99,41 +100,19 @@ def scenery(k):
                     beam(art,at(0,0,ht-.87),at(0,arm,ht+.13),.088,green if bridge else iron)
                     art.tube(at(0,arm,ht+.13),.14,.33,.42,lamp,lamp,6)
                     art.tube(at(0,arm,ht+.55),.34,.04,.25,iron,iron,6)
-        if j%4==1:
+        if j%4==1 and not (d>1700 and d<1870):
             at,_=site(k,d,9.32 if j%3 else -11.08);idx=(j//4)%4
             panel(people,[at(0,y,z) for y,z in ((1.5,.18),(-1.5,.18),(-1.5,2.12),(1.5,2.12))],(idx/4,0,(idx+1)/4,1))
         if j%3==0:
             for v in (-6.3,-2.6,4):
                 dash=[k.road.pos(d+x,v+y,.078) for x,y in ((-1.55,-.07),(1.55,-.07),(1.55,.07),(-1.55,.07))]
                 art.face(dash,(cream,)*4)
-        if not bridge and j%10==0 and (d<100 or 530<d<4100):
+        if not bridge and j%10==0 and (d<100 or 530<d<710 or 3020<d<4010):
             at,h=site(k,d,-24-j%5)
             art.box(at(0,-6,-.15),(38,11.7,14+j%7),h,stone)
             panel(county,[at(x,0,z) for x,z in ((-19,0),(19,0),(19,18+j%7),(-19,18+j%7))],(0,0,1,.5))
-        if j%97==3 and not bridge:
-            at,h=site(k,d,8.6)
-            art.box(at(0,0,.18),(1.05,1.05,2.38),h,red)
-            art.box(at(0,-.535,.57),(.75,.025,1.54),h,iron)
-            for z in (.9,1.25,1.6,1.94):art.box(at(0,-.558,z),(.81,.04,.055),h,red)
-            art.box(at(0,-.56,2.22),(.78,.05,.22),h,cream)
-        if 760<d<1470 and j%9==0:
-            at,h=site(k,d,19);art.box(at(0,0,0),(34,23,.21),h,lawn)
-            if j%27==0:
-                art.box(at(0,0,.21),(2.6,2.6,1.8),h,stone);art.tube(at(0,0,2),.63,.39,1.71,bronze,bronze,8);art.tube(at(0,0,3.71),.26,.24,.47,bronze,bronze,8)
-    # Parliament Square Gardens has a larger paved plinth and the standing bronze
-    # facing the traffic. Railings, trees and a paved walk give the lawn depth.
-    at,h=site(k,1246,19)
-    art.box(at(0,8,.08),(72,32,.26),h,lawn)
-    art.box(at(0,0,.31),(4.3,3.6,.47),h,light)
-    art.box(at(0,0,.78),(2.8,2.37,2.2),h,stone)
-    for side in (-1,1):
-        beam(art,at(side*.22,0,3),at(side*.18,0,4.27),.21,bronze)
-        beam(art,at(side*.31,0,4.94),at(side*.57,-.21,4.25),.155,bronze)
-    art.tube(at(0,0,4.02),.54,.39,1.08,bronze,bronze,9)
-    art.tube(at(0,0,5.1),.24,.25,.43,bronze,bronze,9)
-    for x in range(-32,37,4):
-        beam(art,at(x,-3,.2),at(x,-3,1.28),.06,iron)
-        beam(art,at(x,-3,1.1),at(x+4,-3,1.1),.046,iron)
+    whitehall(art)
+    furniture(k,art)
     for d in (680,1230,2375,4110):
         at,h=site(k,d)
         for x in range(-4,5,2):art.box(at(x,0,.09),(.8,15,.014),h,cream)
