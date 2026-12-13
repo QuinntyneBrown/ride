@@ -46,15 +46,17 @@ async function roadside(page: Page, frame: Buffer) {
       }
     }
     let scarlet = 0,
-      gold = 0;
+      gold = 0,
+      lake = 0;
     for (let i = 108 * 512 * 4; i < 280 * 512 * 4; i += 4) {
       const r = pixels[i]!,
         g = pixels[i + 1]!,
         b = pixels[i + 2]!;
       if (r > 120 && r > 1.9 * g && r > 1.55 * b) scarlet++;
+      if (i > 512 * 4 * 159 && b > g && g > r * 1.27 && b > r + 35 && g > 64) lake++;
       if (r > 125 && g > 88 && r > 1.1 * g && g > 1.88 * b) gold++;
     }
-    return { scarlet, gold, breaks, white };
+    return { scarlet, gold, breaks, white, lake };
   }, frame.toString('base64'));
 }
 
@@ -81,6 +83,22 @@ test.describe('Pico Veleta on a touch tablet', () => {
     expect.soft(plaza.scarlet).toBeGreaterThan(280);
     expect.soft(bends.scarlet).toBeLessThan(plaza.scarlet / 2);
     expect.soft(bends.gold).toBeGreaterThan(140);
+  });
+
+  test('the raised barrier marks the last climb to the glacial lake', async ({
+    page,
+    api,
+    bluetooth,
+    worldRide,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const race = await enterCourse(veletaCourseMap, 20610, { page, api, bluetooth, worldRide });
+    const approach = await roadside(page, await race.chasePreview());
+    await worldRide.startAt(24980);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(24980, 0);
+    const ridge = await roadside(page, await race.chasePreview());
+    expect.soft(approach.scarlet, 'the arm is visible above the gravel').toBeGreaterThan(110);
+    expect.soft(ridge.lake, 'water lies below the snowy ridge').toBeGreaterThan(1250);
   });
 
   test('one sky above the observatory and the Granada overlook', async ({

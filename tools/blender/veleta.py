@@ -2,7 +2,7 @@
 import math
 from arenberg import beam
 from iten_landmarks import site, pictured, picture
-from worldkit import Painted, lin
+from worldkit import Painted, lin, smooth
 
 PROFILE=[[0, 2140], [2000.0, 2212.1121], [2850.0, 2251.6099], [3300.0, 2280.3294], [5200.0, 2381.807], [5650.0, 2410.5265], [7550.0, 2512.0041], [8000.0, 2540.7236], [9900.0, 2642.2012], [10350.0, 2670.9208], [12250.0, 2772.3983], [14250.0, 2830.6279], [14700.0, 2859.3474], [16600.0, 2960.825], [17050.0, 2989.5445], [18950.0, 3091.0221], [19400.0, 3119.7416], [21300.0, 3221.2192], [21750.0, 3249.9388], [23650.0, 3351.4163], [25250.0, 3398.0]]
 
@@ -23,10 +23,11 @@ def route(course,theme,bc):
     return rows,stages,length,sum((s['to']-s['from'])*s['level'] for s in stages)/length,1
 
 def ground(d,v):
-    bench=36 if d<720 or abs(d-15270)<160 else 5
+    bench=36 if d<720 or abs(d-15270)<160 else 5+31*(1-smooth(70,210,abs(d-20645)))
     e=max(0,abs(v)-bench)
     fall=-.31 if v<0 else .23
     if v<0 and abs(d-10620)<500:fall=-.54
+    if d>24730 and v<0:fall=-.82
     if v>0 and abs(d-5470)<200:fall=.085
     return elevation(d)-.24+e*fall+min(1,e/15)*(1+e*.035)*math.sin(d/39+v/14)*math.cos(d/73-v/16)
 
@@ -44,7 +45,10 @@ def land(r,col,theme,bc):
     for i in range(0,len(r.s),3):
         d=r.s[i]['d'];row=[]
         for v in (-115,-60,-35,-20,-6,-3,0,3,6,20,35,60,115):
-            n=max(-32,min(v,32));x,y,_=r.at(i,n);y+=v-n;row.append((x,y,ground(d,v)))
+            n=v if d>24730 and v<0 else max(-32,min(v,32))
+            x,y,_=r.at(i,n)
+            y+=v-n
+            row.append((x,y,ground(d,v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
                 pts=(a,e,c,b);picture(m,pts,[(x/9,y/9) for x,y,z in pts])
@@ -390,6 +394,187 @@ def village_square(k,art):
                     beam(art,cable(j),cable(j+1),.067,iron)
 
 
+def barrel(art,at,h,x,y,z,across,length,rise,tint):
+    """Vault along the road, with stone or sheet-metal infill at both ends."""
+    for i in range(16):
+        a,b=math.pi*i/16,math.pi*(i+1)/16
+        def p(side,t):
+            return at(x+side*length/2,y+across*.5*math.cos(t),z+rise*math.sin(t))
+        art.face((p(-1,a),p(-1,b),p(1,b),p(1,a)),(tint,)*4)
+        for side in (-1,1):
+            pts=(at(x+side*length/2,y,z),p(side,a),p(side,b))
+            art.face(pts if side>0 else pts[::-1],(tint,)*3)
+
+
+def mora(k,art):
+    """The open boom and two kiosks beneath the matching green refuge roofs."""
+    wood,oak,red,cream,iron,slate,sage,stone,light,gold,blue = map(lin,(
+        0x613418,0xB4602C,0xFF2021,0xFFF8E7,0x1A2738,0x423D38,
+        0xADC976,0x756557,0xD5BF9D,0xFFD12A,0x1768A4))
+    at,h=site(k,20627,-3.19)
+    art.box(at(0,0,-.26),(.79,.77,1.82),h,red)
+    art.box(at(0,0,1.56),(.85,.81,.15),h,cream)
+    art.box(at(.15,-.56,.43),(.72,.77,.69),h,red)
+    for i in range(9):
+        beam(art,at(0,.61*i,1.47+.54*i),at(0,.61*(i+1),2.01+.54*i),.236,red if i%2==0 else cream)
+    art.box(at(-.41,0,1.17),(.12,.36,.36),h,iron)
+    # Small summer ranger huts assembled from horizontal timber courses.
+    for d,v in ((20632,6.36),(20639,-7.85)):
+        at,h=site(k,d,v)
+        art.box(at(0,0,-.41),(4.8,4.6,3.48),h,wood)
+        for i in range(13):
+            z=.21*i+.12
+            art.box(at(0,0,z),(4.84,4.66,.18),h,oak if i%4 else wood)
+        art.roof(at(0,0,3.06),5.4,4.95,1.24,h,slate)
+        for side in (-1,1):
+            beam(art,at(-2.97,0,4.32),at(-2.97,side*2.84,3.05),.19,wood)
+            art.box(at(-2.51,side*2.18,-.15),(.21,.24,3.31),h,wood)
+        art.box(at(-2.47,1.17,0),(.12,1.17,2.29),h,wood)
+        art.box(at(-2.46,-.87,.82),(.11,1.95,1.51),h,cream)
+        for i in (-1,1):
+            for j in (-1,1):
+                art.box(at(-2.53,-.87+.45*i,1.58+.34*j),(.08,.78,.56),h,iron)
+    # Freestanding trail board on the outside of the bend.
+    at,h=site(k,20628,-5.65)
+    for side in (-1,1):
+        art.box(at(0,side*.96,-.28),(.19,.21,2.89),h,wood)
+    art.box(at(0,0,.75),(.23,1.91,1.65),h,wood)
+    art.box(at(-.14,0,.93),(.1,1.68,1.24),h,light)
+    art.box(at(-.21,0,1.9),(.07,1.44,.21),h,sage)
+    for i in range(4):
+        art.box(at(-.2,.3,1.13+i*.17),(.07,.64,.07),h,wood)
+    art.roof(at(0,0,2.45),1.92,.76,.46,h+math.pi/2,wood)
+    at,h=site(k,20670,-21)
+    art.box(at(0,0,-2),(15,25,6.54),h,stone)
+    art.box(at(0,0,4.54),(15.5,25.5,.28),h,cream)
+    for v in (-6.25,6.25):
+        barrel(art,at,h,0,v,4.8,12.5,15,5.88,sage)
+        for axis in (-1,1):
+            for z in (1.07,5.68):
+                y=v+axis*1.86
+                art.box(at(-7.55,y,z),(.27,1.47,1.85),h,cream)
+                art.box(at(-7.74,y,z+.11),(.15,.98,1.45),h,iron)
+                if z>5: art.roof(at(-7.7,y,z+1.8),.49,1.49,.46,h,cream)
+        beam(art,at(-5.5,v,10.5),at(-5.5,v,13.91),.09,iron)
+    art.box(at(-7.57,0,0),(.23,2.14,3.27),h,cream)
+    art.box(at(-7.66,0,3.68),(.27,4.4,.53),h,red)
+    # Low slate ledges and pale stone edging join the hut to the parking apron.
+    for d,v in ((20611,-9),(20650,13),(20678,-9),(20692,12)):
+        for j in range(18):
+            w=k.rng.uniform(.51,1.63)
+            u=d+k.rng.uniform(0,12)
+            side=v+k.rng.uniform(-3,3)
+            art.tube(k.road.pos(u,side,-.46),w,.58*w,.51*w+.36,slate,stone,5,cap=light)
+    for d in range(20616,20664,4):
+        at,h=site(k,d,-13)
+        art.box(at(0,0,-.47),(.58,.62,1.6),h,stone)
+        art.box(at(0,0,1.11),(.7,.72,.13),h,light)
+        if d<20660:
+            for z in (.34,.91):
+                beam(art,at(0,0,z),k.road.pos(d+4,-13,z),.18,wood)
+    # The pointed arch rises nine metres above the scree, with a 3m pale figure.
+    at,h=site(k,20661,27.5)
+    art.box(at(0,0,-.82),(5.4,14,1),h,stone)
+    for side in (-1,1):
+        for i in range(26):
+            u=i/26
+            v=(1-u)*5.6*side
+            colour=(slate,stone,slate,stone,light)[i%5]
+            art.box(at(0,v,9*u), (2.28-.8*u,2.45-.91*u,.51),h,colour)
+    art.box(at(-1.6,0,.18),(1.4,4,.93),h,stone)
+    art.box(at(-1.6,0,1.11),(1.89,4.41,.3),h,light)
+    art.tube(at(0,0,9),.71,.32,2.48,light,cream,10,cap=cream)
+    art.tube(at(0,0,11.43),.34,.23,.56,cream,cream,8,cap=cream)
+    art.tube(at(-.42,.31,10.56),.21,.25,.65,cream,cream,8,cap=cream)
+    for d in (20560,20589,20623,20648,20681,20716):
+        for j in range(6):
+            beam(art,k.road.pos(d,3.54,j*.57-.29),k.road.pos(d,3.54,(j+1)*.57-.29),.14,blue if j%2 else gold)
+
+
+def summit(k,art):
+    """Fold the rock around a flat, irregular lake instead of laying water on a slope."""
+    stone,slate,dusk,cream,rust,ice,snow,sea,water,shallows=map(lin,(
+        0x8C7970,0x544B48,0x292839,0xE1DBCA,0x814828,0xADCFE3,
+        0xF5FFFF,0x174963,0x137DA4,0x4FB9C5))
+    at,h=site(k,24980)
+    def basin(i,r,z):
+        a=i*math.tau/80
+        rag=1+.086*math.sin(3*a)+.049*math.cos(7*a)
+        return at(81+63*r*rag*math.cos(a),-66+39*r*rag*math.sin(a),z)
+    def profile(i):
+        a=i*math.tau/80
+        rear=(1-math.sin(a))/2
+        rim=rear*(13+9*math.sin(3*a)**2+7*math.sin(7*a)**2+1.4*math.sin(23*a))
+        return [(basin(i,r,z),tone) for r,z,tone in (
+            (.64,-14,water),(.86,-14,water),(.947,-14,shallows),
+            (1,-13.79,cream),(1.12,-13.1,stone),(1.27,-11+rim*.17,slate),
+            (1.43,-11+rim*.62,ice if i%13<4 else stone),
+            (1.61,-10+rim,snow if i%13<6 else slate),(1.89,-36,dusk))]
+    last=profile(0)
+    for i in range(1,81):
+        row=profile(i)
+        # Quads with repeated centre points can be discarded by the exporter.
+        art.face((at(81,-66,-14),last[0][0],row[0][0]),(sea,water,water))
+        for j in range(len(row)-1):
+            quad=(last[j],last[j+1],row[j+1],row[j])
+            art.face([v[0] for v in quad],[v[1] for v in quad])
+        last=row
+    for i in range(95):
+        x,y=81+k.rng.uniform(-42,42),-66+k.rng.uniform(-17,17)
+        span=k.rng.uniform(.9,3.3)
+        art.face([at(x+u,y+v,-13.94) for u,v in ((-span,-.07),(span,-.07),(span,.07),(-span,.07))],(shallows,water,water,shallows))
+    # Caldera's barrel-vaulted shelter has a small dark entry and stone steps.
+    for j in range(6):
+        art.tube(at(49,-24,-15+1.33*j),16-j*1.78,14-j*1.78,1.4,slate,stone,14,cap=stone)
+    art.box(at(49,-24,-7),(9,6,1.6),h,slate)
+    barrel(art,at,h,49,-24,-5.4,6,9,2.87,stone)
+    art.box(at(44.36,-24,-7),(.34,1.43,2.91),h,dusk)
+    art.box(at(44.35,-24,-3.98),(.26,2.09,.46),h,cream)
+    for i in range(4):
+        art.box(at(44.1-i*.43,-24,-7.92),(1.03,2.12,.91-i*.22),h,slate)
+    # Survey pillar beyond the last bend. One metre plinth, 30cm shaft.
+    at,h=site(k,25242,4.6)
+    art.box(at(0,0,-.36),(1,1,.79),h,cream)
+    art.tube(at(0,0,.43),.15,.15,1.2,stone,cream,12,cap=cream)
+    art.box(at(-.15,0,1.16),(.041,.21,.19),h,rust)
+    # A broken band of gravel eats into the asphalt on both margins.
+    for d in range(19102,25268,7):
+        v=k.rng.choice((-1,1))*2.34
+        length=k.rng.uniform(.43,2.78)
+        inner=v*k.rng.uniform(.78,.99)
+        pts=[k.road.pos(d+u,w,.073) for u,w in ((-length,v),(-.24,inner),(.34,inner*.98),(length,v))]
+        if v<0:pts.reverse()
+        art.face(pts,(stone,slate,stone,stone))
+    for d in range(19112,25260,17):
+        side=k.rng.choice((-1,1))
+        for j in range(3):
+            x=d+j*k.rng.uniform(1.2,2.7)
+            v=side*k.rng.uniform(2.38,4.5)
+            w=k.rng.uniform(.12,.52)
+            art.tube(k.road.pos(x,v,-.31),w,.51*w,.29+.39*w,slate,stone,5,cap=stone)
+    for d in (24585,24831,24999,25076,25141,25246):
+        for i in range(12):
+            u=d+k.rng.uniform(-9,9)
+            v=k.rng.uniform(6.7,12)
+            w=k.rng.uniform(.42,1.18)
+            z=ground(u,v)-elevation(u)
+            art.tube(k.road.pos(u,v,z-.47),w,.65*w,.81*w+.26,slate,stone,5,cap=stone)
+    # Broken drift edges at the verge, interleaved with exposed gravel.
+    for d in (20220,20598,20645,21034,21640,21997,22464,22989,23799,24445,24798,24984,25059,25144):
+        last=None
+        for i in range(16):
+            u=d+i*1.68
+            f=math.sin(i*math.pi/15)
+            v=(4.78-.92*f+.27*math.sin(i*2))
+            top=f*(1.27+.23*math.sin(i*.71))
+            row=[k.road.pos(u,x,z) for x,z in ((v,-.29),(v+.46,.62*top),(v+1.2,top),(v+3.8,top*.82),(v+6,-.39))]
+            if last:
+                for j in range(4):
+                    c=ice if j==0 else snow
+                    art.face((last[j],row[j],row[j+1],last[j+1]),(c,c,snow,snow))
+            last=row
+
+
 def scenery(k):
     art=Painted(k);village=pictured(k,'Pradollano');plants=pictured(k,'NevadaFlora');signs=pictured(k,'VeletaPosts')
     peaks=pictured(k,'Mulhacen');valley=pictured(k,'GranadaVega')
@@ -435,9 +620,8 @@ def scenery(k):
                     a,_=site(k,along+x,n);row.append(a(0,0,ground(along+x,n)-elevation(along+x)+.38))
                 if last:art.face((last[0],row[0],row[1],last[1]),(ice,snow,snow,ice))
                 last=row
-    for d in (20585,20642,22510):
-        at,h=site(k,d,-3.25);art.box(at(0,0,-.3),(.32,.38,1.65),h,red)
-        for i in range(6):beam(art,at(i*.84,0,1.05+i*.15),at((i+1)*.84,0,1.20+i*.15),.11,red if i%2 else white)
+    mora(k,art)
+    summit(k,art)
     for d in (260,5490,10640,15304,20634,25009):
         at,h=site(k,d,-4.3);idx=d>24000
         card(signs,at,2.4 if idx else 1.05,2.15 if idx else 1.5,.77 if idx else 0,1 if idx else .212)
@@ -446,21 +630,6 @@ def scenery(k):
     overlook(k,art)
     hillside=pictured(k,'NevadaSlateBanks')
     terraced_bends(k,art,hillside)
-    # Laguna de la Caldera occupies a rock basin beneath the final crest.
-    at,h=site(k,25028,-45)
-    centre=elevation(25028)-12.3
-    water=lin(0x27617A);shore=lin(0x969391)
-    rings=[]
-    for radius in (0,.54,.91,1.12):
-        row=[]
-        for j in range(38):
-            t=math.tau*j/38;rag=1+.08*math.sin(3*t)+.055*math.cos(7*t)
-            x,y,_=at(25*radius*rag*math.cos(t),10*radius*rag*math.sin(t))
-            row.append((x,y,centre+max(0,radius-.91)*6))
-        rings.append(row)
-    for i,(lo,hi) in enumerate(zip(rings,rings[1:])):
-        for j in range(38):
-            n=(j+1)%38;art.face((lo[j],hi[j],hi[n],lo[n]),(water if i<2 else shore,)*4)
     for j in range(80):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=(j%20)/20;v=u+.05
         if j//20%2:u,v=1-u,1-v
