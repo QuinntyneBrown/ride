@@ -2,6 +2,7 @@ import { aimAtLandmark } from './road-view';
 import type { BufferGeometry, Texture } from 'three/webgpu';
 import {
   BoxGeometry,
+  CanvasTexture,
   Color,
   DoubleSide,
   Group,
@@ -23,12 +24,64 @@ type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 169, -0.8, 2.1],
-  [1720, 1758, 16, 4.0],
-  [3320, 3360, 0.4, 2.7],
+  [1720, 1750, 9.2, 3.8],
+  [3320, 3345, 4.3, 2.9],
   [4940, 4974, -4.5, 3.4],
-  [6830, 6860, -7.4, 2.1],
+  [6830, 6860, 3.8, 3.4],
   [8220, 8325, -16, 26],
 ] as const;
+/** The upper half keeps the authored bronze and summit boards. Bake all of the
+ * local lettering once, including the countdown on the nine separate stones. */
+function roadSigns(source: Texture) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1536;
+  canvas.height = 1024;
+  const g = canvas.getContext('2d')!;
+  g.drawImage(source.image as HTMLImageElement, 0, 0, 1536, 512);
+  // Deepen the two bronze recesses so they stay distinct from the pale granite
+  // after the marker has been filtered down to a few pixels.
+  g.save();
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = '#997e68';
+  g.fillRect(615, 69, 133, 156);
+  g.fillRect(591, 249, 183, 41);
+  g.restore();
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  for (let i = 0; i < 9; i++) {
+    const x = i * 160;
+    g.fillStyle = '#f3eee0';
+    g.fillRect(x, 512, 160, 256);
+    g.fillStyle = '#ffd140';
+    g.fillRect(x, 512, 160, 65);
+    g.fillStyle = '#1f2224';
+    g.font = 'bold 41px sans-serif';
+    g.fillText('D 974', x + 80, 547);
+    g.font = 'bold 25px sans-serif';
+    g.fillText('SOMMET', x + 80, 628);
+    g.font = 'bold 49px sans-serif';
+    g.fillText(i === 8 ? '500 m' : 8 - i + ' km', x + 80, 690, 148);
+  }
+  const boards = [
+    ['LE CHALET REYNARD', '#9c251a', '#fff5e2'],
+    ['BAR   •   TERRASSE', '#9c251a', '#fff5e2'],
+    ['FONTAINE DE LA GRAVE', '#c7bdae', '#443f39'],
+    ['COL DES TEMPÊTES', '#302f2a', '#fff7e5'],
+    ['←  MONT VENTOUX', '#f9f6ec', '#161819'],
+    ['SAULT   →', '#f9f6ec', '#161819'],
+  ] as const;
+  for (const [i, [title, bg, fg]] of boards.entries()) {
+    const x = (i % 2) * 768,
+      y = 768 + Math.floor(i / 2) * 80;
+    g.fillStyle = bg;
+    g.fillRect(x, y, 768, 80);
+    g.fillStyle = fg;
+    g.font = 'bold 62px sans-serif';
+    g.fillText(title, x + 384, y + 42, 726);
+  }
+  return new CanvasTexture(canvas);
+}
+
 export class VentouxSummit {
   readonly root = new Group();
   readonly materials: Record<
@@ -51,7 +104,7 @@ export class VentouxSummit {
     const loader = new TextureLoader();
     const plain = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true });
     const res = await Promise.allSettled(
-      ['scree', 'panorama', 'chalet', 'markers', 'cedars', 'fans', 'chalk'].map((n) =>
+      ['scree', 'panorama', 'markers', 'cedars', 'fans', 'chalk'].map((n) =>
         loader.loadAsync('courses/ventoux-' + n + '.webp'),
       ),
     );
@@ -83,7 +136,12 @@ export class VentouxSummit {
       m.colorSpace = SRGBColorSpace;
       m.anisotropy = 4;
     }
-    const [scree, panorama, chalet, markers, cedars, fans, chalk] = maps;
+    const [scree, panorama, source, cedars, fans, chalk] = maps;
+    const markers = roadSigns(source!);
+    markers.flipY = false;
+    markers.colorSpace = SRGBColorSpace;
+    markers.anisotropy = 4;
+    maps.push(markers);
     scree!.wrapS = scree!.wrapT = RepeatWrapping;
     const world = positionWorld.xz;
     // The coarse texture resolves angular fragments at cycling speed. The mesh's
@@ -111,8 +169,7 @@ export class VentouxSummit {
         alphaTest: 0.48,
         side: DoubleSide,
       }),
-      ReynardFacade: cut(chalet!),
-      VentouxMarkers: cut(markers!),
+      VentouxMarkers: cut(markers),
       VentouxChalk: cut(chalk!),
       VentouxFans: cut(fans!),
     };

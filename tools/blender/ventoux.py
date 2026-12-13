@@ -107,8 +107,147 @@ def traverses(k, art, reflectors):
                 art.box(at(w*.5,0,j*.22-.145),(w-.008,.62 if j==3 else .55,.24),h,rng.choice(chips))
                 d+=w
 
+def print_face(m, points, x, y, w, h):
+    """Bounds in the roadSigns atlas, inset one texel to avoid texture bleed."""
+    u, v = (x+1)/1536, (x+w-1)/1536
+    a, b = 1-(y+h-1)/1024, 1-(y+1)/1024
+    picture(m, points, ((u,a),(v,a),(v,b),(u,b)))
+
+
+def board(m, points, index):
+    print_face(m, points, index%2*768, 768+index//2*80, 768, 80)
+
+
+def milestones(k, art, signs):
+    white, yellow, iron = map(lin,(0xF5EDDC,0xFFD133,0x463D32))
+    for i,km in enumerate((8,7,6,5,4,3,2,1,.5)):
+        at,h = site(k,8395-km*1000,-3.74)
+        art.box(at(0,0,-.13),(.58,.94,.21),h,iron)
+        art.box(at(0,0,.08),(.43,.78,1.04),h,white)
+        art.box(at(0,0,1.12),(.43,.78,.24),h,yellow)
+        art.box(at(0,0,1.36),(.42,.61,.08),h,yellow)
+        print_face(signs, [at(-.26,v,z) for v,z in ((.39,.09),(-.39,.09),(-.39,1.36),(.39,1.36))],
+                   i*160,512,160,256)
+    at,h=site(k,7646,4.4)
+    board(signs,[at(x,-.34,z) for x,z in ((-2,.15),(2,.15),(2,.67),(-2,.67))],3)
+    for x in (-2.1,2.1):
+        art.tube(at(x,.28,-.18),.05,.05,2.8,iron,lin(0xE34728),6)
+
+
+def terrace(k,art,signs):
+    cream, stone, wood, glass, steel, red = map(lin,(0xFFF1CD,0xA39F95,0x8D5C39,0x243443,0x383B3E,0xB32C20))
+    at,h = site(k,1750,-15)
+    # A level terrace with a supporting skirt and a sloping paved pull-off.
+    for d in range(1711,1795,4):
+        outside=lambda x:min(31,4+max(0,min(x-1710,1796-x))*.86)
+        a,b,c,e=[k.road.pos(n,-v,.021) for n,v in ((d,3),(d,outside(d)),(d+4,outside(d+4)),(d+4,3))]
+        art.face((a,b,c,e),(stone,)*4)
+    art.box(at(0,-1.5,-2.2),(27,17.8,3.07),h,stone)
+    art.box(at(0,-1.5,.87),(27.12,18,.12),h,cream)
+    for j in range(9):
+        art.box(at(-16.45+.35*j,2,-2),(.36,8,1.05+j*.22),h,cream)
+    for v in (-8.9,-4,0.2,4.82):
+        art.box(at(-13.4,v,.99),(.19,.21,3.33),h,wood)
+    for v in (-7,-5,-3):
+        art.tube(at(-14.5,v,-1.41),.33,.65,1.24,wood,wood,11,cap=wood)
+        art.tube(at(-14.5,v,-.17),.7,.46,.64,lin(0x315926),lin(0x829753),8,cap=lin(0x52723B))
+    for j in range(9):
+        art.box(at(-12+3*j,7,.99),(2.8,.52,.6),h,wood)
+        art.box(at(-12+3*j,7,1.59),(2.77,.6,.24),h,lin(0x426037))
+        for n in (-1,-.43,.3,1):
+            art.tube(at(-12+3*j+n,7,1.77),.17,.25,.2,red,red,7,cap=red)
+    art.box(at(0,-4.8,.97),(26,9.6,6.35),h,cream)
+    art.roof(at(0,-4.8,7.28),26.85,10.5,2.77,h,steel)
+    for x in (-10,0,8):
+        art.box(at(x,-5.6,8.7),(.84,.97,1.69),h,stone)
+        art.box(at(x,-5.6,10.35),(1.16,1.23,.18),h,steel)
+    for x in range(-11,12,3):
+        art.box(at(x,0,1),(2.48,.2,2.75),h,glass)
+        art.box(at(x,0,5),(1.32,.22,1.53),h,glass)
+        art.box(at(x,.13,5.06),(.11,.15,1.57),h,cream)
+        art.box(at(x,.11,4.91),(1.67,.48,.11),h,stone)
+        art.box(at(x,4.35,.98),(.16,.17,2.95),h,wood)
+        for shift in (-.96,.96):
+            art.box(at(x+shift,.08,5),(.45,.22,1.55),h,wood)
+    for v in (-8,-5,-2):
+        for z in (2.0,5.0):
+            art.box(at(-13,v,z),(.22,1.42,1.55),h,glass)
+            art.box(at(-13.15,v,z-.06),(.37,1.76,.16),h,cream)
+    for j in range(30):
+        x=-13.05+.9*j
+        art.box(at(x,2.35,3.91),(.9,5.03,.19),h,red if j%2 else cream)
+    art.box(at(0,4.9,3.35),(27,.27,.86),h,wood)
+    board(signs,[at(x,5.09,z) for x,z in ((13.5,3.35),(-2.8,3.35),(-2.8,4.21),(13.5,4.21))],0)
+    board(signs,[at(x,5.09,z) for x,z in ((-2.8,3.35),(-13.5,3.35),(-13.5,4.21),(-2.8,4.21))],1)
+    board(signs,[at(-13.56,v,z) for v,z in ((4.98,3.32),(-9.6,3.32),(-9.6,4.34),(4.98,4.34))],0)
+    for x in range(-12,12,3):
+        for v in (2,5.7):
+            for q in (-.72,.72):
+                art.box(at(x+q,v,1),(.22,1.51,.77),h,wood)
+                art.box(at(x,v+q,1.36),(2.22,.37,.13),h,wood)
+            art.box(at(x,v,1.76),(2.4,.91,.14),h,wood)
+    # White road arrows face Bédoin. The yellow hiking pointers are shorter.
+    at,h=site(k,1737,-4.7)
+    art.box(at(0,0,-.16),(.12,.13,3.04),h,steel)
+    for y,idx in ((2.31,4),(1.72,5)):
+        art.box(at(0,0,y),(.11,2.93,.52),h,steel)
+        board(signs,[at(-.12,v,z) for v,z in ((1.41,y+.03),(-1.41,y+.03),(-1.41,y+.49),(1.41,y+.49))],idx)
+    art.box(at(0,0,2.87),(.13,.93,.32),h,lin(0xFDC728))
+
+
+def spring(k, art, signs):
+    # Fontaine de la Grave. The low end walls deflect the loose scree.
+    at,h=site(k,3336,-6.46)
+    pale,stone,shale=map(lin,(0xD2C4A9,0xAA9984,0x564F48))
+    for i in range(7):
+        for j in range(10):
+            art.box(at(-4.55+j*.95+(i%2)*.35,-.55,-.35+.32*i),
+                    (.93,.84,.31),h,stone if (3*i+j)%4 else pale)
+    for side in (-1,1):
+        for i in range(3):
+            art.box(at(4.45*side,.43,-.39+.31*i),(.7,1.68,.3),h,stone)
+    art.box(at(-1,.16,-.4),(3.92,.62,2.86),h,pale)
+    art.box(at(-1,.18,2.41),(4.24,.89,.22),h,stone)
+    board(signs, [at(x,.55,z) for x,z in ((.89,1.8),(-2.89,1.8),(-2.89,2.32),(.89,2.32))],2)
+    art.box(at(-1,1,-.23),(4.03,1.29,.77),h,pale)
+    art.box(at(-1,1,.55),(3.71,1.04,.03),h,lin(0x435D5D))
+    for x in (-2,0):
+        beam(art,at(x,.42,1.31),at(x,1.03,1.28),.101,shale)
+
+
+def memorial(k,art,signs):
+    # Ascending on the right, in three pieces per tread as in the restoration.
+    frame,heading=site(k,6839,-4.48)
+    h=heading+.51
+    co,si=math.cos(.51),math.sin(.51)
+    def at(x,y,z):
+        return frame(x*co-y*si,x*si+y*co,z)
+    grey,pale,stone=map(lin,(0xBDBDBA,0xE3DFD1,0xA2998F))
+    for i in range(13):
+        for j in (-1,0,1):
+            art.box(at(j*1.22,-.5*i,-1.22),(1.20,.524,1.33+i*.209),h,grey if (i+j)%3 else pale)
+    art.box(at(0,-7.18,-.2),(4,2.05,3.05),h,grey)
+    art.box(at(0,-7.25,2.85),(3.62,1.55,.51),h,pale)
+    art.box(at(0,-7.36,3.36),(1.56,.64,2.56),h,stone)
+    print_face(signs,[at(x,-6.93,z) for x,z in ((1.54,3.04),(-1.54,3.04),(-1.54,6.5),(1.54,6.5))],
+               387,0,541,512)
+    for i in range(23):
+        x=k.rng.uniform(-1.67,1.67)
+        j=i%4
+        y,z=((-6.67,3.36),(-6.25,2.85),(-5.03,2.20),(-5.52,2.41))[j]
+        accent=lin((0xAB251D,0xF3CA22,0x2587C9,0x439762,0x222222)[i%5])
+        col=accent if i%2 else pale
+        if i%6:
+            art.tube(at(x,y,z),.067,.074,.26,grey,col,7)
+            art.tube(at(x,y,z+.26),.074,.045,.053,col,col,7)
+            art.tube(at(x,y,z+.313),.048,.048,.04,accent,accent,7,cap=accent)
+        else:
+            art.tube(at(x,y,z),.132,.076,.12,accent,accent,8,cap=accent)
+            art.box(at(x,y+.11,z),(.20,.184,.018),h,accent)
+
+
 def scenery(k):
-    art=Painted(k);trees=pictured(k,'VentouxCedars');chalet=pictured(k,'ReynardFacade')
+    art=Painted(k);trees=pictured(k,'VentouxCedars')
     signs=pictured(k,'VentouxMarkers');chalk=pictured(k,'VentouxChalk');fans=pictured(k,'VentouxFans')
     vista=pictured(k,'Vaucluse');mast=pictured(k,'VentouxStation')
     cream,stone,iron,red,wood,white=map(lin,(0xE6DFC9,0xABAAA3,0x626569,0xAF3936,0x705842,0xECE9DB))
@@ -147,32 +286,13 @@ def scenery(k):
             idx=(j//7)%4;lane=k.rng.uniform(-1.0,1.0)
             pts=[k.road.pos(d+x,lane+v,.09) for x,v in ((-1.85,1.30),(-1.85,-1.30),(1.85,-1.30),(1.85,1.30))]
             panel(chalk,pts,idx/4,(idx+1)/4)
-        if j%7==0 and (d<470 or 6630<d<7130 or d>7950):
+        if j%7==0 and (d<470 or 6890<d<7130 or d>7950):
             at,h=site(k,d,-4.35 if j%2 else 4.45);idx=j%4
             card(fans,at,3.65,1.96,idx/4,(idx+1)/4)
-    # The D974/D164 fork and timber restaurant where the forest ends.
-    at,h=site(k,1758,-16)
-    art.box(at(0,-4.8,-.22),(26,9.6,5.05),h,wood)
-    art.roof(at(0,-4.8,4.76),26,10,3.15,h,wood)
-    panel(chalet,[at(x,.04,z) for x,z in ((-13,0),(13,0),(13,7.9),(-13,7.9))],.673,0)
-    panel(chalet,[at(-13.02,v,z) for v,z in ((-9.5,0),(0,0),(0,7.8),(-9.5,7.8))],.675,1)
-    for x in range(-10,11,3):
-        art.box(at(x,2,.51),(1.9,1.04,.16),h,wood)
-        for y in (1.2,2.8):art.box(at(x,y,.23),(1.85,.34,.17),h,wood)
-    for j,d in enumerate(range(320,8420,1000)):
-        at,h=site(k,d,-3.7);card(signs,at,1.02,1.5,0,.25)
-    # A stele over a flight of steps with flowers, bidons and caps left by riders.
-    at,h=site(k,6860,7.4)
-    for i in range(6):
-        art.box(at(0,-2.1+i*.51,-.25),(3.65,.58,.27+i*.22),h,stone)
-    art.box(at(0,1.3,.79),(3.8,2,.57),h,cream)
-    art.box(at(0,1.3,1.29),(1.04,.46,2.33),h,stone)
-    panel(signs,[at(x,1.02,z) for x,z in ((-.92,1.27),(.92,1.27),(.92,3.99),(-.92,3.99))],.607,.248)
-    # The portrait and tributes face the arriving riders on the lower side of the steps.
-    panel(signs,[at(-.535,v,z) for v,z in ((2.22,1.27),(.38,1.27),(.38,3.99),(2.22,3.99))],.248,.607)
-    for i in range(15):
-        dx=k.rng.uniform(-1.5,1.5);y=k.rng.uniform(.44,1.02);c=lin((0xAC403A,0xCFAC4B,0x4D718D,0xE6E1D0)[i%4])
-        art.tube(at(dx,y,1.34),.074,.06,.23,c,c,7,cap=c)
+    milestones(k,art,signs)
+    terrace(k,art,signs)
+    spring(k,art,signs)
+    memorial(k,art,signs)
     # The actual observatory remains on its summit site throughout the climb.
     at,h=site(k,8325,16)
     def block(u,v,z,w,l,high,c):
@@ -204,7 +324,8 @@ def scenery(k):
     for j,d in enumerate((8120,8160,8240)):
         at,h=site(k,d,-6.7);c=lin((0x5E7181,0x933F3C,0xCBC6B7)[j])
         art.box(at(0,0,.30),(4.15,1.7,.65),h,c);art.box(at(-.22,0,.89),(2.14,1.52,.61),h,lin(0x637680))
-    at,h=site(k,8260,-4.0);card(signs,at,2.9,2.35,.611,1)
+    at,h=site(k,8260,-4.0)
+    print_face(signs,[at(0,v,z) for v,z in ((1.58,0),(-1.58,0),(-1.58,2.83),(1.58,2.83))],942,0,594,512)
     for j in range(80):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=j%20/20;v=u+.05
         if j//20%2:u,v=1-u,1-v
