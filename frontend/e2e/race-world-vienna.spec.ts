@@ -74,7 +74,21 @@ test.describe('Vienna on a touch tablet', () => {
           }
           return count;
         }
+        let gilding = 0;
+        let parterre = 0;
+        for (let y = 68; y < 188; y++) {
+          for (let x = 175; x < 465; x++) {
+            const i = 4 * (y * 640 + x);
+            const r = pixels[i]!,
+              g = pixels[i + 1]!,
+              b = pixels[i + 2]!;
+            if (r > 155 && g > 98 && b < 0.54 * g && r > 1.14 * g) gilding++;
+            if (y >= 144 && g > 1.14 * r && g > 1.32 * b) parterre++;
+          }
+        }
         return {
+          gilding,
+          parterre,
           edges,
           road: red / (40 * 80),
           banners: scarlet(95, 174),
@@ -87,6 +101,8 @@ test.describe('Vienna on a touch tablet', () => {
     expect
       .soft(between.road - beneath.road, 'shade beneath the first avenue trees')
       .toBeGreaterThan(10);
+    expect.soft((await sample(1190)).parterre, 'gardens between the museums').toBeGreaterThan(180);
+    expect.soft((await sample(2020)).gilding, 'Athena against the portico').toBeGreaterThan(24);
     for (const [name, at] of [
       ['Rathaus', 2465],
       ['Votivkirche', 3035],

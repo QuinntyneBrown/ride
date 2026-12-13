@@ -3,7 +3,7 @@ import math
 from arenberg import beam
 from iten_landmarks import picture, pictured, site
 from worldkit import Painted, lin
-from vienna_landmarks import city_square, church_lawn
+from vienna_landmarks import city_square, church_lawn, museums, parliament
 
 LAP = 5300
 SIDE = LAP / 8
@@ -44,11 +44,11 @@ def route(course, theme, bc):
     return rows, stages, length, sum(s['level']*(s['to']-s['from']) for s in stages)/length, 1
 
 
-LANDMARKS = [(180,-1),(1218,1),(2053,1),(2584,1),(3154,1),(880,-1),(2370,-1),(4730,1)]
+LANDMARKS = [(180,-1),(1220,1),(2053,1),(2584,1),(3154,1),(880,-1),(2370,-1),(4730,1)]
 
 
 def forecourt(d,side):
-    return any(s==side and abs(d-t)<(175 if t in (2584,3154) else 92) for t,s in LANDMARKS)
+    return any(s==side and abs(d-t)<(175 if t in (1220,2584,3154) else 114) for t,s in LANDMARKS)
 
 
 def canopy(d,v):
@@ -104,11 +104,6 @@ def scenery(k):
     def spire(at,x,v,z,height):
         art.tube(at(x,v,z),height*.12,height*.092,height*.55,stone,light,8,cap=stone)
         art.tube(at(x,v,z+height*.55),height*.106,.10,height*.45,copper,iron,8)
-    def dome(at,x,v,z,r):
-        for level in range(6):
-            a=level*math.pi/12;b=(level+1)*math.pi/12
-            art.tube(at(x,v,z+r*math.sin(a)),max(.02,r*math.cos(a)),max(.02,r*math.cos(b)),r*(math.sin(b)-math.sin(a)),copper,copper,16)
-        art.tube(at(x,v,z+r),.45,.13,2.1,bronze,bronze,8)
     # The park frontage interrupts the blocks. Keep views across the forecourts open.
     for j,d in enumerate(range(0,LAP,22)):
         for side in (-1,1):
@@ -138,39 +133,15 @@ def scenery(k):
     facade(oper,at,68,33)
     art.box(at(0,-11,.2),(57,20,19),h,stone)
     art.roof(at(0,-11,19.2),53,20,7.1,h,copper)
-    for loc,sign,idx in ((880,-1,1),(2370,-1,0),(1190,1,2),(1265,1,2)):
-        at,h=site(k,loc,sign*(34 if idx==2 else 26))
+    for loc,sign,idx in ((880,-1,1),(2370,-1,0)):
+        at,h=site(k,loc,sign*26)
         uv=((0,.50,.49,1),(.51,.50,1,1),(0,0,.51,.5))[idx]
         facade(palaces,at,71,23,uv,sign)
         art.box(at(0,sign*9,.1),(65,16,15),h,stone)
-        if idx==2:
-            art.tube(at(0,sign*8,15),7,7,6,stone,light,12)
-            dome(at,0,sign*8,21,7.1)
-    at,h=site(k,1228,22)
-    art.box(at(0,0,0),(5,4,1),h,stone);art.tube(at(0,0,1),1.46,1.05,3.4,stone,light,8)
-    art.tube(at(0,0,4.4),.91,.46,1.85,bronze,bronze,8);art.tube(at(0,0,6.13),.34,.27,.53,bronze,bronze,8)
-    at,h=site(k,2053,32)
-    art.box(at(0,8,.1),(91,14,15),h,stone)
-    for i in range(6): art.box(at(0,-5+i*.6,i*.36),(40-i*.4,11-i*.6,.38),h,light)
-    for x in range(-16,17,4):
-        art.tube(at(x,-5.1,2.16),.75,.57,9.6,light,stone,12)
-        art.tube(at(x,-5.1,11.76),.95,1,.52,light,light,10)
-    art.box(at(0,-3,12.2),(38,8,.91),h,light)
-    for v in (-7.1,1.1):art.face([at(-19,v,13.1),at(19,v,13.1),at(0,v,17.8)],(stone,light,light))
-    for x in list(range(-44,-18,3))+list(range(21,46,3)):
-        for z in (4,9):
-            art.box(at(x,.92,z),(1.28,.18,3),h,slate)
-            art.box(at(x,.82,z+3),(1.61,.31,.22),h,light)
-    for sign in (-1,1):
-        for x in range(6):
-            art.box(at(sign*(4+x*2.25),-7.15,14.45+(5-x)*.38),(.8,.24,.73),h,stone)
-    at,h=site(k,2053,17.2)
-    art.tube(at(0,0,.12),3.7,3.75,.65,stone,light,22,cap=copper)
-    art.tube(at(0,0,.75),1.02,.55,4.8,stone,light,12)
-    art.tube(at(0,0,5.55),.57,.35,1.65,light,light,10);art.tube(at(0,0,7.2),.25,.29,.5,bronze,bronze,10)
-    beam(art,at(-.63,0,5.7),at(-.63,0,8.21),.046,bronze)
+    museums(k,art,palaces,facade,trees)
+    parliament(k,art,palaces,facade)
     for d,kind in ((2584,'rathaus'),(3154,'votiv')):
-        at,h=site(k,d,140)
+        at,h=site(k,3130 if kind=="votiv" else d,116 if kind=="votiv" else 140)
         width=73 if kind=='rathaus' else 34
         art.box(at(0,5,0),(width,13,18),h,stone)
         art.roof(at(0,5,18),width,14,7,h,slate)
@@ -178,7 +149,10 @@ def scenery(k):
         for x in ((0,) if kind=='rathaus' else (-10,10)):
             spire(at,x,1,17,23)
         front=lambda x,v,z:at(x,-12+v,z)
-        facade(gothic,front,106 if kind=='rathaus' else 43,80 if kind=='rathaus' else 75,(0,0,.55,1) if kind=='rathaus' else (.595,0,.964,1))
+        facade(gothic,front,130 if kind=='rathaus' else 47,97 if kind=='rathaus' else 80,(0,0,.55,1) if kind=='rathaus' else (.595,0,.964,1))
+        for edge in (-1,1):
+            flank=lambda x,v,z: at(edge*(width/2+.12),x+5,z)
+            facade(palaces,flank,14,18,(.023,.01,.124,.268),edge)
         if kind == 'rathaus':
             city_square(k, art, trees, d, front, h)
         else:
