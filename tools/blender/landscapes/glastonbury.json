@@ -1,0 +1,9 @@
+{
+  "light": "harvest",
+  "side": "both",
+  "models": [
+    "festival",
+    "poppies",
+    "tussock"
+  ]
+}
