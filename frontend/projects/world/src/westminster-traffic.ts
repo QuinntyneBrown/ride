@@ -10,6 +10,7 @@ import {
   MeshBasicNodeMaterial,
   PlaneGeometry,
   SRGBColorSpace,
+  RepeatWrapping,
   TextureLoader,
   CylinderGeometry,
   TorusGeometry,
@@ -20,7 +21,16 @@ import {
   Vector3,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, uniform, uv as surfaceUV } from 'three/tsl';
+import {
+  color,
+  mix,
+  positionWorld,
+  sin,
+  smoothstep,
+  uniform,
+  texture,
+  uv as surfaceUV,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
@@ -31,7 +41,7 @@ const views = [
   [315, 456, -25, 51],
   [1210, 1255, -10, 3],
   [2380, 2440, 0, 2],
-  [4440, 4584, 54, 60],
+  [4340, 4584, 95, 60],
   [6120, 6230, -47, 17],
 ] as const;
 export class WestminsterTraffic {
@@ -61,11 +71,12 @@ export class WestminsterTraffic {
   private readonly poses = { busTravel: 0, cabTravel: 0, wheelAngle: 0 };
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
-    const result = await Promise.allSettled(
-      ['palace', 'county', 'clock', 'people', 'traffic'].map((k) =>
+    const result = await Promise.allSettled([
+      ...['palace', 'county', 'clock', 'people', 'traffic'].map((k) =>
         loader.loadAsync('courses/westminster-' + k + '.webp'),
       ),
-    );
+      loader.loadAsync('courses/brickyard-asphalt.webp'),
+    ]);
     const maps = result.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     try {
       const e = result.find((r) => r.status === 'rejected');
@@ -81,7 +92,7 @@ export class WestminsterTraffic {
     private readonly maps: Texture[],
     low: boolean,
   ) {
-    const [palace, county, clock, people, traffic] = maps;
+    const [palace, county, clock, people, traffic, asphalt] = maps;
     for (const m of maps) {
       m.flipY = false;
       m.colorSpace = SRGBColorSpace;
@@ -90,6 +101,18 @@ export class WestminsterTraffic {
     const flat = (map: Texture) =>
       new MeshBasicMaterial({ map, alphaTest: 0.49, side: DoubleSide });
     const xz = positionWorld.xz;
+    asphalt!.wrapS = asphalt!.wrapT = RepeatWrapping;
+    const aggregate = texture(asphalt!, xz.mul(0.22)).g.mul(2.6).clamp();
+    // Lantern pairs start at -34 m and repeat every 32 m around the bends.
+    const road = surfaceUV();
+    const pool = road.x
+      .add(34)
+      .mul(Math.PI / 16)
+      .cos()
+      .mul(0.5)
+      .add(0.5)
+      .pow(3);
+    const side = road.y.abs().mul(0.074).add(0.27);
     const surface = (base: number, lit: number) => {
       const m = new MeshBasicNodeMaterial({ side: DoubleSide });
       const glint = sin(xz.x.mul(0.25).add(sin(xz.y.mul(0.88))))
@@ -101,7 +124,13 @@ export class WestminsterTraffic {
             .mul(0.5)
             .add(0.5),
         );
-      m.colorNode = mix(color(base), color(lit), glint.mul(0.6));
+      const wet = color(base).mul(aggregate.mul(0.54).add(0.68));
+      const diffuse = mix(wet, color(lit), glint.mul(0.35));
+      m.colorNode = mix(
+        diffuse,
+        color(0xffb568),
+        pool.mul(side).mul(aggregate.mul(0.52).add(0.19)),
+      );
       return m;
     };
     const paving = new MeshBasicNodeMaterial({ side: DoubleSide });
@@ -289,8 +318,9 @@ export class WestminsterTraffic {
     this.eye.position.set(-79, 67, 687);
     this.eye.rotation.y = Math.PI / 2;
     this.root.add(this.eye);
+    const rim = material(0x8278fc);
     for (const z of [-1.5, 1.5]) {
-      const m = new Mesh(hoop, pearl);
+      const m = new Mesh(hoop, rim);
       m.position.z = z;
       this.eye.add(m);
     }
@@ -307,7 +337,7 @@ export class WestminsterTraffic {
     }
     const pod = new SphereGeometry(1, 9, 6);
     this.geometries.push(pod);
-    this.capsules = new InstancedMesh(pod, material(0xe8b8ae), 32);
+    this.capsules = new InstancedMesh(pod, material(0xb3afff), 32);
     this.capsules.frustumCulled = false;
     this.root.add(this.capsules);
     this.update(0, 0);

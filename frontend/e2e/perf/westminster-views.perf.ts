@@ -36,10 +36,10 @@ test('Race over Westminster Bridge through London buses and black cabs at dusk',
   const version = process.env['WESTMINSTER_CAPTURE'] ?? 'after';
   for (const [name, km] of [
     ['bridge', 0.14],
-    ['clock', 0.43],
+    ['clock', 0.315],
     ['square', 1.22],
     ['whitehall', 2.38],
-    ['eye', 4.62],
+    ['eye', 4.34],
     ['palace', 6.12],
   ] as const) {
     while (parseFloat((await race.distance.textContent())!) < km) {
