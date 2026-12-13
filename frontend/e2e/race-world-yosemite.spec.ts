@@ -8,6 +8,8 @@ test(
   movingLandmarks(yosemiteValleyCourseMap, [
     ['park shuttle', 140, 'shuttleTravel'],
     ['shuttle wheels', 140, 'wheelTurn'],
+    ['birds over the meadow', 2900, 'bankAngle'],
+    ['sunlight through the grove', 140, 'groveLight'],
     ['Merced current', 6910, 'riverDrift'],
     ['Bridalveil ribbon', 4820, 'veilBend'],
     ['Yosemite Falls', 9640, 'waterTravel'],
@@ -169,4 +171,26 @@ test('valley light and landmarks stay visible from the bicycle', async ({
   expect
     .soft(veil(83, 139, whitewater, 253, 330), 'windblown spray below Bridalveil')
     .toBeGreaterThan(510);
+});
+
+test('reduced motion holds the grove and flock through changes in distance', async ({
+  page,
+  api,
+  bluetooth,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(yosemiteValleyCourseMap, 140, { page, api, bluetooth, worldRide });
+  for (const [at, pose] of [
+    [140, 'groveLight'],
+    [2900, 'bankAngle'],
+  ] as const) {
+    await worldRide.startAt(at);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(at, 0);
+    const value = await worldRide.coursePose(pose);
+    expect(value).not.toBeNull();
+    await worldRide.startAt(at + 10);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(at + 10, 0);
+    expect(await worldRide.coursePose(pose)).toBe(value);
+  }
 });

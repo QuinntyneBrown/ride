@@ -1,3 +1,4 @@
+import { YosemiteLight } from './yosemite-light';
 import { parkBoards, shuttleRear } from './yosemite-shuttle';
 import { roadView } from './road-view';
 import {
@@ -59,6 +60,7 @@ export class YosemiteFalls {
   private readonly road = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly time = uniform(0);
   private readonly shuttle = new Group();
+  private readonly light: YosemiteLight;
   private readonly tyres: Mesh[] = [];
   private readonly ribbons: {
     geometry: PlaneGeometry;
@@ -372,6 +374,8 @@ export class YosemiteFalls {
     this.mist = new InstancedMesh(geo, fog, 33);
     this.mist.frustumCulled = false;
     this.root.add(this.mist);
+    this.light = new YosemiteLight(course);
+    this.root.add(this.light.root);
     this.update(0, 0);
   }
   /** Project the wooded bank onto the current. Only the water pixels pay
@@ -485,6 +489,7 @@ export class YosemiteFalls {
 
   update(metres: number, t: number) {
     this.verge(metres);
+    this.light.update(metres, t);
     this.time.value = t;
     this.current.value = t * 0.74;
     this.poses.riverDrift = this.current.value;
@@ -564,12 +569,13 @@ export class YosemiteFalls {
     return this.course.place(9700, -201, this.target);
   }
   report() {
-    return this.poses;
+    return Object.assign(this.poses, this.light.poses);
   }
   dispose() {
     this.root.clear();
     this.mist.dispose();
     this.blooms.dispose();
+    this.light.dispose();
     for (const m of [
       ...this.maps,
       ...this.geometries,
