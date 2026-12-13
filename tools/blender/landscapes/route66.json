@@ -1,0 +1,9 @@
+{
+  "light": "ember",
+  "side": "both",
+  "models": [
+    "cactus",
+    "sandstone",
+    "agave"
+  ]
+}
