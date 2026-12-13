@@ -38,7 +38,7 @@ const views = [
   [140, 168, 0, 0],
   [2900, 3290, -1100, 3.5],
   [4820, 4860, 206, 3.3],
-  [6910, 6955, 48, -0.7],
+  [6910, 6916, 44, -0.65],
   [9640, 9700, -201, 3.7],
   [12740, 12950, -1300, 3.4],
 ] as const;
@@ -170,7 +170,7 @@ export class YosemiteFalls {
     )
       .mul(0.5)
       .add(0.5);
-    water.colorNode = mix(color(0x376c63), color(0x9fb3a1), ripple.pow(6).mul(0.42));
+    water.colorNode = mix(color(0x147867), color(0x8acbb1), ripple.pow(6).mul(0.42));
     const flat = (map: Texture, alphaTest = 0.45) =>
       new MeshBasicMaterial({ map, alphaTest, side: DoubleSide });
     const grove = flat(trees!);
@@ -342,6 +342,13 @@ export class YosemiteFalls {
         const row = Math.floor(n / 2);
         const span = 4.6 + phase * 1.8;
         const distance = d + row * 1.58 + phase;
+        if (
+          side > 0 &&
+          distance > 5450 &&
+          distance < 7990 &&
+          (row > 0 || Math.abs(distance - 6920) < 65)
+        )
+          continue;
         const offset = 4.67 + row * 0.74 + 0.32 * phase;
         const p = this.course.place(distance, side * offset, this.point);
         const angle = p.heading + Math.PI / 2 + phase * (0.15 + row * 0.26);
@@ -414,9 +421,9 @@ export class YosemiteFalls {
         p.x,
         p.z,
         t * t * (3 - 2 * t),
-        side ? -0.92 : 0,
+        at === 6910 ? 0.05 : side ? -0.92 : 0,
         lift,
-        side ? 3.4 : 4.45,
+        at === 6910 ? 3.49 : side ? 3.4 : 4.45,
         lane < 0 ? 'left' : side ? 'right' : 'forward',
       );
     }

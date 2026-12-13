@@ -133,4 +133,11 @@ test('valley light and landmarks stay visible from the bicycle', async ({
       'orange poppies beside the split rails',
     )
     .toBeGreaterThan(55);
+  const bridge = await view(6910);
+  expect
+    .soft(
+      bridge(68, 192, (r, g, b) => g > r + 26 && b > r + 14 && g >= b && g > 71),
+      'green reach of the Merced below the crossing',
+    )
+    .toBeGreaterThan(1600);
 });

@@ -24,13 +24,15 @@ def route(course,theme,bc):
     return rows,stages,length,sum((s['to']-s['from'])*s['level'] for s in stages)/length,1
 
 def river_edge(d):
-    return 20+8*math.cos(d/230)+3*math.sin(d/91)
+    return 5.3 + (1-math.exp(-((d-6920)/150)**2))*(6+4*math.cos(d/90)+2*math.sin(d/43))
+
 def ground(d,v):
     verge=max(0,abs(v)-4)
     base=elevation(d)-.16+min(2,verge/10)*math.sin(d/47+v/32)*.55
-    if 5390<d<8050 and v<0:
-        gap=-v-river_edge(d)
-        if gap>0:base-=min(4.7,gap*.49,max(0,57-gap)*.31)
+    if 5440 < d < 8000 and v < -4:
+        gap = -v-river_edge(d)
+        if 0 < gap < 58:
+            return elevation(d)-.16-min(3.9, gap*.28, (58-gap)*.145)
     # Bring the gravel up to the tarmac without a hard step at the edge.
     return base + .196 * max(0, min(1, (5.5-abs(v))/1.7))
 def canopy(d):
@@ -64,7 +66,7 @@ def land(r,col,theme,bc):
     m=bc.Builder('ValleyMeadow','terrain');m.colours=[];m.uvs=[];last=None
     for i in range(0,len(r.s),3):
         d=r.s[i]['d'];row=[]
-        for v in (-1000,-440,-180,-98,-74,-56,-42,-30,-22,-13,-5.5,-3.8,0,3.8,5.5,13,28,63,130,290,590,1150):
+        for v in (-1000,-440,-180,-98,-79,-72,-64,-59,-54,-46,-32,-21,-13,-9,-6,-5.5,-3.8,0,3.8,5.5,13,28,63,130,290,590,1150):
             x,y,_=r.at(i,v);row.append(((x,y,ground(d,v)), meadow_light(d,v), (d, 1-v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
@@ -218,7 +220,7 @@ def scenery(k):
                     for axis in (0,1):
                         quad(trees,[a(x if not axis else 0,x if axis else 0,z+lift) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))],(idx/4,0,(idx+1)/4,1))
                         trees.colours[-4:] = [(.34,.39,.51,1)]*2+[(1,1,.92,1)]*2
-            if j%5==0:
+            if j%5==0 and not (side<0 and 5440<d<8000):
                 v=side*k.rng.uniform(6.2,10);a,b=site(k,d,v);rad=k.rng.uniform(.35,1.12)
                 art.tube(a(0,0,-.33),rad,rad*.45,rad*.78,rock,pale,7,cap=rock)
         if 2550<d<3550 or 12000<d<13000:
@@ -248,27 +250,69 @@ def scenery(k):
                 quad(trees, [at(x, 0, base + z) for x, z in
                              ((-width/2, 0), (width/2, 0), (width/2, height), (-width/2, height))],
                      (left, 0, right, 1))
+    # Gravel bars and broken lines of pines on the far bank.
+    bank = random.Random(6910)
+    for d in range(5450,7990,4):
+        reach = river_edge(d)
+        a,_=site(k,d,-reach-bank.uniform(65,91))
+        ht=bank.uniform(12,31)
+        span=ht*bank.uniform(.21,.35)
+        cell=bank.choice((0,1,3))
+        quad(trees,[a(x,0,z-.9) for x,z in ((-span,0),(span,0),(span,ht),(-span,ht))],
+             (cell/4,0,(cell+1)/4,1))
+        if abs(d-6920)<230:
+            # A second, lower bank fills the gaps between the trunks.
+            for w in (0,2):
+                a,_=site(k,d+w,-reach-bank.uniform(57,62))
+                cell=bank.choice((1,2,3))
+                height=bank.uniform(4,12)
+                quad(trees,[a(x,0,z-.85) for x,z in ((-3,0),(3,0),(3,height),(-3,height))],
+                     (cell/4,0,(cell+1)/4,1))
+        if abs(d-6920)<140:
+            for j in range(4):
+                x = d+bank.uniform(-2,2)
+                gap = bank.uniform(50,56)
+                p = k.road.pos(x,-river_edge(x)-gap,-.16-(58-gap)*.145)
+                rad=bank.uniform(.17,.98)
+                art.tube(p,rad,rad*.48,rad*.78,rock,pale,7,cap=pale)
     for d in range(5460,7980,12):
         a=river_edge(d);b=river_edge(d+12)
         pts=[]
-        for t,v in ((d,-a-5),(d+12,-b-5),(d+12,-b-45),(d,-a-45)):
-            x,y,z=k.road.pos(t,v);pts.append((x,y,elevation(t)-2.48))
+        for t,v in ((d,-a),(d+12,-b),(d+12,-b-58),(d,-a-58)):
+            pts.append(k.road.pos(t,v,-.84))
         quad(water,pts)
-        beach=[k.road.pos(t,-edge-dist,-drop) for t,edge,dist,drop in ((d,a,0,.14),(d+12,b,0,.14),(d+12,b,6,2.5),(d,a,6,2.5))]
-        art.face(beach,(sand,)*4)
-    at,h=site(k,6955,-22)
-    for n in range(48):
-        art.box(at(0,-n,.64),(3.5,1.03,.25),h,wood)
-        if n%4==0:
-            for x in (-1.6,1.6):
-                beam(art,at(x,-n,-3),at(x,-n,2.03),.105,wood)
-                beam(art,at(x,-n,1.98),at(x,-n-4,1.98),.085,wood)
+        for near,far,drop in ((0,3,.28),(58,52,.145)):
+            beach = [k.road.pos(t,-edge-dist,-.1-drop*abs(dist-near))
+                     for t,edge,dist in ((d,a,near),(d+12,b,near),(d+12,b,far),(d,a,far))]
+            art.face(beach if near else beach[::-1],(sand,pale,sand,pale))
+
+    # A gently cambered timber footbridge. Tie the diagonal braces and
+    # paired stringers into the same piers, with a clear span over the pool.
+    at,h=site(k,6931,-4.35)
+    oak, rail, tar = map(lin,(0x895236,0xD49A5E,0x412E29))
+    def deck(n):
+        return -.07+1.12*math.sin(n*math.pi/62)
+    for n in range(124):
+        art.box(at(0,-n/2,deck(n/2)),(3.42,.506,.16),h,oak if n%3 else wood)
+    for x in (-1.57,1.57):
+        for n in range(0,61,3):
+            a,b = deck(n),deck(n+3)
+            beam(art,at(x,-n,a-.15),at(x,-n-3,b-.15),.26,tar)
+            beam(art,at(x,-n,a),at(x,-n,a+1.23),.14,oak)
+            for z in (.55,1.15):
+                beam(art,at(x,-n,a+z),at(x,-n-3,b+z),.115,rail)
+            beam(art,at(x,-n,a+.12),at(x,-n-3,b+1.1),.09,oak)
+            if n%12==0:
+                beam(art,at(x,-n,-4.3),at(x,-n,a),.42,tar)
+                for sign in (-1,1):
+                    beam(art,at(x,-n,-.66),at(x,-n+sign*2.1,a-.09),.23,oak)
     for j,d in enumerate((183,2880,4825,6880,9647,12790)):
-        at,h=site(k,d,-4.8)
+        side = 1 if d == 6880 else -1
+        at,h=site(k,d,side*5.3)
         for v in (-.95,.95):art.box(at(0,v,-.2),(.16,.18,1.48),h,wood)
         quad(signs,[at(0,v,z) for v,z in ((1.45,.88),(-1.45,.88),(-1.45,2.17),(1.45,2.17))],((j%3)/3,0,(j%3+1)/3,1))
         for n in range(3):
-            a,_=site(k,d+5*n+5,-5.2-.27*n);i=(j+n)%4
+            a,_=site(k,d+5*n+5,side*(5.2+.27*n));i=(j+n)%4
             quad(visitors,[a(0,v,z) for v,z in ((1.25,0),(-1.25,0),(-1.25,1.84),(1.25,1.84))],(i/4,0,(i+1)/4,1))
     return {'efforts':0}
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.5,'terrain':{'sea':False},'land':{'mid':0x8F9761},'sky':[0xFFE8C7,0x9FD8F1,0x459ED6,0x1459A1,0x07285D],'haze':0x92BEDD,'light':[0xFFE9BE,1.32],'fill':[0xCBDDEA,0xA9AA91],'sun_altitude':.71,'sun_azimuth':-.87}
