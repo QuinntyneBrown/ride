@@ -1,0 +1,13 @@
+{
+  "light": "night",
+  "side": "both",
+  "models": [
+    "neon",
+    "palm",
+    "boulevard"
+  ],
+  "widths": [
+    7.8,
+    5.8
+  ]
+}
