@@ -1,0 +1,10 @@
+{
+  "light": "night",
+  "side": "both",
+  "models": [
+    "oak",
+    "raceflags",
+    "agave"
+  ],
+  "lap": 1545
+}
