@@ -2968,6 +2968,8 @@ Trace the normal Race entry to its catalogue profile and lazily loaded GLB. Mode
 
 ### Yosemite Valley (#2252)
 
+Frame the granite with two uneven rows of ponderosa pine and incense cedar behind the meadow. Keep the trunks rooted in the terrain and leave a gap towards both waterfalls. The forest should extend across most of each panorama. Use the existing tree atlas and material. Break up repeated granite streaks with a second scale of stone, shade the base and vary the falling water along the length of the drop.
+
 At the six viewpoints, turn the camera on an arc around the bicycle and ease both ends of the turn. Keep the wheels clear of the route and the waterfall beside the rider. At the broadside views keep the eye within 3.5 m of the cyclist so the signposts, visitors and trees stay behind it. Follow the road at a constant distance with reduced motion, including the grid and finish. Check the opening, first acceleration and two-tier waterfall with the HUD visible.
 
 For #2646, test the shared rider on Northside Drive and the Indianapolis banking. Compute the head correction from the current baked pose on every frame. A held crank or constant bend must never accumulate the previous correction. The eyes face along the road and the helmet stays near level while the bike rocks beneath it.

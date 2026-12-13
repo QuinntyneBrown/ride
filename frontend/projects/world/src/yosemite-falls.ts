@@ -25,6 +25,7 @@ import {
   sin,
   texture,
   uniform,
+  vertexColor,
   uv,
   smoothstep,
 } from 'three/tsl';
@@ -88,12 +89,14 @@ export class YosemiteFalls {
     const xz = positionWorld.xz;
     const meadow = new MeshBasicNodeMaterial({ side: DoubleSide });
     meadow.colorNode = mix(
-      color(0x888e53),
-      color(0xb6ae72),
+      color(0x636e36),
+      color(0xb69e5c),
       sin(xz.x.mul(0.075).add(sin(xz.y.mul(0.16))))
         .mul(0.34)
         .add(0.5),
     );
+    const grass = texture(granite!, xz.mul(0.21).add(sin(xz.yx.mul(0.27)).mul(0.45))).g;
+    meadow.colorNode = meadow.colorNode.mul(grass.mul(0.84).add(0.67)).mul(vertexColor().rgb);
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
     const shade = sin(xz.x.mul(0.14).add(sin(xz.y.mul(0.38))))
       .mul(0.5)
@@ -115,8 +118,12 @@ export class YosemiteFalls {
     const cliff = new MeshBasicNodeMaterial({ side: DoubleSide });
     const east = smoothstep(10800, 12100, xz.x);
     const faceLight = normalWorld.x.mul(0.25).add(normalWorld.y.mul(0.24)).add(0.73);
-    const rockGrain = texture(granite!, uv()).rgb;
-    cliff.colorNode = rockGrain.mul(faceLight).mul(mix(color(0xbdc8cd), color(0xffcb97), east));
+    // Cool recesses at the foot of the walls give way to sunlit upper faces.
+    const high = smoothstep(1210, 1470, positionWorld.y);
+    const sunlit = mix(color(0xe4e4db), color(0xffc18a), east);
+    const fractures = texture(granite!, uv().mul(2.37)).rgb;
+    const rockGrain = mix(texture(granite!, uv()).rgb, fractures, 0.28);
+    cliff.colorNode = rockGrain.mul(faceLight).mul(mix(color(0x778ca2), sunlit, high));
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const ripple = sin(
       xz.x
@@ -129,11 +136,13 @@ export class YosemiteFalls {
     water.colorNode = mix(color(0x376c63), color(0x9fb3a1), ripple.pow(6).mul(0.42));
     const flat = (map: Texture, alphaTest = 0.45) =>
       new MeshBasicMaterial({ map, alphaTest, side: DoubleSide });
+    const grove = flat(trees!);
+    grove.color.setHex(0x93b6ae);
     this.materials = {
       NorthsideAsphalt: road,
       ValleyMeadow: meadow,
       SierraGranite: cliff,
-      YosemiteTrees: flat(trees!),
+      YosemiteTrees: grove,
       ParkSigns: flat(signs!),
       ParkVisitors: flat(visitors!, 0.9),
       MercedWater: water,
@@ -192,7 +201,15 @@ export class YosemiteFalls {
       .mul(0.5)
       .add(0.5);
     sheet.colorNode = mix(color(0xb6e1eb), color(0xffffff), stream);
-    sheet.opacityNode = smoothstep(0, 0.15, u.min(u.oneMinus())).mul(stream.mul(0.19).add(0.79));
+    // Rivulets spread and break apart as they drop. The same ride clock also
+    // stops the foam when paused or when the rider requests reduced motion.
+    const foam = sin(v.mul(64).add(this.time.mul(7)).add(stream.mul(3)))
+      .mul(0.5)
+      .add(0.5);
+    const edge = mix(0.19, 0.03, v.oneMinus()).add(foam.mul(0.085));
+    sheet.opacityNode = smoothstep(edge, edge.add(0.17), u.min(u.oneMinus())).mul(
+      stream.mul(0.3).add(foam.mul(0.21)).add(0.48),
+    );
     this.paint.push(sheet);
     for (const [d, lane, y, w, h, bridal] of [
       [4860, 181, 76, 14, 147, true],

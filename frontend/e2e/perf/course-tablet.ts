@@ -1,3 +1,4 @@
+import { cpus } from 'node:os';
 import { newRiderProgress } from '../fixtures/api';
 import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from '../fixtures/echelon';
 import { expect, test } from '../fixtures/test';
@@ -176,6 +177,7 @@ export function courseTablet(
             browser: browser.version(),
             platform: process.platform,
             arch: process.arch,
+            cpu: cpus()[0]?.model,
             fromKm: before,
             toKm: await race.distance.textContent(),
           };
