@@ -1,0 +1,10 @@
+{
+  "light": "harvest",
+  "side": "both",
+  "models": [
+    "cypress",
+    "neoclassic",
+    "poppies"
+  ],
+  "lap": 4993.611111
+}
