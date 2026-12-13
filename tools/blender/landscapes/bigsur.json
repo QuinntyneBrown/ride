@@ -1,0 +1,9 @@
+{
+  "light": "marine",
+  "side": "left",
+  "models": [
+    "redwood",
+    "dunes",
+    "granite"
+  ]
+}
