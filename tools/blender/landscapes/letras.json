@@ -1,0 +1,14 @@
+{
+  "light": "mist",
+  "side": "both",
+  "models": [
+    "fern",
+    "jungle",
+    "granite",
+    "tussock"
+  ],
+  "until": {
+    "fern": 16600,
+    "jungle": 16600
+  }
+}
