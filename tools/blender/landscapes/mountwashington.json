@@ -1,0 +1,12 @@
+{
+  "light": "mist",
+  "side": "both",
+  "models": [
+    "granite",
+    "fir",
+    "chevron"
+  ],
+  "until": {
+    "fir": 4360
+  }
+}
