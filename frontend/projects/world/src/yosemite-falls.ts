@@ -20,7 +20,7 @@ import type { BufferGeometry, Texture } from 'three/webgpu';
 import {
   color,
   mix,
-  normalWorld,
+  vec2,
   positionWorld,
   sin,
   texture,
@@ -117,19 +117,23 @@ export class YosemiteFalls {
     );
     const cliff = new MeshBasicNodeMaterial({ side: DoubleSide });
     const east = smoothstep(10800, 12100, xz.x);
-    const faceLight = normalWorld.x.mul(0.25).add(normalWorld.y.mul(0.24)).add(0.73);
-    // Cool recesses at the foot of the walls give way to sunlit upper faces.
-    const high = smoothstep(1210, 1470, positionWorld.y);
-    const sunlit = mix(color(0xe4e4db), color(0xffc18a), east);
-    const fractures = texture(granite!, uv().mul(2.37)).rgb;
-    const rockGrain = mix(texture(granite!, uv()).rgb, fractures, 0.28);
-    cliff.colorNode = rockGrain.mul(faceLight).mul(mix(color(0x778ca2), sunlit, high));
-    // The blue rim carries its own baked aerial perspective. The landmark
-    // faces use white vertices, reserving their full contrast for the foreground.
+    // Green stores baked sun exposure on granite. The blue ranges beyond
+    // the walls carry their own colours, including aerial perspective.
     const rim = vertexColor().rgb;
+    const high = smoothstep(1230, 1530, positionWorld.y);
+    const frost = texture(granite!, uv().yx.mul(vec2(0.73, 0.49))).g;
+    const seams = uv()
+      .add(frost.mul(0.017))
+      .add(sin(uv().y.mul(4)).mul(0.021));
+    const fractures = texture(granite!, seams.mul(vec2(3.73, 2.8))).rgb;
+    const rockGrain = mix(texture(granite!, seams).rgb, fractures, 0.33);
+    const exposure = smoothstep(0.03, 0.97, rim.g.add(frost.sub(0.37).mul(0.46)));
+    const sunlit = mix(color(0xffdb9e), color(0xff974d), east).mul(2.48);
+    const bounce = mix(color(0x314971), color(0x798bb6), high);
+    const stone = rockGrain.mul(mix(bounce, sunlit, high.mul(exposure)));
     cliff.colorNode = mix(
-      rim.mul(rockGrain.mul(0.45).add(0.81)),
-      cliff.colorNode,
+      rim.mul(rockGrain.mul(0.72).add(0.68)),
+      stone,
       smoothstep(0.79, 0.99, rim.r),
     );
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });

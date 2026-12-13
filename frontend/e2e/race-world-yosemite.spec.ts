@@ -101,4 +101,17 @@ test('valley light and landmarks stay visible from the bicycle', async ({
       'clear blue above the ridge',
     )
     .toBeGreaterThan(2200);
+  const nose = await view(2900);
+  expect
+    .soft(
+      nose(10, 89, (r, g, b) => r > 205 && g > 174 && r > b + 20),
+      'sun on the granite buttress',
+    )
+    .toBeGreaterThan(700);
+  expect
+    .soft(
+      dome(46, 96, (r, g, b) => r > 219 && r > b + 44 && g > 145),
+      'last light on Half Dome',
+    )
+    .toBeGreaterThan(280);
 });

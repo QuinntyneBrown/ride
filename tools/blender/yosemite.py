@@ -113,32 +113,61 @@ def scenery(k):
     def quad(mesh,pts,uv=(0,0,1,1)):
         a,b,c,e=uv;picture(mesh,pts,((a,b),(c,b),(c,e),(a,e)))
     valley_rim(granite)
-    # Rings of granite preserve the vertical Nose of El Capitan, and the east dome's abruptly sliced face.
-    def monolith(station,offset,rx,depth,height,shape):
-        at,h=site(k,station,offset);last=None
-        for m,(z,scale) in enumerate(((0,1),(.21,.99),(.46,.97),(.66,.91),(.80,.84),(.90,.71),(.96,.53),(1,.21))):
-            row=[]
-            for j in range(36):
-                a=j*math.tau/36;c=math.cos(a);sn=math.sin(a)
-                if shape=='capitan':
-                    v=max(-.73,sn)-.31*math.exp(-((c+.25)/.18)**2)*max(0,-sn)
-                    delta=.025*math.sin(7*a+.19*m)+.018*math.sin(11*a-.15*m)
-                elif shape=='dome':
-                    v=max(-.18,sn);delta=.011*math.sin(5*a+.06*m)
-                else:
-                    v=max(-.57,sn);delta=.046*math.cos(5*a+.24*m)
-                along=c*(scale+delta)
-                if shape=='dome':along=max(-.30,along)+.08*z
-                row.append(at(rx*along,depth*v*(scale+delta),-9+height*(z+.023*math.sin(a*3+.5)*z)))
-            if last:
-                for j in range(36):
-                    i=(j+1)%36;quad(granite,(last[j],last[i],row[i],row[j]),(j/3,(m-1)/3,(j+1)/3,m/3))
-            last=row
-        art.face(last,(rock,)*len(last))
-    monolith(3290,1270,710,280,900,'capitan')
-    monolith(12950,1430,625,350,690,'dome')
-    for d,v,w,dep,ht in ((4680,-650,440,170,292),(9676,575,570,192,565),(10250,805,535,230,434),(6860,950,720,320,538),(8130,-880,660,310,449)):
-        monolith(d,v,w,dep,ht,'wall')
+    # The camera stays on the valley floor. Trace each crest across its face
+    # and pull the ends back into the surrounding ridges.
+    def escarpment(station, offset, width, height, crest, nose):
+        rng = random.Random(station)
+        at, _ = site(k, station, offset)
+        side = math.copysign(1, offset)
+        prev = None
+        sections = 96
+        for i in range(sections + 1):
+            t = i/sections
+            u = t*(len(crest)-1)
+            j = min(len(crest)-2, int(u))
+            crown = crest[j]+(crest[j+1]-crest[j])*(u-j)
+            dome = station == 12950
+            buttress = (math.exp(-((t-nose-.08)/.25)**2) if dome else
+                        max(0, 1-abs(t-nose)*4.5))
+            shoulder = math.sin(19*t+station)+.42*math.sin(51*t)+rng.uniform(-.25,.25)
+            top = height*(crown+.016*shoulder+rng.uniform(-.009,.009))
+            row = []
+            for level in range(13):
+                z = level/12
+                # Talus apron, granite flutes, then a rolled lip.
+                apron = (1-z)**6
+                x = (t-.5)*width + 19*math.sin(t*19+z*2) + rng.uniform(-3,3)
+                cut = (1-buttress)*height*.25 - 22*shoulder
+                depth = cut + height*(.13*z**8-.24*apron+.07*z)
+                depth += 260*abs(t*2-1)**5 + rng.uniform(-3,3)
+                point = at(x,side*depth,z*top-22)
+                row.append((point,(x/510,(z*top-22)/335)))
+            if prev:
+                for k0 in range(12):
+                    points, coords = zip(prev[k0],row[k0],row[k0+1],prev[k0+1])
+                    picture(granite, points, coords)
+                    # Bake the incidence of raking light and deep shadow on
+                    # the sheltered side of the Nose into the green channel.
+                    a,b,_,c = points
+                    dx,dy = b[0]-a[0], (b[1]-a[1])*side
+                    slope = dy/math.hypot(dx,dy)
+                    roll = (c[1]-a[1])*side/max(1,c[2]-a[2])
+                    sun = .38-.45*slope+.54*roll+.19*math.sin(shoulder*3+k0*.45)
+                    if dome and t>nose and k0>=10:
+                        sun = .91
+                    elif nose < t < nose+.14:
+                        sun *= .23
+                    shade = max(.04,min(1,sun))
+                    granite.colours[-4:] = [(1,shade,1,1)]*4
+            prev = row
+
+    escarpment(3290, 1030, 1890, 900,
+                [.29,.39,.46,.52,.57,.85,.98,1,.96,.91,.87,.84,.79,.74,.63,.52,.38,.26], .38)
+    escarpment(12950, 1130, 1800, 825,
+                [.14,.22,.29,.36,.4,.42,.54,.63,.99,1,1,.987,.94,.885,.78,.56,.47,.41,.32,.31,.19], .4)
+    for d,v,w,ht in ((4680,-625,1470,325),(9676,595,1810,530),
+                     (10250,805,1635,434),(6860,950,2140,538),(8130,-880,1960,449)):
+        escarpment(d,v,w,ht,[.23,.42,.51,.48,.72,.88,.87,1,.89,.85,.64,.61,.38,.31,.19],.51)
     for station,offset,side,bands in ((4860,-207,-1,[(0,0,92),(85,9,80),(150,18,61)]),(9700,229,1,[(0,0,125),(86,9,114),(148,68,98),(318,80,79)])):
         at,h=site(k,station,offset)
         for (lo,near,w),(hi,far,v) in zip(bands,bands[1:]):
