@@ -15,7 +15,7 @@ import {
   MeshStandardMaterial,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, texture, uniform } from 'three/tsl';
+import { color, mix, positionWorld, sin, texture, uniform, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
@@ -23,7 +23,7 @@ const views = [
   [140, 170, 1, 2],
   [3060, 3125, -22, -2],
   [6240, 6268, -3.7, 1],
-  [8660, 8810, -111, -5],
+  [8692, 8850, -102, -6],
   [10150, 10210, 5, 3],
   [14870, 14951, 40, 10],
 ] as const;
@@ -42,11 +42,12 @@ export class WicklowWeather {
   private readonly poses = { grazingAngle: 0, flagTip: 0, cloudTravel: 0 };
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
-    const result = await Promise.allSettled(
-      ['moor', 'flora', 'ridges', 'granite', 'signs', 'mist'].map((k) =>
+    const result = await Promise.allSettled([
+      ...['moor', 'flora', 'ridges', 'granite', 'signs', 'mist'].map((k) =>
         loader.loadAsync('courses/wicklow-' + k + '.webp'),
       ),
-    );
+      loader.loadAsync('courses/brickyard-asphalt.webp'),
+    ]);
     const maps = result.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     try {
       const e = result.find((r) => r.status === 'rejected');
@@ -62,23 +63,30 @@ export class WicklowWeather {
     private readonly maps: Texture[],
     low: boolean,
   ) {
-    const [moor, flora, ridges, granite, signs, mist] = maps;
+    const [moor, flora, ridges, granite, signs, mist, asphalt] = maps;
     for (const m of maps) {
       m.flipY = false;
       m.colorSpace = SRGBColorSpace;
       m.anisotropy = low ? 2 : 4;
     }
+    asphalt!.wrapS = asphalt!.wrapT = RepeatWrapping;
     const xz = positionWorld.xz;
     moor!.wrapS = moor!.wrapT = RepeatWrapping;
     const peat = new MeshBasicNodeMaterial({ side: DoubleSide });
     const moorland = texture(moor!, xz.mul(0.13)).rgb;
-    peat.colorNode = moorland.mul(
-      sin(xz.x.mul(0.024).add(xz.y.mul(0.035)))
-        .mul(0.09)
-        .add(0.93),
-    );
+    peat.colorNode = moorland
+      .mul(
+        sin(xz.x.mul(0.024).add(xz.y.mul(0.035)))
+          .mul(0.09)
+          .add(0.93),
+      )
+      .mul(vertexColor().rgb);
     const tar = new MeshBasicNodeMaterial({ side: DoubleSide });
-    tar.colorNode = mix(color(0x555553), color(0x727372), moorland.r.mul(0.75));
+    tar.colorNode = mix(
+      color(0x555553),
+      color(0x727372),
+      texture(asphalt!, xz.mul(0.22)).g.mul(3).clamp(),
+    ).mul(vertexColor().rgb);
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const ripple = sin(
       xz.x
@@ -96,7 +104,12 @@ export class WicklowWeather {
       WicklowWater: water,
       WicklowPeat: peat,
       WicklowGranite: flat(granite!),
-      WicklowFlora: new MeshBasicMaterial({ map: flora, alphaTest: 0.93, side: DoubleSide }),
+      WicklowFlora: new MeshBasicMaterial({
+        map: flora,
+        vertexColors: true,
+        alphaTest: 0.917,
+        side: DoubleSide,
+      }),
       WicklowSigns: flat(signs!),
       WicklowRidges: new MeshBasicMaterial({ map: ridges, side: DoubleSide, fog: false }),
     };
