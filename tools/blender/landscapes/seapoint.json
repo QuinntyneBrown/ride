@@ -1,0 +1,10 @@
+{
+  "light": "marine",
+  "side": "both",
+  "models": [
+    "palm",
+    "boardwalk",
+    "agave"
+  ],
+  "lap": 4225
+}
