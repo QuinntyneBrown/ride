@@ -1,0 +1,9 @@
+{
+  "light": "storm",
+  "side": "both",
+  "models": [
+    "basalt",
+    "tussock",
+    "lupins"
+  ]
+}
