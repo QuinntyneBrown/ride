@@ -1,12 +1,17 @@
 """London's cable-net arena, built once around the 250 metre measurement line."""
 import math
-from aguascalientes import THEME as TRACK, banking, point, track_bike
+from aguascalientes import THEME as TRACK, banking, point
 from arenberg import beam
 from iten_landmarks import picture, pictured
 from worldkit import Painted, lin
 
-THEME={**TRACK,'sample_step':2,'road_half_width':3.8,'haze':0xD2CCC2,
-       'fill':[0xF4F1EA,0xCABCA4],'light':[0xFFF7EC,1.32]}
+THEME = {
+    **TRACK, 'sample_step': 2, 'road_half_width': 3.8, 'haze': 0xB3CDE3,
+    'fill': [0xE9F2FF, 0xC3CEE0], 'light': [0xFFF6DF, 1.32],
+}
+STEEL, INK, RAIL = map(lin, (0xA0B4C6, 0x16263C, 0x445365))
+UV = ((0, 0), (1, 0), (1, 1), (0, 1))
+
 
 def on_board(d, width, lift=0):
     """Distances on the inclined surface, from the centre of the measuring line."""
@@ -48,66 +53,248 @@ def track(art, boards):
         stripe(d-.02, d+.02, edge, edge+width, white, .025)
 
 
-def scenery(k):
-    art=Painted(k);boards=pictured(k,'LeePine');stands=pictured(k,'LeeStands')
-    glass=pictured(k,'LeeGlass');staff=pictured(k,'LeeTeam');banners=pictured(k,'LeeBanners')
-    cream,coal,cedar,rail,silver,blue=map(lin,(0xECE2C5,0x31353A,0x977455,0x414A51,0xA4A9AA,0x9CBBD2))
-    def quad(mesh,pts,uv):
-        picture(mesh,pts,uv)
-    track(art, boards)
-    def level(d,v,z):
-        x,y,_=point(d,v);return x,y,z
+def panel(mesh, corners, tile, a=0, b=1):
+    """Two columns of four strips. Leave a small gutter for texture filtering."""
+    x, y = tile % 2, tile // 2
+    u, v = (x + .003 + .994*a)/2, (x + .003 + .994*b)/2
+    bottom, top = 1 - (y+.985)/4, 1 - (y+.015)/4
+    picture(mesh, corners, ((u, bottom), (v, bottom), (v, top), (u, top)))
+
+
+def flat(d, across, z):
+    return (*point(d, across)[:2], z)
+
+
+def roof(x, y, down=0):
+    # The long edges rise over the straights. Both ends dip to the glazed concourse.
+    return x, y, 18.7 + 6.2*(y/46)**2 - 5.8*(x/69)**2 - down
+
+
+def terraces(art, fans, lights, glass):
     for d in range(250):
-        base=[on_board(t,6.78,z) for t,z in ((d,0),(d+1,0),(d+1,.85),(d,.85))]
-        idx=(d//8)%4;u=(idx+1-d%8/8)/4;v=u-1/32
-        quad(banners,base,((u,0),(v,0),(v,1),(u,1)))
-        quad(glass,[on_board(t,6.78,z) for t,z in ((d,.85),(d+1,.85),(d+1,1.4),(d,1.4))],((0,0),(1,0),(1,1),(0,1)))
-        if d%3==0:
-            beam(art,on_board(d,6.78,.85),on_board(d,6.78,1.4),.05,silver)
-        beam(art,on_board(d,6.78,1.4),on_board(d+1,6.78,1.4),.05,rail)
-        for r in range(12):
-            inner=9+r*.85
-            def seat(t,v,up=0):
-                return level(t,v,point(t,8)[2]+.58+r*.53+up)
-            a,b=seat(d,inner),seat(d+1,inner)
-            art.face((a,b,seat(d+1,inner+.85),seat(d,inner+.85)),(coal,)*4)
-            art.face((a,seat(d,inner,-.51),seat(d+1,inner,-.51),b),(rail,)*4)
-            if r%2==0 and d%5==0 and d%25!=0:
-                # The terrace follows the banking. A wide atlas spans adjacent seats.
-                e=d+5;idx=(d//5+r)%3;u=idx/3;v=u+1/3
-                quad(stands,[seat(t,inner,z) for t,z in ((d,0),(e,0),(e,1.6),(d,1.6))],((u,0),(v,0),(v,1),(u,1)))
-    art.box((0,0,-1.3),(151,99,.79),0,blue)
-    # Timber soffit and suspension cables form the saddle visible from either straight.
-    def roof(x,y):
-        return x,y,16.9+6.5*(x/75)**2-2.8*(y/48)**2
-    for x in range(-75,75,3):
-        for y in range(-48,48,6):
-            a,b,c,e=roof(x,y),roof(x+3,y),roof(x+3,y+6),roof(x,y+6)
-            col=lin((0xB49A77,0xAD916F,0xAB906F,0xB39876)[(x//3)%4])
-            art.face((a,e,c,b),(col,)*4)
-    for x in range(-72,73,8):
-        for y in range(-48,48,8):
-            a=roof(x,y);b=roof(x,y+8)
-            beam(art,(a[0],a[1],a[2]-.19),(b[0],b[1],b[2]-.19),.11,silver)
-    for y in range(-44,45,8):
-        for x in range(-75,75,10):
-            a=roof(x,y);b=roof(x+10,y);beam(art,(x,y,a[2]-.32),(x+10,y,b[2]-.32),.10,rail)
-            if y in (-28,28,-12,12):
-                art.box((x,y,a[2]-.75),(2.4,.65,.35),0,rail)
-                art.box((x,y,a[2]-.83),(2.25,.6,.1),0,lin(0xFFFAE2))
-    for side in (-1,1):
-        for x in range(-74,75,4):
-            z=roof(x,48*side)[2]
-            art.box((x,48*side,-1),(4,.6,z+1),0,cedar)
-            art.box((x,47.63*side,z-3.5),(3.84,.10,2.4),0,lin(0xBDCED3))
-        art.box((side*75,0,-.9),(.7,96,24),0,cedar)
-        for j,x in enumerate((-20,-7,6,19)):
-            y=side*10;art.box((x,y,-.5),(10,4.3,.06),0,lin(0x6F94AD))
-            art.box((x,y+side*2,-.44),(10,.13,1),0,cream)
-            art.box((x+5,y,-.44),(.12,4,1),0,rail)
-            for n in (0,1):track_bike(art,x+n*1.9,y-.4,-.43,lin(0xC74942 if j%2 else 0x3E637E))
-            w=1.35;z=-.43;u=(j%4)/4
-            quad(staff,[(x-2+dx,y+.4,z+h) for dx,h in ((-w/2,0),(w/2,0),(w/2,2.05),(-w/2,2.05))],((u,0),(u+.25,0),(u+.25,1),(u,1)))
-        art.box((side*39+.18*side,-side*18,5),(0.38,13.4,4.82),0,coal)
-        for dy in (-5,5):beam(art,(side*39,-side*18+dy,9.8),(side*39,-side*18+dy,roof(side*39,-side*18+dy)[2]),.11,rail)
-    return {'efforts':0}
+        e = d + 1
+        outer = lambda t, h: on_board(t, 6.78, h)
+        u = (d % 10) / 10
+        panel(lights, [outer(t, z) for t, z in ((e, 0), (d, 0), (d, .9), (e, .9))],
+              (d//10) % 4, .9-u, 1-u)
+        picture(glass, [outer(t, z) for t, z in ((d, .9), (e, .9), (e, 1.4), (d, 1.4))], UV)
+        beam(art, outer(d, 1.4), outer(e, 1.4), .05, RAIL)
+        if d % 3 == 0:
+            beam(art, outer(d, .9), outer(d, 1.4), .044, STEEL)
+        # A dark ledge between the rail and the continuous lower tier.
+        art.face((outer(d, 0), outer(e, 0), flat(e, 8, outer(e, 0)[2]),
+                  flat(d, 8, outer(d, 0)[2])), (INK,)*4)
+
+        # The window ribbon separates the two decks. At the bend apex it sits under the roof.
+        panel(lights, [flat(t, 18, z) for t, z in ((e, 8.65), (d, 8.65), (d, 11.85), (e, 11.85))],
+              6, .9-u, 1-u)
+        if d % 4 == 0:
+            beam(art, flat(d, 17.9, 8.6), flat(d, 17.9, 11.9), .22, RAIL)
+        wall = [flat(t, 23, 11.75) for t in (d, e)]
+        art.face((*wall[::-1], roof(*wall[0][:2], -1), roof(*wall[1][:2], -1)),
+                 (RAIL, RAIL, INK, INK))
+        art.face((flat(d, 15, 11.7), flat(e, 15, 11.7), *wall[::-1]), (INK,)*4)
+        panel(lights, [flat(t, 15, z) for t, z in ((e, 11.35), (d, 11.35), (d, 12), (e, 12))],
+              (d//10+2) % 4, .9-u, 1-u)
+
+    # One block every 1/32 lap with a stair aisle on the right. A single two-row
+    # spectator card follows each riser pair, including the changing rake at the turns.
+    for block in range(32):
+        for upper in (False, True):
+            slot = min(block % 16, 15 - block % 16)
+            rows = max(0, min(12, 24 - 4*slot)) if upper else 8
+            for row in range(rows):
+                def seat(t, r=row, push=0, rise=0):
+                    if upper:
+                        return flat(t, 15.2+.73*r+push, 12+.50*r+rise)
+                    base = on_board(t, 6.78)[2]
+                    return flat(t, 7.25+.89*r+push, base+(8.9-base)*(r+1)/8+rise)
+
+                for part in range(8):
+                    d = (8*block + part)*250/256
+                    e = d + 250/256
+                    aisle = part == 7
+                    tone = STEEL if aisle else RAIL
+                    art.face((seat(e), seat(d), seat(d, row-1, .02), seat(e, row-1, .02)), (tone,)*4)
+                    if aisle:
+                        beam(art, seat(d, rise=.05), seat(e, rise=.05), .054, lin(0xFFCF69))
+                        if row % 2 == 0:
+                            beam(art, seat(d), seat(d, rise=.96), .049, STEEL)
+                        beam(art, seat(d, rise=.96), seat(d, row-1, rise=.96), .053, STEEL)
+                    if aisle or row % 2:
+                        continue
+                    # Offset neighbouring rows so the same spectators never form columns.
+                    index = (part + 2*block + 3*(row//2)) % 7
+                    left, right = index/7, (index+1)/7
+                    picture(fans, [seat(t, push=.14, rise=h) for t, h in
+                                   ((e, -.19), (d, -.19), (d, 1.75), (e, 1.75))],
+                            ((left, 0), (right, 0), (right, 1), (left, 1)))
+
+
+def ceiling(art, lights):
+    soffit = [lin(c) for c in (0xA79887, 0xAC9B85, 0xB4A693, 0xAC9F8D)]
+    # Eight 100 m strips run parallel to the straights. The cable grid narrows at the lights.
+    centres = (-31.5, -22.5, -13.5, -4.5, 4.5, 13.5, 22.5, 31.5)
+    edges = [-49, -45.5, -42, -38.5, -35, -32.5]
+    for y in centres:
+        edges.extend((y+1, y+4.5, y+8))
+    edges.extend((43, 46.5, 50))
+    for x in range(-75, 75, 5):
+        for y, far in zip(edges, edges[1:]):
+            corners = (roof(x, y), roof(x+5, y), roof(x+5, far), roof(x, far))
+            if far-y == 2 and -50 <= x < 50:
+                panel(lights, corners, 7)
+            else:
+                art.face(corners[::-1], (soffit[int(y+53) % 4],)*4)
+            beam(art, roof(x, y, .12), roof(x+5, y, .12), .10, INK)
+    for i in range(-20, 21):
+        x = i*3.5
+        for y, far in zip(edges, edges[1:]):
+            beam(art, roof(x, y, .16), roof(x, far, .16), .068, RAIL)
+        for y in (-36, -27, -18, -9, 9, 18, 27, 36):
+            if abs(x) > 50 or abs(x) > 34 and abs(y) > 29:
+                continue
+            z = roof(x, y, .75)[2]
+            beam(art, (x, y, z), roof(x, y), .086, RAIL)
+            art.box((x, y, z), (1.2, .7, .33), 0, INK)
+            # Painted boxes have no underside. The lit face is an independent luminous quad.
+            panel(lights, [(x+dx, y+dy, z-.012) for dx, dy in
+                            ((-.53, -.27), (.53, -.27), (.53, .27), (-.53, .27))], 7, .06, .2)
+            if i % 4 == 0 and abs(y) == 18:
+                for j in range(3):
+                    art.box((x, y, z-.86-.35*j), (.65, .55, .32), 0, INK)
+                beam(art, (x, y, z), (x, y, z-.62), .095, RAIL)
+        for y in (-27, -18, -9, 9, 18, 27):
+            beam(art, roof(x, y, .38), roof(x+3.5, y, .38), .16, RAIL)
+
+    # Close the service recess above the top rows on both straights.
+    for side in (-1, 1):
+        for i in range(-10, 11):
+            x, y = i*3.5, side*44
+            beam(art, (x, y, 17.8), roof(x, y), .16, RAIL)
+
+    # Official timing positions. The live screens sit on the inner face.
+    for x in (-44, 44):
+        for y in (-21, 21):
+            angle = math.atan2(-x, y)
+            dx, dy = math.cos(angle), math.sin(angle)
+            art.box((x+.2*x/49, y+.2*y/49, 8.32), (5.99, .32, 3.36), angle, INK)
+            for sign in (-1, 1):
+                u, v = x+sign*2.2*dx, y+sign*2.2*dy
+                beam(art, (u, v, 11.63), roof(u, v), .105, RAIL)
+
+    # Pennants hang beneath the lighting rail, clear of both timing sightlines.
+    colours = ((0x1B438F, 0xFFFFF4, 0xDF384D), (0x101824, 0xCC2649, 0xFFC71A),
+               (0x1F9B64, 0xF4F4E8, 0xDA234A), (0x1B438F, 0xFFF2AC, 0xDF384D))
+    for side in (-1, 1):
+        y = side * 27
+        for i in range(-7, 8):
+            x = i*3.5
+            z = roof(x, y, 1.52)[2]
+            # Brass clips hang the pennants from the lighting rail.
+            beam(art, roof(x, y, .38), (x, y, z), .046, STEEL)
+            for k, c in enumerate(colours[i % len(colours)]):
+                a = x-1.23+.82*k
+                art.face(((a, y, z), (a+.82, y, z), (a+.82, y, z-1.59), (a, y, z-1.59)),
+                         (lin(c),)*4)
+
+
+def hanging_bike(art, x, y, paint):
+    """Cross the shared rack, with each saddle balanced on the 1.7 m steel rail."""
+    # A carbon rear disc and an open front race wheel, both with rounded ground clearance.
+    for hub in (-.31, .69):
+        for step in range(16):
+            a, b = (i*math.tau/16 for i in (step, step+1))
+            def rim(theta, r):
+                return x, y+hub+r*math.sin(theta), .65+r*math.cos(theta)
+            inner = .013 if hub < 0 else .26
+            face = (rim(a, .34), rim(b, .34), rim(b, inner), rim(a, inner))
+            art.face(face, (INK, INK, RAIL, RAIL))
+            art.face(face[::-1], (RAIL, RAIL, INK, INK))
+            if step%4 == 0:
+                beam(art, rim(a, .30), rim(a, 0), .025, STEEL)
+    a, b = (x, y-.31, .65), (x, y+.69, .65)
+    top, stem, crank = (x, y+.02, 1.21), (x, y+.56, 1.09), (x, y+.15, .59)
+    for u, v in ((a, top), (a, crank), (top, stem), (stem, b), (stem, crank), (top, crank)):
+        beam(art, u, v, .051, paint)
+    art.box((x, y, 1.21), (.12, .28, .05), 0, INK)
+    art.box((x, y+.61, 1.1), (.41, .06, .07), 0, INK)
+
+
+def infield(art, crew, lights, glass):
+    deck = -.5
+    art.box((0, 0, -1.3), (151, 99, .79), 0, lin(0x91ABC9))
+    for d in range(250):
+        e = d+1
+        if d % 125 in range(10, 14):
+            continue
+        rail = lambda at, h: flat(at, -4.35, h)
+        picture(glass, [rail(t, z) for t, z in ((d, .81), (e, .81), (e, 1.87), (d, 1.87))], UV)
+        beam(art, rail(d, 1.87), rail(e, 1.87), .067, STEEL)
+        beam(art, rail(d, .88), rail(e, .88), .09, INK)
+        if d % 2 == 0:
+            beam(art, rail(d, .82), rail(d, 1.88), .038, STEEL)
+
+    def staff(x, y, item, face=1, base=deck):
+        w = .57 * face
+        picture(crew, [(x+u, y, base+h) for u, h in
+                       ((-w, 0), (w, 0), (w, 1.88), (-w, 1.88))],
+                [(a/4, b) for a, b in ((item, 0), (item+1, 0), (item+1, 1), (item, 1))])
+
+    # A short warm-up oval on the sunken floor, inside the two banks of team pens.
+    for i in range(80):
+        def oval(step, width):
+            a = math.tau * step / 80
+            return (27+width)*math.cos(a), (5.3+width)*math.sin(a), deck+.01
+        art.face((oval(i, 0), oval(i, 1.7), oval(i+1, 1.7), oval(i+1, 0)), (lin(0x236E99),)*4)
+        beam(art, oval(i, 1.7), oval(i+1, 1.7), .085, STEEL)
+
+    for side in (-1, 1):
+        # Paired stair openings in the inner glass.
+        x = -12*side
+        for n in range(7):
+            art.box((x, side*(17.5-n*.29), deck), (3.95, .3, 1.31-n*.18), 0, STEEL)
+        for dx in (-1.95, 1.95):
+            beam(art, (x+dx, side*17.65, 1.87), (x+dx, side*15.56, .68), .073, STEEL)
+
+        # Pen fronts face each straight. Leave space for the animated trainer at x=-29.
+        for j in range(7):
+            x, y = (j-3)*8.1, side*11.7
+            paint = lin(0xD83B57 if j%2 == 0 else 0x21609A)
+            art.box((x, y, deck), (7.95, 6.6, .05), 0, lin(0x51779D))
+            art.box((x+3.94, y, deck), (.10, 6.65, 1.04), 0, paint)
+            art.box((x+3.94, y, .54), (.12, 6.65, .055), 0, STEEL)
+            art.box((x, y+side*3.2, deck), (7.94, .10, 1), 0, paint)
+            panel(lights, [(x-u*side, y+side*3.26, deck+z) for u, z in
+                           ((-3.95, .02), (3.95, .02), (3.95, 1), (-3.95, 1))], 4+j%2)
+            # Hanging bikes, steel A-frames, tool cases, coaches and waiting riders.
+            a = x + 1.7
+            beam(art, (a-1.5, y, 1.2), (a+1.5, y, 1.2), .055, STEEL)
+            for dx in (-1.5, 1.5):
+                for dy in (-.75, .75):
+                    beam(art, (a+dx, y+dy, deck+.05), (a+dx, y, 1.2), .055, STEEL)
+            for dx in (-.93, 0, .93):
+                hanging_bike(art, a+dx, y, paint if dx else STEEL)
+            staff(x-1.6, y+side*1.2, (j+side)%4, side)
+            staff(x+.6, y-side*1.85, (j+1)%4, -side)
+            staff(x-2.85, y+side*2.22, (j+2)%4, side)
+            art.box((x-2.95, y, deck), (1.1, .72, .84), 0, RAIL)
+            art.box((x-2.95, y, .33), (1.12, .74, .06), 0, STEEL)
+            art.box((x-2.75, y, .4), (.43, .46, .29), 0, paint)
+
+    # Race officials on the home-straight rostrum, clear of moving riders.
+    art.box((-1.1, -16.8, deck), (3.45, 1.6, 1.31), 0, RAIL)
+    staff(-1.15, -16.88, 1, -1, .81)
+    staff(-2.42, -16.54, 2, 1, .81)
+    staff(-30.6, 13.4, 1)
+    art.box((-29.1, 13.8, deck), (2.57, 1.22, .06), 0, lin(0x108FB1))
+
+
+def scenery(k):
+    art = Painted(k)
+    glass, lights = pictured(k, 'LeeGlass'), pictured(k, 'LeeBanners')
+    track(art, pictured(k, 'LeePine'))
+    terraces(art, pictured(k, 'LeeStands'), lights, glass)
+    ceiling(art, lights)
+    infield(art, pictured(k, 'LeeTeam'), lights, glass)
+    return {'efforts': 0}
