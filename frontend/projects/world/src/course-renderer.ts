@@ -590,9 +590,9 @@ function riderMaterial(): MeshStandardNodeMaterial {
 }
 
 // Leave room above high landmarks and below the rear tyre at the same time.
-function landmarkLens(camera: PerspectiveCamera, fieldOfView = 65): void {
+function landmarkLens(camera: PerspectiveCamera, fieldOfView = 65, rise = 0.13): void {
   camera.fov = fieldOfView;
-  camera.setViewOffset(1, 1, 0, 0.13, 1, 1);
+  camera.setViewOffset(1, 1, 0, rise, 1, 1);
 }
 
 /** Shifts a camera's lens so its picture sits `FRAME_RISE` higher in the frame. */
@@ -2798,7 +2798,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.westminster = valley;
         this.camera.far = 42000;
-        landmarkLens(this.camera, 72);
+        landmarkLens(this.camera, 72, 0.09);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }

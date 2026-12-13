@@ -4,7 +4,7 @@
 
 The Home Race tiles and Map Select rows use the catalogue thumbnail. Next ride and Race Setup use the full photo. Both views come from the course’s Low WebGL 2 chase camera. Each course chooses two landmarks in its opt-in views script. At each landmark, check that cadence and both targets are visible and the text contrast reaches 4.5 to 1 over both white and black scenery. Capture only the scene at the viewport scale. Always restore the panels and detach the capture session. Keep buttons and the route profile in HTML and SVG outside the JPEG.
 
-Keep the jersey near the centre of the frame for the Wicklow, Winnats, Winterlude and Yosemite thumbnails and setup photos. Capture at 140 m and again at Glendalough, Hope Valley, the approach to the ice gallery or Half Dome. Verify offline Results for all four courses.
+Keep the jersey near the centre of the frame for the Westminster, Wicklow, Winnats, Winterlude and Yosemite thumbnails and setup photos. Capture at 140 m and again at Parliament, Glendalough, Hope Valley, the approach to the ice gallery or Half Dome. Verify offline Results for each course.
 
 Use the Caribana band and waterfront for the offline check. Cache the app, start a solo race, cut the network and ride a 400 m fixture through both landmarks to Results. The rider sees the pending XP message. The full catalogue course keeps its original distance.
 

@@ -6,6 +6,7 @@ import {
   brickyardCourseMap,
   caribanaCourseMap as map,
   ibizaCourseMap,
+  westminsterRushCourseMap,
   wicklowGapCourseMap,
   winnatsPassCourseMap,
   winterludeOttawaCourseMap,
@@ -31,6 +32,7 @@ async function preview(image: Locator, src: string) {
 }
 
 const refreshed = [
+  westminsterRushCourseMap,
   wicklowGapCourseMap,
   winnatsPassCourseMap,
   winterludeOttawaCourseMap,
@@ -115,7 +117,9 @@ test.describe('cached race', () => {
       });
       await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
       await expect.poll(cached).toEqual([true, true]);
-      expect(roadLoads).toBe(['brickyard', 'wicklow', 'winnats'].includes(course.world) ? 1 : 0);
+      expect(roadLoads).toBe(
+        ['brickyard', 'westminster', 'wicklow', 'winnats'].includes(course.world) ? 1 : 0,
+      );
       await context.setOffline(true);
       api.offline();
       await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
