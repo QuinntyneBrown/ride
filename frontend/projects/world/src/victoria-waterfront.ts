@@ -12,12 +12,12 @@ import {
   AdditiveBlending,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, uniform } from 'three/tsl';
+import { color, mix, positionWorld, sin, smoothstep, uniform, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 import { gradeView } from './road-view';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
-  [140, 177, 9.8, 19],
+  [90, 177, 9.8, 19],
   [1720, 1760, -52, 2],
   [3380, 3413, -6.6, 2.1],
   [5160, 5208, -53, 6],
@@ -85,7 +85,7 @@ export class VictoriaWaterfront {
           .add(0.5),
       ),
       joint,
-    );
+    ).mul(vertexColor().rgb);
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const travel = xz.y.mul(1.37).add(this.time.mul(0.9));
     const rip = sin(travel.add(sin(xz.x.mul(0.47).add(this.time.mul(0.39))).mul(1.61)))
