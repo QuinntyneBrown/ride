@@ -1,0 +1,9 @@
+{
+  "light": "mist",
+  "side": "both",
+  "models": [
+    "granite",
+    "fern",
+    "tussock"
+  ]
+}
