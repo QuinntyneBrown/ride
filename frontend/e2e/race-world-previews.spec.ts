@@ -2,7 +2,15 @@
 import type { Locator } from '@playwright/test';
 import { newRiderProgress } from './fixtures/api';
 import { appCached } from './fixtures/app-cache';
-import { brickyardCourseMap, caribanaCourseMap as map, ibizaCourseMap } from './fixtures/course';
+import {
+  brickyardCourseMap,
+  caribanaCourseMap as map,
+  ibizaCourseMap,
+  wicklowGapCourseMap,
+  winnatsPassCourseMap,
+  winterludeOttawaCourseMap,
+  yosemiteValleyCourseMap,
+} from './fixtures/course';
 import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from './fixtures/echelon';
 import { startRace, stepUntil } from './fixtures/race';
 import { expect, test } from './fixtures/test';
@@ -22,27 +30,59 @@ async function preview(image: Locator, src: string) {
     .toBe('/' + src);
 }
 
-test('the Home tile and map row load the chase thumbnail and setup loads the full photo', async ({
-  api,
-  bluetooth,
-  page,
-}) => {
-  await bluetooth.remember(echelonBike);
-  api.answer('GET', '/api/maps', [map]);
-  api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [map.id] });
-  const home = new HomePage(page);
-  await home.open();
-  await preview(home.tileImage(map.name), map.thumbnailUrl);
-  await home.allMaps.click();
-  const row = new MapSelectPage(page).row(map.name);
-  await preview(row.thumbnail, map.thumbnailUrl);
-  await row.root.click();
-  await preview(new RaceSetupPage(page).photo, map.photoUrl);
-});
+const refreshed = [
+  wicklowGapCourseMap,
+  winnatsPassCourseMap,
+  winterludeOttawaCourseMap,
+  yosemiteValleyCourseMap,
+];
 
+// Locate the orange jersey on the chase axis. A low crop leaves the
+// helmet in frame while cutting the bicycle off the bottom of the photo.
+async function framed(image: Locator) {
+  const jersey = await image.evaluate((img: HTMLImageElement) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 240;
+    canvas.height = 180;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(img, 0, 0, 240, 180);
+    const pixels = ctx.getImageData(106, 64, 28, 47).data;
+    let matches = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i]!,
+        g = pixels[i + 1]!,
+        b = pixels[i + 2]!;
+      if (r > 115 && r > 1.55 * g && r > 1.7 * b) matches++;
+    }
+    return matches;
+  });
+  expect.soft(jersey).toBeGreaterThan(12);
+}
+for (const course of [map, ...refreshed]) {
+  test(
+    course.name +
+      ' loads the chase thumbnail on Home and Map Select and the full photo in Race Setup',
+    async ({ api, bluetooth, page }) => {
+      await bluetooth.remember(echelonBike);
+      api.answer('GET', '/api/maps', [course]);
+      api.answer('GET', '/api/progress', { ...newRiderProgress, openMapIds: [course.id] });
+      const home = new HomePage(page);
+      await home.open();
+      await preview(home.tileImage(course.name), course.thumbnailUrl);
+      await home.allMaps.click();
+      const row = new MapSelectPage(page).row(course.name);
+      await preview(row.thumbnail, course.thumbnailUrl);
+      if (course !== map) await framed(row.thumbnail);
+      await row.root.click();
+      const photo = new RaceSetupPage(page).photo;
+      await preview(photo, course.photoUrl);
+      if (course !== map) await framed(photo);
+    },
+  );
+}
 test.describe('cached race', () => {
   test.use({ serviceWorkers: 'allow' });
-  for (const course of [ibizaCourseMap, brickyardCourseMap]) {
+  for (const course of [ibizaCourseMap, brickyardCourseMap, ...refreshed]) {
     test(`${course.name} loads course textures on demand and finishes offline`, async ({
       api,
       bluetooth,
@@ -75,7 +115,7 @@ test.describe('cached race', () => {
       });
       await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
       await expect.poll(cached).toEqual([true, true]);
-      expect(roadLoads).toBe(course.id === brickyardCourseMap.id ? 1 : 0);
+      expect(roadLoads).toBe(['brickyard', 'wicklow', 'winnats'].includes(course.world) ? 1 : 0);
       await context.setOffline(true);
       api.offline();
       await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));

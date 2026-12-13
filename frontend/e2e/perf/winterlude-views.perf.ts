@@ -40,7 +40,7 @@ test('Race the Rideau Canal Skateway through Ottawa’s Winterlude festival', as
     ['huts', 4.12],
     ['snow', 6.32],
     ['dows', 7.74],
-    ['ice', 11.34],
+    ['ice', 11.294],
   ] as const) {
     while (parseFloat((await race.distance.textContent())!) < km) {
       await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
