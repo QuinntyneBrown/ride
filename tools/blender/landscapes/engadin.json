@@ -1,0 +1,13 @@
+{
+  "light": "frost",
+  "side": "both",
+  "models": [
+    "snowrock",
+    "fir",
+    "snowbank"
+  ],
+  "widths": [
+    7.35,
+    7.35
+  ]
+}
