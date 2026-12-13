@@ -1,0 +1,13 @@
+{
+  "sources": { "clinker": "sources/amsterdam-clinker-raw.jpg" },
+  "textures": {
+    "clinker": {
+      "kind": "tile",
+      "source": "clinker",
+      "file": "courses/amsterdam-clinker.webp",
+      "size": 384,
+      "crop": 0.86,
+      "quality": 0.82
+    }
+  }
+}

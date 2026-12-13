@@ -130,6 +130,7 @@ import { ridersOnRoad } from './race-riders';
 import { skyMaterial } from './sky-material';
 import { type Rain, rain } from './rain';
 import type { SpeedWeek } from './speed-week';
+import type { copacabanaSurface } from './copacabana-surface';
 import type { speedwayAsphalt } from './speedway-asphalt';
 import type { SpeedwayFlags } from './speedway-flags';
 import type { seafrontAsphalt } from './seafront-asphalt';
@@ -845,6 +846,7 @@ export class CourseRenderer implements WorldRenderer {
   private speedWeek: SpeedWeek | null = null;
   private saltRoad: Material | null = null;
   private speedwaySurface: ReturnType<typeof speedwayAsphalt> | null = null;
+  private copacabanaSurface: ReturnType<typeof copacabanaSurface> | null = null;
   private speedway: SpeedwayFlags | null = null;
   private seafrontSurface: typeof seafrontAsphalt | null = null;
   private parade: BrightonParade | null = null;
@@ -1163,7 +1165,7 @@ export class CourseRenderer implements WorldRenderer {
       renderer.toneMapping = AgXToneMapping;
       renderer.toneMappingExposure = 1.15;
 
-      const [file, gltf, body, clinkerModule, fronts, foliage] = await Promise.all([
+      const [file, gltf, body, clinker, fronts, foliage] = await Promise.all([
         fetch(`${this.path}.course.json`).then((response) => {
           if (!response.ok) throw new Error(`The course file answered ${response.status}.`);
           return response.json() as Promise<unknown>;
@@ -1173,7 +1175,7 @@ export class CourseRenderer implements WorldRenderer {
         new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${this.path}.glb`),
         // The riders' body, built in Blender as the map is (ADR 0036).
         RiderBody.load(),
-        _world.id === 'amsterdam' ? import('./amsterdam-clinker') : null,
+        _world.id === 'amsterdam' ? this.loadCourseTexture('-clinker.webp') : null,
         _world.id === 'amsterdam' ? this.loadCourseTexture('-fronts.webp') : null,
         _world.id === 'amsterdam' || _world.id === 'bathsheba'
           ? this.loadCourseTexture('-foliage.webp')
@@ -1231,10 +1233,9 @@ export class CourseRenderer implements WorldRenderer {
         this.camera.updateProjectionMatrix();
       }
       this.canvas = canvas;
-      const clinker = clinkerModule?.clinkerTexture('#8a4a36') ?? null;
       if (clinker) {
+        clinker.colorSpace = SRGBColorSpace;
         clinker.wrapS = clinker.wrapT = RepeatWrapping;
-        this.disposables.push(clinker);
       }
       for (const image of [fronts, foliage]) {
         if (image) {
@@ -1309,9 +1310,12 @@ export class CourseRenderer implements WorldRenderer {
         this.camera.updateProjectionMatrix();
       }
       if (this.course.file.id === 'arenberg') {
-        const { arenbergPave } = await import('./arenberg-pave');
+        const [{ arenbergPave }, tile] = await Promise.all([
+          import('./arenberg-pave'),
+          this.loadCourseTexture('-pave.webp'),
+        ]);
         if (this.disposed) return false;
-        this.pave = arenbergPave();
+        this.pave = arenbergPave(tile);
         this.disposables.push(this.pave);
       }
       if (this.course.file.id === 'ibiza') {
@@ -1341,11 +1345,30 @@ export class CourseRenderer implements WorldRenderer {
         this.seafrontSurface = seafrontAsphalt;
       }
       if (this.course.file.id === 'brooklyn') {
-        const { brooklynDeck } = await import('./brooklyn-deck');
+        const [{ brooklynDeck }, timber, cobbles] = await Promise.all([
+          import('./brooklyn-deck'),
+          this.loadCourseTexture('-timber.webp'),
+          new Promise<Texture>((resolve, reject) => {
+            const tex = new TextureLoader().load(
+              'courses/oldtown-setts.webp',
+              resolve,
+              undefined,
+              reject,
+            );
+            this.disposables.push(tex);
+          }),
+        ]);
         if (this.disposed) return false;
-        const surface = brooklynDeck();
+        const surface = brooklynDeck(timber, cobbles);
         this.deckSurface = surface.material;
-        this.disposables.push(...surface.textures);
+      }
+      if (this.course.file.id === 'copacabana') {
+        const [{ copacabanaSurface }, tile] = await Promise.all([
+          import('./copacabana-surface'),
+          this.loadCourseTexture('-paving.webp'),
+        ]);
+        if (this.disposed) return false;
+        this.copacabanaSurface = copacabanaSurface(tile);
       }
       if (this.course.file.id === 'calobra') {
         // The original Sa Calobra class's chase lens and unshifted horizon (#921).
@@ -4280,6 +4303,7 @@ export class CourseRenderer implements WorldRenderer {
     this.lampGlow = null;
     this.sunGlow = null;
     this.speedwaySurface = null;
+    this.copacabanaSurface = null;
     this.speedway = null;
     this.seafrontSurface = null;
     this.parade = null;
@@ -4531,6 +4555,7 @@ export class CourseRenderer implements WorldRenderer {
     const pavement =
       this.saltRoad ??
       this.speedwaySurface?.(detail) ??
+      this.copacabanaSurface?.(detail) ??
       this.seafrontSurface?.(detail) ??
       this.deckSurface ??
       coursePavement;
