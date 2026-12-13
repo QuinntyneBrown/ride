@@ -1,0 +1,9 @@
+{
+  "light": "blush",
+  "side": "both",
+  "models": [
+    "palm",
+    "boardwalk",
+    "cafe"
+  ]
+}
