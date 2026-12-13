@@ -1,5 +1,5 @@
-import { aimAtLandmark } from './road-view';
-import type { BufferGeometry, Texture } from 'three/webgpu';
+import { roadView } from './road-view';
+import type { Texture } from 'three/webgpu';
 import {
   BoxGeometry,
   Color,
@@ -9,27 +9,62 @@ import {
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MeshStandardMaterial,
-  LatheGeometry,
+  BufferGeometry,
+  Float32BufferAttribute,
+  CylinderGeometry,
   TorusGeometry,
-  Vector2,
   Vector3,
   RepeatWrapping,
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, normalWorld, positionWorld, texture } from 'three/tsl';
+import { color, mix, normalWorld, positionWorld, smoothstep, texture, uv } from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Metres, focus, lane, height above head, target height at 14m, follow distance.
 const views = [
-  [140, 174, 10, 7],
-  [5470, 5529, -18, 7],
-  [10620, 10672, 125, -13],
-  [15260, 15292, -17, 10],
-  [20610, 20642, 3.25, 1.7],
-  [24980, 25028, 43, -9],
+  [140, 179, 2, 0.35, 2.8, 7],
+  [5470, 5520, -35, 1.6, 3.1, 8.8],
+  [10620, 10686, 122, 2.2, -0.25, 8.9],
+  [15260, 15316, -7, 0.75, 5.4, 10.7],
+  [20610, 20646, 2, 0.45, 1.95, 7.6],
+  [24980, 25052, 69, 2.05, -0.7, 8.6],
 ] as const;
+
+const observatory = 15344;
+
+// The 30 m reflector has seven rings. Split the vertices at the panel
+// boundaries for subtle changes in reflected sky with no extra draw calls.
+function reflector() {
+  const points: number[] = [],
+    colours: number[] = [];
+  const pearl = new Color(0xfffdf5),
+    blue = new Color(0x7093b8);
+  const face = new Color();
+  for (let ring = 0; ring < 7; ring++) {
+    for (let panel = 0; panel < 60; panel++) {
+      const tone = Math.cos((panel * Math.PI) / 30 - 1.4) * 0.32 + 0.38;
+      const shade = ((ring * 31 + panel * 13) % 9) / 100;
+      for (const index of [0, 1, 2, 0, 2, 3]) {
+        const r = ((ring + (index > 1 ? 1 : 0)) * 15) / 7;
+        const a = ((panel + (index === 1 || index === 2 ? 1 : 0)) * Math.PI) / 30;
+        points.push(r * Math.cos(a), (r * r) / 42, r * Math.sin(a));
+        face
+          .copy(blue)
+          .lerp(pearl, 0.95 - (r / 15) * tone - shade)
+          .multiplyScalar(1.56 - 0.73 * Math.sin(a) - (ring % 2) * 0.18);
+        colours.push(face.r, face.g, face.b);
+      }
+    }
+  }
+  const bowl = new BufferGeometry();
+  bowl.setAttribute('position', new Float32BufferAttribute(points, 3));
+  bowl.setAttribute('color', new Float32BufferAttribute(colours, 3));
+  return bowl;
+}
+
 export class VeletaRidge {
   readonly root = new Group();
   readonly materials: Record<
@@ -88,20 +123,46 @@ export class VeletaRidge {
     const [scree, ridge, valley, flora, village, sign] = maps;
     scree!.wrapS = scree!.wrapT = RepeatWrapping;
     const world = positionWorld.xz;
-    const slate = texture(scree!, world.mul(0.12)).rgb;
+    const slate = texture(scree!, world.mul(0.47))
+      .rgb.mul(0.65)
+      .add(texture(scree!, world.mul(0.076)).rgb.mul(0.35));
     const land = new MeshBasicNodeMaterial({ side: DoubleSide });
-    land.colorNode = slate.mul(normalWorld.y.abs().mul(0.32).add(0.71));
+    land.colorNode = slate.mul(normalWorld.y.abs().mul(0.36).add(0.27));
     const tarmac = new MeshBasicNodeMaterial({ side: DoubleSide });
     tarmac.colorNode = mix(color(0x323536), color(0x8a8983), texture(scree!, world.mul(1.7)).r);
     const track = new MeshBasicNodeMaterial({ side: DoubleSide });
     track.colorNode = mix(color(0x534e49), color(0xb5a78e), texture(scree!, world.mul(0.48)).r);
+    // Fade the handheld panorama into the ridge on all four edges, including
+    // the sides revealed as the rider approaches and leaves the overlook.
+    const panorama = new MeshBasicNodeMaterial({
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+    });
+    const st = uv();
+    panorama.colorNode = mix(
+      color(0x1d538c),
+      texture(valley!, st).rgb,
+      smoothstep(0.01, 0.3, st.y),
+    );
+    panorama.opacityNode = smoothstep(0, 0.15, st.x)
+      .mul(smoothstep(0, 0.15, st.x.oneMinus()))
+      .mul(smoothstep(0, 0.045, st.y))
+      .mul(smoothstep(0, 0.12, st.y.oneMinus()));
+    const skyline = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
+    skyline.colorNode = mix(
+      color(0x062f63),
+      texture(ridge!, st).rgb,
+      smoothstep(0.035, 0.28, st.y),
+    );
     this.materials = {
       NevadaSlate: land,
       NevadaSlateBanks: new MeshBasicMaterial({ map: scree, side: DoubleSide, color: 0xb1a89b }),
       VeletaTarmac: tarmac,
       SummitTrack: track,
-      Mulhacen: new MeshBasicMaterial({ map: ridge, side: DoubleSide, fog: false }),
-      GranadaVega: new MeshBasicMaterial({ map: valley, side: DoubleSide, fog: false }),
+      Mulhacen: skyline,
+      GranadaVega: panorama,
       Pradollano: new MeshBasicMaterial({ map: village, side: DoubleSide, alphaTest: 0.5 }),
       NevadaFlora: new MeshBasicMaterial({ map: flora, side: DoubleSide, alphaTest: 0.5 }),
       VeletaPosts: new MeshBasicMaterial({ map: sign, side: DoubleSide, alphaTest: 0.5 }),
@@ -115,7 +176,6 @@ export class VeletaRidge {
     };
     const iron = paint(0x52565a),
       silver = paint(0xbec4c5),
-      panel = paint(0xe1dfd6),
       windows = paint(0x496476),
       cabinRed = paint(0xa73d35);
     const box = (
@@ -143,47 +203,59 @@ export class VeletaRidge {
       this.cabins.push(cabin);
       this.root.add(cabin);
     }
-    box(this.mount, 0, 1.7, 0, 7, 3.4, 6.6, panel);
-    box(this.mount, 0, 5, 0, 3.6, 4, 3.6, silver);
-    const profile = Array.from(
-      { length: 13 },
-      (_, i) => new Vector2(i * 0.65, (i * 0.65) ** 2 / 22),
-    );
-    const bowl = new LatheGeometry(profile, 36);
+    const bearing = paint(0x314558),
+      enamel = paint(0xf1f4f3);
+    const lathe = (
+      group: Group,
+      y: number,
+      lower: number,
+      upper: number,
+      height: number,
+      material: MeshBasicMaterial,
+    ) => {
+      const geometry = new CylinderGeometry(upper, lower, height, 32);
+      this.geo.add(geometry);
+      const part = new Mesh(geometry, material);
+      part.position.y = y;
+      group.add(part);
+    };
+    lathe(this.mount, 7, 6.8, 6.8, 1, bearing);
+    lathe(this.mount, 8, 6.5, 6.5, 1.35, silver);
+    lathe(this.mount, 8.76, 6.5, 6.5, 0.3, bearing);
+    box(this.mount, 0, 12, 0, 11.1, 6.3, 9.3, windows);
+    for (const side of [-1, 1]) {
+      box(this.mount, side * 4, 13.05, -0.85, 3.3, 8.6, 7.9, enamel);
+      box(this.mount, side * 4, 14, 3.1, 2.2, 2.6, 0.21, silver);
+    }
+    const panelSkin = paint(0xffffff);
+    panelSkin.vertexColors = true;
+    panelSkin.toneMapped = false;
+    const bowl = reflector();
     this.geo.add(bowl);
-    const dishFace = new Mesh(bowl, panel);
-    this.dish.add(dishFace);
-    const rim = new TorusGeometry(7.8, 0.11, 5, 48);
+    this.dish.add(new Mesh(bowl, panelSkin));
+    lathe(this.dish, -1.72, 6.4, 7, 3.3, silver);
+    lathe(this.dish, -4.01, 4.8, 5.9, 1.95, bearing);
+    const rim = new TorusGeometry(15, 0.18, 6, 60);
     this.geo.add(rim);
-    const rimMesh = new Mesh(rim, silver);
+    const rimMesh = new Mesh(rim, enamel);
     rimMesh.rotation.x = Math.PI / 2;
-    rimMesh.position.y = 7.8 ** 2 / 22;
+    rimMesh.position.y = 225 / 42;
     this.dish.add(rimMesh);
     const axis = new Vector3(0, 1, 0);
-    for (let i = 0; i < 6; i++) {
-      const angle = (i * Math.PI) / 3;
-      const foot = new Vector3(7.55 * Math.cos(angle), 2.65, 7.55 * Math.sin(angle));
-      const end = new Vector3(0, 6.5, 0);
+    for (let i = 0; i < 4; i++) {
+      const angle = (i * Math.PI) / 2 + Math.PI / 4;
+      const foot = new Vector3(14.9 * Math.cos(angle), 5.28, 14.9 * Math.sin(angle));
+      const end = new Vector3(0, 10.6, 0);
       const dir = end.clone().sub(foot);
-      const strut = new Mesh(unit, iron);
+      const strut = new Mesh(unit, bearing);
       strut.position.copy(foot).lerp(end, 0.5);
-      strut.scale.set(0.13, dir.length(), 0.13);
+      strut.scale.set(0.29, dir.length(), 0.29);
       strut.quaternion.setFromUnitVectors(axis, dir.normalize());
       this.dish.add(strut);
     }
-    box(this.dish, 0, 6.5, 0, 0.71, 0.45, 0.71, iron);
-    for (let i = 0; i < 16; i++) {
-      const rib = new Mesh(unit, silver);
-      const angle = (i * Math.PI) / 8;
-      const tip = new Vector3(7.78 * Math.cos(angle), 2.7, 7.78 * Math.sin(angle));
-      const foot = new Vector3(0, -0.16, 0);
-      const direction = tip.clone().sub(foot);
-      rib.position.copy(foot).lerp(tip, 0.5);
-      rib.scale.set(0.065, direction.length(), 0.08);
-      rib.quaternion.setFromUnitVectors(axis, direction.normalize());
-      this.dish.add(rib);
-    }
-    this.dish.position.y = 8.3;
+    lathe(this.dish, 10.4, 1, 1.14, 1.85, bearing);
+    lathe(this.dish, 11.5, 1.14, 0.93, 0.46, enamel);
+    this.dish.position.set(0, 18, 5.4);
     this.mount.add(this.dish);
     this.root.add(this.mount);
     for (const [i, hex] of [0xb64d40, 0x475f92].entries()) {
@@ -209,19 +281,14 @@ export class VeletaRidge {
       cabin.rotation.y = p.heading;
       if (i === 0) this.poses.cabinHeight = cabin.position.y;
     });
-    this.mount.visible = Math.abs(metres - 15292) < 400;
+    this.mount.visible = Math.abs(metres - observatory) < 800;
     if (this.mount.visible) {
-      const p = this.course.place(15292, -17, this.point);
+      const p = this.course.place(observatory, -25, this.point);
       this.mount.position.set(p.x, p.y, p.z);
-      this.mount.rotation.y = p.heading;
-      this.dish.rotation.order = 'YXZ';
-      this.dish.rotation.set(
-        0.95 + 0.06 * Math.cos(t * 0.075),
-        2.5 + 0.38 * Math.sin(t * 0.1),
-        0,
-        'YXZ',
-      );
-      this.poses.dishAzimuth = this.dish.rotation.y;
+      const azimuth = -0.15 + 0.16 * Math.sin(t * 0.075);
+      this.mount.rotation.y = p.heading + azimuth;
+      this.dish.rotation.x = 0.98 + 0.06 * Math.cos(t * 0.065);
+      this.poses.dishAzimuth = azimuth;
     }
     for (const [i, r] of this.cyclists.entries()) {
       r.group.visible = metres > 24000;
@@ -239,14 +306,25 @@ export class VeletaRidge {
     }
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
+    for (const [at, to, lane, lift, pitch, distance] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (50 - gap) / 23);
-      const height = at === 10620 ? 2.35 : at === 5470 ? 4.4 : 2.35;
-      aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.8, 18.8);
+      if (gap >= 80) continue;
+      const r = this.course.place(metres, 0, this.point);
+      const target = this.course.place(to, lane, this.target);
+      const t = Math.min(1, (80 - gap) / 65);
+      roadView(
+        camera,
+        ahead,
+        r,
+        target.x,
+        target.z,
+        t * t * (3 - 2 * t),
+        lift,
+        pitch,
+        distance,
+        'alongside',
+      );
+      break;
     }
   }
   report() {

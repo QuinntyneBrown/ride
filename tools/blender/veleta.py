@@ -23,9 +23,10 @@ def route(course,theme,bc):
     return rows,stages,length,sum((s['to']-s['from'])*s['level'] for s in stages)/length,1
 
 def ground(d,v):
-    bench=26 if d<720 or abs(d-15270)<160 else 5
+    bench=36 if d<720 or abs(d-15270)<160 else 5
     e=max(0,abs(v)-bench)
     fall=-.31 if v<0 else .23
+    if v<0 and abs(d-10620)<500:fall=-.54
     return elevation(d)-.24+e*fall+min(1,e/15)*(1+e*.035)*math.sin(d/39+v/14)*math.cos(d/73-v/16)
 
 def road(r,st,length,col,bc):
@@ -48,6 +49,158 @@ def land(r,col,theme,bc):
                 pts=(a,e,c,b);picture(m,pts,[(x/9,y/9) for x,y,z in pts])
         last=row
     return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.24
+
+def observatories(k, art):
+    """The reflector and bearing rotate in VeletaRidge above this plinth."""
+    slate, silver, glass, cream, dark = map(lin, (0x57606D, 0xACBFD2, 0x344D66, 0xFBFAEF, 0x182030))
+    def block(at, h, u, v, length, width, height):
+        art.box(at(u,v,-2),(length,width,height+2),h,cream)
+        art.box(at(u,v,height),(length+.3,width+.3,.24),h,slate)
+        for side in (-1,1):
+            for x in range(-length//2+1,length//2,2):
+                art.box(at(u+x,v+side*width/2,height-2.3),(.94,.13,1.5),h,glass)
+            for y in range(-width//2+1,width//2,2):
+                art.box(at(u+side*length/2,v+y,height-2.3),(.13,1.3,1.5),h,glass)
+    at,h = site(k,15344,25)
+    art.tube(at(0,0,-1.6),9,9,3.4,slate,cream,32)
+    art.tube(at(0,0,1.8),9,6.2,4.8,silver,cream,32,cap=cream)
+    block(at,h,-6,16,11,15,4.4)
+    for i in range(4):
+        beam(art,at(-4,17+i*1.4,4.5),at(-4,17+i*1.4,6+i),.11,slate)
+    # Unequal slotted metal domes sit on one long white rectangular housing.
+    at,h = site(k,15311,-16)
+    block(at,h,0,0,10,20,6)
+    for y,r in ((-5.4,3.25),(4.5,4)):
+        art.tube(at(0,y,6.2),r,r,1.45,slate,cream,24,cap=cream)
+        art.tube(at(0,y,7.6),r+.12,r+.12,.25,slate,dark,24)
+        def dome(a,b):
+            return at(-r*math.cos(a)*math.cos(b),y+r*math.sin(a)*math.cos(b),7.85+r*math.sin(b))
+        for i in range(24):
+            a,b = (i-12)*math.tau/24,(i-11)*math.tau/24
+            c = dark if -1<=i-12<1 else silver if i%4==1 else cream
+            for j in range(6):
+                u,v = j*math.pi/12,(j+1)*math.pi/12
+                colour = c if j else slate
+                art.face((dome(a,u),dome(a,v),dome(b,v),dome(b,u)),(colour,c,c,colour))
+                if i in (11,13):
+                    beam(art,dome(a,u),dome(a,v),.17,cream)
+    for y in range(-10,11,2):
+        beam(art,at(-5,y,6.2),at(-5,y,7.1),.06,slate)
+    beam(art,at(-5,-10,7.1),at(-5,10,7.1),.07,slate)
+
+
+def windbreaks(k,art):
+    snow,ice = lin(0xFAFCFA),lin(0xBECEDA)
+    for d,v,l in ((15277,18,10),(15280,-17,8),(15314,12,10),(15368,-15,11)):
+        last=None
+        for j in range(l+1):
+            f=j/l
+            distance=d+j*2.2
+            drift=2*math.sin(f*math.pi*2) + v
+            width=.1+(2+1.9*math.sin(j*.6)**2)*math.sin(math.pi*f)
+            lower,upper = drift-width,drift+width
+            row = [k.road.pos(distance,t,-.06+.25*math.sin((i+1)*.91)) for i,t in enumerate((lower,drift,upper))]
+            if last:
+                for i in range(2):
+                    art.face((last[i],row[i],row[i+1],last[i+1]),(ice,snow,snow,ice))
+            last=row
+    wood, amber = lin(0x62412E), lin(0x95663A)
+    for d,v,count in ((15228,12,15),(15255,-11,10),(15340,-18,7),(15456,8,13)):
+        for i in range(count+1):
+            u = d+i*3.3
+            at,h = site(k,u,v)
+            beam(art,at(0,0,-.56),at(0,0,1.59),.13,wood)
+            if i%3==0:
+                beam(art,at(0,0,1.2),at(0,math.copysign(1.26,v),-.3),.15,amber)
+            if i<count:
+                for j in range(6):
+                    z=.12+j*.249
+                    beam(art,at(0,0,z),k.road.pos(u+3.3,v,z),.136,amber if j%2 else wood)
+
+
+def overlook(k, art):
+    """Ahí de Cara looks down across Canales to the hazy Granada plain."""
+    stone, cedar, ochre, green, blue, pale, umber = map(lin,(
+        0xA69A88,0x985531,0xEFB24D,0x315D4D,0x477893,0xEEE1C9,0xAC6341))
+    base_at,h = site(k,10624,-7.7)
+    def at(u,v,z=0):
+        return base_at(u,v,z+u*.053-.018)
+    corners = [(-11.5,-4.1),(11.5,-4.1),(11.5,3.7),(-11.5,3.7)]
+    art.face([at(*xy) for xy in corners],(stone,)*4)
+    for (x,y),(u,v) in zip(corners,corners[1:]+corners[:1]):
+        art.face((at(x,y),at(x,y,-9),at(u,v,-9),at(u,v)),(stone,green,green,stone))
+    for i in range(-5,6):
+        beam(art,at(i*2,-4,0),at(i*2,3.6,0),.045,cedar)
+    for i in (-1,1):
+        for j in range(4):
+            x=i*10.8
+            y=-3.6+j*2.15
+            art.box(at(x,y,-.09),(.46,.46,1.2),h,stone)
+            if j<3:
+                for z in (.24,.95):
+                    beam(art,at(x,y,z),at(x,y+2.15,z),.16,cedar)
+    for i in range(6):
+        x = -10+4*i
+        art.box(at(x,-3.6,0),(.52,.55,1.16),h,stone)
+        art.box(at(x,-3.6,1.16),(.62,.63,.1),h,pale)
+        if i==5:
+            break
+        for z in (.28,1.03):
+            beam(art,at(x,-3.6,z),at(x+4,-3.6,z),.15,cedar)
+        for j in range(1,11):
+            u = x+j*4/11
+            beam(art,at(u,-3.6,.3),at(u,-3.6,1.02),.075,cedar)
+    for x in (-3.9,-2.2):
+        beam(art,at(x,-2.2,0),at(x,-2.2,1.18),.094,green)
+    def panel(u,v,z=0):
+        return at(-3+u,-2.2+v,1.2-.54*v+z)
+    def stripe(u1,u2,v1,v2,z,c):
+        art.face([panel(u,v,z) for u,v in ((u1,v1),(u2,v1),(u2,v2),(u1,v2))],(c,)*4)
+    stripe(-1.25,1.25,-.49,.49,0,cedar)
+    stripe(-1.2,1.2,-.44,.44,.02,ochre)
+    stripe(-1.16,1.16,-.17,.22,.04,blue)
+    for x in range(10):
+        stripe(x*.22-1.1,x*.22-1,-.16,.13-.08*math.sin(x),.055,pale)
+    # A folded foreground descends into the reservoir and climbs to Güéjar.
+    # The same surface positions the whitewashed houses and their cypresses.
+    at,h = site(k,10620)
+    def bank(u,v):
+        gully = v - (44 + 8*math.sin(u*.081))
+        village = math.exp(-((u-9)/32)**2-((v-68)/18)**2)
+        return -5 + 4.8*village - 11*math.exp(-(gully/13)**2) + 1.6*math.sin(.11*u+.33*v) + .74*math.sin(.34*u-.1*v)
+    for i in range(-25,43):
+        x = i*4
+        for j in range(4,23):
+            v = j*4
+            def hill(u,d):
+                return at(u,-d,bank(u,d))
+            points = [hill(u,d) for u,d in ((x,v),(x,v+4),(x+4,v+4),(x+4,v))]
+            tint = lin(k.rng.choice((0x696F45,0x5D6A49,0x8D8556,0x8F7854)))
+            art.face(points,(green,tint,tint,green))
+        b,c = at(x,-16,bank(x,16)),at(x+4,-16,bank(x+4,16))
+        art.face((b,c,at(x+4,-9,-2.4),at(x,-9,-2.4)),(green,)*4)
+    art.face([at(u,v,-8.4) for u,v in ((-95,-74),(155,-74),(155,-24),(-95,-24))],(blue,)*4)
+    for j in range(4):
+        for i in range(11):
+            u,v = 2.7*i-6+math.sin(j)*3, 2.3*j+61
+            z = bank(u,v)
+            top = k.rng.uniform(1.2,2.35)
+            art.box(at(u,-v,z-2.5),(2,1.8,2.5+top),h,pale)
+            art.roof(at(u,-v,z+top),2,1.8,.52,h,umber)
+            for y in (-.46,.46):
+                art.box(at(u+y,-v+.9,z+.2),(.34,.14,.66),h,green)
+            if (i+j)%4==0:
+                art.tube(at(u-1.45,-v,z-1),.61,.1,5.8,green,green,6)
+    z=bank(13,66)
+    art.box(at(13,-66,z-2),(2.6,2.6,7),h,umber)
+    art.roof(at(13,-66,z+5),2.6,2.6,.84,h,cedar)
+    for u in range(-37,57,2):
+        v=55+14*math.sin(u*.3)
+        art.tube(at(u,-v,bank(u,v)-1.7),1.36,.32,2+k.rng.uniform(1,3.3),green,lin(0x718151),7)
+    for u in (-19,-14,21,24,29,32):
+        z=bank(u,61)
+        art.tube(at(u,-61,z-1),.9,.12,7,green,green,7)
+
 
 def scenery(k):
     art=Painted(k);village=pictured(k,'Pradollano');plants=pictured(k,'NevadaFlora');signs=pictured(k,'VeletaPosts')
@@ -97,12 +250,9 @@ def scenery(k):
     for d in (260,5490,10640,15304,20634,25009):
         at,h=site(k,d,-4.3);idx=d>24000
         card(signs,at,2.4 if idx else 1.05,2.15 if idx else 1.5,.77 if idx else 0,1 if idx else .212)
-    for u in (-15,12):
-        at,h=site(k,15318+u,21)
-        art.box(at(0,0,-.4),(11,9,3.5),h,stone)
-        for j in range(6):
-            a=j*math.pi/12;b=(j+1)*math.pi/12
-            art.tube(at(0,0,3+4.5*math.sin(a)),4.5*math.cos(a),4.5*math.cos(b),4.5*(math.sin(b)-math.sin(a)),white,white,18)
+    observatories(k,art)
+    windbreaks(k,art)
+    overlook(k,art)
     hillside=pictured(k,'NevadaSlateBanks')
     # Old service ramps climb the opposite shoulder in three connected traverses.
     # Interpolate the turn ends so each upper ramp is joined by a rounded hairpin.
@@ -144,9 +294,16 @@ def scenery(k):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=(j%20)/20;v=u+.05
         if j//20%2:u,v=1-u,1-v
         def ring(t,z):return 5600+19500*math.cos(t),17500*math.sin(t),z
-        panel(peaks,[ring(a,-9000),ring(b,-9000),ring(b,11500),ring(a,11500)],u,v)
-    at,h=site(k,10655,-238)
-    panel(valley,[at(u,0,z) for u,z in ((-320,-220),(320,-220),(320,65),(-320,65))],0,1)
+        panel(peaks,[ring(a,-7100),ring(b,-7100),ring(b,12900),ring(a,12900)],u,v)
+        picture(peaks,[ring(a,12900),ring(b,12900),ring(b,32000),ring(a,32000)],
+                ((u,1),(v,1),(v,1),(u,1)))
+    at,h=site(k,10620)
+    def backdrop(t,z):
+        a = (t-.5)*2.65+.41
+        return at(122*math.sin(a),-122*math.cos(a),z)
+    for i in range(26):
+        u,v = i/26,(i+1)/26
+        panel(valley,[backdrop(a,z) for a,z in ((u,-42),(v,-42),(v,41),(u,41))],u,v)
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.9,'terrain':{'sea':False},'land':{'mid':0x746C66},'sky':[0xBFC9CF,0x91A8C3,0x628ABC,0x3165A5,0x194984],'haze':0xADBBC8,'light':[0xFFF2DF,1.5],'fill':[0xCBDDF2,0xA09582],'sun_altitude':.93,'sun_azimuth':-.96}
