@@ -1,0 +1,9 @@
+{
+  "light": "marine",
+  "side": "both",
+  "models": [
+    "cypress",
+    "hydrangea",
+    "lantern"
+  ]
+}
