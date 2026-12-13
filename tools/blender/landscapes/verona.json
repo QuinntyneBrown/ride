@@ -1,6 +1,7 @@
 {
-  "light": "ember",
+  "light": "alpine",
   "side": "both",
+  "skip": [[0, 10280], [11330, 11594], [16668, 16845], [21786, 22065], [23680, 24150]],
   "models": [
     "lantern",
     "neoclassic",

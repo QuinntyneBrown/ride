@@ -3,6 +3,7 @@ import type { BufferGeometry, Texture } from 'three/webgpu';
 import {
   Color,
   DoubleSide,
+  Float32BufferAttribute,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -14,7 +15,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, positionWorld, smoothstep, texture, sin, uniform } from 'three/tsl';
+import { color, mix, positionWorld, smoothstep, texture, sin, uniform, uv } from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
@@ -22,10 +23,10 @@ const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 170, -1, 2],
   [6310, 6361, 70, -20],
-  [11430, 11509, 10, 1.8],
-  [16720, 16801, -26, 13],
-  [21850, 21903, 0, 7.5],
-  [23970, 24025, -10, 5.4],
+  [11430, 11509, 3, 6.9],
+  [16720, 16801, -18, 15],
+  [21850, 21903, -2.5, 8.1],
+  [23970, 24025, -3, 6.3],
 ] as const;
 function waterVisible(metres: number) {
   return Math.abs(metres - 11460) < 250 || Math.abs(metres - 6310) < 260;
@@ -52,9 +53,17 @@ export class VeronaFinale {
     const loader = new TextureLoader();
     const plain = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true });
     const res = await Promise.allSettled(
-      ['paving', 'facades', 'tifosi', 'hills', 'signs'].map((n) =>
-        loader.loadAsync('courses/verona-' + n + '.webp'),
-      ),
+      [
+        'verona-paving',
+        'verona-facades',
+        'verona-tifosi',
+        'verona-hills',
+        'verona-signs',
+        'mediterranean-trees',
+        'napa-vines',
+        'poggio-stone',
+        'gardena-turf',
+      ].map((n) => loader.loadAsync('courses/' + n + '.webp')),
     );
     const maps = res.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     const err = res.find((r) => r.status === 'rejected');
@@ -84,7 +93,8 @@ export class VeronaFinale {
       m.colorSpace = SRGBColorSpace;
       m.anisotropy = 4;
     }
-    const [paving, facades, tifosi, hills, signs] = maps;
+    const [paving, facades, tifosi, hills, signs, trees, vines, stone, grass] = maps;
+    stone!.wrapS = stone!.wrapT = grass!.wrapS = grass!.wrapT = RepeatWrapping;
     paving!.wrapS = paving!.wrapT = RepeatWrapping;
     const world = positionWorld.xz;
     const marble = new MeshBasicNodeMaterial({ side: DoubleSide });
@@ -92,19 +102,26 @@ export class VeronaFinale {
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
     road.colorNode = mix(color(0x484946), color(0x828077), texture(paving!, world.mul(1.45)).r);
     const land = new MeshBasicNodeMaterial({ side: DoubleSide });
-    land.colorNode = mix(
-      color(0x687744),
-      color(0xa39c6b),
-      texture(paving!, world.mul(0.105)).r,
-    ).mul(smoothstep(60, 170, positionWorld.y).mul(0.19).add(0.82));
+    land.colorNode = texture(grass!, world.mul(0.13)).rgb.mul(color(0xcecd9a));
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const ripple = sin(
-      world.x
-        .mul(0.73)
-        .add(this.time.mul(1.2))
-        .add(sin(world.y.mul(0.84).add(this.time.mul(0.64)))),
+    // Drift two scales of broken highlights along the Adige on ride time.
+    const stream = world.y.add(this.time.mul(1.35));
+    const eddy = texture(grass!, world.mul(0.044).add(this.time.mul(0.013))).g;
+    const flecks = texture(stone!, world.mul(0.17).sub(this.time.mul(0.043))).r;
+    const swell = sin(stream.mul(1.41).add(world.x.mul(0.53)).add(eddy.mul(31)));
+    const chop = sin(world.x.mul(3.42).sub(stream.mul(2.17)).add(flecks.mul(18)));
+    const glint = swell.mul(0.22).add(chop.mul(0.12)).add(0.47).add(eddy.mul(0.24));
+    water.colorNode = mix(color(0x27575c), color(0x77a594), glint).add(
+      color(0xb6d6ce).mul(smoothstep(0.78, 0.94, glint)),
     );
-    water.colorNode = mix(color(0x4a7771), color(0xb7c8b4), ripple.mul(0.5).add(0.5).pow(6));
+    const skyline = new MeshBasicNodeMaterial({
+      fog: false,
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+    });
+    skyline.colorNode = texture(hills!).rgb;
+    skyline.opacityNode = smoothstep(0, 0.06, uv().y);
     const cut = (m: Texture) =>
       new MeshBasicMaterial({ map: m, side: DoubleSide, alphaTest: 0.46 });
     this.materials = {
@@ -116,23 +133,39 @@ export class VeronaFinale {
       VeronaFacades: cut(facades!),
       VeronaTifosi: cut(tifosi!),
       VeronaSigns: new MeshBasicMaterial({ map: signs, side: DoubleSide }),
-      TorricelleVista: new MeshBasicMaterial({ map: hills, fog: false, side: DoubleSide }),
+      TorricelleVista: skyline,
+      VeronaGroves: cut(trees!),
+      VeronaVines: cut(vines!),
+      VeronaWalls: new MeshBasicMaterial({ map: stone, side: DoubleSide, color: 0xd9cfbf }),
+      VeronaShade: new MeshBasicMaterial({
+        color: 0x1e2931,
+        transparent: true,
+        opacity: 0.27,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
       AdigeWater: water,
     };
-    const trim = new MeshBasicMaterial({ color: 0xf0d3db, side: DoubleSide });
-    const pink = new MeshBasicMaterial({ color: 0xc34375, side: DoubleSide });
-    this.local.push(trim, pink);
+    // A vertex stripe on each end keeps the moving scarf to a single draw.
+    const scarf = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+    const trim = new Color(0xf0d3db);
+    const pink = new Color(0xc34375);
+    this.local.push(scarf);
     for (const station of [21884, 23991, 23993, 23998]) {
       const group = new Group();
       const p = course.place(station, station % 2 ? 4.22 : -4.22, this.point);
       group.position.set(p.x, p.y + 1.98, p.z);
       group.rotation.y = p.heading + 0.25;
       const cloth = new PlaneGeometry(1.48, 0.26, 16, 2);
-      cloth.clearGroups();
-      for (let row = 0; row < 2; row++)
-        for (let i = 0; i < 16; i++) cloth.addGroup((row * 16 + i) * 6, 6, i < 2 || i > 13 ? 0 : 1);
+      const positions = cloth.getAttribute('position');
+      const dye = new Float32BufferAttribute(new Float32Array(positions.count * 3), 3);
+      for (let i = 0; i < positions.count; i++) {
+        const c = Math.abs(positions.getX(i)) > 0.55 ? trim : pink;
+        dye.setXYZ(i, c.r, c.g, c.b);
+      }
+      cloth.setAttribute('color', dye);
       this.geo.add(cloth);
-      group.add(new Mesh(cloth, [trim, pink]));
+      group.add(new Mesh(cloth, scarf));
       this.scarves.push({ station, cloth, group });
       this.root.add(group);
     }

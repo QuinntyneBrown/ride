@@ -2885,6 +2885,8 @@ Fit the climb from the forest below Chalet Reynard to the 1,910 m crest to the c
 
 ### Verona Arena Finale (#2245)
 
+Use the [six rider compositions](../../../worlds/verona/README.md#rider-view-study) to set the skyline, gaps and colours. Seat the vineyard posts on the slope and break the long sightline with low walls. Build the bridge tower over the lane and frame the market with arcades. Exclude generic furniture from these spaces and both ends of the Arena. Keep an open corridor beneath the seating with the pink carpet flush to the ride surface. Share the facade, masonry and spectator atlases between the two detail levels.
+
 The 24 km race starts on the Torricelle, reaches 273 m, then descends to the Adige and the historic streets. Cross a modelled Ponte Pietra above the water. Give Portoni della Bra two open arches and a clock between them. Align an entrance in the arena's two-tier arcade with the racing line. Place the finish inside the ellipse with sightlines across the stepped seating. Real 09 depicts Bucharest and supplies no evidence of Veronese architecture. The ride clock controls the lead riders, river ripples and scarves. Release each scene resource when the rider leaves.
 
 | Rider view | References | What the rider sees |
