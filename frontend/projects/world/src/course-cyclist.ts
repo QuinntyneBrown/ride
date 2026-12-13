@@ -659,7 +659,9 @@ class CourseCyclist implements RiderModel {
     fineness = 1;
   }
 
-  pose(angle: number, standing = 0): void {
+  pose(crank: number, standing = 0): void {
+    // Travel is along −Z. The baked turn runs the other way, so play it and the pedals together.
+    const angle = -crank;
     // The bike rocks a little under each pedal stroke, about where the tyres meet the road. The rider's own
     // movement over it (the legs' turn, the shoulders' sway, the back's rise and fall, and out of the saddle the
     // hips lifting and the shoulders coming forward over the bars) is the body's baked turn of the cranks, in the

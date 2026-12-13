@@ -8,6 +8,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
+  OctahedronGeometry,
   PlaneGeometry,
   SRGBColorSpace,
   TextureLoader,
@@ -16,18 +17,38 @@ import {
   MeshStandardMaterial,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, texture, uv, vertexColor } from 'three/tsl';
+import {
+  cameraPosition,
+  color,
+  hash,
+  instanceIndex,
+  mix,
+  normalFlat,
+  positionLocal,
+  positionViewDirection,
+  positionWorld,
+  reflector,
+  screenUV,
+  sin,
+  texture,
+  uniform,
+  uv,
+  vec2,
+  vec3,
+  vertexColor,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 // The lake turn follows the canal itself. On the return lane the gallery
 // is beside the rider at 11.32 km, so show it on the approach.
 const views = [
+  [0, 24, 1.3, 0.68],
   [140, 290, 85, 1.85],
   [2260, 2292, 5, 1.6],
   [4120, 4155, 13, 0.7],
   [6320, 6352, 10, 0.9],
-  [11294, 11320, 8, 0.85],
+  [11294, 11320, 2, 0.65],
 ] as const;
 export class WinterludeCanal {
   readonly root = new Group();
@@ -49,7 +70,13 @@ export class WinterludeCanal {
     offset: number;
   }[] = [];
   private readonly cloth = new PlaneGeometry(1.8, 0.86, 6, 2);
-  private readonly lights: MeshBasicMaterial[] = [];
+  private readonly uplight = uniform(0);
+  private readonly seconds = uniform(0);
+  private readonly flurries?: InstancedMesh;
+  private readonly ice = new MeshBasicNodeMaterial({ side: DoubleSide });
+  private readonly simpleIce: typeof this.ice.colorNode;
+  private readonly polishedIce: typeof this.ice.colorNode;
+  private readonly reflection?: ReturnType<typeof reflector>;
   private readonly poses = { skateAngle: 0, flagTip: 0, lightLevel: 0 };
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
@@ -81,15 +108,67 @@ export class WinterludeCanal {
     }
     ice!.wrapS = ice!.wrapT = RepeatWrapping;
     const xz = positionWorld.xz;
-    const floor = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const scratches = texture(ice!, xz.mul(0.064)).rgb;
-    floor.colorNode = mix(
-      scratches.mul(0.78),
-      color(0xd9e7ed),
-      sin(xz.x.mul(0.017).add(xz.y.mul(0.077)))
-        .mul(0.07)
-        .add(0.14),
-    ).mul(vertexColor().rgb);
+
+    // Scratches stay fixed on the canal. At grazing angles polished ice picks up
+    // the pink horizon and a streak of light along the bearing of the setting sun.
+    const scratches = texture(ice!, xz.mul(0.092)).rgb;
+    const view = positionWorld.sub(cameraPosition).normalize();
+    const sun = vec3(...course.file.sun);
+    const grazing = view.y.abs().oneMinus().pow(3);
+    const sunPath = view.xz.normalize().dot(sun.xz.normalize()).max(0).pow(54);
+    const glint = sunPath.mul(grazing).mul(color(0xff9a62)).mul(0.86);
+    const pigment = scratches.mul(vec3(0.33, 0.49, 0.77));
+    const sheen = mix(color(0x627da5), color(0xf0c1b7), grazing);
+    const reflectance = grazing.mul(0.34).add(0.44);
+    const surface = (reflection: typeof sheen) =>
+      mix(pigment, reflection, reflectance).add(glint).mul(vertexColor().rgb);
+    this.simpleIce = surface(sheen);
+    this.polishedIce = this.simpleIce;
+    if (!low) {
+      // A single half-size planar reflection for all the ice chunks. Never
+      // render the mirror recursively, or pay for a second scene pass on Low.
+      const mirror = reflector({ resolutionScale: 0.5, bounces: false });
+      mirror.target.position.y = course.pavedPlace(0, 0, this.point).y;
+      mirror.target.rotation.x = -Math.PI / 2;
+      this.root.add(mirror.target);
+      this.reflection = mirror;
+      const ripple = scratches.r.sub(0.45).mul(vec2(0.008, 0.037));
+      mirror.uvNode = screenUV.flipX().add(ripple);
+      this.polishedIce = surface(mix(sheen, mirror.rgb, 0.86));
+
+      // Wrap a fixed field of flakes around the camera without streaming transforms.
+      const flake = new OctahedronGeometry(0.012);
+      const powder = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+      const drift = hash(instanceIndex).add(this.seconds.mul(0.008));
+      const across = vec2(drift, hash(instanceIndex.add(2000)))
+        .sub(cameraPosition.xz.div(36))
+        .fract()
+        .sub(0.5)
+        .mul(36)
+        .add(cameraPosition.xz);
+      const fall = hash(instanceIndex.add(4000)).sub(this.seconds.mul(0.078)).fract();
+      const level = fall.mul(9).add(mirror.target.position.y);
+      powder.positionNode = positionLocal.add(vec3(across.x, level, across.y));
+      powder.opacityNode = positionWorld.sub(cameraPosition).length().smoothstep(1, 4).mul(0.7);
+      this.flurries = new InstancedMesh(flake, powder, 1800);
+      this.flurries.frustumCulled = false;
+      this.root.add(this.flurries);
+      this.geometries.push(flake);
+      this.paint.push(powder);
+    }
+    this.setLowDetail(low);
+
+    // Keep the blue depths and frost from Blender. Each facet catches the
+    // sky at glancing angles and transmits the cycling uplight from the plinth.
+    const dragon = new MeshBasicNodeMaterial();
+    const rim = normalFlat.dot(positionViewDirection).abs().oneMinus().pow(2);
+    const height = positionWorld.y.sub(course.pavedPlace(0, 0, this.point).y);
+    const lamp = mix(color(0x52ebff), color(0x9c76ff), this.uplight);
+    const crystal = vertexColor().rgb.mul(vec3(0.26, 0.62, 1.22));
+    dragon.colorNode = crystal
+      .mul(normalFlat.y.mul(0.48).add(0.73))
+      .add(rim.mul(vec3(0.58, 1.3, 1.65)))
+      .add(lamp.mul(height.mul(-1.6).exp()).mul(2.8));
     const snow = new MeshBasicNodeMaterial({ side: DoubleSide });
     snow.colorNode = mix(
       color(0xcdd9e3),
@@ -100,8 +179,12 @@ export class WinterludeCanal {
     );
     const flat = (map: Texture, alphaTest = 0.48) =>
       new MeshBasicMaterial({ map, alphaTest, side: DoubleSide });
+    const bulbs = new MeshBasicNodeMaterial();
+    bulbs.colorNode = vertexColor().rgb.mul(2.65);
     this.materials = {
-      RideauIce: floor,
+      Glow: bulbs,
+      RideauIce: this.ice,
+      RideauDragon: dragon,
       RideauSnow: snow,
       OttawaTrees: flat(trees!, 0.9),
       WinterCarvings: flat(sculptures!),
@@ -197,12 +280,12 @@ export class WinterludeCanal {
         blades: parts.filter((part) => part.geometry === block),
         legs,
         arms,
-        lane: [-4.4, 3.7, 6.4, -7.2][j % 4]!,
+        lane: [-3.85, 3.5, 3.1, -3.25][j % 4]!,
         offset: 7 + j * 12.3,
       });
     }
     const flag = new Group(),
-      f = course.place(4153, -18, this.point);
+      f = course.place(4153, -14.7, this.point);
     flag.position.set(f.x, f.y, f.z);
     flag.rotation.y = f.heading;
     shape(flag, block, steel, 0, 2.6, 0, 0.078, 5.2, 0.078);
@@ -213,25 +296,10 @@ export class WinterludeCanal {
     sheet.position.y = 5.1;
     flag.add(sheet);
     this.root.add(flag);
-    for (const [i, station] of [4151, 4170].entries()) {
-      const p = course.place(station, -28, this.point);
-      const tint = new MeshBasicMaterial({
-        color: i ? 0xbb91e8 : 0x79b5ef,
-        transparent: true,
-        opacity: 0.58,
-        depthWrite: false,
-      });
-      this.paint.push(tint);
-      this.lights.push(tint);
-      const base = new Mesh(block, tint);
-      base.scale.set(6.3, 0.26, 3.45);
-      base.position.set(p.x, p.y + 0.64, p.z);
-      base.rotation.y = p.heading;
-      this.root.add(base);
-    }
     this.update(0, 0);
   }
   update(metres: number, t: number) {
+    this.seconds.value = t;
     const [clothing, steel, shadows] = this.layers;
     for (const layer of this.layers) layer.count = 0;
     for (const [i, s] of this.skaters.entries()) {
@@ -291,12 +359,16 @@ export class WinterludeCanal {
     }
     pos.needsUpdate = true;
     this.poses.flagTip = pos.getZ(6);
-    for (const [i, m] of this.lights.entries()) {
-      const wave = 0.5 + 0.5 * Math.sin(t * 0.83 + i);
-      m.color.setRGB(0.32 + wave * 0.3, 0.43 + (1 - wave) * 0.31, 0.96);
-      m.opacity = 0.5 + wave * 0.4;
-    }
-    this.poses.lightLevel = this.lights[0]!.opacity;
+    const wave = 0.5 + 0.5 * Math.sin(t * 0.83);
+    this.uplight.value = wave;
+    this.poses.lightLevel = wave;
+  }
+  setLowDetail(low: boolean) {
+    if (this.flurries) this.flurries.visible = !low;
+    const surface = low ? this.simpleIce : this.polishedIce;
+    if (this.ice.colorNode === surface) return;
+    this.ice.colorNode = surface;
+    this.ice.needsUpdate = true;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
     // On the two 10 m-radius turns a long chord cuts across the ice. Use
@@ -323,6 +395,8 @@ export class WinterludeCanal {
   }
   dispose() {
     this.root.clear();
+    this.reflection?.dispose();
+    this.flurries?.dispose();
     for (const m of [
       ...this.layers,
       ...this.maps,

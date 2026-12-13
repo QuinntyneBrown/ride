@@ -1,6 +1,7 @@
 """Two racing directions on one level, groomed Rideau Canal Skateway."""
 import math
-from bisect import bisect_left
+from winterlude_art import landmarks
+from winterlude_village import market
 from arenberg import beam
 from iten_landmarks import picture,pictured,site
 from worldkit import Painted,lin
@@ -38,7 +39,7 @@ def edges(d):
 BRIDGES=((2292,20,1),(736,16,0),(5260,14,0))
 def ice_light(d):
     # Keep the scratches visible in cool skylight under the decks.
-    edge=min(abs(d-centre)-width/2 for centre,width,_ in BRIDGES)
+    edge=min(abs(d-centre)-width/2 for centre,width,_ in (*BRIDGES, (65, 8, 0)))
     sun=max(0,min(1,(edge+3)/6))
     return (.32+.68*sun,.39+.61*sun,.5+.5*sun,1)
 def road(r,st,length,col,bc):
@@ -63,8 +64,10 @@ def land(r,col,theme,bc):
                 old=row
     return m.build(col),lambda x,y:54
 def scenery(k):
+    landmarks(k)
+    market(k)
     art=Painted(k);trees=pictured(k,'OttawaTrees');sky=pictured(k,'OttawaSkyline');carves=pictured(k,'WinterCarvings');boards=pictured(k,'RideauSigns')
-    snow,cream,wood,green,iron,slate,brown,blue,ice,rose=map(lin,(0xE8EEF0,0xE8D7BC,0x9A694A,0x4B6D61,0x58616A,0x687787,0x887C69,0x839DAE,0xAEDCE8,0xB4A2D8))
+    snow,cream,wood,green,iron,slate,brown=map(lin,(0xE8EEF0,0xE8D7BC,0x9A694A,0x4B6D61,0x58616A,0x687787,0x887C69))
     def panel(m,pts,uv=(0,0,1,1)):
         a,b,c,e=uv;picture(m,pts,((a,b),(c,b),(c,e),(a,e)))
     for j,d in enumerate(range(0,L,12)):
@@ -112,7 +115,7 @@ def scenery(k):
                             art.box(at(x+1.51*side,y,10.85),(.12,1.45,1.08),h,iron)
                 else:art.box(at(x,y,-.25),(3.4,4.1,6.9),h,brown)
     for j,d in enumerate((3990,4030,4079,4155,4220,4295)):
-        side=-1 if j in (1,3,4,5) else 1;at,h=site(k,d,side*(13 if side<0 else 21))
+        side=-1 if j in (1,3,4,5) else 1;at,h=site(k,d,side*(13 if side<0 else 32))
         if j%2:
             art.box(at(0,0,.13),(9,5.3,2.9),h,wood)
             art.roof(at(0,0,3.01),9.5,5.8,1.9,h,snow)
@@ -127,20 +130,22 @@ def scenery(k):
             for x in (-4.5,4.5):
                 for v in (-2.7,2.7):beam(art,at(x,v,.04),at(x,v,3.2),.078,iron)
             art.roof(at(0,0,3.08),9.3,5.7,2.05,h,snow)
-    # A bear and owl are snow-carved; the heron and fish are translucent ice under a lit roof.
-    for j,(d,v,ht,w) in enumerate(((6352,-10,4.7,7.2),(6373,-12,5.8,5.7),(4151,28,4.2,5.9),(4170,28,3.4,5.3))):
+    # Keep the bear and owl on the snow terrace. The ice gallery uses the 3D carving.
+    for j,(d,v,ht,w) in enumerate(((6352,-10,4.7,7.2),(6373,-12,5.8,5.7))):
         at,h=site(k,d,v)
-        art.box(at(0,0,.04),(w+1,3.3,.64),h,ice if j>1 else snow)
-        u=(j%2)*.5;b=.5 if j<2 else 0
+        art.box(at(0,0,.04),(w+1,3.3,.64),h,snow)
+        u=j*.5
         for axis in (0,1):
             pts=[at(x if axis==0 else 0,x if axis else 0,z+.64) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))]
-            panel(carves,pts,(u,b,u+.5,b+.5))
-        if j==2:
-            for x in (-9,17):
-                for v2 in (-4.2,4.2):beam(art,at(x,v2,.06),at(x,v2,6.15),.15,iron)
-            art.roof(at(4,0,6.13),28,9.3,2.7,h,slate)
+            panel(carves,pts,(u,.5,u+.5,1))
     # Face the downtown skyline independently on both the inbound and outbound stretches.
     at,h=site(k,290,-94)
     panel(sky,[at(x,0,z) for x,z in ((-143,2),(143,2),(143,72),(-143,72))])
     return {'efforts':0}
-THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':5,'terrain':{'sea':False},'land':{'mid':0xD5DEE2},'sky':[0xD9E7EB,0xC6DDE9,0xABCFE3,0x92BAD6,0x7DA8C9],'haze':0xBECDDA,'light':[0xFFF1D7,1.23],'fill':[0xDCEBF6,0xA9BACB],'sun_altitude':.28,'sun_azimuth':-.9}
+THEME = {
+    'lay': route, 'road_builder': road, 'land_builder': land, 'road_half_width': 5,
+    'terrain': {'sea': False}, 'land': {'mid': 0xD5DEE2},
+    'sky': [0xFFDDAC, 0xFFB89D, 0xAB9BC3, 0x6E80AD, 0x435880],
+    'haze': 0xE8D0CD, 'light': [0xFFBB87, 2.15], 'fill': [0xDDE6FF, 0x8892BB],
+    'sun_altitude': .18, 'sun_azimuth': .245, 'sun_radius': 138,
+}

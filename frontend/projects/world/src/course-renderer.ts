@@ -568,6 +568,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
 /** A distance one course alone asks for, where another course draws a group of the same name. */
 const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   bathsheba: { Land: 400, Foliage: 400 },
+  winterlude: { RideauDragon: 175, Land: 440 },
   southbeach: { OceanDrive: 330 },
   serpentine: { ParkVisitors: 195 },
   silverstone: { CircuitBoards: 420 },
@@ -4408,7 +4409,6 @@ export class CourseRenderer implements WorldRenderer {
       'wicklow',
       'zoncolan',
       'yosemite',
-      'winterlude',
       'teide',
       'tamalpais',
     ].includes(this.course!.file.id);
@@ -4425,9 +4425,10 @@ export class CourseRenderer implements WorldRenderer {
               : this.mountain
                 ? ([650, 4100] as const)
                 : FOG;
-    this.scene.fog = this.bathsheba
-      ? new Fog(look.haze, 75, 350)
-      : new Fog(look.haze, fogRange[0], fogRange[1]);
+    this.scene.fog =
+      this.bathsheba || this.winterlude
+        ? new Fog(look.haze, 75, 350)
+        : new Fog(look.haze, fogRange[0], fogRange[1]);
     this.scene.background = new Color(look.haze);
     this.sun.color.setHex(look.light.colour);
     this.sun.intensity = look.light.intensity;
@@ -5044,6 +5045,7 @@ export class CourseRenderer implements WorldRenderer {
           this.muertosParade?.night,
           Boolean(this.wiesnParade),
           Boolean(this.lasseterRoadTrain),
+          Boolean(this.winterlude),
         );
       this.skyClock = sky.at;
       this.sky = new Mesh(dome, sky.material);
@@ -6291,6 +6293,7 @@ export class CourseRenderer implements WorldRenderer {
   private step(by: number): void {
     this.tier += by;
     this.playerShadow?.detail(this.tier);
+    this.winterlude?.setLowDetail(this.tier === 0);
     this.resize(...this.size);
   }
 }

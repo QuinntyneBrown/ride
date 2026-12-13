@@ -59,6 +59,13 @@ export interface DrawnRider {
   opacity: number;
 }
 
+/** The left pedal starts at the bottom and travels back (+Z) while the right pushes forward. */
+export function forwardAnkleZ(crankRadians: number): number {
+  const pedal = 0.09 + 0.1725 * Math.sin(crankRadians);
+  const pitch = -0.22 - 0.2 * Math.cos(crankRadians + 0.5);
+  return pedal + 0.085 * Math.sin(pitch) + 0.115 * Math.cos(pitch);
+}
+
 export class WorldRideProbe {
   constructor(private readonly page: Page) {}
 

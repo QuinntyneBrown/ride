@@ -84,6 +84,26 @@ describe('CyclistKit rigid bike and body sub-assemblies', () => {
     frame.dispose();
   });
 
+  it('moves the upper shoe towards the front wheel on a positive quarter turn', () => {
+    const frame = new MeshStandardMaterial();
+    const kit = new CyclistKit(frame);
+    const cyclist = kit.make(new Color(0x3a9ad9), 2, frame);
+    const solid = cyclist.group.children.find(
+      (c): c is BatchedMesh => c instanceof BatchedMesh && c.material === kit.solid,
+    )!;
+    const shoe = new Matrix4();
+    // Right shoe starts at the top. The bike faces −Z.
+    solid.getMatrixAt(6, shoe);
+    const top = new Vector3().setFromMatrixPosition(shoe);
+    cyclist.pose(Math.PI / 2);
+    solid.getMatrixAt(6, shoe);
+    const front = new Vector3().setFromMatrixPosition(shoe);
+    expect(front.z).toBeLessThan(top.z);
+    expect(front.y).toBeLessThan(top.y);
+    kit.dispose();
+    frame.dispose();
+  });
+
   it('animates cranks, legs, lean and standing body pivot in pose() and disposes shared geometries', () => {
     const frame = new MeshStandardMaterial({ color: 0xb3262c });
     const kit = new CyclistKit(frame);
@@ -98,7 +118,7 @@ describe('CyclistKit rigid bike and body sub-assemblies', () => {
     cyclist.pose(Math.PI / 2, 0.12, 0.8);
     solidBatch.getMatrixAt(1, afterThigh);
     expect(afterThigh.elements[13]).not.toBeCloseTo(beforeThigh.elements[13]!, 3);
-    expect(cyclist.group.rotation.z).toBeCloseTo(0.12 + (0.03 + 0.09 * 0.8), 5);
+    expect(cyclist.group.rotation.z).toBeCloseTo(0.12 - (0.03 + 0.09 * 0.8), 5);
 
     const frameMesh = cyclist.group.children.find(
       (c): c is Mesh => (c as Mesh).isMesh && (c as Mesh).material === frame,

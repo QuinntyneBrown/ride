@@ -531,10 +531,12 @@ export class Cyclist {
   }
 
   /**
-   * Turns the cranks to `angle` radians and moves the legs with them, the bike leaning `lean`
+   * Turns the cranks to `crank` radians and moves the legs with them, the bike leaning `lean`
    * radians into a bend (positive to the left, as a rotation about the way ahead).
    */
-  pose(angle: number, lean = 0, standing = 0): void {
+  pose(crank: number, lean = 0, standing = 0): void {
+    // The bike faces −Z, so the top pedal moves forward with a negative rotation about X.
+    const angle = -crank;
     // The bike rocks a little under each pedal stroke, about where the tyres meet the road, and
     // swings side to side when the rider stands on the pedals.
     this.group.rotation.z = lean + Math.sin(angle) * (0.03 + 0.09 * standing);
