@@ -1,0 +1,13 @@
+{
+  "light": "storm",
+  "side": "both",
+  "models": [
+    "lantern",
+    "planter",
+    "festival"
+  ],
+  "widths": [
+    7.6,
+    7.6
+  ]
+}
