@@ -57,3 +57,48 @@ test('the forest separates the meadow from the granite at all three overlooks', 
     expect.soft(fraction, 'tree cover at ' + metres + ' m').toBeGreaterThan(0.5);
   }
 });
+
+// Sample broad colour ranges in the rider's view. No screenshot baseline or exact pixel positions.
+test('valley light and landmarks stay visible from the bicycle', async ({
+  page,
+  api,
+  bluetooth,
+  worldRide,
+}) => {
+  const race = await enterCourse(yosemiteValleyCourseMap, 12740, {
+    page,
+    api,
+    bluetooth,
+    worldRide,
+  });
+  const view = async (metres: number) => {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    const frame = await race.chasePreview();
+    const pixels = await page.evaluate(async (data) => {
+      const bitmap = await createImageBitmap(
+        new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]),
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 270;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(bitmap, 0, 0, 480, 270);
+      bitmap.close();
+      return Array.from(ctx.getImageData(0, 0, 480, 270).data);
+    }, frame.toString('base64'));
+    return (top: number, bottom: number, matches: (r: number, g: number, b: number) => boolean) => {
+      let n = 0;
+      for (let i = 4 * 480 * top; i < 4 * 480 * bottom; i += 4)
+        if (matches(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!)) n++;
+      return n;
+    };
+  };
+  const dome = await view(12740);
+  expect
+    .soft(
+      dome(0, 73, (r, g, b) => b > r + 55 && g > r + 24 && b > 145),
+      'clear blue above the ridge',
+    )
+    .toBeGreaterThan(2200);
+});

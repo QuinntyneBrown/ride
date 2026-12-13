@@ -124,6 +124,14 @@ export class YosemiteFalls {
     const fractures = texture(granite!, uv().mul(2.37)).rgb;
     const rockGrain = mix(texture(granite!, uv()).rgb, fractures, 0.28);
     cliff.colorNode = rockGrain.mul(faceLight).mul(mix(color(0x778ca2), sunlit, high));
+    // The blue rim carries its own baked aerial perspective. The landmark
+    // faces use white vertices, reserving their full contrast for the foreground.
+    const rim = vertexColor().rgb;
+    cliff.colorNode = mix(
+      rim.mul(rockGrain.mul(0.45).add(0.81)),
+      cliff.colorNode,
+      smoothstep(0.79, 0.99, rim.r),
+    );
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const ripple = sin(
       xz.x

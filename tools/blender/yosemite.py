@@ -66,11 +66,53 @@ def land(r,col,theme,bc):
         last=row
     return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.16
 
+def valley_rim(mesh):
+    """Two continuous ridges, including the head and mouth of the valley.
+    Use world coordinates here. Large lateral offsets from road bends fold over.
+    """
+    for layer, radius in enumerate((980, 1960)):
+        rng = random.Random(508 + layer)
+        corners = [(-radius, -radius), (13100+radius, -radius),
+                   (13100+radius, radius+520), (-radius, radius+520)]
+        path = []
+        for (x,y), (u,v) in zip(corners, corners[1:]+corners[:1]):
+            n = math.ceil(math.hypot(x-u, y-v)/34)
+            for j in range(n):
+                path.append((x+(u-x)*j/n, y+(v-y)*j/n))
+        dark, light = ((0x153345, 0x486680), (0x344D6A, 0x7393AE))[layer]
+        last = first = None
+        for i,(x,y) in enumerate(path+[path[0]]):
+            t = i*math.tau/len(path)
+            wave = math.sin(19*t)+.48*math.cos(47*t)+.28*math.sin(93*t)
+            height = (185+layer*385)*(1+.35*wave+rng.uniform(-.054,.054))
+            ridge = 56*wave+rng.uniform(-22,22)
+            row = []
+            for f in (0,.35,.75,1):
+                inset = (1-f)**2*275 + ridge + rng.uniform(-15,15)
+                row.append((x+inset*(1 if x<0 else -1 if x>13100 else 0),
+                            y+inset*(1 if y<0 else -1 if y>520 else 0),
+                            1170+f*height))
+            if first is None:
+                first = row
+            if i == len(path):
+                row = first
+            if last:
+                shade = rng.uniform(.55,1)
+                for j in range(3):
+                    points = [last[j], row[j], row[j+1], last[j+1]]
+                    picture(mesh, points, [(a/170+b/230,z/175) for a,b,z in points])
+                    mesh.colours[-4:] = [tuple(shade*(a+(b-a)*f) for a,b in
+                        zip(lin(dark)[:3],lin(light)[:3]))+(1,) for f in
+                        (j/3,j/3,(j+1)/3,(j+1)/3)]
+            last = row
+
+
 def scenery(k):
     art=Painted(k); granite=pictured(k,'SierraGranite');trees=pictured(k,'YosemiteTrees');signs=pictured(k,'ParkSigns');water=pictured(k,'MercedWater'); visitors=pictured(k,'ParkVisitors')
     wood,iron,pale,rock,cream,green,sand,gold=map(lin,(0x957657,0x4D5951,0xD3C5A8,0x96948C,0xE2D9C4,0x567047,0xCABB94,0xDABD68))
     def quad(mesh,pts,uv=(0,0,1,1)):
         a,b,c,e=uv;picture(mesh,pts,((a,b),(c,b),(c,e),(a,e)))
+    valley_rim(granite)
     # Rings of granite preserve the vertical Nose of El Capitan, and the east dome's abruptly sliced face.
     def monolith(station,offset,rx,depth,height,shape):
         at,h=site(k,station,offset);last=None
@@ -175,4 +217,4 @@ def scenery(k):
             a,_=site(k,d+5*n+5,-5.2-.27*n);i=(j+n)%4
             quad(visitors,[a(0,v,z) for v,z in ((1.25,0),(-1.25,0),(-1.25,1.84),(1.25,1.84))],(i/4,0,(i+1)/4,1))
     return {'efforts':0}
-THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.5,'terrain':{'sea':False},'land':{'mid':0x8F9761},'sky':[0xC6D9E4,0xAED2E6,0x83B6D5,0x6799C4,0x5282AE],'haze':0xA9BCCA,'light':[0xFFE9BE,1.32],'fill':[0xCBDDEA,0xA9AA91],'sun_altitude':.71,'sun_azimuth':-.87}
+THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.5,'terrain':{'sea':False},'land':{'mid':0x8F9761},'sky':[0xFFE8C7,0x9FD8F1,0x459ED6,0x1459A1,0x07285D],'haze':0x92BEDD,'light':[0xFFE9BE,1.32],'fill':[0xCBDDEA,0xA9AA91],'sun_altitude':.71,'sun_azimuth':-.87}

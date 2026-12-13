@@ -60,6 +60,7 @@ import { pass, uniform } from 'three/tsl';
 import {
   AdditiveBlending,
   AgXToneMapping,
+  ACESFilmicToneMapping,
   type CanvasTexture,
   Box3,
   Color,
@@ -1165,7 +1166,8 @@ export class CourseRenderer implements WorldRenderer {
         ? 'webgpu'
         : 'webgl2';
       renderer.outputColorSpace = SRGBColorSpace;
-      renderer.toneMapping = AgXToneMapping;
+      renderer.toneMapping =
+        this.path === 'courses/yosemite' ? ACESFilmicToneMapping : AgXToneMapping;
       renderer.toneMappingExposure = 1.15;
 
       const [file, gltf, body, clinker, fronts, foliage] = await Promise.all([
@@ -4446,6 +4448,7 @@ export class CourseRenderer implements WorldRenderer {
       this.bathsheba || this.winterlude
         ? new Fog(look.haze, 75, 350)
         : new Fog(look.haze, fogRange[0], fogRange[1]);
+    if (this.yosemite) this.scene.fog = new Fog(look.haze, 440, 6250);
     this.scene.background = new Color(look.haze);
     this.sun.color.setHex(look.light.colour);
     this.sun.intensity = look.light.intensity;
@@ -5063,7 +5066,7 @@ export class CourseRenderer implements WorldRenderer {
           detail,
           this.course!.file.id === 'atlanticroad',
           this.evening,
-          this.bayfrontNight ? 0.085 : 1,
+          this.bayfrontNight ? 0.085 : this.yosemite ? 0.54 : 1,
           this.muertosParade?.night,
           Boolean(this.wiesnParade),
           Boolean(this.lasseterRoadTrain),
