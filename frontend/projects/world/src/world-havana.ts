@@ -40,8 +40,17 @@ import {
   Vector3,
 } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { canvasTexture, loopMetres, Ribbons, type SceneStreet, seeded, speckle } from './world-kit';
+import {
+  canvasTexture,
+  loopMetres,
+  Ribbons,
+  type SceneStreet,
+  type StreetFactory,
+  seeded,
+  speckle,
+} from './world-kit';
 import type { StreetPoint } from './world-oldtown';
+import { loadScenicModels, streetPlantings, type StreetPlanting } from './world-street-models';
 
 /** The Malecón repeats every LOOP metres; its parts run from BEHIND metres behind the rider. */
 const LOOP = 360;
@@ -122,7 +131,13 @@ interface Stroller {
   readonly child?: number;
 }
 
+export async function loadHavana(): Promise<StreetFactory> {
+  const models = await loadScenicModels(['harbour', 'lantern', 'palm', 'planter']);
+  return (track, disposables) => new HavanaStreet(track, disposables, models);
+}
+
 export class HavanaStreet implements SceneStreet {
+  private planting?: ReturnType<typeof streetPlantings>;
   readonly group = new Group();
   private readonly ribbons: Ribbons;
   private readonly props: { mesh: Group; offset: number; x: number }[] = [];
@@ -200,6 +215,7 @@ export class HavanaStreet implements SceneStreet {
   constructor(
     private readonly track: <T extends Texture>(texture: T) => T,
     private readonly disposables: { dispose(): void }[],
+    private readonly models?: Map<string, BufferGeometry>,
   ) {
     this.ribbons = new Ribbons(this.group, disposables);
   }
@@ -258,6 +274,64 @@ export class HavanaStreet implements SceneStreet {
     this.addFruitCart(roadHalf);
     this.addReef(roadHalf, points);
     this.addLamps(roadHalf);
+    if (this.models) this.addPromenade(roadHalf, this.models);
+  }
+
+  private addPromenade(roadHalf: number, models: Map<string, BufferGeometry>): void {
+    const sites: StreetPlanting[] = [];
+    const sideStreet = (m: number) =>
+      this.crossings.some((at) => m >= at - 2 && m <= at + CROSS + 2);
+    const promenade = -roadHalf - LANES - 0.41;
+    for (let block = 0; block < LOOP; block += 30) {
+      // Keep the promenade clear between the outer kerb and the seawall. The
+      // existing tall roadway lamps stand at the fourth metre of each block.
+      const offset = block + 14;
+      sites.push({
+        name: 'palm',
+        offset,
+        x: promenade,
+        y: KERB,
+        yaw: block * 0.18,
+        scale: 1.04 + 0.14 * Math.cos(block * 0.23),
+      });
+      for (const shift of [5, 9, 13]) {
+        if (!sideStreet(offset + shift)) {
+          sites.push({
+            name: 'harbour',
+            offset: offset + shift,
+            x: promenade,
+            y: KERB,
+            scale: 0.85,
+          });
+        }
+      }
+      // The portales start four metres in from the kerb. Leave space for the
+      // walkers, the domino table, the photoshoot and every cross street.
+      for (const shift of [1, 10, 22]) {
+        const at = block + shift;
+        if (sideStreet(at) || (at >= 29 && at <= 43)) continue;
+        if (
+          this.props.some(
+            (prop) =>
+              Math.abs(prop.offset - at) < 1.6 && prop.x > roadHalf + 2 && prop.x < roadHalf + 4,
+          )
+        )
+          continue;
+        sites.push({
+          name: shift === 10 ? 'lantern' : 'planter',
+          x: roadHalf + 3.24,
+          offset: at,
+          y: KERB,
+          scale: shift === 10 ? 1 : 0.89,
+          yaw: Math.PI,
+        });
+      }
+    }
+    // loopMetres() measures Havana's prop offsets from the back of the
+    // visible span, while the shared instance batches measure from the rider.
+    for (const site of sites) site.offset -= BEHIND;
+    this.planting = streetPlantings(this.group, models, sites, LOOP);
+    this.disposables.push(this.planting);
   }
 
   setTime(seconds: number): void {
@@ -315,6 +389,7 @@ export class HavanaStreet implements SceneStreet {
   }
 
   place(s: number, heightAt: (metres: number) => number): void {
+    this.planting?.place(s, heightAt);
     for (const prop of this.props) {
       const metres = loopMetres(prop.offset, s, LOOP, BEHIND);
       prop.mesh.position.set(prop.x, heightAt(metres), -metres);
@@ -427,9 +502,9 @@ export class HavanaStreet implements SceneStreet {
     const sea = this.material({
       map: swell,
       emissiveMap: swell,
-      emissive: 0x4f9cc8,
-      emissiveIntensity: 0.55,
-      roughness: 0.35,
+      emissive: 0x61cfd6,
+      emissiveIntensity: 0.62,
+      roughness: 0.25,
       metalness: 0.05,
     });
     const lanes = -r - LANES;
@@ -1620,7 +1695,7 @@ export class HavanaStreet implements SceneStreet {
    */
   private addCars(roadHalf: number): void {
     const random = seeded(919);
-    const chrome = this.material({ color: 0xe8ecf0, roughness: 0.15, metalness: 1 });
+    const chrome = this.material({ color: 0xe8ecf0, roughness: 0.18, metalness: 0.67 });
     const tyre = this.material({ color: 0x1b1b1f, roughness: 0.8 });
     const whitewall = this.material({ color: 0xf2f0ea, roughness: 0.6 });
     const glass = this.material({
@@ -1648,16 +1723,19 @@ export class HavanaStreet implements SceneStreet {
       1.86,
       0.07,
     );
-    const cabin = profile(
-      [
-        [-1.42, 0.9],
-        [-0.95, 1.46],
-        [0.55, 1.48],
-        [1.15, 0.9],
-      ],
-      1.56,
-      0.05,
-    );
+    // Tail fins, light bezels, bumper guards and the boot-lid chevron
+    // share the bumper's geometry and chrome finish across the fleet.
+    const fittings = [new BoxGeometry(2, 0.16, 0.16).translate(0, 0.42, 2.86)];
+    for (const side of [-1, 1]) {
+      fittings.push(
+        new BoxGeometry(0.08, 0.3, 0.092).translate(side * 0.56, 0.43, 2.94),
+        new BoxGeometry(0.18, 0.32, 0.105).translate(side * 0.91, 0.75, 2.8),
+        new BoxGeometry(0.068, 0.06, 1.6).rotateX(-0.021).translate(side * 0.91, 0.91, 2.01),
+        new BoxGeometry(0.3, 0.032, 0.13).rotateZ(side * 0.21).translate(side * 0.14, 0.738, 2.83),
+      );
+    }
+    const bumper = mergeGeometries(fittings)!;
+    for (const fitting of fittings) fitting.dispose();
     const windows = profile(
       [
         [-1.52, 0.9],
@@ -1676,9 +1754,9 @@ export class HavanaStreet implements SceneStreet {
     hub.rotateZ(Math.PI / 2);
     const headlamp = new CylinderGeometry(0.13, 0.13, 0.08, 12);
     headlamp.rotateX(Math.PI / 2);
-    this.disposables.push(body, cabin, windows, wheel, wall, hub, headlamp);
+    this.disposables.push(body, bumper, windows, wheel, wall, hub, headlamp);
     const build = (colour: string | number, roof: string | number, open = false) => {
-      const paint = this.material({ color: colour, roughness: 0.3, metalness: 0.3 });
+      const paint = this.material({ color: colour, roughness: 0.22, metalness: 0.14 });
       const top = this.material({ color: roof, roughness: 0.35, metalness: 0.2 });
       const car = new Group();
       const put = (geometry: BufferGeometry, m: MeshStandardMaterial, x = 0, y = 0, z = 0) => {
@@ -1725,12 +1803,12 @@ export class HavanaStreet implements SceneStreet {
       }
       // Chrome: the bumpers, the grille, the side strip; the lamps at each end.
       box(chrome, 2.0, 0.2, 0.16, 0, 0.42, -2.86);
-      box(chrome, 2.0, 0.2, 0.16, 0, 0.42, 2.86);
+      put(bumper, chrome);
       box(chrome, 1.2, 0.22, 0.06, 0, 0.6, -2.84);
       box(chrome, 1.98, 0.04, 4.6, 0, 0.74, 0.1);
       for (const x of [-0.7, 0.7]) {
         put(headlamp, lamp, x, 0.64, -2.88);
-        box(tail, 0.16, 0.26, 0.06, x * 1.3, 0.78, 2.86);
+        box(tail, 0.138, 0.266, 0.06, x * 1.3, 0.75, 2.86);
       }
       for (const x of [-0.93, 0.93]) {
         for (const z of [-1.72, 1.62]) {
@@ -5373,17 +5451,24 @@ function wallTexture(): CanvasTexture {
 /** The Gulf's deep blue water, flecked with whitecaps. */
 function seaTexture(): CanvasTexture {
   return canvasTexture(512, 512, (g) => {
-    g.fillStyle = '#0f5f94';
+    g.fillStyle = '#0a7897';
     g.fillRect(0, 0, 512, 512);
     const random = seeded(971);
-    for (let i = 0; i < 1400; i++) {
-      g.fillStyle = `rgba(200,235,250,${0.06 + random() * 0.16})`;
-      g.fillRect(random() * 512, random() * 512, 3, 10 + random() * 26);
+    // Narrow ribbons of reflected sky, interrupted by gold at the crests.
+    for (let i = 0; i < 2100; i++) {
+      const x = random() * 512,
+        y = random() * 512;
+      const length = 3 + random() ** 2 * 29;
+      const glint = i % 13 === 0;
+      g.fillStyle = glint ? '#ffe7a6' : i % 3 ? '#9ff5ed' : '#06436b';
+      g.globalAlpha = glint ? 0.8 : 0.11 + 0.24 * random();
+      for (const v of y < length ? [y, y + 512] : y > 512 - length ? [y, y - 512] : [y]) {
+        g.beginPath();
+        g.ellipse(x, v, glint ? 0.9 : 1.6, length, 0.13 * Math.sin(x * 0.11), 0, Math.PI * 2);
+        g.fill();
+      }
     }
-    for (let i = 0; i < 120; i++) {
-      g.fillStyle = 'rgba(255,255,255,0.55)';
-      g.fillRect(random() * 512, random() * 512, 3, 6 + random() * 10);
-    }
+    g.globalAlpha = 1;
   });
 }
 
