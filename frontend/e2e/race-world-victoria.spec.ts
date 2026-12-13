@@ -8,6 +8,7 @@ test(
   movingLandmarks(victoriaHarbourCourseMap, [
     ['Star Ferry', 1720, 'ferryTravel'],
     ['red-sailed junk', 5160, 'junkTravel'],
+    ['container ship', 7180, 'freighterTravel'],
     ['Symphony beam', 9180, 'beamAngle'],
   ]),
 );
@@ -66,4 +67,21 @@ test.describe('Victoria Harbour on a touch tablet', () => {
     expect.soft(lamp.warmth - between.warmth, 'pool of lamplight').toBeGreaterThan(12);
     expect.soft((await sample(1720)).sky, 'night sky above the ferry').toBeLessThan(38);
   });
+});
+
+test('Victoria Harbour keeps offshore shipping within the Low draw budget', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(victoriaHarbourCourseMap, 0, { api, bluetooth, page, worldRide });
+  for (const metres of [0, 90, 140, 7180]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    const calls = await worldRide.coursePose('drawCalls');
+    expect(calls).toBeGreaterThan(0);
+    expect.soft(calls, 'draws at ' + metres).toBeLessThan(75);
+  }
 });
