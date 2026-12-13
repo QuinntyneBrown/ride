@@ -340,11 +340,12 @@ def scenery(k):
                 beam(art,at(x,-n,-4.3),at(x,-n,a),.42,tar)
                 for sign in (-1,1):
                     beam(art,at(x,-n,-.66),at(x,-n+sign*2.1,a-.09),.23,oak)
-    for j,d in enumerate((183,2880,4825,6880,9647,12790)):
+    for j,d in enumerate((183,2880,4829,6880,9647,12790)):
         side = 1 if d == 6880 else -1
         at,h=site(k,d,side*5.3)
         for v in (-.95,.95):art.box(at(0,v,-.2),(.16,.18,1.48),h,wood)
-        quad(signs,[at(0,v,z) for v,z in ((1.45,.88),(-1.45,.88),(-1.45,2.17),(1.45,2.17))],((j%3)/3,0,(j%3+1)/3,1))
+        row,cell=divmod((0,1,3,4,2,5)[j],3)
+        quad(signs,[at(0,v,z) for v,z in ((1.45,.88),(-1.45,.88),(-1.45,2.17),(1.45,2.17))],(cell/3,(1-row)/2,(cell+1)/3,1-row/2))
         for n in range(3):
             a,_=site(k,d+5*n+5,side*(5.2+.27*n));i=(j+n)%4
             quad(visitors,[a(0,v,z) for v,z in ((1.25,0),(-1.25,0),(-1.25,1.84),(1.25,1.84))],(i/4,0,(i+1)/4,1))

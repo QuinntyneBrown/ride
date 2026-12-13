@@ -1,7 +1,10 @@
+import { parkBoards, shuttleRear } from './yosemite-shuttle';
 import { roadView } from './road-view';
 import {
   BoxGeometry,
   Color,
+  CircleGeometry,
+  CylinderGeometry,
   DoubleSide,
   Group,
   Mesh,
@@ -34,6 +37,7 @@ import {
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
+const wheelRadius = 0.613;
 const views = [
   [140, 168, 0, 0],
   [2900, 3290, -1100, 3.5],
@@ -55,6 +59,7 @@ export class YosemiteFalls {
   private readonly road = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly time = uniform(0);
   private readonly shuttle = new Group();
+  private readonly tyres: Mesh[] = [];
   private readonly ribbons: {
     geometry: PlaneGeometry;
     local: Float32Array;
@@ -69,7 +74,13 @@ export class YosemiteFalls {
   private readonly v = new Vector3();
   private readonly q = new Quaternion();
   private readonly size = new Vector3();
-  private readonly poses = { shuttleTravel: 0, veilBend: 0, waterTravel: 0, riverDrift: 0 };
+  private readonly poses = {
+    shuttleTravel: 0,
+    wheelTurn: 0,
+    veilBend: 0,
+    waterTravel: 0,
+    riverDrift: 0,
+  };
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
     const result = await Promise.allSettled(
@@ -172,12 +183,14 @@ export class YosemiteFalls {
     const grove = flat(trees!);
     grove.vertexColors = true;
     grove.color.setHex(0xa5c6b5);
+    const boards = parkBoards(signs!);
+    this.maps.push(boards);
     this.materials = {
       NorthsideAsphalt: this.road,
       ValleyMeadow: meadow,
       SierraGranite: cliff,
       YosemiteTrees: grove,
-      ParkSigns: flat(signs!),
+      ParkSigns: flat(boards),
       ParkVisitors: flat(visitors!, 0.9),
       MercedWater: this.water,
     };
@@ -232,13 +245,67 @@ export class YosemiteFalls {
     for (let j = 0; j < tex.count; j++) tex.setY(j, 1 - tex.getY(j));
     this.geometries.push(side);
     const shell = flat(shuttle!);
-    this.paint.push(shell);
+    // The same bus flank faces both directions. Reverse just the decal
+    // on the driver side so the destination stays legible during a pass.
+    const driver = new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.45 });
+    const decal = smoothstep(0.036, 0.041, uv().y.sub(0.602).abs())
+      .oneMinus()
+      .mul(smoothstep(0.195, 0.201, uv().x.sub(0.507).abs()).oneMinus());
+    driver.colorNode = mix(
+      texture(shuttle!),
+      texture(shuttle!, vec2(uv().x.negate().add(1.014), uv().y)),
+      decal,
+    );
+    this.paint.push(shell, driver);
     for (const sign of [-1, 1]) {
-      const m = new Mesh(side, shell);
-      m.rotation.y = (sign * Math.PI) / 2;
-      m.position.set(sign * 1.26, 1.75, 0);
+      const m = new Mesh(side, sign < 0 ? driver : shell);
+      // The grille is at the right edge of both side panels.
+      m.rotation.y = Math.PI / 2;
+      m.position.set(sign * 1.26, 1.86, -0.31);
       this.shuttle.add(m);
     }
+    const panel = shuttleRear();
+    this.maps.push(panel);
+    const back = new PlaneGeometry(2.48, 2.69);
+    const livery = flat(panel);
+    const dark = paint(0x17191b);
+    const tyre = new CylinderGeometry(wheelRadius, wheelRadius, 0.39, 18).rotateZ(Math.PI / 2);
+    const wheelRim = new CircleGeometry(wheelRadius, 20).rotateY(Math.PI / 2);
+    // Register the hub in the side atlas to the axle, then turn the face
+    // with the tyre rather than sliding the painted wheel along the road.
+    const coords = wheelRim.getAttribute('uv');
+    for (let i = 0; i < coords.count; i++)
+      coords.setXY(
+        i,
+        0.217 + (coords.getX(i) - 0.5) * 0.105,
+        0.833 - (coords.getY(i) - 0.5) * 0.329,
+      );
+    this.geometries.push(tyre, wheelRim, back);
+    this.paint.push(livery);
+    const rear = new Mesh(back, livery);
+    rear.position.set(0, 1.665, 5.47);
+    this.shuttle.add(rear);
+    for (const x of [-1.07, 1.07]) {
+      for (const z of [-3.3, 3.0]) {
+        const wheel = new Mesh(tyre, dark);
+        wheel.position.set(x, wheelRadius, z);
+        const hub = new Mesh(wheelRim, shell);
+        hub.position.x = Math.sign(x) * 0.204;
+        wheel.add(hub);
+        this.shuttle.add(wheel);
+        this.tyres.push(wheel);
+      }
+    }
+    const shade = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    shade.colorNode = color(0x030918);
+    const margin = uv().sub(0.5).abs();
+    shade.opacityNode = smoothstep(0.28, 0.5, margin.x.max(margin.y)).oneMinus().mul(0.8);
+    this.paint.push(shade);
+    const contact = new PlaneGeometry(4.3, 14.4).rotateX(-Math.PI / 2);
+    this.geometries.push(contact);
+    const shadow = new Mesh(contact, shade);
+    shadow.position.set(-0.2, 0.023, 0.1);
+    this.shuttle.add(shadow);
     this.root.add(this.shuttle);
     const sheet = new MeshBasicNodeMaterial({
       transparent: true,
@@ -423,10 +490,12 @@ export class YosemiteFalls {
     this.poses.riverDrift = this.current.value;
     const d = 149 + t * 3.3;
     const p = this.course.place(d, 2.12, this.point);
-    this.shuttle.position.set(p.x, p.y + 0.075, p.z);
+    this.shuttle.position.set(p.x, p.y + 0.055, p.z);
     this.shuttle.rotation.set(p.pitch, p.heading, 0, 'YXZ');
     this.shuttle.visible = d < this.course.length && Math.abs(d - metres) < 300;
     this.poses.shuttleTravel = d;
+    for (const wheel of this.tyres) wheel.rotation.x = -d / wheelRadius;
+    this.poses.wheelTurn = this.tyres[0]!.rotation.x;
     for (const r of this.ribbons) {
       const p = r.geometry.getAttribute('position'),
         height = r.geometry.parameters.height;

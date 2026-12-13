@@ -7,6 +7,7 @@ test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(yosemiteValleyCourseMap, [
     ['park shuttle', 140, 'shuttleTravel'],
+    ['shuttle wheels', 140, 'wheelTurn'],
     ['Merced current', 6910, 'riverDrift'],
     ['Bridalveil ribbon', 4820, 'veilBend'],
     ['Yosemite Falls', 9640, 'waterTravel'],
