@@ -1,0 +1,10 @@
+{
+  "light": "festival",
+  "side": "both",
+  "models": [
+    "maple",
+    "bench",
+    "hydrangea"
+  ],
+  "lap": 2645
+}
