@@ -42,12 +42,6 @@ import { type KitDesign, type RiderLook, riderLook } from './rider-look';
 import { occlusion } from './rider-shade';
 import { type BodyRegion, regionOf, turnTime } from './rider-turn';
 
-/** Optional pre-baked surface textures for jersey knit fabric and bike carbon finish (#2651). */
-export interface RiderSurfaceTextures {
-  readonly jerseyWeave?: CanvasImageSource | null;
-  readonly bikeCarbon?: Texture | null;
-}
-
 /** What the course's renderer asks of a rider: where it stands, and how it pedals. */
 export interface RiderModel {
   readonly group: Group;
@@ -396,7 +390,7 @@ export class CourseCyclistKit {
     readonly simple = false,
     readonly pursuit = false,
     /** Optional pre-baked jersey fabric and bike carbon detail maps. */
-    readonly surfaces?: RiderSurfaceTextures,
+    readonly surfaces = body.surfaces,
   ) {
     this.spokeTexture.center.set(0.5, 0.5);
     if (body.helmet && !pursuit) {
@@ -404,7 +398,8 @@ export class CourseCyclistKit {
       map.colorSpace = SRGBColorSpace;
       this.helmetMaterial = new MeshStandardMaterial({ vertexColors: true, map, roughness: 0.34 });
     }
-    const bikeMap = body.tyre ? wheelFinish(body.tyre, surfaces?.bikeCarbon) : surfaces?.bikeCarbon;
+    const bikeMap =
+      body.tyre || surfaces?.bikeCarbon ? wheelFinish(body.tyre, surfaces?.bikeCarbon) : null;
     if (bikeMap) {
       this.bikeMaterial = new MeshStandardMaterial({
         vertexColors: true,
@@ -516,7 +511,7 @@ export class CourseCyclistKit {
       this.roadGlow,
       this.helmetMaterial?.map,
       this.helmetMaterial,
-      this.body.tyre ? this.bikeMaterial?.map : null,
+      this.bikeMaterial?.map,
       this.bikeMaterial,
     ]) {
       d?.dispose();
@@ -565,11 +560,10 @@ class CourseCyclist implements RiderModel {
     // a bike is, so the difference shows in the rider.
     this.rig.scale.set(look.scale * look.build, look.scale, look.scale);
     this.group.add(this.rig);
-    const frame = bike(colours, !!kit.body.tyre);
+    const frame = bike(colours, !!kit.bikeMaterial);
     if (kit.bikeMaterial) {
       for (const piece of frame) {
-        if (!piece.hasAttribute('uv'))
-          addBikeUvs(piece, !!kit.body.tyre, !!kit.surfaces?.bikeCarbon);
+        if (!piece.hasAttribute('uv')) addBikeUvs(piece);
       }
     }
     const still = mergeGeometries(frame, false)!;
@@ -1031,6 +1025,35 @@ function helmet(jersey: Color, pursuit: boolean, textured: boolean): BufferGeome
 /** The share of the kit's texture, from its left, that wraps the trunk; the rest is the sleeve. */
 const KIT_TRUNK = 0.7;
 
+/** The upper quarter holds the tyre. Leave the rest white unless the frame has a carbon finish. */
+function wheelFinish(tyre: HTMLImageElement | null, carbon?: HTMLImageElement | null): Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, 256, 256);
+  if (tyre) ctx.drawImage(tyre, 0, 0, 256, 64);
+  if (carbon) {
+    // Lift the dark twill over white so the frame keeps its vertex colours.
+    ctx.globalAlpha = 0.24;
+    ctx.drawImage(carbon, 0, 68, 256, 188);
+  }
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  map.wrapS = RepeatWrapping;
+  return map;
+}
+
+function addBikeUvs(geometry: BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv[i * 2] = (pos.getX(i) + pos.getZ(i)) * 4;
+    uv[i * 2 + 1] = Math.min(0.72, Math.max(0, pos.getY(i) * 0.6));
+  }
+  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+}
+
 /**
  * A rider's kit, drawn in their colour: the trunk's wrap on the left (the middle of the chest a quarter of the
  * way across it and the middle of the back three quarters, the pelvis at the bottom and the collar at the top) and the sleeve
@@ -1038,31 +1061,6 @@ const KIT_TRUNK = 0.7;
  * panels; three pockets across the small of the back; the team's name between the shoulders; a pale collar; a
  * dark cuff with a pale line.
  */
-/** The upper quarter holds the tyre. Leave the rest white unless the frame has a carbon finish. */
-function wheelFinish(tyre: HTMLImageElement, carbon?: Texture | null): Texture {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = 'white';
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.drawImage(tyre, 0, 0, 256, 64);
-  if (carbon) ctx.drawImage(carbon.image as HTMLCanvasElement, 0, 68, 256, 188);
-  const map = new CanvasTexture(canvas);
-  map.colorSpace = SRGBColorSpace;
-  map.wrapS = RepeatWrapping;
-  return map;
-}
-
-function addBikeUvs(geometry: BufferGeometry, sidewalls: boolean, carbon: boolean): void {
-  const pos = geometry.getAttribute('position');
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = (pos.getX(i) + pos.getZ(i)) * 4;
-    uv[i * 2 + 1] = sidewalls ? (carbon ? pos.getY(i) * 0.6 : 0.25) : pos.getY(i) * 4;
-  }
-  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
-}
-
 function kitTexture(
   jersey: Color,
   design: KitDesign,

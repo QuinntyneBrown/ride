@@ -2,7 +2,7 @@
 import type { Locator } from '@playwright/test';
 import { newRiderProgress } from './fixtures/api';
 import { appCached } from './fixtures/app-cache';
-import { caribanaCourseMap as map } from './fixtures/course';
+import { caribanaCourseMap as map, ibizaCourseMap } from './fixtures/course';
 import { ECHELON_NOTIFY, echelonBike, resistanceFrame, workoutFrame } from './fixtures/echelon';
 import { startRace, stepUntil } from './fixtures/race';
 import { expect, test } from './fixtures/test';
@@ -42,6 +42,45 @@ test('the Home tile and map row load the chase thumbnail and setup loads the ful
 
 test.describe('cached race', () => {
   test.use({ serviceWorkers: 'allow' });
+  test('Ibiza caches the jersey and frame on demand and finishes offline', async ({
+    api,
+    bluetooth,
+    page,
+    context,
+    worldRide,
+  }) => {
+    test.setTimeout(90000);
+    await bluetooth.remember(echelonBike);
+    await new MapSelectPage(page).open();
+    await appCached(page);
+    const cached = () =>
+      page.evaluate(async () =>
+        Promise.all(
+          ['/riders/jersey-weave.webp', '/riders/bike-carbon.webp'].map(
+            async (url) => (await caches.match(url))?.ok ?? false,
+          ),
+        ),
+      );
+    expect(await cached()).toEqual([false, false]);
+    await worldRide.pin('low', 'webgl2');
+    const race = await startRace(page, bluetooth, api, ibizaCourseMap.id, 'mode=solo', {
+      catalogue: [{ ...ibizaCourseMap, distanceKm: 0.1 }],
+      world: true,
+    });
+    await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
+    await expect.poll(cached).toEqual([true, true]);
+    await context.setOffline(true);
+    api.offline();
+    await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(18));
+    for (let i = 0; i < 140 && !page.url().endsWith('/results'); i++) {
+      await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(90));
+      await page.clock.fastForward(250);
+    }
+    const results = new ResultsPage(page);
+    await results.shown();
+    await expect(results.xpNote).toHaveText('Your XP will be added when you’re back online.');
+  });
+
   test('the rider can read both targets through the band and waterfront and finish offline', async ({
     api,
     bluetooth,

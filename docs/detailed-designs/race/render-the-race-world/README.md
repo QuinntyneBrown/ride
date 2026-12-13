@@ -6,6 +6,10 @@ The Home Race tiles and Map Select rows use the catalogue thumbnail. Next ride a
 
 Use the Caribana band and waterfront for the offline check. Cache the app, start a solo race, cut the network and ride a 400 m fixture through both landmarks to Results. The rider sees the pending XP message. The full catalogue course keeps its original distance.
 
+## Jersey weave and carbon frame (#2661)
+
+Load the two Caribana WebPs with RiderBody for every course. Share the decoded images with each kit. Multiply the jersey pattern into the existing canvas before drawing the number. Blend the lifted carbon weave into the frame area of the wheel map, leaving the tyre strip separate. Dispose of the combined texture with the kit. A missing image leaves that part in its original colour. Keep pursuit and ghost materials, the baked turn and the initial application bundle unchanged.
+
 ## Shared rider finishes (#2668)
 
 Load neutral WebP detail alongside the baked body. Reuse the original colours if a map is missing. Modulate only the shorts, helmet shell and tyre on existing meshes, using coordinates fixed to the resting geometry. Share the maps across riders and release them with the body. Check the Low WebGL 2 chase view against the Ibiza grid with the same clock, camera and rider. Keep the initial bundle unchanged and the baked hand and foot contacts within 4 mm.

@@ -34,7 +34,7 @@ export interface RiderBodyParts {
   readonly owned: readonly { dispose(): void }[];
 }
 
-export function loadImage(url: string): Promise<HTMLImageElement | null> {
+function loadImage(url: string): Promise<HTMLImageElement | null> {
   if (typeof Image === 'undefined') return Promise.resolve(null);
   return new Promise((resolve) => {
     const img = new Image();
@@ -42,6 +42,12 @@ export function loadImage(url: string): Promise<HTMLImageElement | null> {
     img.onerror = () => resolve(null);
     img.src = url;
   });
+}
+
+/** Optional images shared by all cyclists in a race. */
+export interface RiderSurfaceTextures {
+  readonly jerseyWeave: HTMLImageElement | null;
+  readonly bikeCarbon: HTMLImageElement | null;
 }
 
 export class RiderBody {
@@ -55,6 +61,7 @@ export class RiderBody {
     readonly bib: HTMLImageElement | null,
     readonly helmet: HTMLImageElement | null,
     readonly tyre: HTMLImageElement | null,
+    readonly surfaces: RiderSurfaceTextures,
   ) {
     const turns = riderClips(clip);
     this.seated = turns.seated;
@@ -63,11 +70,13 @@ export class RiderBody {
 
   /** Loads the rider's file from `url`; it rejects where the file is missing or is not the rider's. */
   static async load(url: string = RIDER_BODY_PATH): Promise<RiderBody> {
-    const [gltf, bib, helmet, tyre] = await Promise.all([
+    const [gltf, bib, helmet, tyre, jerseyWeave, bikeCarbon] = await Promise.all([
       new GLTFLoader().loadAsync(url),
       loadImage('/riders/bib-lycra.webp'),
       loadImage('/riders/helmet-vent.webp'),
       loadImage('/riders/tyre-sidewall.webp'),
+      loadImage('/riders/jersey-weave.webp'),
+      loadImage('/riders/bike-carbon.webp'),
     ]);
     const clip = gltf.animations[0];
     if (
@@ -77,7 +86,7 @@ export class RiderBody {
     ) {
       throw new Error("The rider's file holds no rider.");
     }
-    return new RiderBody(gltf.scene, clip, bib, helmet, tyre);
+    return new RiderBody(gltf.scene, clip, bib, helmet, tyre, { jerseyWeave, bikeCarbon });
   }
 
   /** A body for one rider, the finer of the two where `fine`. */
