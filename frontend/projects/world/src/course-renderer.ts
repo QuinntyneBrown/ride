@@ -2363,7 +2363,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'stanleypark') {
         const { StanleySeawall } = await import('./stanley-seawall');
         if (this.disposed) return false;
-        const coast = await StanleySeawall.load(this.course);
+        const coast = await StanleySeawall.load(this.course, this.tier === 0);
         if (this.disposed) {
           coast.dispose();
           return false;
@@ -4787,6 +4787,7 @@ export class CourseRenderer implements WorldRenderer {
       this.northFace?.landmark(group, mesh);
       this.canyon?.landmark(group, mesh);
       const ownSky = [
+        this.seawall,
         this.mountain,
         this.caldera,
         this.southBeachDrive,
@@ -5045,7 +5046,7 @@ export class CourseRenderer implements WorldRenderer {
           this.muertosParade?.night,
           Boolean(this.wiesnParade),
           Boolean(this.lasseterRoadTrain),
-          Boolean(this.winterlude),
+          Boolean(this.winterlude || this.seawall),
         );
       this.skyClock = sky.at;
       this.sky = new Mesh(dome, sky.material);
@@ -6294,6 +6295,7 @@ export class CourseRenderer implements WorldRenderer {
     this.tier += by;
     this.playerShadow?.detail(this.tier);
     this.winterlude?.setLowDetail(this.tier === 0);
+    this.seawall?.setLowDetail(this.tier === 0);
     this.resize(...this.size);
   }
 }
