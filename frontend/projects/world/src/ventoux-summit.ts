@@ -16,7 +16,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, normalWorld, positionWorld, smoothstep, texture } from 'three/tsl';
+import { color, mix, normalWorld, positionWorld, smoothstep, texture, uv } from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
@@ -86,17 +86,18 @@ export class VentouxSummit {
     const [scree, panorama, chalet, markers, cedars, fans, chalk] = maps;
     scree!.wrapS = scree!.wrapT = RepeatWrapping;
     const world = positionWorld.xz;
-    const limestone = texture(scree!, world.mul(0.39)).rgb.mul(
-      normalWorld.y.abs().mul(0.26).add(0.78),
-    );
+    // The coarse texture resolves angular fragments at cycling speed. The mesh's
+    // second weight carries broad, much softer shadow across the folds above it.
+    const fragments = texture(scree!, world.mul(0.092)).rgb;
+    const chips = fragments.sub(0.52).mul(1.92).add(0.55).max(0.08);
     const land = new MeshBasicNodeMaterial({ side: DoubleSide });
-    land.colorNode = mix(
-      limestone.mul(color(0x746d45)),
-      limestone,
-      smoothstep(1414, 1431, positionWorld.y),
-    );
+    const limestone = chips.mul(uv().y).mul(normalWorld.y.abs().mul(0.48).add(0.56));
+    land.colorNode = mix(limestone, limestone.mul(color(0x5a6038)), uv().x);
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
-    road.colorNode = mix(color(0x363739), color(0x767574), texture(scree!, world.mul(1.15)).r);
+    const asphalt = mix(color(0x292c30), color(0x686665), texture(scree!, world.mul(0.92)).r);
+    const needles = texture(scree!, world.mul(0.014)).r;
+    const shade = smoothstep(0.39, 0.8, needles).mul(0.47).add(0.38);
+    road.colorNode = asphalt.mul(mix(shade, 1, smoothstep(1392, 1420, positionWorld.y)));
     const cut = (m: Texture) =>
       new MeshBasicMaterial({ map: m, alphaTest: 0.48, side: DoubleSide });
     this.materials = {
@@ -104,7 +105,12 @@ export class VentouxSummit {
       D974Tarmac: road,
       Vaucluse: new MeshBasicMaterial({ map: panorama, fog: false, side: DoubleSide }),
       VentouxStation: new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }),
-      VentouxCedars: cut(cedars!),
+      VentouxCedars: new MeshBasicMaterial({
+        map: cedars!,
+        color: 0x89a37e,
+        alphaTest: 0.48,
+        side: DoubleSide,
+      }),
       ReynardFacade: cut(chalet!),
       VentouxMarkers: cut(markers!),
       VentouxChalk: cut(chalk!),

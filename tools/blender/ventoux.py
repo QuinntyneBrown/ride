@@ -2,7 +2,7 @@
 import math
 from arenberg import beam
 from iten_landmarks import site, pictured, picture
-from worldkit import Painted, lin
+from worldkit import Painted, lin, smooth
 
 PROFILE=[[0, 1295], [800.0, 1347.977], [1600.0, 1408.202], [2400.0, 1461.18], [3300.0, 1542.522], [4100.0, 1588.252], [5000.0, 1669.595], [5800.0, 1715.324], [7195.0, 1841.406], [8395.0, 1910.0]]
 
@@ -22,30 +22,90 @@ def route(course,theme,bc):
         x+=bc.STEP*math.cos(heading(d+.5*bc.STEP));y+=bc.STEP*math.sin(heading(d+.5*bc.STEP))
     return rows,stages,length,sum((s['to']-s['from'])*s['level'] for s in stages)/length,1
 
-def ground(d,v):
-    bench=32 if abs(d-1750)<130 or d>8060 else 7
-    e=max(0,abs(v)-bench)
-    fall=-.34 if v<0 else .32
-    return elevation(d)-.24+e*fall+min(1,e/15)*(1+e*.035)*math.sin(d/39+v/14)*math.cos(d/73-v/16)
+def ground(d, v):
+    # Blender-positive lateral coordinates point left, to the open valley.
+    bank = smooth(1630, 1690, d) * (1 - smooth(1810, 1880, d))
+    apron = 27 * max(bank, smooth(7960, 8130, d))
+    width = 4.6 + apron + 1.1 * math.sin(d / 43) ** 2
+    e = max(0, abs(v) - width)
+    ridge = .37 + .055*math.sin(d/170+v/80) + .032*math.sin(d/52)
+    fall = -0.57 if v > 0 else ridge
+    relief = math.sin(d / 17 + v / 9) + math.sin(d / 37 - v / 6)
+    return elevation(d) - .09 + (min(112,e) if v<0 else e) * fall + min(1, e / 14) * (1 + .016 * e) * relief
+
 
 def road(r,st,length,col,bc):
     m=bc.Builder('D974Tarmac','terrain');m.colours=[];m.uvs=[]
     for i in range(len(r.s)-1):
-        w=3.1;pts=[r.at(j,v,.045) for j,v in ((i,-w),(i+1,-w),(i+1,w),(i,w))]
+        pts=[r.at(j,v,.045) for j,v in ((i,-3.1),(i+1,-3.1),(i+1,3.1),(i,3.1))]
         picture(m,pts,[(x/6,y/6) for x,y,z in pts])
     m.build(col)
 
+
 def land(r,col,theme,bc):
     m=bc.Builder('VentouxLimestone','terrain');m.colours=[];m.uvs=[];last=None
-    for i in range(0,len(r.s),3):
+    for i in range(len(r.s)):
         d=r.s[i]['d'];row=[]
-        for v in (-180,-85,-40,-15,-5,-3,0,3,5,15,40,85,150):
-            n=max(-32,min(v,32));x,y,_=r.at(i,n);y+=v-n;row.append((x,y,ground(d,v)))
+        for v in (-200,-86,-40,-22,-13,-8,-5,-3,3,5,8,13,22,40,86,200):
+            n=max(-34,min(v,34));x,y,_=r.at(i,n);y+=v-n
+            # Bake two weights into the land mesh. Green islands track the
+            # sheltered folds well past the continuous forest at the fork.
+            grove = math.sin(d/27-v/19)*math.cos(d/13+v/22)
+            green = (1-smooth(1510,2140,d+grove*175)) * smooth(3.0,4.2,abs(v))
+            wash = .78 + .15*math.sin(.017*d+.024*v) + .133*grove + .06*math.sin(.37*d+.17*v)
+            row.append(((x,y,ground(d,v)), (green,1-wash)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
-                pts=(a,e,c,b);picture(m,pts,[(x/9,y/9) for x,y,z in pts])
+                points,weights=zip(a,e,c,b)
+                picture(m,points,weights)
         last=row
-    return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.24
+    return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.09
+
+
+def traverses(k, art, reflectors):
+    coal, ochre, timber, sun = map(lin,(0x22252B,0xFFD02B,0x594232,0x9C8564))
+    # One line of snow poles on the drop side, with a round rail on the long bends.
+    for d in range(1895, 8160, 17):
+        p,h = site(k,d,4.35)
+        for i in range(9):
+            shade=coal if i%2==0 else ochre
+            # Crossed reflector strips use the same unlit colour pass as the mast.
+            lo, hi = -.15+i*.4, .25+i*.4
+            for dx,dy in ((.076,0),(0,.076)):
+                picture(reflectors,(p(dx,dy,lo),p(-dx,-dy,lo),p(-dx,-dy,hi),p(dx,dy,hi)),[(0,0)]*4)
+                reflectors.colours[-4:] = [shade]*4
+    for start,end in ((119,268),(896,1030),(2190,2702),(3200,3432),
+                      (3850,4226),(5170,5618),(5890,6238),(7510,7702)):
+        for d in range(start,end,4):
+            p,h=site(k,d,3.84)
+            art.box(p(0,0,-.22),(.18,.20,1.03),h,timber)
+            for height,width,col in ((.28,.10,timber),(.71,.16,sun)):
+                beam(art,p(0,0,height),k.road.pos(d+4,3.84,height),width,col)
+    # Small fractures over the textured scree, concentrated on the toe of the cut.
+    rng = k.rng
+    chips = [lin(c) for c in (0xC7B9A1,0xDBD1BF,0xB6B1A6,0xE5DCC4)]
+    for d in range(30, 8240, 3):
+        if 1640 < d < 1860 or 6835 < d < 6880:
+            continue
+        v=(-1 if rng.random()<.77 else 1)*rng.uniform(3.35,7.9)
+        x,y,_=k.road.pos(d,v)
+        z=ground(d,v)-.045
+        size=rng.uniform(.09,.38)
+        hi = rng.choice(chips)
+        dark = lin(0x897E70)
+        p=(x+.3*size,y,z+size*rng.uniform(.46,1.2))
+        base=[(x+size*a,y+size*b,z-.08) for a,b in ((-.87,-.4),(.73,-.64),(.9,.42),(-.61,.49))]
+        for a,b in zip(base,base[1:]+base[:1]):
+            art.face((a,b,p),(dark,hi,hi))
+    # Dressed, overlapping courses with a narrow coping at the wind shelter.
+    for start,end,side in ((4953,4997,-1),(7624,7668,1)):
+        for j in range(4):
+            d = start - .5 * (j%2)
+            while d<end:
+                w = rng.uniform(.54,1.09)
+                at,h=site(k,d,side*4.4)
+                art.box(at(w*.5,0,j*.22-.145),(w-.008,.62 if j==3 else .55,.24),h,rng.choice(chips))
+                d+=w
 
 def scenery(k):
     art=Painted(k);trees=pictured(k,'VentouxCedars');chalet=pictured(k,'ReynardFacade')
@@ -55,19 +115,34 @@ def scenery(k):
     def panel(m,pts,u,v):picture(m,pts,((u,0),(v,0),(v,1),(u,1)))
     def card(m,at,w,h,u,v):
         panel(m,[at(0,y,z) for y,z in ((w/2,0),(-w/2,0),(-w/2,h),(w/2,h))],u,v)
-    for j,d in enumerate(range(-50,8470,8)):
+    traverses(k,art,mast)
+    for j,d in enumerate(range(-48,8480,8)):
         for side in (-1,1):
-            v=side*2.91
-            pts=[k.road.pos(d+x,v+off,.071) for x,off in ((-4,-.057),(4,-.057),(4,.057),(-4,.057))]
-            art.face(pts,(white,)*4)
-            if d<1790 and not (side<0 and abs(d-1760)<70):
-                for row in range(2):
-                    v=side*k.rng.uniform(5.4+row*10,14+row*19);at,h=site(k,d+k.rng.uniform(-3,3),v)
-                    base=ground(d,v)-elevation(d);height=k.rng.uniform(6.0,13);idx=(j+side+row)%4
-                    card(trees,lambda x,y,z:at(x,y,z+base),height*.55,height,idx/4,(idx+1)/4)
-            elif j%4==0:
-                v=side*k.rng.uniform(5.2,15);at,h=site(k,d,v);base=ground(d,v)-elevation(d)
-                r=k.rng.uniform(.24,.92);art.tube(at(0,0,base-.15),r,r*.56,r*.73,stone,cream,6,cap=cream)
+            # Dashed edge lines, with wider gaps where the Sault road joins.
+            if side>0 or not 1710<d<1802:
+                v=side*2.73
+                for shift in (-3,1):
+                    pts=[k.road.pos(d+shift+x,v+off,.071) for x,off in ((0,-.076),(2.6,-.076),(2.6,.076),(0,.076))]
+                    art.face(pts,(white,)*4)
+            if d < 2400 and not (1650<d<1870 and side<0):
+                for row in range(5):
+                    dist=d+k.rng.uniform(-3.8,3.8)
+                    offset=side*(6.9+row*6.1+k.rng.uniform(-1.8,1.8))
+                    base=ground(dist,offset)-elevation(dist)-1.04
+                    height=k.rng.uniform(7.2,15.9)*(1-.78*smooth(1510,2270,dist))
+                    if k.rng.random()<smooth(1690,2360,dist):continue
+                    at,h=site(k,dist,offset)
+                    idx=k.rng.randrange(4)
+                    tree=lambda x,y,z:at(x,y,z+base)
+                    card(trees,tree,height*.72,height,idx/4,(idx+1)/4)
+                    if row<2:
+                        card(trees,lambda x,y,z:tree(y,x,z),height*.69,height*.96,idx/4,(idx+1)/4)
+            elif d>2390 and d<6440 and k.rng.random()<.66-.000145*(d-2390):
+                v=side*k.rng.uniform(7.7,26)
+                at,h=site(k,d,v)
+                base=ground(d,v)-elevation(d)-.63
+                size=k.rng.uniform(1.1,3.6)
+                card(trees,lambda x,y,z:at(x,y,z+base),size*1.24,size,0,.25)
         if d>2400 and j%7==0:
             idx=(j//7)%4;lane=k.rng.uniform(-1.0,1.0)
             pts=[k.road.pos(d+x,lane+v,.09) for x,v in ((-1.85,1.30),(-1.85,-1.30),(1.85,-1.30),(1.85,1.30))]
@@ -86,10 +161,6 @@ def scenery(k):
         for y in (1.2,2.8):art.box(at(x,y,.23),(1.85,.34,.17),h,wood)
     for j,d in enumerate(range(320,8420,1000)):
         at,h=site(k,d,-3.7);card(signs,at,1.02,1.5,0,.25)
-    for j,d in enumerate(range(4880,5040,2)):
-        at,h=site(k,d,4.75)
-        for row in range(3):
-            art.box(at((row%2)*.50,0,row*.29-.17),(1.90,.81-row*.13,.34),h,lin((0xADA99A,0xAFAB9D,0xBDB7A9)[(j+row)%3]))
     # A stele over a flight of steps with flowers, bidons and caps left by riders.
     at,h=site(k,6860,7.4)
     for i in range(6):
@@ -138,7 +209,9 @@ def scenery(k):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=j%20/20;v=u+.05
         if j//20%2:u,v=1-u,1-v
         def e(t,z):return 3100+8200*math.cos(t),7800*math.sin(t),z
-        panel(vista,(e(a,-4300),e(b,-4300),e(b,6800),e(a,6800)),u,v)
+        # Carry the sky above the steepest climbing view. Keep its horizon level.
+        picture(vista,(e(a,-2900),e(b,-2900),e(b,3640),e(a,3640)),((u,0),(v,0),(v,.86),(u,.86)))
+        picture(vista,(e(a,3640),e(b,3640),e(b,11200),e(a,11200)),((u,.86),(v,.86),(v,1),(u,1)))
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.1,'terrain':{'sea':False},'land':{'mid':0xD4D0C2},'sky':[0xCED7DA,0xAEC6D8,0x80ABCE,0x558BBF,0x376EA6],'haze':0xC8D0CE,'light':[0xFFF1D4,1.48],'fill':[0xCDDEEC,0xB1AA91],'sun_altitude':.87,'sun_azimuth':-.85}

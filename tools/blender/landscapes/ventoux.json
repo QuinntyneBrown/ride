@@ -1,9 +1,8 @@
 {
   "light": "alpine",
   "side": "both",
-  "models": [
-    "granite",
-    "chevron",
-    "tussock"
-  ]
+  "models": ["fir", "tussock"],
+  "widths": [5.6, 5.6],
+  "skip": [[1640, 1880], [3320, 3370]],
+  "until": { "fir": 1640, "tussock": 3870 }
 }
