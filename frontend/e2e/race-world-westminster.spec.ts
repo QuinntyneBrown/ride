@@ -80,7 +80,8 @@ test.describe('Westminster on a touch tablet', () => {
         let amber = 0,
           top = 360,
           bottom = 0,
-          canopy = 0;
+          canopy = 0,
+          twilight = 0;
         for (let y = 0; y < 360; y++)
           for (let x = 0; x < 640; x++) {
             const i = 4 * (640 * y + x);
@@ -88,6 +89,7 @@ test.describe('Westminster on a touch tablet', () => {
               g = pixels[i + 1]!,
               b = pixels[i + 2]!;
             if (y > 265 && y < 315 && x > 100 && x < 220) amber += r - b;
+            if (y < 65 && b > r + 15 && b > g + 5) twilight++;
             // Above the pavements, excluding lawn, rider and road markings.
             if (y < 150 && (x < 210 || x > 430) && g > r + 6 && g > b + 8) canopy++;
             // The dusk sky is also blue. Count only bright indigo lights.
@@ -96,7 +98,7 @@ test.describe('Westminster on a touch tablet', () => {
               bottom = Math.max(bottom, y);
             }
           }
-        return { amber: amber / (119 * 49), top, bottom, canopy };
+        return { amber: amber / (119 * 49), top, bottom, canopy, twilight };
       }, frame.toString('base64'));
     };
     const lit = await sample(32);
@@ -108,6 +110,8 @@ test.describe('Westminster on a touch tablet', () => {
         .soft(street.canopy, 'plane trees above the pavement at ' + metres)
         .toBeGreaterThan(600);
     }
+    const bridge = await sample(315);
+    expect.soft(bridge.twilight, 'blue sky around the gilded tower').toBeGreaterThan(2200);
     const eye = await sample(4340);
     expect.soft(eye.bottom - eye.top, 'extent of the illuminated rim').toBeGreaterThan(75);
     const bar = (await race.bar.boundingBox())!;
