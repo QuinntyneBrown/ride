@@ -51,6 +51,7 @@ export function skyMaterial(
   nightProgress?: Node<'float'>,
   intoNight = false,
   desertTwilight = false,
+  showSunDisc = false,
 ): Sky {
   const colours = look.sky.map((hex) => new Color(hex));
   const stop = (i: number) => vec3(colours[i]!.r, colours[i]!.g, colours[i]!.b);
@@ -116,6 +117,11 @@ export function skyMaterial(
     // Meet the terrain fog exactly on the horizon, then expose the course palette.
     night ? height.mul(-9).exp().mul(0.75) : smoothstep(0, 0.19, height).oneMinus(),
   );
+
+  if (showSunDisc) {
+    const disc = smoothstep(0.99961, 0.99973, near);
+    sky = sky.add(vec3(1, 0.57, 0.27).mul(near.pow(110).mul(1.25).add(disc.mul(7))));
+  }
 
   if (coastalSquall) {
     // Low, ragged North Atlantic cloud banks. Slanted gaps in the rain curtain transmit warm light.
