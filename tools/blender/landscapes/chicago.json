@@ -1,0 +1,20 @@
+{
+  "light": "frost",
+  "side": "both",
+  "models": [
+    "boulevard",
+    "maple",
+    "raceflags"
+  ],
+  "lap": 1750,
+  "skip": [
+    [
+      420,
+      500
+    ],
+    [
+      850,
+      930
+    ]
+  ]
+}
