@@ -1,0 +1,13 @@
+{
+  "light": "dusk",
+  "side": "both",
+  "models": [
+    "jacaranda",
+    "boulevard",
+    "neoclassic"
+  ],
+  "widths": [
+    13,
+    12
+  ]
+}
