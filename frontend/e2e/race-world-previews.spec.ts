@@ -6,6 +6,7 @@ import {
   brickyardCourseMap,
   caribanaCourseMap as map,
   ibizaCourseMap,
+  victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
   wicklowGapCourseMap,
@@ -33,6 +34,7 @@ async function preview(image: Locator, src: string) {
 }
 
 const refreshed = [
+  victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
   wicklowGapCourseMap,

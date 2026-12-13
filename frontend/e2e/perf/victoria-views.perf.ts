@@ -35,7 +35,7 @@ test('Ride the Tsim Sha Tsui waterfront from the Clock Tower to the Symphony of 
   await mkdir('../docs/screenshots/victoria-harbour', { recursive: true });
   const version = process.env['VICTORIA_CAPTURE'] ?? 'after';
   for (const [name, km] of [
-    ['clock', 0.14],
+    ['clock', 0.09],
     ['ferry', 1.72],
     ['stars', 3.38],
     ['junk', 5.16],
