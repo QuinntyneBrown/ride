@@ -56,3 +56,23 @@ test('Wicklow Gap keeps flowers distinct on the verge and the reservoir visible 
     } else expect.soft(counts.water, 'reservoir at ' + metres).toBeGreaterThan(450);
   }
 });
+
+test('Wicklow Gap draws the flock within the Low budget and holds grazing in reduced motion', async ({
+  page,
+  api,
+  bluetooth,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(wicklowGapCourseMap, 6240, { page, api, bluetooth, worldRide });
+  const held = await worldRide.coursePose('grazingAngle');
+  expect(held).not.toBeNull();
+  for (const metres of [6220, 6240, 6256]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    expect(await worldRide.coursePose('grazingAngle')).toBe(held);
+    const calls = await worldRide.coursePose('drawCalls');
+    expect(calls).toBeGreaterThan(0);
+    expect.soft(calls, 'draw calls at ' + metres).toBeLessThan(80);
+  }
+});
