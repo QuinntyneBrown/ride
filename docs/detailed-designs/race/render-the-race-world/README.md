@@ -2915,12 +2915,12 @@ Follow the road grade from 5 m behind the rider. In normal motion ease toward th
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
-| Wiener Staatsoper, 0.14 km | Real 01, 08, 13, 14 and games 01, 05 | The opera loggia and copper roof rise across the tram rails. A red and ivory tram runs beside the rider. |
+| Wiener Staatsoper, 0.14 km | Real 01, 08, 13, 14 and games 01, 05 | Frame both bronze finials, the copper roof and loggia behind the two fountains. On a striped crossing set grooved rails into concrete on either side of three lanes. Align both sides of the red and ivory tram with one overhead contact. |
 | Maria-Theresien-Platz, 1.19 km | Real 03, 04, 05, 14 and games 02, 04 | Turn the long façades to face each other across a cross path with four planted quarters. Slate domes and lanterns rise to either side of the central bronze. |
 | Parliament and Athena, 2.02 km | Real 02, 11, 12, 15 and games 02, 04 | Frame the pale robe and gilded helmet against the shadow of eight portico columns. Curve the two ramps up to the portico without disturbing the ten jets. |
 | Rathaus and Burgtheater, 2.465 km | Real 02, 09, 10 and games 01, 05 | Open a paved approach between the two parts of Rathauspark. Eight pale statues lead to the long white and red city banners below the clock. Set the surrounding blocks back from the rider’s view of the tower. |
 | Votivkirche approach, 3.035 km | Real 03, 05, 09, 10 and games 01, 04 | Frame the two narrow openwork spires and rose window with trees. Leave an open lawn with red chairs in Sigmund-Freud-Park. |
-| Stadtpark boulevard, 4.71 km | Real 03-07 and games 03, 05 | The path follows mature trees and the park fence. A commuter rolls past as trams continue around the Ring. |
+| Stadtpark boulevard, 4.71 km | Real 03-07 and games 03, 05 | Follow a commuter along the green path between mature trees and park railings. Leave a view through the gates to the red and cream flower clock and the arcades of the Kursalon. |
 
 ### Westminster Rush Hour (#2248)
 

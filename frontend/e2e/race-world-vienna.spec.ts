@@ -62,10 +62,10 @@ test.describe('Vienna on a touch tablet', () => {
         }
         // The city banners hang above the podium. The deckchairs sit at the edge
         // of the grass. Exclude the rider, whose jersey can be the same colour.
-        function scarlet(top: number, bottom: number) {
+        function scarlet(top: number, bottom: number, left = 90, right = 550) {
           let count = 0;
           for (let y = top; y < bottom; y++) {
-            for (let x = 90; x < 550; x++) {
+            for (let x = left; x < right; x++) {
               if (y > 178 && Math.abs(x - 320) < 48) continue;
               const i = 4 * (y * 640 + x);
               const r = pixels[i]!;
@@ -86,7 +86,16 @@ test.describe('Vienna on a touch tablet', () => {
             if (y >= 144 && g > 1.14 * r && g > 1.32 * b) parterre++;
           }
         }
+        let stripes = 0;
+        for (let y = 190; y < 265; y++) {
+          for (let x = 70; x < 570; x++) {
+            const i = 4 * (640 * y + x);
+            if (Math.min(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 175) stripes++;
+          }
+        }
         return {
+          stripes,
+          flowers: scarlet(130, 198, 105, 254),
           gilding,
           parterre,
           edges,
@@ -98,6 +107,8 @@ test.describe('Vienna on a touch tablet', () => {
     };
     const beneath = await sample(22);
     const between = await sample(34);
+    expect.soft((await sample(140)).stripes, 'crossing by the Opera').toBeGreaterThan(360);
+    expect.soft((await sample(4710)).flowers, 'floral clock at Stadtpark').toBeGreaterThan(80);
     expect
       .soft(between.road - beneath.road, 'shade beneath the first avenue trees')
       .toBeGreaterThan(10);
