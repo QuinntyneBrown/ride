@@ -127,4 +127,10 @@ test('valley light and landmarks stay visible from the bicycle', async ({
       'gold lane markings under the canopy',
     )
     .toBeGreaterThan(520);
+  expect
+    .soft(
+      nose(136, 180, (r, g, b) => r > 187 && r > g + 57 && g > b + 27),
+      'orange poppies beside the split rails',
+    )
+    .toBeGreaterThan(55);
 });

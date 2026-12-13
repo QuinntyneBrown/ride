@@ -1,6 +1,7 @@
 import { roadView } from './road-view';
 import {
   BoxGeometry,
+  Color,
   DoubleSide,
   Group,
   Mesh,
@@ -21,6 +22,7 @@ import {
   color,
   mix,
   vec2,
+  vec4,
   positionWorld,
   sin,
   texture,
@@ -53,6 +55,9 @@ export class YosemiteFalls {
   private readonly shuttle = new Group();
   private readonly ribbons: { geometry: PlaneGeometry; local: Float32Array; bridal: boolean }[] =
     [];
+  private readonly blooms: InstancedMesh;
+  private readonly tint = new Color();
+  private patch = NaN;
   private readonly mist: InstancedMesh;
   private readonly matrix = new Matrix4();
   private readonly v = new Vector3();
@@ -62,9 +67,15 @@ export class YosemiteFalls {
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
     const result = await Promise.allSettled(
-      ['granite', 'trees', 'shuttle', 'signs', 'visitors'].map((k) =>
-        loader.loadAsync('courses/yosemite-' + k + '.webp'),
-      ),
+      [
+        'yosemite-granite',
+        'yosemite-trees',
+        'yosemite-shuttle',
+        'yosemite-signs',
+        'yosemite-visitors',
+        'sellaronda-meadow',
+        'napa-flowers',
+      ].map((k) => loader.loadAsync('courses/' + k + '.webp')),
     );
     const maps = result.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     try {
@@ -81,7 +92,7 @@ export class YosemiteFalls {
     private readonly maps: Texture[],
     low: boolean,
   ) {
-    const [granite, trees, shuttle, signs, visitors] = maps;
+    const [granite, trees, shuttle, signs, visitors, meadowMap, flowers] = maps;
     for (const m of maps) {
       m.flipY = false;
       m.colorSpace = SRGBColorSpace;
@@ -116,19 +127,18 @@ export class YosemiteFalls {
       canopy.mul(branches.mul(0.82).add(0.18)),
     );
     const meadow = new MeshBasicNodeMaterial({ side: DoubleSide });
-    meadow.colorNode = mix(
-      color(0x636e36),
-      color(0xb69e5c),
-      sin(xz.x.mul(0.075).add(sin(xz.y.mul(0.16))))
-        .mul(0.34)
-        .add(0.5),
-    );
-    const grass = texture(granite!, xz.mul(0.21).add(sin(xz.yx.mul(0.27)).mul(0.45))).g;
-    meadow.colorNode = meadow.colorNode
-      .mul(grass.mul(0.84).add(0.67))
-      .mul(vertexColor().r)
+    meadowMap!.wrapS = meadowMap!.wrapT = RepeatWrapping;
+    const grass = texture(meadowMap!, xz.mul(0.31)).rgb;
+    const drift = texture(meadowMap!, xz.yx.mul(0.018)).g;
+    const swath = smoothstep(0.014, 0.28, drift.add(sin(xz.x.mul(0.33)).mul(0.016)));
+    const turf = mix(color(0x405e20), color(0xcba445), swath)
+      .mul(grass.g.mul(4.3).add(0.55))
+      .mul(vertexColor().r);
+    const gravel = texture(granite!, xz.mul(0.57)).rgb.mul(color(0xaa956b));
+    const roadside = smoothstep(3.95, 5.12, left.abs().add(grass.g.mul(3)));
+    meadow.colorNode = mix(gravel, turf, roadside)
       .mul(shadeTint)
-      .mul(mix(color(0xffffff), color(0x4b6468), canopy.mul(smoothstep(5, 21, left.abs()))));
+      .mul(mix(color(0xffffff), color(0x687476), canopy.mul(smoothstep(5, 21, left.abs()))));
     this.sunlight = shadeTint;
     const cliff = new MeshBasicNodeMaterial({ side: DoubleSide });
     const east = smoothstep(10800, 12100, xz.x);
@@ -175,6 +185,22 @@ export class YosemiteFalls {
       ParkVisitors: flat(visitors!, 0.9),
       MercedWater: water,
     };
+    // Reuse the local California flower strip. Each patch has its own
+    // bearing, height and colour. Sink the roots below the graded shoulder.
+    const wildflowers = new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.39 });
+    const bloom = texture(flowers!);
+    const petals = smoothstep(0.17, 0.38, bloom.r.sub(bloom.g));
+    const blades = bloom.rgb
+      .mul(color(0xacc789))
+      .mul(smoothstep(0, 0.72, uv().y).mul(0.78).add(0.22));
+    wildflowers.colorNode = vec4(mix(blades, color(0xff7710).mul(1.43), petals), bloom.a);
+    flowers!.flipY = true;
+    const stems = new PlaneGeometry().translate(0, 0.5, 0);
+    this.paint.push(wildflowers);
+    this.geometries.push(stems);
+    this.blooms = new InstancedMesh(stems, wildflowers, 216);
+    this.blooms.frustumCulled = false;
+    this.root.add(this.blooms);
     const cube = new BoxGeometry();
     this.geometries.push(cube);
     const paint = (hex: number) => {
@@ -303,7 +329,39 @@ export class YosemiteFalls {
     );
   }
 
+  private verge(metres: number) {
+    const patch = Math.floor(metres / 6);
+    if (patch === this.patch) return;
+    this.patch = patch;
+    let count = 0;
+    for (let i = patch - 4; i < patch + 23; i++) {
+      const d = i * 6;
+      for (let n = 0; n < 8; n++) {
+        const side = n % 2 ? 1 : -1;
+        const phase = Math.sin(i * 7.813 + n * 22.8);
+        const row = Math.floor(n / 2);
+        const span = 4.6 + phase * 1.8;
+        const distance = d + row * 1.58 + phase;
+        const offset = 4.67 + row * 0.74 + 0.32 * phase;
+        const p = this.course.place(distance, side * offset, this.point);
+        const angle = p.heading + Math.PI / 2 + phase * (0.15 + row * 0.26);
+        const height = 0.69 + phase * 0.24 + row * 0.14;
+        const m = this.matrix.makeRotationY(angle);
+        m.scale(this.size.set(span, height, 1)).setPosition(p.x, p.y - 0.25, p.z);
+        this.blooms.setMatrixAt(count, m);
+        this.blooms.setColorAt(
+          count++,
+          this.tint.setRGB(0.85 + phase * 0.32, 0.94 + phase * 0.28, 0.71),
+        );
+      }
+    }
+    this.blooms.count = count;
+    this.blooms.instanceMatrix.needsUpdate = true;
+    this.blooms.instanceColor!.needsUpdate = true;
+  }
+
   update(metres: number, t: number) {
+    this.verge(metres);
     this.time.value = t;
     const d = 149 + t * 3.3;
     const p = this.course.place(d, 2.12, this.point);
@@ -372,6 +430,7 @@ export class YosemiteFalls {
   dispose() {
     this.root.clear();
     this.mist.dispose();
+    this.blooms.dispose();
     for (const m of [
       ...this.maps,
       ...this.geometries,

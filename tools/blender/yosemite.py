@@ -200,7 +200,7 @@ def scenery(k):
             height = grove.uniform(17,39)
             span = height*grove.uniform(.20,.33)
             base = ground(d,offset)-elevation(d)-.5
-            quad(trees, [at(x,x*.68,base+z) for x,z in
+            quad(trees, [at(x,-side*x*.95,base+z) for x,z in
                         ((-span,0),(span,0),(span,height),(-span,height))],
                  (cell/4,0,(cell+1)/4,1))
             trees.colours[-4:] = [(.16,.24,.29,1)]*2+[(.65,.83,.91,1)]*2
@@ -219,8 +219,8 @@ def scenery(k):
                         quad(trees,[a(x if not axis else 0,x if axis else 0,z+lift) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))],(idx/4,0,(idx+1)/4,1))
                         trees.colours[-4:] = [(.34,.39,.51,1)]*2+[(1,1,.92,1)]*2
             if j%5==0:
-                v=side*k.rng.uniform(4.8,9);a,b=site(k,d,v);rad=k.rng.uniform(.35,1.12)
-                art.tube(a(0,0,-.18),rad,rad*.59,rad*.97,rock,pale,7,cap=rock)
+                v=side*k.rng.uniform(6.2,10);a,b=site(k,d,v);rad=k.rng.uniform(.35,1.12)
+                art.tube(a(0,0,-.33),rad,rad*.45,rad*.78,rock,pale,7,cap=rock)
         if 2550<d<3550 or 12000<d<13000:
             a,b=site(k,d,5.6)
             art.box(a(0,0,-.19),(.18,.21,1.39),b,wood)
