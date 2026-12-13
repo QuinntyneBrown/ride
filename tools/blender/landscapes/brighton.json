@@ -1,0 +1,10 @@
+{
+  "light": "blush",
+  "side": "both",
+  "models": [
+    "festival",
+    "planter",
+    "lantern"
+  ],
+  "lap": 4358.333333
+}
