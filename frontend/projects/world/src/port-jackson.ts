@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   AdditiveBlending,
   BoxGeometry,
@@ -282,17 +283,10 @@ export class PortJackson {
       if (gap > 50) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (50 - gap) / 23);
+      const w = Math.min(1, (50 - gap) / 23);
       const back = at === 120 ? 10.3 : 4.8;
-      camera.x += (r.x - (back * dx) / len - camera.x) * w;
-      camera.z += (r.z - (back * dz) / len - camera.z) * w;
-      camera.y += (r.y + (at === 120 ? 5.65 : 2.35) - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y += (r.y + 1.55 + (18.8 * (p.y + lift - r.y - 2.35)) / (len + 4.8) - ahead.y) * w;
+      const height = at === 120 ? 5.65 : 2.35;
+      aimAtLandmark(camera, ahead, r, p, w, lift, height, back, 18.8);
     }
   }
   report() {

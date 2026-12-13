@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
 import {
   BoxGeometry,
@@ -262,18 +263,9 @@ export class ValTremola {
       if (gap > 50) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (50 - gap) / 23);
-      camera.x += (r.x - (4.8 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.8 * dz) / len - camera.z) * w;
+      const w = Math.min(1, (50 - gap) / 23);
       const height = at === 6550 ? 8 : at === 2340 ? 5 : 2.35;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.8 + (18.8 * (p.y + lift - r.y - height)) / (len + 4.8) - ahead.y) * w;
+      aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.8, 18.8);
     }
   }
   report() {

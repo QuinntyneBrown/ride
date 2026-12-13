@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -224,24 +225,11 @@ export class TahoeShore {
       if (gap > 50) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (50 - gap) / 23);
+      const w = Math.min(1, (50 - gap) / 23);
       const coastal = at === 3820 || at === 7180 || at === 15630;
       const height = coastal ? 3.1 : 2.35,
         back = coastal ? 6.2 : 4.8;
-      camera.x += (r.x - (back * dx) / len - camera.x) * w;
-      camera.z += (r.z - (back * dz) / len - camera.z) * w;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y +
-          (coastal ? 1.1 : 1.55) +
-          (18.8 * (p.y + lift - r.y - height)) / (len + back) -
-          ahead.y) *
-        w;
+      aimAtLandmark(camera, ahead, r, p, w, lift, height, back, 18.8);
     }
   }
   report() {

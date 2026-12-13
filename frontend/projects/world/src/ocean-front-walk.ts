@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -216,18 +217,9 @@ export class OceanFrontWalk {
       if (gap > 48) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      camera.x += (r.x - (4.9 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.9 * dz) / len - camera.z) * w;
+      const w = Math.min(1, (48 - gap) / 24);
       const height = at === 2640 ? 5.6 : 2.54;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.79 + (18.9 * (p.y + lift - r.y - height)) / (len + 4.9) - ahead.y) * w;
+      aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.9, 18.9);
     }
   }
   report() {

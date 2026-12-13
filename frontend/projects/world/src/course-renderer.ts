@@ -2368,6 +2368,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.seawall = coast;
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2380,6 +2381,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.hospiceRoad = pass;
+        landmarkLens(this.camera);
         this.scene.add(pass.root);
         this.disposables.push(pass);
       }
@@ -2392,6 +2394,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.stelvio = ascent;
+        landmarkLens(this.camera);
         this.scene.add(ascent.root);
         this.disposables.push(ascent);
       }
@@ -2405,7 +2408,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.steppe = steppe;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(steppe.root);
         this.disposables.push(steppe);
       }
@@ -2418,6 +2421,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.dublin = dublin;
+        landmarkLens(this.camera);
         this.scene.add(dublin.root);
         this.disposables.push(dublin);
       }
@@ -2431,7 +2435,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.strade = sectors;
         this.camera.far = 33000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(sectors.root);
         this.disposables.push(sectors);
       }
@@ -2457,7 +2461,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.maple = morning;
         this.camera.far = 30000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(morning.root);
         this.disposables.push(morning);
       }
@@ -2471,7 +2475,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.surfers = coast;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2485,7 +2489,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.sydneyharbour = coast;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2499,7 +2503,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.teide = coast;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2513,7 +2517,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.tamalpais = coast;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2527,7 +2531,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.tahoe = coast;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2541,7 +2545,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.telaviv = coast;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2555,7 +2559,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.tempelhof = coast;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(coast.root);
         this.disposables.push(coast);
       }
@@ -2569,7 +2573,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.teotihuacan = avenue;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(avenue.root);
         this.disposables.push(avenue);
       }
@@ -2583,7 +2587,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.timessquare = square;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(square.root);
         this.disposables.push(square);
       }
@@ -2597,7 +2601,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.toronto = harbour;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(harbour.root);
         this.disposables.push(harbour);
       }
@@ -2611,7 +2615,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.tremola = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2625,7 +2629,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.tourmalet = pass;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(pass.root);
         this.disposables.push(pass);
       }
@@ -2639,7 +2643,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.trollstigen = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2653,7 +2657,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.tulips = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2667,7 +2671,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.utrecht = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2681,7 +2685,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.valais = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2695,7 +2699,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.valparaiso = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2709,7 +2713,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.vegas = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2723,7 +2727,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.veleta = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2737,7 +2741,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.velodrome = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2751,7 +2755,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.venice = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2765,7 +2769,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.ventoux = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -2779,9 +2783,12 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.verona = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
+      }
+      if (this.course.file.id === 'vicecity') {
+        landmarkLens(this.camera);
       }
       if (this.course.file.id === 'victoria') {
         const { VictoriaWaterfront } = await import('./victoria-waterfront');
@@ -5356,7 +5363,7 @@ export class CourseRenderer implements WorldRenderer {
         ? 2.7 * Math.sin(((metres - 1980) * Math.PI) / 440) ** 2
         : 0;
     // On tight bends a long sightline turns past the rider before the bike reaches the apex.
-    const steepBends = this.fells || this.harlechWeather || this.rivieraRace;
+    const steepBends = this.fells || this.harlechWeather || this.rivieraRace || this.stelvio;
     const lookAhead = calobra ? 24 : this.arena || steepBends ? 7.5 : LOOK_AHEAD;
     const ahead = this.dam
       ? course.place(metres + 22, this.dam.lookAcross(metres), this.there)
@@ -5408,37 +5415,6 @@ export class CourseRenderer implements WorldRenderer {
       const rider = course.place(metres, 0, this.here);
       roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
-    this.seawall?.frameView(metres, this.camera.position, ahead);
-    this.hospiceRoad?.frameView(metres, this.camera.position, ahead);
-    this.stelvio?.frameView(metres, this.camera.position, ahead);
-    this.steppe?.frameView(metres, this.camera.position, ahead);
-    this.dublin?.frameView(metres, this.camera.position, ahead);
-    this.strade?.frameView(metres, this.camera.position, ahead);
-    this.strasbourg?.frameView(metres, this.camera.position, ahead);
-    this.maple?.frameView(metres, this.camera.position, ahead);
-    this.surfers?.frameView(metres, this.camera.position, ahead);
-    this.sydneyharbour?.frameView(metres, this.camera.position, ahead);
-    this.teide?.frameView(metres, this.camera.position, ahead);
-    this.tamalpais?.frameView(metres, this.camera.position, ahead);
-    this.tahoe?.frameView(metres, this.camera.position, ahead);
-    this.telaviv?.frameView(metres, this.camera.position, ahead);
-    this.tempelhof?.frameView(metres, this.camera.position, ahead);
-    this.teotihuacan?.frameView(metres, this.camera.position, ahead);
-    this.timessquare?.frameView(metres, this.camera.position, ahead);
-    this.toronto?.frameView(metres, this.camera.position, ahead);
-    this.tremola?.frameView(metres, this.camera.position, ahead);
-    this.tourmalet?.frameView(metres, this.camera.position, ahead);
-    this.trollstigen?.frameView(metres, this.camera.position, ahead);
-    this.tulips?.frameView(metres, this.camera.position, ahead);
-    this.utrecht?.frameView(metres, this.camera.position, ahead);
-    this.valais?.frameView(metres, this.camera.position, ahead);
-    this.valparaiso?.frameView(metres, this.camera.position, ahead);
-    this.vegas?.frameView(metres, this.camera.position, ahead);
-    this.veleta?.frameView(metres, this.camera.position, ahead);
-    this.velodrome?.frameView(metres, this.camera.position, ahead);
-    this.venice?.frameView(metres, this.camera.position, ahead);
-    this.ventoux?.frameView(metres, this.camera.position, ahead);
-    this.verona?.frameView(metres, this.camera.position, ahead);
     this.victoria?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.vienna?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
@@ -5519,6 +5495,37 @@ export class CourseRenderer implements WorldRenderer {
       this.khaoSan?.frameView(metres, this.camera.position, ahead);
       this.southBeachDrive?.frameView(metres, this.camera.position, ahead);
       this.stampede?.frameView(metres, this.camera.position, ahead);
+      this.seawall?.frameView(metres, this.camera.position, ahead);
+      this.hospiceRoad?.frameView(metres, this.camera.position, ahead);
+      this.stelvio?.frameView(metres, this.camera.position, ahead);
+      this.steppe?.frameView(metres, this.camera.position, ahead);
+      this.dublin?.frameView(metres, this.camera.position, ahead);
+      this.strade?.frameView(metres, this.camera.position, ahead);
+      this.strasbourg?.frameView(metres, this.camera.position, ahead);
+      this.maple?.frameView(metres, this.camera.position, ahead);
+      this.surfers?.frameView(metres, this.camera.position, ahead);
+      this.sydneyharbour?.frameView(metres, this.camera.position, ahead);
+      this.teide?.frameView(metres, this.camera.position, ahead);
+      this.tamalpais?.frameView(metres, this.camera.position, ahead);
+      this.tahoe?.frameView(metres, this.camera.position, ahead);
+      this.telaviv?.frameView(metres, this.camera.position, ahead);
+      this.tempelhof?.frameView(metres, this.camera.position, ahead);
+      this.teotihuacan?.frameView(metres, this.camera.position, ahead);
+      this.timessquare?.frameView(metres, this.camera.position, ahead);
+      this.toronto?.frameView(metres, this.camera.position, ahead);
+      this.tremola?.frameView(metres, this.camera.position, ahead);
+      this.tourmalet?.frameView(metres, this.camera.position, ahead);
+      this.trollstigen?.frameView(metres, this.camera.position, ahead);
+      this.tulips?.frameView(metres, this.camera.position, ahead);
+      this.utrecht?.frameView(metres, this.camera.position, ahead);
+      this.valais?.frameView(metres, this.camera.position, ahead);
+      this.valparaiso?.frameView(metres, this.camera.position, ahead);
+      this.vegas?.frameView(metres, this.camera.position, ahead);
+      this.veleta?.frameView(metres, this.camera.position, ahead);
+      this.velodrome?.frameView(metres, this.camera.position, ahead);
+      this.venice?.frameView(metres, this.camera.position, ahead);
+      this.ventoux?.frameView(metres, this.camera.position, ahead);
+      this.verona?.frameView(metres, this.camera.position, ahead);
     }
     this.trainingHighlands?.sightline(metres, this.camera.position, ahead);
     if (!reducedMotion && this.holi && Math.abs(metres - 2920) < 100) {
