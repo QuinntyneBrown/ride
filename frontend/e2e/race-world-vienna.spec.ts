@@ -18,7 +18,7 @@ test.describe('Vienna on a touch tablet', () => {
     hasTouch: true,
     deviceScaleFactor: 1,
   });
-  test('Vienna towers break the skyline between the panels', async ({
+  test('Vienna towers break the skyline and plane trees shade the road', async ({
     page,
     api,
     bluetooth,
@@ -56,14 +56,23 @@ test.describe('Vienna on a touch tablet', () => {
             if (Math.abs(pixels[i]! - pixels[i + 8]!) > 28) edges++;
           }
         }
-        return edges;
+        let red = 0;
+        for (let y = 268; y < 308; y++) {
+          for (let x = 56; x < 136; x++) red += pixels[4 * (640 * y + x)]!;
+        }
+        return { edges, road: red / (40 * 80) };
       }, frame.toString('base64'));
     };
+    const beneath = await sample(22);
+    const between = await sample(34);
+    expect
+      .soft(between.road - beneath.road, 'shade beneath the first avenue trees')
+      .toBeGreaterThan(10);
     for (const [name, at] of [
       ['Rathaus', 2465],
       ['Votivkirche', 3035],
     ] as const) {
-      expect.soft(await sample(at), name).toBeGreaterThan(100);
+      expect.soft((await sample(at)).edges, name).toBeGreaterThan(100);
     }
   });
 });

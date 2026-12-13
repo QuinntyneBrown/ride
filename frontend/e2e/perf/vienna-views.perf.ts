@@ -38,8 +38,8 @@ test('Ride the Vienna Ringstrasse past the Staatsoper and Parliament alongside t
     ['oper', 0.14],
     ['museen', 1.19],
     ['parlament', 2.02],
-    ['rathaus', 2.55],
-    ['votiv', 3.12],
+    ['rathaus', 2.465],
+    ['votiv', 3.035],
     ['park', 4.71],
   ] as const) {
     while (parseFloat((await race.distance.textContent())!) < km) {

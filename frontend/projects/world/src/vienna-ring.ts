@@ -15,8 +15,17 @@ import {
   type Vector3,
   SRGBColorSpace,
   TextureLoader,
+  RepeatWrapping,
 } from 'three/webgpu';
-import { color, mix, positionWorld, smoothstep, sin, uv as surfaceUV } from 'three/tsl';
+import {
+  color,
+  mix,
+  positionWorld,
+  smoothstep,
+  texture,
+  vertexColor,
+  uv as surfaceUV,
+} from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 import { gradeView } from './road-view';
@@ -46,11 +55,12 @@ export class ViennaRing {
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
     const plain = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true });
-    const res = await Promise.allSettled(
-      ['oper', 'palaces', 'trees', 'tram', 'gothic'].map((n) =>
+    const res = await Promise.allSettled([
+      ...['oper', 'palaces', 'trees', 'tram', 'gothic'].map((n) =>
         loader.loadAsync('courses/vienna-' + n + '.webp'),
       ),
-    );
+      loader.loadAsync('courses/brickyard-asphalt.webp'),
+    ]);
     const maps = res.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     const err = res.find((r) => r.status === 'rejected');
     try {
@@ -80,29 +90,28 @@ export class ViennaRing {
       m.anisotropy = 4;
     }
 
-    const [oper, palaces, trees, tram, gothic] = maps;
+    const [oper, palaces, trees, tram, gothic, aggregate] = maps;
+    aggregate!.wrapS = aggregate!.wrapT = RepeatWrapping;
     const flat = (map: Texture) =>
       new MeshBasicMaterial({ map, alphaTest: 0.49, side: DoubleSide });
     const asphalt = new MeshBasicNodeMaterial({ side: DoubleSide });
     const xz = positionWorld.xz;
     asphalt.colorNode = mix(
-      color(0x716f71),
-      color(0x757375),
-      sin(xz.x.mul(2.3).add(xz.y.mul(1.9)))
-        .mul(0.5)
-        .add(0.5),
-    );
+      color(0x494952),
+      color(0x89847d),
+      texture(aggregate!, xz.mul(0.22)).g.mul(3).clamp(),
+    ).mul(vertexColor().rgb);
     const paving = new MeshBasicNodeMaterial({ side: DoubleSide });
     const tile = xz.mul(1.5).fract();
     paving.colorNode = mix(
       color(0x9c9690),
       color(0xc5c0b4),
       smoothstep(0.015, 0.045, tile.x.min(tile.y)),
-    );
+    ).mul(vertexColor().rgb);
     this.materials = {
       RingAsphalt: asphalt,
       RingPaving: paving,
-      RingCycle: new MeshBasicMaterial({ color: 0xa8776c }),
+      RingCycle: new MeshBasicMaterial({ color: 0xa8776c, vertexColors: true }),
       RingRails: new MeshBasicMaterial({ color: 0xbabbb9 }),
       RingLawns: new MeshBasicMaterial({ color: 0x859668 }),
       Staatsoper: flat(oper!),

@@ -43,14 +43,40 @@ def route(course, theme, bc):
     return rows, stages, length, sum(s['level']*(s['to']-s['from']) for s in stages)/length, 1
 
 
+LANDMARKS = [(180,-1),(1218,1),(2053,1),(2584,1),(3154,1),(880,-1),(2370,-1),(4730,1)]
+
+
+def forecourt(d,side):
+    return any(s==side and abs(d-t)<92 for t,s in LANDMARKS)
+
+
+def canopy(d,v):
+    # Project each row's crowns toward the same afternoon sun direction.
+    # Work in the road frame so the long shadow rotates across the Ring.
+    d %= LAP
+    heading = centre(d)[2]
+    along = d + 14 * math.sin(heading)
+    across = v + 14 * math.cos(heading)
+    tree = round(along / 22) * 22
+    side = 1 if across > 0 else -1
+    if forecourt(tree % LAP, side):
+        return (1, 1, 1, 1)
+    radius = 5.2 + .4 * ((tree // 22) % 4)
+    r2 = ((along-tree)/radius)**2 + ((abs(across)-17)/7)**2
+    shade = max(0, 1-r2) ** 2
+    return (1-.70*shade, 1-.63*shade, 1-.51*shade, 1)
+
+
 def strip(builder, r, d, end, left, right, z):
     points = [r.pos(t,v,z) for t,v in ((d,left),(end,left),(end,right),(d,right))]
     picture(builder, points, [(x/6,y/6) for x,y,_ in points])
+    if builder.name in ('RingAsphalt','RingPaving','RingCycle'):
+        builder.colours[-4:] = [canopy(t,v) for t,v in ((d,left),(end,left),(end,right),(d,right))]
 
 
 def road(r,st,length,col,bc):
     for name, sections in (
-        ('RingAsphalt',[(-11,11,.04)]),
+        ('RingAsphalt',[(v,w,.04) for v,w in ((-11,-4),(-4,0),(0,4),(4,11))]),
         ('RingPaving',[(-20,-11,.12),(11,20,.12)]),
         ('RingCycle',[(11.7,14.6,.14)]),
         ('RingRails',[(v-.046,v+.046,.063) for v in (-7.42,-5.98,-3.92,-2.48)]),
@@ -83,10 +109,9 @@ def scenery(k):
             art.tube(at(x,v,z+r*math.sin(a)),max(.02,r*math.cos(a)),max(.02,r*math.cos(b)),r*(math.sin(b)-math.sin(a)),copper,copper,16)
         art.tube(at(x,v,z+r),.45,.13,2.1,bronze,bronze,8)
     # The park frontage interrupts the blocks. Keep views across the forecourts open.
-    landmarks=[(180,-1),(1218,1),(2053,1),(2584,1),(3154,1),(880,-1),(2370,-1),(4730,1)]
     for j,d in enumerate(range(0,LAP,22)):
         for side in (-1,1):
-            open_view=any(s==side and abs(d-t)<92 for t,s in landmarks)
+            open_view=forecourt(d,side)
             at,h=site(k,d,side*(16.7+(j%3)*.42))
             if not open_view:
                 tree=[(0,.22),(.22,.48),(.48,.85),(.85,1)][(j+side)%4]
