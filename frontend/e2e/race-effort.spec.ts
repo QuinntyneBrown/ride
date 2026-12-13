@@ -357,6 +357,11 @@ for (const [, map, , , offset, points] of effortCourses) {
             const right = await worldRide.coursePose('rightShoulderX');
             expect(left).not.toBeNull();
             expect(right).not.toBeNull();
+            if (map.world === 'winnats' && Math.abs(metres - 9860) <= 20) {
+              expect
+                .soft((right! - left!) * 1024, 'jersey width at ' + metres)
+                .toBeGreaterThanOrEqual(40);
+            }
             expect
               .soft(left! * 1024, 'left shoulder at ' + metres + ' m')
               .toBeGreaterThan(power!.x + power!.width);

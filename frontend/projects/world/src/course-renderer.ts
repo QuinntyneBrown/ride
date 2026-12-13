@@ -2810,6 +2810,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.winnats = valley;
+        this.camera.far = 42000;
         landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);

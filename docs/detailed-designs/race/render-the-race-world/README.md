@@ -2927,6 +2927,8 @@ Keep the rider on the left. Place the bus lane, approach zigzags and parapet lam
 
 ### Winnats Pass (#2250)
 
+Aim along the rising ridge at Mam Tor instead of directly across the lane. At 1024 px keep the shoulder span at least 40 px on the approach and exit. Keep the far plane beyond the entire Hope Valley panorama. Bake diffuse sunlight, recess shading and the shadow of the ridge into the slope, crag and lane vertex colours. Use coarse asphalt grain at rider height.
+
 Use the 51 mm road surface for tyre and shadow height. At each cattle grid follow the tops of the bars, easing onto and off the steel. Follow the slope through the ramp. Keep the horizon in view without swinging back toward a landmark once it passes. Disable landmark pans for reduced motion.
 
 Follow the existing race catalogue into a Blender-built course and its own lazily loaded scene. The 13.5 km class includes the approach and high moor around the short climb. Rise 88 m in 440 m across the upper ramp. Share sampled elevation between the camera, bikes, cattle grids and road. Model limestone faces and grass shelves at distinct depths. Scatter small scree and tuft clumps around the bases. Frame Mam Tor from the upper road and the Castleton patchwork from the overlook. Use original grass, rock, walkers and distant valley art. Keep moving limbs near the rider and release textures, geometry and rider resources on exit.
