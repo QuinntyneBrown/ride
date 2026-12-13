@@ -1,0 +1,10 @@
+{
+  "light": "harvest",
+  "side": "both",
+  "models": [
+    "tussock",
+    "sunflowers",
+    "poppies",
+    "aspen"
+  ]
+}
