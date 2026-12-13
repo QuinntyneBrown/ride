@@ -1,0 +1,25 @@
+{
+  "sources": { "costumes": "sources/junkanoo-costumes-raw.jpg" },
+  "textures": {
+    "costumes": {
+      "file": "courses/junkanoo-costumes.webp",
+      "kind": "atlas",
+      "width": 1536,
+      "height": 640,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "costumes",
+          "key": "border-and-gaps",
+          "padding": 6,
+          "cells": [
+            [0, 0, 384, 640],
+            [384, 0, 384, 640],
+            [768, 0, 384, 640],
+            [1152, 0, 384, 640]
+          ]
+        }
+      ]
+    }
+  }
+}

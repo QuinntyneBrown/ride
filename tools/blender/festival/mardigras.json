@@ -1,0 +1,25 @@
+{
+  "sources": { "band": "sources/mardigras-band-raw.jpg" },
+  "textures": {
+    "band": {
+      "file": "courses/mardigras-band.webp",
+      "kind": "atlas",
+      "width": 964,
+      "height": 1024,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "band",
+          "key": "border-and-gaps",
+          "padding": 6,
+          "cells": [
+            [0, 0, 482, 512],
+            [482, 0, 482, 512],
+            [0, 512, 482, 512],
+            [482, 512, 482, 512]
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "sources": { "parade": "sources/stpatricks-parade-raw.jpg" },
+  "textures": {
+    "parade": {
+      "file": "courses/stpatricks-parade.webp",
+      "kind": "atlas",
+      "width": 1536,
+      "height": 512,
+      "quality": 0.78,
+      "layers": [
+        {
+          "source": "parade",
+          "key": "border-and-gaps",
+          "padding": 6,
+          "cells": [
+            [0, 0, 384, 512],
+            [384, 0, 384, 512],
+            [768, 0, 384, 512],
+            [1152, 0, 384, 512]
+          ]
+        }
+      ]
+    }
+  }
+}

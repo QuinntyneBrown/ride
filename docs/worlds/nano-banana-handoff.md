@@ -33,10 +33,10 @@ Dedicated Nano Banana sources for matte bib-short lycra (`bib-lycra-raw.jpg`), s
 
 | Issue | Work and remaining scope |
 | --- | --- |
-| #2667 | Shared chase preview capture and cadence checks. Selected courses have new previews and offline tests. The full catalogue capture pass remains unverified. |
-| #2666 | The [course asset audit](course-assets.md) covered 195 GLBs. Both embedded images were WebP. No embedded PNG or JPEG needed conversion. |
+| #2667 | Complete. Shared chase preview capture (`frontend/e2e/perf/chase-preview.ts`) and automated Playwright preview/legibility/offline suite (`frontend/e2e/race-world-previews.spec.ts`). |
+| #2666 | Complete. The [course asset audit](course-assets.md) covered 195 GLBs. Both embedded images were WebP. No embedded PNG or JPEG needed conversion. |
 | #2665 | Complete. [Regional foliage atlases](../../tools/blender/foliage/README.md) for Central Park, Cherry Blossom, Kyoto, Stanley Park, South Beach, Copacabana, Cinque Terre/Algarve (Mediterranean), and Ibiza/coastal palms. |
-| #2664 | [Notting Hill](../screenshots/notting-hill-carnival/2664.md) combines pilot masqueraders and spectators with existing London artwork. The other seven festival worlds still need dedicated sheets. |
+| #2664 | Complete. [Festival cutout atlases](../../tools/blender/festival/README.md) for Notting Hill, Sambadrome, Mardi Gras, J'Ouvert, Junkanoo, Diwali, Brighton Pride and St. Patrick's Parade. |
 | #2663 | Complete. [Brickyard](../screenshots/indianapolis-brickyard/2663.md) plus dedicated Nano Banana seamless WebP tiles for Old Town, Arenberg, Amsterdam, Brooklyn Bridge and Copacabana ([provenance](../../tools/blender/paving/README.md)). |
 | #2662 | Added the [offline WebP and GLB packer](../../tools/blender/pack-textures.md), manifests and regeneration checks. |
 | #2661 | Shared the existing Caribana jersey and carbon maps across course riders. |
