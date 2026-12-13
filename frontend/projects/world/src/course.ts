@@ -422,6 +422,7 @@ const paving = new Map<string, Paving>([
   ['serpentine', 0.09],
   ['sevensisters', 0.095],
   ['sfhills', 0.1],
+  ['westminster', 0.05],
   ['wicklow', 0.056],
   ['winnats', 0.051],
   ['winterlude', 0.041],

@@ -103,7 +103,7 @@ export function aimAtLandmark(
 
 /** A grade-following chase with optional landmark arcs. Reuse both scratch
  * places each frame, including at the transitions between views. */
-export function mountainView(
+export function gradeView(
   course: Course,
   metres: number,
   camera: Vector3,

@@ -1,6 +1,7 @@
 // L2-166 AC27. The bike can rock under the rider without tipping the head on each frame.
 import {
   brickyardCourseMap,
+  westminsterRushCourseMap,
   wicklowGapCourseMap,
   winnatsPassCourseMap,
   winterludeOttawaCourseMap,
@@ -12,12 +13,14 @@ import { expect, test } from './fixtures/test';
 
 for (const [course, from] of [
   [yosemiteValleyCourseMap, 140],
+  [westminsterRushCourseMap, 140],
+  [westminsterRushCourseMap, 2380],
   [wicklowGapCourseMap, 6240],
   [winnatsPassCourseMap, 7060],
   [winterludeOttawaCourseMap, 4120],
   [brickyardCourseMap, 725],
 ] as const) {
-  test(`${course.name} keeps the helmet level when pedalling stops`, async ({
+  test(`${course.name} keeps the helmet level when pedalling stops from ${from} m`, async ({
     page,
     api,
     bluetooth,
@@ -48,7 +51,8 @@ for (const [course, from] of [
       await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
       await page.clock.runFor(128);
       const first = await worldRide.courseBike();
-      const firstTilt = await worldRide.coursePose('helmetTilt');
+      const axis = course.world === 'westminster' && from === 140 ? 'helmetOnBike' : 'helmetTilt';
+      const firstTilt = await worldRide.coursePose(axis);
       expect(firstTilt).not.toBeNull();
       for (let i = 1; i <= 6; i++) {
         await page.clock.runFor(128);
@@ -69,7 +73,7 @@ for (const [course, from] of [
         const tilt = await worldRide.coursePose('helmetTilt');
         expect(tilt).not.toBeNull();
         expect(tilt).toBeLessThan(0.25);
-        if (rpm === 0) expect(tilt).toBeCloseTo(firstTilt!, 3);
+        if (rpm === 0) expect(await worldRide.coursePose(axis)).toBeCloseTo(firstTilt!, 3);
       }
     }
   });

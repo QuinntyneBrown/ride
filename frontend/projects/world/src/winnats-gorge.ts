@@ -1,4 +1,4 @@
-import { mountainView } from './road-view';
+import { gradeView } from './road-view';
 import {
   DoubleSide,
   Group,
@@ -235,7 +235,7 @@ export class WinnatsGorge {
     }
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
-    mountainView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
+    gradeView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;

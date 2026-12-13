@@ -256,6 +256,7 @@ for (const [, map, , , offset, points] of effortCourses) {
     'songkran',
     'southbeach',
     'stampede',
+    'westminster',
     'wicklow',
     'winnats',
     'winterlude',
@@ -282,6 +283,7 @@ for (const [, map, , , offset, points] of effortCourses) {
           'hoover',
           'overseas',
           'palouse',
+          'westminster',
           'wicklow',
           'winnats',
           'winterlude',
@@ -368,6 +370,11 @@ for (const [, map, , , offset, points] of effortCourses) {
               .soft(left! * 1024, 'left shoulder at ' + metres + ' m')
               .toBeGreaterThan(power!.x + power!.width);
             expect.soft(right! * 1024, 'right shoulder at ' + metres + ' m').toBeLessThan(board!.x);
+          }
+          if (map.world === 'westminster') {
+            expect
+              .soft(await worldRide.coursePose('chaseDistance'), 'rider distance at ' + metres)
+              .toBeLessThanOrEqual(6);
           }
           const tyre = await worldRide.coursePose('rearTyreY');
           expect(tyre).not.toBeNull();

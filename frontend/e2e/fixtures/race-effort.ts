@@ -147,6 +147,7 @@ import {
   songkranCourseMap,
   southbeachCourseMap,
   stampedeCourseMap,
+  westminsterRushCourseMap,
   wicklowGapCourseMap,
   winnatsPassCourseMap,
   winterludeOttawaCourseMap,
@@ -591,6 +592,17 @@ export const effortCourses = [
     'calgary-stampede',
     4540,
     [4400, 120, 2230, 4540, 6910, 9120, 12650, 4595, 4552],
+  ],
+  [
+    2642,
+    westminsterRushCourseMap,
+    1,
+    'westminster-rush-hour',
+    2380,
+    [
+      140, 300, 330, 375, 408, 430, 450, 470, 1220, 1246, 1258, 2350, 2405, 4410, 4440, 4460, 4590,
+      4620, 4640, 4656, 6090, 6120, 6145, 6160,
+    ],
   ],
   [
     2643,

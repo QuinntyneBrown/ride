@@ -1,3 +1,4 @@
+import { gradeView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -21,13 +22,15 @@ import { color, mix, positionWorld, sin, smoothstep, uniform } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
+// Show the clock and the Eye from their approaches. At the west landing
+// the clock is overhead and at County Hall the Eye has passed behind us.
 const views = [
-  [140, 456, 50, -25],
-  [430, 456, 64, -25],
-  [1220, 0, 0, 0],
-  [2380, 795, 12, 811],
-  [4620, -79, 67, 687],
-  [6120, 436, 27, -157],
+  [140, 456, -25, 40],
+  [315, 456, -25, 51],
+  [1210, 1255, -10, 3],
+  [2380, 2440, 0, 2],
+  [4440, 4584, 54, 60],
+  [6120, 6230, -47, 17],
 ] as const;
 export class WestminsterTraffic {
   readonly root = new Group();
@@ -36,6 +39,7 @@ export class WestminsterTraffic {
   private readonly paint: MeshBasicMaterial[] = [];
   private readonly time = uniform(0);
   private readonly point = place();
+  private readonly target = place();
   private readonly traffic: {
     group: Group;
     lane: number;
@@ -290,31 +294,8 @@ export class WestminsterTraffic {
     this.capsules.instanceMatrix.needsUpdate = true;
     this.poses.wheelAngle = this.eye.rotation.z;
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [station, x, y, z] of views) {
-      const gap = Math.abs(station! - metres);
-      if (gap > 45) continue;
-      const p = this.course.place(metres, 0, this.point);
-      const statue = station === 1220 ? this.course.place(1246, -19) : null;
-      const dx = (statue?.x ?? x!) - p.x,
-        dz = (statue?.z ?? z!) - p.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (45 - gap) / 21);
-      const height = 2.55;
-      const back = station === 430 ? 32 : station === 4620 ? 29 : 5;
-      camera.x += (p.x - (back * dx) / len - camera.x) * w;
-      camera.z += (p.z - (back * dz) / len - camera.z) * w;
-      camera.y += (p.y + height - camera.y) * w;
-      ahead.x += (p.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (p.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (p.y +
-          height -
-          0.72 +
-          ((14 + back) * ((statue ? statue.y + 3.3 : y!) - p.y - height)) / (len + back) -
-          ahead.y) *
-        w;
-    }
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    gradeView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;

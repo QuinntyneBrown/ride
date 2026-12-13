@@ -946,6 +946,7 @@ export class CourseRenderer implements WorldRenderer {
     lean: 0,
     ankleZ: null as number | null,
     helmetTilt: null as number | null,
+    helmetOnBike: null as number | null,
     ghostSeparationMetres: 0,
     boatHeight: null as number | null,
     flagDisplacement: null as number | null,
@@ -2797,7 +2798,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.westminster = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera, 72);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -5415,7 +5416,7 @@ export class CourseRenderer implements WorldRenderer {
     this.verona?.frameView(metres, this.camera.position, ahead);
     this.victoria?.frameView(metres, this.camera.position, ahead);
     this.vienna?.frameView(metres, this.camera.position, ahead);
-    this.westminster?.frameView(metres, this.camera.position, ahead);
+    this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
@@ -5921,6 +5922,11 @@ export class CourseRenderer implements WorldRenderer {
       if (helmet) {
         const up = this.projected.setFromMatrixColumn(helmet.matrixWorld, 1).normalize();
         drawn.helmetTilt = Math.acos(Math.min(1, Math.max(-1, up.y)));
+        // Compare the helmet with the bike's local up axis while coasting
+        // through changes in road pitch. The world angle includes the grade.
+        const bike = this.you.group.matrixWorld.elements;
+        const alignment = up.x * bike[4] + up.y * bike[5] + up.z * bike[6];
+        drawn.helmetOnBike = Math.acos(Math.min(1, Math.max(-1, alignment)));
       }
       const ankle = this.you.group.getObjectByName('footL');
       const rig = this.you.still.parent;
