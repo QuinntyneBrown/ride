@@ -47,6 +47,7 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
         const stops = {
           yosemite: [140, 2900, 4820, 6910, 12740],
           winterlude: [140, 2260, 2292, 6320, 7740, 11270, 11340],
+          victoria: [140, 1720, 3380, 5160, 7180, 9180],
           vienna: [140, 1190, 2020, 2465, 2550, 3035, 3120, 4710],
           westminster: [140, 300, 430, 1220, 4320, 4420, 4620, 6120],
           wicklow: [140, 3060, 8680, 10150, 14870],

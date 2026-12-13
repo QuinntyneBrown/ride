@@ -147,6 +147,7 @@ import {
   songkranCourseMap,
   southbeachCourseMap,
   stampedeCourseMap,
+  victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
   wicklowGapCourseMap,
@@ -593,6 +594,17 @@ export const effortCourses = [
     'calgary-stampede',
     4540,
     [4400, 120, 2230, 4540, 6910, 9120, 12650, 4595, 4552],
+  ],
+  [
+    2640,
+    victoriaHarbourCourseMap,
+    1,
+    'victoria-harbour',
+    8580,
+    [
+      110, 140, 165, 177, 1690, 1720, 1745, 1760, 3350, 3380, 3405, 3413, 5130, 5160, 5185, 5208,
+      7150, 7180, 7205, 7210, 9150, 9180, 9205, 9240,
+    ],
   ],
   [
     2641,

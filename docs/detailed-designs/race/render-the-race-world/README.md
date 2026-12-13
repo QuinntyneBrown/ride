@@ -2890,7 +2890,7 @@ The 24 km race starts on the Torricelle, reaches 273 m, then descends to the Adi
 
 ### Victoria Harbour (#2246)
 
-The originals and credits were restored in commit a3b75bcdf. Use all fifteen photos and five game views in docs/worlds/victoria. Keep the promenade on the Kowloon side and the skyline and light sources fixed on Hong Kong Island. Differentiate the pier, Clock Tower and bronze statue in geometry. Vary the rail posts, promenade tiling, lamps and photographers at the near distance. The original boat artwork, surface reflections and narrow beams share the ride clock and release their drawing resources on leaving. Benchmark both the opening pier and the waterfront during the light show.
+The originals and credits were restored in commit a3b75bcdf. Use all fifteen photos and five game views in docs/worlds/victoria. Keep the camera 5 m behind the rider in reduced motion. Otherwise turn gently toward the waterfront while the subject is ahead and return to the road on passing. Keep the rider within 6 m of the camera horizontally. Seat both tyres on the tiles 50 mm above the route. Keep the promenade on the Kowloon side and the skyline and light sources fixed on Hong Kong Island. Differentiate the pier, Clock Tower and bronze statue in geometry. Vary the rail posts, promenade tiling, lamps and photographers at the near distance. The original boat artwork, surface reflections and narrow beams share the ride clock and release their drawing resources on leaving. Benchmark both the opening pier and the waterfront during the light show.
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |

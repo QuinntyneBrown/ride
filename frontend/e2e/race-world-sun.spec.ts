@@ -36,6 +36,7 @@ import {
   serpentineCourseMap,
   sevenSistersCourseMap,
   sfhillsCourseMap,
+  victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
   wicklowGapCourseMap,
@@ -51,6 +52,17 @@ import { expect, test } from './fixtures/test';
 // Check the actual rider and projected strip against the surface heights in the
 // course meshes, in millimetres above the route used to calculate grade.
 for (const [map, samples] of [
+  [
+    victoriaHarbourCourseMap,
+    [
+      [140, 50],
+      [1720, 50],
+      [3380, 50],
+      [5160, 50],
+      [7180, 50],
+      [9180, 50],
+    ],
+  ],
   [
     viennaRingCourseMap,
     [

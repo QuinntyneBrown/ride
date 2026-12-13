@@ -2770,7 +2770,7 @@ export class CourseRenderer implements WorldRenderer {
         }
         this.victoria = valley;
         this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera, 72, 0.09);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -5414,7 +5414,7 @@ export class CourseRenderer implements WorldRenderer {
     this.venice?.frameView(metres, this.camera.position, ahead);
     this.ventoux?.frameView(metres, this.camera.position, ahead);
     this.verona?.frameView(metres, this.camera.position, ahead);
-    this.victoria?.frameView(metres, this.camera.position, ahead);
+    this.victoria?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.vienna?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);

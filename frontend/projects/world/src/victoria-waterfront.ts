@@ -14,14 +14,15 @@ import {
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
 import { color, mix, positionWorld, sin, smoothstep, uniform } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
+import { gradeView } from './road-view';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 177, 9.8, 19],
   [1720, 1760, -52, 2],
   [3380, 3413, -6.6, 2.1],
   [5160, 5208, -53, 6],
-  [7180, 7210, -410, 108],
-  [9180, 9240, -340, 94],
+  [7180, 7390, -410, 108],
+  [9180, 9350, -340, 94],
 ] as const;
 export class VictoriaWaterfront {
   readonly root = new Group();
@@ -220,25 +221,8 @@ export class VictoriaWaterfront {
     }
     this.poses.beamAngle = this.beams[4]!.rotation.z;
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 48) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      camera.x += (r.x - (4.9 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.9 * dz) / len - camera.z) * w;
-      const height = at === 7180 ? 3.1 : 2.54;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.79 + (18.9 * (p.y + lift - r.y - height)) / (len + 4.9) - ahead.y) * w;
-    }
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    gradeView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
   }
   report() {
     return this.poses;

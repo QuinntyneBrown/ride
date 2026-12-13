@@ -1,6 +1,7 @@
 // L2-166 AC27. The bike can rock under the rider without tipping the head on each frame.
 import {
   brickyardCourseMap,
+  victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
   wicklowGapCourseMap,
@@ -14,6 +15,8 @@ import { expect, test } from './fixtures/test';
 
 for (const [course, from] of [
   [yosemiteValleyCourseMap, 140],
+  [victoriaHarbourCourseMap, 140],
+  [victoriaHarbourCourseMap, 8580],
   [viennaRingCourseMap, 140],
   [viennaRingCourseMap, 2020],
   [westminsterRushCourseMap, 140],
