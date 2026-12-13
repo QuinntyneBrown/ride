@@ -163,6 +163,12 @@ test('valley light and landmarks stay visible from the bicycle', async ({
     )
     .toBeGreaterThan(1600);
   const falls = await view(9640);
+  expect
+    .soft(
+      falls(76, 139, (r, g, b) => r > g + 12 && g > b + 6 && r < 125, 333, 460),
+      'timber roof and truss to the right of the cyclist at Stop 6',
+    )
+    .toBeGreaterThan(80);
   const whitewater = (r: number, g: number, b: number) => b > 205 && r > 180 && g > 200 && b >= r;
   expect
     .soft(falls(35, 119, whitewater, 157, 219), 'unbroken white water over the rock shelf')

@@ -1,6 +1,10 @@
 # Yosemite Valley
 Northside Drive. A flat, fast valley-floor ride dwarfed by granite walls, roaring waterfalls urging every surge.
 
+## Trail approaches
+
+At 9.64 km the ridge of the Stop 6 shelter slopes down to the right of the cyclist. Leave sky above it, a view through the stone piers and a gap between the gable and the falls. Reveal the painted crossing as the bicycle passes the shelter. Beyond Half Dome, short wooden posts line the outer edge of the separate, yellow-striped path.
+
 ## 10 critical details
 1. **El Capitan** — the sheer 900 m granite monolith rising straight off the road, climbers' specks on its face.
 2. **Half Dome** — the sliced granite dome at the valley's east end, glowing at sunset.

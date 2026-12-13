@@ -461,7 +461,10 @@ export class YosemiteFalls {
         const phase = Math.sin(i * 7.813 + n * 22.8);
         const row = Math.floor(n / 2);
         const span = 4.6 + phase * 1.8;
-        const distance = d + row * 1.58 + phase;
+        let distance = d + row * 1.58 + phase;
+        // Group the poppies just beyond the opening in the El Capitan rail.
+        // Stagger the rows along the trail so adjacent patches never coincide.
+        if (Math.abs(distance - 2894) < 4) distance += 9 + row * 0.68;
         if (
           side > 0 &&
           distance > 5450 &&
@@ -469,10 +472,19 @@ export class YosemiteFalls {
           (row > 0 || Math.abs(distance - 6920) < 65)
         )
           continue;
+        // Keep flowers off the trail aprons, the shuttle stop and the bike path.
+        if (
+          Math.abs(distance - 164) < 4 ||
+          Math.abs(distance - 9651) < 4 ||
+          Math.abs(distance - 12727) < 4 ||
+          (side < 0 && ((distance > 9642 && distance < 9665) || distance > 12996))
+        )
+          continue;
         const offset = 4.67 + row * 0.74 + 0.32 * phase;
         const p = this.course.place(distance, side * offset, this.point);
         const angle = p.heading + Math.PI / 2 + phase * (0.15 + row * 0.26);
-        const height = 0.69 + phase * 0.24 + row * 0.14;
+        const meadow = Math.max(0, 1 - Math.abs(distance - 2903) / 20);
+        const height = 0.69 + phase * 0.24 + row * 0.14 + meadow * 0.21;
         const m = this.matrix.makeRotationY(angle);
         m.scale(this.size.set(span, height, 1)).setPosition(p.x, p.y - 0.25, p.z);
         this.blooms.setMatrixAt(count, m);

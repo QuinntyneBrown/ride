@@ -26,6 +26,15 @@ The race covers 13.15 km and 18 m of climbing in the same 18 stages of *Full Eff
 | 9 | Register the turning wheels with the bodywork, shade the chassis and label all six stops. | The shuttle reads correctly during an overtake. Bridalveil and Yosemite Falls have separate signs. |
 | 10 | Bank ravens in the clearings and scatter sunlight through the grove. | The birds turn and shafts brighten on ride time. Pause and reduced motion hold them. |
 
+## Trail crossings
+
+| Location | Rider view |
+| --- | --- |
+| Lower Yosemite Fall, 9.652 km | ![Crossing in front of the stone piers and timber trusses of Stop 6](../../../worlds/yosemite/scenery/after-9652.jpg) |
+| Eastern meadow, 13.13 km | ![Parallel paved path with a yellow stripe and wooden posts beside the run-out](../../../worlds/yosemite/scenery/after-13130.jpg) |
+
+The shelter uses separate shingle and soffit surfaces to keep the roof visible as the bike passes underneath the eaves. The separate path follows the grade of the last bend. [Reference photographs and field notes](../../../worlds/yosemite/SOURCES.md#northside-drive-field-references) cover the crossing, shelter and rail details.
+
 ## Reference comparison
 
 Of the views below, Yosemite has the stronger sense of place. The cliffs have distinct silhouettes, the route stays legible through deep shade, and the river carries the colour of the trees down to the road. Zwift still has the edge on individual branches seen up close. This judgement covers three [Zwift references](../../../worlds/yosemite/SOURCES.md) from the course brief.
@@ -36,6 +45,8 @@ Of the views below, Yosemite has the stronger sense of place. The cliffs have di
 
 ## Ride checks
 
+The timing results below apply to [the build before the trail additions](https://github.com/QuinntyneBrown/ride/commit/ae7dcbb2df40495f4daff95d4284c984e5f26018). The current scene weighs 2,163,840 bytes. It preserves every route point and stage. All eight views were checked on both Low and High in WebGL 2.
+
 Two 60-second rides in production Chromium used a simulated bike at 90 rpm, Low at 1024 × 768, WebGL 2 through Metal and 4× CPU throttling. Each sample starts after nine seconds of riding. Intervals measure successive renderer reports after drawing a frame. The GPU runs at native speed, so a physical tablet can give different results.
 
 | Section | Frames submitted | 95th percentile interval | Longest interval | Peak draw calls | Peak triangles |
@@ -43,7 +54,7 @@ Two 60-second rides in production Chromium used a simulated bike at 90 rpm, Low 
 | Northside Drive · 128–951 m | 3,600 | 17.9 ms | 20.4 ms | 73 | 68,317 |
 | Yosemite Falls · 9,626–10,449 m | 3,600 | 17.9 ms | 20.6 ms | 60 | 71,835 |
 
-The six stops were also checked on Low with the race HUD visible. El Capitan and the Merced crossing were checked on Medium with WebGPU. The course file comparison against the previous PR revision preserved every stage, the full centre line and the grade profile. The rebuilt GLB is 2,092,980 bytes and loads on entering Yosemite.
+That earlier build was also checked on Low with the race HUD visible. El Capitan and the Merced crossing were checked on Medium with WebGPU.
 
 ## Rebuild
 

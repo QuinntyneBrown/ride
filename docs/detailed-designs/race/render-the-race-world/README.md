@@ -3004,7 +3004,7 @@ Place the granite landmarks as separate, grounded masses rather than a single pi
 | El Capitan Meadow, 2.90 km | Real 04–06, 11, 12 and games 02, 03 | Split rails bound an open meadow under El Capitan’s sheer pale wall. Climbers appear as tiny flecks. |
 | Bridalveil Fall, 4.82 km | Real 06, 08, 11 and games 01, 04 | Across the valley a thin white fall bends from its lip toward the trees. |
 | Merced and Swinging Bridge, 6.91 km | Real 06, 10, 13, 14 and games 03, 05 | Green water and pale sand flank the bridge, below the high granite walls. |
-| Yosemite Falls, 9.64 km | Real 07, 12, 13 and games 01, 05 | Upper and lower falls are separated by a rock shelf. Spray hangs at their feet. |
+| Yosemite Falls, 9.64 km | Real 07, 12, 13 and games 01, 05 | Keep the spray and the rock shelf clear to the left of the rider. On the right, a timber shelter on granite piers marks the trail crossing. Leave the two travel lanes unobstructed. |
 | Half Dome outlook, 12.74 km | Real 03, 09, 11, 15 and games 02, 03 | The sliced face and curved crown of Half Dome glow above a meadow and shady pine foreground. |
 
 ### Winterlude, Ottawa (#2251)

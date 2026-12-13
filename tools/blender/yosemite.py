@@ -117,6 +117,66 @@ def valley_rim(mesh):
             last = row
 
 
+def falls_stop(k, art, signs):
+    """Stop 6. The roof ridge is offset towards the road, above the log truss."""
+    at, yaw = site(k, 9655, 10)
+    rng = random.Random(6)
+    bark, beam_end, slate, steel, bench = map(lin, (
+        0x613F27,0xB58957,0x453936,0x87857F,0x8D6846))
+    stone = [lin(c) for c in (0x9E9889,0xBFA785,0xCEC4A9,0x797D77,0x9E9482)]
+    # A muted aggregate platform catches the broad shadow of the eaves.
+    art.box(at(0,-.95,-.65),(12,8,.72),yaw,stone[0])
+    art.box(at(.42,.27,.072),(10.1,5.7,.01),yaw,lin(0x655F55))
+    for x in (-4,0,4):
+        for y in (-1.95,1.95):
+            # Offset the face stones on alternate courses.
+            art.box(at(x,y,0),(.91,.94,2.78),yaw,stone[-2])
+            for i in range(7):
+                size = .59-.017*i
+                for sign in (-1,1):
+                    for along in (-.27,.27):
+                        tint = rng.choice(stone)
+                        art.box(at(x+size*.78*sign,y+along,i*.396),
+                                (.25,.53,.39),yaw+rng.uniform(-.07,.07),tint)
+                        art.box(at(x+along,y+size*.78*sign,i*.396),
+                                (.53,.25,.39),yaw+rng.uniform(-.07,.07),rng.choice(stone))
+        art.box(at(x,0,2.75),(.27,5.23,.27),yaw,bark)
+        beam(art,at(x,-.6,2.93),at(x,-.6,4.15),.18,bark)
+        art.box(at(x-.16,-.6,2.82),(.05,.64,.12),yaw,steel)
+        for y in (-2.94,2.94):
+            beam(art,at(x,y,2.92),at(x,-.6,4.13),.22,beam_end)
+    for v,h in ((-2.2,3.1),(-.6,4.08),(2.2,3.08)):
+        art.box(at(0,v,h-.13),(10.6,.21,.26),yaw,bark)
+    # Distinct soffit and shingle planes, with exposed ends under the eaves.
+    for v in (-3.02,3.02):
+        def tile(x,t,dz=0):
+            return at(x,-.6+(v+.6)*t,4.35-1.31*t+dz)
+        for i in range(10):
+            a, b = i/10, (i+1)/10
+            roof = (tile(-5,a),tile(5,a),tile(5,b),tile(-5,b))
+            art.face(roof if v>0 else roof[::-1],(slate if i%2 else bark,)*4)
+        underside = (tile(-5,0,-.17),tile(5,0,-.17),tile(5,1,-.17),tile(-5,1,-.17))
+        art.face(underside if v<0 else underside[::-1], (bark,)*4)
+        for x in (-5,5):
+            beam(art,tile(x,0,-.09),tile(x,1,-.09),.20,bark)
+        beam(art,at(-5,v,2.96),at(5,v,2.96),.18,bark)
+    # The low granite seat wall curls around the planted island. Leave the
+    # path from the crossing open at the roadward end.
+    for i in range(17):
+        angle = (i-5)*.17
+        x, y = -4.8-4.25*math.cos(angle), 4.25*math.sin(angle)
+        art.box(at(x,y,-.6),(.53,.72,1.01),yaw-angle,rng.choice(stone))
+        art.box(at(x,y,.41),(.64,.71,.14),yaw-angle,stone[0])
+    beam(art,at(-6.6,-1.7,.16),at(-6.6,1.42,.16),.48,bark)
+    for x in (-2,2):
+        art.box(at(x,1.48,.5),(3,.55,.14),yaw,bench)
+        for dx in (-1,1):
+            art.box(at(x+dx,1.48,.02),(.25,.45,.5),yaw,bark)
+    # Crop just the destination line from the existing sign texture.
+    picture(signs,[at(-4.2,y,z) for y,z in ((1.5,2.18),(-1.5,2.18),(-1.5,2.74),(1.5,2.74))],
+            ((.68,.755),(.985,.755),(.985,.895),(.68,.895)))
+
+
 def scenery(k):
     art=Painted(k); granite=pictured(k,'SierraGranite');trees=pictured(k,'YosemiteTrees');signs=pictured(k,'ParkSigns');water=pictured(k,'MercedWater'); visitors=pictured(k,'ParkVisitors')
     wood,iron,pale,rock,cream,green,sand,gold=map(lin,(0x957657,0x4D5951,0xD3C5A8,0x96948C,0xE2D9C4,0x567047,0xCABB94,0xDABD68))
@@ -255,11 +315,25 @@ def scenery(k):
                         trees.colours[-4:] = [(.34,.39,.51,1)]*2+[(1,1,.92,1)]*2
             if j%5==0 and not (side<0 and 5440<d<8000):
                 v=side*k.rng.uniform(6.2,10);a,b=site(k,d,v);rad=k.rng.uniform(.35,1.12)
+                if side>0 and (9643<d<9664 or d>12995):
+                    continue
                 art.tube(a(0,0,-.33),rad,rad*.45,rad*.78,rock,pale,7,cap=rock)
         if 2550<d<3550 or 12000<d<13000:
-            a,b=site(k,d,5.6)
-            art.box(a(0,0,-.19),(.18,.21,1.39),b,wood)
-            for z in (.47,.98):beam(art,a(0,0,z),k.road.pos(d+9,5.6,z+.02),.097,wood)
+            for panel in range(3):
+                u = d + 3*panel
+                if 2891 < u < 2896 or 12724 < u < 12730:
+                    continue
+                if d < 3550:
+                    a,b=site(k,u,5.6)
+                    art.box(a(0,0,-.23),(.19,.21,1.12),b,wood)
+                    beam(art,a(0,0,.64),k.road.pos(u+3,5.6,.64),.16,wood)
+                else:
+                    # Interlocking cedar rails zigzag along the meadow.
+                    odd = (j+panel)%2
+                    for n in range(4):
+                        z = -.06+odd*.124+n*.248
+                        beam(art,k.road.pos(u-.21,5.25+odd*.87,z),
+                             k.road.pos(u+3.21,6.12-odd*.87,z),.128,wood)
     # The far bank of each meadow is a broken forest, not an empty horizon.
     # One broadside card per distant tree shares the existing grove batches.
     # Keep this RNG separate so adding trees never moves a roadside object.
@@ -340,6 +414,25 @@ def scenery(k):
                 beam(art,at(x,-n,-4.3),at(x,-n,a),.42,tar)
                 for sign in (-1,1):
                     beam(art,at(x,-n,-.66),at(x,-n+sign*2.1,a-.09),.23,oak)
+
+    # The cycle path separates at the eastern meadow. Carry each edge
+    # along the bend rather than placing straight boxes across its grade.
+    asphalt = lin(0x827C73)
+    for d in range(13000,13348,4):
+        for lo,hi,z,tint in ((4.16,7.39,.086,asphalt),(5.72,5.83,.098,gold)):
+            points = [k.road.pos(station,v,z) for station,v in
+                      ((d,lo),(d+4,lo),(d+4,hi),(d,hi))]
+            art.face(points, (tint,)*4)
+        at,yaw = site(k,d,7.71)
+        art.box(at(0,0,-.39),(.15,.15,1.01),yaw,wood)
+    for crossing in (164,2894,9651,12727):
+        at,yaw = site(k,crossing)
+        for i in range(9):
+            art.box(at(0,(i-4)*.81,.069),(2.6,.34,.01),yaw,cream)
+        for sign in (-1,1):
+            art.box(at(1.3*sign,0,.069),(.11,7.2,.01),yaw,cream)
+            art.box(at(0,sign*5.22,-.26),(2.65,2.85,.32),yaw,sand)
+    falls_stop(k, art, signs)
     for j,d in enumerate((183,2880,4829,6880,9647,12790)):
         side = 1 if d == 6880 else -1
         at,h=site(k,d,side*5.3)
