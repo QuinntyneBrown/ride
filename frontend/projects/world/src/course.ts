@@ -380,7 +380,31 @@ export function parseCourse(value: unknown): CourseFile {
 
 // Metres above the route centre line, as built by each Blender road builder.
 // These are rendering offsets only. The workout still follows the original profile.
-const paving = new Map<string, number>([
+type Paving = number | ((distanceFromCentre: number) => number);
+
+function crown(centre: number, edge: number, width: number, flat = 0) {
+  const slope = (centre - edge) / (width - flat);
+  return (distance: number) => centre - slope * Math.max(0, Math.min(distance, width) - flat);
+}
+
+const alpineRoad = crown(0.095, 0.006, 4.1);
+const paving = new Map<string, Paving>([
+  ['edinburgh', crown(0.09, -0.03, 7.45)],
+  ['engadin', (distance) => 0.07 - 0.006 * distance],
+  ['etna', crown(0.092, 0.034, 5.38, 0.075)],
+  ['fens', crown(0.065, 0.015, 2.28)],
+  ['fishhill', crown(0.095, 0.012, 4.3)],
+  ['fuji', crown(0.095, 0.006, 5.2)],
+  ['furka', alpineRoad],
+  ['galibier', alpineRoad],
+  ['gardena', alpineRoad],
+  ['granite', crown(0.065, 0.01, 3.05)],
+  ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
+  ['nottinghill', 0.072],
+  ['pamplona', 0.06],
+  ['pikeplace', 0.063],
+  ['playground', 0.057],
+  ['poggio', 0.055],
   ['prague', 0.08],
   ['prairie', 0.06],
   ['prospect', 0.06],
@@ -400,7 +424,7 @@ export class Course {
   readonly length: number;
   readonly duration: number;
   readonly stages: readonly CourseStage[];
-  readonly pavement: number;
+  readonly pavement: Paving;
   private readonly points: readonly number[];
   private readonly count: number;
 
@@ -439,7 +463,7 @@ export class Course {
   /** Surface for the bike and its shadow, independent of the ride's gradient. */
   pavedPlace(metres: number, lane: number, into: CoursePlace): CoursePlace {
     const p = this.place(metres, lane, into);
-    p.y += this.pavement;
+    p.y += typeof this.pavement === 'number' ? this.pavement : this.pavement(Math.abs(lane));
     if (this.file.id === 'quebec') {
       const d = metres % 6612.5;
       // Terrasse Dufferin's timber deck is 7 cm above the setts on both laps.
