@@ -1,0 +1,9 @@
+{
+  "light": "dusk",
+  "side": "both",
+  "models": [
+    "paris",
+    "neoclassic",
+    "planter"
+  ]
+}
