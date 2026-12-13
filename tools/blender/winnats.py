@@ -84,7 +84,9 @@ def scenery(k):
                 art.box(at((row%2)*.62,0,base+row*.29),(2.92,.92-.13*row,.34),h,lin((0x8B897E,0xA29D8E,0xAFAA98)[(d+row)%3]))
     for d in (4853,7878):
         at,h=site(k,d);art.box(at(0,0,.061),(3.7,5.54,.027),h,dark)
-        for n in range(19):art.box(at(-1.72+n*.19,0,.10),(.086,5.36,.064),h,iron)
+        for n in range(19):
+            # Each bar follows the local grade across the 3.7 m crossing.
+            art.box(k.road.pos(d-1.72+n*.19,0,.10),(.086,5.36,.064),h,iron)
         for v in (-3.3,3.3):
             for x in (-1.9,1.9):art.box(at(x,v,-.12),(.18,.18,1.45),h,stone)
             for z in (.55,1.05):beam(art,at(-1.9,v,z),at(1.9,v,z),.064,iron)

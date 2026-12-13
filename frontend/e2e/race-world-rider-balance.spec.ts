@@ -1,6 +1,7 @@
 // L2-166 AC27. The bike can rock under the rider without tipping the head on each frame.
 import {
   brickyardCourseMap,
+  winnatsPassCourseMap,
   winterludeOttawaCourseMap,
   yosemiteValleyCourseMap,
 } from './fixtures/course';
@@ -10,6 +11,7 @@ import { expect, test } from './fixtures/test';
 
 for (const [course, from] of [
   [yosemiteValleyCourseMap, 140],
+  [winnatsPassCourseMap, 7060],
   [winterludeOttawaCourseMap, 4120],
   [brickyardCourseMap, 725],
 ] as const) {
@@ -35,7 +37,8 @@ for (const [course, from] of [
     await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
     await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(14));
     expect(await race.cadenceContrast()).toBeGreaterThanOrEqual(4.5);
-    for (const rpm of [80, 85, 90, 100, 0]) {
+    const targets = course.world === 'winnats' ? [70, 75, 80, 90, 0] : [80, 85, 90, 100, 0];
+    for (const rpm of targets) {
       await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
       await page.clock.runFor(128);
       const first = await worldRide.courseBike();

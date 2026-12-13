@@ -2810,8 +2810,7 @@ export class CourseRenderer implements WorldRenderer {
           return false;
         }
         this.winnats = valley;
-        this.camera.far = 42000;
-        this.camera.updateProjectionMatrix();
+        landmarkLens(this.camera);
         this.scene.add(valley.root);
         this.disposables.push(valley);
       }
@@ -5416,7 +5415,7 @@ export class CourseRenderer implements WorldRenderer {
     this.victoria?.frameView(metres, this.camera.position, ahead);
     this.vienna?.frameView(metres, this.camera.position, ahead);
     this.westminster?.frameView(metres, this.camera.position, ahead);
-    this.winnats?.frameView(metres, this.camera.position, ahead);
+    this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.wicklow?.frameView(metres, this.camera.position, ahead);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
     if (this.zoncolan) ahead.y -= 0.85;

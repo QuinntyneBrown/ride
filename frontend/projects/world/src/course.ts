@@ -422,6 +422,7 @@ const paving = new Map<string, Paving>([
   ['serpentine', 0.09],
   ['sevensisters', 0.095],
   ['sfhills', 0.1],
+  ['winnats', 0.051],
   ['winterlude', 0.041],
   ['yosemite', 0.055],
 ]);
@@ -471,6 +472,12 @@ export class Course {
   pavedPlace(metres: number, lane: number, into: CoursePlace): CoursePlace {
     const p = this.place(metres, lane, into);
     p.y += typeof this.pavement === 'number' ? this.pavement : this.pavement(Math.abs(lane));
+    if (this.file.id === 'winnats') {
+      // The tops of the two 3.7 m cattle grids are 81 mm above the tarmac.
+      const gap = Math.min(Math.abs(metres - 4853), Math.abs(metres - 7878));
+      const blend = Math.min(1, Math.max(0, (2.5 - gap) / 0.8));
+      p.y += 0.081 * blend * blend * (3 - 2 * blend);
+    }
     if (this.file.id === 'quebec') {
       const d = metres % 6612.5;
       // Terrasse Dufferin's timber deck is 7 cm above the setts on both laps.

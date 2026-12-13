@@ -36,6 +36,7 @@ import {
   serpentineCourseMap,
   sevenSistersCourseMap,
   sfhillsCourseMap,
+  winnatsPassCourseMap,
   winterludeOttawaCourseMap,
   yosemiteValleyCourseMap,
   zoncolanOvaroCourseMap,
@@ -47,6 +48,17 @@ import { expect, test } from './fixtures/test';
 // Check the actual rider and projected strip against the surface heights in the
 // course meshes, in millimetres above the route used to calculate grade.
 for (const [map, samples] of [
+  [
+    winnatsPassCourseMap,
+    [
+      [140, 51],
+      [4853, 132],
+      [6380, 51],
+      [7060, 51],
+      [7878, 132],
+      [9860, 51],
+    ],
+  ],
   [
     winterludeOttawaCourseMap,
     [

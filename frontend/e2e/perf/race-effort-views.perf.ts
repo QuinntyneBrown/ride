@@ -44,7 +44,13 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
       };
       try {
         await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(map.plan.segments[0]!.level));
-        const usePlan = map.world === 'yosemite' || map.world === 'winterlude';
+        const stops = {
+          yosemite: [140, 2900, 4820, 6910, 12740],
+          winterlude: [140, 2260, 2292, 6320, 7740, 11270, 11340],
+          winnats: [140, 4820, 7060, 9860, 12980],
+        } as Record<string, number[] | undefined>;
+        const landmarks = stops[map.world];
+        const usePlan = !!landmarks;
         const warmupRpm = usePlan ? map.plan.segments[0]!.cadenceAim : 80;
         await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(warmupRpm));
         await capture('opening');
@@ -58,15 +64,9 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
           if (second === busySecond) {
             if (offset) await worldRide.startAt(offset);
             await capture('busy');
-            if (map.world === 'yosemite' || map.world === 'winterlude') {
-              const stops =
-                map.world === 'winterlude'
-                  ? [140, 2260, 2292, 6320, 7740, 11270, 11340]
-                  : [140, 2900, 4820, 6910, 12740];
-              for (const metres of stops) {
-                await worldRide.startAt(metres);
-                await capture(String(metres));
-              }
+            for (const metres of landmarks ?? []) {
+              await worldRide.startAt(metres);
+              await capture(String(metres));
             }
             if (offset) await worldRide.startAt(0);
           }

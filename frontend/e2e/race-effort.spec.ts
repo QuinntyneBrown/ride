@@ -256,6 +256,7 @@ for (const [, map, , , offset, points] of effortCourses) {
     'songkran',
     'southbeach',
     'stampede',
+    'winnats',
     'winterlude',
     'yosemite',
   ].includes(map.world);
@@ -280,6 +281,7 @@ for (const [, map, , , offset, points] of effortCourses) {
           'hoover',
           'overseas',
           'palouse',
+          'winnats',
           'winterlude',
           'yosemite',
         ].includes(map.world);

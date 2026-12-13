@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import {
   DoubleSide,
   Group,
@@ -226,24 +227,39 @@ export class WinnatsGorge {
       if (!i) this.poses.strideAngle = step;
     }
   }
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    const rider = this.course.place(metres, 0, this.point);
+    const x = Math.sin(rider.heading),
+      z = Math.cos(rider.heading);
+    const grade = Math.tan(rider.pitch);
+    // Stay the same height above the slope through the 20% section.
+    camera.set(rider.x + 5 * x, rider.y + 1.8 - 5 * grade, rider.z + 5 * z);
+    ahead.x = rider.x - 14 * x;
+    ahead.z = rider.z - 14 * z;
+    ahead.y = rider.y + 14 * grade;
+    if (reducedMotion) return;
     for (const [at, to, lane, lift] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (50 - gap) / 23);
-      camera.x += (r.x - (4.8 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.8 * dz) / len - camera.z) * w;
-      const height = 2.58;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y + height - 0.8 + (18.8 * (p.y + lift - r.y - height)) / (len + 4.8) - ahead.y) * w;
+      if (gap >= 50) continue;
+      const target = this.course.place(to, lane, this.target);
+      const t = Math.min(1, (50 - gap) / 30, (to - metres) / 16);
+      if (t <= 0) break;
+      const rise = Math.min(
+        1.65,
+        (lift * 14) / Math.max(24, Math.hypot(target.x - rider.x, target.z - rider.z)),
+      );
+      roadView(
+        camera,
+        ahead,
+        rider,
+        target.x,
+        target.z,
+        t * t * (3 - 2 * t),
+        -5.4 * grade,
+        14 * grade + rise,
+        5.4,
+      );
+      break;
     }
   }
   report() {
