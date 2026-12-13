@@ -19,9 +19,10 @@ async function inspectView(page: Page, frame: Buffer) {
     let amber = 0,
       top = 360,
       bottom = 0,
+      leftCanopy = 0,
       canopy = 0,
       twilight = 0,
-      routeLights = 0;
+      upperDeck = 0;
     for (let y = 0; y < 360; y++)
       for (let x = 0; x < 640; x++) {
         const i = 4 * (640 * y + x);
@@ -32,16 +33,19 @@ async function inspectView(page: Page, frame: Buffer) {
         if (y < 65 && b > r + 15 && b > g + 5) twilight++;
         // The upper rear window of the stationary double-decker at 8 m.
         if (x > 150 && x < 204 && y > 94 && y < 115 && r > 185 && g > 120 && b < g - 29)
-          routeLights++;
+          upperDeck++;
         // Above the pavements, excluding lawn, rider and road markings.
-        if (y < 150 && (x < 210 || x > 430) && g > r + 6 && g > b + 8) canopy++;
+        if (y < 150 && (x < 210 || x > 430) && g > r + 6 && g > b + 8) {
+          canopy++;
+          if (x < 210) leftCanopy++;
+        }
         // The dusk sky is also blue. Count only bright indigo lights.
         if (x > 195 && x < 445 && b > r + 28 && b > g + 20 && b > 170) {
           top = Math.min(top, y);
           bottom = Math.max(bottom, y);
         }
       }
-    return { amber: amber / (119 * 49), top, bottom, canopy, twilight, routeLights };
+    return { amber: amber / (119 * 49), top, bottom, canopy, leftCanopy, twilight, upperDeck };
   }, frame.toString('base64'));
 }
 
@@ -64,9 +68,7 @@ test('Westminster traffic stays within the Low draw budget and holds for reduced
   const race = await enterCourse(westminsterRushCourseMap, 8, { api, bluetooth, page, worldRide });
   await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(8, 0);
   const bus = await inspectView(page, await race.chasePreview());
-  expect
-    .soft(bus.routeLights, 'upper deck lights behind the rider-facing glass')
-    .toBeGreaterThan(60);
+  expect.soft(bus.upperDeck, 'upper deck lights behind the rider-facing glass').toBeGreaterThan(60);
   for (const metres of [0, 140, 430, 2380, 4440, 4620]) {
     await worldRide.startAt(metres);
     await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
@@ -118,8 +120,10 @@ test.describe('Westminster on a touch tablet', () => {
     const lit = await sample(32);
     const dark = await sample(48);
     expect.soft(lit.amber - dark.amber, 'warm light beneath bridge lamps').toBeGreaterThan(8);
-    for (const metres of [1220, 2380]) {
+    for (const metres of [665, 920, 1220, 2380]) {
       const street = await sample(metres);
+      if (metres <= 920)
+        expect.soft(street.leftCanopy, 'the square approach at ' + metres).toBeGreaterThan(600);
       expect
         .soft(street.canopy, 'plane trees above the pavement at ' + metres)
         .toBeGreaterThan(600);

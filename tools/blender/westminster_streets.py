@@ -212,6 +212,27 @@ def garden(art):
 
 
 def whitehall(art):
+    # Wrap the corners with real returns. The Parliament-facing side of
+    # Bridge Street becomes a tree-lined walk on the approach to the Abbey.
+    front(art,(624,-28,7),pi,32,5)
+    front(art,(626,35,7),0,30,4)
+    for x in (563,602,646,690):
+        plane(art,(x,19,7),1.25)
+        plane(art,(x,-18,7),1.08)
+    for x,y in ((706,42),(709,72),(704,127),(706,176),(708,206),(749,218)):
+        plane(art,(x,y,8),1.17)
+    front(art,(671,325,8),0,34,3,'court')
+    art.box((711,362,4),(196,167,3.7),0,LAWN)
+    for x in range(655,757,24):
+        plane(art,(x,278,8),1.35)
+    # Approach to Waterloo Bridge and the first turn onto the South Bank.
+    front(art,(586,-1513,10),pi,33,5)
+    front(art,(565,-1445,10),0,25,4,'brick')
+    front(art,(-146,-1459,8),-.81,20,5)
+    for x in range(437,640,31):
+        plane(art,(x,-1455,10),1.21)
+    for y in range(-1343,-1266,29):
+        plane(art,(-50,y,7),1.19)
     garden(art)
     # View north, with Horse Guards recessed and a pair of Baroque corner towers opposite.
     for x,y,bays,floors,style in (

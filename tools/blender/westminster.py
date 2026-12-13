@@ -108,10 +108,6 @@ def scenery(k):
             for v in (-6.3,-2.6,4):
                 dash=[k.road.pos(d+x,v+y,.113) for x,y in ((-1.55,-.07),(1.55,-.07),(1.55,.07),(-1.55,.07))]
                 art.face(dash,(cream,)*4)
-        if not bridge and j%10==0 and (530<d<710 or 3020<d<3190 or 3830<d<4010):
-            at,h=site(k,d,-24-j%5)
-            art.box(at(0,-6,-.15),(38,11.7,14+j%7),h,stone)
-            panel(county,[at(x,0,z) for x,z in ((-19,0),(19,0),(19,18+j%7),(-19,18+j%7))],(0,0,1,.5))
     bus_lane(k,art)
     whitehall(art)
     furniture(k,art)

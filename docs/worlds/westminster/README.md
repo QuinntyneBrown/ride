@@ -18,5 +18,5 @@ Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh)
 ## Rider views
 
 This is a compressed race circuit. Use [the rider view plan](scenery/route.md)
-and the six frames in that folder for the Westminster interpretation of
-[L2-166](../../specs/L2.md#l2-166). The reference photographs are in this folder.
+and the six frame pairs in that folder for the Westminster interpretation of
+[L2-166](../../specs/L2.md#l2-166-riding-a-course). The reference photographs are in this folder.

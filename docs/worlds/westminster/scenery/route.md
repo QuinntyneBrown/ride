@@ -21,7 +21,31 @@ at the scale seen from the bike. Use the existing rider camera and clock for all
 moving parts. The historic and modern red buses share a footprint but have
 different rear decks. The wheel carries 32 level capsules as its rim turns.
 
-## References used at the workbench
+## Compare the ride
+
+Each pair uses WebGL2 on High at 1600 × 900 with a 30-second ride clock,
+30 km/h, crank angle 1.2 and no HUD. The earlier view comes from
+[the first Westminster scenery pass](https://github.com/QuinntyneBrown/ride/commit/dee3052de82c2c6d638f6bf07e3bb5e36eeb4865).
+For the catalogue use Low, a 768 × 576 frame and the orange jersey at
+140 m for the thumbnail and 6,120 m for the setup photo.
+
+| View | Before | After |
+| --- | --- | --- |
+| Westminster Bridge | ![Prior view at 140 m](before-140.jpg) | ![Updated view at 140 m](after-140.jpg) |
+| Tower | ![Prior view at 315 m](before-315.jpg) | ![Updated view at 315 m](after-315.jpg) |
+| Parliament Square | ![Prior view at 1220 m](before-1220.jpg) | ![Updated view at 1220 m](after-1220.jpg) |
+| Whitehall | ![Prior view at 2380 m](before-2380.jpg) | ![Updated view at 2380 m](after-2380.jpg) |
+| South Bank | ![Prior view at 4340 m](before-4340.jpg) | ![Updated view at 4340 m](after-4340.jpg) |
+| Return | ![Prior view at 6120 m](before-6120.jpg) | ![Updated view at 6120 m](after-6120.jpg) |
+
+Run the [Blender entry point](../../../../tools/blender/build_course.py) with
+`tools/blender/courses/westminster.json` from the repository root. The physical
+wheel supports are fixed in [the river model](../../../../tools/blender/westminster_river.py).
+The moving hub at (−79, 67, 687) in Three.js coordinates, rim and pods belong
+to [the traffic renderer](../../../../frontend/projects/world/src/westminster-traffic.ts).
+Check the 4,340 m tablet view after changes to either.
+
+## Photographic and architectural references
 
 The new geometry and procedural lighting are original. These photographs, plans
 and elevations guided the modelling alongside the existing local atlas.

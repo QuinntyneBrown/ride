@@ -228,7 +228,7 @@ def south_bank(k,art,county,panel):
         for h in (10,15,20):
             art.box((x,y,h),(66,74,1.5),yaw,SHADE)
         art.box((x,y,38),(46,45,14),yaw,SHADE)
-    for y in range(-1580,-1300,23):
+    for y in range(-1580,-1502,23):
         plane(art,(-12,y,7),1.4)
     art.box((-274,-1002,6),(74,121,27),0,GLASS)
     art.box((-274,-1002,19),(86,127,16),0,PORTLAND)
@@ -277,17 +277,17 @@ def south_bank(k,art,county,panel):
     front(art,(-291,-1310,7),pi/2,29,6,'stone')
     front(art,(-218,-905,7),pi/2,15,5,'stone')
     front(art,(-224,-597,7),pi/2,32,7,'stone')
-    # The centre of County Hall bows *away* from the promenade.
-    art.box((-107,-442,5),(34,233,24),0,PORTLAND)
+    # The diagonally approaching road crosses x=-80 close to y=-447.
+    # Start the facade after the bend so the columns stay on the promenade.
+    # The centre of County Hall bows away from the promenade.
+    art.box((-107,-282,5),(34,233,24),0,PORTLAND)
     for j in range(32):
         def col(n,z):
-            return (-68-14*max(0,1-((n-16)/6)**2),-560+236*n/32,z)
+            return (-68-14*max(0,1-((n-16)/6)**2),-400+236*n/32,z)
         panel(county,[col(j,6),col(j+1,6),col(j+1,44),col(j,44)],(j/32,.5,(j+1)/32,1))
         if 10<=j<=22:
             x,y,_ = col(j,6)
             art.tube((x+.14,y,9),.68,.58,14,SHADE,PORTLAND,8)
-    for y in (-273,-166):
-        front(art,(-69,y,7),pi/2,23,4,'stone')
     for y in range(-380,-94,36):
         plane(art,(-8,y,7),1.1)
     for x in range(-164,-26,24):
@@ -313,7 +313,7 @@ def bus_lane(k,art):
     # road grade so the paint stays below the tyres on the crown of the bridge.
     glyph = {'B':(6,5,6,5,6), 'U':(5,5,5,5,7), 'S':(7,4,7,1,7),
              'L':(4,4,4,4,7), 'A':(2,5,7,5,5), 'N':(5,7,7,7,5), 'E':(7,4,7,4,7)}
-    for d in (48,151,238,326,562,1241,1880,2130,2392,2654,3260,3430,4142,4353,5131,6134):
+    for d in (48,145,238,320,562,1241,1880,2130,2386,2654,3260,3430,4142,4346,5131,6126):
         for word,at in (('BUS',d+2.6),('LANE',d)):
             for i,ch in enumerate(word):
                 u = 5.7+(len(word)*.5-.5-i)*.64
