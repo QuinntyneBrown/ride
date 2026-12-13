@@ -1,0 +1,12 @@
+{
+  "light": "harvest",
+  "side": "both",
+  "models": [
+    "aspen",
+    "granite",
+    "meadow"
+  ],
+  "until": {
+    "aspen": 5620
+  }
+}
