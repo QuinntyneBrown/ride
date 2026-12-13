@@ -1,0 +1,9 @@
+{
+  "light": "festival",
+  "side": "both",
+  "models": [
+    "hibiscus",
+    "jacaranda",
+    "festival"
+  ]
+}
