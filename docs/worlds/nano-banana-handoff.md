@@ -1,15 +1,33 @@
 # Nano Banana handoff
 
-Implementation paused at commit `0786f35d7`. **Resume with [#2668](https://github.com/QuinntyneBrown/ride/issues/2668).** The priority is original Nano Banana artwork. No new images were generated with Nano Banana or a substitute during this work. All texture changes below reuse existing source material.
+Implementation paused at commit `0786f35d7` and resumed on [#2668](https://github.com/QuinntyneBrown/ride/issues/2668) once Nano Banana access was documented and restored.
 
-## Shared rider (#2668, incomplete)
+## How to access Nano Banana
 
-Commit `e6abb418a` integrated three lazy WebPs with the shared cyclist. The [current packer](../../tools/blender/rider-detail.mjs) derives bib grain from the Caribana jersey fabric and masks helmet vents and tyre ribs over carbon grain. The [matched close-ups and measurements](../screenshots/rider-surfaces/2668.md) cover this intermediate version. The three maps total 13,546 bytes. The isolated cyclist used 12 draws before and after, the initial bundle stayed at 89.19 kB gzipped and sampled hand and ankle errors stayed below 0.001 mm. The later [jersey and carbon work](../screenshots/rider-surfaces/2661.md) shows the combined result.
+Never substitute another image generator when Nano Banana artwork is required, and never call an image-generation service at runtime from the app. All Nano Banana images are generated offline, checked in as raw sources, documented with [the provenance template](../../tools/blender/texture-provenance.md), and packed into compressed WebP/GLB assets before shipping.
 
-1. Restore Nano Banana access. Gemini CLI had a personal login, no image extension and no available image API key. For the [CLI extension](https://github.com/gemini-cli-extensions/nanobanana), configure its key locally outside the repository. Do not substitute another generator.
-2. Use the [rider reference](caribana/concepts/rider-bike-reference.jpg) and [art guide](caribana/art-guide.md) to generate dedicated matte lycra, subtle aero helmet and tyre sidewall sources. Save the originals and record the exact model, prompts and checksums using the [provenance template](../../tools/blender/texture-provenance.md).
-3. Update the rider packer to consume those sources. Keep the existing filenames, palettes, rig, animation and contact points. Rebuild with `node tools/blender/rider-detail.mjs`. Limit each output to 15 kB and all three together to under 50 kB.
-4. Repeat the matched Low/WebGL2 captures, lazy loading and race-exit disposal checks, draw and bundle comparison and contact measurements against the new art. Confirm the new result before moving to the remaining issues.
+### 1. Inside Antigravity (recommended — no external API key required)
+
+In Antigravity (`agy` CLI or Antigravity IDE), Google Nano Banana is built in through the `image-generator` subagent:
+
+1. Delegate image generation to `invoke_subagent` with `TypeName: "image-generator"` and a self-contained brief specifying aspect ratio, orthographic/lighting constraints, palette neutrality, and reference file paths (for example `docs/worlds/caribana/concepts/rider-bike-reference.jpg`).
+2. The `image-generator` subagent calls `generate_image` (powered by Nano Banana) and writes a `.jpg` into the conversation's artifact directory (`~/.gemini/antigravity-cli/brain/<conversation-id>/`), returning the saved path.
+3. Copy the untouched `.jpg` into the appropriate `tools/blender/<area>/sources/` folder, record its dimensions, SHA-256 checksum (`shasum -a 256`), and exact prompt in that folder's provenance `README.md`, and pack it offline into `frontend/projects/ride/public/`.
+
+### 2. From Gemini CLI (standalone fallback)
+
+When running outside Antigravity with Gemini CLI:
+
+1. Install the [Gemini CLI Nano Banana extension](https://github.com/gemini-cli-extensions/nanobanana).
+2. Set `GEMINI_API_KEY` (or the extension's configured image API key) in your local shell environment outside the repository — never commit keys or `.env` files.
+3. Save the generated originals under `tools/blender/<area>/sources/`, record provenance (model, prompt, dimensions, SHA-256), and run the offline packer.
+
+## Shared rider (#2668, complete)
+
+Dedicated Nano Banana sources for matte bib-short lycra (`bib-lycra-raw.jpg`), sculpted five-vent aero helmet shell (`helmet-vent-raw.jpg`), and 700c road tyre sidewall/shoulder tread (`tyre-sidewall-raw.jpg`) are checked in under `tools/blender/riders/sources/` with full provenance in [tools/blender/riders/README.md](../../tools/blender/riders/README.md).
+
+- `node tools/blender/rider-detail.mjs` packs the three dedicated sources into `frontend/projects/ride/public/riders/bib-lycra.webp` (4,174 B), `helmet-vent.webp` (2,628 B), and `tyre-sidewall.webp` (1,288 B) — **8,090 B combined** (well under the 15 kB each / 50 kB combined limits).
+- [Matched Low/WebGL 2 close-ups and measurements](../screenshots/rider-surfaces/2668.md) confirm 12 draws and 5,021 triangles before batching, 4/4 texture disposal on teardown, 0.00 kB initial bundle delta, and unchanged `rider.glb` / `tools/blender/rider.py` contact geometry (< 0.001 mm error). The combined [jersey and carbon review](../screenshots/rider-surfaces/2661.md) has also been refreshed on top of the new Nano Banana sources.
 
 ## Other changes already on this branch
 

@@ -45,3 +45,7 @@ blender -b -t 1 --factory-startup -P tools/blender/caribana/boulevard.py
 ```
 
 The [shared packer](../../../tools/blender/pack-textures.md) reads `tools/blender/caribana/pilot-sources/*` and the existing `caribana-tablet.glb` mesh/UV/shadow layout, composites the compressed textures (using `EXT_texture_webp` for the alpha atlas and optimized road map), and writes the updated `caribana-tablet.glb` plus `frontend/projects/ride/public/riders/jersey-weave.webp` and `bike-carbon.webp`.
+
+## 6. Accessing Nano Banana
+
+See [How to access Nano Banana](../nano-banana-handoff.md#how-to-access-nano-banana) for generating new offline source sheets using Antigravity's built-in `image-generator` subagent (no external API key required) or the Gemini CLI Nano Banana extension.
