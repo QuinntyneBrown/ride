@@ -1,6 +1,6 @@
 """London's cable-net arena, built once around the 250 metre measurement line."""
 import math
-from aguascalientes import THEME as TRACK, LAP, point, pose, track_bike
+from aguascalientes import THEME as TRACK, banking, point, track_bike
 from arenberg import beam
 from iten_landmarks import picture, pictured
 from worldkit import Painted, lin
@@ -8,30 +8,63 @@ from worldkit import Painted, lin
 THEME={**TRACK,'sample_step':2,'road_half_width':3.8,'haze':0xD2CCC2,
        'fill':[0xF4F1EA,0xCABCA4],'light':[0xFFF7EC,1.32]}
 
+def on_board(d, width, lift=0):
+    """Distances on the inclined surface, from the centre of the measuring line."""
+    return point(d, width * math.cos(banking(d)), lift)
+
+
+def track(art, boards):
+    def stripe(d, e, lo, hi, paint, lift):
+        quad = [on_board(t, w, lift) for t, w in ((d, lo), (d, hi), (e, hi), (e, lo))]
+        art.face(quad, (paint,) * 4)
+
+    black, red, blue, white = map(lin, (0x181920, 0xC3273B, 0x1855A1, 0xFFFFFB))
+    # The 40 mm laths follow the ride, leaving a 20 cm margin up to the black line.
+    edge, lip = -.22, -1.05
+    for d in range(250):
+        # Share edges instead of layering paint on top of the triangulated bank.
+        # On the transitions the diagonal of a single wide face clips thin lines.
+        for low, high in ((edge, -.02), (.02, .63), (.67, 2.23), (2.27, 6.78)):
+            spans = ((d, low), (d, high), (d+1, high), (d+1, low))
+            picture(boards, [on_board(t, w) for t, w in spans], [(w, t*45/250) for t, w in spans])
+        stripe(d, d+1, lip, edge, lin(0x62B8FC), 0)
+        for offset, colour in ((-.02, black), (.63, red), (2.23, blue)):
+            stripe(d, d+1, offset, offset+.04, colour, 0)
+        if d % 5 == 0:
+            stripe(d, d+.04, edge if d % 10 == 0 else -.13, 0, black, .018)
+
+        # A raised dark-blue apron meets the pale band without cutting through
+        # the flat infield on the 42-degree banking.
+        a, b = [on_board(t, lip) for t in (d, d+1)]
+        left, right = [(*point(t, -4.35)[:2], .81) for t in (d, d+1)]
+        art.face((left, a, b, right), (lin(0x28476F), lin(0x3C639A), lin(0x3C639A), lin(0x28476F)))
+        art.face((left, right, (*right[:2], -.55), (*left[:2], -.55)), (lin(0x335479),)*4)
+
+    # One black finish, centred in a 72 cm white band. The opposite pursuit
+    # marker and the two sprint splits are narrow white lines.
+    stripe(-.36, .36, edge, 6.78, white, .023)
+    stripe(-.02, .02, edge, 6.78, black, .032)
+    for d, width in ((50, 7), (125, 4), (150, 4)):
+        stripe(d-.02, d+.02, edge, edge+width, white, .025)
+
+
 def scenery(k):
     art=Painted(k);boards=pictured(k,'LeePine');stands=pictured(k,'LeeStands')
     glass=pictured(k,'LeeGlass');staff=pictured(k,'LeeTeam');banners=pictured(k,'LeeBanners')
     cream,coal,cedar,rail,silver,blue=map(lin,(0xECE2C5,0x31353A,0x977455,0x414A51,0xA4A9AA,0x9CBBD2))
     def quad(mesh,pts,uv):
         picture(mesh,pts,uv)
-    def strip(d,e,lo,hi,c,lift):
-        art.face([point(t,v,lift) for t,v in ((d,lo),(d,hi),(e,hi),(e,lo))],(c,)*4)
+    track(art, boards)
     def level(d,v,z):
         x,y,_=point(d,v);return x,y,z
     for d in range(250):
-        stations=((d,-.93),(d,7.95),(d+1,7.95),(d+1,-.93))
-        quad(boards,[point(t,v) for t,v in stations],[(v/2,t/5) for t,v in stations])
-        for lo,hi,c in ((-2.5,-.93,0x76B5D3),(-.13,-.035,0x292B2E),(1.01,1.11,0xB9373B),(3.53,3.63,0x3A6395)):
-            strip(d,d+1,lo,hi,lin(c),.019)
-        a,b=point(d,-2.5),point(d+1,-2.5)
-        art.face((a,b,level(d+1,-4.4,-.5),level(d,-4.4,-.5)),(blue,)*4)
-        base=[point(t,7.95,z) for t,z in ((d,0),(d+1,0),(d+1,.85),(d,.85))]
+        base=[on_board(t,6.78,z) for t,z in ((d,0),(d+1,0),(d+1,.85),(d,.85))]
         idx=(d//8)%4;u=(idx+1-d%8/8)/4;v=u-1/32
         quad(banners,base,((u,0),(v,0),(v,1),(u,1)))
-        quad(glass,[point(t,8,z) for t,z in ((d,.86),(d+1,.86),(d+1,1.79),(d,1.79))],((0,0),(1,0),(1,1),(0,1)))
+        quad(glass,[on_board(t,6.78,z) for t,z in ((d,.85),(d+1,.85),(d+1,1.4),(d,1.4))],((0,0),(1,0),(1,1),(0,1)))
         if d%3==0:
-            beam(art,point(d,8,.72),point(d,8,1.87),.06,silver)
-            beam(art,point(d,8,1.84),point(d+3,8,1.84),.06,rail)
+            beam(art,on_board(d,6.78,.85),on_board(d,6.78,1.4),.05,silver)
+        beam(art,on_board(d,6.78,1.4),on_board(d+1,6.78,1.4),.05,rail)
         for r in range(12):
             inner=9+r*.85
             def seat(t,v,up=0):
@@ -43,9 +76,6 @@ def scenery(k):
                 # The terrace follows the banking. A wide atlas spans adjacent seats.
                 e=d+5;idx=(d//5+r)%3;u=idx/3;v=u+1/3
                 quad(stands,[seat(t,inner,z) for t,z in ((d,0),(e,0),(e,1.6),(d,1.6))],((u,0),(v,0),(v,1),(u,1)))
-    for d in (0,125):
-        strip(d-.35,d+.35,-.9,7.92,cream,.036)
-        strip(d-.045,d+.045,-.9,7.92,coal,.045)
     art.box((0,0,-1.3),(151,99,.79),0,blue)
     # Timber soffit and suspension cables form the saddle visible from either straight.
     def roof(x,y):

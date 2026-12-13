@@ -1,4 +1,3 @@
-import { aimAtLandmark } from './road-view';
 import type { BufferGeometry, Texture, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   BoxGeometry,
@@ -22,14 +21,6 @@ import { RiderBody } from './rider-body';
 import type { Course, CoursePlace } from './course';
 
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
-const views = [
-  [510, 531, 1, 2],
-  [1580, 1598, 2, 2],
-  [3140, 3154, -10, 1.3],
-  [4690, 4712, 2, 8.4],
-  [6300, 6323, 9, 6.5],
-  [8510, 8500, -3.5, 2.4],
-] as const;
 export class LeeValleyTrack {
   readonly root = new Group();
   readonly materials: Record<
@@ -226,16 +217,19 @@ export class LeeValleyTrack {
     this.kit.roll(metres);
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      if (at === 3140) p.y = -0.42;
-      const w = Math.min(1, (50 - gap) / 23);
-      const height = at === 3140 ? 2.9 : at === 4690 ? 3 : 2.15;
-      aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.8, 18.8);
-    }
+    // Backing straight away from a landmark puts the eye under the 42° banking.
+    // Follow the boards instead. Keep the aim level as the cross-slope changes.
+    const pens = glance(metres - 3140);
+    const roof = glance(metres - 4690);
+    const stands = glance(metres - 6300);
+    const bell = glance(metres - 8510);
+    const follow = 5.1 + 2.4 * pens + 2.1 * roof + 1.2 * stands + 9.3 * bell;
+    const back = this.course.place(metres - follow, 0, this.point);
+    const front = this.course.place(metres + 8, -2.7 * pens + 1.2 * stands, this.target);
+    camera.set(back.x, back.y + 1.9 + 1.1 * pens + 0.9 * bell, back.z);
+    ahead.x = front.x;
+    ahead.z = front.z;
+    ahead.y = back.y + 0.4 + 1.7 * roof + 0.9 * stands - 0.55 * pens;
   }
   report() {
     return this.poses;
@@ -255,4 +249,9 @@ export class LeeValleyTrack {
     ]))
       item.dispose();
   }
+}
+
+function glance(offset: number) {
+  const t = Math.max(0, 1 - Math.abs(offset) / 42);
+  return t * t * (3 - 2 * t);
 }
