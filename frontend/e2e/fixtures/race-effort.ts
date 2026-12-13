@@ -147,6 +147,7 @@ import {
   songkranCourseMap,
   southbeachCourseMap,
   stampedeCourseMap,
+  viennaRingCourseMap,
   westminsterRushCourseMap,
   wicklowGapCourseMap,
   winnatsPassCourseMap,
@@ -592,6 +593,17 @@ export const effortCourses = [
     'calgary-stampede',
     4540,
     [4400, 120, 2230, 4540, 6910, 9120, 12650, 4595, 4552],
+  ],
+  [
+    2641,
+    viennaRingCourseMap,
+    1,
+    'vienna-ringstrasse',
+    1900,
+    [
+      110, 140, 165, 180, 1160, 1190, 1215, 1225, 1990, 2020, 2045, 2053, 2520, 2550, 2575, 2584,
+      3090, 3120, 3145, 3154, 4680, 4710, 4731, 4750, 5440, 7320,
+    ],
   ],
   [
     2642,

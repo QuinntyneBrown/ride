@@ -2903,7 +2903,7 @@ The originals and credits were restored in commit a3b75bcdf. Use all fifteen pho
 
 ### Vienna Ringstrasse (#2247)
 
-Lay a single 5.3 km closed ring with cumulative distance for the 14 km class. Share the boulevard mesh across laps. Keep the trams on their own rails with overhead wire, leaving the cycle path open. Use near summer tree crowns and park fences, middle-distance moving trams and fixed monumental facades. Compose the stepped Parliament portico, Athena pedestal, museum domes, Rathaus spire and Votivkirche towers in geometry. Reuse the original Staatsoper and palace elevations as facade material. Animate the tram, fountain and park rider from the ride clock. Release each local resource on leaving.
+Follow the road grade from 5 m behind the rider. In normal motion ease toward the landmarks on approach, keeping the road ahead in view, and turn back before passing them. Repeat the view on each lap. Seat the tyres and contact shade on the 40 mm asphalt deck. Lay a single 5.3 km closed ring with cumulative distance for the 14 km class. Share the boulevard mesh across laps. Keep the trams on their own rails with overhead wire, leaving the cycle path open. Use near summer tree crowns and park fences, middle-distance moving trams and fixed monumental facades. Compose the stepped Parliament portico, Athena pedestal, museum domes, Rathaus spire and Votivkirche towers in geometry. Reuse the original Staatsoper and palace elevations as facade material. Animate the tram, fountain and park rider from the ride clock. Release each local resource on leaving.
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
