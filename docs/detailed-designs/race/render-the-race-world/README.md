@@ -2861,6 +2861,8 @@ The 8.725 km session covers 34 full 250 m laps and a final 225 m. Use the same p
 
 Keep the pier rooted in the coast and the bike path independent of the wider pedestrian promenade. Rise and fall by four metres of cumulative climb across 6.95 km. Use concrete joint strips, sand and dune variation, palm silhouettes at three depths, and merged shop fronts. Model the Muscle Beach exercise rigs, skatepark bowl profiles, lifeguard tower ramp and the pier on piles in Blender. Animate skaters along the bowl contours, the busker's strumming arm and the gondolas using the ride clock. Dispose of moving meshes and textures on leaving. Benchmark the market and bowls on the normal race route.
 
+Follow the [Venice rider views](../../../worlds/venice/README.md#rider-views). Frame the weight pen against its concrete barbell, group the arcade around a side street, and sink the pool floors below the coping. Leave sightlines to the art and the water across the path. Beyond the boardwalk, separate the blue huts and the Brooks Avenue tower with open sand. Keep the wheel upright above a continuous pier deck. The cabins swing level as the wheel rotates once every 24 seconds of ride time.
+
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
 | Muscle Beach, 0.14 km | Real 01, 04–05 and games 01, 03 | The lifting platforms and steel exercise frames sit inside the open gym fence. Ocean Front Walk runs beside the bike path. |
