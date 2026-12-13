@@ -1,4 +1,4 @@
-type LandmarkFraming = 'forward' | 'alongside' | 'right';
+type LandmarkFraming = 'forward' | 'alongside' | 'right' | 'left';
 
 interface Point {
   x: number;
@@ -32,15 +32,15 @@ export function roadView(
   // The caldera spans the side of the road, including the dusk view over the shoulder.
   // Close subjects pass beside the rider before the camera returns to the road.
   // Fade the turn before the bearing can wrap behind the camera.
-  const visibility =
-    view === 'alongside' || view === 'right' ? (dot + 0.94) / 0.37 : (dot + 0.2) / 0.6;
+  const visibility = view !== 'forward' ? (dot + 0.94) / 0.37 : (dot + 0.2) / 0.6;
   const forward = view === 'panorama' ? 1 : Math.min(1, Math.max(0, visibility));
   const weight = blend * forward * forward * (3 - 2 * forward);
   if (!weight) return;
-  // Keep small subjects to the right of the jersey. A nearby subject needs
+  // Keep small subjects beside the jersey. A nearby subject needs
   // a larger turn around the rider for the same angle at the camera.
   const bearing = Math.atan2(dx * tz - dz * tx, dx * tx + dz * tz);
-  const offset = view === 'right' ? 0.245 * (1 + Math.min(1, distance / length)) : 0;
+  const side = view === 'right' ? 1 : view === 'left' ? -1 : 0;
+  const offset = side * 0.245 * (1 + Math.min(1, distance / length));
   const angle = (bearing - offset) * weight;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);

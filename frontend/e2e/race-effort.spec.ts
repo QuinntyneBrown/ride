@@ -256,6 +256,7 @@ for (const [, map, , , offset, points] of effortCourses) {
     'songkran',
     'southbeach',
     'stampede',
+    'yosemite',
   ].includes(map.world);
   const raisedView =
     fixedChase ||
@@ -273,13 +274,24 @@ for (const [, map, , , offset, points] of effortCourses) {
         await page.emulateMedia({ reducedMotion: motion });
         const race = await enterCourse(map, 0, { page, api, bluetooth, worldRide });
         const route = await race.routePanel.boundingBox();
-        const shoulders = ['hardknott', 'hoover', 'overseas', 'palouse'].includes(map.world);
+        const shoulders = ['hardknott', 'hoover', 'overseas', 'palouse', 'yosemite'].includes(
+          map.world,
+        );
         const power = shoulders ? await race.power.boundingBox() : null;
         const board = shoulders ? await race.board.boundingBox() : null;
         const approach = await worldRide.coursePose('chaseDistance');
         for (const metres of new Set([0, offset, ...points, map.distanceKm * 1000 - 5])) {
           await worldRide.startAt(metres);
           await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+          if (
+            map.world === 'yosemite' &&
+            motion === 'no-preference' &&
+            [2900, 4820, 9640, 9652, 12740].includes(metres)
+          ) {
+            const eye = await worldRide.coursePose('chaseDistance');
+            expect(eye).not.toBeNull();
+            expect.soft(eye!, 'inside the verge at ' + metres + ' m').toBeLessThanOrEqual(3.5);
+          }
           if (map.world === 'kilauea' && motion === 'no-preference' && metres === 5680) {
             const glow = await worldRide.coursePose('craterGlowX');
             expect(glow).not.toBeNull();
@@ -306,7 +318,8 @@ for (const [, map, , , offset, points] of effortCourses) {
             ((map.world === 'serpentine' && metres === 4522) ||
               (map.world === 'skye' && metres >= 6332 && metres <= 6335) ||
               (map.world === 'songkran' && metres === 9304.5) ||
-              (map.world === 'stampede' && metres === 4552))
+              (map.world === 'stampede' && metres === 4552) ||
+              (map.world === 'yosemite' && (metres === 9640 || metres === 9652)))
           ) {
             const x = await worldRide.coursePose('sideLandmarkX');
             expect(x).not.toBeNull();
@@ -318,6 +331,9 @@ for (const [, map, , , offset, points] of effortCourses) {
             expect.soft(x! * 1024, 'landmark beside the rider').toBeLessThan(standings.x);
             if (map.world === 'skye') {
               expect(await worldRide.coursePose('cascadeArea')).toBeGreaterThanOrEqual(0.015);
+            }
+            if (map.world === 'yosemite') {
+              expect.soft(512 - x! * 1024, 'falls left of the jersey').toBeGreaterThanOrEqual(115);
             }
             if (map.world === 'serpentine' || map.world === 'skye') {
               expect.soft(x! * 1024 - 512, 'clear of the jersey').toBeGreaterThanOrEqual(115);

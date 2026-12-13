@@ -1,3 +1,4 @@
+import { roadView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -31,12 +32,12 @@ import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 const views = [
-  [140, 168, 0, 2],
-  [2900, 3290, -1100, 410],
-  [4820, 4860, 206, 65],
-  [6910, 6955, 48, 0.3],
-  [9640, 9700, -244, 112],
-  [12740, 12950, -1300, 345],
+  [140, 168, 0, 0],
+  [2900, 3290, -1100, 3.5],
+  [4820, 4860, 206, 3.3],
+  [6910, 6955, 48, -0.7],
+  [9640, 9700, -201, 3.7],
+  [12740, 12950, -1300, 3.4],
 ] as const;
 export class YosemiteFalls {
   readonly root = new Group();
@@ -268,25 +269,26 @@ export class YosemiteFalls {
       if (gap > 48) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (48 - gap) / 24);
-      const back = 5.0;
-      camera.x += (r.x - (back * dx) / len - camera.x) * w;
-      camera.z += (r.z - (back * dz) / len - camera.z) * w;
-      const height = 2.65;
-      camera.y += (r.y + height - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y +=
-        (r.y +
-          height -
-          0.79 +
-          ((14 + back) * (p.y + lift - r.y - height)) / (len + back) -
-          ahead.y) *
-        w;
+      const t = Math.min(1, (48 - gap) / 24);
+      // Stay inside the 3.5 m verge on the side views. Lower the eye as it
+      // turns so that the granite can rise above the rider without hiding the wheels.
+      const side = lane !== 0;
+      roadView(
+        camera,
+        ahead,
+        r,
+        p.x,
+        p.z,
+        t * t * (3 - 2 * t),
+        side ? -0.92 : 0,
+        lift,
+        side ? 3.4 : 4.45,
+        lane < 0 ? 'left' : side ? 'right' : 'forward',
+      );
     }
+  }
+  get sideLandmark() {
+    return this.course.place(9700, -201, this.target);
   }
   report() {
     return this.poses;
