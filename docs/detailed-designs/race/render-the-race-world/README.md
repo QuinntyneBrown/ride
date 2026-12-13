@@ -2991,6 +2991,8 @@ Place the granite landmarks as separate, grounded masses rather than a single pi
 
 Keep the chase camera behind the rider at all six stops. Ease the view around the bike toward each landmark and look forward to the lit carvings on the return lane. Use a short sightline on each 10 m radius turn and maintain the follow distance along the chord. With reduced motion, skip the landmark turns. Check both modes on the approach, apex and exit.
 
+Bake cool deck shade into the ice vertices at all three crossings. Instance clothing, blades and soft contact shade separately. Align the lowest blade corner to the ice through each push.
+
 Model one winding, level canal corridor with two racing directions and smooth connecting turns. The class covers 17.35 km, returning through the same landmarks. Build the walls, snowbanks, stairs, bridge supports and warming huts once. A scratched ice material receives cold reflected light. Use original bare tree, skyline and sculpture textures. Anchor the snow and ice artworks to separate modeled plinths, with the ice gallery shaded under a canopy. Animate the skaters’ pushes, the festival flags and light colour using the ride clock. Batch repeated trees and canal sections, reduce detail on low, and release all scene resources on exit. Pair the six views at matching chainage and stage. Record 60-second moving submitted-frame samples after warm-up.
 
 | Rider view | References | What the rider sees |

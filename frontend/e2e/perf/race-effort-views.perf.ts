@@ -53,10 +53,7 @@ for (const [issue, map, busySecond, folder, offset] of effortCourses) {
         // Keep the fake bike live through each whole-second race update.
         for (let second = 1; second <= map.plan.segments[0]!.duration + 1; second++) {
           const working = second > map.plan.segments[0]!.duration;
-          await bluetooth.notify(
-            ECHELON_NOTIFY,
-            workoutFrame(working ? workRpm : warmupRpm),
-          );
+          await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(working ? workRpm : warmupRpm));
           await page.clock.fastForward(1000);
           if (second === busySecond) {
             if (offset) await worldRide.startAt(offset);
