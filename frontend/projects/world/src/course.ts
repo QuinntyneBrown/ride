@@ -422,6 +422,8 @@ const paving = new Map<string, Paving>([
   ['serpentine', 0.09],
   ['sevensisters', 0.095],
   ['sfhills', 0.1],
+  ['winterlude', 0.041],
+  ['yosemite', 0.055],
 ]);
 
 /** The road of a course, asked by the ride's clock and by metres along it. */

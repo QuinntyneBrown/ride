@@ -36,6 +36,8 @@ import {
   serpentineCourseMap,
   sevenSistersCourseMap,
   sfhillsCourseMap,
+  winterludeOttawaCourseMap,
+  yosemiteValleyCourseMap,
   zoncolanOvaroCourseMap,
 } from './fixtures/course';
 import { prairieCourseMap } from './fixtures/race-effort';
@@ -45,6 +47,24 @@ import { expect, test } from './fixtures/test';
 // Check the actual rider and projected strip against the surface heights in the
 // course meshes, in millimetres above the route used to calculate grade.
 for (const [map, samples] of [
+  [
+    winterludeOttawaCourseMap,
+    [
+      [140, 41],
+      [2292, 41],
+      [4120, 41],
+      [7740, 41],
+      [11340, 41],
+    ],
+  ],
+  [
+    yosemiteValleyCourseMap,
+    [
+      [140, 55],
+      [2900, 55],
+      [9640, 55],
+    ],
+  ],
   [
     edinburghCourseMap,
     [

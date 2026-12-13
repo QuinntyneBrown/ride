@@ -1,11 +1,16 @@
 // L2-166 AC27. The bike can rock under the rider without tipping the head on each frame.
-import { brickyardCourseMap, yosemiteValleyCourseMap } from './fixtures/course';
+import {
+  brickyardCourseMap,
+  winterludeOttawaCourseMap,
+  yosemiteValleyCourseMap,
+} from './fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from './fixtures/echelon';
 import { startRace, stepUntil } from './fixtures/race';
 import { expect, test } from './fixtures/test';
 
 for (const [course, from] of [
   [yosemiteValleyCourseMap, 140],
+  [winterludeOttawaCourseMap, 4120],
   [brickyardCourseMap, 725],
 ] as const) {
   test(`${course.name} keeps the helmet level when pedalling stops`, async ({
@@ -29,7 +34,8 @@ for (const [course, from] of [
     });
     await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
     await bluetooth.notify(ECHELON_NOTIFY, resistanceFrame(14));
-    for (const rpm of [80, 90, 0]) {
+    expect(await race.cadenceContrast()).toBeGreaterThanOrEqual(4.5);
+    for (const rpm of [80, 85, 90, 100, 0]) {
       await bluetooth.notify(ECHELON_NOTIFY, workoutFrame(rpm));
       await page.clock.runFor(128);
       const first = await worldRide.courseBike();
@@ -41,6 +47,16 @@ for (const [course, from] of [
         const tau = 2 * Math.PI;
         const turns = (bike.crankRadians - first.crankRadians + tau * 2) / tau;
         expect(turns % 1).toBeCloseTo(((rpm * i * 0.128) / 60) % 1, 2);
+        const pitch = -0.22 - 0.2 * Math.cos(bike.crankRadians - 0.5);
+        const ankle =
+          0.09 -
+          0.1725 * Math.sin(bike.crankRadians) +
+          0.085 * Math.sin(pitch) +
+          0.115 * Math.cos(pitch);
+        expect(Math.abs(bike.ankleZ - ankle)).toBeLessThan(0.004);
+        const slip = bike.wheelRadians - first.wheelRadians - (bike.metres - first.metres) / 0.34;
+        expect(Math.atan2(Math.sin(slip), Math.cos(slip))).toBeCloseTo(0, 4);
+        expect(Math.abs(bike.lean)).toBeLessThan(0.35);
         const tilt = await worldRide.coursePose('helmetTilt');
         expect(tilt).not.toBeNull();
         expect(tilt).toBeLessThan(0.25);
