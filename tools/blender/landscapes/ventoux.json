@@ -1,0 +1,9 @@
+{
+  "light": "alpine",
+  "side": "both",
+  "models": [
+    "granite",
+    "chevron",
+    "tussock"
+  ]
+}
