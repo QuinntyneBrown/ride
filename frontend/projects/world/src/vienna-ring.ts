@@ -4,6 +4,8 @@ import {
   Color,
   DoubleSide,
   Group,
+  InstancedMesh,
+  Object3D,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
@@ -14,7 +16,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, positionWorld, smoothstep, sin } from 'three/tsl';
+import { color, mix, positionWorld, smoothstep, sin, uv as surfaceUV } from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 import { gradeView } from './road-view';
@@ -33,9 +35,10 @@ export class ViennaRing {
   readonly root = new Group();
   readonly materials: Record<string, MeshBasicMaterial | MeshBasicNodeMaterial>;
   private readonly geo = new Set<BufferGeometry>();
-  private readonly local: MeshBasicMaterial[] = [];
+  private readonly local: (MeshBasicMaterial | MeshBasicNodeMaterial)[] = [];
   private readonly tram = new Group();
-  private readonly jets: Mesh[] = [];
+  private readonly jets: Object3D[] = [];
+  private readonly water: InstancedMesh;
   private readonly cyclist: SceneRider;
   private readonly target = place();
   private readonly point = place();
@@ -114,24 +117,21 @@ export class ViennaRing {
     };
     const block = new BoxGeometry();
     this.geo.add(block);
-    const red = paint(0xaa3933),
-      roof = paint(0xc6c0b2),
-      window = paint(0x5b7074),
-      black = paint(0x383a3d);
-    const box = (
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      l: number,
-      mat: MeshBasicMaterial,
-    ) => {
-      const m = new Mesh(block, mat);
-      m.scale.set(w, h, l);
-      m.position.set(x, y, z);
-      this.tram.add(m);
-      return m;
+    const shell = paint(0xffffff);
+    const panels = new InstancedMesh(block, shell, 16);
+    const part = new Object3D();
+    const red = new Color(0xaa3933),
+      roof = new Color(0xc6c0b2),
+      window = new Color(0x5b7074),
+      black = new Color(0x383a3d);
+    panels.count = 0;
+    this.tram.add(panels);
+    const box = (x: number, y: number, z: number, w: number, h: number, l: number, tint: Color) => {
+      part.scale.set(w, h, l);
+      part.position.set(x, y, z);
+      part.updateMatrix();
+      panels.setMatrixAt(panels.count, part.matrix);
+      panels.setColorAt(panels.count++, tint);
     };
     for (const centre of [-7.9, 0, 7.9]) {
       box(0, 1, centre, 2.52, 1.12, 7.66, red);
@@ -156,19 +156,35 @@ export class ViennaRing {
       for (const x of [-0.87, 0.87]) box(x, 1.12, sign * 11.84, 0.26, 0.23, 0.18, roof);
     }
     box(0, 3.01, 6, 0.13, 0.16, 2.3, black);
+    const patch = new PlaneGeometry(3.8, 26).rotateX(-Math.PI / 2).translate(0, 0.014, 0);
+    this.geo.add(patch);
+    const shadow = new MeshBasicNodeMaterial({
+      color: 0x1c1a25,
+      transparent: true,
+      depthWrite: false,
+    });
+    const edge = surfaceUV().sub(0.5).abs();
+    shadow.opacityNode = edge.x
+      .smoothstep(0.26, 0.5)
+      .oneMinus()
+      .mul(edge.y.smoothstep(0.42, 0.5).oneMinus())
+      .mul(0.68);
+    this.local.push(shadow);
+    this.tram.add(new Mesh(patch, shadow));
     this.root.add(this.tram);
     const spray = new CylinderGeometry(0.049, 0.1, 1, 6);
     spray.translate(0, 0.5, 0);
     this.geo.add(spray);
     const aqua = paint(0xc3ded9);
+    this.water = new InstancedMesh(spray, aqua, 10);
+    this.root.add(this.water);
     const basin = course.place(2053, -17.2, this.point);
     for (let j = 0; j < 10; j++) {
-      const jet = new Mesh(spray, aqua),
+      const jet = new Object3D(),
         a = (j * Math.PI) / 5;
       jet.position.set(basin.x + 2.5 * Math.cos(a), basin.y + 0.8, basin.z + 2.5 * Math.sin(a));
       jet.rotation.z = 0.17 * Math.cos(a);
       jet.rotation.x = 0.17 * Math.sin(a);
-      this.root.add(jet);
       this.jets.push(jet);
     }
     this.cyclist = kit.make(new Color(0x335d77), 4);
@@ -183,8 +199,13 @@ export class ViennaRing {
     this.tram.position.set(p.x, p.y + 0.06, p.z);
     this.tram.rotation.set(p.pitch, p.heading, 0, 'YXZ');
     this.poses.tramTravel = p.x;
-    for (const [i, m] of this.jets.entries())
+    for (let i = 0; i < this.jets.length; i++) {
+      const m = this.jets[i]!;
       m.scale.y = 1.15 + 0.41 * Math.sin(t * 3.3 + i * 0.61);
+      m.updateMatrix();
+      this.water.setMatrixAt(i, m.matrix);
+    }
+    this.water.instanceMatrix.needsUpdate = true;
     this.poses.jetHeight = this.jets[0]!.scale.y;
     this.cyclist.group.visible = lap > 4350 && lap < 5050;
     if (this.cyclist.group.visible) {
@@ -204,6 +225,9 @@ export class ViennaRing {
     return this.poses;
   }
   dispose() {
+    this.root.traverse((child) => {
+      if (child instanceof InstancedMesh) child.dispose();
+    });
     this.root.clear();
     this.kit.dispose();
     this.plain.dispose();

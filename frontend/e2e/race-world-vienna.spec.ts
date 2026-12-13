@@ -67,3 +67,33 @@ test.describe('Vienna on a touch tablet', () => {
     }
   });
 });
+
+test('Vienna tram and fountain stay within the Low draw budget and hold for reduced motion', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(viennaRingCourseMap, 0, { api, bluetooth, page, worldRide });
+  for (const metres of [0, 140, 1900, 2020, 2465, 3035]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    const calls = await worldRide.coursePose('drawCalls');
+    expect(calls).toBeGreaterThan(0);
+    expect.soft(calls, 'draws at ' + metres).toBeLessThan(100);
+    const pose = () =>
+      Promise.all(
+        ['tramTravel', 'jetHeight', 'pedalAngle'].map((part) => worldRide.coursePose(part)),
+      );
+    const stopped = await pose();
+    expect(stopped).not.toContain(null);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    expect(await pose()).toEqual(stopped);
+  }
+});
