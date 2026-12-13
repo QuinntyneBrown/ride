@@ -1,0 +1,10 @@
+{
+  "light": "night",
+  "side": "both",
+  "models": [
+    "neon",
+    "boulevard",
+    "planter"
+  ],
+  "lap": 4075
+}
