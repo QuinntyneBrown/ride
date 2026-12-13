@@ -1,0 +1,13 @@
+{
+  "light": "mist",
+  "side": "right",
+  "models": [
+    "raceflags",
+    "chevron"
+  ],
+  "lap": 5543.75,
+  "widths": [
+    13.7,
+    13.7
+  ]
+}
