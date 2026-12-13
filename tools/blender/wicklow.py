@@ -1,6 +1,6 @@
 """The R756 over Wicklow Gap, from the Hollywood approach toward Laragh."""
 import math
-from arenberg import beam
+from wicklow_landmarks import hollywood, intake, glendalough
 from iten_landmarks import site, pictured, picture
 from worldkit import Painted, lin
 
@@ -133,21 +133,13 @@ def scenery(k):
         art.face((lane(i,-2),lane(i+1,-2),lane(i+1,2),lane(i,2)),(road,)*4)
     pool(14870,-150,432,104,145,.14,.9)
     at,h=site(k,14951,-40);base=ground(14951,-40)-elevation(14951)
-    art.tube(at(0,0,base),2.83,2.12,25.5,stone,light,14,cap=stone)
-    for n in range(16):
-        a=n*math.tau/16;b=(n+1)*math.tau/16
-        for j in range(5):
-            z=j*5.1;e=z+5.1;r=2.86-.71*z/25.5;s=2.86-.71*e/25.5
-            p=[at(rad*math.cos(t),rad*math.sin(t),base+height) for t,rad,height in ((a,r,z),(b,r,z),(b,s,e),(a,s,e))]
-            patch(rock,p,(0,0,1,1))
-    art.tube(at(0,0,base+25.5),2.4,.12,4.9,slate,stone,12)
-    for z in (4,12.5,21,23):art.box(at(0,2.20,base+z),(.58,.25,1.39),h,iron)
+    glendalough(k,art,base)
     for d in range(14440,15260,19):
         v=-278-11*math.sin(d/61);tree,h=site(k,d,v)
         basez=ground(d,v)-elevation(d)
         sprite(plants,lambda x,y,z:tree(x,y,z+basez),7.8,13.1,(.75,0,1,1))
-    for u,v in ((7,-5),(-8,-7)):
-        art.box(at(u,v,base),(6.5,4.1,3.2),h,stone);art.roof(at(u,v,base+3.2),6.7,4.2,1.85,h,slate)
+    hollywood(k,art)
+    intake(k,art)
     # Original race chalk and the bilingual summit/route signs.
     for j,d in enumerate((164,5970,8689,10176,14380)):
         at,h=site(k,d,-4.1);art.tube(at(0,0,-.23),.061,.061,2.3,iron,iron,7)
