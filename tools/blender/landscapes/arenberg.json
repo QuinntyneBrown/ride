@@ -1,0 +1,10 @@
+{
+  "light": "mist",
+  "side": "both",
+  "models": [
+    "fern",
+    "oak",
+    "birch",
+    "raceflags"
+  ]
+}
