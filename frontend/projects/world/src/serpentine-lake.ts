@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   CatmullRomCurve3,
@@ -329,17 +330,23 @@ export class SerpentineLake {
       t.y = boat.y - 2.4;
     }
     // Follow the bird flock on the near water and the arch span across the rider's bank.
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      dist = Math.max(1, Math.hypot(dx, dz));
     const u = Math.min(1, (63 - Math.abs(metres - v[0])) / 28),
       w = u * u * (3 - 2 * u);
-    camera.x += (r.x - (4.8 * dx) / dist - camera.x) * w;
-    camera.z += (r.z - (4.8 * dz) / dist - camera.z) * w;
-    camera.y += (r.y + (v[0] === 3040 ? 3.2 : 2.25) - camera.y) * w;
-    ahead.x += (r.x + (14 * dx) / dist - ahead.x) * w;
-    ahead.z += (r.z + (14 * dz) / dist - ahead.z) * w;
-    ahead.y += (r.y + 1.55 + (18.8 * (t.y + v[3] - r.y - 2.25)) / (dist + 4.8) - ahead.y) * w;
+    aimAtLandmark(
+      camera,
+      ahead,
+      r,
+      t,
+      w,
+      v[3],
+      v[0] === 3040 ? 3.2 : 2.25,
+      4.8,
+      18.8,
+      v[0] === 4510 ? 'right' : 'forward',
+    );
+  }
+  get sideLandmark() {
+    return this.rowboats[0]!.group.position;
   }
   report() {
     return this.data;

@@ -32,3 +32,17 @@ Fixes to how the road bends and climbs here (L2-101 AC6, L2-110 AC9), from the s
 | Capture | Fix |
 | --- | --- |
 | [059 · The paint lies on Ocean Drive's rise](bend-059-paint-on-ocean-drive.jpg) | The words painted on Ocean Drive (CHASE IT, VAMOS) were laid level, so where the road rises 4% over an effort the far end of each word sank into the tarmac. They now lie along the slope, and the props behind the rider stand on the road there instead of at the height under the rider. |
+
+## Rider and camera review (#2606)
+
+The wheel disappeared behind the interval panel during the turn to the beachwalk. The revised view keeps the bike visible below the palms as the sun rises over the ocean. The crank tests covered 85 and 95 rpm.
+
+Compare the [course brief](../../worlds/southbeach/README.md), [credited photographs and game views](../../worlds/southbeach/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=3vNWy9pS7OY). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2606-before-opening.jpg) | [After](2606-after-opening.jpg) |
+| Busy section near 4,010 m | [Before](2606-before-busy.jpg) | [After](2606-after-busy.jpg) |
+| First work interval | [Before](2606-before-effort.jpg) | [After](2606-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   CanvasTexture,
   DoubleSide,
@@ -14,6 +15,7 @@ import {
   TextureLoader,
   type Texture,
   type Vector3,
+  type PerspectiveCamera,
 } from 'three/webgpu';
 import {
   color,
@@ -262,17 +264,53 @@ export class SkyeGlen {
       if (gap > 61) continue;
       const r = this.course.place(metres, 0, this.rider),
         p = this.course.place(to, side, this.target);
-      const dx = p.x - r.x,
-        dz = p.z - r.z,
-        len = Math.max(1, Math.hypot(dx, dz)),
-        w = Math.min(1, (61 - gap) / 27);
-      camera.x += (r.x - (4.8 * dx) / len - camera.x) * w;
-      camera.z += (r.z - (4.8 * dz) / len - camera.z) * w;
-      camera.y += (r.y + 2.35 - camera.y) * w;
-      ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-      ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-      ahead.y += (r.y + 1.55 + (18.8 * (p.y + lift - r.y - 2.35)) / (len + 4.8) - ahead.y) * w;
+      const w = Math.min(1, (61 - gap) / 27);
+      aimAtLandmark(
+        camera,
+        ahead,
+        r,
+        p,
+        w,
+        lift,
+        at === 6320 ? 3.25 : 2.35,
+        4.8,
+        18.8,
+        at === 6320 ? 'right' : 'forward',
+      );
     }
+  }
+  /** Fraction of the pinned view occupied by the water, including foreshortening. */
+  projectedArea(mesh: Mesh, camera: PerspectiveCamera, point: Vector3) {
+    const { index, attributes } = mesh.geometry;
+    const positions = attributes['position']!;
+    const count = index?.count ?? positions.count;
+    let area = 0;
+    for (let i = 0; i < count; i += 3) {
+      let x = 0,
+        y = 0,
+        dx = 0,
+        dy = 0;
+      for (let j = 0; j < 3; j++) {
+        point
+          .fromBufferAttribute(positions, index?.getX(i + j) ?? i + j)
+          .applyMatrix4(mesh.matrixWorld)
+          .project(camera);
+        if (Math.abs(point.z) > 1) break;
+        if (j === 0) {
+          x = point.x;
+          y = point.y;
+        } else if (j === 1) {
+          dx = point.x - x;
+          dy = point.y - y;
+        }
+        // The normalised viewport spans two units in each dimension.
+        else area += Math.abs(dx * (point.y - y) - dy * (point.x - x)) / 8;
+      }
+    }
+    return area;
+  }
+  get sideLandmark() {
+    return this.target;
   }
   report() {
     return this.state;

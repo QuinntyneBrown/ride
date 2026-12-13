@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | Fairy Pools and gabbro ridge | 6040 m | 0.12 km to 0.95 km | 120.70 | 120.00 | 9.8 ms | 21.1 ms | 87 |
 
 Reproduce from the frontend workspace with `npm run perf -- skye-tablet --headed`.
+
+## Rider and camera review (#2604)
+
+The first camera change lost the Fairy Pools. When the camera held the falls in view, the original slope turned edge-on beside the rider. The rebuilt cascade faces across the burn and drops into a separate pool surface between rock outcrops. The camera leaves room to the right of the bike. Checks cover each metre from 6,332 through 6,335 m and the moving water on pause and resume.
+
+Compare the [course brief](../../worlds/skye/README.md), [credited photographs and game views](../../worlds/skye/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=xQ_IQS3VKjA). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2604-before-opening.jpg) | [After](2604-after-opening.jpg) |
+| Busy section near 6,320 m | [Before](2604-before-busy.jpg) | [After](2604-after-busy.jpg) |
+| First work interval | [Before](2604-before-effort.jpg) | [After](2604-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.

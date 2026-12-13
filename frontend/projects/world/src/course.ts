@@ -417,6 +417,11 @@ const paving = new Map<string, Paving>([
   ['saguaro', 0.1],
   ['sambadrome', 0.1],
   ['santamonica', 0.08],
+  ['seapoint', 0.12],
+  ['sella', crown(0.11, 0.06, 3.85)],
+  ['serpentine', 0.09],
+  ['sevensisters', 0.095],
+  ['sfhills', 0.1],
 ]);
 
 /** The road of a course, asked by the ride's clock and by metres along it. */

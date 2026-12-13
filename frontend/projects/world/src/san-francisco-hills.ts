@@ -1,3 +1,4 @@
+import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   CanvasTexture,
@@ -312,17 +313,9 @@ export class SanFranciscoHills {
       site.z += -Math.cos(heading) * depth + Math.sin(heading) * offset;
       site.y = telegraph ? 111 : 20;
     }
-    const dx = site.x - r.x,
-      dz = site.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
     const u = Math.min(1, (66 - Math.abs(view[0] - metres)) / 28),
       w = u * u * (3 - 2 * u);
-    camera.x += (r.x - (5.1 * dx) / len - camera.x) * w;
-    camera.z += (r.z - (5.1 * dz) / len - camera.z) * w;
-    camera.y += (r.y + 2.58 - camera.y) * w;
-    ahead.x += (r.x + (14 * dx) / len - ahead.x) * w;
-    ahead.z += (r.z + (14 * dz) / len - ahead.z) * w;
-    ahead.y += (r.y + 1.75 + (19.1 * (site.y + view[3] - r.y - 2.58)) / (len + 5.1) - ahead.y) * w;
+    aimAtLandmark(camera, ahead, r, site, w, view[3], 2.58, 5.1, 19.1);
   }
   report() {
     return this.state;

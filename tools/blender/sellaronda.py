@@ -100,6 +100,22 @@ def lay_centre_line(course: dict, theme: dict | None = None):
         xs.append(pts_scaled[cursor][0] + (pts_scaled[cursor + 1][0] - pts_scaled[cursor][0]) * t_lerp)
         ys.append(pts_scaled[cursor][1] + (pts_scaled[cursor + 1][1] - pts_scaled[cursor][1]) * t_lerp)
 
+    # The loop eases to a standstill outside the timed ride. Sampling those
+    # repeated points piled the barriers up at each line, and the first bend
+    # doubled back through the crowd. Continue each straight at one STEP per
+    # sample so the grid, chase camera and finish arch have clear approaches.
+    for anchor, direction, limit in (
+        (round((LEAD_IN + 52.0) / STEP), -1, -1),
+        (math.floor((LEAD_IN + length) / STEP), 1, n_samples),
+    ):
+        dx = xs[anchor] - xs[anchor - direction]
+        dy = ys[anchor] - ys[anchor - direction]
+        scale = STEP / math.hypot(dx, dy)
+        for i in range(anchor + direction, limit, direction):
+            offset = abs(i - anchor) * scale
+            xs[i] = xs[anchor] + dx * offset
+            ys[i] = ys[anchor] + dy * offset
+
     hs, curv = [], []
     for i in range(n_samples):
         i0, i1 = max(0, i - 1), min(n_samples - 1, i + 1)

@@ -23,3 +23,17 @@ Headed Chromium 159.0.8154.6 on Apple M5 Pro, 1024 × 768 at DPR 1, Low/WebGL 2,
 | water fight and food stalls | 9100 m | 0.12 km to 0.95 km | 120.12 | 120.00 | 9.7 ms | 18.6 ms | 71 |
 
 Reproduce from the frontend workspace with `npm run perf -- songkran-tablet --headed`.
+
+## Rider and camera review (#2605)
+
+The first adjustment lost the water fight along Khao San Road as the cyclist passed. The new check includes the fourth pass at 9,304.5 m as well as the first lap. The camera keeps the action clear of the side panels.
+
+Compare the [course brief](../../worlds/songkran/README.md), [credited photographs and game views](../../worlds/songkran/SOURCES.md) and three preview frames from [reference footage](https://www.youtube.com/watch?v=TQGiwFwswCY). The footage previews provided context for the stills. The game views informed the space around the cyclist.
+
+| Race moment | Before review | After review |
+| --- | --- | --- |
+| Starting grid | [Before](2605-before-opening.jpg) | [After](2605-after-opening.jpg) |
+| Busy section near 9,292.5 m | [Before](2605-before-busy.jpg) | [After](2605-after-busy.jpg) |
+| First work interval | [Before](2605-before-effort.jpg) | [After](2605-after-effort.jpg) |
+
+[Camera settings, shared cyclist checks and control tests](../race-effort.md) apply to these views.
