@@ -89,6 +89,7 @@ export async function renderTextures({ sources, textures }) {
     ctx.drawImage(img, 0, 0);
     const id = ctx.getImageData(0, 0, w, h);
     const d = id.data;
+    if (key === 'alpha') return c;
     if (key === 'white-matte') {
       // Remove the white matte both outside and within the tree. Undo its
       // contribution in partly covered pixels before the atlas is filtered.
@@ -260,7 +261,7 @@ export async function renderTextures({ sources, textures }) {
     const ctx = result.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     for (const { source, key, cells, padding = 2, boundaries } of layers) {
-      if (!['border', 'border-and-gaps', 'interior-sky', 'white-matte'].includes(key))
+      if (!['alpha', 'border', 'border-and-gaps', 'interior-sky', 'white-matte'].includes(key))
         throw Error('Unknown keying mode: ' + key);
       const cutout = keyWhiteBackground(images[source], key);
       const bands = boundaries

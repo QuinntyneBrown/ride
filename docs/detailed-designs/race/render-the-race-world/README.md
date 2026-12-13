@@ -1834,12 +1834,14 @@ Keep the crest of Waimea’s swell below the highway and give Pipeline a curling
 
 ## Notting Hill Carnival (#2176)
 
+For #2664 keep the three horizontal UV cells in LondonMas and the four in CarnivalPavements. Pad the feathered backpieces and flag-waving crowd with transparent pixels. Retain three distinct groups of London onlookers between flags. Keep the dancers, steel pan float and smoke on the ride clock, with their positions fixed under reduced motion.
+
 Place the London streetscape around the original ten-degree bends over 150 metres. The avenue’s street trees, stucco bays, railings and concrete flyover establish London before the carnival artists and floats enter view. Preserve the complete GCN Quick HIIT Workout.
 
 | Rider view | References | Design |
 | --- | --- | --- |
 | Ladbroke Grove, 0.08 km | Real 01, 04, 13 and 15. Games 01, 03 and 04. | Plane trees frame a broad curve between London terraces. Kerbside crowds leave an open riding line through the August street party. |
-| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | Red and gold plumes turn beside turquoise and magenta wings. Riders pass between the edge of the band and the crowd barriers. |
+| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | Red and gold plumes turn beside turquoise and coral wings. Riders pass between the edge of the band and the crowd barriers. |
 | Corner sound system, 2.13 km | Real 01–04, 09 and 10. Games 02 and 05. | A stack of bass bins and horns faces Ladbroke Grove from the corner. Caribbean flags hang from the balconies and spectators film from the kerb. |
 | Steel pan float, 3.09 km | Real 03, 09–11. Games 02 and 03. | A flatbed carries polished steel pans on racks, players and overhead bunting through pastel terraces. Confetti and powder mark the road below. |
 | Westway flyover, 4.37 km | Real 01, 04, 13 and 15. Games 01 and 05. | The broad concrete deck crosses above the road on paired supports. The riders move from August sun into its shade and back out to the procession. |
