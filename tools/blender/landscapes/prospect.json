@@ -1,0 +1,11 @@
+{
+  "light": "harvest",
+  "side": "both",
+  "models": [
+    "oak",
+    "lantern",
+    "fern",
+    "bench"
+  ],
+  "lap": 6200
+}
