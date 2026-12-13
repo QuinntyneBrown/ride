@@ -38,6 +38,10 @@ it('marks both shoulders and keeps the Wicklow landmarks clear of the ground', a
     expect.soft(roof(140, 1, side * 2.81, 0.17)).toBeGreaterThan(course.place(141).y + 0.03);
   }
   expect.soft(roof(10172, 0, 13, 1.7)).toBeGreaterThan(course.place(10172).y + 1);
+  // The remains of the Old Hero office rise above the descending moor.
+  expect.soft(roof(12085, 0, -13, 3)).toBeGreaterThan(course.place(12085).y + 1.5);
+  // The far bank rises above the lake.
+  expect.soft(roof(14951, 0, -300, 32)).toBeGreaterThan(190);
   const farm = course.place(174);
   expect.soft(roof(174, 0, 12, 2)).toBeGreaterThan(farm.y + 4);
   expect.soft(roof(8680, 109, 90, 7)).toBeGreaterThan(455 + 8);

@@ -35,6 +35,15 @@ def hollywood(k, art):
         art.box(at(-6.53, s*1.4, 1.55), (.1, 1, 1.48), h, glass)
         art.box(at(-6.6, s*1.4, 2.26), (.1, 1.02, .08), h, lime)
 
+    # The outline of the old forge around the first window.
+    def arch(a,r):
+        return at(-5+r*math.cos(a), -2.92, 2.29+r*math.sin(a))
+
+    for j in range(15):
+        a, b = (j-2)*math.pi/11, (j-1)*math.pi/11
+        tint = slate if j%2 else lin(0x948C81)
+        art.face((arch(a,1.02),arch(a,1.27),arch(b,1.27),arch(b,1.02)), (tint,)*4)
+
 
 def intake(k, art):
     # The access truss ends at a separate cylinder rising out of the water.
@@ -160,3 +169,76 @@ def boundaries(k, art):
         for z in (-.2,.13,.46,.79,1.12):
             art.box(at(0,0,z), (3.5,.085,.073), h, red)
         beam(art,at(-1.62,0,-.2),at(1.62,0,1.12),.096,red)
+
+
+def mining_valley(k, art, ground, elevation):
+    # Glendasan. The Old Hero yard is downhill of the R756, the three
+    # lobes of pale spoil at Foxrock on the opposite side.
+    at, h = site(k, 12085, -13)
+    stone = [lin(c) for c in (0x968D7E, 0x7A746D, 0xB3AC9E, 0x767364)]
+    art.box(at(0,-2,-8), (24,13,7.5), h, stone[0], foot=.25)
+
+    def rubble(x,y,turn,heights):
+        for i, count in enumerate(heights):
+            for j in range(count):
+                offset = i + .2*(j%2)
+                xx, yy = x+offset*math.cos(turn), y+offset*math.sin(turn)
+                art.box(at(xx,yy,-.55+.48*j), (1.06,.85,.53),
+                        h+turn+k.rng.uniform(-.075,.075), k.rng.choice(stone))
+
+    # Roofless office with lintel, return wall, open yard and low enclosure.
+    rubble(-3,0,0,[7,8,7,7,8,7,4,2])
+    rubble(-3,-4,0,[4,5,5,5,4,3,2])
+    rubble(-3,-3.5,math.pi/2,[7,6,0,0,6])
+    art.box(at(-3,-1.15,2.2),(.93,3,.59),h,stone[2])
+    rubble(3,-3,math.pi/2,[2,2,2,4,3,3,2,1])
+    rubble(-9,-5,0,[3,2,1,2,1,1])
+    rubble(-9,-4,math.pi/2,[2,2,1,1,2,2,2,1])
+    for _ in range(38):
+        x, y = k.rng.uniform(-11,11), k.rng.uniform(-8,4)
+        art.box(at(x,y,-.65),(.57,.66,k.rng.uniform(.19,.73)), h+x, k.rng.choice(stone))
+
+    for j in range(3):
+        v = 25+j*20
+        d = 12092+j*4
+        heap, _ = site(k,d,v)
+        z = ground(d,v)-elevation(d)
+        for i in range(14):
+            def point(t,r,dz):
+                a = t*math.tau/14
+                return heap(12*r*math.cos(a), 9*r*math.sin(a), z+dz)
+            art.face((point(i,1.2,-3), point(i+1,1.2,-3), point(i+1,.24,4), point(i,.24,4)),
+                     (stone[1],stone[1],stone[2],stone[2]))
+            art.face((point(i,.24,4),point(i+1,.24,4),heap(0,0,z+4.35)), (stone[2],)*3)
+        for _ in range(24):
+            x, y = k.rng.uniform(-7,7), k.rng.uniform(-10,-6)
+            art.box(heap(x,y,z-4), (1.55,1.6,k.rng.uniform(2.5,4.7)), h+x, k.rng.choice(stone))
+
+
+def pilgrim_posts(k, art, ground, elevation):
+    # St Kevin's Way crosses the mountain road in several places.
+    wood, gold = lin(0x292621), lin(0xFFB918)
+    for d, v in ((151,-4.1),(603,4),(3035,-4.6),(6273,4.3),(10158,4.25),(12067,-4.4),(14889,4.4)):
+        at, h = site(k,d,v)
+        base = ground(d,v)-elevation(d)
+        art.box(at(0,0,base-.45), (.22,.27,1.96), h, wood)
+        def mark(x,y):
+            return at(-.114,x,base+1.15+y)
+
+        art.face((mark(-.10,.10),mark(0,.28),mark(.1,.10)),(gold,)*3)
+        art.box(at(-.119,0,base+1.11),(.02,.05,.17),h,gold)
+        art.box(at(-.12,-.08,base+.67),(.02,.021,.29),h,gold)
+        art.face((mark(-.062,-.47),mark(.024,-.24),mark(.086,-.47)),(gold,)*3)
+        art.box(at(-.126,.024,base+.925),(.02,.056,.059),h,gold)
+
+
+def hummock(art, x, y, z, radius, rng):
+    # A raised lip of moss. Small seed heads stand above the sedge.
+    peat, moss, grass, seed = map(lin,(0x382920,0x888134,0xB7A155,0xFFFBE2))
+    art.tube((x,y,z-.68), 1.8*radius, .55*radius, .89, peat, moss, 7, cap=moss)
+    for i in range(3):
+        a = i*math.tau/3
+        u, v = x+math.cos(a)*.18, y+math.sin(a)*.18
+        tip = z+rng.uniform(.52,.72)
+        art.face(((x,y-.03,z+.19),(u,v,tip),(x,y+.03,z+.19)),(moss,grass,moss))
+        art.tube((u,v,tip-.02), .042, .061, .103, seed, seed, 5, cap=seed)
