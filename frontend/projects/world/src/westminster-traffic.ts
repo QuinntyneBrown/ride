@@ -1,6 +1,8 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gradeView } from './road-view';
 import {
   BoxGeometry,
+  Float32BufferAttribute,
   DoubleSide,
   Group,
   Mesh,
@@ -18,7 +20,7 @@ import {
   Vector3,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, uniform } from 'three/tsl';
+import { color, mix, positionWorld, sin, smoothstep, uniform, uv as surfaceUV } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
@@ -36,18 +38,21 @@ export class WestminsterTraffic {
   readonly root = new Group();
   readonly materials: Record<string, MeshBasicMaterial | MeshBasicNodeMaterial>;
   private readonly geometries: BufferGeometry[] = [];
-  private readonly paint: MeshBasicMaterial[] = [];
+  private readonly paint: (MeshBasicMaterial | MeshBasicNodeMaterial)[] = [];
   private readonly time = uniform(0);
   private readonly point = place();
   private readonly target = place();
+  private readonly batches: InstancedMesh[] = [];
+  private readonly vehicle = new Group();
   private readonly traffic: {
-    group: Group;
+    layers: InstancedMesh[];
     lane: number;
     speed: number;
     offset: number;
     bus: boolean;
   }[] = [];
   private readonly eye = new Group();
+  private readonly spokes: InstancedMesh;
   private readonly capsules: InstancedMesh;
   private readonly capsuleMatrix = new Matrix4();
   private readonly translation = new Vector3();
@@ -163,69 +168,113 @@ export class WestminsterTraffic {
     };
     const skin = flat(traffic!);
     this.paint.push(skin);
+    const body = new MeshBasicMaterial({ vertexColors: true });
+    const shade = new MeshBasicNodeMaterial({
+      color: 0x191622,
+      transparent: true,
+      depthWrite: false,
+    });
+    const edge = surfaceUV().sub(0.5).abs();
+    shade.opacityNode = edge.x.max(edge.y).smoothstep(0.28, 0.5).oneMinus().mul(0.72);
+    this.paint.push(body, shade);
+    // Each of the four painted variants has a rigid shell, two printed
+    // flanks and a soft contact patch. Bake part transforms once.
+    const variants: InstancedMesh[][] = [];
+    for (let v = 0; v < 4; v++) {
+      const bus = v < 2;
+      const g = new Group(),
+        length = bus ? 10.5 : 4.7,
+        width = bus ? 2.45 : 1.86,
+        height = bus ? 4.15 : 1.73;
+      const uvMin = (v % 2) * 0.5,
+        uvTop = v < 2 ? 0 : 0.5;
+      const geo = new PlaneGeometry(length * 1.07, height * 1.08);
+      const uv = geo.getAttribute('uv');
+      for (let k = 0; k < uv.count; k++) {
+        uv.setXY(k, uvMin + uv.getX(k) * 0.5, uvTop + (1 - uv.getY(k)) * 0.5);
+      }
+      this.geometries.push(geo);
+      for (const side of [-1, 1]) {
+        const wall = new Mesh(geo, skin);
+        wall.rotation.y = (side * Math.PI) / 2;
+        wall.position.set(side * width * 0.501, height * 0.52, 0);
+        g.add(wall);
+        for (const sign of [-1, 1]) {
+          const tyre = new Mesh(wheel, rubber);
+          tyre.scale.set(height * (bus ? 0.113 : 0.197), 0.23, height * (bus ? 0.113 : 0.197));
+          tyre.rotation.z = Math.PI / 2;
+          tyre.position.set(
+            side * width * 0.45,
+            height * (bus ? 0.113 : 0.197),
+            sign * length * 0.32,
+          );
+          g.add(tyre);
+        }
+      }
+      box(g, 0, height * 0.4, 0, width * 0.96, height * 0.51, length * 0.94, bus ? red : black);
+      box(
+        g,
+        0,
+        height * 0.75,
+        bus ? 0 : 0.2,
+        width * 0.89,
+        height * 0.36,
+        length * (bus ? 0.92 : 0.55),
+        glass,
+      );
+      box(
+        g,
+        0,
+        height * 0.953,
+        bus ? 0 : 0.2,
+        width * 0.88,
+        0.13,
+        length * (bus ? 0.91 : 0.48),
+        bus ? red : black,
+      );
+      if (bus) box(g, 0, height * 0.64, 0, width * 0.96, 0.18, length * 0.94, red);
+      else box(g, 0, height * 1.04, -0.24, 0.43, 0.16, 0.23, amber);
+      for (const x of [-0.35, 0.35]) {
+        box(g, x * width, height * 0.32, -length * 0.475, 0.24, 0.15, 0.08, amber);
+        box(g, x * width, height * 0.33, length * 0.475, 0.2, 0.15, 0.08, tail);
+      }
+      const solid: BufferGeometry[] = [],
+        panels: BufferGeometry[] = [];
+      for (const child of g.children) {
+        const part = child as Mesh<BufferGeometry, MeshBasicMaterial>;
+        part.updateMatrix();
+        const geometry = part.geometry.clone().applyMatrix4(part.matrix);
+        if (part.material === skin) panels.push(geometry);
+        else {
+          const count = geometry.getAttribute('position').count;
+          const colors = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) part.material.color.toArray(colors, 3 * i);
+          geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+          solid.push(geometry);
+        }
+      }
+      const patch = new PlaneGeometry(width * 1.46, length * 1.16)
+        .rotateX(-Math.PI / 2)
+        .translate(0, 0.016, 0);
+      const layers = [
+        new InstancedMesh(mergeGeometries(solid), body, 6),
+        new InstancedMesh(mergeGeometries(panels), skin, 6),
+        new InstancedMesh(patch, shade, 6),
+      ];
+      for (const piece of [...solid, ...panels]) piece.dispose();
+      for (const layer of layers) {
+        layer.frustumCulled = false;
+        this.geometries.push(layer.geometry);
+        this.batches.push(layer);
+        this.root.add(layer);
+      }
+      variants.push(layers);
+    }
     for (let track = 0; track < 3; track++) {
       for (let j = 0; j < 6; j++) {
         const bus = (j + track) % 3 === 0;
-        const v = (bus ? 0 : 2) + (j % 2),
-          g = new Group(),
-          length = bus ? 10.5 : 4.7,
-          width = bus ? 2.45 : 1.86,
-          height = bus ? 4.15 : 1.73;
-        const uvMin = (v % 2) * 0.5,
-          uvTop = v < 2 ? 0 : 0.5;
-        const geo = new PlaneGeometry(length * 1.07, height * 1.08);
-        const uv = geo.getAttribute('uv');
-        for (let k = 0; k < uv.count; k++) {
-          uv.setXY(k, uvMin + uv.getX(k) * 0.5, uvTop + (1 - uv.getY(k)) * 0.5);
-        }
-        this.geometries.push(geo);
-        for (const side of [-1, 1]) {
-          const wall = new Mesh(geo, skin);
-          wall.rotation.y = (side * Math.PI) / 2;
-          wall.position.set(side * width * 0.501, height * 0.52, 0);
-          g.add(wall);
-          for (const sign of [-1, 1]) {
-            const tyre = new Mesh(wheel, rubber);
-            tyre.scale.set(height * (bus ? 0.113 : 0.197), 0.23, height * (bus ? 0.113 : 0.197));
-            tyre.rotation.z = Math.PI / 2;
-            tyre.position.set(
-              side * width * 0.45,
-              height * (bus ? 0.113 : 0.197),
-              sign * length * 0.32,
-            );
-            g.add(tyre);
-          }
-        }
-        box(g, 0, height * 0.4, 0, width * 0.96, height * 0.51, length * 0.94, bus ? red : black);
-        box(
-          g,
-          0,
-          height * 0.75,
-          bus ? 0 : 0.2,
-          width * 0.89,
-          height * 0.36,
-          length * (bus ? 0.92 : 0.55),
-          glass,
-        );
-        box(
-          g,
-          0,
-          height * 0.953,
-          bus ? 0 : 0.2,
-          width * 0.88,
-          0.13,
-          length * (bus ? 0.91 : 0.48),
-          bus ? red : black,
-        );
-        if (bus) box(g, 0, height * 0.64, 0, width * 0.96, 0.18, length * 0.94, red);
-        else box(g, 0, height * 1.04, -0.24, 0.43, 0.16, 0.23, amber);
-        for (const x of [-0.35, 0.35]) {
-          box(g, x * width, height * 0.32, -length * 0.475, 0.24, 0.15, 0.08, amber);
-          box(g, x * width, height * 0.33, length * 0.475, 0.2, 0.15, 0.08, tail);
-        }
-        this.root.add(g);
         this.traffic.push({
-          group: g,
+          layers: variants[(bus ? 0 : 2) + (j % 2)]!,
           lane: [-5.7, 3.7, 7][track]!,
           speed: [6.0, -8.5, -5.4][track]!,
           offset: j * 65 + track * 13 + 18,
@@ -245,12 +294,16 @@ export class WestminsterTraffic {
       m.position.z = z;
       this.eye.add(m);
     }
+    const spokes = new InstancedMesh(spoke, pearl, 32);
+    this.eye.add(spokes);
+    this.spokes = spokes;
+    const m = new Group();
     for (let i = 0; i < 32; i++) {
       const angle = (i * Math.PI) / 16;
-      const m = new Mesh(spoke, pearl);
       m.rotation.z = angle;
       m.position.set(-27.5 * Math.sin(angle), 27.5 * Math.cos(angle), 0);
-      this.eye.add(m);
+      m.updateMatrix();
+      spokes.setMatrixAt(i, m.matrix);
     }
     const pod = new SphereGeometry(1, 9, 6);
     this.geometries.push(pod);
@@ -261,26 +314,32 @@ export class WestminsterTraffic {
   }
   update(metres: number, t: number) {
     this.time.value = t;
+    for (const batch of this.batches) batch.count = 0;
     for (const [i, car] of this.traffic.entries()) {
       // Each vehicle keeps its phase. Reuse it only after it is behind the visibility window.
       const phase = car.offset + car.speed * t;
       const d = phase + 390 * Math.floor((metres - phase + 195) / 390);
-      car.group.visible = d >= -65 && d <= 6500 && Math.abs(d - metres) < 178;
-      if (!car.group.visible) continue;
-      const p = this.course.place(
+      if (d < -65 || d > 6500 || Math.abs(d - metres) >= 178) continue;
+      const p = this.course.pavedPlace(
         d,
         car.lane + (car.bus ? 0 : 0.18 * Math.sin(t * 0.28 + i)),
         this.point,
       );
-      car.group.position.set(p.x, p.y + 0.085, p.z);
-      car.group.rotation.set(
+      this.vehicle.position.set(p.x, p.y + (car.lane < 0 ? 0.011 : 0.006), p.z);
+      this.vehicle.rotation.set(
         car.speed < 0 ? -p.pitch : p.pitch,
         p.heading + (car.speed < 0 ? Math.PI : 0),
         0,
         'YXZ',
       );
+      this.vehicle.updateMatrix();
+      for (const layer of car.layers) layer.setMatrixAt(layer.count++, this.vehicle.matrix);
       if (car.bus) this.poses.busTravel = d;
       else this.poses.cabTravel = d;
+    }
+    for (const batch of this.batches) {
+      batch.visible = batch.count > 0;
+      if (batch.visible) batch.instanceMatrix.needsUpdate = true;
     }
     this.eye.rotation.z = t * 0.027;
     for (let j = 0; j < 32; j++) {
@@ -303,6 +362,8 @@ export class WestminsterTraffic {
   dispose() {
     this.root.clear();
     this.capsules.dispose();
+    this.spokes.dispose();
+    for (const batch of this.batches) batch.dispose();
     for (const item of [
       ...this.geometries,
       ...this.maps,
