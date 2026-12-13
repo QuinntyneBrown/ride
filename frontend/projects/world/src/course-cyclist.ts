@@ -534,6 +534,7 @@ class CourseCyclist implements RiderModel {
   /** The bone the head turns with, and how it lies at rest in the rider's own axes. */
   private readonly head: Bone;
   private readonly headRest = new Quaternion();
+  private readonly bakedHead: Quaternion;
   private readonly headTurn = new Quaternion();
   private readonly headAngles = new Euler(0, 0, 0, 'YXZ');
   /** The pools the bike's lights throw on the road, at night. */
@@ -605,6 +606,7 @@ class CourseCyclist implements RiderModel {
     // The head's bone as the body was made, in the rider's own axes: the helmet is hung on it where it was made.
     body.root.updateMatrixWorld(true);
     this.head = body.head;
+    this.bakedHead = this.head.quaternion.clone();
     this.head.getWorldQuaternion(this.headRest);
     const hat = new Mesh(worn, kit.helmetMaterial ?? plain);
     hat.matrixAutoUpdate = false;
@@ -669,7 +671,11 @@ class CourseCyclist implements RiderModel {
     this.standing.time = at;
     this.seated.setEffectiveWeight(1 - out);
     this.standing.setEffectiveWeight(out);
+    // The mixer skips unchanged tracks. Restore the last uncorrected local pose
+    // so holding the pedals still cannot compound the previous frame's lean.
+    this.head.quaternion.copy(this.bakedHead);
     this.mixer.update(0);
+    this.bakedHead.copy(this.head.quaternion);
     // The head stays level while the bike leans and rocks under it, as a rider's does, and looks into the bend.
     const lean = this.group.rotation.z;
     this.headAngles.set(

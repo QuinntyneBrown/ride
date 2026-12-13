@@ -945,6 +945,7 @@ export class CourseRenderer implements WorldRenderer {
     wheelRadians: 0,
     lean: 0,
     ankleZ: null as number | null,
+    helmetTilt: null as number | null,
     ghostSeparationMetres: 0,
     boatHeight: null as number | null,
     flagDisplacement: null as number | null,
@@ -5912,6 +5913,13 @@ export class CourseRenderer implements WorldRenderer {
     if (this.you && hook['measureAnkle']) {
       drawn.wheelRadians = this.kit!.wheelRadians;
       drawn.lean = this.you.group.rotation.z;
+      const helmet = this.you.group
+        .getObjectByName('head')
+        ?.children.find((child) => child instanceof Mesh);
+      if (helmet) {
+        const up = this.projected.setFromMatrixColumn(helmet.matrixWorld, 1).normalize();
+        drawn.helmetTilt = Math.acos(Math.min(1, Math.max(-1, up.y)));
+      }
       const ankle = this.you.group.getObjectByName('footL');
       const rig = this.you.still.parent;
       if (ankle && rig) drawn.ankleZ = rig.worldToLocal(ankle.getWorldPosition(this.projected)).z;

@@ -2968,6 +2968,8 @@ Trace the normal Race entry to its catalogue profile and lazily loaded GLB. Mode
 
 ### Yosemite Valley (#2252)
 
+For #2646, test the shared rider on Northside Drive and the Indianapolis banking. Compute the head correction from the current baked pose on every frame. A held crank or constant bend must never accumulate the previous correction. The eyes face along the road and the helmet stays near level while the bike rocks beneath it.
+
 Place the granite landmarks as separate, grounded masses rather than a single picture. El Capitan needs a tall near-vertical face and buttress, Half Dome a rounded crown cut by a sheer vertical plane. Shape both from their distinctive silhouettes. Place Bridalveil on the opposite wall, with a thin windblown ribbon, and Yosemite Falls in two drops separated by a shelf. Share the ride clock between their moving water, river, shuttle and local waterfall sound. Keep pine and cedar foregrounds at road scale and clear the approaches to the named views. References 01–02 are Southside Drive photographs used for roadside character. Use the normal Race catalogue, route asset and low-tier renderer, with bounded motion and teardown on exit.
 
 | Rider view | References | What the rider sees |
