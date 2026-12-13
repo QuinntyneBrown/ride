@@ -20,7 +20,7 @@ test.describe('Victoria Harbour on a touch tablet', () => {
     hasTouch: true,
     deviceScaleFactor: 1,
   });
-  test('Victoria Harbour shows lamplight on the tiles and a dark sky above the ferry', async ({
+  test('Victoria Harbour shows lamplight, harbour reflections and rooftop lasers', async ({
     page,
     api,
     bluetooth,
@@ -85,7 +85,19 @@ test.describe('Victoria Harbour on a touch tablet', () => {
               reflected++;
           }
         }
-        return { warmth: warmth / 4000, sky: sky / 4000, masonry, arbour, reflected };
+        let rays = 0,
+          rim = 0;
+        for (let y = 0; y < 166; y++) {
+          for (let x = 0; x < 640; x++) {
+            const i = 4 * (640 * y + x);
+            const r = pixels[i]!,
+              g = pixels[i + 1]!,
+              b = pixels[i + 2]!;
+            if (y < 94 && g > 120 && g - r > 65 && g - b > 18) rays++;
+            if (y > 120 && r > 165 && r - g > 80 && r - b > 36) rim++;
+          }
+        }
+        return { warmth: warmth / 4000, sky: sky / 4000, masonry, arbour, reflected, rays, rim };
       }, frame.toString('base64'));
     };
     const lamp = await sample(17);
@@ -95,6 +107,9 @@ test.describe('Victoria Harbour on a touch tablet', () => {
     expect.soft((await sample(90)).masonry, 'floodlit clock tower').toBeGreaterThan(150);
     expect.soft((await sample(3380)).arbour, 'Avenue of Stars canopy').toBeGreaterThan(150);
     expect.soft((await sample(5160)).reflected, 'red light below the junk').toBeGreaterThan(70);
+    const night = await sample(9180);
+    expect.soft(night.rays, 'green laser fans above the roofs').toBeGreaterThan(70);
+    expect.soft(night.rim, 'scarlet observation wheel').toBeGreaterThan(12);
   });
 });
 

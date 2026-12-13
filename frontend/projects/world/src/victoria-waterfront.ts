@@ -2,8 +2,10 @@ import {
   BoxGeometry,
   DoubleSide,
   Group,
+  Float32BufferAttribute,
   InstancedMesh,
   Matrix4,
+  Vector3,
   Color,
   Mesh,
   MeshBasicMaterial,
@@ -14,7 +16,7 @@ import {
   CylinderGeometry,
   AdditiveBlending,
 } from 'three/webgpu';
-import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
+import type { BufferGeometry, Texture } from 'three/webgpu';
 import {
   cameraPosition,
   color,
@@ -24,19 +26,19 @@ import {
   smoothstep,
   texture,
   uniform,
+  uv,
   vec2,
   vertexColor,
 } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
-import { gradeView } from './road-view';
+import { gradeView, roadView } from './road-view';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [90, 177, 13, 21],
   [1720, 1754, -56, 3.8],
   [3380, 3413, -1, 2.1],
   [5160, 5222, -43, 6.5],
-  [7180, 7390, -410, 108],
-  [9180, 9350, -340, 94],
+  [7180, 7670, -531, 108],
 ] as const;
 export class VictoriaWaterfront {
   readonly root = new Group();
@@ -149,16 +151,28 @@ export class VictoriaWaterfront {
       .rgb.add(shore.mul(glints.mul(1.72).add(0.028)))
       .add(trail(this.ferry, 17, 0xffb852))
       .add(trail(this.junk, 14, 0xff1708));
+    // Keep the Peak and low office blocks behind the towers. Sampling the
+    // complete atlas here would duplicate each landmark on the horizon.
+    const peak = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
+    const panorama = uv();
+    const district = panorama.x.mul(3.6).mod(2).sub(1).abs().mul(0.28).add(0.31);
+    peak.colorNode = texture(sky!, vec2(district, panorama.y.mul(1.12).sub(0.105))).rgb;
     const flat = (map: Texture) => new MeshBasicMaterial({ map, side: DoubleSide });
     this.materials = {
       KowloonTiles: tiles,
       HarbourGround: new MeshBasicMaterial({ color: 0x46424a, side: DoubleSide }),
       VictoriaWater: water,
       KowloonFronts: flat(fronts!),
-      CentralWindows: flat(windows!),
+      CentralWindows: new MeshBasicMaterial({
+        map: windows,
+        vertexColors: true,
+        side: DoubleSide,
+        fog: false,
+      }),
+      Glow: new MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false }),
       StarPlaques: new MeshBasicMaterial({ map: plaques, side: DoubleSide, alphaTest: 0.5 }),
       HarbourVisitors: new MeshBasicMaterial({ map: visitors, alphaTest: 0.52, side: DoubleSide }),
-      VictoriaPeak: new MeshBasicMaterial({ map: sky, side: DoubleSide, fog: false }),
+      VictoriaPeak: peak,
     };
     const block = new BoxGeometry();
     this.geometries.push(block);
@@ -232,34 +246,50 @@ export class VictoriaWaterfront {
     bar(tugBody, 0, 0.61, 0, 11.6, 1.1, 4.1, hull);
     bar(tugBody, -0.8, 1.85, 0, 4, 2.36, 3.3, cream);
     this.root.add(this.ferry, this.junk, this.freighter, this.tug);
-    // A shared tapered translucent geometry is anchored to each emitting rooftop.
-    const shaft = new CylinderGeometry(0.24, 2.1, 240, 5, 1, true);
-    shaft.translate(0, 120, 0);
-    this.geometries.push(shaft);
-    const sites = [
-      [7010, -610, 296],
-      [7210, -576, 226],
-      [7920, -660, 237],
-      [8900, -610, 202],
-      [9210, -649, 206],
-    ];
-    for (const [i, [d, lane, height]] of sites.entries()) {
-      const p = course.place(d!, lane!, this.point);
+    // The light fans share one draw per roof, fading along each beam.
+    const lights = new MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.86,
+      toneMapped: false,
+      fog: false,
+      blending: AdditiveBlending,
+      depthWrite: false,
+      side: DoubleSide,
+      forceSinglePass: true,
+    });
+    this.paint.push(lights);
+    const pointsScale = new Vector3();
+    const fan = (d: number, lane: number, height: number, laser: boolean, colour: number) => {
+      const p = course.place(d, lane, this.point);
+      const shaft = new CylinderGeometry(laser ? 2.82 : 7.4, laser ? 4.28 : 1.7, 1, 6, 5, true);
+      shaft.translate(0, 0.5, 0);
+      const points = shaft.getAttribute('position');
+      const rgb = [];
+      for (let i = 0; i < points.count; i++) {
+        const power = (1 - points.getY(i)) * (laser ? 1.35 : 0.163);
+        rgb.push(power, power, power);
+      }
+      shaft.setAttribute('color', new Float32BufferAttribute(rgb, 3));
+      this.geometries.push(shaft);
+      const rays = new InstancedMesh(shaft, lights, 9);
       const emitter = new Group();
-      emitter.position.set(p.x, p.y + height!, p.z);
-      const m = new MeshBasicMaterial({
-        color: [0x88dfbd, 0xa5bcec, 0xe8a3cc][i % 3],
-        transparent: true,
-        opacity: 0.37,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        side: DoubleSide,
-      });
-      this.paint.push(m);
-      emitter.add(new Mesh(shaft, m));
+      emitter.position.set(p.x, p.y + height, p.z);
+      for (let i = -4; i <= 4; i++) {
+        matrix
+          .makeRotationZ(i * (laser ? 0.29 : 0.165))
+          .scale(pointsScale.set(1, laser ? 492 : 371, 1));
+        rays.setMatrixAt(i + 4, matrix);
+        rays.setColorAt(i + 4, tint.setHex(colour));
+      }
+      emitter.add(rays);
       this.root.add(emitter);
       this.beams.push(emitter);
-    }
+    };
+    fan(8000, -1320, 296, true, 0x04ff39);
+    fan(8500, -1200, 154, false, 0xf8b9ff);
+    fan(8900, -1370, 315, false, 0xadcfff);
+    fan(9400, -1320, 411, true, 0x06ff48);
     this.update(0, 0);
   }
   update(metres: number, t: number) {
@@ -282,13 +312,30 @@ export class VictoriaWaterfront {
     this.poses.ferryTravel = this.ferry.position.x;
     this.poses.junkTravel = this.junk.position.x;
     for (const [i, emitter] of this.beams.entries()) {
-      emitter.rotation.z = 0.37 * Math.sin(t * 0.28 + i * 1.36);
+      emitter.rotation.z = 0.15 * Math.sin(t * 0.28 + i * 1.36);
       emitter.rotation.x = 0.24 * Math.cos(t * 0.23 + i);
     }
-    this.poses.beamAngle = this.beams[4]!.rotation.z;
+    this.poses.beamAngle = this.beams[3]!.rotation.z;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
     gradeView(this.course, metres, camera, ahead, reducedMotion, views, this.point, this.target);
+    const gap = Math.abs(metres - 9180);
+    if (reducedMotion || gap >= 60) return;
+    // The finish opens onto the same island from the flank of the rider.
+    const p = this.course.place(9070, -1200, this.target);
+    const weight = Math.min(1, (60 - gap) / 40);
+    roadView(
+      camera,
+      ahead,
+      this.point,
+      p.x,
+      p.z,
+      weight * weight * (3 - 2 * weight),
+      0.24,
+      0.98,
+      5.4,
+      'panorama',
+    );
   }
   report() {
     return this.poses;

@@ -164,6 +164,145 @@ def avenue_of_stars(k, art, glow, facades):
                 art.box(at(x,y+.21,z),(.41,.63,4.32),h,chalk)
 
 
+def hong_kong_island(k, windows):
+    """One shore shared by the Central approach and the closing side view."""
+    k.B['LandmarkLights'] = type(k.B['terrain'])('LandmarkLights','terrain')
+    city = Painted(k,'LandmarkLights')
+    ice, white, ink, amber, rose, aqua = map(lin,(0xADE4FD,0xFFF9E5,0x121932,0xFFD372,0xFF143B,0x61EEDE))
+
+    def floor(at, x, y, z, w, depth, height, tint=0xB3BEE0, index=0):
+        corners = [(x+a*w/2,y+b*depth/2) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))]
+        for i in range(4):
+            a,b = corners[i], corners[(i+1)%4]
+            u = index*.25
+            v = u + min(.24,w/270)
+            picture(windows, (at(*a,z),at(*b,z),at(*b,z+height),at(*a,z+height)),
+                    [(u,0),(v,0),(v,min(1,height/264)),(u,min(1,height/264))])
+            windows.colours[-4:] = [lin(tint)]*4
+        city.face([at(*c,z+height) for c in corners], (ink,)*4)
+
+    # The route stretches the central waterfront over several kilometres.
+    # Keep a few closer silhouettes before the landmark cluster comes into view.
+    for i, (d,high,width) in enumerate(((860,179,70),(1480,217,66),(1970,302,59),
+            (2200,165,53),(3010,233,71),(4070,174,54),(4860,263,64),(5790,192,63),(6260,246,70))):
+        at,h = site(k,d,1090+83*(i%3))
+        tint = (ice, rose, aqua, amber)[i%4]
+        floor(at,0,0,-7,width,64,high,(0x6882AB,0x738EAF,0x8CA3CB)[i%3],i%4)
+        for z in range(33,high-14,37):
+            city.box(at(0,0,z),(width+2,66,2.5),h,tint)
+        for sign in (-1,1):
+            beam(city,at(sign*width*.48,-33,0),at(sign*width*.48,-33,high-7),1.54,tint)
+        city.box(at(0,0,high-7),(width+1,66,4),h,tint)
+        if i in (2,6):
+            for j in range(3):
+                w = width-12*j
+                city.box(at(0,0,high-3+j*6),(w,w,4),h,tint)
+            city.roof(at(0,0,high+12),width-24,width-24,21,h,ink)
+            beam(city,at(0,0,high+26),at(0,0,high+53),1.54,tint)
+
+    # Two overlapping rows of offices branch out from the landmark roofs.
+    shore, h = site(k,9180,1570)
+    for i in range(-28,30):
+        x = i*86
+        rear = 143 + 60*math.sin(i*1.6) + 46*math.cos(i*.63)
+        floor(shore,x+36,181,-7,82,65,rear,(0x566083,0xAF9BA4,0x7C92AF)[i%3],i%4)
+        height = 76 + 87 * (.5+.5*math.cos(i*2.35)) + 32*math.sin(i*1.1)
+        floor(shore,x,abs(i%4)*43,-7,64,60,height,(0x8FA3CA,0xF5AA8F,0xC493C8,0xAEDFDA)[i%4],i%4)
+        if i%3:
+            city.box(shore(x,-30,height-17),(47,4,6),h,(rose,ice,amber,aqua)[i%4])
+    city.box(shore(80,-249,-10),(4250,130,15),h,ink)
+    for i in range(-99,108):
+        city.box(shore(i*20,-318,1),(13,3,4),h,amber if i%3 else white)
+        if i%4==1:
+            height = 31+16*math.sin(i*1.16)
+            floor(shore,i*20,-228,4,69,54,height,0xECB383,i%4)
+            city.box(shore(i*20,-257,height+3),(69,3,3.3),h,(aqua,rose,ice,amber)[(i//4)%4])
+
+    # Wan Chai. Amber ribs end at four bands of the Lightime clock.
+    at,h = site(k,8000,1320)
+    floor(at,0,0,0,62,58,292,0xC49A5B,2)
+    for x in (-28,-22,-16,16,22,28):
+        beam(city,at(x,-30,31),at(x,-30,292),2.1,amber)
+    for z in (78,153,228,292):
+        city.box(at(0,0,z),(64,60,4),h,amber)
+    city.roof(at(0,0,296),64,60,33,h,lin(0xDFC177))
+    for i,c in enumerate((rose,rose,ice,ice)):
+        city.box(at(0,0,330+i*5),(8,8,3.8),h,c)
+    beam(city,at(0,0,320),at(0,0,371),2,white)
+
+    # Convention Centre: an overlapping pair of wings ahead of the tall tower.
+    for dx, dy, height in ((-86,-113,36),(83,-115,41),(0,-143,59)):
+        last = None
+        for j in range(17):
+            angle = j*math.pi/16
+            x,z = dx-76*math.cos(angle),16+height*math.sin(angle)
+            edge = at(x,dy,z)
+            if last:
+                beam(city,last,edge,4,white)
+                city.face((last,at(px,dy,-3),at(x,dy,-3),edge),(amber,ink,ink,amber))
+                city.face((last,edge,at(x,dy+84,z-7),at(px,dy+84,pz-7)),(ice,ice,ink,ink))
+            beam(city,at(x,dy-1,0),edge,1.5,ink)
+            last,px,pz = edge,x,z
+    for z in (1,10):
+        city.box(at(0,-147,z),(306,4,3),h,ice)
+
+    # Tamar's sky bridge and blue gateway frame the lower light fan.
+    at,h = site(k,8500,1200)
+    for x in (-56,56):
+        floor(at,x,0,-4,55,38,130,0x79ADC9,1)
+        beam(city,at(x,-20,0),at(x,-20,126),3,ice)
+    floor(at,0,0,126,168,38,28,0x90D3FF,2)
+    city.box(at(0,-20,151),(168,5,3),h,ice)
+
+    # Bank of China Tower. The two upper slopes step back into the twin masts.
+    at,h = site(k,8900,1370)
+    floor(at,0,0,-3,62,53,227,0x424D76)
+    floor(at,12,0,224,38,48,46,0x51678A)
+    for j in range(3):
+        z = j*74
+        for sign in (-1,1):
+            beam(city,at(sign*31,-28,z),at(-sign*31,-28,z+74),3.1,white)
+            beam(city,at(sign*31,-28,z),at(sign*31,-28,z+74),3,white)
+    base,tip,corner = at(-31,-28,222),at(31,-28,315),at(31,-28,222)
+    city.face((base,corner,tip),(ink,ink,ink))
+    for a,b in ((base,tip),(corner,tip),(corner,at(-6,-28,260))):
+        beam(city,a,b,3,white)
+    for x in (15,31):
+        beam(city,at(x,-25,281),at(x,-25,367),1.52,ice)
+
+    # 42 scarlet cabins, an illuminated rim and blue A-frame on the near quay.
+    at,h = site(k,9110,1130)
+    def cabin(i):
+        a = i*math.tau/42
+        return at(30*math.cos(a),0,32+30*math.sin(a))
+    hub = at(0,0,32)
+    for sign in (-1,1):
+        beam(city,at(sign*17,1,0),hub,3.5,ice)
+    for i in range(42):
+        beam(city,cabin(i),cabin(i+1),3.86,rose)
+        if i%2==0:
+            beam(city,hub,cabin(i),1.66,rose)
+        city.box(cabin(i),(3.6,4,2.8),h,lin(0xFF754C))
+    city.box(at(0,-2.5,28),(8,4,8),h,rose)
+    city.box(at(0,0,-6),(128,56,8),h,ink)
+
+    # Two IFC steps back into a crown of bright porcelain blades.
+    at,h = site(k,9400,1320)
+    for i,(z,high,w) in enumerate(((0,175,85),(175,117,79),(292,72,71),(364,27,63))):
+        floor(at,0,0,z,w,w,high,0xCFDAE8,i)
+        city.box(at(0,0,z+high-7),(w+1,w+1,4),h,ice)
+        for sign in (-1,1):
+            for x in (-w*.45, 0, w*.45):
+                beam(city,at(x,sign*w*.51,z),at(x,sign*w*.51,z+high),1.45,ice)
+    for side in range(4):
+        a,b = (1,0,-1,0)[side],(0,1,0,-1)[side]
+        for x in range(-28,29,7):
+            def fin(depth,z):
+                return at(a*x+b*depth,b*x-a*depth,z)
+            beam(city,fin(32,372),fin(28,399),3.8,white)
+            beam(city,fin(28,399),fin(18,414-abs(x)*.24),3.8,white)
+
+
 def scenery(k):
     k.B['PromenadeLights'] = type(k.B['terrain'])('PromenadeLights','neon-amber')
     glow = Painted(k,'PromenadeLights')
@@ -243,22 +382,7 @@ def scenery(k):
         limb(shoulder,elbow,.12);limb(elbow,hand,.10)
         art.tube(at(*hand),.086,.067,.12,bronze,bronze,7,cap=bronze)
     art.tube(at(-.22,.07,2.65),.155,.135,.29,bronze,bronze,10,cap=bronze)
-    # Far towers are fixed to the opposite shore. Preserve individual crown and brace silhouettes.
-    for j,(d,v,w,dep,high,style) in enumerate(((6700,620,54,50,201,0),(7010,610,57,55,278,1),(7210,576,46,44,226,2),(7350,620,62,51,154,0),(7580,690,50,55,195,0),(7920,660,48,44,236,3),(8310,680,46,44,164,0),(8900,610,52,47,201,0),(9210,649,56,49,188,1))):
-        at,h=site(k,d,v);wide=w
-        for n in range(3 if style==1 else 1):
-            low=0 if n==0 else high+(n-1)*9
-            height=high if n==0 else 9
-            a=wide/2-n*3;b=dep/2-n*3
-            corners=((-a,-b),(a,-b),(a,b),(-a,b))
-            for z in range(4):
-                A=corners[z];B=corners[(z+1)%4]
-                panel(windows,[at(A[0],A[1],low),at(B[0],B[1],low),at(B[0],B[1],low+height),at(A[0],A[1],low+height)],(j%4)/4,(j%4+1)/4)
-        if style==2:
-            for n in range(3):
-                z=n*high/3
-                for sign in (-1,1):beam(art,at(sign*w/2,-dep/2,z),at(-sign*w/2,-dep/2,z+high/3),1.0,cream)
-        if style in (2,3):beam(art,at(0,0,high),at(1,0,high+42),.84,lamp)
+    hong_kong_island(k, windows)
     for d in range(-90,9510,20):
         pts=[k.road.pos(x,v,-3.26) for x,v in ((d,8.2),(d+20,8.2),(d+20,1350),(d,1350))]
         picture(sea,pts,[(x/18,y/18) for x,y,z in pts])
