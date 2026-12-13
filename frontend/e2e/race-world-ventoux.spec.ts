@@ -38,20 +38,23 @@ test('the climb leaves cedar shade for the marked limestone traverse', async ({
         let shade = 0,
           yellow = 0,
           awning = 0,
-          plaque = 0;
+          plaque = 0,
+          mast = 0;
         for (let y = 0; y < 360; y++)
           for (let x = 0; x < 640; x++) {
             const at = 4 * (640 * y + x);
             const r = pixels[at]!,
               g = pixels[at + 1]!,
               b = pixels[at + 2]!;
+            // The red shroud and needle project well above riders and flags.
+            if (y < 130 && x > 222 && x < 390 && r - g > 63 && r - b > 54) mast++;
             if (y > 65 && y < 235 && x > 360 && x < 616 && r - g > 70 && r - b > 54) awning++;
             // The bronze plaque on the approach sits above the steps, clear of the riders.
             if (y > 62 && y < 162 && x > 389 && x < 545 && r < 95 && g < 83 && b < 74) plaque++;
             if (y > 25 && y < 185 && x < 215 && g < 88) shade++;
             if (y > 110 && y < 285 && x < 264 && r > 151 && g > 108 && r - b > 85) yellow++;
           }
-        return { shade, yellow, awning, plaque };
+        return { shade, yellow, awning, plaque, mast };
       },
       (await race.chasePreview()).toString('base64'),
     );
@@ -60,6 +63,8 @@ test('the climb leaves cedar shade for the marked limestone traverse', async ({
   const memorial = await sample(6830);
   expect.soft(chalet.awning, 'cafe awning at the fork').toBeGreaterThan(95);
   expect.soft(memorial.plaque, 'memorial on the right bank').toBeGreaterThan(60);
+  const crest = await sample(8220);
+  expect.soft(crest.mast, 'banded TDF antenna above the crest').toBeGreaterThan(135);
   const cedars = await sample(140);
   const traverse = await sample(4940);
   expect.soft(cedars.shade - traverse.shade, 'wooded roadside opens up').toBeGreaterThan(14000);

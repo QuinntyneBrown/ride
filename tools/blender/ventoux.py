@@ -246,11 +246,184 @@ def memorial(k,art,signs):
             art.box(at(x,y+.11,z),(.20,.184,.018),h,accent)
 
 
+def summit(k, art, mast, signs, vista):
+    """The fixed pair of masts share the unlit, vertex-coloured material."""
+    lime, stone, deck, ivory, slate, glass, red, white = map(lin, (
+        0xFFF5E2,0xB0A796,0x797365,0xE4DDD0,0x282A31,0x31424D,0xDB281D,0xFFFEF9))
+
+    def tint(c, light):
+        return tuple(v*light for v in c[:3]) + (1,)
+
+    def wall(a, b, c, d, paint):
+        picture(mast,(a,b,c,d),[(0,0)]*4)
+        foot=tint(paint,.76)
+        mast.colours[-4:] = [foot,foot,paint,paint]
+
+    def block(x,y,z,w,l,height,paint):
+        p=[at(x+i*w/2,y+j*l/2,z) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))]
+        q=[(a,b,c+height) for a,b,c in p]
+        for i,shade in enumerate((.61,.52,.88,1)):
+            j=(i+1)%4
+            wall(p[i],p[j],q[j],q[i],tint(paint,shade))
+        wall(*q,paint)
+
+    def cone(z,r0,r1,height,paint):
+        for i in range(16):
+            a=i*math.tau/16
+            b=(i+1)*math.tau/16
+            def point(t,r,up):
+                return at(math.cos(t)*r,math.sin(t)*r,z+up)
+            wall(point(a,r0,0),point(b,r0,0),point(b,r1,height),point(a,r1,height),
+                 tint(paint,.84-.16*math.cos(a)))
+    # Retain the outcrop when the route-streamed ground below the observatory
+    # is out of range. Broken spurs descend from limestone to blue-green scrub.
+    at,h = site(k,8325)
+    rock, pine, haze=map(lin,(0xD7CBB8,0x466060,0x466789))
+    def blend(a,b,f):
+        return tuple(x+(y-x)*f for x,y in zip(a,b))
+
+    last=None
+    for j in range(29):
+        radius=2+1.69*j*j
+        line=[]
+        for i in range(115):
+            a=math.tau*i/114
+            ribs=math.sin(8*a+.0013*radius)+.51*math.sin(17*a+.0032*radius)
+            fissure=math.cos(36*a+.005*radius)+.56*math.sin(53*a-.012*radius)
+            cut=.085*math.sin(3*a)+.057*ribs+.021*fissure
+            height=-4-radius*(.36+cut)-max(0,radius-600)*.65-max(0,radius-960)*2.6
+            x=radius*math.cos(a)*(1.08+.19*math.sin(4*a))
+            y=radius*math.sin(a)
+            colour=blend(rock,pine,smooth(180,550,radius+158*ribs+74*fissure))
+            colour=tint(colour,.83+.11*ribs+.14*fissure)
+            mist=tint(haze,.96+.19*ribs+.21*fissure)
+            line.append((at(x,y,height),blend(colour,mist,smooth(320,930,radius))))
+        if last:
+            for i in range(len(line)-1):
+                p,c=zip(line[i],line[i+1],last[i+1],last[i])
+                picture(mast,p,[(0,0)]*4)
+                mast.colours[-4:]=c
+        last=line
+
+    # The far switchback can expose the downhill edge of the road mesh.
+    # Continue the scree into shadow below that edge, all the way to the valley.
+    last=None
+    for i,row in enumerate(k.s):
+        x,y,_=k.road.at(i,34)
+        edge=ground(row['d'],200)
+        top=(x,y+166,edge+.01)
+        base=(x,y+186,edge-980)
+        # Continue the valley photograph over the steepest part of the drop.
+        u=.53+.37*math.sin((row['d']-5200)/1520)
+        if last:
+            v=last[2]
+            picture(vista,(last[0],top,base,last[1]),((v,.655),(u,.655),(u,.24),(v,.24)))
+        last=top,base,u
+
+    # The plaza rises on retaining courses, with the approach up the steps.
+    at,h = site(k,8325,18.5)
+    block(0,0,-2,47,23,4.9,stone)
+    block(0,0,2.9,47.3,23.3,.16,lime)
+    for i in range(20):
+        block(-32.45+.46*i,-1,-2.1,.5,10,.62+.225*i,ivory if i%2 else lime)
+    for v in (-6.1,4.1):
+        for i in range(11):
+            block(-32.45+.92*i,v,-1.45+.445*i,.117,.117,1.16,slate)
+        beam(art,at(-32.45,v,-.35),at(-23.25,v,4.09),.102,slate)
+    for j in range(6):
+        for i in range(24):
+            block(-23.3,-11.1+i*.96,-1.42+j*.7,.67,.93,.66,stone if (2*i+3*j)%11 else ivory)
+    # Stagger the joints in the long wall facing the road.
+    for row in range(10):
+        for col in range(26):
+            x=-22.7+col*1.8+.27*(row%2)
+            pigment=tint(stone,.82+.036*((5*row+7*col)%10))
+            block(x,-11.55,-1.55+row*.45,1.78,.32,.425,pigment)
+    for v in (-11.2,11.2):
+        for i in range(53):
+            block(-23+i*.88,v,3.06,.084,.084,1,slate)
+        block(0,v,4.02,46.2,.14,.084,slate)
+    # A square concrete shaft with lower slit windows, paired recesses and
+    # a narrow band of glazing under the railed deck, below the 69 m tip.
+    block(5.8,0,3,28.8,16,5.65,lime)
+    block(5.8,0,8.63,29,16.4,.37,ivory)
+    for i in range(11):
+        block(-7+i*2.53,-8,4.6,1.75,.24,2.82,glass)
+    for i in range(5):
+        block(-8.62,-5.6+i*2.8,4.35,.16,1.77,3.2,glass)
+    block(0,0,8.91,13.6,13.6,28.45,white)
+    for s in (-1,1):
+        for lane in (-4.8,-2.4,0,2.4,4.8):
+            for z in (10.2,13.3,16.4,19.5):
+                block(6.86*s,lane,z,.24,.76,2.24,glass)
+                block(lane,6.86*s,z,.76,.24,2.24,glass)
+            for z in (23.4,30.2):
+                block(6.83*s,lane,z,.12,1.94,5.97,ivory)
+                block(lane,6.83*s,z,1.94,.12,5.97,ivory)
+                block(6.93*s,lane,z+.82,.12,.55,3.9,stone)
+                block(lane,6.93*s,z+.82,.55,.12,3.9,stone)
+        for i in range(8):
+            x=-6.21+1.78*i
+            block(x,s*6.09,37.38,.23,.38,2.61,lime)
+            block(s*6.09,x,37.38,.38,.23,2.61,lime)
+            block(x,s*6.09,41.91,.085,.085,1.05,slate)
+            block(s*6.09,x,41.91,.085,.085,1.05,slate)
+        block(0,s*6.09,42.93,12.5,.094,.1,slate)
+        block(s*6.09,0,42.93,.094,12.5,.1,slate)
+    block(0,0,37.32,11.93,11.93,2.75,glass)
+    block(0,0,40,13,13,2,lime)
+    cone(42,2.35,2.15,3.9,slate)
+    cone(45.9,3.1,3.1,6.5,red)
+    cone(52.4,3.1,3.1,3.2,white)
+    cone(55.6,3.1,1.18,1.55,white)
+    for j in range(3):
+        cone(57.15+j*3.95,1.13-.14*j,.99-.14*j,3.95,white if j==1 else red)
+    # The smaller brown tower has a glazed, overhanging upper storey and
+    # several instruments on the roof. It stands across the pass from TDF.
+    at,h=site(k,8311,-19.5)
+    oak,board,honey=map(lin,(0x493F39,0x70655D,0xA6A18A))
+    block(0,0,-.85,15,13,1.73,stone)
+    block(0,0,.85,6,6,11.1,oak)
+    for i in range(18):
+        block(0,0,1+.6*i,6.15,6.15,.094,board)
+    block(0,0,11.9,8.75,8.75,2.1,board)
+    block(0,0,14,8.24,8.24,3,honey)
+    block(0,0,17,8.76,8.76,.48,oak)
+    for s in (-1,1):
+        for z in (4.2,8):
+            block(3.11*s,.7,z,.16,1.24,1.46,ivory)
+            block(3.2*s,.7,z+.1,.16,1.05,1.23,glass)
+        for i in range(7):
+            lane=-4+i*1.334
+            block(s*4.18,lane,14,.25,.153,3,slate)
+            block(lane,s*4.18,14,.153,.25,3,slate)
+            block(s*4.19,lane,17.45,.092,.092,1,slate)
+            block(lane,s*4.19,17.45,.092,.092,1,slate)
+        block(0,s*4.19,18.4,8.5,.086,.11,slate)
+        block(s*4.19,0,18.4,.086,8.5,.11,slate)
+    for x,v,height in ((0,-2,4.7),(-3,3,3.1),(2,0,6.9),(-2,-2,3.3),(2.4,2,2.5)):
+        block(x,v,17.45,.17,.17,height,slate)
+        if height<4:
+            art.tube(at(x,v,18.73),.59,.57,1.1,ivory,white,10,cap=white)
+        else:
+            block(x,v,16.84+height,1.65,.1,.1,slate)
+    # A low sheltered public belvedere behind the finish spectators.
+    for d in range(8232,8294,2):
+        at,h=site(k,d,-8.45)
+        art.box(at(0,0,-.31),(2.06,.65,.96),h,stone)
+        art.box(at(0,0,.65),(2.03,.79,.17),h,ivory)
+        art.box(at(0,0,.82),(.09,.084,.66),h,slate)
+        beam(art,at(0,0,1.45),k.road.pos(d+2,-8.45,1.45),.085,slate)
+    at,h=site(k,8260,-4.85)
+    art.tube(at(0,0,-.13),.26,.23,.16,deck,deck,10,cap=deck)
+    print_face(signs,[at(0,v,z) for v,z in ((1.93,0),(-1.93,0),(-1.93,3.42),(1.93,3.42))],942,0,594,512)
+
+
 def scenery(k):
     art=Painted(k);trees=pictured(k,'VentouxCedars')
     signs=pictured(k,'VentouxMarkers');chalk=pictured(k,'VentouxChalk');fans=pictured(k,'VentouxFans')
     vista=pictured(k,'Vaucluse');mast=pictured(k,'VentouxStation')
-    cream,stone,iron,red,wood,white=map(lin,(0xE6DFC9,0xABAAA3,0x626569,0xAF3936,0x705842,0xECE9DB))
+    white=lin(0xECE9DB)
     def panel(m,pts,u,v):picture(m,pts,((u,0),(v,0),(v,1),(u,1)))
     def card(m,at,w,h,u,v):
         panel(m,[at(0,y,z) for y,z in ((w/2,0),(-w/2,0),(-w/2,h),(w/2,h))],u,v)
@@ -293,39 +466,7 @@ def scenery(k):
     terrace(k,art,signs)
     spring(k,art,signs)
     memorial(k,art,signs)
-    # The actual observatory remains on its summit site throughout the climb.
-    at,h=site(k,8325,16)
-    def block(u,v,z,w,l,high,c):
-        corners=[at(u+x,v+y,z) for x,y in ((-w/2,-l/2),(w/2,-l/2),(w/2,l/2),(-w/2,l/2))]
-        tops=[(x,y,a+high) for x,y,a in corners]
-        for i in range(4):
-            n=(i+1)%4
-            pts=(corners[i],corners[n],tops[n],tops[i])
-            mast.faces.append(tuple(mast.v(p) for p in pts));mast.colours.extend((tuple(t*.70 for t in c[:3])+(1,),)*2+(c,c));mast.uvs.extend(((0,0),(1,0),(1,1),(0,1)))
-        mast.faces.append(tuple(mast.v(p) for p in tops));mast.colours.extend((c,)*4);mast.uvs.extend(((0,0),(1,0),(1,1),(0,1)))
-    block(0,0,-.45,28,13,6.4,cream);block(0,0,5.9,11.2,9.8,17,cream)
-    block(0,0,22.8,12.3,10.6,2.4,iron);block(0,0,25,10.7,9.2,1.8,cream)
-    for i in range(10):
-        w=2.1-i*.16;block(0,0,26.7+i*3.42,w,w,3.44,red if i%2==0 else white)
-    # Open observing deck over the shaft and antenna hardware below the red tip.
-    for level in (7.8,12.2,16.5,20.8):
-        for dx in (-3.25,0,3.25):block(dx,-4.95,level,1.15,.18,1.9,iron)
-    block(0,0,24.7,12.55,10.9,.35,cream)
-    for j in range(7):
-        block(-5.4+j*1.8,-5.39,23,.16,.2,1.6,cream)
-    for j in range(4):block(0,0,30+j*6.2,2.45-j*.32,2.45-j*.32,.27,iron)
-    for dx in (-6.1,7.4):
-        block(dx,-2,6,.19,.19,5.4,iron)
-        for j in range(3):block(dx,-2,9+j*.72,1.6-j*.23,.13,.11,iron)
-    # Checker-painted summit retaining wall and observation terrace.
-    for j in range(10):block(-19+j*3.6,-9,-.1,3.48,.72,.79,stone)
-    for j in range(8):
-        block(-11+j*3.1,-6.55,2.1,1.55,.13,1.75,iron)
-    for j,d in enumerate((8120,8160,8240)):
-        at,h=site(k,d,-6.7);c=lin((0x5E7181,0x933F3C,0xCBC6B7)[j])
-        art.box(at(0,0,.30),(4.15,1.7,.65),h,c);art.box(at(-.22,0,.89),(2.14,1.52,.61),h,lin(0x637680))
-    at,h=site(k,8260,-4.0)
-    print_face(signs,[at(0,v,z) for v,z in ((1.58,0),(-1.58,0),(-1.58,2.83),(1.58,2.83))],942,0,594,512)
+    summit(k,art,mast,signs,vista)
     for j in range(80):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=j%20/20;v=u+.05
         if j//20%2:u,v=1-u,1-v

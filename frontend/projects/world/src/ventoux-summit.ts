@@ -28,7 +28,7 @@ const views = [
   [3320, 3345, 4.3, 2.9],
   [4940, 4974, -4.5, 3.4],
   [6830, 6860, 3.8, 3.4],
-  [8220, 8325, -16, 26],
+  [8220, 8325, -6.4, 29],
 ] as const;
 /** The upper half keeps the authored bronze and summit boards. Bake all of the
  * local lettering once, including the countdown on the nine separate stones. */
@@ -220,19 +220,38 @@ export class VentouxSummit {
     }
     const supporter = new Group();
     const at = course.place(8246, 4.25, this.point);
-    supporter.position.set(at.x, at.y, at.z);
-    supporter.rotation.y = at.heading + 0.32;
-    for (const side of [-1, 1]) box(supporter, side * 0.15, 0.44, 0, 0.19, 0.82, 0.31, iron);
-    box(supporter, 0, 1.12, 0, 0.53, 0.66, 0.32, red);
-    const head = new SphereGeometry(0.17, 10, 8);
-    this.geo.add(head);
-    const face = new Mesh(head, skin);
-    face.position.y = 1.62;
-    supporter.add(face);
-    box(supporter, -0.32, 1.14, 0, 0.12, 0.56, 0.13, skin);
-    this.arm.position.set(0.27, 1.38, 0);
-    box(this.arm, 0.13, 0.22, -0.02, 0.13, 0.49, 0.14, skin);
-    box(this.arm, 0.25, 0.45, -0.02, 0.23, 0.12, 0.13, skin);
+    supporter.position.set(at.x, at.y - 0.075, at.z);
+    supporter.rotation.y = at.heading - 0.38;
+    const round = new SphereGeometry(1, 10, 8);
+    this.geo.add(round);
+    const oval = (
+      group: Group,
+      material: MeshBasicMaterial,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      d: number,
+      tilt = 0,
+    ) => {
+      const mesh = new Mesh(round, material);
+      mesh.position.set(x, y, 0);
+      mesh.scale.set(w, h, d);
+      mesh.rotation.z = tilt;
+      group.add(mesh);
+    };
+    for (const side of [-1, 1]) {
+      oval(supporter, iron, side * 0.14, 0.5, 0.115, 0.52, 0.142, side * 0.094);
+      box(supporter, side * 0.18, 0.067, 0.034, 0.154, 0.13, 0.33, white);
+    }
+    oval(supporter, red, 0, 1.15, 0.275, 0.46, 0.184);
+    oval(supporter, skin, 0, 1.66, 0.15, 0.192, 0.153);
+    oval(supporter, blue, 0, 1.772, 0.17, 0.105, 0.176);
+    box(supporter, 0, 1.753, 0.123, 0.24, 0.031, 0.239, blue);
+    oval(supporter, skin, -0.289, 1.14, 0.084, 0.31, 0.095, -0.13);
+    this.arm.position.set(0.195, 1.395, 0);
+    oval(this.arm, skin, 0.119, 0.228, 0.077, 0.31, 0.082, -0.48);
+    oval(this.arm, skin, 0.25, 0.5, 0.078, 0.126, 0.072, -0.08);
     supporter.add(this.arm);
     this.root.add(supporter);
     for (const [i, hex] of [0xb64d40, 0x475f92].entries()) {
@@ -280,7 +299,8 @@ export class VentouxSummit {
       const gap = Math.abs(at - metres);
       if (gap > 50) continue;
       const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
+        // Keep the horizon in front of the rider while passing a near landmark.
+        p = this.course.place(to + Math.max(0, metres - at), lane, this.target);
       const w = Math.min(1, (50 - gap) / 23);
       const height = at === 3320 ? 3.3 : 2.35;
       aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.8, 18.8);
