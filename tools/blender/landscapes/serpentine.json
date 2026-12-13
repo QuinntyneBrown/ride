@@ -1,0 +1,10 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "willow",
+    "bench",
+    "lantern"
+  ],
+  "lap": 3318.75
+}
