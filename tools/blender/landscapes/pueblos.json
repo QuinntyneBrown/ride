@@ -1,0 +1,9 @@
+{
+  "light": "desert",
+  "side": "both",
+  "models": [
+    "olive",
+    "planter",
+    "agave"
+  ]
+}
