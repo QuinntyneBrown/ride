@@ -1,0 +1,10 @@
+{
+  "light": "alpine",
+  "side": "both",
+  "models": [
+    "lupins",
+    "fir",
+    "chevron",
+    "granite"
+  ]
+}
