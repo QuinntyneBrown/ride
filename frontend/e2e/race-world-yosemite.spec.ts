@@ -114,4 +114,11 @@ test('valley light and landmarks stay visible from the bicycle', async ({
       'last light on Half Dome',
     )
     .toBeGreaterThan(280);
+  const drive = await view(140);
+  expect
+    .soft(
+      drive(140, 244, (r, g, b) => b > r + 13 && b > g + 5 && r < 88),
+      'cool tree shade on the approach',
+    )
+    .toBeGreaterThan(2400);
 });

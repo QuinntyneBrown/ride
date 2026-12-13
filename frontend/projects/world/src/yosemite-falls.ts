@@ -87,6 +87,32 @@ export class YosemiteFalls {
     }
     granite!.wrapS = granite!.wrapT = RepeatWrapping;
     const xz = positionWorld.xz;
+    // Project two overlapping tree silhouettes from the sun-facing bank.
+    // The road and its shoulder share station and offset even round bends.
+    const along = uv().x,
+      left = uv().y;
+    const canopy = vertexColor().g;
+    const projected = along.add(left.mul(0.81)).add(sin(along.mul(0.31)).mul(0.7));
+    const needles = texture(
+      trees!,
+      vec2(
+        projected.div(10).fract().mul(0.25).add(0.25),
+        left.add(10).div(22).oneMinus().clamp(0.005, 0.995),
+      ),
+    ).a;
+    const oak = texture(
+      trees!,
+      vec2(
+        projected.add(4.3).div(16).fract().mul(0.25).add(0.5),
+        left.add(9).div(16).oneMinus().clamp(0.005, 0.995),
+      ),
+    ).a;
+    const branches = smoothstep(0.18, 0.81, needles.max(oak.mul(0.91)));
+    const shadeTint = mix(
+      color(0xfff4db),
+      color(0x627cab),
+      canopy.mul(branches.mul(0.82).add(0.18)),
+    );
     const meadow = new MeshBasicNodeMaterial({ side: DoubleSide });
     meadow.colorNode = mix(
       color(0x636e36),
@@ -96,7 +122,11 @@ export class YosemiteFalls {
         .add(0.5),
     );
     const grass = texture(granite!, xz.mul(0.21).add(sin(xz.yx.mul(0.27)).mul(0.45))).g;
-    meadow.colorNode = meadow.colorNode.mul(grass.mul(0.84).add(0.67)).mul(vertexColor().rgb);
+    meadow.colorNode = meadow.colorNode
+      .mul(grass.mul(0.84).add(0.67))
+      .mul(vertexColor().r)
+      .mul(shadeTint)
+      .mul(mix(color(0xffffff), color(0x4b6468), canopy.mul(smoothstep(5, 21, left.abs()))));
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
     const shade = sin(xz.x.mul(0.14).add(sin(xz.y.mul(0.38))))
       .mul(0.5)
@@ -107,14 +137,7 @@ export class YosemiteFalls {
       color(0x8d8c82),
       shade.mul(0.34).add(texture(granite!, xz.mul(0.34)).r.mul(0.28)),
     );
-    // Dapple the pavement with overlapping canopy shapes in fixed metre-scale coordinates.
-    const canopy = sin(xz.x.mul(0.24).add(sin(xz.y.mul(0.72))))
-      .add(sin(xz.y.mul(0.53).add(xz.x.mul(0.1))))
-      .add(sin(xz.x.mul(1.45).sub(xz.y.mul(0.8))).mul(0.35));
-    const openMeadow = smoothstep(2100, 2600, xz.x);
-    road.colorNode = road.colorNode.mul(
-      mix(1, 0.62, smoothstep(0.12, 0.8, canopy).mul(openMeadow.oneMinus())),
-    );
+    road.colorNode = road.colorNode.mul(shadeTint);
     const cliff = new MeshBasicNodeMaterial({ side: DoubleSide });
     const east = smoothstep(10800, 12100, xz.x);
     // Green stores baked sun exposure on granite. The blue ranges beyond
@@ -149,7 +172,8 @@ export class YosemiteFalls {
     const flat = (map: Texture, alphaTest = 0.45) =>
       new MeshBasicMaterial({ map, alphaTest, side: DoubleSide });
     const grove = flat(trees!);
-    grove.color.setHex(0x93b6ae);
+    grove.vertexColors = true;
+    grove.color.setHex(0xa5c6b5);
     this.materials = {
       NorthsideAsphalt: road,
       ValleyMeadow: meadow,

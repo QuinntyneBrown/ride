@@ -32,11 +32,18 @@ def ground(d,v):
         gap=-v-river_edge(d)
         if gap>0:base-=min(4.7,gap*.49,max(0,57-gap)*.31)
     return base
+def canopy(d):
+    # Ease shade out as the road reaches an open meadow or the Merced.
+    return min(1, *(max(0, (abs(d-centre)-span)/60) for centre,span in
+                    ((3040,415),(4820,320),(6780,974),(9660,310),(12740,460))))
+
 def road(r,st,length,col,bc):
     m=bc.Builder('NorthsideAsphalt','terrain');m.colours=[];m.uvs=[]
     for i in range(len(r.s)-1):
         p=[r.at(j,v,.055) for j,v in ((i,-3.8),(i+1,-3.8),(i+1,3.8),(i,3.8))]
-        picture(m,p,[(x/4,y/4) for x,y,_ in p])
+        for_uv = [(r.s[j]['d'],1-v) for j,v in ((i,-3.8),(i+1,-3.8),(i+1,3.8),(i,3.8))]
+        picture(m,p,for_uv)
+        m.colours[-4:] = [(1,canopy(d),1,1) for d,_ in for_uv]
     m.build(col)
 CLEARINGS = ((2900, 1, None), (4820, -1, 4860), (9640, 1, 9700), (12740, 1, None))
 
@@ -57,12 +64,12 @@ def land(r,col,theme,bc):
     for i in range(0,len(r.s),3):
         d=r.s[i]['d'];row=[]
         for v in (-1000,-440,-180,-98,-74,-56,-42,-30,-22,-13,-5,0,5,13,28,63,130,290,590,1150):
-            x,y,_=r.at(i,v);row.append(((x,y,ground(d,v)), meadow_light(d,v)))
+            x,y,_=r.at(i,v);row.append(((x,y,ground(d,v)), meadow_light(d,v), (d, 1-v)))
         if last:
             for a,b,c,e in zip(last,last[1:],row[1:],row):
-                points, light = zip(a, e, c, b)
-                picture(m, points, [(x/9, y/9) for x, y, _ in points])
-                m.colours[-4:] = [(value, value, value, 1) for value in light]
+                points, light, coords = zip(a, e, c, b)
+                picture(m, points, coords)
+                m.colours[-4:] = [(value, canopy(t), 1, 1) for value,(t,_) in zip(light,coords)]
         last=row
     return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.16
 
@@ -179,6 +186,23 @@ def scenery(k):
     for j in range(5):
         x=-170+j*10;z=427+j*7
         art.tube(at(x,-290,z),1.5,1.15,3.1,iron,gold,6)
+    # Dark, broken rows behind the large foreground trunks. Stagger their
+    # bearings to avoid an edge-on view on the straighter parts of the drive.
+    grove = random.Random(154)
+    for d in range(-60,13320,5):
+        for side in (-1,1):
+            if canopy(d)<.5 and (side>0) != (4400<d<8000):
+                continue
+            offset = side*grove.uniform(25,58)
+            at,_ = site(k,d,offset)
+            cell = grove.choice((0,1,1,3))
+            height = grove.uniform(17,39)
+            span = height*grove.uniform(.20,.33)
+            base = ground(d,offset)-elevation(d)-.5
+            quad(trees, [at(x,x*.68,base+z) for x,z in
+                        ((-span,0),(span,0),(span,height),(-span,height))],
+                 (cell/4,0,(cell+1)/4,1))
+            trees.colours[-4:] = [(.16,.24,.29,1)]*2+[(.65,.83,.91,1)]*2
     for j,d in enumerate(range(-50,13210,9)):
         at,h=site(k,d)
         if j%2==0:art.box(at(0,0,.069),(3.5,.137,.014),h,gold)
@@ -189,10 +213,13 @@ def scenery(k):
                 for row in range(1+(1 if not meadow and j%2==0 else 0)):
                     off=side*(k.rng.uniform(8.5,23) if row==0 and not meadow else k.rng.uniform(32,90));a,b=site(k,d+k.rng.uniform(-3,3),off)
                     if meadow and abs(off)<65:continue
-                    idx=(j+row+(1 if side>0 else 0))%4;ht=k.rng.uniform(13,27);w=ht*(.54 if idx!=2 else .98)
-                    lift=ground(d,off)-elevation(d)
+                    idx=grove.choice((0,0,1,1,2,3))
+                    ht=k.rng.uniform(15,31)
+                    w=ht*(.49 if idx!=2 else .92)
+                    lift=ground(d,off)-elevation(d)-.33
                     for axis in (0,1):
                         quad(trees,[a(x if not axis else 0,x if axis else 0,z+lift) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))],(idx/4,0,(idx+1)/4,1))
+                        trees.colours[-4:] = [(.34,.39,.51,1)]*2+[(1,1,.92,1)]*2
             if j%5==0:
                 v=side*k.rng.uniform(4.8,9);a,b=site(k,d,v);rad=k.rng.uniform(.35,1.12)
                 art.tube(a(0,0,-.18),rad,rad*.59,rad*.97,rock,pale,7,cap=rock)
