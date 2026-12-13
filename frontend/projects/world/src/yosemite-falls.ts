@@ -20,6 +20,7 @@ import {
 import type { BufferGeometry, DataTexture, Node, Texture } from 'three/webgpu';
 import {
   color,
+  cameraPosition,
   mix,
   vec2,
   vec4,
@@ -50,6 +51,8 @@ export class YosemiteFalls {
   private readonly point = place();
   private readonly target = place();
   private readonly sunlight: Node<'vec3'>;
+  private readonly water = new MeshBasicNodeMaterial({ side: DoubleSide });
+  private readonly current = uniform(0);
   private readonly road = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly time = uniform(0);
   private readonly shuttle = new Group();
@@ -63,7 +66,7 @@ export class YosemiteFalls {
   private readonly v = new Vector3();
   private readonly q = new Quaternion();
   private readonly size = new Vector3();
-  private readonly poses = { shuttleTravel: 0, veilBend: 0, waterTravel: 0 };
+  private readonly poses = { shuttleTravel: 0, veilBend: 0, waterTravel: 0, riverDrift: 0 };
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
     const result = await Promise.allSettled(
@@ -161,16 +164,6 @@ export class YosemiteFalls {
       stone,
       smoothstep(0.79, 0.99, rim.r),
     );
-    const water = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const ripple = sin(
-      xz.x
-        .mul(0.56)
-        .add(this.time.mul(0.81))
-        .add(sin(xz.y.mul(0.46))),
-    )
-      .mul(0.5)
-      .add(0.5);
-    water.colorNode = mix(color(0x147867), color(0x8acbb1), ripple.pow(6).mul(0.42));
     const flat = (map: Texture, alphaTest = 0.45) =>
       new MeshBasicMaterial({ map, alphaTest, side: DoubleSide });
     const grove = flat(trees!);
@@ -183,7 +176,7 @@ export class YosemiteFalls {
       YosemiteTrees: grove,
       ParkSigns: flat(signs!),
       ParkVisitors: flat(visitors!, 0.9),
-      MercedWater: water,
+      MercedWater: this.water,
     };
     // Reuse the local California flower strip. Each patch has its own
     // bearing, height and colour. Sink the roots below the graded shoulder.
@@ -298,6 +291,46 @@ export class YosemiteFalls {
     this.root.add(this.mist);
     this.update(0, 0);
   }
+  /** Project the wooded bank onto the current. Only the water pixels pay
+   * for the reflected canopy, with no render target or second scene pass. */
+  river(detail: DataTexture) {
+    const d = uv().x;
+    const across = uv().y;
+    const drift = uv().add(vec2(this.current, 0));
+    const swell = texture(detail, drift.mul(vec2(0.029, 0.19)));
+    const chop = texture(
+      detail,
+      uv()
+        .mul(vec2(0.19, 0.51))
+        .sub(vec2(this.current.mul(0.18), 0)),
+    );
+    const ripple = swell.g.add(chop.g.mul(0.43)).add(chop.r.mul(0.36)).sub(0.895);
+    const ray = positionWorld.sub(cameraPosition).normalize();
+    const distance = across.oneMinus().add(57);
+    const horizon = ray.y.abs().div(ray.z.abs().max(0.14));
+    const height = distance.mul(horizon).add(ripple.mul(3.2));
+    const reflection = d.add(distance.mul(ray.x).div(ray.z.abs().max(0.24))).add(ripple.mul(2.6));
+    const needles = texture(
+      this.maps[1]!,
+      vec2(
+        reflection.div(13).fract().mul(0.25).add(0.25),
+        height.div(20).oneMinus().clamp(0.005, 0.995),
+      ),
+    );
+    const foliage = mix(color(0x061f24), needles.rgb.mul(0.53), smoothstep(0.12, 0.89, needles.a));
+    const open = smoothstep(1, 15, height).mul(needles.a.oneMinus());
+    const shallows = across.min(distance);
+    const pool = mix(color(0x135a46), color(0x118b7b), smoothstep(0, 18, shallows));
+    const light = mix(foliage, color(0x96cce4), open);
+    const under = d.sub(6931).add(ripple.mul(0.7)).abs();
+    const shadow = smoothstep(1.68, 2.34, under).mul(0.72).add(0.28);
+    const fresnel = ray.y.abs().oneMinus().pow(3).mul(0.86);
+    const jade = mix(pool, light, fresnel).mul(ripple.mul(0.66).add(0.88)).mul(shadow);
+    const streak = smoothstep(0.29, 0.47, ripple).mul(swell.r.add(0.36));
+    const foam = smoothstep(3, 7, shallows).oneMinus().mul(chop.r).mul(0.45);
+    this.water.colorNode = jade.add(color(0xd6f8ff).mul(streak.add(foam)).mul(shadow));
+  }
+
   /** Metres along and across the actual bend. Paint and grit share one
    * surface so the lines cannot hover, flicker or detach on a grade. */
   pave(detail: DataTexture) {
@@ -370,6 +403,8 @@ export class YosemiteFalls {
   update(metres: number, t: number) {
     this.verge(metres);
     this.time.value = t;
+    this.current.value = t * 0.74;
+    this.poses.riverDrift = this.current.value;
     const d = 149 + t * 3.3;
     const p = this.course.place(d, 2.12, this.point);
     this.shuttle.position.set(p.x, p.y + 0.075, p.z);

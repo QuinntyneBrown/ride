@@ -280,7 +280,8 @@ def scenery(k):
         pts=[]
         for t,v in ((d,-a),(d+12,-b),(d+12,-b-58),(d,-a-58)):
             pts.append(k.road.pos(t,v,-.84))
-        quad(water,pts)
+        # Merced coordinates, metres downstream and out from the beach.
+        picture(water,pts,((d,1),(d+12,1),(d+12,-57),(d,-57)))
         for near,far,drop in ((0,3,.28),(58,52,.145)):
             beach = [k.road.pos(t,-edge-dist,-.1-drop*abs(dist-near))
                      for t,edge,dist in ((d,a,near),(d+12,b,near),(d+12,b,far),(d,a,far))]
