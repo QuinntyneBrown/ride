@@ -5,6 +5,7 @@ import { startRace, stepUntil } from './fixtures/race';
 import { WorldMusic } from './fixtures/world-music';
 import { ECHELON_NOTIFY, workoutFrame, resistanceFrame } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
+import { forwardAnkleZ } from './fixtures/world-ride-probe';
 
 test('the Soup Bowl crest rolls over the reef and holds on pause', async ({
   api,
@@ -111,10 +112,7 @@ test.describe('East Coast Road tablet', () => {
             const a = bike.crankRadians;
             const turn = (a - before.crankRadians + tau) % tau;
             expect(turn / tau).toBeCloseTo(reduced ? 0 : (rpm * 0.096) / 60, 2);
-            const pitch = -0.22 - 0.2 * Math.cos(a - 0.5);
-            const ankle =
-              0.09 - 0.1725 * Math.sin(a) + 0.085 * Math.sin(pitch) + 0.115 * Math.cos(pitch);
-            expect(Math.abs(bike.ankleZ - ankle)).toBeLessThan(0.004);
+            expect(Math.abs(bike.ankleZ - forwardAnkleZ(bike.crankRadians))).toBeLessThan(0.004);
             const slip =
               bike.wheelRadians - before.wheelRadians - (bike.metres - before.metres) / 0.34;
             expect(Math.atan2(Math.sin(slip), Math.cos(slip))).toBeCloseTo(0, 4);
