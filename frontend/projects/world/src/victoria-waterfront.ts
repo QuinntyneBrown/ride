@@ -20,9 +20,9 @@ import type { Course, CoursePlace } from './course';
 import { gradeView } from './road-view';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
-  [90, 177, 9.8, 19],
+  [90, 177, 13, 21],
   [1720, 1760, -52, 2],
-  [3380, 3413, -6.6, 2.1],
+  [3380, 3413, -1, 2.1],
   [5160, 5208, -53, 6],
   [7180, 7390, -410, 108],
   [9180, 9350, -340, 94],
@@ -78,9 +78,11 @@ export class VictoriaWaterfront {
     const tiles = new MeshBasicNodeMaterial({ side: DoubleSide });
     const u = xz.x.mul(0.82).fract(),
       v = xz.y.mul(1.65).add(xz.x.mul(0.82).floor().mod(2).mul(0.5)).fract();
-    const joint = smoothstep(0.008, 0.031, u.min(v));
+    const joint = smoothstep(0.005, 0.026, u.min(v));
+    const stone = sin(xz.x.mul(0.82).floor().mul(7.51).add(xz.y.mul(1.65).floor().mul(3.19)));
+
     tiles.colorNode = mix(
-      color(0x40414d),
+      color(0x58596b),
       mix(
         color(0x787782),
         color(0x9d9291),
@@ -89,7 +91,9 @@ export class VictoriaWaterfront {
           .add(0.5),
       ),
       joint,
-    ).mul(vertexColor().rgb);
+    )
+      .mul(vertexColor().rgb)
+      .mul(stone.mul(0.061).add(0.975));
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const travel = xz.y.mul(1.37).add(this.time.mul(0.9));
     const rip = sin(travel.add(sin(xz.x.mul(0.47).add(this.time.mul(0.39))).mul(1.61)))
@@ -112,7 +116,7 @@ export class VictoriaWaterfront {
       VictoriaWater: water,
       KowloonFronts: flat(fronts!),
       CentralWindows: flat(windows!),
-      StarPlaques: flat(plaques!),
+      StarPlaques: new MeshBasicMaterial({ map: plaques, side: DoubleSide, alphaTest: 0.5 }),
       HarbourVisitors: new MeshBasicMaterial({ map: visitors, alphaTest: 0.52, side: DoubleSide }),
       VictoriaPeak: new MeshBasicMaterial({ map: sky, side: DoubleSide, fog: false }),
     };

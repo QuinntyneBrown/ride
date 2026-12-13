@@ -21,7 +21,7 @@ def route(course,theme,bc):
 def road(r,st,length,col,bc):
     m=bc.Builder('KowloonTiles','terrain');m.colours=[];m.uvs=[]
     for i in range(len(r.s)-1):
-        for lo,hi in ((-7.2,-3),(-3,1),(1,8.2)):
+        for lo,hi in ((-28,-7.2),(-7.2,-3),(-3,1),(1,8.2)):
             corners=((i,lo),(i+1,lo),(i+1,hi),(i,hi))
             pts=[r.at(n,v,.05) for n,v in corners]
             picture(m,pts,[(x/6,y/6) for x,y,z in pts])
@@ -45,30 +45,157 @@ def land(r,col,theme,bc):
         last=row
     return m.build(col),lambda x,y:elev(r.s[r.tree.find((x,y,0))[1]]['d'])-.15
 
+
+def clock_plaza(k, art, glow, marks):
+    sandstone, stone, rust, glass, pale = map(lin, (0xF6C876, 0x894630, 0xBE5128, 0x211A2B, 0xFFEDCB))
+    at, h = site(k, 177, -13)
+    for z, width, height, tint in (
+        (-.3, 8.1, 1.6, stone), (1.3, 7.5, 6, sandstone), (7.3, 7.9, .5, pale),
+        (7.8, 7.1, 22.4, rust), (30.2, 7.65, .56, stone),
+        (30.76, 8.2, .55, sandstone), (31.31, 7.5, .47, pale),
+    ):
+        glow.box(at(0, 0, z), (width, width, height), h, tint, .58)
+    for x in (-3.22, 3.22):
+        for y in (-3.22, 3.22):
+            glow.box(at(x, y, 7.8), (.85, .85, 22.4), h, sandstone)
+    for side in range(4):
+        a, b = (1, 0, -1, 0)[side], (0, 1, 0, -1)[side]
+        def front(x, y, z):
+            return at(a*x-b*y, a*y+b*x, z)
+        def inset(x, y, z, w, height, tint):
+            glow.box(front(x, y, z), (w, .15, height), h + side*math.pi/2, tint)
+        inset(0, -3.78, 1.25, 2.2, 4.1, glass)
+        inset(0, -3.89, 5.35, 3.1, .3, pale)
+        for dx in (-1.48, 1.48):
+            beam(glow, front(dx, -3.89, 5.7), front(0, -3.89, 6.43), .22, pale)
+        for dx in (-1.54, 0, 1.54):
+            inset(dx, -3.57, 26.75, .94, 2.1, glass)
+        inset(0, -3.62, 26.5, 4.85, .22, pale)
+        # Clip the four faces to the bright disc of the dial in the atlas.
+        for i in range(24):
+            angles = (i*math.pi/12,(i+1)*math.pi/12)
+            corners = [(0,0)] + [(math.cos(t),math.sin(t)) for t in angles]
+            marks.faces.append(tuple(marks.v(front(x*1.38,-3.65,22.44+z*1.38)) for x,z in corners))
+            marks.colours.extend([(1,1,1,1)]*3)
+            marks.uvs.extend((.125+.107*x,.5+.428*z) for x,z in corners)
+        for j in range(5):
+            inset(0,-3.57,8.4+j*2.4,1.10,1.62,stone)
+            inset(0,-3.64,8.4+j*2.4,1.28,.11,sandstone)
+    for z, r, top, height, tint in (
+        (31.75,3.6,3.65,1.85,rust), (33.6,3.97,3.97,.48,pale),
+        (34.08,2.62,2.62,5.8,glass), (39.8,3.4,3.85,.61,sandstone),
+        (40.41,3.85,3.36,.42,pale), (40.83,3.36,2.96,1.38,sandstone),
+        (42.21,2.96,2.0,1.13,pale), (43.34,2.0,.45,.66,pale), (44,.13,.06,7,sandstone),
+    ):
+        glow.tube(at(0,0,z), r, top, height, tint, tint, 8, cap=tint)
+    for j in range(8):
+        a = math.pi*j/4
+        glow.tube(at(3.12*math.cos(a),3.12*math.sin(a),34),.34,.28,6,sandstone,pale,8)
+
+    # The narrow reflecting pool sits between paired rows of uplighted palms.
+    pool, yaw = site(k, 134, -14)
+    art.box(pool(0,0,-.16),(67,7.8,.55),yaw,stone)
+    glow.box(pool(0,0,.4),(66.4,7.18,.02),yaw,lin(0x236989))
+    for j in range(6):
+        for side in (-1, 1):
+            x = -30 + j*12
+            glow.box(pool(x,side*3.35,.43),(2,.2,.04),yaw,pale)
+            palm, _ = site(k, 134+x, -14+side*4.6)
+            high = 10.8 + .9*math.sin(x+side)
+            glow.tube(palm(0,0),.29,.18,high,sandstone,lin(0x422F30),7)
+            for i in range(18):
+                angle = i*2.4 + j
+                c, s = math.cos(angle), math.sin(angle)
+                def leaf(r,w,z):
+                    return palm(c*r-w*s,s*r+w*c,high+z)
+                root, rise = leaf(0,0,0), 1.7-(i%4)*.48
+                left, right = leaf(1.73,-.42,rise-.25), leaf(1.73,.42,rise-.25)
+                tip = leaf(3.35,0,rise*1.7-1.9)
+                ridge = leaf(1.73,0,rise)
+                tint = lin((0x406C42,0x5D9051,0x215547)[i%3])
+                for pts in ((root,left,ridge),(ridge,left,tip),(root,ridge,right),
+                            (right,ridge,tip),(root,right,left),(right,tip,left)):
+                    glow.face(pts,(tint,lin(0x172E29),tint))
+
+    # Cultural Centre: a wall that dips through the middle over slanting arcade piers.
+    hall, _ = site(k, 163, -33)
+    for x in range(-78,78,6):
+        for u, v in ((x, x+3),(x+3, x+6)):
+            edge = lambda p: hall(p,0,24+.00345*p*p)
+            colours = (pale,stone) if u==x else (stone,pale)
+            glow.face((hall(v,0,8),hall(u,0,8),edge(u),edge(v)),
+                      (*colours,lin(0x945D61),lin(0x945D61)))
+            beam(glow, edge(u), edge(v), .21, sandstone)
+        beam(art, hall(x,5,-.5),hall(x,0,8),1.1,pale)
+        beam(glow, hall(x,5.5,.24), hall(x,2.41,5.45),.11,sandstone)
+        beam(art, hall(x,0,8),hall(x+6,0,8),.8,stone)
+        glow.face((hall(x+6,-2,-1),hall(x,-2,-1),hall(x,-2,8),hall(x+6,-2,8)),(glass,)*4)
+
+
+def avenue_of_stars(k, art, glow, facades):
+    oak, copper, light, chalk, hedge = map(lin, (0x7F4732,0xB77E49,0xFFDE96,0xC4AC93,0x246350))
+    for d in (3168, 3269, 3389, 3478, 3598, 3688):
+        at, h = site(k,d,-7.36)
+        art.box(at(0,0,0),(8.7,1.83,.52),h,chalk)
+        glow.box(at(0,.25,.52),(8.35,1.3,.12),h,oak)
+        glow.box(at(0,.93,.39),(8.55,.06,.055),h,light)
+        # A narrow base opens into a shell. Slats follow the surface across the ribs.
+        def shell(i,j):
+            a, t = i/7, j/8
+            return at(a*(1.3+6.1*t),-.52+6.25*t*t,.6+(4.63-.95*a*a)*math.sin(t*1.78))
+        for i in range(-7,8):
+            for j in range(8):
+                beam(glow,shell(i,j),shell(i,j+1),.16,light if i%3==0 else copper)
+                if i<7 and j>1:
+                    beam(glow,shell(i,j+1),shell(i+1,j+1),.11,oak)
+    # Terraced shops with dark recesses, brass fascia and planted edges.
+    for j,d in enumerate(range(3175,3730,36)):
+        at, h = site(k,d,-17)
+        for i in range(3+j%3):
+            y = 2-i*1.73 + 1.22*math.sin(.71*j+i)
+            z = i*4.65
+            art.box(at(0,y-6,z-.2),(35.8,12,4.85),h,lin(0x302833))
+            picture(facades,[at(x,y+.06,z+t) for x,t in ((-17,0),(17,0),(17,4.3),(-17,4.3))],
+                    [(.75,.44),(1,.44),(1,.8),(.75,.8)])
+            glow.box(at(0,y+.35,z+4.16),(35.8,1.55,.34),h,oak)
+            glow.box(at(0,y+1.14,z+4.35),(35.8,.06,.09),h,light)
+            for x in (-13,-4,6,14):
+                art.box(at(x,y+.58,z+4.52),(6.3,1.08,1.14+.54*math.sin(x+i)),h,hedge)
+                art.box(at(x,y+.21,z),(.41,.63,4.32),h,chalk)
+
+
 def scenery(k):
+    k.B['PromenadeLights'] = type(k.B['terrain'])('PromenadeLights','neon-amber')
+    glow = Painted(k,'PromenadeLights')
     art=Painted(k);sea=pictured(k,'VictoriaWater');facades=pictured(k,'KowloonFronts');people=pictured(k,'HarbourVisitors')
     marks=pictured(k,'StarPlaques');back=pictured(k,'VictoriaPeak');windows=pictured(k,'CentralWindows')
     bronze,cream,brick,grey,iron,lamp,green=map(lin,(0x867251,0xDBBE88,0xAB7451,0x797679,0x696E77,0xFFE4A3,0x42655F))
     def panel(m,pts,u,v):picture(m,pts,((u,0),(v,0),(v,1),(u,1)))
     for j,d in enumerate(range(-45,9470,5)):
-        at,h=site(k,d,8.05)
+        avenue = 2950 < d < 4100
+        edge = 8.05 - (.62 + .54*math.cos(d*.12) if avenue else 0)
+        at,h=site(k,d,edge)
         beam(art,at(0,0,-.12),at(0,0,1.23),.068,iron)
-        for z in (.28,.62,1.21):beam(art,at(0,0,z),k.road.pos(d+5,8.05,z),.065 if z>1 else .033,cream if z>1 else iron)
+        next_edge = 8.05 - (.62 + .54*math.cos((d+5)*.12) if 2950 < d+5 < 4100 else 0)
+        for z in (.28,.62,1.21):
+            beam(art,at(0,0,z),k.road.pos(d+5,next_edge,z),.065 if z>1 else .033,cream if z>1 else iron)
+        if avenue:
+            beam(glow,at(0,0,1.16),k.road.pos(d+5,next_edge,1.16),.18,lin(0xAD6834))
+            beam(glow,at(0,0,1.04),k.road.pos(d+5,next_edge,1.04),.043,lin(0xFFE7BE))
+            if j%2==0:
+                pts=[at(x,y,z) for x,y,z in ((-.38,-.36,.97),(.38,-.36,.97),(.38,.12,1.32),(-.38,.12,1.32))]
+                panel(marks,pts,.50,.75)
         if j%6==0:
             at,h=site(k,d,-5.9)
             art.tube(at(0,0,-.15),.13,.065,5.3,iron,grey,9)
             for v in (-.73,.73):
                 beam(art,at(0,0,4.48),at(0,v,5.42),.079,iron)
-                art.tube(at(0,v,5.33),.29,.20,.26,lamp,lamp,9,cap=lamp)
-        if j%6==1:
-            v=(5.8 if j%4 else -4.8);at,h=site(k,d,v)
+                glow.tube(at(0,v,5.33),.29,.20,.26,lamp,lamp,9,cap=lamp)
+        if j%6==1 and not 3400<d<3420:
+            v=(5.28 if not avenue or j%4 else -4.8);at,h=site(k,d,v)
             idx=(j//6)%4;w=3.4
             panel(people,[at(0,y,z) for y,z in ((w/2,0),(-w/2,0),(-w/2,1.96),(w/2,1.96))],idx/4,(idx+1)/4)
-        if j%8==0 and 2950<d<4100:
-            at,h=site(k,d,3.38)
-            pts=[at(x,v,.077) for x,v in ((-.73,.67),(-.73,-.67),(.73,-.67),(.73,.67))]
-            panel(marks,pts,.50,.75)
-        if j%8==0 and (d<510 or d>2600):
+        if j%8==0 and (255<d<510 or 2600<d<3140 or d>3730):
             at,h=site(k,d,-17);idx=(j//8)%4;high=(10,16,12,21)[idx]
             art.box(at(0,-4.8,-.4),(36,9.6,high),h,grey)
             panel(facades,[at(x,.08,z) for x,z in ((-18,0),(18,0),(18,high),(-18,high))],idx/4,(idx+1)/4)
@@ -76,20 +203,8 @@ def scenery(k):
                 at,h=site(k,d,-6.3)
                 art.box(at(0,0,.42),(2.8,.78,.21),h,bronze)
                 art.box(at(0,-.33,.57),(2.8,.17,.57),h,bronze)
-    # Railway tower: cream masonry plinth and cornices against the red brick shaft.
-    at,h=site(k,177,-9.8)
-    for z,w,deep,high,c in ((-.22,7,7,1.4,cream),(1.16,5.8,5.8,18.6,brick),(19.75,6.35,6.35,.8,cream),(20.51,5.4,5.4,5.2,brick),(25.68,5.95,5.95,.58,cream),(26.23,4.62,4.62,.53,cream)):
-        art.box(at(0,0,z),(w,deep,high),h,c)
-    for dx in (-2.67,2.67):
-        for v in (-2.67,2.67):art.box(at(dx,v,1.0),(.32,.32,18.9),h,cream)
-    for side in (-1,1):
-        for z in (4,8,12,16):
-            art.box(at(0,side*2.92,z),(.96,.10,2.95),h,iron)
-        panel(marks,[at(x,side*2.73,z) for x,z in ((-1.8,20.9),(1.8,20.9),(1.8,24.5),(-1.8,24.5))],0,.25)
-        panel(marks,[at(side*2.73,v,z) for v,z in ((1.8,20.9),(-1.8,20.9),(-1.8,24.5),(1.8,24.5))],0,.25)
-    for dx in (-1.6,1.6):
-        for v in (-1.6,1.6):art.box(at(dx,v,26.75),(.56,.56,2.5),h,cream)
-    art.roof(at(0,0,29.1),4.7,4.7,1.57,h,green);beam(art,at(0,0,30.6),at(0,0,34.3),.074,bronze)
+    clock_plaza(k, art, glow, marks)
+    avenue_of_stars(k, art, glow, facades)
     # Two-storey ferry pier and the lit covered boarding galleries.
     at,h=site(k,1689,19)
     art.box(at(0,0,-1.95),(57,15,2.32),h,grey)

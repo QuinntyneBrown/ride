@@ -59,13 +59,27 @@ test.describe('Victoria Harbour on a touch tablet', () => {
         }
         for (let y = 8; y < 28; y++)
           for (let x = 220; x < 420; x++) sky += pixels[4 * (640 * y + x)]!;
-        return { warmth: warmth / 4000, sky: sky / 4000 };
+        // Look above the cyclist for floodlit sandstone and the amber arbour ribs.
+        let masonry = 0,
+          arbour = 0;
+        for (let y = 25; y < 153; y++) {
+          for (let x = 240; x < 640; x++) {
+            const i = 4 * (640 * y + x);
+            if (pixels[i]! > 168 && pixels[i]! - pixels[i + 2]! > 55) {
+              if (x < 390) masonry++;
+              if (x > 415) arbour++;
+            }
+          }
+        }
+        return { warmth: warmth / 4000, sky: sky / 4000, masonry, arbour };
       }, frame.toString('base64'));
     };
     const lamp = await sample(17);
     const between = await sample(32);
     expect.soft(lamp.warmth - between.warmth, 'pool of lamplight').toBeGreaterThan(12);
     expect.soft((await sample(1720)).sky, 'night sky above the ferry').toBeLessThan(38);
+    expect.soft((await sample(90)).masonry, 'floodlit clock tower').toBeGreaterThan(150);
+    expect.soft((await sample(3380)).arbour, 'Avenue of Stars canopy').toBeGreaterThan(150);
   });
 });
 

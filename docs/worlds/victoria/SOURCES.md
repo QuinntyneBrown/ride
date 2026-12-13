@@ -3,6 +3,18 @@
 Reference only. Real photos are from Wikimedia Commons under the licences listed; game screenshots
 are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference and not for shipping.
 
+### Additional visual research
+
+The photographs below informed the new shapes and colours. The game reuses its original texture atlases.
+
+- Compare the [Cultural Centre’s clock details](https://www.hkculturalcentre.gov.hk/en/hkcc/TSTClockTower/AmazingFacts.html) with [Diego Delso’s axial view](https://commons.wikimedia.org/wiki/File:Torre_del_Reloj,_Kowloon,_Hong_Kong,_2013-08-11,_DD_05.jpg) and [the Cultural Centre gallery](https://www.hkculturalcentre.gov.hk/en/hkcc/aboutus/asketchofthecentre.html). The square brick tower changes to an eight-sided lantern above the clock faces. Rows of palms flank the pool.
+- The [Avenue of Stars](https://www.avenueofstars.com.hk/en/about-aos/) moved its handprints onto the railing. [Arbour engineering photographs](https://www.eocengineers.com/projects/avenue-of-stars-salisbury-gardens-398/), [night lighting](https://smlightarchitecture.com/projects/2921/avenue-of-stars) and [K11 Musea](https://www.kpf.com/project/k11-musea) show how wide ribs rise from a narrow base opposite the stepped shopfronts.
+- The [Kowloon pier](https://commons.wikimedia.org/wiki/File:Tsim_Sha_Tsui_Star_Ferry_Pier.jpg) has pale trusses and dark piles. Use the [port manual, p. 137](https://www.cedd.gov.hk/filemanager/eng/content_89/PWDM_2025_e-version%20Oct%202025_p1_1_228_r1a.pdf#page=137) for the double-ended ferry proportions. The [red junk at night](https://www.locationscout.net/hong-kong/9181-old-ship-at-kowloon-bay) casts a short reflection beneath its sails.
+- Read the opposite shore from east to west against photos 06 and 07. Compare [Central Plaza](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-central-plaza.html), [Bank of China Tower](https://pcfarchitects.com/projects/bank-of-china-tower/), the [Observation Wheel](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-the-hong-kong-observation-wheel.html) and [Two IFC](https://www.archimagazine.com/bpelliclarke.htm).
+- The [Hong Kong Tourism Board’s 2017–18 report](https://www.discoverhongkong.com/eng/about-hktb/annual-report/annual-report-20172018/strategic-initiatives/events.html) documents the lower rooftop searchlight fans. Compare the [Tsim Sha Tsui night panoramas](https://yakei.jp/abroad/hongkong/promenade-photo.html) for the green rays from the taller crowns and the bands of reflected light.
+
+### Local references
+
 | File | Source | Licence / credit |
 | --- | --- | --- |
 | real-01.jpg | [Tsim Sha Tsui Promenade 201508.jpg](https://commons.wikimedia.org/wiki/File:Tsim_Sha_Tsui_Promenade_201508.jpg) | CC BY 3.0; Wing1990hk |
