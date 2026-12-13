@@ -3,6 +3,7 @@ import math
 from arenberg import beam
 from iten_landmarks import picture, pictured, site
 from worldkit import Painted, lin
+from vienna_landmarks import city_square, church_lawn
 
 LAP = 5300
 SIDE = LAP / 8
@@ -47,7 +48,7 @@ LANDMARKS = [(180,-1),(1218,1),(2053,1),(2584,1),(3154,1),(880,-1),(2370,-1),(47
 
 
 def forecourt(d,side):
-    return any(s==side and abs(d-t)<92 for t,s in LANDMARKS)
+    return any(s==side and abs(d-t)<(175 if t in (2584,3154) else 92) for t,s in LANDMARKS)
 
 
 def canopy(d,v):
@@ -177,7 +178,11 @@ def scenery(k):
         for x in ((0,) if kind=='rathaus' else (-10,10)):
             spire(at,x,1,17,23)
         front=lambda x,v,z:at(x,-12+v,z)
-        facade(gothic,front,97 if kind=='rathaus' else 55,80 if kind=='rathaus' else 69,(0,0,.55,1) if kind=='rathaus' else (.595,0,.964,1))
+        facade(gothic,front,106 if kind=='rathaus' else 43,80 if kind=='rathaus' else 75,(0,0,.55,1) if kind=='rathaus' else (.595,0,.964,1))
+        if kind == 'rathaus':
+            city_square(k, art, trees, d, front, h)
+        else:
+            church_lawn(k, art, trees, d)
         for x in range(-width//2+3,width//2,4):
             art.box(at(x,-1.64,3),(1.9,.2,7.2),h,iron)
     # Stadtpark: tree layers behind a wrought-iron fence, with benches facing the path.
