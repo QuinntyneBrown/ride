@@ -14,3 +14,19 @@ The white roads. A dusty, attacking gravel race over the Crete Senesi, surging u
 10. **Tuscan light** — warm low sun, long shadows and big cumulus over the open hills.
 
 Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh); credits in [SOURCES.md](SOURCES.md).
+
+## Checking the ride against photographs
+
+The 8.25 km workout brings several parts of the course together. The class sets the slopes and distance, so the scenery compresses the approach to Siena. These views follow the bike from the first gravel section to the finish.
+
+| Metres | Look for | Photo or route reference |
+| --- | --- | --- |
+| 120 | A pale stone marks the start of the gravel. The light wheel tracks break into dark loose shoulders and grass. | [Monte Sante Marie marker and both ends of the timed climb](https://brevettostradebianche.it/en-US/Home/Segmento/montesantemarie), [the dedication](https://www.cyclingnews.com/news/strade-bianche-dedicates-white-road-sector-to-cancellara/) |
+| 1,540 | A curling drive climbs past two lines of pencil cypresses to a group of farm buildings. The tree shadows cross the lane. | [Baccoleno](https://agriturismobaccoleno.it/), [hillside view](https://www.locationscout.net/locations/331-tuscany/spots/3) |
+| 3,100 | Light clay shows through the steeper slopes. Short shrubs collect in gullies and dark field boundaries fold over the hills. | [Biancane di Leonina](https://www.visittuscany.com/en/attractions/biancane-di-leonina/), [Monte Sante Marie on the ridge](https://inviaggio.touringclub.it/news/le-salite-leggendarie-del-giro-ditalia) |
+| 4,590 | Look through the low dust for the chasing riders. As the trails spread across the verge, they reveal the next bend and the utility poles. | [Race dust in backlight](https://www.lemonde.fr/sport/article/2022/03/04/pour-les-cyclistes-les-strade-bianche-ont-deja-tout-d-une-classique_6116180_3242.html) |
+| 6,370 | A crowd stands behind the wall and claret barriers at Le Tolfe. The sector number, raised terrace and moving tricolour read separately. | [Le Tolfe stone and climb](https://climbfinder.com/en/climbs/le-tolfe), [viewing terrace](https://italybiketours.com/strade-bianche-terrazza-le-tolfe), [race-day crowd](https://www.lequipe.fr/Cyclisme-sur-route/Article/Monte-sante-marie-colle-pinzuto-tolfe-via-santa-catarina-ou-le-futur-vainqueur-des-strade-bianche-pourrait-il-s-echapper/1657327) |
+| 7,350–8,050 | Pass through the shallow inner arch of Fontebranda. Shutters and lamps frame the view down the narrow stone streets. | [Last kilometre](https://www.strade-bianche.it/en/men-route/), [city gate](https://www.terredisiena.it/cammini-outdoor/7-3-eremi-e-castelli/), [Santa Caterina](https://sporza.be/nl/2021/03/08/mooiste-fotos-strade-bianche~1615210122287/), [Rinaldini](https://www.juergen-reichmann.de/auswahl.php?motiv=25929) |
+| 8,050–8,250 | The race follows grey paving along the brick fan. The clock and open chapel sit to the left, the striped campanile and dome across the square to the right. | [Finish towards the two towers](https://www.veloechappe.com/stradebianche), [Campo plan](https://www.visittuscany.com/en/ideas/exploring-siena-torre-del-mangia-and-the-palios-contrade/), [Palazzo Pubblico](https://museocivico.comune.siena.it/il-palazzo), [double crown](https://museocivico.comune.siena.it/la-torre-del-mangia), [cathedral](https://operaduomo.siena.it/en/the-cathedral/) |
+
+Photographs on linked sites are for visual study. The comparison images come from the ride renderer.

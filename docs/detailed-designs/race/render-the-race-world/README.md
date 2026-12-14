@@ -2520,12 +2520,14 @@ The class fixes the grade and the 8.25 km length. The course compresses the grav
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| White gravel sector, 0.12 km | Real 01, 02 and 05. Games 01 and 02. | Pale crushed limestone follows the contour of a bare ridge. The worn wheel lines and loose darker stones read separately at riding speed. A race sector board stands at the verge. |
-| Cypress avenue, 1.54 km | Real 02, 04, 05 and 09. Games 03 and 04. | Tall pencil cypresses frame the crest. A narrow drive rises to a stone farmhouse with a terracotta roof and an olive grove. |
-| Crete Senesi, 3.10 km | Real 03, 07, 10 and 11. Games 03 and 04. | Spring green and harvested ochre fields sweep over the clay hills. Chalk cuts form pale ribs in the calanchi beyond the turn. |
-| Dust behind the bunch, 4.59 km | Real 01, 05 and 06. Games 01 and 02. | A small racing group attacks the white rise. Dust trails from the rear tyres and drifts over the verge below the cypresses. |
-| Tifosi on the gravel bank, 6.37 km | Real 01, 08 and 15. Games 01 and 05. | Fans lean over barriers and wave flags on the last gravel bank. A numbered sector arch spans the road. The brick Mangia tower stands in the distance. |
-| Piazza del Campo, 8.05 km | Real 12–15. Games 03 and 05. | The brick pavement opens into the Campo beneath the narrow Torre del Mangia. The striped Duomo bell tower and pale dome rise on their own ridge. Finish barriers guide the rider into the square. |
+| White gravel sector, 0.12 km | Real 01, 02 and 05. Games 01 and 02. | A peaked stone and claret sector markers flank pale wheel lines. Loose dark gravel breaks into tufts of grass at the shoulders. |
+| Cypress avenue, 1.54 km | Real 02, 04, 05 and 09. Games 03 and 04. | Pencil cypresses cast long shadows over a curving farm drive. Stone gateposts, stepped terracotta roofs and an olive grove sit above the road. |
+| Crete Senesi, 3.10 km | Real 03, 07, 10 and 11. Games 03 and 04. | Ribbed cuts of pale clay emerge from spring crops. The field boundaries bend with the slope and bushes cluster along the gullies. |
+| Dust behind the bunch, 4.59 km | Real 01, 05 and 06. Games 01 and 02. | Riders turn their cranks under a line of utility poles. White dust lifts off their tyres, drifts to the verge and thins out. |
+| Tifosi on the gravel bank, 6.37 km | Real 01, 08 and 15. Games 01 and 05. | Spectators stand on the stone bank at Le Tolfe. A tricolour waves above the claret barriers near the numbered arch and a raised viewing terrace. |
+| Piazza del Campo, 8.05 km | Real 12–15. Games 03 and 05. | A grey stone course leads into the nine wedges of the Campo. The clock tower and open chapel stand to the left of the finish, with the striped bell tower and dome across the square. |
+
+Follow the [rider photo guide](../../../worlds/strade/README.md#checking-the-ride-against-photographs). Carry the stone road under the two arches of the Fontebranda gate. Let shutters and lanterns frame the descent before the piazza opens up. Place the timing line on the grey outer paving, with the brick fan to its right. Stop the rural planting before the first city wall.
 
 Build the Torre del Mangia with its brick shaft, projecting pale crown and bell opening. Give the Duomo its striped campanile and separate dome. Merge repeated cypresses, roof geometry and sector signs. Animate a bounded number of riders, fans and translucent dust patches on ride time. Release shared textures, geometry and instance buffers on exit. Capture the six rider views and measure the opening and dust sections on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
