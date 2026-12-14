@@ -50,7 +50,11 @@ def land(r,col,theme,bc):
         ribbon(r,meshes[0],i,lambda d:2.8,lambda d:8,.015)
         ribbon(r,meshes[3],i,lambda d:8,lambda d:29,-.05)
         ribbon(r,meshes[0],i,lambda d:29,lambda d:320,-.08)
-        ribbon(r,meshes[2],i,lambda d:-4400,shore,-1.07)
+        # Keep the near-water quads inside the same visibility cells as
+        # the promenade when the chase camera turns across the lake.
+        ribbon(r,meshes[2],i,lambda d:-102,shore,-1.07)
+        ribbon(r,meshes[2],i,lambda d:-510,lambda d:-102,-1.07)
+        ribbon(r,meshes[2],i,lambda d:-4400,lambda d:-510,-1.07)
     for m in meshes:m.build(col)
     return None,lambda x,y:r.s[r.tree.find((x,y,0))[1]]['z']
 
@@ -143,13 +147,132 @@ def furnishings(k,art):
         art.tube(at(-17,v,1.21),.128,.128,.17,ink,ink,8)
 
 
+def wave_deck(k,art):
+    """Simcoe's two swells share one profile for the planks, nosings and guard cables."""
+    wood=list(map(lin,(0xBD723B,0xAB6430,0xD49153,0xC6783C,0xCB8443)))
+    pale,dark,white,rail,steel=map(lin,(0xE79F61,0x64361F,0xF2E9D7,0x465F70,0xBBCCD6))
+    at,_=site(k,4909)
+    def pt(i,row,up=0):
+        s=i/240
+        crest=math.sin(s*math.tau)**2
+        f=row/6
+        edge=15.6+2.4*math.sin(math.pi*s)
+        # A broad flat accessible strip, then five sloping timber terraces.
+        lane=3.22 if row==0 else 6.1+f*(edge-6.1)
+        lift=.112+f**1.14*(.17+crest*1.65)
+        return at(46.8*s,-lane,lift+up)
+    for i in range(240):
+        for row in range(6):
+            tint=wood[(i*7+row)%len(wood)]
+            # Narrow dark plank joints and a pale face at each step.
+            def surface(j):return pt(j,row+1,-.17 if row else -.065)
+            points=[pt(i,row),surface(i),surface(i+.976),pt(i+.976,row)]
+            art.face(points,(tint,)*4)
+            art.face([surface(i),pt(i,row+1),pt(i+1,row+1),surface(i+1)],(dark,pale,pale,dark))
+        if i%3==0:
+            for row in range(2,7):beam(art,pt(i,row),pt(i+3,row),.072,white)
+        if i%8==0:
+            beam(art,pt(i,6),pt(i,6,1.13),.062,rail)
+        if i%4==0:
+            for z in (.23,.47,.71,.93,1.13):
+                beam(art,pt(i,6,z),pt(i+4,6,z),.078 if z>1 else .025,steel if z>.94 else rail)
+        if i%2==0:
+            for row in (.12,.21):art.tube(pt(i,row,.009),.036,.036,.028,rail,steel,6,cap=steel)
+    beam(art,pt(240,6),pt(240,6,1.13),.062,rail)
+
+
+def schooner(k,art):
+    """Dark gaff schooner alongside a timber pontoon, cream sails furled at the booms."""
+    at,h=site(k,4958,-36)
+    ink,gold,spar,cream,red=map(lin,(0x14202B,0xE9B44E,0x87532C,0xFCF0D7,0xCC2130))
+    for side in (-1,1):
+        def edge(i,z):
+            s=i/24
+            return at(43*s-21.5,side*(.21+3.87*math.sin(s*math.pi)**.42),z+1.1*(s*2-1)**4)
+        for i in range(24):
+            for lo,hi,tint in ((-2.7,.74,ink),(.74,.86,gold),(.86,1.15,ink)):
+                pts=[edge(n,z) for n,z in ((i,lo),(i+1,lo),(i+1,hi),(i,hi))]
+                art.face(pts if side<0 else pts[::-1],(tint,)*4)
+    art.box(at(1,0,.34),(27,4.3,.84),h,spar)
+    art.box(at(5,0,1.18),(8,4.2,1.65),h,cream)
+    for i in range(6):art.box(at(i*1.2+2,-2.13,1.61),(.92,.13,.91),h,ink)
+    for u,top in ((-13,17),(-2,21),(10,19)):
+        art.tube(at(u,0,.6),.24,.11,top,spar,ink,8)
+        beam(art,at(u-1,0,3.46),at(u+9,0,4),.21,spar)
+        beam(art,at(u+.3,0,3.89),at(u+8.81,0,4.34),.52,cream)
+        beam(art,at(u,0,top-2),at(u+6,0,top+1),.152,spar)
+        for du in (-9,-3,2,8):
+            beam(art,at(u,0,top-.4),at(u+du,2.46,.92),.041,ink)
+        art.face([at(u,0,top),at(u+2.58,0,top+.35),at(u,0,top+1)],(red,)*3)
+    beam(art,at(-18,0,1.74),at(-28,0,3.18),.22,spar)
+    beam(art,at(-28,0,3.18),at(-13,0,17),.064,ink)
+    art.box(at(0,6,-1.15),(55,2.66,.46),h,spar)
+    for u in range(-25,28,5):art.tube(at(u,6,-1.34),.22,.22,1.67,ink,ink,8,cap=cream)
+
+
+def landing(k,art):
+    """Historic Pier 6 and a smaller blue ticket annex bracket the island boat."""
+    ink,blue,silver,red,cream,glass,deck=map(lin,(0x172435,0x155297,0xCDDCE0,0xFF1617,0xFFFBF2,0x395A74,0x997456))
+    at,h=site(k,9926,-10.75)
+    # Corrugated steel transom and vertical seams across the sliding doors.
+    steel=pictured(k,'WaveTimber')
+    def fascia(pts):
+        picture(steel,[at(*p) for p in pts],[(0,0),(1,0),(1,1),(0,1)])
+    fascia([(-8.39,-4.5,4.01),(-8.39,4.5,4.01),(-8.39,.027,8.16),(-8.39,-.027,8.16)])
+    for v in (-3.97,-1.25,1.25,3.97):
+        w=.38 if abs(v)>3 else .116
+        fascia([(-8.17,v-w,.19),(-8.17,v+w,.19),(-8.17,v+w,4.14),(-8.17,v-w,4.14)])
+    fascia([(-8,4.61,4.01),(8,4.61,4.01),(8,4.61,4.74),(-8,4.61,4.74)])
+
+    art.box(at(0,0,-1.36),(22,17,1.46),h,deck)
+    art.box(at(0,0,.11),(16,9,4.72),h,red)
+    art.roof(at(0,0,4.79),16,9,3.36,h,red)
+    for s in (-1,1):
+        for i in range(32):art.box(at(-7.93+.5*i,4.52*s,.17),(.087,.11,4.54),h,lin(0xE31F23))
+        beam(art,at(-8.44,0,8.19),at(-8.44,4.96*s,4.77),.26,cream)
+        beam(art,at(-8.33,4.92*s,4.74),at(8.33,4.92*s,4.74),.24,cream)
+        for u in (-5,0,5):
+            art.box(at(u,4.57*s,.19),(3.38,.16,3.8),h,cream)
+            for x in (-.71,.71):
+                art.box(at(u+x,4.68*s,.22),(1.37,.1,2.74),h,glass)
+                art.box(at(u+x,4.68*s,3.17),(1.37,.1,.62),h,ink)
+    for v in (-2.51,0,2.51):
+        art.box(at(-8.05,v,.17),(.16,2.21,3.86),h,cream)
+        art.box(at(-8.19,v,.23),(.16,1.96,2.96),h,glass)
+        art.box(at(-8.19,v,3.34),(.16,1.96,.58),h,ink)
+        beam(art,at(-8.29,v,.21),at(-8.29,v,3.14),.086,silver)
+        beam(art,at(-8.3,v,4.29),at(-8.94,v,4.48),.071,ink)
+        art.tube(at(-8.91,v,4.23),.25,.08,.23,ink,ink,7)
+    at,h=site(k,9880,-23)
+    art.box(at(0,1.5,-1.32),(8,22.1,1.53),h,deck)
+    art.box(at(0,-.5,.23),(4.45,7.8,2.67),h,silver)
+    for v in (-3,-.5,2):
+        for side in (-1,1):
+            art.box(at(2.25*side,v,.96),(.16,2.12,1.28),h,glass)
+            art.box(at(2.44*side,v,.92),(.45,2.27,.14),h,blue)
+        art.tube(at(3.19,v,.21),.082,.078,3.1,ink,blue,8)
+    for x in (-1.06,1.06):
+        art.box(at(x,3.42,1.1),(1.86,.14,1.34),h,glass)
+        art.box(at(x,3.59,1.02),(2.0,.42,.13),h,blue)
+        art.tube(at(x*2.96,4.66,.21),.077,.073,2.98,ink,blue,8)
+    art.box(at(0,0,3.03),(7.4,11.4,.41),h,blue)
+    art.box(at(0,0,3.44),(7.46,11.5,.126),h,silver)
+    for v in (-7,-1,7):
+        for x in (-3.86,3.86):
+            art.tube(at(x,v,-1.35),.32,.32,2.14,ink,ink,9,cap=cream)
+            for i in range(3):art.tube(at(x,v,-.62+i*.27),.53,.54,.19,ink,ink,10,cap=ink)
+
+
 def scenery(k):
     art=Painted(k);facades=pictured(k,'QuayCondos');trees=pictured(k,'MapleTrees')
-    people=pictured(k,'TrailVisitors');sky=pictured(k,'IslandHorizon');planks=pictured(k,'WaveTimber')
+    people=pictured(k,'TrailVisitors');sky=pictured(k,'IslandHorizon')
     trail=pictured(k,'TrailMarkings');furniture=pictured(k,'BeachFurniture')
     gray,steel,glass,wood,white,rail,iron,red,buff=map(lin,(0xB9B9B1,0x8A9094,0x7098A7,0x9F8468,0xECE9DC,0x858684,0x51636B,0xB35A49,0xC2AB8C))
     quay_towers(k,art)
     furnishings(k,art)
+    wave_deck(k,art)
+    schooner(k,art)
+    landing(k,art)
     lake,lawn=map(lin,(0x009CF9,0x80DD08))
     def panel(m,pts,idx=0,cols=1):
         u=idx/cols;v=(idx+1)/cols;picture(m,pts,((u+.002,0),(v-.002,0),(v-.002,1),(u+.002,1)))
@@ -185,7 +308,7 @@ def scenery(k):
                 panel(facades,[at(x,v,z) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))],j//4%4,4)
             for x in (-w/2-.06,w/2+.06):
                 panel(facades,[at(x,v,z) for v,z in ((0,0),(18,0),(18,ht),(0,ht))],j//4%4,4)
-        if not (2616<d<2682 or d==156):
+        if not (2616<d<2682 or d==156 or 4890<d<4934 or 9861<d<9918):
             at,h=site(k,d+2,5.9)
             art.box(at(0,0,.019),(2.1,1.86,.084),h,lin(0x9E9079))
             # The two middle trees overlap their atlas boundaries. Keep their
@@ -196,9 +319,9 @@ def scenery(k):
             at,h=site(k,d-2,-7.5)
             art.box(at(0,0,.016),(2.16,2.16,.101),h,lin(0x948875))
             card(trees,at,9.56,10.38,0)
-        if j%5==0 and d!=168:
+        if j%5==0 and d!=168 and not 9840<d<9940:
             at,h=site(k,d+6,-5.1);card(people,at,(1.32,2.23,3.42,2.32)[j//5%4],1.8,j//5%4)
-        if beach(d)<.06 and not 4750<d<5120:
+        if beach(d)<.06 and not (4906<d<4968 or 9870<d<9940):
             at,h=site(k,d,shore(d)+.28)
             for u in (-5.9,0):art.tube(at(u,0,-.03),.068,.058,1.05,iron,steel,7)
             for z in (.49,.96):beam(art,at(-6,0,z),at(6,0,z),.038,steel)
@@ -211,7 +334,7 @@ def scenery(k):
                 for ang in (-.5,.5):
                     art.box(at(.65,ang,.38),(1.09,.5,.13),h,white)
                     beam(art,at(.09,ang,.38),at(-.27,ang,.93),.19,white)
-    for d in (4918,7071,7098,9901,12832,12860):
+    for d in (7071,7098,12832,12860):
         at,h=site(k,d,-4.7)
         art.box(at(0,0,.48),(2.3,.55,.16),h,wood)
         art.box(at(0,-.34,.82),(2.32,.12,.46),h,wood)
@@ -223,35 +346,12 @@ def scenery(k):
             beam(art,at(0,side,.12),at(.65,side,.56),.081,foot)
             beam(art,at(.63,side,.51),at(1.31,side,1.06),.09,foot)
         art.box(at(.54,0,.45),(.78,.75,.085),h,foot)
-    # Ferry ticket shelter with a blue glazed canopy behind the landing.
-    at,h=site(k,9929,-10)
-    for u in (-6.5,0,6.5):
-        for v in (-2.8,2.8):art.tube(at(u,v,0),.12,.11,3,iron,steel,9)
-    art.box(at(0,0,3),(14.6,6.45,.26),h,glass)
     for j,d in enumerate((7012,7038,7066,7078,7096,7123,12789,12807,12831,12852,12871,12897)):
         at,h=site(k,d,-8.4-2*(j%3))
         card(furniture,at,5.3,3.2,0 if d<10000 else 1)
-    for j,d in enumerate((197,229,4932,4952,9868,9902,12841)):
+    for j,d in enumerate((197,229,12841)):
         at,h=site(k,d,4.5 if j%2 else -4.9)
         card(furniture,at,3.4 if j%2 else 2.4,1.42 if j%2 else 1.12,3 if j%2 else 2)
-    for j in range(540):
-        d=4810+j*.42;at,h=site(k,d)
-        s=(d-4810)/226;side=shore(d)
-        outer=side-1.8-5.1*math.sin(math.pi*s)**2
-        def deck(x,v):
-            f=(v+3.35)/(outer+3.35);lift=.17+max(0,f)**1.6*(.4+2.15*math.sin(s*math.pi*2)**2)
-            return at(x,v,lift)
-        for v,w in ((-3.35,(outer-3.35)/2),((outer-3.35)/2,outer)):
-            picture(planks,[deck(u,n) for u,n in ((-.19,v),(.19,v),(.19,w),(-.19,w))],((0,0),(1,0),(1,1),(0,1)))
-        if j%9==0:
-            a=deck(0,outer);art.tube(a,.057,.05,1.13,steel,steel,7)
-            beam(art,(a[0],a[1],a[2]+1.12),deck(3.78,outer)[:2]+(a[2]+1.12,),.052,steel)
-    # Ferry berth and mooring dolphins in front of the Jack Layton terminal.
-    for d in (9875,9925):
-        at,h=site(k,d,shore(d))
-        art.box(at(0,-8,-.6),(5.3,22,.75),h,wood)
-        for v in (-3,-12,-18.5):
-            for u in (-3.3,3.3):art.tube(at(u,v,-1.18),.43,.37,2.4,iron,white,9,cap=white)
     for j in range(80):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=(j%20)/20;v=u+1/20
         if j//20%2:u,v=1-u,1-v

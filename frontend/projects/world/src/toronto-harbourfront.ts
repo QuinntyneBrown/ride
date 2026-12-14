@@ -19,16 +19,16 @@ import {
 } from 'three/webgpu';
 import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv } from 'three/tsl';
 import { canvasTexture } from './world-kit';
-import { streetcar, TrailRunner, lettering } from './quay-actors';
+import { streetcar, TrailRunner, lettering, islandFerry } from './quay-actors';
 import { cnTower } from './cn-tower';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 297, -8, 12],
   [2630, 2668, -13, 2.91],
-  [4910, 4952, 13, 1.2],
+  [4910, 4936, 9.5, 2.87],
   [7050, 7093, 18, 2],
-  [9880, 9942, 70, 4.2],
+  [9880, 9916, 42, 4.82],
   [12810, 12849, 18, 2.2],
 ] as const;
 function grains() {
@@ -57,7 +57,7 @@ export class TorontoHarbourfront {
   private readonly clock = uniform(0);
   private readonly skyline = new Group();
   private readonly tram = streetcar();
-  private readonly ferry = new Group();
+  private readonly ferry = islandFerry();
   private readonly runner = new TrailRunner();
   private readonly runnerShadow = new Group();
   private readonly sailboats: Group[] = [];
@@ -77,7 +77,6 @@ export class TorontoHarbourfront {
         'lakesky',
         'shoretrees',
         'trail-users',
-        'ferry',
         'mark',
         'beach',
         'stone',
@@ -101,7 +100,7 @@ export class TorontoHarbourfront {
       map.colorSpace = SRGBColorSpace;
       map.anisotropy = 4;
     }
-    const [condos, sky, tree, people, ferry, mark, furniture, slabs, sand] = maps;
+    const [condos, sky, tree, people, mark, furniture, slabs, sand] = maps;
     const grit = grains();
     maps.push(grit);
     const stone = texture(grit, positionWorld.xz.mul(0.5)).rgb;
@@ -159,13 +158,19 @@ export class TorontoHarbourfront {
       color(0x144abe),
       smoothstep(0.8, 1, uv().y.oneMinus()),
     );
-    const timber = paving(0xb29372);
+    const steel = canvasTexture(256, 48, (g) => {
+      g.fillStyle = '#d00a18';
+      g.fillRect(0, 0, 256, 48);
+      g.fillStyle = '#ad0711';
+      for (let x = 0; x < 256; x += 6) g.fillRect(x, 0, 2, 48);
+    });
+    maps.push(steel);
     this.materials = {
+      WaveTimber: new MeshBasicMaterial({ map: steel, side: DoubleSide }),
       TrailPaving: paving(0xab594e),
       QuayGranite: granite,
       QuayRoad: paving(0x79777a),
       BeachSand: tile(sand!, 0.35),
-      WaveTimber: timber,
       BeachFurniture: new MeshBasicMaterial({ map: furniture, side: DoubleSide, alphaTest: 0.47 }),
       HarbourWater: water,
       QuayCondos: new MeshBasicMaterial({ map: condos, side: DoubleSide }),
@@ -239,33 +244,9 @@ export class TorontoHarbourfront {
       );
       box(this.skyline, 112 + Math.sin(i * 38) * 72, h / 2, x - 8, 5, h, 5, skylineShade);
     }
-    const skin = (
-      parent: Group,
-      map: Texture,
-      length: number,
-      height: number,
-      width: number,
-      lift: number,
-    ) => {
-      const mat = new MeshBasicMaterial({ map, side: DoubleSide, alphaTest: 0.43 });
-      this.paints.push(mat);
-      const geo = new PlaneGeometry(length, height);
-      const uv = geo.getAttribute('uv');
-      for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
-      this.geometries.add(geo);
-      for (const sign of [-1, 1]) {
-        const m = new Mesh(geo, mat);
-        m.position.set((sign * width) / 2, lift + height / 2, 0);
-        m.rotation.y = (sign * Math.PI) / 2;
-        parent.add(m);
-      }
-    };
     const shell = paint(0xc4483f),
       cream = paint(0xe8e3d7);
-    box(this.ferry, 0, 0.34, 0, 8.1, 0.95, 38.5, paint(0x324e4b));
-    box(this.ferry, 0, 2.4, 0, 7.21, 3.3, 34.8, cream);
-    box(this.ferry, 0, 4.5, 0, 5.8, 1.0, 27.7, cream);
-    skin(this.ferry, ferry!, 42, 8.7, 8.42, 0.05);
+    this.ferry.scale.setScalar(1.19);
     this.root.add(this.tram, this.ferry);
     this.root.add(this.runner.root, this.runnerShadow);
     const shade = canvasTexture(64, 64, (g) => {
@@ -281,9 +262,13 @@ export class TorontoHarbourfront {
     );
     footfall.rotation.x = -Math.PI / 2;
     this.runnerShadow.add(footfall);
+    const pier = lettering('PIER 6', 4.32, 1.12, '#b81621', '#fefaf0');
+    const canopy = lettering('JACK LAYTON FERRY TERMINAL', 7.31, 0.71, '#16415e', '#f6eecc');
     const trail = lettering('QUEENS QUAY', 2.86, 0.64, '#16415e', '#f6eecc');
     const stop = lettering('509  Harbourfront', 3.95, 0.72, '#1e334c', '#fbf9ed');
     for (const [sign, d, lane, lift, angle] of [
+      [pier, 9917.5, 10.75, 5.88, 0],
+      [canopy, 9879.8, 17.2, 3.34, (Math.PI / 2) * -1],
       [trail, 151, 5, 2.11, -0.25],
       [stop, 2668, -10.51, 3.25, 0.42],
     ] as const) {
@@ -294,7 +279,16 @@ export class TorontoHarbourfront {
     }
     // Each actor owns geometry and colour resources. Register every joint once,
     // including the LED displays, with the course's common teardown.
-    for (const item of [this.runner.root, this.runnerShadow, this.tram, trail, stop])
+    for (const item of [
+      this.runner.root,
+      this.runnerShadow,
+      this.tram,
+      this.ferry,
+      trail,
+      stop,
+      pier,
+      canopy,
+    ])
       item.traverse((node) => {
         if (!(node instanceof Mesh)) return;
         this.geometries.add(node.geometry);
@@ -345,8 +339,8 @@ export class TorontoHarbourfront {
     this.ferry.visible = Math.abs(metres - 9880) < 920;
     if (this.ferry.visible) {
       const q = this.course.place(
-        9942 + 13 * Math.sin(t * 0.045),
-        70 + 14 * Math.sin(t * 0.053),
+        9916 + 2.86 * Math.sin(t * 0.069),
+        42 - 4.08 * Math.sin(t * 0.069),
         this.point,
       );
       this.ferry.position.set(q.x, q.y - 1.06 + 0.079 * Math.sin(t * 0.99), q.z);
@@ -391,7 +385,17 @@ export class TorontoHarbourfront {
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
       const w = Math.min(1, (50 - gap) / 23);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
+      aimAtLandmark(
+        camera,
+        ahead,
+        r,
+        p,
+        w,
+        lift,
+        at === 4910 || at === 9880 ? 3.3 : 2.35,
+        4.8,
+        18.8,
+      );
     }
   }
   report() {

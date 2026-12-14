@@ -8,6 +8,7 @@ import {
   MeshBasicMaterial,
   PlaneGeometry,
   SphereGeometry,
+  TorusGeometry,
 } from 'three/webgpu';
 import type { BufferGeometry } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -16,7 +17,7 @@ import { canvasTexture } from './world-kit';
 const ink = 0x16222f,
   red = 0xd70117,
   silver = 0xa6b6c5,
-  white = 0xfffbed,
+  white = 0xfffefb,
   glass = 0x38546a;
 
 /** Static pieces of a moving part share a draw and have a little baked directional shade. */
@@ -200,4 +201,92 @@ export class TrailRunner {
     this.root.position.y = Math.max(extension, 0.872 + 0.086 * Math.sin(phase) ** 2);
     return this.limbs[0]!.shin.rotation.x;
   }
+}
+
+/** Double-ended island ferry. Open upper deck, paired wheelhouses and a dark
+ * flared hull with rubbing strips. Local -Z points towards the landing. */
+export function islandFerry() {
+  const root = new Group(),
+    ship = new Assembly();
+  const navy = 0x123659,
+    blue = 0x1762ad,
+    ring = 0xff5d0b;
+  for (const [y, w, h, l, hue] of [
+    [0.24, 8.08, 1.64, 34, 0x122c31],
+    [0.84, 8.56, 0.24, 35.7, ink],
+    [1.18, 8.41, 0.61, 34.2, white],
+    [2.48, 7.16, 2.44, 30.2, white],
+    [3.63, 8.4, 0.28, 33.88, white],
+    [3.91, 8.51, 0.17, 33.76, blue],
+    [5.93, 6.85, 0.19, 23.77, white],
+  ] as const)
+    ship.block(0, y, 0, w, h, l, hue);
+  for (const s of [-1, 1]) {
+    for (const [y, r, h, tint] of [
+      [0.22, 4.04, 1.63, 0x122c31],
+      [0.77, 4.26, 0.19, ink],
+      [1.18, 4.2, 0.57, white],
+    ] as const) {
+      ship.add(
+        new CylinderGeometry(r, 0.88 * r, h, 16).scale(1, 1, 0.81).translate(0, y, 16 * s),
+        tint,
+      );
+    }
+    ship.block(s * 4.14, 4.14, 0, 0.116, 0.44, 33.06, white);
+    ship.block(s * 3.61, 3.36, 0, 0.21, 0.42, 30.18, white);
+    for (let k = 0; k < 22; k++) {
+      const z = -13.86 + k * 1.32;
+      ship.block(s * 3.604, 2.56, z, 0.105, 1.16, 1.067, glass);
+      ship.block(s * 3.66, 2.96, z, 0.055, 0.27, 1.067, navy);
+      ship.block(s * 4.15, 4.38, z, 0.086, 1.12, 0.078, blue);
+    }
+    for (const y of [4.19, 4.52, 4.83]) ship.block(s * 4.14, y, 0, 0.087, 0.092, 33.03, blue);
+    for (let k = -6; k <= 6; k++) {
+      ship.block(3.28 * s, 4.89, 1.94 * k, 0.095, 2.14, 0.081, white);
+      if (k % 4 === 0) continue;
+      const z = k * 1.91 + 0.37 * s;
+      ship.oval(
+        3.02 * s,
+        4.69,
+        z,
+        0.19,
+        0.432,
+        0.238,
+        [0xeb6126, 0x106582, 0xeeba62, 0xc13451][Math.abs(k) % 4]!,
+      );
+      ship.oval(3.02 * s, 5.23, z, 0.133, 0.175, 0.138, 0x935734);
+    }
+    for (const z of [-12, -6, 5, 12])
+      ship.add(
+        new TorusGeometry(0.37, 0.089, 5, 16).rotateY(Math.PI / 2).translate(4.27 * s, 4.45, z),
+        ring,
+      );
+    ship.block(0, 4.56, s * 13.68, 4.88, 1.57, 5.42, white);
+    ship.block(0, 5.76, s * 13.68, 4.56, 1.31, 5.18, glass);
+    ship.block(0, 6.46, s * 13.68, 5.24, 0.249, 5.92, white);
+    for (let i = -2; i <= 2; i++) {
+      ship.block(0, 5.72, s * 13.68 + 1.26 * i, 4.74, 1.37, 0.113, white);
+      ship.block(1.08 * i, 5.72, s * 13.68, 0.112, 1.37, 5.24, white);
+    }
+    ship.block(0, 6.26, s * 16.55, 0.091, 6.21, 0.091, navy);
+    ship.block(0, 8.79, s * 16.55 + 0.92, 0.048, 1.18, 1.88, s > 0 ? red : blue);
+    ship.block(0, 8.79, s * 16.55 + 0.92, 0.051, 1.18, 0.61, white);
+    ship.block(0.46 * s, 7.86, 0, 0.38, 1.32, 0.41, ink);
+    for (let i = 0; i < 32; i++) {
+      const z = 17 + i * 0.76;
+      ship.block(
+        s * (4.29 + i * 0.195),
+        0.072 + 0.043 * Math.sin(i * 1.31),
+        z,
+        0.24 + 0.24 * Math.sin(i * 4.36),
+        0.084,
+        1.04,
+        i % 4 ? 0x76a5b6 : white,
+      );
+    }
+  }
+  ship.add(new CylinderGeometry(0.93, 1.13, 2.53, 16).translate(0, 6.93, 0), white);
+  ship.add(new CylinderGeometry(1.03, 1.02, 0.62, 16).translate(0, 8.02, 0), navy);
+  ship.mount(root, new MeshBasicMaterial({ vertexColors: true }));
+  return root;
 }

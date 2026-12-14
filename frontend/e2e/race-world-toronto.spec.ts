@@ -39,7 +39,10 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
         const pixels = ctx.getImageData(0, 0, 640, 360).data;
         let blue = 0,
           green = 0,
-          streetcar = 0;
+          streetcar = 0,
+          timber = 0,
+          ferry = 0,
+          shed = 0;
         for (let y = 55; y < 337; y++) {
           for (let x = 0; x < 640; x++) {
             const i = (y * 640 + x) * 4;
@@ -47,6 +50,27 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
               g = pixels[i + 1]!,
               b = pixels[i + 2]!;
             // Lake blue and park green run the length of the red trail.
+            if (
+              x > 334 &&
+              x < 575 &&
+              y > 108 &&
+              y < 249 &&
+              r > 120 &&
+              g > 50 &&
+              r - g > 42 &&
+              g - b > 25
+            )
+              timber++;
+            if (
+              x > 222 &&
+              x < 444 &&
+              y > 104 &&
+              y < 192 &&
+              Math.min(r, g, b) > 185 &&
+              Math.max(r, g, b) - Math.min(r, g, b) < 26
+            )
+              ferry++;
+            if (x > 51 && x < 309 && y > 73 && y < 189 && r > 124 && r - g > 80 && b < 74) shed++;
             if (y > 178 && x > 100 && x < 540) {
               if (b > 143 && b - r > 88 && g > 91 && g < 180) blue++;
               if (g > 138 && g - b > 82 && g - r > 9) green++;
@@ -55,7 +79,7 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
               streetcar++;
           }
         }
-        return { blue, green, streetcar };
+        return { blue, green, streetcar, timber, ferry, shed };
       },
       (await race.chasePreview()).toString('base64'),
     );
@@ -72,4 +96,9 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
   const trail = await at(140);
   expect.soft(trail.blue, 'lake-side paint').toBeGreaterThan(360);
   expect.soft(trail.green, 'city-side paint').toBeGreaterThan(360);
+  const wave = await at(4910);
+  expect.soft(wave.timber, 'raised warm timber ridges of the WaveDeck').toBeGreaterThan(560);
+  const terminal = await at(9880);
+  expect.soft(terminal.ferry, 'bright ferry superstructure in the harbour').toBeGreaterThan(1040);
+  expect.soft(terminal.shed, 'red Pier 6 gable on the landing').toBeGreaterThan(330);
 });
