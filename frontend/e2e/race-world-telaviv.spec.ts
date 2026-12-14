@@ -68,6 +68,16 @@ test('the promenade keeps its local landmarks legible in the chase view', async 
             (r, g, b) => g > 88 && b > 105 && b - r > 56 && g - r > 52 && g > b + 8,
           ),
           lights: count(202, 52, 609, 185, (r, g, b) => r > 222 && g > 147 && r - b > 77),
+          glints: count(342, 155, 630, 214, (r, g, b) => r > 212 && g > 145 && r - b > 35),
+          foam: count(
+            207,
+            144,
+            630,
+            242,
+            (r, g, b) => Math.min(r, g, b) > 179 && b > r - 20 && Math.abs(g - b) < 22,
+          ),
+          grass: count(6, 112, 259, 246, (r, g, b) => g > 71 && g - b > 32 && g > r + 4),
+          town: count(323, 44, 590, 145, (r, g, b) => r > 131 && r - g > 18 && g - b > 32),
           fins: count(0, 58, 298, 190, (r, g, b) => r > 150 && r - g > 58 && r - b > 83),
           glass: count(0, 58, 298, 190, (r, g, b) => b > 124 && b - r > 55 && g - r > 34),
           pool: count(
@@ -94,4 +104,10 @@ test('the promenade keeps its local landmarks legible in the chase view', async 
   const cafe = await at(6470);
   expect.soft(cafe.cafe, 'turquoise terrace counter').toBeGreaterThan(245);
   expect.soft(cafe.lights, 'warm terrace lamps').toBeGreaterThan(31);
+  const sea = await at(8360);
+  expect.soft(sea.glints, 'sunlight on breaking water').toBeGreaterThan(155);
+  expect.soft(sea.foam, 'lines of white wash').toBeGreaterThan(143);
+  const jaffa = await at(10410);
+  expect.soft(jaffa.grass, 'green bank of the southern promenade').toBeGreaterThan(1275);
+  expect.soft(jaffa.town, 'sunlit sandstone above the port').toBeGreaterThan(820);
 });

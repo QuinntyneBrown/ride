@@ -13,15 +13,26 @@ import {
   type Texture,
   type Vector3,
 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv } from 'three/tsl';
+import {
+  cameraPosition,
+  vec2,
+  color,
+  mix,
+  positionWorld,
+  sin,
+  smoothstep,
+  texture,
+  uniform,
+  uv,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const views = [
-  [120, 164, -9, 4.4],
-  [2080, 2110, 28, -2.4],
-  [4250, 4268, 18.6, 0.12],
-  [6470, 6489, 13, 1.6],
-  [8360, 8420, 220, 1],
-  [10410, 10565, 26, 10],
+  [120, 164, -9, 4.4, 2.35],
+  [2080, 2110, 28, -2.4, 5.2],
+  [4250, 4268, 18.6, 0.12, 3.17],
+  [6470, 6489, 13, 1.6, 2.35],
+  [8360, 8420, 220, -7, 4.1],
+  [10410, 10470, 10, 5, 3.35],
 ] as const;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 function shore(d: number) {
@@ -42,7 +53,7 @@ export class Tayelet {
     TelAvivHotels: new MeshBasicMaterial({ side: DoubleSide }),
     DatePalms: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.43 }),
     JaffaStone: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.41 }),
-    WesternSky: new MeshBasicMaterial({ side: DoubleSide, fog: false }),
+    WesternSky: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
     GordonPool: new MeshBasicNodeMaterial({ side: DoubleSide }),
   };
   private readonly time = uniform(0);
@@ -92,15 +103,17 @@ export class Tayelet {
       m.colorSpace = SRGBColorSpace;
     }
     const counter = texture(maps[7]!, uv());
-    // Pack the counter paint (2) and hanging bulbs (3) into the same draw as the kiosk.
+    // Use spare UV bands for the counter trim (2), hanging bulbs (3) and yellow court tape (4).
     const trim = uv().x.greaterThan(1.5);
-    const paint = uv().x.greaterThan(2.5).select(color(0xff7100).rgb.mul(5), color(0x00dcc0).rgb);
+    const trimOrBulb = uv()
+      .x.greaterThan(2.5)
+      .select(color(0xff7100).rgb.mul(5), color(0x00dcc0).rgb);
+    const paint = uv().x.greaterThan(3.5).select(color(0xffad00).rgb, trimOrBulb);
     this.materials.TayeletCafe.colorNode = trim.select(paint, counter.rgb);
     this.materials.TayeletCafe.opacityNode = trim.select(1, counter.a);
     this.materials.TelAvivHotels.map = maps[0]!;
     this.materials.DatePalms.map = maps[1]!;
     this.materials.JaffaStone.map = maps[2]!;
-    this.materials.WesternSky.map = maps[3]!;
     for (const m of maps.slice(4)) m.wrapS = m.wrapT = RepeatWrapping;
     const xy = positionWorld.xz,
       grain = texture(maps[6]!, xy.mul(0.28)).r;
@@ -115,28 +128,58 @@ export class Tayelet {
       color(0xe7d9bf),
       white.max(dash),
     );
-    this.materials.LevantSand.colorNode = texture(maps[5]!, xy.mul(0.31)).rgb;
+    this.materials.LevantSand.colorNode = texture(maps[5]!, xy.mul(0.27)).rgb.mul(
+      grain.mul(0.51).add(0.84),
+    );
     const swell = sin(
       xy.y
         .mul(0.37)
         .add(sin(xy.x.mul(0.14)).mul(1.2))
         .add(this.time),
     );
+    const light = 0.3;
+    const ray = positionWorld.sub(cameraPosition).normalize();
+    // Project the single Western sky in camera space. Avoid showing the sea
+    // baked into the bottom of the plate, or duplicating the sun on the east.
+    const sky = texture(
+      maps[3]!,
+      vec2(ray.x.sub(light).mul(-0.25).add(0.25), ray.y.mul(-1.76).add(0.788).clamp(0, 0.788)),
+    ).rgb;
+    const east = mix(color(0xeab9a0).rgb, color(0x8ea4bd).rgb, smoothstep(0, 0.41, ray.y));
+    this.materials.WesternSky.colorNode = mix(east, sky, smoothstep(-0.72, -0.12, ray.z));
+    const ripples = sin(
+      xy.y
+        .mul(2.7)
+        .add(sin(xy.x.mul(0.64).add(xy.y.mul(0.31))).mul(1.3))
+        .add(this.time.mul(2.4)),
+    );
+    const chop = texture(maps[6]!, xy.mul(vec2(0.15, 0.82)).add(vec2(0, this.time.mul(0.31)))).r;
+    const sea = mix(color(0x36b7aa).rgb, color(0x30587a).rgb, smoothstep(0.04, 0.81, uv().x)).mul(
+      chop.mul(0.61).add(ripples.mul(0.09)).add(swell.mul(0.17)).add(0.81),
+    );
+    const scatter = ray.x.sub(light).abs().add(chop.mul(0.067));
+    const beam = smoothstep(0.027, 0.165, scatter)
+      .oneMinus()
+      .mul(smoothstep(0.1, 0.68, ray.z));
+    const glints = smoothstep(0.56, 1.08, ripples.add(chop).add(swell.mul(0.22)));
     this.materials.LevantSea.colorNode = mix(
-      color(0x4ba69b),
-      color(0x337888),
-      smoothstep(0.03, 0.7, uv().x),
-    ).add(smoothstep(0.87, 1, swell).mul(0.057));
+      sea,
+      color(0xff6708).rgb.mul(4.3),
+      beam.mul(glints.mul(0.91).add(0.09)),
+    );
     const wash = sin(
       uv()
-        .x.mul(11)
+        .x.mul(17)
         .add(this.time.mul(1.3))
-        .add(sin(uv().y.mul(0.58)).mul(0.86)),
+        .add(sin(uv().y.mul(4.81)).mul(1.88))
+        .add(sin(uv().y.mul(12.7).add(this.time)).mul(0.9))
+        .add(chop.mul(4.26)),
     );
-    this.materials.SeaWash.colorNode = color(0xf2ecdf);
-    this.materials.SeaWash.opacityNode = smoothstep(0.52, 0.94, wash)
-      .mul(sin(uv().x.mul(Math.PI)))
-      .mul(0.74);
+    this.materials.SeaWash.colorNode = color(0xf6faff).rgb.mul(1.64);
+    this.materials.SeaWash.opacityNode = smoothstep(0.15, 0.79, wash)
+      .mul(smoothstep(0, 0.09, uv().x))
+      .mul(smoothstep(0.85, 1, uv().x).oneMinus())
+      .mul(chop.mul(2).add(0.45).min(0.98));
     this.materials.GordonPool.colorNode = mix(
       color(0x00b9ef),
       color(0x15fff2),
@@ -159,7 +202,7 @@ export class Tayelet {
         this.shape(g, 0.14 * side, 0.35, side * 0.17, 0.103, 0.295, 0.106, skin).rotation.x = -0.31;
         this.shape(g, 0.14 * side, 0.65, side * 0.11 - 0.09, 0.126, 0.254, 0.132, skin).rotation.x =
           0.41;
-        this.shape(g, 0.13 * side, 0.09, side * 0.15 - 0.08, 0.115, 0.08, 0.18, 0xc8b5a0);
+        this.shape(g, 0.13 * side, 0.09, side * 0.15 - 0.08, 0.115, 0.08, 0.18, 0x534335);
         this.shape(
           g,
           0.13 * side,
@@ -179,7 +222,7 @@ export class Tayelet {
       this.shape(arm, 0.35, 0.095, -0.25, 0.085, 0.18, 0.091, skin);
       if (i >= 4) {
         this.shape(arm, 0.37, 0.32, -0.23, 0.041, 0.18, 0.052, 0x90674e);
-        this.shape(arm, 0.37, 0.52, -0.23, 0.18, 0.23, 0.044, 0xd3ab73);
+        this.shape(arm, 0.37, 0.52, -0.23, 0.18, 0.23, 0.044, 0xc56a31).rotation.y = 0.31;
       }
       this.shape(g, -0.31, 1.29, -0.06, 0.103, 0.26, 0.1, skin);
       g.add(arm);
@@ -263,13 +306,15 @@ export class Tayelet {
     this.matkotBall.position.set(q.x, sand(n, 11, q.y) + 1.61 + 1.18 * rally * (1 - rally), q.z);
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
+    for (const [at, to, lane, lift, eye] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (50 - gap) / 23);
-      const eye = at === 2080 ? 5.2 : at === 4250 ? 3.17 : 2.35;
+      if (gap > 65) continue;
+      const r = this.course.place(metres, 0, this.point);
+      // Move the aim point with the rider to avoid swinging round as a
+      // nearby court or counter passes the camera.
+      const p = this.course.place(to + (metres - at), lane, this.target);
+      const t = 1 - gap / 65;
+      const w = t * t * (3 - 2 * t);
       aimAtLandmark(camera, ahead, r, p, w, lift, eye, 4.8, 18.8);
     }
   }
