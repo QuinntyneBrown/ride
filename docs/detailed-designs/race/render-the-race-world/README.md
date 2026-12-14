@@ -2259,6 +2259,10 @@ Build the timber deck, cross-braces and piles in place. Mount the rotating wheel
 
 ## Sea Point, Cape Town (#2203)
 
+Use [the waterfront study](../../../worlds/seapoint/README.md#riding-the-atlantic-seaboard) to compress the landmark sequence onto the two 4,225 m laps. Vary the grass verge to fit the rock pool and recessed swimming deck. Keep the walk continuous behind the swimmers. Step small houses up the inland slope but leave a view above their roofs. Keep the six existing targets and ease into and away from each view, checking the rear tyre against the tablet HUD.
+
+Use a bent knee and opposing arm for the runner. Roll the swimmer into a crawl recovery along a lane. Bank the tandem canopy over the hotel lawn, arc dolphins through the water by the kayak beach and turn the wheels beneath the blue locomotive. Sample each pose from elapsed ride time, including on lap two. Batch nearby actors, reuse geometries and release them on exit.
+
 Issue #908 praised the previous scene. Preserve its breaking Atlantic surf, Lion’s Head, Table Mountain, green seafront lawns and square diagonally striped lighthouse. The catalogue selects the native course from Map Select. Each 4.225 km circuit shares fixed scenery, a northbound seaside leg and a southbound inland return. Use sampled physical elevation throughout the race and HUD.
 
 | Rider view | References | Design |
@@ -2266,7 +2270,7 @@ Issue #908 praised the previous scene. Preserve its breaking Atlantic surf, Lion
 | Sea Point Promenade, 0.08 km | Real 01, 05, 09 and 14. Games 01 and 03. | Beach Road runs beside a green lawn, broad concrete footway and metal seawall rail. Walkers, runners and a dog share the promenade. |
 | Atlantic rock pools, 0.69 km | Real 03, 04, 10 and 11. Games 01 and 04. | Atlantic breakers fold over exposed dark rock shelves. Green kelp fringes sheltered blue tidal pools below the rail. |
 | Sea Point Pavilion, 1.13 km | Real 05, 06, 09 and 14. Games 02 and 04. | The outdoor seawater pool sits between the promenade and the ocean, with swimming lanes, railings and a stepped spectator terrace. |
-| Mouille Point lighthouse, 1.94 km | Real 07, 08 and 14. Games 02 and 05. | The square Green Point lighthouse has diagonal red stripes, a projecting white gallery and a glazed red lantern. Short buildings cluster around its base. |
+| Green Point Lighthouse in Mouille Point, 1.94 km | Real 07, 08 and 14. Games 02 and 05. | The square Green Point lighthouse has diagonal red stripes, a red cornice, railed gallery and glazed lantern with a white dome. Short buildings cluster around its base. |
 | Lion’s Head and Signal Hill, 3.02 km | Real 02–04, 08, 14 and 15. Games 01–03. | The inland return looks up past palm trunks and the projecting balconies of white flats. A pointed granite cap rises above the long green shoulder of Signal Hill. |
 | Table Mountain, 7.87 km | Real 01, 08 and 15. Games 02, 03 and 05. | The flat summit and near-vertical sandstone faces of Table Mountain show past a gap in the apartment rows. A low tablecloth cloud spills over the ledge. |
 
