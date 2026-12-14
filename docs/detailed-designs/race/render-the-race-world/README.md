@@ -2092,12 +2092,16 @@ Keep the headlands fixed in world space and show gaps between ridges. Break up t
 
 ## Prospect Park (#2193)
 
+See [the autumn photo study and six HUD mocks](../../../worlds/prospect/scenery/README.md). Use the wider inner pedestrian lane and narrow outer walk to separate runners from the central cycling route. Keep riders away from the centre line, where the player bike travels. Show striped paint, a matched pair of yellow signals, brownstone rooflines, a lit clearing on Long Meadow and the bronze horses against the sky.
+
+Place the disc in the dog's path, swing the pan under a produce tent and put a blue boat in front of the bridge. The swan family crosses the reflections of the landing below the Boathouse's nine arched bays. Use local lap distance for visibility and absolute workout distance for the HUD. Read the ride clock for motion. Blend the chase view into each landmark and back to the road without turning behind the rider.
+
 Use two laps of the same 6.2 km park drive. One hill rises toward the plaza each lap, with the lake and Lullwater at the low end of the loop. The individual workout stages keep the historical class timing across the lap line. Reuse the autumn scene’s lane paint, runners, green benches and cast-iron lamps as visual cues.
 
 | Rider view | References | Design |
 | --- | --- | --- |
 | East Drive beneath the canopy, 0.08 km | Real 01–04 and 12. Games 01 and 04. | Lane markings separate runners from the weekend pace line. Trees cast broken shadows across the asphalt. Iron park lamps mark the curve ahead. |
-| Long Meadow, 1.24 km | Real 02, 03, 06 and 12. Games 02 and 03. | The near canopy opens onto a broad lawn. A dog chases a ball past picnic blankets while a runner passes the line of green benches. |
+| Long Meadow, 1.24 km | Real 02, 03, 06 and 12. Games 02 and 03. | The near canopy opens onto a broad lawn. A dog chases a pale disc past picnic blankets while a runner passes the line of green benches. |
 | Grand Army Plaza, 2.86 km | Real 01 and 10. Games 01 and 05. | The arch has one deep opening, paired pillars, bronze reliefs and a crowning quadriga. Brownstone stoops and apartment roofs mark the Brooklyn edge. |
 | Weekend market, 4.06 km | Real 01, 13 and 14. Games 03 and 05. | People queue between rows of canvas tents and food trucks. The stall counters, hanging signs and stacked crates sit below the riders’ sightline. |
 | Prospect Park Lake, 5.13 km | Real 05–07 and 11. Games 02 and 04. | Willows bend over the shore. Swans leave wakes across the lake and the green iron bridge spans the narrow end of the water. |
