@@ -46,3 +46,77 @@ export function welcomeTexture(): CanvasTexture {
     g.fillText('NEVADA', 256, 286);
   });
 }
+
+/** The boulevard approaches the sign from the south. The upper left star
+ * sits between the two blue uprights and the seven letters sit on coins. */
+export function medianWelcome(): CanvasTexture {
+  return canvasTexture(1024, 768, (g) => {
+    const bulb = (x: number, y: number, r: number, paint: string) => {
+      g.fillStyle = paint;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    const outline = new Path2D();
+    outline.moveTo(512, 236);
+    outline.lineTo(916, 403);
+    outline.bezierCurveTo(1028, 448, 1028, 535, 916, 580);
+    outline.lineTo(512, 750);
+    outline.lineTo(108, 580);
+    outline.bezierCurveTo(-4, 535, -4, 448, 108, 403);
+    outline.closePath();
+    g.fillStyle = '#fff8de';
+    g.lineWidth = 22;
+    g.strokeStyle = '#ba4914';
+    g.stroke(outline);
+    g.fill(outline);
+    g.shadowColor = '#ff8a11';
+    g.shadowBlur = 12;
+    for (const sign of [-1, 1]) {
+      for (let i = 0; i < 17; i++) {
+        const y = 222 + 0.427 * i * 25;
+        bulb(512 + sign * i * 25, y, 6, '#fff194');
+        bulb(512 + sign * i * 25, 986 - y, 6, '#fff194');
+      }
+      for (let i = -5; i <= 5; i++) {
+        const a = (i * Math.PI) / 13;
+        bulb(512 + sign * (365 + 125 * Math.cos(a)), 492 + 110 * Math.sin(a), 6, '#fff194');
+      }
+    }
+    g.shadowBlur = 0;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (const [i, c] of Array.from('WELCOME').entries()) {
+      const x = 202 + 103 * i;
+      bulb(x, 343, 54, '#ffbd65');
+      bulb(x, 343, 49, '#fff8ed');
+      g.fillStyle = '#ef3216';
+      g.font = 'bold 71px sans-serif';
+      g.fillText(c, x, 347);
+    }
+    g.fillStyle = '#0282a1';
+    g.font = 'italic bold 75px Georgia, serif';
+    g.fillText('to Fabulous', 512, 424, 610);
+    g.fillStyle = '#e52415';
+    g.font = '900 138px Arial, sans-serif';
+    g.fillText('LAS VEGAS', 512, 533, 765);
+    g.fillStyle = '#134387';
+    g.font = 'bold 46px sans-serif';
+    g.fillText('N E V A D A', 512, 631, 356);
+    g.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const r = i % 2 === 0 ? (i % 4 === 0 ? 145 : 100) : 37;
+      const a = (i * Math.PI) / 8;
+      g.lineTo(355 + Math.cos(a) * r, 157 + Math.sin(a) * r);
+    }
+    g.closePath();
+    g.shadowColor = '#ff4012';
+    g.shadowBlur = 18;
+    g.strokeStyle = '#ffc92d';
+    g.lineWidth = 10;
+    g.fillStyle = '#eb2800';
+    g.stroke();
+    g.fill();
+    bulb(355, 157, 18, '#fffba4');
+  });
+}

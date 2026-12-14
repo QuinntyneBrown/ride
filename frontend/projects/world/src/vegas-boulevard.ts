@@ -20,11 +20,11 @@ import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
 import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Course, CoursePlace } from './course';
-import { welcomeTexture } from './vegas-welcome-sign';
+import { medianWelcome } from './vegas-welcome-sign';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
-  [140, 176, -9.5, 4.7],
-  [1860, 1925, -38, 22],
+  [140, 165, -9.5, 4.2],
+  [1860, 1954, -42, 26],
   [3840, 3890, 32, 8.6],
   [4780, 4853, 45, 30],
   [6330, 6380, 37, 13],
@@ -42,7 +42,7 @@ export class VegasBoulevard {
   private readonly rotor = new Group();
   private readonly wheelStand = new Group();
   private readonly fleet: Group[] = [];
-  private readonly welcome = welcomeTexture();
+  private readonly welcome = medianWelcome();
   private readonly point = place();
   private readonly target = place();
   private readonly pose = new Object3D();
@@ -93,19 +93,19 @@ export class VegasBoulevard {
     }
     for (const m of [hotels!, asphalt!]) m.wrapS = m.wrapT = RepeatWrapping;
     const xz = positionWorld.xz;
-    const wash = sin(xz.x.mul(0.013).add(this.time.mul(0.25))).add(
-      sin(xz.y.mul(0.47).add(xz.x.mul(0.052))),
-    );
+    const light = sin(xz.x.mul(0.027).add(this.time.mul(0.3)));
+    const wash = sin(xz.y.mul(0.63).add(xz.x.mul(0.044)));
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
-    road.colorNode = texture(asphalt!, xz.mul(0.39))
-      .rgb.mul(0.25)
-      .add(
-        mix(color(0x521b38), color(0x1b3152), wash.mul(0.25).add(0.5)).mul(
-          smoothstep(-0.33, 1.95, wash).mul(0.72),
-        ),
-      );
+    const grain = texture(asphalt!, xz.mul(0.36)).r;
+    const shine = sin(xz.x.mul(0.148).add(grain.mul(4)))
+      .mul(0.45)
+      .add(0.56);
+    const shoulder = uv().x.sub(0.5).abs().mul(2);
+    const cast = mix(color(0xbe356c), color(0x355fb3), light.mul(0.5).add(0.5));
+    const pools = mix(cast, color(0xffac62), smoothstep(0.55, 1, wash));
+    road.colorNode = grain.mul(0.125).add(pools.mul(shoulder.mul(0.134).add(0.032)).mul(shine));
     const paving = new MeshBasicNodeMaterial({ side: DoubleSide });
-    paving.colorNode = mix(color(0x362e35), color(0x60535a), texture(asphalt!, xz.mul(0.24)).r);
+    paving.colorNode = mix(color(0x231c33), color(0x524048), texture(asphalt!, xz.mul(0.24)).r);
     const leds = new MeshBasicNodeMaterial({ side: DoubleSide });
     leds.colorNode = texture(marquees!, uv()).rgb.mul(
       sin(this.time.mul(0.87).add(uv().x.mul(13)))
@@ -123,9 +123,14 @@ export class VegasBoulevard {
       BoulevardAsphalt: road,
       VegasPavement: paving,
       CasinoFronts: flat(casinos!),
-      HotelWindows: flat(hotels!),
+      HotelWindows: new MeshBasicMaterial({ map: hotels!, vertexColors: true, side: DoubleSide }),
       VegasMarquees: leds,
-      StripPalms: cut(palms!),
+      StripPalms: new MeshBasicMaterial({
+        map: palms!,
+        color: 0x768862,
+        alphaTest: 0.6,
+        side: DoubleSide,
+      }),
       StripVisitors: cut(crowd!),
       BellagioWater: water,
       BoulevardNeon: new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }),
@@ -164,19 +169,18 @@ export class VegasBoulevard {
       this.root.add(g);
     };
     const sign = new Group();
-    anchor(176, -9.6, sign);
-    for (const x of [-2.1, 2.1]) bar(sign, x, 2, 0, 0.18, 4, 0.2, steel);
-    const boardGeo = new PlaneGeometry(7.8, 5.6);
+    anchor(165, -9.54, sign);
+    const cobalt = mat(0x1048a4);
+    for (const x of [-2.39, -0.51]) bar(sign, x, 3.96, -0.45, 0.24, 7.92, 0.24, cobalt);
+    bar(sign, -1.45, 7.83, -0.45, 2.1, 0.2, 0.2, cobalt);
+    const boardGeo = new PlaneGeometry(9.2, 6.9);
     this.geometries.push(boardGeo);
     const painted = cut(this.welcome);
     this.paint.push(painted);
     const welcome = new Mesh(boardGeo, painted);
-    welcome.position.y = 4.7;
+    welcome.position.y = 4.97;
+    sign.scale.setScalar(1.14);
     sign.add(welcome);
-    for (let i = 0; i < 4; i++) {
-      const ray = bar(sign, -1.65, 7.66, 0, 0.1, 2.12, 0.13, i % 2 ? red : gold);
-      ray.rotation.z = (i * Math.PI) / 4;
-    }
     this.jetCount = low ? 52 : 80;
     const jetGeo = new CylinderGeometry(0.12, 0.35, 1, 6, 1, false);
     this.geometries.push(jetGeo);
@@ -308,7 +312,7 @@ export class VegasBoulevard {
       const gap = Math.abs(at - metres);
       if (gap > 48) continue;
       const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
+        p = this.course.place(to + Math.max(0, metres - at), lane, this.target);
       const w = Math.min(1, (48 - gap) / 24);
       aimAtLandmark(camera, ahead, r, p, w, lift, 2.54, 4.9, 18.9);
     }
