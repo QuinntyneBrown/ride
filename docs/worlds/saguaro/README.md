@@ -10,7 +10,7 @@ The cactus forest loop. A rolling sunrise loop through giant cacti, short punchy
 6. **Dry washes** — sandy arroyos crossing the road at dips, with dip signs and low bridges.
 7. **Red-brown rocky soil** — gravel and rock verges, no kerbs, the road edge fading into desert.
 8. **Clear desert sky** — deep blue sky after sunrise, barely a cloud, crisp light.
-9. **Park signage and pullouts** — brown National Park signs, scenic pullouts and stone picnic ramadas.
-10. **Wildlife touches** — roadrunners, quail and hawks perched on saguaro arms.
+9. **Park signage and pullouts** — brown National Park signs, scenic pullouts and a Javelina picnic ramada with stone tables.
+10. **Wildlife touches** — a roadrunner, Gambel’s quail, a Harris’s hawk and a nesting Gila woodpecker.
 
 Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh); credits in [SOURCES.md](SOURCES.md).
