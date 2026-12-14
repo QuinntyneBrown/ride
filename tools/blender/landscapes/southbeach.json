@@ -1,9 +1,15 @@
 {
   "light": "blush",
-  "side": "both",
-  "models": [
-    "palm",
-    "resort",
-    "hibiscus"
-  ]
+  "side": "right",
+  "widths": [6, 10.23],
+  "skip": [
+    [90, 147],
+    [1320, 1380],
+    [2230, 2330],
+    [2630, 2700],
+    [3935, 4075],
+    [4995, 5192],
+    [6810, 6855]
+  ],
+  "models": ["palm", "resort", "hibiscus"]
 }
