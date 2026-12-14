@@ -2338,14 +2338,14 @@ The earlier procedural world combines generic city props and a rolling road. Res
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Russian Hill row houses, 0.10 km | Real 01, 03, 04, 10 and 13. Games 02 and 03. | Stepped, painted bay windows and raised stoops mark each lot. Overhead wires, ficus crowns, a flat zebra crossing and a cast manhole mark the first block. |
-| Powell–Hyde line, 1.38 km | Real 02, 07 and 08. Games 02 and 04. | A red-and-cream cable car moves along the steel running rails and central grip slot. Its clerestory and open riding platform remain distinct at rider height. |
-| Filbert wall, 2.82 km | Real 01, 11, 12 and 13. Games 02 and 05. | A 31.5 percent concrete pitch rises between stepped sidewalks. Parked cars lean with the road, with their wheels turned toward the curb. A level landing breaks the steep block. |
-| Telegraph Hill crest, 4.22 km | Real 03, 04, 09 and 14. Games 01 and 04. | Coit Tower’s pale fluted shaft and arched crown rise above Telegraph Hill. Alcatraz and the Bay Bridge appear beyond the sudden drop in the street. |
-| Lombard switchbacks, 6.72 km | Real 05 and 06. Games 03 and 04. | Eight tight bends wind down a continuous red-brick street. Hydrangea beds fill the inside of each turn. A local car threads the bends below the rider. |
-| Bay overlook, 8.36 km | Real 02, 07, 11 and 15. Games 01 and 05. | A fog bank slides over the water beyond the foreground wires. The island and bridge stay fixed while warm light picks out projecting bay windows on the last descent. |
+| Russian Hill row houses, 0.10 km | Real 01, 03, 04, 10 and 13. Games 02 and 03. | Painted gables, projecting bays and raised stoops step up the block. Ficus crowns frame the skyline across the lawn. Look for overhead wires, a zebra crossing and a cast manhole. |
+| Powell–Hyde line, 1.38 km | Real 02, 07 and 08. Games 02 and 04. | A red-and-cream Powell–Hyde cable car rolls past the signal booth. Its raised clerestory, open platform and running boards sit above steel rails and the narrow grip slot. |
+| Filbert wall, 2.82 km | Real 01, 11, 12 and 13. Games 02 and 05. | Stepped sidewalks and handrails follow the 31.5 percent concrete climb. Nose-in cars lean with the slope, wheels turned to the curb. The road levels at the crest. |
+| Telegraph Hill crest, 4.22 km | Real 03, 04, 09 and 14. Games 01 and 04. | Red-masked parakeets bank across the fluted shaft and open crown of Coit Tower. Cypress trees rise above the stepped houses of Telegraph Hill. |
+| Lombard switchbacks, 6.72 km | Real 05 and 06. Games 03 and 04. | A local car steers through eight red-brick turns. Clipped hedges edge the raised hydrangea beds beneath a blue timbered house. |
+| Bay overlook, 8.36 km | Real 02, 07, 11 and 15. Games 01 and 05. | Beyond the foreground wires a red and white ferry trails a widening wake. Marine fog drifts between Alcatraz, the Bay Bridge and the distant hills. |
 
-Model the bays, dentilled cornices, cable-car roof and Coit Tower’s top openings in silhouette. Reuse original facade elevations over stepped geometry and batch wires and window frames by block. Keep Alcatraz, the bridge and Telegraph Hill fixed across the route; a translucent marine layer moves independently of the landmarks. Measure submitted frames with the whole HUD and loaded meshes, and dispose textures, geometry and scene-local actors on exit. See the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
+Model the bays, dentilled cornices, cable-car roof and Coit Tower’s top openings in silhouette. Borrow the stepped gables of Steiner Street for the fictional opening block. Batch the sloped sidewalks, utility lines and window frames with the scenery. Keep the parakeets in pairs with staggered wingbeats. Place the ferry in front of Alcatraz and taper its wake toward the bow. Keep Alcatraz, the bridge and Telegraph Hill fixed while a translucent layer of fog drifts across the bay. Measure submitted frames with the whole HUD and loaded meshes, and dispose textures, geometry and scene-local actors on exit. See the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Shibuya Crossing (#2209)
 
