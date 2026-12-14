@@ -2081,14 +2081,14 @@ Along the opening Aurelia the Ligurian Sea is on the rider’s left. Climb away 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| SS1 Aurelia, 0.08 km | Real 03, 04, 08, 10 and 15. Games 02 and 05. | The coast road runs between green-shuttered Riviera houses and a stone seawall. Canary palms and a palm-shadowed zebra crossing break up the seafront. |
-| Capo headlands, 1.84 km | Real 05–07, 11 and 14. Games 04 and 05. | The capes overlap over the Ligurian Sea. An arched road tunnel pierces the nearest rocky spur, with moving whitewash at its foot. |
-| Flower terraces, 4.82 km | Real 01, 02, 06 and 12. Games 01 and 03. | A blue sign points to Poggio on the narrow climbing road. Switchbacks turn between retaining walls, glasshouses and terraces of carnations. |
-| Summit church, 7.15 km | Real 02, 09, 12 and 13. Games 01 and 02. | Pastel walls frame the church front, campanile and clock. Tifosi lean over temporary rails and wave Italian flags at the summit. |
-| Walled descent, 8.38 km | Real 01, 05, 11, 12 and 14. Games 03 and 05. | A tight descending bend passes a rough stone wall. Behind the outside rail three coastal ridges fall away toward the water. |
-| Via Roma sprint, 11.41 km | Real 03, 08–10 and 15. Games 02–04. | The final straight narrows between barriers and shuttered shops. Dense spectators and flags line the finish gantry, with painted finish markings under the arch. |
+| SS1 Aurelia, 0.08 km | Real 03, 04, 08, 10 and 15. Games 02 and 05. | White mainsails and bright spinnakers move across the Ligurian Sea beyond the palm promenade. |
+| Capo headlands, 1.84 km | Real 05–07, 11 and 14. Games 04 and 05. | The road hugs a concrete gallery below a white lighthouse and its red keeper’s house. |
+| Flower terraces, 4.82 km | Real 01, 02, 06 and 12. Games 01 and 03. | Tricolour lettering and flower beds pass below vented glasshouses on stone terraces. |
+| Summit church, 7.15 km | Real 02, 09, 12 and 13. Games 01 and 02. | The pale church front overlooks a paved gathering place with a rust-coloured bicycle monument and waving flags. |
+| Walled descent, 8.38 km | Real 01, 05, 11, 12 and 14. Games 03 and 05. | A descending bend passes an olive terrace, metal guardrail and blue bus stop sign above the sea. |
+| Via Roma sprint, 11.41 km | Real 03, 08–10 and 15. Games 02–04. | A digital clock hangs under the white finish gate between distance boards, crowd pens and balconied façades. |
 
-Keep the headlands fixed in world space and show gaps between ridges. Break up the glasshouse roofs with repeated ribs and rows of flowers. Use a local mesh for the campanile and individual rows of shops on Via Roma. Animate whitewash, a summit tricolore and finish pennants on the ride clock. Share materials and release the course resources on exit. Compare both sampling locations with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/poggio/SOURCES.md.
+Keep the headlands fixed in world space and show gaps between ridges. Break up the glasshouse roofs with repeated ribs and rows of flowers. Use a local mesh for the campanile and individual rows of shops on Via Roma. Animate sails, whitewash, a summit tricolore, finish pennants and overhead digits on the ride clock. Apply elapsed time only to visible actors. Hold a stationary pose for reduced motion. Share materials and release the course resources on exit. Compare both sampling locations with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/poggio/SOURCES.md.
 
 ## Prospect Park (#2193)
 
