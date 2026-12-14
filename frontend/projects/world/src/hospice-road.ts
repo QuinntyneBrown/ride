@@ -35,7 +35,7 @@ const views = [
   [4120, 4155, 0, 2.55],
   [8240, 8273, -2.1, 3.0],
   [12750, 12798, 50, 0.8],
-  [15510, 15541, 5.5, 3.02],
+  [15510, 15543, 3.15, 3.12],
   [17090, 17120, 3.7, 3.74],
 ] as const;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
@@ -45,10 +45,10 @@ export class HospiceRoad {
   readonly materials = {
     HospiceRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
     PassScree: new MeshBasicNodeMaterial({ side: DoubleSide }),
-    HospiceStone: new MeshBasicMaterial({ side: DoubleSide }),
+    HospiceStone: new MeshBasicNodeMaterial({ side: DoubleSide }),
     SnowCut: new MeshBasicMaterial({ side: DoubleSide }),
     ColLake: new MeshBasicNodeMaterial({ side: DoubleSide }),
-    PassPeaks: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.36, fog: false }),
+    PassPeaks: new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.36, fog: false }),
   };
   private readonly lake = uniform(0);
   private readonly animal = saintBernard();
@@ -110,9 +110,36 @@ export class HospiceRoad {
       Texture,
       Texture,
     ];
-    this.materials.HospiceStone.map = stone;
+    // The second UV tile carries sunlight and relative height. Sample the
+    // joints in world space to avoid shearing a photo across pointed peaks.
+    const exposed = smoothstep(0.999, 1.001, uv().x);
+    const layers = texture(
+      scree,
+      vec2(
+        positionWorld.x.add(positionWorld.z.mul(0.53)),
+        positionWorld.y.add(positionWorld.z.mul(0.12)),
+      ).mul(0.084),
+    ).rgb;
+    const cracks = texture(
+      scree,
+      vec2(
+        positionWorld.z.sub(positionWorld.x.mul(0.29)),
+        positionWorld.y.mul(1.7).sub(positionWorld.x.mul(0.15)),
+      ).mul(0.24),
+    ).rgb;
+    const slope = uv().x.sub(1).mul(0.95).add(0.05).add(uv().y.oneMinus().mul(0.31));
+    const granite = layers.mul(cracks.add(0.52)).mul(slope).mul(color(0xc3ccd3));
+    this.materials.HospiceStone.colorNode = mix(texture(stone).rgb, granite, exposed);
+    stone.anisotropy = 8;
+    peaks.anisotropy = 4;
     this.materials.SnowCut.map = snow;
-    this.materials.PassPeaks.map = peaks;
+    // Join the three arcs at the same saddle. The end of each arc is
+    // taller than the start, so scale the incoming height before blending.
+    const blend = smoothstep(0.704, 0.774, uv().x);
+    const incoming = vec2(uv().x.sub(0.59), uv().y.oneMinus().mul(1.29).oneMinus());
+    const panorama = mix(texture(peaks), texture(peaks, incoming), blend);
+    this.materials.PassPeaks.colorNode = panorama.rgb;
+    this.materials.PassPeaks.opacityNode = panorama.a;
     road.wrapS = road.wrapT = scree.wrapS = scree.wrapT = RepeatWrapping;
     road.anisotropy = 4;
     scree.anisotropy = 4;
@@ -143,7 +170,7 @@ export class HospiceRoad {
         .sub(smoothstep(2020, 2370, positionWorld.y).mul(0.7)),
     );
     const rock = ground.mul(color(0xbac1d2)).mul(strata.r.add(0.62));
-    this.materials.PassScree.colorNode = mix(rock, ground.mul(color(0x99ba51)), turf);
+    this.materials.PassScree.colorNode = mix(rock, ground.mul(color(0x97bd42)), turf);
 
     // The still image in the lake follows the opposite bank. Only wave
     // distortion advances with time, leaving the mountain and ice fixed.
@@ -169,18 +196,18 @@ export class HospiceRoad {
         across.mul(-1.08).add(0.99).add(wave.mul(0.047)),
       ),
     );
-    const water = mix(color(0x13364a), color(0x348b90), across);
+    const water = mix(color(0x102e42), color(0x267581), across);
     const sky = mix(color(0x799fb7), ridge.rgb.mul(color(0x72aab7)), ridge.a);
-    const glints = smoothstep(0.89, 1, wave).mul(0.23);
+    const glints = smoothstep(0.913, 1, wave).mul(0.12);
     this.materials.ColLake.colorNode = mix(water, sky, across.oneMinus().mul(0.46).add(0.18))
       .mul(wave.mul(0.18).add(0.92))
       .add(vec3(glints));
     this.dog.add(new Mesh(this.animal.body, this.coat), this.head);
     this.head.add(new Mesh(this.animal.head, this.coat));
     this.head.position.set(0, 0.79, 0.4);
-    this.locate(this.dog, 15521.7, 4.84);
+    this.locate(this.dog, 15520.34, 4.68);
     this.dog.rotation.y -= 1.03;
-    this.dog.position.y += 0.058;
+    this.dog.position.y += 0.102;
     const companion = new Group();
     const resting = new Mesh(this.animal.head, this.coat);
     resting.position.set(0, 0.79, 0.4);
@@ -196,7 +223,7 @@ export class HospiceRoad {
     this.panel(
       this.court,
       15526.6,
-      5.92,
+      5.26,
       1.56,
       1.72,
       1.1,
@@ -213,19 +240,21 @@ export class HospiceRoad {
     );
     this.root.add(this.dog, this.border, this.court);
     this.flag(true, 15525, -5.25, this.court);
-    this.flag(true, 17092, -5.65);
-    this.flag(false, 17102, 5.6);
+    this.flag(true, 17094, -5.65);
+    this.flag(false, 17096.75, 5.61);
     this.wayfinding();
     this.update(0, 0);
   }
   private artwork(draw: (ctx: CanvasRenderingContext2D) => void) {
     const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 160;
+    canvas.width = 768;
+    canvas.height = 480;
     const ctx = canvas.getContext('2d')!;
+    ctx.scale(3, 3);
     draw(ctx);
     const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
+    map.anisotropy = 4;
     this.paint.push(map);
     return map;
   }
@@ -317,7 +346,7 @@ export class HospiceRoad {
     );
     this.panel(
       this.court,
-      15544.14,
+      15543.91,
       0,
       5.76,
       7.38,
@@ -333,6 +362,43 @@ export class HospiceRoad {
         ctx.scale(1, 3.7);
         ctx.font = 'bold 24px sans-serif';
         ctx.fillText('BIENVENUE', 128, 30);
+      }),
+    );
+    this.panel(
+      this.border,
+      17102.186,
+      4.07,
+      1.06,
+      0.69,
+      0.52,
+      this.artwork((ctx) => {
+        ctx.fillStyle = '#B7B4A4';
+        ctx.fillRect(0, 0, 256, 160);
+        ctx.fillStyle = '#3f4243';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 51px serif';
+        ctx.fillText('ITALIA', 128, 58);
+        ctx.font = 'bold 75px serif';
+        ctx.fillText('9', 128, 138);
+      }),
+    );
+    this.panel(
+      this.court,
+      15522.28,
+      -9.98,
+      4.27,
+      4.39,
+      0.87,
+      this.artwork((ctx) => {
+        ctx.fillStyle = '#674427';
+        ctx.fillRect(0, 0, 256, 160);
+        ctx.strokeStyle = '#f5ebd3';
+        ctx.strokeRect(5, 5, 246, 150);
+        ctx.fillStyle = '#fff8de';
+        ctx.scale(1, 3);
+        ctx.font = 'bold 31px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('HOSPICE', 128, 39);
       }),
     );
     const distance = this.artwork((ctx) => {
@@ -360,11 +426,11 @@ export class HospiceRoad {
         ctx.fillText(km, 236, 49 + i * 24);
       }
     });
-    this.panel(signs, 154.8, -3.09, 3.76, 2.44, 1.86, distance, 0.18);
+    this.panel(signs, 154.8, -4.14, 3.76, 2.44, 1.86, distance, 0.18);
     this.panel(
       signs,
       154.75,
-      -3.09,
+      -4.14,
       2.45,
       2.44,
       0.58,
@@ -450,7 +516,7 @@ export class HospiceRoad {
       const span = metres <= at ? 64 : Math.min(57, to - at - 3);
       const t = 1 - Math.min(1, gap / span);
       const w = t * t * (3 - 2 * t);
-      const eye = at === 12750 ? 3.58 : at === 4120 ? 2.98 : 2.13;
+      const eye = at === 12750 ? 3.21 : at === 4120 ? 3.18 : 2.13;
       aimAtLandmark(camera, ahead, r, p, w, lift, eye, 4.8, 18.8);
     }
   }
