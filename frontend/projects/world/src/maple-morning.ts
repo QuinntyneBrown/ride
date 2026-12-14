@@ -17,37 +17,50 @@ import {
   Vector3,
   type Texture,
 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, texture } from 'three/tsl';
+import {
+  color,
+  mix,
+  positionWorld,
+  sin,
+  smoothstep,
+  texture,
+  uv,
+  cameraPosition,
+  vertexColor,
+  vec3,
+  normalWorld,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 import type { CourseCyclistKit, RiderModel } from './course-cyclist';
 import type { RiderBatch } from './rider-batch';
 
 const views = [
   [120, 155, 0, 3],
-  [1190, 1212, -12, 2.6],
+  [1190, 1210, -11.6, 3.5],
   [2460, 2476, 8, 1.05],
   [3730, 3750, 2.8, 1.45],
   [4910, 4929, -11.8, 1.75],
-  [6350, 6380, 0, 1.25],
+  [6350, 6377, -10.5, 3.48],
 ] as const;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 export class MapleMorning {
   readonly root = new Group();
   readonly materials = {
+    Land: new MeshBasicNodeMaterial({ side: DoubleSide, toneMapped: false }),
     MapleRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
     MapleLawns: new MeshBasicNodeMaterial({ side: DoubleSide }),
-    MapleCanopy: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42 }),
+    MapleCanopy: new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.58 }),
     MapleShade: new MeshBasicMaterial({
       side: DoubleSide,
       transparent: true,
-      opacity: 0.26,
+      opacity: 0.54,
       depthWrite: false,
-      alphaTest: 0.035,
+      alphaTest: 0.07,
     }),
     AvenueCars: new MeshBasicMaterial({ side: DoubleSide }),
-    MapleClapboard: new MeshBasicMaterial({ side: DoubleSide }),
+    MapleClapboard: new MeshBasicNodeMaterial({ side: DoubleSide }),
     AvenueSigns: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.44 }),
-    MapleDawn: new MeshBasicMaterial({ side: DoubleSide, fog: false }),
+    MapleDawn: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
   };
   private readonly sphere = new SphereGeometry(1, 10, 6);
   private readonly box = new BoxGeometry();
@@ -112,22 +125,94 @@ export class MapleMorning {
     ];
     this.materials.AvenueCars.map = maps[7]!;
     this.materials.MapleShade.map = maps[6]!;
-    this.materials.MapleClapboard.map = houses;
-    this.materials.MapleCanopy.map = canopy;
-    this.materials.AvenueSigns.map = signs;
-    this.materials.MapleDawn.map = dawn;
-    road.wrapS = road.wrapT = grass.wrapS = grass.wrapT = RepeatWrapping;
-    this.materials.MapleRoad.colorNode = texture(road, positionWorld.xz.mul(0.18)).rgb.mul(
-      color(0xd4c9c3),
+    // One sun direction for the sky and for the warm atmospheric light.
+    // Position the horizon by eye level so it stays put on the return.
+    const view = positionWorld.sub(cameraPosition);
+    const direction = view.normalize();
+    const facing = direction.dot(vec3(0.98, 0.11, -0.168).normalize()).max(0);
+    const scattering = facing.pow(10);
+    const air = smoothstep(4, 124, view.length()).mul(0.86);
+    const haze = mix(color(0xc89e88), color(0xffcc92), scattering);
+    const sky = texture(
+      dawn,
+      vec3(uv().x, direction.y.mul(-1.52).add(0.818).clamp(0.01, 0.95), 0).xy,
     );
-    const mowing = sin(positionWorld.x.mul(0.8).add(positionWorld.z.mul(0.35)))
-      .mul(0.055)
-      .add(0.98);
+    this.materials.MapleDawn.colorNode = sky.rgb
+      .add(color(0xffaa56).mul(facing.pow(30)).mul(1.8))
+      .add(color(0xffd586).mul(facing.pow(1700)).mul(3.5));
+    // Keep the dark olive leaves where the old matte blended into the
+    // background. Trim the paper trunk below the branching silhouette.
+    const foliage = texture(canopy);
+    const edge = smoothstep(
+      0.35,
+      0.72,
+      foliage.b.div(foliage.r.max(foliage.g).add(0.001)),
+    ).oneMinus();
+    const light = mix(color(0xffd3ad), color(0x775354), smoothstep(0.19, 0.68, uv().y));
+    this.materials.MapleCanopy.colorNode = mix(
+      foliage.rgb.mul(light).add(color(0xffbe64).mul(facing.pow(25)).mul(0.135)),
+      haze,
+      air,
+    );
+    const leaf = uv().x.mul(4).fract();
+    this.materials.MapleCanopy.opacityNode = foliage.a
+      .mul(edge)
+      .mul(smoothstep(2, 4.9, view.length()))
+      .mul(smoothstep(0.006, 0.03, leaf))
+      .mul(smoothstep(0.97, 0.994, leaf).oneMinus())
+      .mul(smoothstep(0.676, 0.793, uv().y).oneMinus());
+    this.materials.AvenueSigns.map = signs;
+    road.wrapS = road.wrapT = grass.wrapS = grass.wrapT = RepeatWrapping;
+    // Branch gaps share a single projected pattern on the road, lawn,
+    // paths and porch. The separate long shadows start at real trunks.
+    const x = positionWorld.x.add(positionWorld.z.mul(0.57)),
+      z = positionWorld.z;
+    const knot = sin(x.mul(3.82).add(z.mul(0.95))).mul(sin(z.mul(4.4)));
+    const ripple = sin(x.mul(1.3).add(knot)).mul(sin(z.mul(0.78).add(x.mul(0.6))));
+    const lightPools = sin(x.mul(0.907).add(z.mul(0.265)).add(ripple))
+      .mul(0.54)
+      .add(ripple.mul(0.46))
+      .add(knot.mul(0.29))
+      .add(sin(x.mul(0.274)).mul(0.39));
+    const sun = smoothstep(-0.17, 0.55, lightPools);
+    const shade = mix(color(0x7b7991), color(0xffe0af).mul(1.78), sun);
+    const pavement = texture(road, positionWorld.xz.mul(0.242)).rgb;
+    this.materials.MapleRoad.colorNode = mix(
+      pavement.mul(shade).add(scattering.mul(0.023)),
+      haze,
+      air.mul(0.45),
+    );
+    const mowing = sin(x.mul(1.82)).mul(0.12).add(0.934);
     this.materials.MapleLawns.colorNode = mix(
-      texture(grass, positionWorld.xz.mul(0.14)).rgb,
-      color(0x83975a),
-      0.49,
-    ).mul(mowing);
+      mix(texture(grass, positionWorld.xz.mul(0.14)).rgb, color(0x628040), 0.66)
+        .mul(mowing)
+        .mul(shade),
+      haze,
+      air.mul(0.8),
+    );
+    const wood = texture(houses);
+    this.materials.MapleClapboard.colorNode = mix(
+      wood.rgb.mul(color(0xffeddc)).mul(sun.mul(0.48).add(0.6)),
+      haze,
+      air,
+    );
+    const paint = vertexColor().rgb;
+    const face = normalWorld
+      .dot(vec3(0.52, 0.62, 0.58))
+      .mul(0.26)
+      .add(0.79);
+    // Let the amber bulbs and their panes glow even in the shade.
+    const lit = paint.r.smoothstep(0.76, 0.94).mul(paint.g.smoothstep(0.41, 0.77));
+    const amber = paint.r
+      .smoothstep(0.6, 0.74)
+      .mul(paint.g.smoothstep(0.27, 0.4))
+      .mul(paint.b.smoothstep(0.15, 0.25).oneMinus());
+    const painted = paint.mul(face).mul(sun.mul(0.48).add(0.56));
+    this.materials.Land.colorNode = mix(
+      mix(mix(painted, paint.mul(1.4), lit), color(0xff942a).mul(1.45), amber),
+      haze,
+      air,
+    );
     this.drops.frustumCulled = this.people.frustumCulled = false;
     this.actor.add(this.part);
     this.root.add(this.people, this.drops, this.paper, this.bag);
