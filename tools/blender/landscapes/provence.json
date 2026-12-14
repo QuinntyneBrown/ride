@@ -1,9 +1,18 @@
 {
-  "light": "harvest",
+  "light": "alpine",
   "side": "both",
   "models": [
     "lavender",
     "cypress",
     "sunflowers"
+  ],
+  "skip": [
+    [45, 177],
+    [3290, 3400],
+    [6415, 6508],
+    [9510, 9779],
+    [10960, 11110],
+    [13642, 13872],
+    [17911, 18091]
   ]
 }

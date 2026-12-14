@@ -1,17 +1,17 @@
-import { aimAtLandmark } from './road-view';
+import { contactShade, dryGrass, fieldMargin } from './valensole-ground';
+import { roadView } from './road-view';
+import { FieldLife } from './valensole-life';
+import { LavenderHarvest } from './valensole-harvest';
+import { villageSigns } from './valensole-signs';
 import {
-  BoxGeometry,
-  CylinderGeometry,
   DoubleSide,
   Group,
   InstancedMesh,
-  Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   Object3D,
   PlaneGeometry,
   RepeatWrapping,
-  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
   type Texture,
@@ -20,19 +20,26 @@ import {
 import { positionWorld, sin, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
+// Station, falloff, forward/right components of a travelling sightline, eye, rise and follow.
 const views = [
-  [80, 153, -17, 2.35],
-  [3310, 3351, -20, 4.32],
-  [6440, 6460, -12.8, 1.3],
-  [9630, 9656, -15, 2.0],
-  [13720, 13754, -12, 2.75],
-  [17960, 18045, -100, 10.5],
+  [80, 76, 22, -10, 2.95, 1.39, 6.81],
+  [3310, 71, 22, -14, 3.04, 1.42, 6.71],
+  [4904, 64, 26, 16, 2.63, 1.46, 6.14],
+  [6440, 84, 11, -15, 2.85, 0.77, 5.46],
+  [9630, 100, 16, -14, 3.41, 1.03, 6.56],
+  [10987, 118, 28, 21, 2.94, 2.01, 7.12],
+  [13720, 84, 20, -16, 2.61, 2.01, 6.91],
+  [17960, 125, 23, -10, 2.93, 2.65, 7.88],
 ] as const;
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const surface = () => new MeshBasicMaterial({ side: DoubleSide });
 export class ValensoleFields {
   readonly root = new Group();
   readonly materials = {
+    PlateauShade: new MeshBasicMaterial({ side: DoubleSide, depthWrite: false, transparent: true }),
+    Peaks: new MeshBasicMaterial({ side: DoubleSide, vertexColors: true, fog: false }),
+    Garrigue: surface(),
+    Marl: surface(),
     Lavandin: surface(),
     DeepLavender: surface(),
     GoldWheat: surface(),
@@ -42,31 +49,40 @@ export class ValensoleFields {
     ValensolePlants: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.45 }),
     PlateauRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
   };
-  private readonly rotor = new Group();
-  private readonly blade = new BoxGeometry();
-  private readonly drum = new CylinderGeometry(0.48, 0.48, 3.37, 14);
-  private readonly hubPaint = new MeshBasicMaterial({ color: 0x66635b });
-  private readonly tinePaint = new MeshBasicMaterial({ color: 0xc49d49 });
+
+  private readonly life = new FieldLife();
+  private readonly harvest = new LavenderHarvest(this.materials.DeepLavender);
+  private readonly shade = contactShade();
+  private readonly grasses = dryGrass();
+  private readonly straw = new InstancedMesh(
+    new PlaneGeometry(1.51, 0.63).translate(0, 0.315, 0),
+    new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.36, map: this.grasses }),
+    484,
+  );
+  private readonly verge = fieldMargin(true);
+  private readonly gravel = fieldMargin(false);
+  private readonly violet = surface();
   private readonly sprig = new PlaneGeometry(0.89, 0.67);
   private readonly flowers: InstancedMesh;
-  private readonly sphere = new SphereGeometry(1, 7, 5);
-  private readonly beePaint = new MeshBasicMaterial({ color: 0xb88418 });
-  private readonly stripePaint = new MeshBasicMaterial({ color: 0x383128 });
-  private readonly wingPaint = new MeshBasicMaterial({ color: 0xd9dbd2 });
-  private readonly bees: Group[] = [];
+  private readonly signs = villageSigns();
   private readonly transform = new Object3D();
   private readonly p = point();
-  private readonly q = point();
   private readonly readings = {
     provenceStation: 0,
     flowerLean: null as number | null,
     beeFlight: null as number | null,
     reelAngle: null as number | null,
+    cutEdge: null as number | null,
+    tractorAngle: null as number | null,
+    harrierBank: null as number | null,
+    frameHeight: null as number | null,
+    balloonHeight: null as number | null,
+    waterHeight: null as number | null,
   };
   static async load(course: Course) {
     const loader = new TextureLoader();
     const results = await Promise.allSettled(
-      ['lavandin', 'violet', 'wheat', 'sunflowers', 'plants', 'walls', 'signs'].map((s) =>
+      ['lavandin', 'violet', 'wheat', 'sunflowers', 'plants', 'walls'].map((s) =>
         loader.loadAsync('courses/provence-' + s + '.webp'),
       ),
     );
@@ -97,9 +113,14 @@ export class ValensoleFields {
       this.materials.Sunflowers,
       this.materials.ValensolePlants,
       this.materials.MasFacades,
-      this.materials.PlateauSigns,
     ];
     for (const [i, m] of fields.entries()) m.map = textures[i]!;
+    this.materials.PlateauShade.map = this.shade;
+    this.materials.Garrigue.map = this.verge;
+    this.materials.Marl.map = this.gravel;
+    this.materials.Lavandin.color.setHex(0xd5aaff);
+    this.materials.DeepLavender.color.setHex(0xebc0ff);
+    this.materials.GoldWheat.color.setHex(0xffe7b1);
     this.materials.PlateauRoad.colorNode = vertexColor().rgb.mul(
       sin(positionWorld.x.mul(79).add(positionWorld.z.mul(51)))
         .mul(0.036)
@@ -109,118 +130,126 @@ export class ValensoleFields {
     for (let i = 0; i < uv.count; i++)
       uv.setXY(i, (0.01 + 0.98 * uv.getX(i)) / 3, (2 - 0.01 - 0.98 * uv.getY(i)) / 2);
     this.sprig.translate(0, 0.335, 0);
-    this.flowers = new InstancedMesh(this.sprig, this.materials.ValensolePlants, 256);
+    this.violet.color.setHex(0x9765e0);
+    this.violet.alphaTest = 0.46;
+    this.violet.map = this.materials.ValensolePlants.map;
+    this.flowers = new InstancedMesh(this.sprig, this.violet, 968);
     this.flowers.frustumCulled = false;
-    this.root.add(this.flowers);
-    for (let i = 0; i < 16; i++) {
-      const group = new Group(),
-        body = new Mesh(this.sphere, this.beePaint);
-      body.scale.set(0.039, 0.027, 0.072);
-      group.add(body);
-      const stripe = new Mesh(this.sphere, this.stripePaint);
-      stripe.scale.set(0.041, 0.028, 0.018);
-      group.add(stripe);
-      for (const side of [-1, 1]) {
-        const wing = new Mesh(this.sphere, this.wingPaint);
-        wing.scale.set(0.043, 0.008, 0.022);
-        wing.position.set(side * 0.036, 0.02, 0.006);
-        group.add(wing);
-      }
-      this.bees.push(group);
-      this.root.add(group);
-    }
-    const drum = new Mesh(this.drum, this.hubPaint);
-    drum.rotation.z = Math.PI / 2;
-    this.rotor.add(drum);
-    for (let j = 0; j < 7; j++) {
-      const angle = (j * Math.PI * 2) / 7;
-      const bar = new Mesh(this.blade, this.tinePaint);
-      bar.scale.set(3.55, 0.075, 0.07);
-      bar.position.set(0, 0.63 * Math.sin(angle), 0.63 * Math.cos(angle));
-      this.rotor.add(bar);
-      for (let tine = -3; tine <= 3; tine++) {
-        const tooth = new Mesh(this.blade, this.tinePaint);
-        tooth.scale.set(0.04, 0.32, 0.043);
-        tooth.rotation.x = Math.PI / 2 - angle;
-        tooth.position.set(tine * 0.47, 0.71 * Math.sin(angle), 0.71 * Math.cos(angle));
-        this.rotor.add(tooth);
-      }
-    }
-    const carrier = new Group();
-    const p = course.place(9652.9, -15, this.p);
-    carrier.position.set(p.x, p.y + 0.82, p.z);
-    carrier.rotation.y = p.heading;
-    carrier.add(this.rotor);
-    this.root.add(carrier);
+    this.straw.frustumCulled = false;
+    this.root.add(this.flowers, this.straw);
+
+    this.materials.PlateauSigns.map = this.signs;
+    this.root.add(this.life, this.harvest);
   }
   update(metres: number, time: number) {
     this.readings.provenceStation = metres;
-    const first = Math.floor(metres / 1.7) - 8;
-    for (let i = 0; i < this.flowers.count; i++) {
-      const j = first + (i >> 2),
-        d = j * 1.7,
-        side = i % 2 ? 1 : -1;
-      const lane = side * (4.97 + ((i % 4) >> 1) * 1.03 + 0.49 * Math.sin(j * 0.79));
-      const p = this.course.place(d, lane, this.p),
-        lean = 0.136 * Math.sin(time * 2.25 + j * 0.37);
-      this.transform.position.set(p.x, p.y + 0.02, p.z);
-      this.transform.rotation.set(0, p.heading + 0.9 * Math.sin(j * 1.86), lean);
-      const scale = 0.67 + 0.27 * Math.sin(j * 0.63);
-      this.transform.scale.setScalar(scale);
-      this.transform.updateMatrix();
-      this.flowers.setMatrixAt(i, this.transform.matrix);
-      if (i === 32) this.readings.flowerLean = this.transform.rotation.z;
+    this.readings.flowerLean = null;
+    // Two slanted faces share the same root. At a head-on approach one stays
+    // visible even when the other is edge-on. Thin them out in the paved square.
+    const first = Math.floor(metres / 0.89) - 21;
+    let count = 0;
+    for (let row = 0; row < 121; row++) {
+      const j = first + row;
+      for (let i = 0; i < 4; i++) {
+        const side = i % 2 ? 1 : -1;
+        const seed = j * 5.77 + i * 16.63;
+        const d = j * 0.89 + 0.331 * Math.sin(seed * 1.0991);
+        if ((d > 13657 && d < 13850) || (d > 3327 && d < 3341 && side < 0)) continue;
+        const lane = side * (5.39 + (i >> 1) * 1.091 + 0.44 * Math.sin(seed));
+        const p = this.course.place(d, lane, this.p);
+        const lean = 0.143 * Math.sin(time * 2.25 + j * 0.37);
+        this.transform.position.set(p.x, p.y - 0.078, p.z);
+        const scale = 0.81 + 0.27 * Math.sin(seed * 1.63) + 0.21 * Math.cos(d * 0.237);
+        this.transform.scale.setScalar(scale);
+        for (const angle of [-0.68, 0.78]) {
+          this.transform.rotation.set(0, p.heading + angle + 0.59 * Math.sin(seed * 1.86), lean);
+          this.transform.updateMatrix();
+          this.flowers.setMatrixAt(count++, this.transform.matrix);
+        }
+        this.transform.rotation.set(
+          0,
+          p.heading - 0.82 + 0.46 * Math.cos(seed * 0.38),
+          -lean * 0.5,
+        );
+        this.transform.position.set(
+          p.x - 0.32 * Math.sin(p.heading),
+          p.y - 0.096,
+          p.z - 0.32 * Math.cos(p.heading),
+        );
+        this.transform.scale.setScalar((0.92 + 0.31 * Math.sin(seed)) * (i < 2 ? 0.68 : 0.94));
+        this.transform.updateMatrix();
+        this.straw.setMatrixAt(count / 2 - 1, this.transform.matrix);
+        if (!i && row === 21) this.readings.flowerLean = lean;
+      }
     }
+    this.flowers.count = count;
+    this.straw.count = count / 2;
+    this.straw.instanceMatrix.needsUpdate = true;
     this.flowers.instanceMatrix.needsUpdate = true;
-    const apiary = Math.abs(metres - 6455) < 118;
-    this.readings.beeFlight = null;
-    for (const [i, bee] of this.bees.entries()) {
-      bee.visible = apiary;
-      if (!apiary) continue;
-      const a = time * 1.31 + i * 1.93;
-      const p = this.course.place(
-        6448 + (i % 5) * 3.9 + 1.1 * Math.cos(a),
-        -10.7 - (i % 3) * 3.3 - 0.79 * Math.sin(a * 0.9),
-        this.p,
-      );
-      bee.position.set(p.x, p.y + 1.15 + 0.33 * Math.sin(a * 1.43), p.z);
-      bee.rotation.y = a;
-      if (i === 0) this.readings.beeFlight = bee.position.x;
-    }
-    this.rotor.visible = Math.abs(metres - 9656) < 168;
-    this.readings.reelAngle = null;
-    if (this.rotor.visible) {
-      this.rotor.rotation.x = time * 2.28;
-      this.readings.reelAngle = this.rotor.rotation.x;
-    }
+
+    const active = Math.abs(metres - 6455) < 118;
+    const life = this.life;
+    const r = this.readings;
+    life.harrier.visible = metres < 262;
+    r.harrierBank = life.harrier.visible ? life.gliding(this.course, time) : null;
+    life.keeper.visible = active;
+    r.frameHeight = active ? life.inspection(this.course, time) : null;
+    life.springs.visible = Math.abs(metres - 13734) < 151;
+    r.waterHeight = life.springs.visible ? life.water(this.course, time) : null;
+    life.balloon.visible = Math.abs(metres - 18044) < 590;
+    r.balloonHeight = life.balloon.visible ? life.basket(this.course, time) : null;
+    this.harvest.update(this.course, metres, time);
+    r.cutEdge = this.harvest.visible ? this.harvest.cutEdge : null;
+    r.reelAngle = this.harvest.visible ? this.harvest.reelAngle : null;
+    r.tractorAngle = this.harvest.visible ? this.harvest.tractorAngle : null;
+    life.bees.visible = active;
+    r.beeFlight = active ? life.colony(this.course, time) : null;
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const view = views.find((v) => Math.abs(metres - v[0]) < 72);
-    if (!view) return;
-    const f = Math.min(1, (1 - Math.abs(metres - view[0]) / 72) * 1.55);
-    const r = this.course.place(metres, 0, this.p),
-      t = this.course.place(view[1], view[2], this.q);
-    aimAtLandmark(camera, ahead, r, t, f, view[3], 2.26, 5, 18);
+    for (const [station, span, forward, right, eye, rise, follow] of views) {
+      const delta = Math.abs(metres - station);
+      if (delta >= span) continue;
+      const p = this.course.place(metres, 0, this.p);
+      const s = Math.sin(p.heading),
+        c = Math.cos(p.heading);
+      const t = Math.min(1, (span - delta) / (0.8 * span));
+      roadView(
+        camera,
+        ahead,
+        p,
+        p.x - forward * s + right * c,
+        p.z - forward * c - right * s,
+        t * t * (3 - 2 * t),
+        eye - 1.8,
+        rise + 14 * Math.sin(p.pitch),
+        follow,
+        'alongside',
+      );
+    }
   }
+
   report() {
     return this.readings;
   }
   dispose() {
     this.root.clear();
-    this.flowers.dispose();
-    for (const x of [
-      this.blade,
-      this.drum,
+    for (const item of [
+      this.life,
+      this.harvest,
+      this.flowers,
+      this.straw,
+      this.straw.geometry,
+      this.straw.material,
+      this.grasses,
+      this.violet,
+      this.shade,
+      this.verge,
+      this.gravel,
       this.sprig,
-      this.sphere,
-      this.hubPaint,
-      this.tinePaint,
-      this.beePaint,
-      this.stripePaint,
-      this.wingPaint,
+      this.signs,
       ...Object.values(this.materials),
       ...this.textures,
     ])
-      x.dispose();
+      item.dispose();
   }
 }
