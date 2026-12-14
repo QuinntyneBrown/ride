@@ -2505,8 +2505,8 @@ Stretch the parade itinerary to the original class distance. Keep the Spire in w
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Luas median, 0.12 km | Real 06, 07 and 09. Games 01 and 04. | Steel Luas rails run beside the planted median. Pale March light picks out wet wheel tracks, overhead wires, plane trees and tricolour bunting. |
-| The Spire, 2.18 km | Real 07, 09 and 15. Games 02 and 05. | The Spire rises from its broad brushed-steel base to a needle point 120 metres above the stone island. The street turns just enough to separate its silhouette from the flags. |
+| Luas median, 0.12 km | Real 06, 07 and 09. Games 01 and 04. | Large green shamrock flags and tricolours rise above packed barriers beside the Luas tracks. A granite island, open-branched trees and saucer lamps break up the wet boulevard. |
+| The Spire, 2.18 km | Real 07, 09 and 15. Games 02 and 05. | The lower ten metres of the Spire pick up fragments of street colour above a bronze spiral. Pale steel tapers out of the frame between the avenue’s lamps. |
 | General Post Office, 4.29 km | Real 06, 08 and 10. Games 03 and 05. | Six Ionic columns cast shadows beneath the GPO pediment. Across the street, a projecting clock and recessed shop windows mark Clerys. |
 | Pipe band, 6.58 km | Real 01, 02, 04 and 05. Games 01 and 03. | Pipers in dark tunics, patterned kilts and tall caps march in ranks. Drones, upright bass drums and moving drumsticks stand above rows of spectators in green behind steel barriers. |
 | Parade puppet, 8.71 km | Real 03, 11, 12 and 14. Games 01 and 04. | An oversized puppet nods above a rolling float. Spectators wave Irish flags beside a camera platform and a temporary grandstand. |

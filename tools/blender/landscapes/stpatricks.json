@@ -5,5 +5,15 @@
     "festival",
     "lantern",
     "planter"
+  ],
+  "skip": [
+    [
+      0,
+      252
+    ],
+    [
+      2070,
+      2310
+    ]
   ]
 }

@@ -18,13 +18,13 @@ import {
   Vector3,
   type Texture,
 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, texture } from 'three/tsl';
+import { color, mix, positionWorld, sin, smoothstep, texture, uv, vec4 } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
-  [120, 139, -3.4, 2],
-  [2180, 2328, -4.1, 41],
+  [120, 136, 0, 2.36],
+  [2180, 2198, -5.99, 9.64],
   [4290, 4320, -16, 7],
   [6580, 6596, -2.7, 1.7],
   [8710, 8727, 2.3, 3.8],
@@ -34,7 +34,7 @@ export class LiffeyParade {
   readonly root = new Group();
   readonly materials = {
     DublinShops: new MeshBasicMaterial({ side: DoubleSide }),
-    PostOffice: new MeshBasicMaterial({ side: DoubleSide }),
+    PostOffice: new MeshBasicNodeMaterial({ side: DoubleSide }),
     ConnellBronze: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.48 }),
     LiffeySpectators: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.48 }),
     DublinWetRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
@@ -90,7 +90,28 @@ export class LiffeyParade {
     }
     const [shops, spectators, road] = maps as [Texture, Texture, Texture];
     road.wrapS = road.wrapT = RepeatWrapping;
-    this.materials.PostOffice.map = maps[3]!;
+    // The portico occupies the unit square. Higher U values carry parade
+    // inks and the changing bands of sky reflected in the Spire. Strong
+    // linear primaries preserve the saturated textiles after tone mapping.
+    let ink = texture(maps[3]!).rgb;
+    const swatches = [
+      new Color(-0.07, 0.58, 0.063),
+      new Color(1.27, 1.3, 1.25),
+      new Color(1.34, 0.137, -0.042),
+      new Color(0x142537),
+      new Color(0xffbd20),
+      new Color(0x96dc71),
+      new Color(0xb4cbd5),
+      new Color(2.12, 2.28, 2.52),
+      new Color(0x58656e),
+      new Color(0xb6997b),
+      new Color(1.12, 0.01, 0.02),
+      new Color(0x126bc9),
+    ];
+    for (const [i, tint] of swatches.entries()) {
+      ink = mix(ink, color(tint), smoothstep(1.25 + i, 1.75 + i, uv().x));
+    }
+    this.materials.PostOffice.fragmentNode = vec4(ink, 1);
     this.materials.ConnellBronze.map = maps[4]!;
     this.puppetFace.map = maps[5]!;
     this.puppetFace.map.flipY = true;
@@ -108,9 +129,9 @@ export class LiffeyParade {
         .add(sin(positionWorld.x.mul(0.28)).mul(0.32)),
     );
     this.materials.DublinWetRoad.colorNode = mix(
-      grain.mul(color(0xc1c7c8)),
-      color(0x96a4ab),
-      sheen.mul(0.39),
+      grain.mul(color(0xaab0b8)),
+      color(0x8ba5b5),
+      sheen.mul(0.34),
     );
     this.bodies.frustumCulled = this.props.frustumCulled = false;
     this.root.add(this.bodies, this.props);
@@ -165,13 +186,13 @@ export class LiffeyParade {
   private flag(x: number, y: number, angle: number) {
     const tip = x + 0.32 * Math.sin(angle);
     this.beam(x, y, 0, tip, y + 1.07, 0.04, 0.024, 0x79664f);
-    for (const [i, c] of [0x238451, 0xf2e8d6, 0xe28a42].entries()) {
+    for (const [i, c] of [0x01c34c, 0xfffdf9, 0xff6a13].entries()) {
       this.shape(
-        tip + 0.113 + i * 0.205,
+        tip + 0.147 + i * 0.285,
         y + 0.87 + 0.03 * Math.sin(angle + i * 0.46),
         0.04 + 0.084 * Math.sin(angle + i * 0.81),
-        0.218,
-        0.39,
+        0.293,
+        0.43,
         0.038,
         c,
         true,
@@ -186,8 +207,10 @@ export class LiffeyParade {
     this.shape(0.12, 0.42, 0, 0.093, 0.43, 0.11, 0x344650);
     this.shape(0, 1.08, 0, 0.26, 0.38, 0.18, coat);
     this.shape(0, 1.59, 0, 0.145, 0.19, 0.145, skin);
-    this.shape(0, 1.75, 0, 0.22, 0.055, 0.19, 0x398348);
-    this.shape(0, 1.84, 0, 0.15, 0.16, 0.145, 0x487e46);
+    this.shape(0, 1.75, 0, 0.22, 0.055, 0.19, 0x00ac44);
+    this.shape(0, 1.84, 0, 0.15, 0.16, 0.145, 0x13ab41);
+    this.shape(0, 1.82, 0, 0.169, 0.042, 0.161, 0x263328);
+    this.shape(0, 1.82, 0.152, 0.072, 0.047, 0.022, 0xffc733, true);
     const wave = Math.sin(t * 2.5 + i);
     this.beam(0.16, 1.37, 0, 0.37, 1.46, 0.08, 0.088, coat);
     this.beam(0.37, 1.46, 0.08, 0.42 + 0.12 * wave, 1.73, 0, 0.064, skin);
@@ -297,11 +320,14 @@ export class LiffeyParade {
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     for (const [at, to, lane, lift] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (50 - gap) / 23);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
+      if (gap >= 68) continue;
+      const rider = this.course.place(metres, 0, this.point);
+      // Move the aim point at the same pace as the bike. A fixed target
+      // would swing behind the rider on the way out of a close pass.
+      const target = this.course.place(to + metres - at, lane, this.target);
+      const t = 1 - gap / 68;
+      aimAtLandmark(camera, ahead, rider, target, t * t * (3 - 2 * t), lift, 2.61, 5.2, 19.2);
+      return;
     }
   }
   report() {

@@ -1,7 +1,7 @@
 // L2-2219. Each moving landmark follows the ride clock while it is in view.
 import { stpatricksCourseMap } from './fixtures/course';
-import { movingLandmarks } from './fixtures/landmarks';
-import { test } from './fixtures/test';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
+import { expect, test } from './fixtures/test';
 
 test(
   'moving landmarks follow the ride clock and hold on pause',
@@ -11,3 +11,64 @@ test(
     ['Dublin tricolour', 120, 'flagWave'],
   ]),
 );
+
+test('the Dublin parade keeps local landmarks visible in the chase view', async ({
+  page,
+  api,
+  bluetooth,
+  worldRide,
+}) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const race = await enterCourse(stpatricksCourseMap, 0, { api, bluetooth, page, worldRide });
+  const at = async (metres: number) => {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    return page.evaluate(
+      async (data) => {
+        const photo = await createImageBitmap(
+          new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))]),
+        );
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(photo, 0, 0, 640, 360);
+        photo.close();
+        const pixels = ctx.getImageData(0, 0, 640, 360).data;
+        const count = (
+          x0: number,
+          y0: number,
+          x1: number,
+          y1: number,
+          match: (r: number, g: number, b: number) => boolean,
+        ) => {
+          let result = 0;
+          for (let y = y0; y < y1; y++)
+            for (let x = x0; x < x1; x++) {
+              const i = 4 * (y * 640 + x);
+              if (match(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!)) result++;
+            }
+          return result;
+        };
+        return {
+          shamrock: count(6, 40, 284, 199, (r, g, b) => g > 121 && g - r > 51 && g - b > 36),
+          tricolour: count(380, 40, 639, 209, (r, g, b) => r > 178 && r - g > 50 && r - b > 85),
+          steel: count(
+            283,
+            2,
+            357,
+            129,
+            (r, g, b) => r > 202 && g > 204 && b > 211 && Math.abs(r - b) < 33,
+          ),
+        };
+      },
+      (await race.chasePreview()).toString('base64'),
+    );
+  };
+
+  const street = await at(120);
+  expect.soft(street.shamrock, 'shamrock fabric on the left').toBeGreaterThan(390);
+  expect.soft(street.tricolour, 'orange fly edges on the right').toBeGreaterThan(127);
+  expect.soft((await at(2180)).steel, 'sunlit Spire above roof level').toBeGreaterThan(555);
+});

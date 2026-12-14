@@ -25,3 +25,13 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Glasgow Crit Circuit” Route Details (Scotland)](https://zwiftinsider.com/route/glasgow-crit-circuit/) (g0053) | © Zwift |
 | game-04.jpg | Zwift: [“2022 Cycling Esports World Championships Route” Route Detail (New York)](https://zwiftinsider.com/route/2022-cycling-esports-world-championships-route/) (g0002) | © Zwift |
 | game-05.jpg | Zwift: [“Outer Scotland” Route Details (Scotland)](https://zwiftinsider.com/route/outer-scotland/) (g0114) | © Zwift |
+
+## Southbound parade study
+
+[The festival map](https://stpatricksfestival.ie/the-parade-map-and-route/) shows the procession heading down O’Connell Street from Parnell Square and over the Liffey. The ride separates nearby landmarks across 12.006 km to fit the original workout. All new scenery is drawn in code. No reference photographs or promotional graphics are distributed as textures.
+
+### 120 m and 2,180 m · The median and the Spire
+
+- [Mitchell + Associates](https://www.mitchell.ie/project/oconnell-street/) and the [south-facing tram view](https://www.geograph.ie/photo/8265650) informed the grey granite, paving bands, planted islands, paired rails and overhead line. Compare photos 06 and 09 for the flat reflector lamps, steel bins and rhythm of the paving.
+- [Festival flag performers](https://stpatricksfestival.ie/about/about-the-festival), [the parade gallery](https://www.visitdublin.com/explore/st-patrick-festival) and [the barrier installation](https://irishconstruction.com/actavo-lining-dublins-streets-for-st-patricks-day-parade/) informed the big green shamrock flags, crowded rail sections and pennants. The [national flag](https://www.military.ie/en/public-information/defence-forces-museums/defence-forces-history/the-national-flag/) uses three equal panels, green at the pole.
+- [Ritchie Studio](https://www.ritchie.studio/projects/dublin/) and its [fabrication photographs](https://www.ritchie.studio/wp-content/uploads/2011/03/RA-Schools-Light-2005.pdf#page=18) show a 120 m taper, a 3 m base, polished rock patterns on the lower 10 m and a bronze spiral in the paving. In the ride, alternating strips of silver, blue and warm stone approximate reflections in soft daylight. Photo 15 shows a night exposure for comparison.

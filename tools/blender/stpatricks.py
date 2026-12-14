@@ -38,63 +38,305 @@ def land(r,col,theme,bc):
         prev=row
     return m.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.08
 
-def scenery(k):
-    art=Painted(k);facades=pictured(k,'DublinShops');crowd=pictured(k,'LiffeySpectators');post=pictured(k,'PostOffice');statue=pictured(k,'ConnellBronze')
-    pale,granite,iron,bronze,chrome,curb,dark,green,white,orange=map(lin,(0xC8BFAE,0x989B99,0x44494A,0x415349,0xB7C1C2,0xADAAA3,0x41464A,0x237549,0xE2DED0,0xDF873D))
-    for i,p in enumerate(k.s[:-1]):
-        d=p['d'];bridge=11802<d<11966
-        def strip(a,b,z,c):
-            art.face((k.road.at(i,a,z),k.road.at(i+1,a,z),k.road.at(i+1,b,z),k.road.at(i,b,z)),(c,)*4)
-        strip(-6.24,-6.14,.057,chrome);strip(-4.81,-4.71,.057,chrome)
-        for side in (-1,1):
-            strip(side*8.95,side*14.5,.21,curb)
-            if bridge:strip(side*12.8,side*13.7,1.22,pale)
-        if not bridge and i%16<13:strip(-2.72,-2.02,.15,granite)
-    for j,d in enumerate(range(-45,12070,19)):
-        at,h=site(k,d);bridge=11802<d<11966
-        for side in (-1,1):
+# The order matches the ink swatches in LiffeyParade. Keep every cloth
+# double-sided and batch its faces with the portico atlas.
+EMERALD, WHITE, ORANGE, INK, GOLD, MINT, SILVER, CHROME, SHADE, COPPER, RUBY, AZURE = range(2, 14)
+GRANITE, EDGE, IRON, DARK, STEEL, PALE = map(lin, (
+    0xA9A9A8, 0xDBD4C9, 0x3A4448, 0x202E37, 0xADBCC0, 0xF6EBD8))
+STATIONS = (120, 2180, 4290, 6580, 8710, 11790)
+
+
+def ink(k, points, swatch):
+    picture(k.B['PostOffice'], points, ((swatch, .5),) * 4)
+
+
+def bunting(k, art, at):
+    """Low point of each pennant follows the same sag as the cord."""
+    def point(v, drop=0):
+        return at(0, v, 8.08 + .006 * v * v - drop)
+    for n in range(-10, 11):
+        a, b = point(n-.5), point(n+.5)
+        beam(art, a, b, .031, DARK)
+        ink(k, (a, b, point(n+.13, .96), point(n-.07, .96)),
+            (EMERALD, WHITE, ORANGE)[(n+10) % 3])
+
+
+def colours(k, art, at, x, side, height, width, shamrock):
+    """Three equal tricolour panels or gold-edged festival silk."""
+    edge = side*8.05
+    beam(art, at(x, edge, .16), at(x, edge, height+.16), .07, DARK)
+    art.tube(at(x, edge, height+.14), .095, .065, .19, PALE, PALE, 6, cap=EDGE)
+
+    def flag(s, t, front=0):
+        u = x + .32*s + .126*math.sin(2*math.pi*s) + front
+        return at(u, edge - side*s*width,
+                  height + .18*math.sin(5*s) - t*width*.5)
+    for i in range(6):
+        start, end = i/6, (i+1)/6
+        col = (EMERALD, WHITE, ORANGE)[i//2]
+        ink(k, (flag(start, 0), flag(end, 0), flag(end, 1), flag(start, 1)),
+            EMERALD if shamrock else col)
+        if shamrock:
+            ink(k, (flag(start, .91, -.022), flag(end, .91, -.022),
+                    flag(end, 1, -.022), flag(start, 1, -.022)), GOLD)
+    if not shamrock:
+        return
+
+    # Each of the three heart-shaped leaves has a small notch.
+    for a in (-1.29, 0, 1.29):
+        def leaf(t):
+            r = .126*(1 + .23*math.sin(t)**2)
+            s = r*math.sin(t)
+            lift = .186 + r*math.cos(t) - .041*math.cos(t)**13
+            return flag(.5 + (s*math.cos(a)+lift*math.sin(a))*.5,
+                        .47 + s*math.sin(a)-lift*math.cos(a), -.112)
+        hub = flag(.5, .47, -.112)
+        for i in range(0, 16, 2):
+            ink(k, (hub, leaf(i*math.pi/8), leaf((i+1)*math.pi/8),
+                    leaf((i+2)*math.pi/8)), WHITE)
+    ink(k, (flag(.48, .45, -.1), flag(.51, .45, -.1),
+            flag(.57, .81, -.1), flag(.54, .82, -.1)), WHITE)
+
+
+def tubs(art, at, h):
+    """March planting. Tilted spears of foliage and the first daffodils."""
+    for n in range(3):
+        u = -5.8+n*2.35
+        art.box(at(u, 6.09, .17), (2.3, 1.27, .54), h, IRON)
+        art.box(at(u, 6.09, .69), (2.34, 1.31, .054), h, STEEL)
+        art.box(at(u, 6.09, .75), (2.23, 1.16, .04), h, DARK)
+        for i in range(34):
+            angle = i*2.39+n*3
+            x = u + .88*math.cos(angle)
+            y = 6.09 + .41*math.sin(angle*2.2)
+            z = .89 + .23*(.5+.49*math.sin(angle))
+            tint = lin((0x76A442, 0x417D39, 0xA7AC44)[i%3])
+            for sign in (-1, 1):
+                art.face((at(x-.15*sign, y-.06, .77), at(x+.15*sign, y+.06, .77),
+                          at(x+.17*sign, y+.22*sign, z)), (DARK, tint, tint))
+            if i % 3 == 0:
+                art.tube(at(x, y, z-.06), .058, .105, .128, lin(0xFFA22C), lin(0xFFFF58), 5,
+                         cap=lin(0xFFD936))
+
+
+def lamp(art, at, x, v):
+    """A slim three-rod reflector over the paved island."""
+    art.tube(at(x, v, .14), .119, .076, 5.07, IRON, STEEL, 6)
+    art.tube(at(x, v, 5.2), .09, .275, .58, DARK, IRON, 7)
+    for a in (0, 2.094, 4.189):
+        dx, dy = math.cos(a), math.sin(a)
+        beam(art, at(x+.24*dx, v+.24*dy, 5.68),
+             at(x+.65*dx, v+.65*dy, 6.61), .049, IRON)
+    art.tube(at(x, v, 6.56), .67, .82, .11, EDGE, IRON, 10, cap=IRON)
+    art.tube(at(x, v, 5.76), .19, .115, .096, PALE, PALE, 7, cap=PALE)
+
+
+def march_plane(art, at, side, phase):
+    """Bare forked limbs and small olive buds open up the shop windows."""
+    bark, tip, bud = map(lin, (0x695B50, 0x837566, 0x94935A))
+    v = side * 12.5
+    art.tube(at(5, v, .14), .25, .12, 3.13, bark, tip, 6)
+    for n in range(4):
+        a = n*1.59 + phase
+        x, y = math.cos(a), math.sin(a)
+        elbow = at(5+x*1.16, v+y*1.17, 4.68+.33*x)
+        beam(art, at(5, v, 2.72), elbow, .153, bark)
+        for j in (-1, 1):
+            b = at(5+x*2.12-j*.95*y, v+y*2.07+j*.87*x, 6.57+.63*y+j*.53)
+            beam(art, elbow, b, .078, tip)
+            c = (b[0]-.61*j*x, b[1]-.73*j*y, b[2]+1.05)
+            beam(art, b, c, .041, bark)
+            for q in (-1, 1):
+                beam(art, c, (c[0]+q*.31, c[1]+.35*y, c[2]+.36), .027, tip)
+            beam(art, b, (b[0]+.54*y, b[1]-.45*x, b[2]+.49), .055, bud)
+
+
+def rails(k, art, at, side, j):
+    """Portable crowd fencing. Leave an opening at each cross street."""
+    v = 8.36 * side
+    for x in (-9.5, -4.75, 0, 4.75):
+        if x == 0 and j % 6 == 0:
+            continue
+        beam(art, at(x, v, 1.24), at(x+4.73, v, 1.24), .061, STEEL)
+        beam(art, at(x, v, .35), at(x+4.73, v, .35), .047, IRON)
+        for u in (x, x+2.36):
+            beam(art, at(u, v, .19), at(u, v, 1.23), .055, STEEL)
+            beam(art, at(u, v-.25, .1), at(u, v+.25, .1), .074, IRON)
+        if j % 3 or x == -9.5:
+            def panel(a, b, c, e, swatch, offset=.052):
+                y = v - side*offset
+                ink(k, (at(x+a, y, c), at(x+b, y, c), at(x+b, y, e),
+                        at(x+a, y, e)), swatch)
+            panel(.06, 4.68, .39, 1.17, EMERALD if j % 2 else INK)
+            panel(.06, 4.68, .44, .51, MINT if j % 2 else GOLD, .08)
+            for n in range(3):
+                panel(.16+n*.24, .37+n*.24, .59, 1.08, (EMERALD, WHITE, ORANGE)[n], .09)
+        else:
+            for n in range(1, 10):
+                a = x + .475*n
+                beam(art, at(a, v, .34), at(a, v, 1.22), .036, STEEL)
+
+
+def spire(k, art):
+    at, h = site(k, 2198, 5.99)
+    art.tube(at(0, 0, .034), 3.39, 3.32, .183, IRON, EDGE, 36, cap=EDGE)
+    art.tube(at(0, 0, .217), 2.88, 2.88, .04, DARK, DARK, 36, cap=lin(0xB48A55))
+
+    def spiral(i, offset):
+        angle = i*math.pi/18
+        radius = 1.52*math.exp(.0052*i) + offset
+        return at(radius*math.cos(angle), radius*math.sin(angle), .274)
+    for i in range(117):
+        art.face([spiral(i, 0), spiral(i, .055), spiral(i+1, .055), spiral(i+1, 0)],
+                 (lin(0x704533),)*4)
+
+    # A continuous cone. Angular bands catch cool sky, warm shopfronts
+    # and white glare. Split just the etched ten metres into small facets.
+    def point(i, z):
+        radius = 1.5 - 1.425*(z/120)
+        a = i*math.pi/24 + h
+        return at(radius*math.cos(a), radius*math.sin(a), z+.255)
+    finish = (SHADE, SILVER, WHITE, CHROME, CHROME, WHITE,
+              SILVER, SILVER, COPPER, SHADE, SILVER, SILVER)
+    for i in range(48):
+        swatch = finish[i % len(finish)]
+        def panel(z, top, chip):
+            ink(k, (point(i, z), point(i+1, z), point(i+1, top), point(i, top)), chip)
+        for n in range(61):
+            chip = swatch
+            if math.sin(i*3.8+n*1.45) + math.cos(n*.87-i*1.22) > 1.15:
+                chip = SHADE if n % 4 else COPPER
+            panel(n*10/61, (n+1)*10/61, chip)
+        panel(10, 120, swatch)
+
+
+def paving(k, art):
+    """Leave a clear eight-metre corridor between the mall and the tramway."""
+    for i, p in enumerate(k.s[:-1]):
+        d = p['d']
+        bridge = 11802 < d < 11966
+
+        def strip(a, b, z, colour):
+            art.face((k.road.at(i, a, z), k.road.at(i+1, a, z),
+                      k.road.at(i+1, b, z), k.road.at(i, b, z)), (colour,)*4)
+
+        strip(-7.12, -4.08, .055, lin(0x918E87))
+        for rail in (-6.285, -4.85):
+            strip(rail-.127, rail+.127, .079, DARK)
+            strip(rail-.03, rail+.1, .111, lin(0xECF4FF))
+        for side in (-1, 1):
+            strip(side*8.47, side*17.5, .191, GRANITE)
+            strip(side*8.45, side*8.69, .211, EDGE)
+            strip(side*3.84, side*3.99, .059, EDGE)
             if bridge:
-                for u in range(0,19,2):
-                    art.tube(at(u,side*13.1,.18),.285,.21,.97,pale,granite,6)
+                strip(side*12.8, side*13.7, 1.22, PALE)
+        if not bridge and i % 22 < 19:
+            strip(4.19, 7.92, .148, EDGE)
+            strip(4.43, 7.64, .17, lin(0xBAB5AC if i % 2 else 0xB0ADA8))
+            strip(4.6, 4.86, .183, lin(0xA68179))
+            if abs(d-120) < 102 or abs(d-2198) < 126:
+                at, _ = site(k, d)
+                for x in (0, 1, 2, 3):
+                    art.face((at(x, 4.18, .195), at(x+.027, 4.18, .195),
+                              at(x+.027, 7.91, .195), at(x, 7.91, .195)), (GRANITE,)*4)
+        if not bridge and (i % 22 == 20 or i % 22 == 21):
+            # Paired rows of white crossing studs at breaks in the mall.
+            at, _ = site(k, d)
+            for x in (-3.5, -2.5, -1.5, -.5, .5, 1.5, 2.5, 3.5):
+                art.face((at(0, x-.14, .083), at(.19, x-.14, .083),
+                          at(.19, x+.14, .083), at(0, x+.14, .083)), (EDGE,)*4)
+        if i % 3 == 0:
+            strip(-1.89, -1.73, .065, lin(0xE0DBCA))
+
+
+def scenery(k):
+    art = Painted(k)
+    facades = pictured(k, 'DublinShops')
+    crowd = pictured(k, 'LiffeySpectators')
+    post = pictured(k, 'PostOffice')
+    statue = pictured(k, 'ConnellBronze')
+    pale, granite, iron, bronze, chrome, dark = map(lin, (
+        0xC8BFAE, 0x989B99, 0x44494A, 0x415349, 0xB7C1C2, 0x41464A))
+    paving(k, art)
+    spire(k, art)
+
+    for j, d in enumerate(range(-45, 12070, 19)):
+        at, h = site(k, d)
+        bridge = 11802 < d < 11966
+        parade = any(abs(d-x) < 145 for x in STATIONS)
+        if parade and not bridge:
+            # Scattered pieces of paper cluster near the flag bearers.
+            for n in range(68):
+                x = 9.41*math.sin(j+n*5.44)
+                y = 3.72*math.cos(j*1.16+n*3.189)
+                a = .061*math.sin(n)
+                b = .026*math.cos(n)
+                ink(k, (at(x-a, y-b, .117), at(x+a, y+b, .117),
+                        at(x+a-b, y+b+a, .117), at(x-a-b, y-b+a, .117)),
+                    (MINT, WHITE, GOLD, EMERALD, ORANGE)[n % 5])
+        for side in (-1, 1):
+            if bridge:
+                for u in range(0, 19, 2):
+                    art.tube(at(u, side*13.1, .18), .285, .21, .97, pale, granite, 6)
                 continue
-            if not (side==1 and 4265<d<4380):
-                width=18.97;dep=7+(j%4);height=13+(j*7)%6;v=side*(17.3+dep/2)
-                art.box(at(0,v,.08),(width,dep,height),h,granite)
-                col=(j*7+side)%4;u=col/4
-                picture(facades,[at(a,side*17.27,z) for a,z in ((-width/2,.23),(width/2,.23),(width/2,height),( -width/2,height))],((u+.0008,0),(u+.2492,0),(u+.2492,1),(u+.0008,1)))
-                art.box(at(0,side*17.29,height-.16),(width,.42,.34),h,pale)
-            if j%2==0:
-                art.tube(at(0,side*9.55,.2),.14,.10,5.3,iron,iron,8)
-                art.tube(at(0,side*9.55,5.48),.31,.20,.53,white,pale,8,cap=iron)
-            if j%3==0:
-                art.tube(at(6,side*12.1,.15),.28,.15,4.2,granite,dark,7)
-                for n in range(4):
-                    a=n*1.57+j;t=at(6+math.cos(a)*2.5,side*12.1+math.sin(a)*2.4,6.15)
-                    beam(art,at(6,side*12.1,2.9),t,.14,granite)
-                    art.tube(t,1.1,1.8,1.55,lin(0x788165),lin(0x96A17A),6,cap=lin(0xA8AF89))
-            if any(abs(d-x)<175 for x in (120,2180,4290,6580,8710,11790)) or j%3==0:
-                for n in (0,1):
-                    w=8.7+.4*((j+n)%3);u=-8+n*9.1;v=side*(9.1+.33*(j%2))
-                    tile=(1,0) if (n+j)%2 else (0,1)
-                    picture(crowd,[at(a,v,z) for a,z in ((u,.20),(u+w,.20),(u+w,2.13),(u,2.13))],((tile[0],0),(tile[1],0),(tile[1],1),(tile[0],1)))
-            if j%2==0 and any(abs(d-x)<145 for x in (120,2180,4290,6580,8710,11790)):
-                for u in range(0,18,3):
-                    for z in (.36,1.19):beam(art,at(u,side*8.25,z),at(u+2.89,side*8.25,z),.048,chrome)
-                    for s in (0,.46,.92,1.38,1.84,2.3,2.76):
-                        beam(art,at(u+s,side*8.25,.19),at(u+s,side*8.25,1.18),.035,chrome)
-            if j%4==0:
-                art.tube(at(0,side*10.8,.22),.085,.065,8.6,dark,dark,7)
-        if bridge:continue
-        if j%4==0:
-            beam(art,at(0,-10.8,8.79),at(0,10.8,8.79),.025,dark)
-            for t in range(19):
-                v=t-9;z=8.33+.004*v*v
-                art.face((at(0,v-.43,z),at(0,v+.43,z),at(.05,v,z-.71)),((green,white,orange)[t%3],)*3)
-        if j%9==0:beam(art,at(0,-5.47,6.6),at(171,-5.47,6.6),.022,iron)
-    at,h=site(k,2328,4.1)
-    art.tube(at(0,0,.12),4.1,3.8,.24,granite,pale,28,cap=pale)
-    for z,r0,r1,l in ((.36,1.5,1.39,13),(13.36,1.39,.98,38),(51.36,.98,.51,40),(91.36,.51,.075,28.7)):
-        art.tube(at(0,0,z),r0,r1,l,lin(0x919CA0),lin(0xD2D8D8),24,cap=chrome)
+            if not (side == 1 and 4265 < d < 4380):
+                dep = 7+j%4
+                height = 13+(j*7)%6
+                art.box(at(0, side*(17.3+dep/2), -.13), (19.1, dep, height), h, granite)
+                col = (j*7+side+j//3) % 4
+                u = col/4
+                picture(facades, [at(a, side*17.23, z) for a, z in (
+                    (-9.5, .21), (9.5, .21), (9.5, height), (-9.5, height))],
+                    ((u+.0008, 0), (u+.2492, 0), (u+.2492, 1), (u+.0008, 1)))
+                art.box(at(0, side*17.2, height-.16), (19.1, .58, .36), h, EDGE)
+                if j % 3:
+                    art.box(at(-2, side*16.23, 3.47), (12.9, 2.08, .22), h, DARK)
+                    ink(k, [at(x, side*15.17, z) for x, z in
+                            ((-8.45, 3.31), (4.45, 3.31), (4.45, 3.71), (-8.45, 3.71))],
+                        (INK, RUBY, EMERALD, AZURE)[col])
+                if j % 4 < 2:
+                    for dx in (-6, 6):
+                        art.box(at(dx, side*19.5, height-.24), (1.47, 1.3, 1.76), h, iron)
+                        art.box(at(dx, side*19.5, height+1.5), (1.76, 1.5, .2), h, EDGE)
+
+            if j % 2 == 0:
+                lamp(art, at, 0, side*10.78)
+            if j % 3 == 0 and abs(d-2198) > 16:
+                march_plane(art, at, side, j)
+            if parade or j % 3 == 0:
+                for n in range(2 + int(parade)):
+                    w = 8.7+.4*((j+n)%3)
+                    u = -8+n*9.1 if n < 2 else -4.6
+                    v = side*(8.99+.25*(j%2)+.89*(n//2))
+                    tile = (1, 0) if (n+j)%2 else (0, 1)
+                    top = 2.12 + (.48 if n == 2 else .12*(j%3))
+                    picture(crowd, [at(a, v, z) for a, z in
+                            ((u, .20), (u+w, .20), (u+w, top), (u, top))],
+                            ((tile[0], 0), (tile[1], 0), (tile[1], 1), (tile[0], 1)))
+            if parade:
+                rails(k, art, at, side, j+side)
+            if j % 4 == 0:
+                art.tube(at(0, side*10.45, .21), .104, .076, 8.48, DARK, DARK, 7)
+            if (j % 4 == 1 and not parade) or d == 126:
+                colours(k, art, at, 1, side, 5.84, 3.48, side == 1)
+        if bridge:
+            continue
+        if j % 4 == 0 and abs(d-2198) > 26:
+            bunting(k, art, at)
+        if j % 4 == 0:
+            beam(art, at(0, -5.47, 6.6), at(76, -5.47, 6.6), .025, IRON)
+            beam(art, at(0, -5.47, 6.6), at(0, -10.45, 6.6), .051, IRON)
+        if abs(d-120) < 95 or abs(d-2198) < 110:
+            if abs(d-2198) > 8 and d != 126:
+                lamp(art, at, 0, 5.22)
+                art.tube(at(-1.55, 5.53, .18), .34, .34, .94, IRON, STEEL, 10, cap=DARK)
+                art.tube(at(-1.55, 5.53, 1.13), .37, .37, .086, IRON, DARK, 10)
+            if abs(d-120) < 95:
+                tubs(art, at, h)
+    for x in (135, 150, 178, 205, 2155, 2218, 2240):
+        at, _ = site(k, x)
+        for side in (-1, 1):
+            colours(k, art, at, 0, side, 5.84, 3.28, side == 1 and x%3 != 0)
     at,h=site(k,4321,22)
     art.box(at(0,3,0),(84,13,14),h,pale)
     for u in (-21,21):
