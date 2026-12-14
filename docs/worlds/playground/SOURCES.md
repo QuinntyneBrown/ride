@@ -27,3 +27,16 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-05.jpg | Zwift: [“Sacre Bleu” Route Details (France)](https://zwiftinsider.com/route/sacre-bleu/) (g0132) | © Zwift |
 
 The shipped tree and family atlases are original images created for this course with OpenAI ImageGen. The play equipment, shared circuit, benches, fountain, terrain and spray terrace are original Blender geometry. The reference images above informed proportions, planting, light and rider sightlines.
+
+## Rider views
+
+I spent 20 minutes and 28 seconds researching photographs of parks, equipment, planting and people in motion. This park combines details from several places. The linked photographs informed the design. No new photographs ship with the course.
+
+### Gate and timber fort
+
+- [Toronto park gates](https://www.acotoronto.ca/building.php?ID=5395) gave the proportions of the stone piers, arch and iron scrolls. The [Toronto bicycle ring](https://www.toronto.ca/services-payments/streets-parking-transportation/cycling-in-toronto/bicycle-parking/history-of-torontos-bike-ring/) and a [commuter bicycle with a basket](https://unsplash.com/photos/a-bicycle-parked-next-to-a-pole-with-a-basket-LS03T69rAiY) informed the parking bay.
+- [Jack Smith Park](https://www.carync.gov/recreation-enjoyment/parks-greenways-environment/parks/jack-smith-park) places kinetic art beside play equipment. A [flower spinner](https://www.touchofclass.com/twisted-flower-wind-spinner-multi-bright/p/CU46-001/) shows how the curved petals catch the light.
+- [High Park’s old oaks](https://highparknature.org/article/facts-and-figures-about-toronto-high-park/) and [garden borders](https://highparknature.org/article/gardens-in-high-park/) informed the wide forked trunks and clusters of raised flowers.
+- The [Jamie Bell playground](https://www.highparktoronto.com/playground-img.php) informed the peaked roofs on the timber fort. [Maple Park](https://www.playlsi.com/en/commercial-playground-equipment/playgrounds/maple-park/) shows a blue moat of soft surfacing. [Faulkner Park](https://buggybuddys.com.au/things-to-do/playgrounds-and-parks-in-perth/faulkner-park-volcano-park-belmont/) shows the ropes and slide edges.
+- The [Wexford playground](https://www.danforthdad.com/post/wexford) and [basket swing](https://www.huckplay.co.uk/swings/swing-frames_19884/mini-m-swing-powder-coated_4540-10-04) informed the suspension. The [roundabout](https://activeforlife.com/inclusive-playgrounds/) sits low beside the connecting path.
+- A [white squirrel](https://www.camh.ca/en/camh-news-and-stories/the-great-white-squirrel-of-camh) sits on the entrance bench. I used the [haunches and curved tail](https://highparknature.org/article/squirrels-in-high-park/) of a grey squirrel for the pose.

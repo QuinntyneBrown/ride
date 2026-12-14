@@ -1,8 +1,9 @@
 {
   "light": "festival",
+  "skip": [[45, 150], [365, 485]],
   "side": "both",
   "models": [
-    "maple",
+    "oak",
     "bench",
     "hydrangea"
   ],

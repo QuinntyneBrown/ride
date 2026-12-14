@@ -1,5 +1,5 @@
 // L2-2189. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { playgroundCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 import type { Page } from '@playwright/test';
@@ -81,3 +81,11 @@ test('five circuits return to the park gate without resetting workout distance',
     }
   }
 });
+
+test(
+  'more park activity moves and holds still on pause',
+  movingLandmarks(playgroundCourseMap, [
+    ['flower wheels at the gate', 80, 'pinwheelAngle'],
+    ['roundabout by the bridge', 430, 'roundaboutAngle'],
+  ]),
+);
