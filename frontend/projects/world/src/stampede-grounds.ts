@@ -25,8 +25,8 @@ import type { Course, CoursePlace } from './course';
 const views = [
   [120, 151, 0, 4.01],
   [2230, 2234.6, -7.85, 2.31],
-  [4540, 4551, -7.9, 1.6],
-  [6910, 6944, -42, 6.5],
+  [4540, 4545.75, -11.45, 1.44],
+  [6910, 6922, -43, 4.55],
   [9120, 9138, 19, 3],
   [12650, 12682, -15, 8],
 ] as const;
@@ -101,7 +101,17 @@ export class StampedeGrounds {
   private readonly midway = new Group();
   private readonly wheel = new Group();
   private readonly cabins: Group[] = [];
-  private readonly legs: Group[] = [];
+  private readonly legs: {
+    parent: Group;
+    leg: Group;
+    shin: Group;
+    front: boolean;
+    phase: number;
+  }[] = [];
+  private readonly guard = new Group();
+  private readonly flags: Group[] = [];
+  private readonly canvas = new CylinderGeometry(1, 1, 1, 18, 1, true, -Math.PI / 2, Math.PI);
+  private readonly hoop = new TorusGeometry(1, 0.038, 5, 18, Math.PI);
   private readonly floatWheels: Group[] = [];
   private readonly wagonWheels: Group[] = [];
   private readonly box = new BoxGeometry();
@@ -119,7 +129,7 @@ export class StampedeGrounds {
   private readonly paint = new MeshLambertMaterial({ side: DoubleSide });
   private readonly pending = new Map<BufferGeometry, { node: Object3D; colour: number }[]>();
   private readonly batches: { rig: Group; parts: Object3D[]; batch: InstancedMesh }[] = [];
-  private readonly assemblies = [this.band, this.float, this.team, this.midway];
+  private readonly assemblies = [this.band, this.float, this.team, this.guard, this.midway];
   private readonly point = scratch();
   private readonly target = scratch();
   private readonly poses = {
@@ -127,6 +137,8 @@ export class StampedeGrounds {
     hatTip: null as number | null,
     floatAxle: null as number | null,
     horseStride: null as number | null,
+    wagonAxle: null as number | null,
+    standardAngle: null as number | null,
     wheelAngle: null as number | null,
   };
   static async load(course: Course) {
@@ -178,6 +190,8 @@ export class StampedeGrounds {
     this.batch(this.float);
     this.buildTeam();
     this.batch(this.team);
+    this.buildGuard();
+    this.batch(this.guard);
     this.buildWheel();
     this.batch(this.midway);
     this.place(this.midway, 12682, -17);
@@ -262,12 +276,6 @@ export class StampedeGrounds {
       this.part(hub, this.box, 0xae8a57, 0, 0, 0, 0.075, 0.06, 1.91 * r).rotation.x =
         (i * Math.PI) / 5;
     return hub;
-  }
-  private cowboy(g: Group, x: number, y: number, z: number, shirt: number) {
-    this.part(g, this.ball, shirt, x, y + 0.38, z, 0.24, 0.36, 0.17);
-    this.part(g, this.ball, 0xa47355, x, y + 0.86, z, 0.14, 0.18, 0.14);
-    this.part(g, this.ball, 0xf0dfbd, x, y + 1, z, 0.245, 0.043, 0.23);
-    this.part(g, this.ball, 0xeee1cb, x, y + 1.07, z, 0.15, 0.115, 0.15);
   }
   private buildBand() {
     const ink = 0x172030,
@@ -372,7 +380,8 @@ export class StampedeGrounds {
     this.part(this.float, this.cylinder, red, 0, 1.625, 0, 1.17, 0.38, 1.4);
     this.part(this.float, this.cylinder, gold, 0, 1.84, 0, 1.19, 0.072, 1.44);
     this.hat.position.y = 1.86;
-    this.hat.rotation.y = -0.42;
+    this.hat.rotation.order = 'ZYX';
+    this.hat.rotation.y = -2.07;
     this.whiteHat(this.hat, 0, 0, 0, 2.57);
     this.float.add(this.hat);
     for (const s of [-1, 1]) {
@@ -413,40 +422,200 @@ export class StampedeGrounds {
       }
     }
   }
-  private buildTeam() {
-    this.part(this.team, this.box, 0x91572e, 0, 0.92, 1.35, 1.69, 0.76, 2.87);
-    this.part(this.team, this.ball, 0xded1b5, 0, 1.69, 1.55, 0.87, 0.85, 1.38);
-    for (const z of [0.43, 1.4, 2.32]) {
-      const hoop = this.part(this.team, this.rim, 0x9e7954, 0, 1.63, z, 0.88, 0.87, 0.86);
-      hoop.scale.z = 0.33;
+  private mount(
+    parent: Group,
+    x: number,
+    z: number,
+    coat: number,
+    index: number,
+    mounted: boolean,
+  ) {
+    const horse = new Group();
+    horse.position.set(x, 0, z);
+    parent.add(horse);
+    const leather = 0x37211b,
+      black = 0x241c19,
+      ivory = 0xffefd5,
+      tack = mounted ? 0xae2426 : 0x147ad6;
+    this.part(horse, this.ball, 0x805334, 0, 0.01, 0, 0.52, 0.005, 1.21);
+    this.part(horse, this.ball, coat, 0, 1.21, 0, 0.345, 0.394, 0.825);
+    for (const end of [-1, 1])
+      this.part(horse, this.ball, coat, 0, 1.24, end * 0.553, 0.365, 0.412, 0.385);
+    this.part(horse, this.ball, coat, 0, 1.57, -0.757, 0.25, 0.573, 0.302).rotation.x = -0.718;
+    this.part(horse, this.ball, black, 0, 1.795, -0.644, 0.104, 0.45, 0.176).rotation.x = -0.825;
+    this.part(horse, this.ball, coat, 0, 1.81, -1.186, 0.19, 0.37, 0.227).rotation.x = 0.841;
+    this.part(horse, this.ball, leather, 0, 1.607, -1.452, 0.152, 0.141, 0.186);
+    this.part(horse, this.ball, black, 0, 1.084, 1.124, 0.127, 0.623, 0.114).rotation.x = -0.681;
+    this.part(horse, this.ball, tack, 0, 1.286, -0.23, 0.387, 0.453, 0.088);
+    this.part(horse, this.ball, ivory, 0, 1.287, -0.203, 0.391, 0.455, 0.018);
+    if (index % 2 === 0) this.rod(horse, ivory, 0, 2.008, -1.31, 0, 1.703, -1.571, 0.047);
+    for (const side of [-1, 1]) {
+      this.part(horse, this.ball, black, 0.175 * side, 1.943, -1.194, 0.035, 0.04, 0.046);
+      this.part(
+        horse,
+        this.ball,
+        coat,
+        0.112 * side,
+        2.113,
+        -0.985,
+        0.055,
+        0.141,
+        0.058,
+      ).rotation.x = 0.327;
+      this.part(horse, this.ball, black, side * 0.122, 1.636, -1.533, 0.035, 0.034, 0.044);
+      this.rod(horse, tack, side * 0.134, 1.586, -1.43, side * 0.071, 1.725, -1.56, 0.036);
+      this.rod(horse, tack, side * 0.148, 1.617, -1.429, side * 0.16, 2.012, -0.986, 0.032);
+      this.rod(horse, tack, side * 0.16, 2.012, -0.986, side * 0.037, 2.075, -1.07, 0.032);
+      this.rod(horse, tack, side * 0.391, 1.158, -0.275, side * 0.278, 1.59, -0.623, 0.06);
+      this.rod(horse, tack, side * 0.365, 1.081, -0.538, side * 0.17, 1.26, -0.933, 0.047);
+      if (mounted)
+        this.rod(horse, leather, side * 0.16, 1.612, -1.407, 0.16 * side, 1.859, -0.451, 0.021);
+      else {
+        this.rod(horse, tack, 0.163 * side, 1.646, -1.381, 0.402 * side, 1.457, 0.921, 0.017);
+        this.rod(horse, ivory, 0.38 * side, 1.178, -0.539, 0.397 * side, 1.097, 1.342, 0.019);
+      }
+      for (const front of [false, true]) {
+        const leg = new Group(),
+          shin = new Group();
+        horse.add(leg);
+        leg.add(shin);
+        leg.position.set(side * 0.185, 1.107, front ? -0.548 : 0.551);
+        shin.position.y = -0.578;
+        this.legs.push({
+          parent,
+          leg,
+          shin,
+          front,
+          phase: index * 0.17 + (front ? 0.404 : 0) + (side > 0 ? 0.155 : 0),
+        });
+        this.part(leg, this.ball, coat, 0, -0.083, 0, 0.16, 0.316, 0.172);
+        this.part(leg, this.cylinder, coat, 0, -0.325, 0, 0.094, 0.513, 0.104);
+        this.part(shin, this.ball, coat, 0, 0, 0, 0.106, 0.127, 0.116);
+        this.part(shin, this.cylinder, black, 0, -0.243, 0, 0.056, 0.489, 0.064);
+        this.part(shin, this.cylinder, mounted ? ivory : tack, 0, -0.325, 0, 0.066, 0.175, 0.075);
+        this.part(shin, this.ball, black, 0, -0.504, -0.028, 0.095, 0.092, 0.124);
+      }
     }
-    for (const side of [-1, 1])
-      for (const z of [0.25, 2.37])
-        this.wagonWheels.push(this.axle(this.team, side * 0.91, 0.63, z, 0.61));
-    this.cowboy(this.team, 0, 1.16, -0.23, 0xa93e37);
-    for (let i = 0; i < 4; i++) {
-      const x = i % 2 === 0 ? -0.65 : 0.65,
-        z = -2.35 - Math.floor(i / 2) * 2.28;
-      const coat = [0x77523a, 0x78492f, 0x5d4537, 0xac7651][i]!;
-      this.part(this.team, this.ball, coat, x, 1.18, z, 0.32, 0.43, 0.81);
-      const neck = this.part(this.team, this.ball, coat, x, 1.57, z - 0.57, 0.24, 0.48, 0.29);
-      neck.rotation.x = -0.44;
-      this.part(this.team, this.ball, coat, x, 1.86, z - 0.83, 0.203, 0.24, 0.39);
-      for (const side of [-1, 1])
-        this.part(this.team, this.ball, coat, x + 0.103 * side, 2.09, z - 0.7, 0.057, 0.136, 0.071);
-      this.part(this.team, this.ball, 0x493b34, x, 1.07, z + 0.78, 0.12, 0.47, 0.15);
-      this.part(this.team, this.box, 0x3f3830, x, 1.53, z, 0.67, 0.086, 0.22);
-      for (const side of [-1, 1])
-        for (const end of [-1, 1]) {
-          const leg = new Group();
-          leg.position.set(x + side * 0.17, 1.04, z + end * 0.47);
-          this.team.add(leg);
-          this.legs.push(leg);
-          this.part(leg, this.cylinder, coat, 0, -0.28, 0, 0.077, 0.61, 0.082);
-          this.part(leg, this.cylinder, coat, 0, -0.72, 0.028, 0.052, 0.36, 0.055);
-          this.part(leg, this.ball, 0x332d2a, 0, -0.93, 0.018, 0.077, 0.085, 0.095);
-        }
-      this.part(this.team, this.box, 0x4f3b2a, x + 0.23, 0.98, z + 1.42, 0.036, 0.037, 2.35);
+    return horse;
+  }
+  // Stance is followed by a gathered swing. Resolve each hoof target with
+  // two links. The fore knee folds forward and the hind hock folds back.
+  private gallop(time: number) {
+    for (const { parent, leg, shin, front, phase } of this.legs) {
+      if (!parent.visible) continue;
+      const beat = (time * (parent === this.team ? 1.92 : 1.41) + phase) % 1;
+      const swing = Math.max(0, (beat - 0.228) / 0.772);
+      const z =
+        beat < 0.228
+          ? -0.324 + (0.648 * beat) / 0.228
+          : 0.324 * Math.cos(Math.PI * swing) + 0.257 * Math.sin(2 * Math.PI * swing);
+      const y = 1.02 - 0.324 * Math.sin(Math.PI * swing) ** 2;
+      const reach = Math.min(1.077, Math.hypot(y, z));
+      const fold =
+        Math.acos((reach * reach - 0.578 ** 2 - 0.504 ** 2) / (2 * 0.578 * 0.504)) *
+        (front ? -1 : 1);
+      leg.rotation.x =
+        Math.atan2(-z, y) - Math.atan2(0.504 * Math.sin(fold), 0.578 + 0.504 * Math.cos(fold));
+      shin.rotation.x = fold;
+    }
+  }
+
+  private rider(horse: Group, y: number, driver: boolean) {
+    const red = 0xd22629,
+      leather = 0x402420,
+      cream = 0xfff1d4;
+    const body = new Group();
+    horse.add(body);
+    body.position.set(0, y, driver ? -0.41 : 0);
+    const lean = driver ? 0.29 : 0.069;
+    this.part(body, this.ball, red, 0, 0.324, -lean * 0.47, 0.219, 0.372, 0.148).rotation.x = -lean;
+    this.part(body, this.ball, 0xa26f51, 0, 0.785, -lean, 0.137, 0.179, 0.148);
+    this.whiteHat(body, 0, 0.908, -lean, 0.274);
+    this.part(body, this.cylinder, leather, 0, 0.149, -0.049, 0.221, 0.078, 0.168);
+    for (const side of [-1, 1]) {
+      this.rod(body, red, side * 0.162, 0.46, -lean * 0.62, side * 0.287, 0.271, -0.247, 0.083);
+      this.rod(body, red, side * 0.287, 0.271, -0.247, 0.203 * side, 0.36, -0.436, 0.072);
+      this.part(body, this.ball, leather, side * 0.203, 0.36, -0.436, 0.069, 0.072, 0.088);
+      const fabric = driver ? 0x304162 : cream;
+      this.rod(body, fabric, side * 0.235, 0, 0, side * 0.381, -0.286, -0.293, 0.127);
+      this.rod(body, fabric, side * 0.381, -0.286, -0.293, side * 0.391, -0.62, -0.165, 0.101);
+      this.part(body, this.ball, leather, 0.391 * side, -0.67, -0.221, 0.082, 0.079, 0.165);
+    }
+    return body;
+  }
+  private buildTeam() {
+    const g = this.team,
+      cream = 0xffedd2,
+      blue = 0x1262ae;
+    this.part(g, this.box, 0x514031, 0, 0.79, 1.001, 1.658, 0.223, 3.044);
+    this.part(g, this.box, blue, 0, 1.167, 1.001, 1.601, 0.617, 3.036);
+    this.part(g, this.box, cream, 0, 1.484, 1.419, 1.691, 0.08, 2.25);
+    this.part(g, this.canvas, cream, 0, 1.503, 1.404, 0.812, 2.28, 0.818).rotation.x = -Math.PI / 2;
+    for (const z of [0.296, 0.992, 1.771, 2.5])
+      this.part(g, this.hoop, blue, 0, 1.502, z, 0.819, 0.822, 0.41);
+    this.part(g, this.ball, blue, 0, 1.494, 2.509, 0.827, 0.832, 0.072);
+    this.rider(g, 1.421, true);
+    this.rod(g, 0x493b2e, 0, 0.758, -0.419, 0, 0.959, -6.101, 0.067);
+    for (const s of [-1, 1]) {
+      this.part(g, this.box, cream, s * 0.812, 1.03, 1.04, 0.06, 0.069, 2.969);
+      for (let j = 0; j < 4; j++) {
+        this.part(
+          g,
+          this.box,
+          cream,
+          s * 0.821,
+          1.267,
+          0.523 * j + 0.593,
+          0.056,
+          0.181,
+          0.181,
+        ).rotation.x = 0.785;
+      }
+      this.rod(g, cream, s * 0.195, 1.764, -0.88, s * 0.91, 1.624, -3.788, 0.021);
+      this.rod(g, blue, s * 0.947, 1.492, -1.572, s * 0.928, 1.537, -6.389, 0.022);
+      for (const z of [-0.012, 2.028]) {
+        const axle = this.axle(g, s * 0.921, 0.67, z, 0.618);
+        this.part(axle, this.rim, blue, 0, 0, 0, 0.577, 0.577, 0.75).rotation.y = Math.PI / 2;
+        this.part(axle, this.cylinder, blue, 0, 0, 0, 0.114, 0.256, 0.114).rotation.z = Math.PI / 2;
+        this.wagonWheels.push(axle);
+      }
+    }
+    [0x572d21, 0x764936, 0xa75d39, 0x4d281c].forEach((coat, i) =>
+      this.mount(
+        g,
+        i % 2 ? 0.603 : -0.603,
+        (i < 2 ? -2.424 : -5.263) - (i % 2 ? 0.124 : 0),
+        coat,
+        i,
+        false,
+      ),
+    );
+  }
+  private buildGuard() {
+    for (let i = 0; i < 5; i++) {
+      const colour = [0x602911, 0xbb8a55, 0x663a20, 0xa65631, 0x4c3428][i]!;
+      const horse = this.mount(this.guard, i % 2 ? -1.47 : 0, (i - 2) * 5.28, colour, i, true);
+      const rider = this.rider(horse, 1.531, false);
+      const pole = new Group();
+      rider.add(pole);
+      pole.position.set(0.205, 0.346, -0.412);
+      this.flags.push(pole);
+      this.rod(pole, 0x452915, 0, -0.649, 0, 0, 2.123, 0, 0.034);
+      this.part(pole, this.ball, 0xffcc52, 0, 2.144, 0, 0.067, 0.067, 0.067);
+      for (let j = 0; j < 9; j++) {
+        const cloth = j === 1 || j === 7 ? 0xffe5c1 : i % 2 ? 0x0a7c86 : 0xd61b28;
+        this.part(
+          pole,
+          this.box,
+          cloth,
+          Math.sin(j * 1.12) * 0.111,
+          1.538 - j * 0.019,
+          j * 0.235 + 0.117,
+          0.046,
+          1.055,
+          0.277,
+        ).rotation.y = 0.422 * Math.cos(j * 1.12);
+      }
     }
   }
   private buildWheel() {
@@ -514,17 +683,35 @@ export class StampedeGrounds {
       this.place(this.float, 2234.6 + travel, -7.85);
       this.float.rotation.order = 'YXZ';
       this.float.rotation.x = this.point.pitch;
-      this.hat.rotation.z = 0.11 + 0.197 * Math.sin(time * 1.55);
+      this.hat.rotation.z = -0.15 + 0.168 * Math.sin(time * 1.55);
       for (const axle of this.floatWheels) axle.rotation.x = -travel / 0.54;
     }
+
+    this.guard.visible = Math.abs(metres - 6910) < 203;
     if (this.team.visible) {
-      this.place(this.team, 4552 + 4.4 * Math.sin(time * 0.2), -7.9);
-      this.legs.forEach((leg, j) => {
-        leg.rotation.x =
-          0.53 * Math.sin(time * 5.6 + Math.floor(j / 4) * 0.46 + (j % 3) * Math.PI * 0.64);
-      });
-      for (const axle of this.wagonWheels) axle.rotation.x = -19.7 * Math.sin(time * 0.2);
+      // The field runs alongside the bike. Keep the lead pair in sight as
+      // the rider enters the straight, then let them pull ahead at the turn.
+      const travel = 104 * Math.tanh((metres - 4540) / 113);
+      this.place(this.team, 4542.09 + travel, -11.45);
+      this.team.rotation.order = 'YXZ';
+      this.team.rotation.x = this.point.pitch;
+      this.team.position.y += 0.163;
+      for (const axle of this.wagonWheels) axle.rotation.x = -(travel + time * 1.95) / 0.618;
     }
+    if (this.guard.visible) {
+      const travel = 58 * Math.tanh((metres - 6910) / 80);
+      this.place(this.guard, 6914 + travel, -15.55);
+      this.guard.position.y += 0.163;
+      this.guard.rotation.order = 'YXZ';
+      this.guard.rotation.x = this.point.pitch;
+      this.flags.forEach((pole, i) => {
+        pole.rotation.x = 0.255 + 0.088 * Math.sin(time * 4 + i);
+        pole.rotation.y = 0.166 * Math.sin(time * 6.92 + i);
+      });
+    }
+    this.gallop(time);
+    this.poses.standardAngle = this.guard.visible ? this.flags[0]!.rotation.x : null;
+    this.poses.wagonAxle = this.team.visible ? this.wagonWheels[0]!.rotation.x : null;
     this.wheel.rotation.z = time * 0.073;
     for (const cab of this.cabins) cab.rotation.z = -this.wheel.rotation.z;
     this.band.visible = Math.abs(metres - 133) < 135;
@@ -545,39 +732,40 @@ export class StampedeGrounds {
       batch.instanceMatrix.needsUpdate = true;
     }
     this.poses.floatAxle = this.float.visible ? this.floatWheels[0]!.rotation.x : null;
-    this.poses.horseStride = this.team.visible ? this.legs[0]!.rotation.x : null;
+    this.poses.horseStride = this.team.visible ? this.legs[0]!.leg.rotation.x : null;
     this.poses.wheelAngle = this.midway.visible ? this.wheel.rotation.z : null;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     const d = metres;
     for (const [at, to, lane, lift] of views) {
       const gap = Math.abs(at - d);
-      if (at === 120 || at === 2230) {
+      if (at < 9000) {
         if (gap >= 72) continue;
         // Turn towards the procession, keeping its bearing relative to the
         // rider. A fixed point can pull the camera backwards as we pass.
         const rider = this.course.place(metres, 0, this.point);
         const p = this.course.place(to + metres - at, lane, this.target);
         const t = 1 - gap / 72;
-        roadView(camera, ahead, rider, p.x, p.z, t * t * (3 - 2 * t), 0.59, lift, 7.14);
+        const height = at === 6910 ? 2.11 : at === 4540 ? 1.87 : at === 2230 ? 1.67 : 0.59;
+        roadView(
+          camera,
+          ahead,
+          rider,
+          p.x,
+          p.z,
+          t * t * (3 - 2 * t),
+          height,
+          lift,
+          at === 6910 ? 10.34 : 7.41,
+          'panorama',
+        );
         return;
       }
       if (gap > 49) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
       const w = Math.min(1, (49 - gap) / 24);
-      aimAtLandmark(
-        camera,
-        ahead,
-        r,
-        p,
-        w,
-        lift,
-        2.35,
-        4.8,
-        18.8,
-        at === 4540 ? 'alongside' : 'forward',
-      );
+      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8, 'forward');
     }
   }
   get sideLandmark() {
@@ -601,6 +789,8 @@ export class StampedeGrounds {
       this.crown,
       this.ribbon,
       this.bell,
+      this.canvas,
+      this.hoop,
       ...Object.values(this.materials),
     ])
       resource.dispose();

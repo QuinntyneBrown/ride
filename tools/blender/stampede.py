@@ -106,7 +106,7 @@ def avenue(k, art, crowd, tile):
     for d in range(0,2660,26):
         close=d<303 or 2080<d<2380
         for side in (-1,1):
-            if side>0 and 105<d<184:continue
+            if side>0 and (105<d<184 or 275<d<325):continue
             at,h=site(k,d,side*18.1)
             col=(d//26+side+1)%5
             wall=(stone,deep,smoke,light,buff)[col]
@@ -175,7 +175,7 @@ def avenue(k, art, crowd, tile):
                     art.face((flag(a,3.99),flag(b,3.99),flag(b,5.28),flag(a,5.28)),((red if n<2 or n>=4 else cream),)*4)
     # A flared concrete base, dark glazing and a white crown. Keep only
     # one tower in view instead of doubling it in the skyline texture.
-    at,h=site(k,299,29)
+    at,h=site(k,299,18)
     for low,hi,r0,r1,colour in (
         (0,11,5.1,3.04,buff),(11,66,3.04,2.52,light),(66,69,2.52,6.64,smoke),
         (69,70,6.64,7.1,red),(70,74,7.1,7.85,red),(74,75.66,7.85,7.85,deep),
@@ -197,10 +197,256 @@ def avenue(k, art, crowd, tile):
         for m in range(9):
             z=12*m
             tint=(deep,glass,smoke,glass)[(j+m//5)%4]
-            art.face((bow(j,z),bow(j+1,z),bow(j+1,z+12),bow(j,z+12)),(tint,)*4)
+            art.face((bow(j,z),bow(j,z+12),bow(j+1,z+12),bow(j+1,z)),(tint,)*4)
             i=(j+m)%2
             beam(art,bow(j+i,z),bow(j+1-i,z+12),.52,sky)
 
+
+def derby(k,art,city):
+    cream,steel,post,blue,red,canvas,dark,black,sand,turf,hedge,glow=map(lin,(
+        0xFFF2DB,0x80848B,0xFAF6EA,0x557F91,0xA43728,0xE1DED4,
+        0x263946,0x252930,0xBA8F67,0x6C913F,0x475735,0xFFEEA5))
+
+    # Follow the local grade through both straights and around the bends.
+    # A straight, flat strip cuts through the hillside behind the horses.
+    def oval(q,r,z):
+        straight=214
+        centre=4540
+        if q<80:
+            d=centre-straight/2+straight*q/80
+            v=76-r
+        elif q<152:
+            a=math.pi*(q-80)/72
+            d=centre+straight/2+r*math.sin(a)
+            v=76-r*math.cos(a)
+        elif q<232:
+            d=centre+straight/2-straight*(q-152)/80
+            v=76+r
+        else:
+            a=math.pi*(q-232)/72
+            d=centre-straight/2-r*math.sin(a)
+            v=76+r*math.cos(a)
+        return k.road.pos(d,v,z)
+
+    strips=(49,50.7,53,53.36,57,59.2,59.42,61.56,62.02,63.98,64.22,66.3,66.77,68.8)
+    tones=(0xCEB697,0x976E4E,0xB48963,0x995F3D,0x9A6343,0x855939,
+           0x945E3B,0xB07B52,0x925533,0x74432B,0x9D6944,0xAE7B51,0xC59E73)
+    for q in range(304):
+        def run(a,b,z,ink):
+            art.face((oval(q,a,z),oval(q,b,z),oval(q+1,b,z),oval(q+1,a,z)),(ink,)*4)
+        for a,b,c in zip(strips,strips[1:],tones):
+            run(a,b,.158,lin(c))
+        run(45,49,.157,turf)
+        for r,top in ((49.12,1.31),(68.49,.96)):
+            p=oval(q,r,top)
+            beam(art,p,oval(q+1,r,top),.094,post)
+            if q>80 and q%2:continue
+            direction=1 if r>55 else -1
+            bend=oval(q,r+.234*direction,top-.26)
+            beam(art,p,bend,.092,post)
+            beam(art,bend,oval(q,r+.234*direction,.15),.089,cream)
+        if q%2==0:
+            beam(art,oval(q,46.99,.396),oval(q+2,46.99,.396),.986,hedge)
+    for _ in range(990):
+        d=4540+k.rng.uniform(-57,67)
+        v=k.rng.uniform(7.81,25.72)
+        w=k.rng.uniform(.009,.121)
+        rake=k.rng.uniform(.084,.787)
+        art.face((k.road.pos(d,v,.166),k.road.pos(d+rake,v,.166),k.road.pos(d,v+w,.166)),
+                 (k.rng.choice((sand,lin(0x75482B),lin(0x995431))),)*3)
+
+    # Marker with a lantern cap beside the inside rail.
+    for d in (4464,4528,4604):
+        at,h=site(k,d,31)
+        for i in range(11):
+            art.tube(at(0,0,.128+.408*i),.291,.291,.411,red if i%2 else cream,red if i%2 else cream)
+        art.tube(at(0,0,4.61),.442,.014,.573,post,cream,16,post)
+        art.box(at(0,0,.156),(1.15,1.15,.24),h,dark)
+
+    # Western Event Centre. The red stepped front sits beneath a shallow
+    # barrel vault. The observation gallery cantilevers over the entrance.
+    at,h=site(k,4551,64)
+    art.box(at(0,0,-1.71),(73,31,12.56),h,red)
+    art.box(at(0,-16.224,-1.29),(78,5.16,7.25),h,red)
+    art.box(at(0,-18.9,.112),(73,.51,3.91),h,dark)
+    art.box(at(0,-19.41,4.01),(76,2.32,.41),h,black)
+    art.box(at(0,-15.76,7.62),(66,.65,1.87),h,blue)
+    for i in range(-11,12):
+        art.box(at(i*2.87,-16.13,7.59),(.121,.231,1.92),h,steel)
+        art.box(at(i*3.13,-19.25,-1.56),(.35,.48,5.63),h,canvas)
+    for i in range(-12,12):
+        x=3.0417*i
+        y=x+3.0417
+        def top(u):return 14.778-.00311*u*u
+        left=at(x,-15.61,top(x))
+        right=at(y,-15.61,top(y))
+        art.face((at(x,-15.61,10.72),at(y,-15.61,10.72),right,left),(canvas,)*4)
+        art.face((left,right,at(y,16,top(y)),at(x,16,top(x))),(post,)*4)
+        beam(art,left,right,.321,steel)
+        beam(art,left,at(x,16,top(x)),.111,steel)
+    for d in (4460,4521,4603,4659):
+        at,h=site(k,d,49)
+        art.tube(at(0,0,-.29),.242,.149,19.05,dark,steel,8)
+        art.box(at(0,0,18.36),(5.25,.53,1.53),h,dark)
+        for j in range(7):
+            for z in (18.49,19.14):
+                art.box(at(.703*(j-3),-.304,z),(.59,.136,.541),h,glow)
+
+    # The skyline rises above the roof, well outside the track.
+    for d in (4461,4471,4480,4488,4605,4613,4623,4633,4649,4656,4668):
+        trees(k,art,d,51+(d%5),11.21+d%4)
+    at,h=site(k,4540,160)
+    picture(city,(at(-164,0,-18),at(215,0,-18),at(215,0,94),at(-164,0,94)),((0,0),(1,0),(1,1),(0,1)))
+
+def grandstand(k,art):
+    stand=pictured(k,'RodeoStand')
+    deck,steel,glass,red,brown,cream,dirt,blue,dark,grey,lamp=map(lin,(
+        0xC9B38D,0x81858C,0x537080,0xB32924,0x996341,0xF7F3E9,
+        0xAC815F,0x458094,0x1F2631,0x545966,0xFFE6A1))
+
+    # Loose earth and two sweeps of hoof prints on the infield.
+    for d in range(6800,7020,4):
+        for v,c in ((7.28,dirt),(32,brown)):
+            y=32 if v<10 else 55
+            art.face((k.road.pos(d,v,.158),k.road.pos(d+4,v,.158),k.road.pos(d+4,y,.158),k.road.pos(d,y,.158)),(c,)*4)
+    for i in range(2):
+        for j in range(240):
+            a=j*math.pi/120
+            x=6923+34*math.cos(a)
+            y=21+7*math.sin(a)+i*1.15+k.rng.uniform(-.101,.101)
+            at,h=site(k,x,y)
+            art.face((at(0,0,.175),at(.18,-.066,.175),at(.216,.05,.175),at(.077,.09,.175)),(brown,)*4)
+
+    # Two tiers separated by a glass gallery. Crop the existing atlas below
+    # its own roof, so only the modelled concrete scallops cast a silhouette.
+    at,h=site(k,6917,43)
+    for j in range(-2,2):
+        a,b=j*40.58,(j+1)*40.58
+        mid=(a+b)*.5
+        art.box(at(mid,13.5,-2.1),(40.56,5.5,23.08),h,dark)
+        for v,z,V,Z,u,w,c in ((-4,1,4,7.97,.01,.501,grey),(2.24,11.35,10.43,19.066,.404,.719,dark)):
+            picture(stand,(at(a,v,z),at(b,v,z),at(b,V,Z),at(a,V,Z)),((.002,u),(.998,u),(.998,w),(.002,w)))
+            art.box(at(mid,v+.47,z-.67),(40.55,1.152,.669),h,c)
+            art.box(at(mid,v-.32,z+.079),(40.56,.148,.108),h,cream)
+            for x in (a+.17,a+12.77,a+20.59,a+32.79):
+                beam(art,at(x,v,z-.266),at(x,V,Z-.245),.377,deck)
+                beam(art,at(x,v,z),at(x,v,z+.851),.085,steel)
+        art.box(at(mid,3.04,7.76),(40.57,5.35,.587),h,deck)
+        art.box(at(mid,3.04,8.34),(40.57,5.06,1.85),h,glass)
+        art.box(at(mid,3.04,10.18),(40.57,5.63,.559),h,deck)
+        art.box(at(mid,.088,7.73),(9.472,.221,.6),h,red)
+        for q in range(16):
+            art.box(at(a+q*2.54,.42,8.27),(.108,.229,2.032),h,steel)
+            art.box(at(a+q*2.54,.384,9.711),(2.414,.158,.247),h,blue)
+        for q in range(5):
+            x=a+q*8.116
+            art.box(at(x,11.12,-2),(.445,.685,22.6),h,steel)
+            beam(art,at(x,10.88,17.45),at(x,-2.63,21.29),.33,grey)
+            for m in range(8):
+                def arch(j,y):
+                    t=j/8
+                    return at(x+8.116*t,y,20.578+math.sin(t*math.pi)*.816-y*.033)
+                p=arch(m,-5)
+                e=arch(m+1,-5)
+                art.face((p,arch(m,13),arch(m+1,13),e),(deck,)*4)
+                art.face((p,e,at(x+8.116*(m+1)/8,-5,21.93),at(x+8.116*m/8,-5,21.93)),(cream,)*4)
+            art.box(at(x+4.058,4,21.92),(8.117,18,.134),h,steel)
+            art.box(at(x+4.058,-3.62,20.255),(1.014,1.52,.669),h,grey)
+            art.box(at(x+4.058,-4.414,20.38),(.833,.165,.411),h,lamp)
+    # Projecting press booth under the central roof.
+    art.box(at(0,3.27,16.66),(17.99,7,3.41),h,grey)
+    art.box(at(0,-.251,17.17),(17.37,.355,1.95),h,dark)
+    for q in range(-8,9):
+        art.box(at(q,-.499,17.141),(.125,.144,1.99),h,deck)
+    for z in (16.97,19.08):
+        art.box(at(0,-.51,z),(17.66,.227,.192),h,cream)
+    # Chute numbers cut from straight battens match the red saddle cloths.
+    digits=('bc','abged','abgcd','fgbc','afgcd','afgecd','abc','abcdefg')
+    bars={'a':(0,.41),'b':(.209,.203),'c':(.209,-.203),'d':(0,-.41),
+          'e':(-.209,-.203),'f':(-.209,.203),'g':(0,0)}
+    for j in range(8):
+        d=6917+(j-3.5)*5.866
+        at,h=site(k,d,31.78)
+        art.box(at(0,0,.149),(5.69,1.781,1.848),h,cream)
+        for t in range(4):
+            art.box(at(0,-.932,.474+t*.371),(5.33,.14,.137),h,steel)
+        for x in (-2.753,-1.714,1.714,2.753):
+            art.box(at(x,-1.012,.16),(.178,.21,1.965),h,cream)
+        art.box(at(0,-1.003,.81),(1.328,.227,1.262),h,red)
+        for glyph in digits[j]:
+            x,z=bars[glyph]
+            horizontal=glyph in 'adg'
+            art.box(at(x,-1.135,1.419+z-(.043 if horizontal else .194)),
+                    (.458 if horizontal else .103,.083,.095 if horizontal else .39),h,cream)
+    for d in (6825,6831,6836,6843,6997,7005,7013,7021):
+        trees(k,art,d,27+d%5,7.55+d%6)
+    for d in (6857,6977):
+        at,h=site(k,d,29)
+        for x in (-3,3):
+            art.box(at(x,0,-.266),(.505,.555,8.6),h,steel)
+        art.box(at(0,0,4.466),(10.36,1.514,6.926),h,dark)
+        art.box(at(0,-.812,4.6),(10.12,.18,.779),h,red)
+        picture(stand,(at(-4.942,-.817,5.5),at(4.942,-.817,5.5),at(4.942,-.817,11.131),at(-4.942,-.817,11.131)),((0,.04),(.43,.04),(.43,.73),(0,.73)))
+
+def foothills(k):
+    # A single, distant western horizon. Its lower and bluer eastern
+    # foothills are in front of the thin snow break on the skyline.
+    peak=Painted(k,'peaks')
+    haze,ridge,ice,shadow,dusk=map(lin,(0xD3C9AB,0x929CAA,0xE8E9E6,0x768DA7,0xB1B7B4))
+    for band in range(2):
+        last=None
+        for i in range(176):
+            x=-2100+i*97
+            y=-1690+band*398+93*math.sin(i*.332)
+            high=158+39*math.cos(i*.411)+18*math.sin(i*.713)+k.rng.uniform(-28,41)
+            low=43+8*math.sin(i*.515)+k.rng.uniform(-7,11)
+            edge=high if not band else low
+            line=[(x,y,-146),(x-23,y+47,edge*.53),(x+19,y,edge*k.rng.uniform(.776,.986)),(x,y,edge)]
+            if last:
+                for a,c in enumerate([haze,(ridge if i%3 else shadow) if not band else dusk,ice if not band and high>154 else dusk]):
+                    peak.face((line[a],last[a],last[a+1],line[a+1]),(c,c,c,c))
+            last=line
+
+def trees(k,art,d,v,size):
+    at,h=site(k,d,v)
+    bark,shadow,lime,green,olive=map(lin,(0x655446,0x345330,0x9DA844,0x768F32,0x547134))
+    art.tube(at(0,0,-.57),size*.027,size*.015,size*.622,bark,bark,6)
+    for i in range(4):
+        a=i*math.tau/3+.7
+        dx,dy=(math.cos(a)*.12,math.sin(a)*.12) if i<3 else (0,0)
+        z=(.309+i*.056)*size
+        r=k.rng.uniform(.132,.186)*size
+        ink=k.rng.choice((olive,green,lime))
+        c=at(dx*size,dy*size,z)
+        art.tube(c,r*.41,r,.231*size,shadow,ink,6)
+        art.tube(at(dx*size,dy*size,z+size*.231),r,.075,.267*size,ink,lime,6)
+
+def paddocks(k,art):
+    red,paint,steel,timber,chalk,door=map(lin,(0x9B342F,0xD2AA6B,0x626268,0x775037,0xFFEFDC,0x3C3941))
+    for i,d in enumerate(range(3766,7610,123)):
+        side=1 if i%2 else -1
+        if 4280<d<4785 or 6710<d<7090:continue
+        offset=side*(22+5*(i%4))
+        at,h=site(k,d,offset)
+        for n in range(-2,3):
+            trees(k,art,d+29*n+42,-side*(47+12*(n%3)),k.rng.uniform(6.5,14.21))
+        if i%3==0:continue
+        art.box(at(0,0,-1.03),(43,14,5.98),h,red if i%3==1 else paint)
+        art.roof(at(0,0,4.89),44,15.1,3.63,h,steel)
+        for n in range(-3,4):
+            x=5.66*n
+            art.box(at(x,-side*7.11,-.39),(4.3,.296,4.523),h,door)
+            art.box(at(x,-side*7.32,4.061),(4.85,.196,.235),h,chalk)
+            for s in (-1,1):art.box(at(x+s*2.127,-side*7.31,-.579),(.18,.249,4.88),h,chalk)
+            if (i+n)%3:
+                art.box(at(x,-side*7.345,-.43),(4.072,.249,2.56),h,timber)
+                for t in (-1,1):beam(art,at(x+1.96*t,-side*7.52,.122),at(x-1.96*t,-side*7.52,2.059),.121,chalk)
+        for row in range(4):
+            x=row*4.67+26
+            for z in (.47,1.041,1.553):art.box(at(x,0,z),(4.782,.159,.171),h,timber)
+            art.box(at(x+2.33,0,-.973),(.18,.18,2.812),h,chalk)
+            art.tube(at(x,side*2,-.93),1.011,1.011,2.21,paint,paint,10,paint)
+        for n in (-26,34,44):trees(k,art,d+n,offset-side*9,k.rng.uniform(6.33,10.82))
 
 def scenery(k):
     art=Painted(k);shops=pictured(k,'WesternShops');crowd=pictured(k,'WhiteHats');city=pictured(k,'CalgarySkyline')
@@ -229,42 +475,22 @@ def scenery(k):
                     art.face([at(0,v,z),at(0,v+.83,z),at(.04,v+.42,z-.63)],((red,cream,blue)[j%3],)*3)
         for side in (-1,1):
             at,h=site(k,d,side*6.8)
-            if not urban:
+            infield=side>0 and (4350<d<4730 or 6790<d<7030)
+            if not urban and not infield:
                 for v in (.52,1.06):art.box(at(0,0,v),(22.9,.12,.14),h,wood)
                 for a in (-10,0,10):art.box(at(a,0,0),(.16,.16,1.28),h,wood)
-            if d>2660 and i%4==0:art.box(at(3,side*.6,.07),(1.62,.85,.79),h,gold)
+            if not infield and d>2660 and i%4==0:art.box(at(3,side*.6,.07),(1.62,.85,.79),h,gold)
         if 2650<d<3690 or midway or 6450<d<7300:
             for side in (-1,1):
+                if 6770<d<7030:continue
                 for j in range(15 if urban or midway else 7):
                     crowdD=d+(j%8)*2.72+k.rng.uniform(-.55,.55);crowdV=side*(6.05+(j//8)*1.18+k.rng.uniform(-.28,.28));
                     at,h=site(k,crowdD,crowdV);dx=.40;dy=-side*.38;ht=1.59+.13*((i+j)%4)
                     tile(crowd,[at(-dx,-dy,.13),at(dx,dy,.13),at(dx,dy,ht+.13),at(-dx,-dy,ht+.13)],(i*3+j+side)%8,4,2)
-    # A half-mile dirt oval lies beside the rider; two 215 m straights connect the turns.
-    at,h=site(k,4665,85)
-    last=None
-    for j in range(97):
-        a=math.tau*j/96
-        line=[at(107.5*math.tanh(math.cos(a)*8)+r*math.cos(a),r*math.sin(a),.2) for r in (48,65)]
-        if last:art.face((last[0],line[0],line[1],last[1]),(dirt,)*4)
-        last=line
-    at,h=site(k,6944,45)
-    for j in range(18):
-        for row in range(8):
-            art.box(at((j-8)*6.55,row*1.28,1+row*.57),(6.51,1.31,.56),h,(blue,cream,red)[(row//3)%3])
-        art.box(at((j-8)*6.55,5,10.2),(6.60,16,.37),h,cream)
-        beam(art,at((j-8)*6.55,8,0),at((j-8)*6.55,9.7,10.2),.22,steel)
-        art.box(at((j-8)*6.55,-9,.3),(5.9,.55,1.65),h,cream)
-        for q in (-2,0,2):art.box(at((j-8)*6.55+q,-9.4,.2),(.11,.13,1.79),h,steel)
-    bleachers=pictured(k,'RodeoStand')
-    for j in range(3):
-        a=-56+j*39; b=a+39
-        picture(bleachers,(at(a,-.8,1.3),at(b,-.8,1.3),at(b,7.9,9.9),at(a,7.9,9.9)),((0,0),(1,0),(1,1),(0,1)))
-    # The dirt infield, chute boxes and paddock surround the track.
-    art.face((at(-99,-33,.26),at(98,-33,.26),at(98,1,.26),at(-99,1,.26)),(dirt,)*4)
-    for j in range(7):
-        a=-22+j*6
-        art.box(at(a,-16,.21),(5.5,2.2,1.54),h,cream)
-        for b in (-2,0,2):art.box(at(a+b,-17.18,.28),(.13,.16,1.55),h,blue)
+    foothills(k)
+    paddocks(k,art)
+    derby(k,art,city)
+    grandstand(k,art)
     for i,d in enumerate(range(8750,9520,24)):
         at,h=site(k,d,-(13+(i%3)*13))
         art.tube(at(0,0,0),3.3,.19,5.9,cream,gold,14)
@@ -279,7 +505,7 @@ def scenery(k):
     # A background on the verge never cuts across the bike path.
     for d,lane in ((2407,106),(6982,159),(12752,142)):
         at,h=site(k,d,lane)
-        picture(city,(at(-136,0,-6),at(136,0,-6),at(136,0,84),at(-136,0,84)),((0,0),(1,0),(1,1),(0,1)))
+        picture(city,(at(-136,0,-18),at(136,0,-18),at(136,0,84),at(-136,0,84)),((0,0),(1,0),(1,1),(0,1)))
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':5.2,'terrain':{'sea':False},'land':{'mid':0xABAD76},
