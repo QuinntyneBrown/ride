@@ -2456,18 +2456,18 @@ Give the suspension deck depth, carry its cable down to the anchored ends and br
 
 ## Great St Bernard Pass (#2216)
 
-Keep the grade tied to the GCN climbing efforts. Above the gallery the route turns back across the valley and then enters the rocky saddle around the lake. Place the hospice, customs and statue on the same summit approach so they grow in the view as the rider climbs. Real 10 documents the scale and setting of a different memorial; use it for the knoll and bronze silhouette.
+Keep the grade tied to the GCN climbing efforts. Above the gallery the route turns back across the valley and then enters the rocky saddle around the lake. Place the hospice, customs and statue on the same summit approach so they grow in the view as the rider climbs. Use the [additional photographs](../../../worlds/stbernard/README.md#riding-up-from-valais) for the road furniture, shore and buildings. Preserve the order of the workout scenes and keep the ice below the road edge.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Avalanche gallery, 0.12 km | Real 01, 04 and 06. Games 01 and 03. | Heavy concrete piers and a thick roof shelter the road. Spaced openings reveal a rising granite wall, roadside snow poles and the cold light at the gallery mouth. |
-| Granite switchbacks, 4.12 km | Real 01, 03–06, 13 and 15. Games 02 and 05. | The narrow road doubles back across scree and rough tundra. Hairpins remain visible on the opposing slope; roadside posts and granite blocks mark the outside of the bend. |
-| Snow cutting, 8.24 km | Real 02, 04 and 14. Games 01–04. | A tall cut bank stands just outside the tarmac. Dirty melt layers, wind scallops and shallow runoff interrupt the pale face; high cloud moves past jagged peaks. |
-| Summit lake, 12.75 km | Real 08, 09, 12 and 14. Games 01 and 05. | The cold lake fills its rocky basin beside the road. Wind shifts patches of exposed water between irregular sheets of shore ice. The roof of the hospice rises at the far end. |
-| Hospice and kennels, 15.51 km | Real 07, 09 and 11. Games 01 and 03. | The steep grey roofs, many rows of small windows and contrasting granite wings form the hospice court. A heavy-coated Saint Bernard turns its head by the kennel rail. |
-| Swiss–Italian border, 17.09 km | Real 07, 10 and 11. Games 02 and 04. | Customs huts and flags mark the road across the col. A bronze figure stands on a rocky knoll beyond the border signs while the flags move in the wind. |
+| Avalanche gallery, 0.12 km | Real 01, 04 and 06. Games 01 and 03. | Spaced ribs cast bands of shade over the road. Behind the columns, a broken rock face catches the light on the left and the blue solar pontoons of Lac des Toules appear through double rails on the right. |
+| Granite switchbacks, 4.12 km | Real 01, 03–06, 13 and 15. Games 02 and 05. | The road wraps around a dry stone wall under fractured crags. Black bands pick out the white posts along the outer rail and the next traverse cuts across green alpine pasture. |
+| Snow cutting, 8.24 km | Real 02, 04 and 14. Games 01–04. | A narrow blue line of meltwater follows the toe of the snow cutting. A stepped bank on one side and a lower broken shelf on the other reveal the skyline between them. |
+| Summit lake, 12.75 km | Real 08, 09, 12 and 14. Games 01 and 05. | Dark water ripples around the cross on its small island. Thick sheets of ice catch the light in front of the hotel and the gabled market stalls on the far shore. |
+| Hospice and kennels, 15.51 km | Real 07, 09 and 11. Games 01 and 03. | The hospice and inn meet above the road in a covered footbridge. A Swiss flag moves beside the court and a Saint Bernard turns its head at the entrance to three copper-coloured kennel bays. |
+| Swiss–Italian border, 17.09 km | Real 07, 10 and 11. Games 02 and 04. | A blue pass sign, an engraved boundary stone and a grey customs house flank the road into Italy. Wind catches the two flags below a bronze figure pointing back towards the hospice. |
 
-Model the snow gallery roof and piers, the hospice wings and their slate roof planes. Use original granite, compacted snow and pale stone surface textures. Batch scree and snow poles by section; use a fixed far ridge. The lake ripples through gaps in the ice, a dog turns in the kennel and border flags move with ride time. Release the scene resources on exit. Compare six matched rider captures and measure actual submissions through the gallery and hospice. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Build the gallery beams along the grade and project bands of light across the lane. Keep the skyline fixed in world space and vary the folds of rock in front of it. Cap the gables under ribbed copper roofs. Given a rider beside the kennel, when they pause, the head and the courtyard flag both hold their poses. On resume the head turns and the flag waves again. Drive these, the water and the border flags from the same ride clock. Release the scene resources on exit. Compare six matched rider captures and measure actual submissions through the gallery and hospice. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Stelvio Pass (#2217)
 
