@@ -2188,14 +2188,16 @@ Lay the avenue and Palatine return as one closed course under three circuits of 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Piazza Venezia, 0.08 km | Real 01, 02 and 13. Games 01 and 04. | The avenue opens beside the Vittoriano. Wide marble steps ascend to its deep colonnade and the two bronze quadrigas on its roof. |
-| Trajan’s Market, 0.52 km | Real 01, 02, 11 and 12. Games 01 and 02. | A low parapet opens onto the excavated brick hemicycle, ranks of columns and the rectangular tower above the market. Tour groups move along the pavement. |
+| Piazza Venezia, 0.08 km | Real 01, 02, 05 and 13. Games 01 and 04. | Two Italian flags ripple in front of the Vittoriano. A rider in a straw boater pedals a penny-farthing past the marble stairs, bronze horse and two rooftop chariots. |
+| Trajan’s Market, 0.52 km | Real 01, 02, 11 and 12. Games 01 and 02. | A violinist draws the bow beside an iron railing. Behind the player, the brick market curves below the leaning Torre delle Milizie. Broken columns rise from the sunken Forum. |
 | Via dei Fori Imperiali, 0.91 km | Real 01–05 and 08. Games 02 and 03. | The worn basalt fans of the wide straight lead towards the elliptical Colosseum. Deep arcades, broken upper walls and warm arch bays stand clear of the pines. |
 | Arch of Constantine, 1.37 km | Real 08–11 and 15. Games 03 and 04. | Beside the amphitheatre stands the marble arch with a high central opening, two lower passages, relief panels and a projecting attic. A guide raises an umbrella. |
 | Via di San Gregorio, 2.21 km | Real 04–07 and 14. Games 02 and 05. | Flat pine crowns rise above the Palatine brick ruins. A red Vespa and white taxi drive along the roadside with a clear lane for the rider. |
 | Piazza del Colosseo, 11.15 km | Real 03, 08–10 and 15. Games 01, 03 and 05. | On the third circuit the rider passes the same travertine piers, stacked arches and irregular rim at close range. Tourists and street sellers give the building scale. |
 
 Model the amphitheatre openings through the masonry and vary the surviving outer rim by sector. Bake travertine shadow, brick runoff and fan-pattern basalt at physical scale. The fixed skyline and middle-distance Forum terrace stay visible through turns. Batch pines, architectural repeats and pedestrians by local visibility. Advance the guide, Vespa and taxi on ride time and release their owned resources on exit. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
+
+On the first bend, aim across the stepped plaza at two raised end pavilions and the sixteen-column portico between them. Keep the flagpoles and parade on the pedestrian side of the kerb. The large wheel of the penny-farthing drives both cranks. A bent steel spine connects it to the small rear wheel, which turns faster over the same distance. The rider’s feet follow opposite pedals through the full stroke. At the market, keep the eleven lower shop bays and their arched upper windows visible behind the violinist. The bow travels across the strings with the hand and elbow. Give the player an open case and space on the walkway. Freeze the performances with the ride clock, including on laps two and three.
 
 ## Route 66 Desert (#2199)
 

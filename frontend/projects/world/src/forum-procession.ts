@@ -1,6 +1,12 @@
 import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
+  Color,
+  DynamicDrawUsage,
+  InstancedMesh,
+  TorusGeometry,
+  type BufferGeometry,
+  type Object3D,
   ConeGeometry,
   DoubleSide,
   Group,
@@ -13,7 +19,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
   type Texture,
-  type Vector3,
+  Vector3,
 } from 'three/webgpu';
 import type { Course, CoursePlace } from './course';
 const lap = 14980.8333333333 / 3;
@@ -21,8 +27,8 @@ const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const surface = (cutout = false) =>
   new MeshBasicMaterial({ side: DoubleSide, alphaTest: cutout ? 0.49 : 0 });
 const views = [
-  [80, 101, 40, 17],
-  [520, 544, -63, 10],
+  [80, 105, 45, 17],
+  [520, 536, -57, 12],
   [910, 1185, -64, 23],
   [1370, 1386, -17.5, 9],
   [2210, 2240, 7.0, 2.5],
@@ -43,8 +49,21 @@ export class ForumProcession {
     MarbleMonument: surface(true),
     BronzeHorse: surface(true),
   };
+  private readonly paint = new MeshLambertMaterial();
+  private readonly actors = new Group();
+  private readonly parts: { shape: BufferGeometry; node: Group; tint: Color }[] = [];
+  private readonly batches: {
+    mesh: InstancedMesh;
+    parts: { actor: Object3D; node: Group; tint: Color }[];
+  }[] = [];
+  private readonly up = new Vector3(0, 1, 0);
+  private readonly axis = new Vector3();
+  private readonly rim = new TorusGeometry(0.973, 0.027, 7, 40);
   private readonly box = new BoxGeometry();
   private readonly oval = new SphereGeometry(1, 14, 9);
+  private readonly coloursAtGate;
+  private readonly ordinary = this.makeOrdinary();
+  private readonly player = this.makeViolinist();
   private readonly canopy = new ConeGeometry(0.7, 0.36, 12);
   private readonly figures = new PlaneGeometry(3.4, 2.08);
   private readonly colours = new Map<number, MeshBasicMaterial>();
@@ -56,6 +75,9 @@ export class ForumProcession {
   private readonly sight = point();
   private readonly readings = {
     romeStation: 0,
+    pedalHeight: null as number | null,
+    tricolourTip: null as number | null,
+    bowPosition: null as number | null,
     guideUmbrella: null as number | null,
     vespaTravel: null as number | null,
     taxiTravel: null as number | null,
@@ -83,6 +105,318 @@ export class ForumProcession {
       throw failure.reason;
     }
     return new ForumProcession(course, textures);
+  }
+  // A part in the pose tree has only a transform. Each shape is drawn once
+  // across the visible visitors, with a colour and matrix per instance.
+  private pose(
+    parent: Group,
+    tint: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    shape: BufferGeometry = this.oval,
+  ) {
+    const node = new Group();
+    node.position.set(x, y, z);
+    node.scale.set(w, h, d);
+    parent.add(node);
+    this.parts.push({ node, tint: new Color(tint), shape });
+    return node;
+  }
+
+  private batchParts() {
+    for (const shape of new Set(this.parts.map((part) => part.shape))) {
+      const parts = this.parts
+        .filter((part) => part.shape === shape)
+        .map(({ node, tint }) => {
+          let actor: Object3D = node;
+          while (actor.parent && actor.parent !== this.actors) actor = actor.parent;
+          return { actor, node, tint };
+        });
+      const mesh = new InstancedMesh(shape, this.paint, parts.length);
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+      // Actors move between different sections of the city. Cull each at its
+      // home station below, independently of the batch's initial bounds.
+      mesh.frustumCulled = false;
+      this.root.add(mesh);
+      this.batches.push({ mesh, parts });
+    }
+    this.parts.length = 0;
+  }
+
+  private drawVisitors() {
+    for (const actor of this.actors.children) if (actor.visible) actor.updateMatrixWorld();
+    for (const { mesh, parts } of this.batches) {
+      let n = 0;
+      for (const { actor, node, tint } of parts) {
+        if (!actor.visible) continue;
+        mesh.setMatrixAt(n, node.matrixWorld);
+        mesh.setColorAt(n++, tint);
+      }
+      mesh.count = n;
+      mesh.visible = n > 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+  }
+
+  // Fit a segment between its joints in the actor's vertical plane.
+  private segment(node: Group, ay: number, az: number, by: number, bz: number) {
+    node.position.y = (ay + by) * 0.5;
+    node.position.z = (az + bz) * 0.5;
+    node.scale.y = Math.hypot(by - ay, bz - az) * 0.5 + 0.015;
+    node.rotation.x = Math.atan2(bz - az, by - ay);
+  }
+
+  // The festival cyclist rides laps of a short oval in the pedestrian plaza.
+  // Both rims roll the same distance. The cranks are fixed to the front hub.
+  private makeOrdinary() {
+    const body = new Group();
+    this.actors.add(body);
+    const metal = 0x243644,
+      tyre = 0x36291f,
+      skin = 0xc87b49,
+      vest = 0xc63b32,
+      cotton = 0xffeed4;
+    const wheels = [
+      { r: 0.635, z: 0 },
+      { r: 0.203, z: 0.872 },
+    ].map(({ r, z }) => {
+      const hub = new Group();
+      hub.position.set(0, r, z);
+      body.add(hub);
+      this.pose(hub, tyre, 0, 0, 0, r, r, r, this.rim).rotation.y = Math.PI / 2;
+      const spokes = z === 0 ? 20 : 10;
+      for (let i = 0; i < spokes; i++)
+        this.pose(hub, i === 0 ? 0xf5cf84 : 0x998774, 0, 0, 0, 0.007, r, 0.006).rotation.x =
+          (i * Math.PI) / spokes;
+      this.pose(hub, metal, 0, 0, 0, 0.125, 0.044, 0.044);
+      return { hub, r };
+    });
+    const stay = (ay: number, az: number, by: number, bz: number, x = 0, r = 0.021, c = metal) => {
+      const link = this.pose(body, c, x, 0, 0, r, 1, r);
+      this.segment(link, ay, az, by, bz);
+      return link;
+    };
+    for (const side of [-1, 1]) {
+      const x = 0.066 * side;
+      stay(0.635, 0, 1.29, -0.028, x);
+      stay(1.31, 0.107, 1.194, 0.496, x);
+      stay(1.194, 0.496, 0.926, 0.713, x);
+      stay(0.926, 0.713, 0.202, 0.872, x);
+      stay(0.322, 0.845, 0.322, 0.97, x);
+    }
+    stay(1.3, 0.11, 1.56, -0.112);
+    this.pose(body, metal, 0, 1.56, -0.112, 0.63, 0.036, 0.039, this.box);
+    this.pose(body, 0x6e3c24, 0, 1.34, 0.132, 0.113, 0.046, 0.159);
+    this.pose(body, 0x203246, 0, 1.435, 0.118, 0.167, 0.119, 0.127);
+    this.pose(body, vest, 0, 1.696, 0.074, 0.173, 0.281, 0.126).rotation.x = -0.18;
+    this.pose(body, cotton, 0, 1.863, -0.031, 0.151, 0.081, 0.071);
+    this.pose(body, skin, 0, 2.031, -0.011, 0.118, 0.157, 0.12);
+    this.pose(body, 0x562f21, 0, 2.066, 0.04, 0.125, 0.137, 0.117);
+    this.pose(body, skin, 0, 2.026, -0.129, 0.032, 0.037, 0.028);
+    this.pose(body, 0x41221a, 0, 1.98, -0.122, 0.067, 0.02, 0.014);
+    this.pose(body, 0xe3af53, 0, 2.132, -0.012, 0.221, 0.024, 0.201);
+    this.pose(body, 0xf5c467, 0, 2.193, -0.012, 0.147, 0.094, 0.134);
+    this.pose(body, 0xaf2925, 0, 2.172, -0.012, 0.154, 0.032, 0.139);
+    for (const side of [-1, 1]) {
+      this.pose(body, 0x231a1e, side * 0.059, 2.064, -0.117, 0.018, 0.015, 0.017);
+      this.pose(body, 0x292830, side * 0.044, 1.904, -0.09, 0.046, 0.034, 0.035);
+      stay(1.837, 0.034, 1.662, 0.103, side * 0.18, 0.064, cotton).rotation.z = side * 0.27;
+      stay(1.667, 0.103, 1.561, -0.112, side * 0.232, 0.056, cotton);
+      this.pose(body, skin, side * 0.235, 1.56, -0.112, 0.052, 0.049, 0.051);
+    }
+    const legs = [-1, 1].map((sign) => {
+      const x = sign * 0.145;
+      const rod = this.pose(body, metal, x, 0, 0, 0.018, 1, 0.018);
+      const pedal = this.pose(body, 0xc39052, x, 0, 0, 0.136, 0.024, 0.071, this.box);
+      const shoe = this.pose(body, tyre, x, 0, 0, 0.056, 0.046, 0.126);
+      const thigh = this.pose(body, metal, x, 0, 0, 0.084, 1, 0.081);
+      const shin = this.pose(body, 0x3f5166, x, 0, 0, 0.059, 1, 0.06);
+      return { sign, rod, pedal, shoe, thigh, shin };
+    });
+    this.pose(body, 0x65584d, 0, 0.008, 0.38, 0.112, 0.009, 1.02);
+    return { body, wheels, legs };
+  }
+
+  private parade(d: number, t: number) {
+    const { body, legs, wheels } = this.ordinary;
+    body.visible = d < 263 || d > lap - 90;
+    this.readings.pedalHeight = null;
+    if (!body.visible) return;
+    const radius = 3.2,
+      length = 44,
+      side = length + Math.PI * radius;
+    const travel = (t - 30) * 2.95;
+    const phase = (((travel + 18) % (side * 2)) + side * 2) % (side * 2);
+    const along = phase % side;
+    const turn = Math.max(0, (along - length) / radius),
+      out = phase < side;
+    const yaw = turn + (out ? 0 : Math.PI);
+    const s =
+      96 + (out ? 1 : -1) * (Math.min(along, length) - length * 0.5 + radius * Math.sin(turn));
+    const p = this.course.place(s, 11.88 - radius * Math.cos(yaw), this.roadPoint);
+    body.position.set(p.x, p.y + 0.23, p.z);
+    body.rotation.y = p.heading - yaw;
+    body.rotation.z = turn > 0 ? -0.156 * Math.sin(turn) : 0;
+    for (const { hub, r } of wheels) hub.rotation.x = -travel / r;
+    const angle = wheels[0]!.hub.rotation.x;
+    for (const { sign, rod, pedal, shoe, thigh, shin } of legs) {
+      const y = 0.635 + 0.123 * sign * Math.cos(angle),
+        z = 0.123 * sign * Math.sin(angle);
+      this.segment(rod, 0.635, 0, y, z);
+      pedal.position.setY(y).setZ(z);
+      shoe.position.setY(y + 0.048).setZ(z - 0.023);
+      // Solve the knee at the forward intersection of equal leg segments.
+      const ay = y + 0.087,
+        az = z + 0.023,
+        dy = ay - 1.43,
+        dz = az - 0.122;
+      const span = Math.hypot(dy, dz),
+        h = Math.sqrt(Math.max(0, 0.449 ** 2 - span * span * 0.25)) / span;
+      const ky = 1.43 + dy * 0.5 + dz * h,
+        kz = 0.122 + dz * 0.5 - dy * h;
+      this.segment(thigh, 1.43, 0.122, ky, kz);
+      this.segment(shin, ky, kz, ay, az);
+      if (sign > 0) this.readings.pedalHeight = pedal.position.y;
+    }
+  }
+  private makeViolinist() {
+    const body = new Group();
+    this.actors.add(body);
+    const skin = 0x935430,
+      wool = 0x357883,
+      navy = 0x302f47,
+      amber = 0xc16122;
+    for (const i of [-1, 1]) {
+      const x = i * 0.135;
+      this.pose(body, navy, x, 0.461, 0.019 * i, 0.099, 0.469, 0.095);
+      this.pose(body, 0x493630, x, 0.067, -0.061 + 0.019 * i, 0.079, 0.061, 0.164);
+      this.pose(body, 0x201e2e, i * 1.07, 0.251, 0, 0.37, 0.502, 0.32, this.box);
+      this.pose(body, 0x51495a, i * 1.07, 0.235, -0.167, 0.142, 0.142, 0.023);
+    }
+    this.pose(body, wool, 0, 1.119, 0, 0.231, 0.384, 0.161);
+    this.pose(body, navy, 0, 0.868, 0.009, 0.226, 0.168, 0.14);
+    this.pose(body, 0xe7af43, 0, 1.405, -0.043, 0.173, 0.096, 0.139);
+    this.pose(body, skin, 0, 1.607, -0.04, 0.14, 0.188, 0.145).rotation.z = 0.21;
+    this.pose(body, 0x261813, 0.014, 1.709, 0.014, 0.16, 0.142, 0.163);
+    this.pose(body, 0x261813, 0.083, 1.737, 0.159, 0.123, 0.119, 0.114);
+    this.pose(body, skin, -0.042, 1.593, -0.18, 0.03, 0.044, 0.029);
+    for (const side of [-1, 1]) {
+      this.pose(body, 0x2b1620, side * 0.062 - 0.034, 1.629, -0.168, 0.017, 0.014, 0.017);
+    }
+    this.pose(body, navy, 0, 0.067, -0.795, 0.57, 0.061, 0.223);
+    this.pose(body, 0xb84633, 0, 0.111, -0.803, 0.51, 0.036, 0.186);
+    this.pose(body, navy, 0, 0.218, -0.61, 0.57, 0.21, 0.048).rotation.x = 0.39;
+    for (let i = 0; i < 6; i++)
+      this.pose(
+        body,
+        0xeac569,
+        (i - 2.5) * 0.103,
+        0.15,
+        -0.79 + 0.064 * Math.sin(i * 41),
+        0.029,
+        0.01,
+        0.029,
+      );
+    const instrument = new Group();
+    instrument.position.set(-0.085, 1.443, -0.138);
+    instrument.rotation.y = 0.83;
+    body.add(instrument);
+    this.pose(instrument, amber, 0, 0, -0.058, 0.124, 0.051, 0.107);
+    this.pose(instrument, amber, 0, 0, -0.165, 0.07, 0.043, 0.124);
+    this.pose(instrument, amber, 0, 0, -0.251, 0.103, 0.046, 0.091);
+    this.pose(instrument, 0x402424, 0, 0.049, -0.382, 0.049, 0.023, 0.375, this.box);
+    this.pose(instrument, amber, 0, 0.056, -0.575, 0.032, 0.034, 0.044);
+    this.pose(instrument, 0xe6b370, 0, 0.064, -0.132, 0.075, 0.042, 0.013, this.box);
+    this.pose(instrument, skin, 0, 0.012, -0.466, 0.061, 0.072, 0.052);
+    const arm = (c: number) => this.pose(body, c, 0, 0, 0, 0.063, 1, 0.063);
+    this.connect(arm(wool), -0.169, 1.302, 0, -0.3, 1.094, -0.233);
+    this.connect(arm(wool), -0.3, 1.094, -0.233, -0.429, 1.454, -0.455);
+    const bow = new Group();
+    instrument.add(bow);
+    this.pose(bow, 0x71351a, -0.29, 0.015, 0, 0.781, 0.016, 0.015, this.box);
+    this.pose(bow, 0xf4e3be, -0.29, -0.004, 0, 0.765, 0.008, 0.01, this.box);
+    this.pose(bow, skin, 0, 0, 0, 0.065, 0.052, 0.05);
+    this.pose(body, 0x675845, 0, 0.004, -0.06, 0.364, 0.009, 0.251);
+    return { body, bow, upper: arm(wool), fore: arm(wool) };
+  }
+
+  private connect(link: Group, x: number, y: number, z: number, u: number, v: number, w: number) {
+    this.axis.set(u - x, v - y, w - z);
+    link.scale.y = this.axis.length() * 0.5 + 0.023;
+    link.position.set((x + u) * 0.5, (y + v) * 0.5, (z + w) * 0.5);
+    link.quaternion.setFromUnitVectors(this.up, this.axis.normalize());
+  }
+
+  private recital(d: number, time: number) {
+    const { body, bow, upper, fore } = this.player;
+    body.visible = Math.abs(d - 530) < 115;
+    this.readings.bowPosition = null;
+    if (!body.visible) return;
+    // Draw across the strings, leaving the bridge fixed against the shoulder.
+    const stroke = 0.323 + 0.222 * Math.sin(time * 4.6 + 0.47 * Math.sin(time * 2.3));
+    bow.rotation.z = 0.068 * Math.sin(time * 2.3);
+    bow.position.set(stroke, 0.077 + stroke * Math.tan(bow.rotation.z), -0.178);
+    this.readings.bowPosition = bow.position.x;
+    const x = -0.085 + stroke * Math.cos(0.83) - 0.178 * Math.sin(0.83);
+    const z = -0.138 - stroke * Math.sin(0.83) - 0.178 * Math.cos(0.83);
+    // Solve the free elbow on the circle between shoulder and grip.
+    // Project a relaxed, outward elbow direction onto the plane of that circle.
+    const dx = x - 0.176,
+      dy = 1.443 + bow.position.y - 1.323,
+      dz = z;
+    const square = dx * dx + dy * dy + dz * dz;
+    const dot = (0.95 * dx - 0.47 * dy) / square;
+    const px = 0.95 - dot * dx,
+      py = -0.47 - dot * dy,
+      pz = -dot * dz;
+    const offset = Math.sqrt(Math.max(0, 0.358 ** 2 - square * 0.25)) / Math.hypot(px, py, pz);
+    const ex = 0.176 + dx * 0.5 + px * offset,
+      ey = 1.323 + dy * 0.5 + py * offset,
+      ez = dz * 0.5 + pz * offset;
+    this.connect(upper, 0.176, 1.323, 0, ex, ey, ez);
+    this.connect(fore, ex, ey, ez, x, 1.443 + bow.position.y, z);
+  }
+  private hangColours(side: number) {
+    const cloth = new Group();
+    this.actors.add(cloth);
+    this.place(cloth, 105, 45);
+    const strips: Group[] = [];
+    for (let i = 0; i < 24; i++) {
+      const color = i < 8 ? 0x157348 : i < 16 ? 0xfff8ea : 0xd53427;
+      const strip = this.pose(cloth, color, -17, 18.39, -side * 33.4, 0.095, 3.42, 0.272, this.box);
+      strips.push(strip);
+    }
+    return { cloth, strips, side };
+  }
+
+  private tricolours(d: number, t: number) {
+    this.readings.tricolourTip = null;
+    for (const { cloth, strips, side } of this.coloursAtGate) {
+      cloth.visible = d < 340 || d > lap - 144;
+      if (!cloth.visible) continue;
+      let u = -17,
+        v = -side * 33.4;
+      for (const [i, strip] of strips.entries()) {
+        const s = (i + 0.5) / 24;
+        const yaw = 0.19 + 0.81 * s * Math.sin(8 * s - 3.24 * t + side) + 0.24 * Math.sin(t * 2.12);
+        const dx = 0.253 * Math.sin(yaw),
+          dz = 0.253 * Math.cos(yaw);
+        strip.rotation.y = yaw;
+        strip.position.set(
+          u + 0.5 * dx,
+          18.25 + s * (0.24 * Math.sin(7 * s - 2.53 * t) - 0.38),
+          v + 0.5 * dz,
+        );
+        u += dx;
+        v += dz;
+      }
+      this.readings.tricolourTip = strips[23]!.position.x;
+    }
   }
   private colour(value: number) {
     let m = this.colours.get(value);
@@ -128,6 +462,8 @@ export class ForumProcession {
       }
       m.map = t;
     });
+    this.materials.RomanWalkers.alphaTest = 0.76;
+    this.materials.RomanWalkers.color.setHex(0xdabea0);
     // The middle atlas cell holds the guide and tourists. The hand-carried umbrella is articulated.
     const uv = this.figures.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (1 + uv.getX(i)) / 3, uv.getY(i));
@@ -184,10 +520,20 @@ export class ForumProcession {
       this.part(taxi, 0xb54b38, x, 0.79, 2.14, 0.35, 0.15, 0.06);
     }
     this.root.add(taxi);
+    this.coloursAtGate = [this.hangColours(-1), this.hangColours(1)];
+    this.place(this.player.body, 529, -9.68);
+    this.player.body.position.y += 0.03;
+    this.player.body.rotation.y -= 2.08;
+    this.batchParts();
+    this.update(0, 0);
   }
   update(metres: number, time: number) {
     this.readings.romeStation = metres;
     const d = ((metres % lap) + lap) % lap;
+    this.tricolours(d, time);
+    this.parade(d, time);
+    this.recital(d, time);
+    this.drawVisitors();
     this.readings.guideUmbrella = this.readings.vespaTravel = this.readings.taxiTravel = null;
     for (const [i, g] of this.guides.entries()) {
       g.visible = Math.abs(d - (i === 0 ? 1169 : 1380)) < 170;
@@ -216,7 +562,7 @@ export class ForumProcession {
     const d = ((metres % lap) + lap) % lap;
     const v = views.find((row) => Math.abs(d - row[0]) < 53);
     if (!v) return;
-    const f = Math.min(1, (1 - Math.abs(d - v[0]) / 53) * 1.65);
+
     const r = this.course.place(metres, 0, this.roadPoint),
       t = this.course.place(v[1], v[2], this.sight);
     if (v[0] === 910 || v === views[5]) {
@@ -224,7 +570,15 @@ export class ForumProcession {
       t.z = -63;
       t.y = 24;
     }
-    aimAtLandmark(camera, ahead, r, t, f, v[3], 2.35, 5, 19);
+    // Let the point of interest track forward on exit. A fixed point on a
+    // tight bend otherwise whips round the cyclist as the bearing crosses 90°.
+    const past = Math.max(0, d - v[0]);
+    const carry = (past * past) / (past + 2.5);
+    t.x -= Math.sin(r.heading) * carry;
+    t.z -= Math.cos(r.heading) * carry;
+    const u = Math.min(1, (53 - Math.abs(d - v[0])) / 38, Math.max(0, 1 - past / 48));
+    const f = u * u * (3 - 2 * u);
+    aimAtLandmark(camera, ahead, r, t, f, v[3], 2.21, 5.4, 16);
   }
   report() {
     return this.readings;
@@ -232,6 +586,9 @@ export class ForumProcession {
   dispose() {
     this.root.clear();
     for (const item of [
+      this.paint,
+      this.rim,
+      ...this.batches.map((b) => b.mesh),
       this.box,
       this.oval,
       this.canopy,
