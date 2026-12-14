@@ -1,6 +1,7 @@
 import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
+  PlaneGeometry,
   Color,
   DoubleSide,
   Group,
@@ -23,6 +24,7 @@ import { color, mix, positionWorld, sin, smoothstep, texture } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 import type { CourseCyclistKit, RiderModel } from './course-cyclist';
 import type { RiderBatch } from './rider-batch';
+import { canvasTexture, mergeStaticGroup } from './world-kit';
 const views = [
   [100, 121, 1.1, 1.7],
   [1570, 1584, -1.15, 1.5],
@@ -56,6 +58,17 @@ export class StelvioHairpins {
   });
   private readonly clouds: Sprite[] = [];
   private readonly camper = new Group();
+  private readonly lift = new Group();
+  private readonly car = new Group();
+  private readonly merged: { dispose(): void }[] = [];
+  private readonly flagMap = canvasTexture(96, 64, (g) => {
+    for (const [i, tint] of ['#008749', '#fff9eb', '#e22a35'].entries()) {
+      g.fillStyle = tint;
+      g.fillRect(i * 32, 0, 32, 64);
+    }
+  });
+  private readonly flagMaterial = new MeshLambertMaterial({ map: this.flagMap, side: DoubleSide });
+  private readonly flags: { pole: Group; fabric: Mesh<PlaneGeometry>; distance: number }[] = [];
   private readonly wheels: Group[] = [];
   private readonly riders: RiderModel[] = [];
   private readonly point = scratch();
@@ -64,6 +77,9 @@ export class StelvioHairpins {
     climberCrank: null as number | null,
     motorbikeLean: null as number | null,
     camperWheel: null as number | null,
+    trafoiFlag: null as number | null,
+    giroTricolore: null as number | null,
+    trinceroneCabin: null as number | null,
     tornanteNumber: null as number | null,
   };
   static async load(course: Course) {
@@ -138,6 +154,14 @@ export class StelvioHairpins {
     this.root.add(this.motor, this.camper);
     this.motorcycle();
     this.motorhome();
+    this.tricolore(114, -4.55, 0.15);
+    this.tricolore(6744, 4.02, Math.PI - 0.27);
+    this.tramway();
+    mergeStaticGroup(this.lift, this.merged, new Set([this.car]));
+    mergeStaticGroup(this.car, this.merged);
+    mergeStaticGroup(this.motor, this.merged);
+    mergeStaticGroup(this.camper, this.merged, new Set(this.wheels));
+    for (const wheel of this.wheels) mergeStaticGroup(wheel, this.merged);
     this.update(0, 0);
   }
   addClimbers(kit: CourseCyclistKit, batch: RiderBatch) {
@@ -181,6 +205,81 @@ export class StelvioHairpins {
         (j * Math.PI) / 5;
     return wheel;
   }
+  private tricolore(distance: number, lane: number, drape: number) {
+    const pole = new Group();
+    const p = this.course.place(distance, lane, this.point);
+    pole.position.set(p.x, p.y, p.z);
+    pole.rotation.y = p.heading + drape;
+    this.part(pole, this.box, 0xbec4c7, 0, 0.91, 0, 0.085, 5.75, 0.085);
+    this.part(pole, this.ball, 0xf0c882, 0, 3.82, 0, 0.075, 0.075, 0.075);
+    const fabric = new Mesh(new PlaneGeometry(2.08, 1.35, 12, 3), this.flagMaterial);
+    fabric.position.y = 3;
+    pole.add(fabric);
+    this.flags.push({ pole, distance, fabric });
+    this.root.add(pole);
+  }
+
+  private wave(metres: number, time: number) {
+    this.poses.trafoiFlag = null;
+    this.poses.giroTricolore = null;
+    for (const { pole, distance, fabric } of this.flags) {
+      pole.visible = Math.abs(distance - metres) < 250;
+      if (!pole.visible) continue;
+      // The hoist stays on the staff. The fly trails behind each travelling fold.
+      const geometry = fabric.geometry;
+      const uv = geometry.getAttribute('uv'),
+        pos = geometry.getAttribute('position');
+      const phase = time * 4 + distance * 0.13;
+      for (let i = 0; i < pos.count; i++) {
+        const u = uv.getX(i),
+          v = uv.getY(i);
+        const bend = phase - u * 6 + v * 0.8;
+        pos.setXYZ(
+          i,
+          u * (1.88 + 0.09 * Math.cos(bend)),
+          (v - 0.5) * 1.35 + u * (0.13 * Math.cos(bend) - 0.11),
+          u * (0.32 * Math.sin(bend) + 0.07 * Math.sin(2 * bend)),
+        );
+      }
+      pos.needsUpdate = true;
+      geometry.computeVertexNormals();
+      const fold = pos.getZ(12);
+      if (distance < 200) this.poses.trafoiFlag = fold;
+      else this.poses.giroTricolore = fold;
+    }
+  }
+
+  private tramway() {
+    // A common inclined line for the ropes and the running gear. Only the
+    // carriage follows the incline; the cabin hangs level underneath.
+    const p = this.course.place(8084, 0, this.point);
+    this.lift.position.set(p.x, p.y + 15, p.z);
+    this.lift.rotation.y = p.heading + 0.36;
+    this.lift.add(this.car);
+    this.root.add(this.lift);
+    const pitch = Math.atan(0.2);
+    const steel = 0xa1adb1,
+      green = 0x27393b;
+    for (const z of [-0.52, 0.52])
+      this.part(this.lift, this.box, 0x333e46, 0, 0, z, 190, 0.072, 0.068).rotation.z = pitch;
+    this.part(this.car, this.box, steel, 0, 0.05, 0, 4.5, 0.34, 1.27).rotation.z = pitch;
+    for (const side of [-1, 1]) {
+      this.part(this.car, this.box, steel, 0.84 * side, -1.22, 0, 0.18, 2.78, 0.27).rotation.z =
+        side * 0.22;
+      this.part(this.car, this.box, 0x304c61, 0, -4.09, side * 1.62, 5.26, 2.18, 0.045);
+      this.part(this.car, this.box, 0x9dc7ce, 0, -3.22, side * 1.65, 5.19, 0.13, 0.045);
+      for (const x of [-2.56, -1.22, 0, 1.22, 2.56])
+        this.part(this.car, this.box, green, x, -4.05, side * 1.68, 0.11, 2.27, 0.09);
+      this.part(this.car, this.box, 0x5f8291, side * 2.64, -4.06, 0, 0.04, 2.18, 3.2);
+    }
+    for (const y of [-0.77, -1.48, -2.23])
+      this.part(this.car, this.box, steel, 0, y, 0, 1.3 - y * 0.44, 0.15, 0.18);
+    this.part(this.car, this.box, green, 0, -4.04, 0, 5.24, 2.92, 3.2);
+    for (const y of [-2.64, -5.38])
+      this.part(this.car, this.box, 0x435356, 0, y, 0, 5.55, 0.25, 3.46);
+    for (const x of [-2.55, -1.28, 0, 1.28, 2.55])
+      this.part(this.car, this.box, steel, x, -5.55, 0, 0.11, 0.1, 3.4);
+  }
   private motorcycle() {
     const m = this.motor;
     for (const z of [-0.78, 0.79]) this.wheel(m, 0, z, 0.32);
@@ -197,7 +296,19 @@ export class StelvioHairpins {
         -0.2;
       this.part(m, this.box, 0x393c3e, side * 0.19, 0.71, 0.17, 0.14, 0.54, 0.18).rotation.x = 0.45;
     }
-    this.part(m, this.box, 0xe6d6a0, 0, 0.91, -0.59, 0.23, 0.15, 0.14);
+    this.part(m, this.box, 0xffe3aa, 0, 0.91, -0.59, 0.23, 0.15, 0.14);
+    this.part(m, this.box, 0xb62c1e, 0, 0.87, 0.73, 0.3, 0.095, 0.12);
+    this.part(m, this.box, 0xc1d8d9, 0, 1.17, -0.59, 0.43, 0.35, 0.044).rotation.x = -0.29;
+    for (const side of [-1, 1]) {
+      this.part(m, this.box, 0xdab334, 0.34 * side, 0.66, 0.49, 0.23, 0.4, 0.61);
+      this.part(m, this.box, 0x30383b, 0.34 * side, 0.88, 0.49, 0.25, 0.06, 0.64);
+      this.part(m, this.ball, 0x30383b, 0.36 * side, 1.22, -0.48, 0.108, 0.076, 0.062);
+      this.part(m, this.box, 0x30383b, 0.27 * side, 1.13, -0.48, 0.05, 0.31, 0.052).rotation.z =
+        -side * 0.83;
+      this.part(m, this.box, 0x30383b, 0.25 * side, 0.49, 0.22, 0.14, 0.41, 0.16).rotation.x =
+        -0.32;
+      this.part(m, this.box, 0x30383b, 0.25 * side, 0.32, 0.16, 0.15, 0.12, 0.29);
+    }
   }
   private motorhome() {
     const g = this.camper;
@@ -211,7 +322,26 @@ export class StelvioHairpins {
         this.part(g, this.box, 0x667b81, side * 0.998, 1.83, z, 0.035, 0.59, 0.95);
       this.part(g, this.box, 0x738e91, side * 0.998, 1.04, 0.1, 0.035, 0.17, 4.43);
     }
-    this.part(g, this.box, 0x526877, 0, 1.8, 2.464, 1.12, 0.55, 0.035);
+    // Two opening windows and the tubular bike carrier frame the back of
+    // the camper, the face the climbing rider spends most time looking at.
+    const chrome = 0xa4abad,
+      trim = 0x353b43,
+      wine = 0x903336;
+    this.part(g, this.box, trim, 0, 0.58, 2.49, 2.04, 0.21, 0.23);
+    this.part(g, this.box, wine, 0, 1.34, 2.466, 1.97, 0.085, 0.035);
+    for (const z of [1.55, -0.45]) this.part(g, this.box, 0xfffdf1, 0, 2.56, z, 0.86, 0.11, 0.56);
+    for (const side of [-1, 1]) {
+      this.part(g, this.box, wine, side, 1.34, 0, 0.05, 0.085, 4.57);
+      this.part(g, this.box, trim, 0.47 * side, 1.88, 2.474, 0.76, 0.62, 0.04);
+      this.part(g, this.box, 0x557080, 0.47 * side, 1.88, 2.5, 0.68, 0.54, 0.03);
+      this.part(g, this.box, 0x98b4b7, 0.47 * side, 2.05, 2.52, 0.68, 0.06, 0.018);
+      this.part(g, this.box, chrome, 0.52 * side, 1.27, 2.55, 0.045, 0.74, 0.05);
+      this.part(g, this.box, chrome, 0.52 * side, 0.93, 2.75, 0.05, 0.055, 0.45);
+      this.part(g, this.box, 0xf29430, 0.85 * side, 1.04, 2.479, 0.15, 0.1, 0.064);
+      this.part(g, this.box, 0xc43225, 0.85 * side, 2.32, 2.473, 0.13, 0.07, 0.04);
+    }
+    this.part(g, this.box, chrome, 0, 1.62, 2.55, 1.1, 0.05, 0.05);
+    for (const z of [2.65, 2.93]) this.part(g, this.box, chrome, 0, 0.97, z, 1.45, 0.05, 0.08);
     for (const side of [-1, 1])
       this.part(g, this.box, 0xb54332, side * 0.85, 0.86, 2.475, 0.15, 0.24, 0.06);
     this.part(g, this.box, 0xe9dcab, 0, 0.75, 2.478, 0.42, 0.13, 0.045);
@@ -223,6 +353,11 @@ export class StelvioHairpins {
     g.rotation.set(p.pitch, p.heading, 0, 'YXZ');
   }
   update(metres: number, time: number) {
+    this.wave(metres, time);
+    this.lift.visible = metres > 7490;
+    const travel = 78 * Math.sin(time * 0.105);
+    this.car.position.set(travel, travel * 0.2, 0);
+    this.poses.trinceroneCabin = this.lift.visible ? this.car.position.x : null;
     for (const [i, cloud] of this.clouds.entries())
       cloud.position.x = cloud.userData['originX'] + 90 * Math.sin(time * 0.004 + i);
     const turns = this.course.file.tornantiMetres ?? [];
@@ -269,7 +404,12 @@ export class StelvioHairpins {
     this.root.clear();
     for (const rider of this.riders) for (const item of rider.owned) item.dispose();
     this.riders.length = 0;
+    for (const { fabric } of this.flags) fabric.geometry.dispose();
+    this.flags.length = 0;
     for (const resource of [
+      this.flagMap,
+      this.flagMaterial,
+      ...this.merged,
       this.cloudMaterial,
       this.box,
       this.ball,
@@ -280,5 +420,6 @@ export class StelvioHairpins {
     ])
       resource.dispose();
     this.paints.clear();
+    this.merged.length = 0;
   }
 }

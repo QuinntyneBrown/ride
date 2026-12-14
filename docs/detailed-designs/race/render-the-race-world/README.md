@@ -2475,12 +2475,14 @@ The original scene paints the wall of hairpins and fixes its horizon as the ride
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Trafoi larches, 0.10 km | Real 01, 02 and 15. Games 04 and 05. | Tall larch and pine frame the lower road, a rider climbs ahead and the first tornante plaque counts down from 48. The inner rock cut and outside posts follow the grade. |
-| Stone retaining wall, 1.57 km | Real 01–03, 06 and 12. Games 02 and 05. | The next traverse sits on a battered dry-stone wall. A motorbike leans through the bend between white edge markings and scuffed stone parapets. |
-| Trafoi wall of hairpins, 3.83 km | Real 04, 05, 07–09, 12 and 13. Games 02–04. | A view across the slope shows real traverses stacked above and below. The stone walls keep their positions as the rider turns through the numbered bend. |
-| Painted climbers’ bend, 5.21 km | Real 01, 05 and 14. Games 03 and 05. | Original rider names and encouragement follow the worn tarmac uphill. A slow camper takes the outside of the next bend while other cyclists climb on the right. |
-| Ortler snowfield, 6.73 km | Real 02, 06–08 and 14. Games 01–04. | The larches give way to fractured grey scree and lingering banks. Pale glacier tongues cut the dark Ortler massif while cloud moves below the peaks. |
-| Passo dello Stelvio summit, 8.05 km | Real 10, 11 and 14. Games 01 and 05. | The last numbered tornante opens below the pale yellow summit hotel, sausage stand and souvenir shops. The 2,757 m sign and snowfields remain visible past the finish. |
+| Trafoi larches, 0.10 km | Real 01, 02 and 15. Games 04 and 05. | The dark spire and clock at Trafoi rise over the red shutters and moving flag of the Bella Vista. A rider pedals between flowering shrubs, pines and the first white numbered sign. |
+| Stone retaining wall, 1.57 km | Real 01–03, 06 and 12. Games 02 and 05. | A motorbike leans past a tall stone cut and a low downhill parapet. Bright stone caps, white edges and sunlit larches separate the traverses. |
+| Trafoi wall of hairpins, 3.83 km | Real 04, 05, 07–09, 12 and 13. Games 02–04. | The rider rounds a numbered bend above Franzenshöhe. Open meadow reveals the ascending ribbons of asphalt and their stone supports. |
+| Painted climbers’ bend, 5.21 km | Real 01, 05 and 14. Games 03 and 05. | Broad uphill lettering and tricolour stripes point past a cream camper with a rear carrier. Supporters line the outside of the hairpin. |
+| Ortler snowfield, 6.73 km | Real 02, 06–08 and 14. Games 01–04. | Giro fans wave a tricolour beside a rough snowbank. The Ortler glacier rises beyond a slope of broken scree and narrow ledges. |
+| Passo dello Stelvio summit, 8.05 km | Real 10, 11 and 14. Games 01 and 05. | At turn one the Trincerone cable car crosses behind the summit hotel, souvenir shop and orange grill. A bilingual sign marks the 2,757 m pass. |
+
+Given a rider on the lower approach, the high snow traverse or the finish, when the ride clock advances, the hotel flag, a supporter’s tricolour and the Trincerone cabin move in their respective scenes. Pause freezes each pose and resume continues from there. Keep the poles and paired ropes fixed in course space. See [field references](../../../worlds/stelvio/SOURCES.md).
 
 Set the station and number of each physical turn from the same course geometry used by its sign. Fit the ground between adjacent traverses. Keep the Ortler massif fixed and use distance-limited sections for wall stones, larches, lettering and stalls. Animate the fellow rider, motorbike and camper on ride time. Dispose their meshes and shared material maps on exit. Retain the historical captures alongside six matched rider views, with one-minute measurements in the forest and at the upper wall. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
