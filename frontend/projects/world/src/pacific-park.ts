@@ -2,6 +2,7 @@ import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   DynamicDrawUsage,
+  CylinderGeometry,
   MeshLambertMaterial,
   SphereGeometry,
   type BufferGeometry,
@@ -61,8 +62,9 @@ const VIEWS = [
   [1860, 1882, -12, 3.3],
   [3210, 3238, -24, -0.326],
   [5060, 5092, 12.76, 4.175],
-  [8490, 8790, -81, 20],
-  [8800, 8830, 0, 5.3],
+  [8490, 8754, -91, 21],
+  [8712, 8770, -48, 8.1],
+  [8800, 8830, 0, 5.12],
 ];
 
 export class PacificPark {
@@ -97,14 +99,17 @@ export class PacificPark {
 
   private readonly card = new PlaneGeometry(1, 1);
   private readonly rimGeometry = new TorusGeometry(1, 0.012, 5, 64);
-  private readonly cream = new MeshBasicMaterial({ color: 0xf4dcb6 });
+  private readonly cream = new MeshBasicMaterial({ color: 0xfff8ea });
   private readonly blue = new MeshBasicMaterial({ color: 0x497088 });
   private readonly red = new MeshBasicMaterial({ color: 0xcb5046 });
   private readonly wheel = new Group();
-  private readonly cabins = new InstancedMesh(this.box, this.cream, 20);
-  private readonly roofs = new InstancedMesh(this.box, this.cream, 20);
+  private readonly octagon = new CylinderGeometry(1, 1, 1, 8);
+  private readonly cars = new Group();
+  private readonly hanging = new Group();
+  private readonly cabins = Array.from({ length: 20 }, (_, i) => this.buildCabin(i));
+  private readonly chainage = [0];
   private readonly spokes = new InstancedMesh(this.box, this.cream, 40);
-  private readonly train = new InstancedMesh(this.box, this.red, 4);
+  private readonly train = Array.from({ length: 5 }, (_, i) => this.buildCar(i));
   private readonly dummy = new Object3D();
   private readonly rider = station();
   private readonly people = [printed(), printed(), printed()];
@@ -124,6 +129,8 @@ export class PacificPark {
     paddleDepth: 0,
     gondolaRise: 0,
     coasterTravel: 0,
+    passengerHeight: 0,
+    coasterBank: 0,
   };
   static async load(course: Course) {
     const loader = new TextureLoader();
@@ -181,7 +188,10 @@ export class PacificPark {
       sin(x.mul(5.32).sub(offshore.mul(1.749)).sub(t.mul(2.91))),
     );
     const cap = smoothstep(0.68, 0.97, swell.add(chop.mul(0.091)));
-    const ripple = sin(x.mul(0.28).add(offshore.mul(2.84)).sub(t.mul(0.868))).mul(0.038);
+    const ripple = sin(x.mul(0.28).add(offshore.mul(2.84)).sub(t.mul(0.868)))
+      .mul(0.026)
+      .mul(smoothstep(33, 109, offshore).oneMinus());
+    // Convert the lift in metres to the local units of each packed GLB mesh.
     this.materials.PacificWater.positionNode = positionLocal.add(
       vec3(0, swell.mul(0.138).add(cap.mul(0.146)).mul(shallows).mul(surge).div(modelScale.y), 0),
     );
@@ -196,26 +206,37 @@ export class PacificPark {
     const reflection = eye.xz.normalize().dot(vec3(...this.course.file.sun).xz.normalize());
     const glitter = smoothstep(0.958, 1, reflection)
       .mul(smoothstep(0.26, 1.86, chop.add(swell.mul(0.2))))
-      .mul(0.84);
+      .mul(0.573)
+      .mul(smoothstep(38, 104, eye.length()).oneMinus());
     const blue = mix(face, vec3(1, 0.715, 0.348), glitter);
     this.materials.PacificWater.colorNode = mix(blue, vec3(0.932, 0.962, 0.937), foam);
     this.wheel.position.set(...park.wheelCentre);
     this.root.add(this.wheel);
     this.wheel.rotation.y = Math.PI / 2;
-    const rim = new Mesh(this.rimGeometry, this.cream);
-    rim.scale.setScalar(park.wheelRadius);
-    this.wheel.add(rim, this.spokes, this.cabins, this.roofs);
-    const hub = new Mesh(this.box, this.blue);
-    hub.scale.set(2.1, 2.1, 2.7);
-    this.wheel.add(hub);
-    for (let i = 0; i < 20; i++) {
-      const tint = new Color([0xc8544c, 0xe9b553, 0x51a8a2, 0x6199b6, 0xd78878][i % 5]!);
-      this.cabins.setColorAt(i, tint);
-      this.roofs.setColorAt(i, tint);
+    for (const z of [-1.07, 1.07]) {
+      const rim = new Mesh(this.rimGeometry, this.cream);
+      rim.scale.setScalar(park.wheelRadius);
+      rim.position.z = z;
+      this.wheel.add(rim);
+      const accent = new Mesh(this.rimGeometry, this.red);
+      accent.position.z = z;
+      accent.scale.setScalar(park.wheelRadius * 0.763);
+      this.wheel.add(accent);
     }
-    this.root.add(this.train);
+    const hub = new Mesh(this.oval, this.blue);
+    hub.scale.set(2.65, 2.65, 1.549);
+    this.wheel.add(hub, this.spokes);
+    this.spokes.frustumCulled = false;
+    for (let i = 1; i < park.track.length; i++) {
+      const a = park.track[i - 1]!,
+        b = park.track[i]!;
+      this.chainage.push(this.chainage[i - 1]! + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
+    }
+    this.hanging.position.copy(this.wheel.position);
+    this.hanging.rotation.copy(this.wheel.rotation);
+    this.cars.add(this.hanging);
+    this.actors.add(this.cars);
     this.rentals();
-    for (const m of [this.spokes, this.cabins, this.roofs, this.train]) m.frustumCulled = false;
     this.makeFlag();
     this.batchParts();
     this.update(0, 0);
@@ -474,6 +495,7 @@ export class PacificPark {
       boot = 0xfbefe1;
     this.part(torso, shorts, 0, 0.031, 0, 0.232, 0.136, 0.164);
     this.part(torso, tee, 0, 0.295, 0.032, 0.207, 0.278, 0.141);
+    this.part(torso, boot, 0, 0.374, 0.033, 0.209, 0.028, 0.142);
     this.part(torso, skin, 0, 0.646, 0.058, 0.112, 0.152, 0.121);
     this.part(torso, hair, 0, 0.678, -0.011, 0.131, 0.156, 0.122);
     this.part(torso, hair, 0.018, 0.654, -0.174, 0.088, 0.076, 0.159);
@@ -492,6 +514,9 @@ export class PacificPark {
       this.part(arm, skin, 0.069 * sign, -0.34, 0.075, 0.057, 0.158, 0.051).rotation.x = -0.703;
       this.part(arm, skin, 0.064 * sign, -0.44, 0.166, 0.044, 0.046, 0.059);
       body.add(skate);
+      this.part(arm, shorts, 0.064 * sign, -0.259, -0.016, 0.056, 0.055, 0.067);
+      this.part(skate, boot, 0, 0.208, -0.04, 0.051, 0.079, 0.052);
+      this.part(skate, tee, 0, 0.26, -0.038, 0.054, 0.022, 0.053);
       this.part(skate, boot, 0, 0.131, -0.047, 0.067, 0.089, 0.083);
       this.part(skate, boot, 0, 0.106, 0.034, 0.071, 0.054, 0.129);
       this.part(skate, shorts, 0, 0.076, 0, 0.108, 0.042, 0.261, this.box);
@@ -505,6 +530,7 @@ export class PacificPark {
         sign,
         skate,
         arm,
+        pad: this.part(body, 0x25394c, 0, 0, 0, 0.072, 0.069, 0.079),
         thigh: this.part(body, shorts, 0, 0, 0, 0.092, 1, 0.094),
         shin: this.part(body, skin, 0, 0, 0, 0.067, 1, 0.068),
       };
@@ -516,8 +542,8 @@ export class PacificPark {
     const phase = 5070.5 + (30 - time) * 2.68;
     const step = time * 3.893;
     for (const [i, { body, torso, legs, shade }] of this.skaters.entries()) {
-      const d = phase + 427 * (Math.floor((metres - phase + 64) / 427) + i);
-      body.visible = d >= -30 && d <= 8875 && d - metres < 364;
+      const d = phase + 429 * (Math.floor((metres - phase + 64) / 429) + i);
+      body.visible = d >= -30 && d <= 8875 && d - metres < 368;
       if (!body.visible) continue;
       const p = this.course.place(d, -4.071, this.sampled);
       body.position.set(p.x, p.y - 0.026, p.z);
@@ -529,7 +555,7 @@ export class PacificPark {
       torso.rotation.set(0.205, -0.205 * sway, -0.179 * sway);
       shade.position.x = hipX;
       this.reads.skaterStride = torso.rotation.z;
-      for (const { sign, skate, arm, thigh, shin } of legs) {
+      for (const { sign, skate, arm, pad, thigh, shin } of legs) {
         const push = sign * Math.cos(step),
           recovery = Math.max(0, -sign * sway);
         const high = 0.172 * recovery * recovery;
@@ -549,6 +575,7 @@ export class PacificPark {
           Math.sqrt(
             Math.max(0.002, 0.393 ** 2 - ((cx - x) ** 2 + (hipY - y - 0.164) ** 2 + z * z) * 0.25),
           );
+        pad.position.set(kneeX, kneeY, kneeZ + 0.016);
         this.link(thigh, cx, hipY, 0, kneeX, kneeY, kneeZ);
         this.link(shin, kneeX, kneeY, kneeZ, x, y + 0.143, z - 0.033);
         if (sign === 1) this.reads.heelHeight = y - legs[0]!.skate.position.y;
@@ -753,6 +780,84 @@ export class PacificPark {
     }
   }
 
+  private buildCabin(i: number) {
+    const pivot = new Group();
+    this.hanging.add(pivot);
+    const body = i % 2 ? 0xe93126 : 0xffb824;
+    const white = 0xfff2d4,
+      canvas = i % 2 ? 0xff6049 : 0xffd03d;
+    this.part(pivot, body, 0, -1.31, 0, 1.226, 0.691, 1.025, this.octagon);
+    this.part(pivot, white, 0, -0.941, 0, 1.253, 0.103, 1.076, this.octagon);
+    this.part(pivot, canvas, 0, 0.188, 0, 1.375, 0.251, 1.142, this.octagon);
+    this.part(pivot, white, 0, 0.267, 0, 1.124, 0.276, 0.962, this.octagon);
+    let passenger: Group | undefined;
+    for (const sign of [-1, 1]) {
+      for (const side of [-1, 1])
+        this.part(pivot, white, sign * 0.898, -0.454, side * 0.588, 0.079, 1.197, 0.081, this.box);
+      this.part(pivot, white, 0, -0.686, sign * 0.711, 1.96, 0.062, 0.067, this.box);
+      this.part(pivot, 0x33485d, 0, -0.028, sign * 1.03, 0.144, 0.148, 0.126);
+      if ((i + sign * 3) % 6 === 0) continue;
+      this.part(
+        pivot,
+        (i + sign) % 3 ? 0x206287 : 0xf76424,
+        0.395 * sign,
+        -0.804,
+        0,
+        0.256,
+        0.351,
+        0.199,
+      );
+      passenger = this.part(
+        pivot,
+        (i + sign) % 4 ? 0xc6855a : 0xf0b783,
+        0.395 * sign,
+        -0.432,
+        0,
+        0.165,
+        0.192,
+        0.169,
+      );
+      this.part(pivot, 0x492722, 0.395 * sign, -0.34, 0, 0.172, 0.143, 0.165);
+    }
+    return { pivot, passenger };
+  }
+
+  private buildCar(i: number) {
+    const car = new Group();
+    this.cars.add(car);
+    const yellow = 0xffc52c,
+      trim = 0xfff6d1;
+    const shell = i % 2 ? 0xcc2725 : 0xf03829;
+    this.part(car, shell, 0, 0.396, 0, 1.681, 0.459, 2.974, this.box);
+    this.part(car, yellow, 0, 0.583, 0, 1.762, 0.135, 2.998, this.box);
+    for (const sign of [-1, 1]) {
+      this.part(car, shell, 0.784 * sign, 0.766, 0, 0.176, 0.336, 2.957, this.box);
+      for (const z of [-0.941, 0.941]) {
+        this.part(car, 0x302c32, 0.691 * sign, 0.136, z, 0.105, 0.174, 0.174);
+      }
+      for (let j = 0; j < 3; j++) {
+        const z = (j - 1) * 0.961;
+        this.part(car, 0x27334a, sign * 0.376, 0.928, z - 0.245, 0.531, 0.699, 0.173, this.box);
+        if ((i + j + sign + 1) % 5 === 0) continue;
+        this.part(car, j % 2 ? trim : 0x239b98, sign * 0.374, 1.017, z, 0.213, 0.319, 0.19);
+        this.part(
+          car,
+          (i + j) % 3 ? 0xd99768 : 0xad6946,
+          sign * 0.374,
+          1.384,
+          z,
+          0.147,
+          0.177,
+          0.146,
+        );
+        this.part(car, 0x41302a, sign * 0.374, 1.462, z - 0.019, 0.157, 0.106, 0.15);
+      }
+    }
+    for (const z of [-0.6, 0.361, 1.322])
+      this.part(car, trim, 0, 0.972, z, 1.578, 0.054, 0.061, this.box);
+    return car;
+  }
+
   private pose(
     mesh: InstancedMesh,
     i: number,
@@ -775,51 +880,75 @@ export class PacificPark {
     this.clock.value = time;
     this.reads.santamonicaStation = metres;
     const park = this.course.file.pacificPark!;
-    this.wheel.visible = this.train.visible = metres > 7550;
+    this.wheel.visible = this.cars.visible = metres > 7550;
     if (this.wheel.visible) {
-      for (let i = 0; i < 20; i++) {
-        const a = (i * Math.PI) / 10 + time * 0.064,
-          x = park.wheelRadius * Math.cos(a),
-          y = park.wheelRadius * Math.sin(a);
-        for (let j = 0; j < 2; j++)
+      // 2.5 rpm at cruising speed. Slow near the platform in each turn.
+      const q = (time * Math.PI) / 15;
+      const spin = q - 0.25 * Math.sin(q);
+      for (const [i, { pivot, passenger }] of this.cabins.entries()) {
+        const angle = spin + (i * Math.PI) / 10;
+        const x = park.wheelRadius * Math.cos(angle),
+          y = park.wheelRadius * Math.sin(angle);
+        for (const j of [0, 1])
           this.pose(
             this.spokes,
-            2 * i + j,
-            x * 0.5,
-            y * 0.5,
-            j - 0.5,
+            i * 2 + j,
+            0.5 * x,
+            0.5 * y,
+            1.07 * (2 * j - 1),
             park.wheelRadius,
-            0.12,
-            0.12,
-            a,
+            0.151,
+            0.176,
+            angle,
           );
-        this.pose(this.cabins, i, x, y - 1, 0, 1.8, 1.05, 1.55);
-        this.pose(this.roofs, i, x, y + 0.08, 0, 1.92, 0.2, 1.64);
-        if (!i) this.reads.gondolaRise = y;
+        // Only translate the pivots. Each cabin hangs upright from its axle.
+        pivot.position.set(x, y, 0);
+        if (!i) {
+          this.reads.gondolaRise = pivot.position.y;
+          this.reads.passengerHeight =
+            park.wheelCentre[1] + pivot.position.y + passenger!.position.y;
+        }
       }
+      this.spokes.instanceMatrix.needsUpdate = true;
       const track = park.track,
         count = track.length - 1;
-      for (let i = 0; i < 4; i++) {
-        const u = (time * 3.2 + count - i * 0.98) % count,
-          index = Math.floor(u),
-          a = track[index]!,
-          b = track[index + 1]!,
-          t = u - index;
-        const p = this.dummy;
-        p.position.set(
-          a[0] + (b[0] - a[0]) * t,
-          a[1] + (b[1] - a[1]) * t + 0.55,
-          a[2] + (b[2] - a[2]) * t,
+      const circumference = this.chainage[count]!;
+      for (const [i, car] of this.train.entries()) {
+        // Wheelbases follow distance along the track, even through tight bends
+        // where neighbouring Blender samples are less than a metre apart.
+        const distance = (time * 11.47 + circumference - i * 3.272) % circumference;
+        let index = 0,
+          next = count;
+        while (next > index + 1) {
+          const mid = (index + next) >> 1;
+          if (this.chainage[mid]! <= distance) index = mid;
+          else next = mid;
+        }
+        const a = track[index]!,
+          b = track[next]!;
+        const f =
+          (distance - this.chainage[index]!) / (this.chainage[next]! - this.chainage[index]!);
+        const s = index + f;
+        const x = b[0] - a[0],
+          y = b[1] - a[1],
+          z = b[2] - a[2];
+        car.position.set(a[0] + f * x, a[1] + f * y, a[2] + f * z);
+        const c = track[(index + count - 1) % count]!,
+          e = track[(index + 2) % count]!;
+        const tx = (b[0] - c[0]) * (1 - f) + (e[0] - a[0]) * f;
+        const ty = (b[1] - c[1]) * (1 - f) + (e[1] - a[1]) * f;
+        const tz = (b[2] - c[2]) * (1 - f) + (e[2] - a[2]) * f;
+        car.rotation.set(
+          -Math.atan2(ty, Math.hypot(tx, tz)),
+          Math.atan2(tx, tz),
+          0.275 + 0.164 * Math.cos((4 * Math.PI * s) / count),
+          'YXZ',
         );
-        p.rotation.set(0, Math.atan2(b[0] - a[0], b[2] - a[2]), 0);
-        p.rotateX(-Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])));
-        p.scale.set(1.35, 1.02, 1.68);
-        p.updateMatrix();
-        this.train.setMatrixAt(i, p.matrix);
-        if (!i) this.reads.coasterTravel = p.position.x;
+        if (!i) {
+          this.reads.coasterTravel = car.position.x;
+          this.reads.coasterBank = car.rotation.z;
+        }
       }
-      for (const m of [this.spokes, this.cabins, this.roofs, this.train])
-        m.instanceMatrix.needsUpdate = true;
     }
     this.promenade(metres, time);
     this.paddle(metres, time);
@@ -830,7 +959,10 @@ export class PacificPark {
     this.drawVisitors();
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const view = VIEWS.find((v) => Math.abs(metres - v[0]!) < 55);
+    // Fit the two pier views into their own windows, with a forward
+    // stretch between them. There are just 88 m between the two centres.
+    const span = metres > 8620 ? 43 : 55;
+    const view = VIEWS.find((v) => Math.abs(metres - v[0]!) < span);
     if (!view) return;
     const [anchor, target, lane, lift] = view as [number, number, number, number];
 
@@ -841,9 +973,9 @@ export class PacificPark {
     const carry = (past * past) / (past + 3);
     t.x -= Math.sin(r.heading) * carry;
     t.z -= Math.cos(r.heading) * carry;
-    const u = Math.min(1, (55 - Math.abs(metres - anchor)) / 32, Math.max(0, 1 - past / 48));
+    const u = Math.min(1, (span - Math.abs(metres - anchor)) / 32, Math.max(0, 1 - past / span));
     const w = u * u * (3 - 2 * u);
-    aimAtLandmark(camera, ahead, r, t, w, lift, 2.4, 5.1, 19);
+    aimAtLandmark(camera, ahead, r, t, w, lift, anchor === 8712 ? 2.66 : 2.4, 5.1, 19);
   }
   report() {
     return this.reads;
@@ -863,9 +995,7 @@ export class PacificPark {
       this.blue,
       this.red,
       this.spokes,
-      this.cabins,
-      this.roofs,
-      this.train,
+      this.octagon,
       ...this.people,
       ...Object.values(this.materials),
       ...this.textures,

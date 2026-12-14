@@ -473,7 +473,7 @@ def date_palms(k,art):
                        (3218,-7.38,10.3,.57),(3245,-9.35,8.01,-.86),(3261,-9.54,12,.92),
                        (5067,-9.52,8.66,.93),(5081,-8.91,12.1,-1.24),(5107,-8.31,10.31,-.74),
                        (5128,-13.2,13.2,1.57),(8504,-7.05,12.4,-1.24),(8531,-13.6,10,.74),
-                       (8814,-8.9,9.83,1.05)):
+                       (8809,-12.3,9.83,1.05)):
         at,_=site(k,d,v)
         for i in range(16):
             r=i/16;q=(i+1)/16
@@ -509,21 +509,261 @@ def malibu(pier):
     for depth in (0,1):
         previous=None
         for i in range(105):
-            x=9450+depth*299+127*math.cos(i*.172)+34*math.sin(i*.52)
+            x=9410+depth*229+44*math.cos(i*.133)+12*math.sin(i*.391)
             y=-420+27*i
             lift=(1-smooth(1080,2400,y))*(1-.246*depth)
-            z=7+lift*(129+depth*94+39*math.sin(i*.426)+23*math.sin(i*.91)+14*math.cos(i*2.271))
+            z=7+lift*(89+depth*51+25*math.sin(i*.426)+13*math.sin(i*.91)+9*math.cos(i*2.271))
             row=((x,y,-3),(x+14,y,z*.417),(x+18,y,z))
             if previous:
                 base=lin(0xCFC3AF if depth==0 else 0xB9B7B7)
-                ridge=lin(0x948F9F if depth==0 else 0xACA5B0)
+                ridge=lin(0xA29FAC if depth==0 else 0xCEC4C6)
                 side=lin(0xC2B1AB if i%4 else 0xA9A2AB)
-                pier.face((previous[0],row[0],row[1],previous[1]),(base,base,side,side))
-                pier.face((previous[1],row[1],row[2],previous[2]),(side,side,ridge,ridge))
+                pier.face((row[0],previous[0],previous[1],row[1]),(base,base,side,side))
+                pier.face((row[1],previous[1],previous[2],row[2]),(side,side,ridge,ridge))
             previous=row
             if depth or i%5==0 or y>1500:continue
             for j in range(4):
-                pier.box((x-5-j*3,y+j*6,1.06+(i+j)%4*3.71),(8,6,4.872+i%3),0,lin(0xE5D8C6))
+                pier.box((x-5-j*3,y+j*6,-1.1),(8,6,5.679+(i+j)%4*1.85),0,lin(0xE5D8C6))
+
+
+def pier_arch(k,pier,at,h,deck):
+    """Bend the painted lettering with the bow. The bottom rail follows the same arc."""
+    gold,light,navy,blue,white=map(lin,(0xFFC448,0xFFE290,0x163C78,0x2F5B8B,0xFFF9DE))
+    panel=pictured(k,'HarborSign')
+    def arch(t,z,x=-10.79):
+        return at(x,8.82*t,deck+5.289+2.826*(1-t*t)+z*5.854)
+    for i in range(32):
+        a=i/16-1;b=(i+1)/16-1
+        picture(panel,[arch(t,z) for t,z in ((-a,0),(-b,0),(-b,1),(-a,1))],
+                [(i/32,0),((i+1)/32,0),((i+1)/32,1),(i/32,1)])
+        top=.937-.172*smooth(.219,.628,abs(a))
+        pier.face([arch(t,z,-10.523) for t,z in ((b,0),(a,0),(a,top),(b,top))],(navy,blue,blue,navy))
+        beam(pier,arch(a,.021,-10.896),arch(b,.021,-10.896),.096,light)
+        if abs(a)>.564:beam(pier,arch(a,.813,-10.936),arch(b,.813,-10.936),.083,white)
+        if i%2:continue
+        pier.tube(arch(a,.056,-10.977),.083,.082,.112,white,white,6,cap=gold)
+    for sign in [-1,1]:
+        v=sign*8.91
+        pier.box(at(-10.159,v,deck+.7),(.953,1.267,9.061),h,navy)
+        for y in (-.361,0,.361):
+            pier.box(at(-10.709,v+y,deck+1.62),(.148,.218,7.971),h,gold)
+        for z in (1.061,8.986):
+            for j in range(3):
+                pier.box(at(-10.362,v,deck+z+.354*j),(1.241,2.386-.19*j,.286),h,gold)
+        for j in range(3):
+            z=deck+4.66+.411*j
+            pier.box(at(-10.454,v+sign*.573,z),(.766,2.429+j*.418,.273),h,gold)
+        for i in range(5):
+            def star(r):
+                a=r*math.tau/5+.31
+                return arch(.754*sign+.036*math.cos(a),.647+.049*math.sin(a),-10.911)
+            beam(pier,star(i),star(i+2),.048,white)
+    # A small projecting tablet, as on the familiar cafes sign.
+    pier.box(at(-10.683,0,deck+6.947),(.409,4.562,1.27),h,blue)
+    for z in (6.967,8.16):pier.box(at(-10.921,0,deck+z),(.069,4.619,.079),h,gold)
+    letters=('111100100100111','010101111101101','111100110100100','111100110100111','111100111001111')
+    for j,letter in enumerate(letters):
+        for i,bit in enumerate(letter):
+            if bit=='1':pier.box(at(-10.927,1.866-j*.835-.195*(i%3),deck+7.871-.174*(i//3)),(.073,.202,.178),h,white)
+
+
+def hippodrome(pier,at,h,deck):
+    """The surviving peach stucco carousel hall and three octagonal corners."""
+    cream,peach,brick,sea,blue,gold=map(lin,(0xFFF1D1,0xEDA373,0x944F3A,0x59AFC7,0x265378,0xF1AA52))
+    def bay(origin,angle,z,w,height):
+        x,y=origin
+        def point(u,v,t):
+            return at(x+u*math.cos(angle)-v*math.sin(angle),y+u*math.sin(angle)+v*math.cos(angle),deck+z+t)
+        pier.box(point(0,0,0),(w,.123,height),h+angle,blue)
+        for i in (-1,1):
+            pier.box(point(i*w*.224,.071,.134),(w*.384,.106,height-.122),h+angle,sea)
+        pier.box(point(0,.116,-.069),(w+.394,.301,.18),h+angle,cream)
+        for i in range(8):
+            def arc(j):
+                a=j*math.pi/8
+                return point(math.cos(a)*w*.5,.138,height+math.sin(a)*w*.465)
+            pier.face((point(0,.122,height),arc(i),arc(i+1)),(blue,sea,blue))
+            beam(pier,arc(i),arc(i+1),.139,cream)
+        beam(pier,point(0,.195,0),point(0,.195,height+w*.446),.081,blue)
+    pier.box(at(-.23,-27,deck+.74),(19.42,24,9.284),h,peach)
+    for z,thick,c in ((.77,.641,brick),(5.66,.316,cream),(9.65,.526,cream),(10.176,.36,brick)):
+        pier.box(at(-.23,-27,deck+z),(19.971,24.519,thick),h,c)
+    pier.box(at(-.23,-27,deck+10.53),(9.33,12,.92),h,cream)
+    pier.roof(at(-.23,-27,deck+11.45),9.829,12.513,2.263,h,brick)
+    for n in range(6):
+        y=-19.86-n*2.847
+        for z,r in ((1.571,2.846),(6.417,1.563)):bay((-9.963,y),math.pi*.5,z,1.787,r)
+    for n in range(5):
+        x=-6.14+n*2.915
+        for z,r in ((1.636,2.855),(6.441,1.571)):bay((x,-14.951),0,z,1.871,r)
+    for x,y in ((-8.795,-15.827),(-8.795,-37.878),(8.542,-15.827)):
+        radius=2.748
+        for z,r,t,c in ((.76,radius,12.844,peach),(.841,2.843,.829,brick),
+                        (5.75,2.882,.312,cream),(10.04,2.875,.31,cream),(13.493,3,.394,cream),
+                        (13.882,2.849,.314,brick)):
+            pier.tube(at(x,y,deck+z),r,r,t,c,c,8,cap=c)
+        for n in range(8):
+            alpha=h+math.pi*(n+.5)/4
+            centre=(x+2.58*math.cos(alpha-h),y+2.58*math.sin(alpha-h))
+            for z,t in ((1.817,2.479),(6.495,2.188),(10.651,1.55)):
+                bay(centre,alpha-h-math.pi/2,z,1.253,t)
+        pier.tube(at(x,y,deck+14.193),2.816,.292,1.087,brick,gold,8,cap=gold)
+
+
+def midway(pier,at,h,deck):
+    white,navy,steel,light=map(lin,(0xFFEAC8,0x244B6B,0x6C8592,0xFFF7B6))
+    colours=list(map(lin,(0xF25132,0xF9842D,0xFBC834,0x61B98C,0x3AA7D1,0x994485)))
+    for v in range(11,197,11):
+        for u in (-9.25,9.25):
+            pier.tube(at(u,v,deck+.71),.124,.083,4.397,navy,steel,7)
+            beam(pier,at(u,v,deck+5.11),at(u,v+.58,deck+5.465),.105,navy)
+            beam(pier,at(u,v+.58,deck+5.465),at(u,v+1.135,deck+5.131),.112,navy)
+            pier.tube(at(u,v+1.135,deck+4.744),.286,.204,.441,light,light,8,cap=navy)
+            pier.tube(at(u,v+1.135,deck+4.911),.411,.089,.338,navy,steel,8)
+    for i,v in enumerate((18,25,33,45,52,102,119,141,163)):
+        u=-6.66
+        pier.box(at(u,v,deck+.76),(2.82,2.21,1.325),h,colours[i%6])
+        pier.box(at(u,v,deck+2.083),(2.941,2.33,.238),h,white)
+        pier.tube(at(u,v,deck+2.32),.072,.062,1.957,navy,white,7)
+        def rim(j,z):
+            a=j*math.tau/12
+            return at(u+2.161*math.cos(a),v+2.161*math.sin(a),deck+z)
+        for j in range(12):
+            c=colours[j%6]
+            pier.face((rim(j,3.618),rim(j+1,3.618),at(u,v,deck+4.411)),(c,c,white))
+            pier.face((rim(j,3.618),rim(j,3.26),rim(j+1,3.26),rim(j+1,3.618)),(c,)*4)
+
+
+def timber(k,pier,at,h,deck):
+    pale,wood,base,steel,white,black,yellow=map(lin,(0xBB926A,0x775240,0x3D3435,0x23698A,0xFFF4D4,0x302A29,0xFFC636))
+    pier.box(at(0,93,deck),(22,270,.7),h,pale)
+    # Underside and timber fascia remain visible from the bike lane.
+    pier.face([at(u,v,deck+.01) for u,v in ((-11,-42),(-11,228),(11,228),(11,-42))],(base,)*4)
+    for u in (-10.74,10.74):
+        pier.box(at(u,94,deck-.346),(.452,270,.384),h,wood)
+    for v in range(-41,226,6):
+        pier.box(at(0,v,deck-.617),(22,.74,.62),h,base)
+        for u in (-10.74,10.74):
+            pier.box(at(u,v,deck+.7),(.129,.131,1.313),h,steel)
+            for z,c in ((1.991,white),(1.445,steel),(1.077,steel)):
+                beam(pier,at(u,v,deck+z),at(u,v+6,deck+z),.097,c)
+            for i in range(1,10):
+                y=v+i*.6
+                pier.box(at(u,y,deck+.771),(.054,.061,1.184),h,steel)
+        if -3<=v<=5:continue
+        for u in (-9.624,-3.289,3.289,9.624):
+            pier.tube(at(u,v,-6),.517,.353,deck+5.597,base,wood,9)
+            pier.tube(at(u,v,deck-1.073),.414,.421,.46,base,wood,9)
+            pier.tube(at(u,v,-3.5),.499,.471,.967,base,base,9)
+            if v<-7 or v>8 and v<222:
+                beam(pier,at(u,v+6,deck-.624),at(u,v,-1.982),.271,wood)
+                beam(pier,at(u,v,deck-.62),at(u,v+6,-1.951),.21,base)
+    # A pair of deeper beams span the clear passage.
+    for u in (-9.665,-3.289,3.289,9.665):
+        pier.box(at(u,3,deck-1.145),(.832,18.118,.561),h,wood)
+    for v in range(-41,228):
+        pier.box(at(0,v,deck+.70),(21.8,.044,.035),h,wood)
+    pier.box(at(-10.957,0,deck-.81),(.174,14,.812),h,black)
+    for i in range(12):
+        v=-6.877+i*1.138
+        pier.face([at(-11.143,v+a,deck+z) for a,z in ((.465,-.044),(.942,-.044),(.478,-.823),(0,-.823))],(yellow,)*4)
+    # A cool shadow extends over both ribbons and feathers onto the sand.
+    for start,end,z in ((-2.363,2.363,.154),(3.259,6.28,.044),(-4.93,-2.39,-.061),(6.347,9.261,-.124)):
+        for i in range(-16,9,4):
+            points=[k.road.pos(8830+i+a,b,z) for a,b in ((0,start),(4,start),(4,end),(0,end))]
+            pier.face(points,(lin(0x887D7A if start==-2.363 else 0x9D8977),)*4)
+
+
+def coasters(pier,at,h,deck):
+    white,wood,base,yellow,red,teal,glass=map(lin,(0xFFF4DC,0x785843,0x3C3133,0xFFC42D,0xE34A31,0x428D91,0x39618B))
+    pier.box(at(-47,95,deck),(82,105,.67),h,wood)
+    for u in range(-86,-10,9):
+        for v in range(44,147,8):
+            pier.tube(at(u,v,-5.4),.542,.403,deck+5.4,base,wood,8)
+            if u==-86 or v==44:
+                beam(pier,at(u,v,-2.451),at(u,v+8,deck),.28,wood)
+                beam(pier,at(u,v+8,-2.451),at(u,v,deck),.283,base)
+    # A broad white A-frame carries the axle. Panels sit on the station roof.
+    centre=at(-77,88,deck+22.8);radius=17.15
+    for u in (-81,-73):
+        for v in (74,102):
+            beam(pier,at(u,v,deck+.675),centre,.811,white)
+        beam(pier,at(u,74,deck+1.264),at(u,102,deck+1.264),.47,red)
+    pier.box(at(-77,61,deck+.675),(14,18,4.22),h,teal)
+    pier.box(at(-77,61,deck+4.891),(14.661,18.61,.38),h,white)
+    for u in (-82.25,-78.75,-75.25,-71.75):
+        for v in (54.45,58.8,63.15,67.5):
+            pier.box(at(u,v,deck+5.245),(3.336,4.117,.177),h,glass)
+    for u,v,w in ((-45,81,9),(-42,111,13),(-55,98,8),(-31,104,6)):
+        pier.box(at(u,v,deck+.68),(w,w,4.14),h,teal)
+        pier.tube(at(u,v,deck+4.81),w*.82,.391,4.51,white,red,10,cap=red)
+        pier.tube(at(u,v,deck+9.241),.091,.09,1.823,white,white,6)
+        pier.face((at(u,v,deck+11),at(u,v,deck+10.02),at(u-1.994,v,deck+10.52)),(red,)*3)
+    # Bright pennants hang in shallow arcs between the loading stations.
+    for v in (43.44,146.23):
+        for u in range(-83,-12,14):
+            pier.tube(at(u,v,deck+.666),.091,.081,7.229,white,white,6)
+            for j in range(7):
+                def line(m):
+                    return at(u+2*m,v,deck+7.838-.941*math.sin(math.pi*m/7))
+                beam(pier,line(j),line(j+1),.049,white)
+                color=(red,white,teal,yellow)[(j+u)%4]
+                pier.face((line(j+.857),line(j),at(u+j*2+.892,v-.112,deck+5.877-.981*math.sin((j+.42)*math.pi/7))),(color,)*3)
+    # Rail pairs use the same crossfall as the running gear of the train.
+    def path(a):
+        return -43+21*math.sin(a),95+47*math.cos(a),deck+10.2+5.271*math.sin(2*a)+1.24*math.sin(3*a)
+    track=[];last=None
+    for i in range(241):
+        t=i*math.tau/240
+        x,y,z=path(t)
+        track.append(at(x,y,z))
+        u,v=-47*math.sin(t),21*math.cos(t)
+        bank=.275+.164*math.cos(t*2)
+        scale=math.cos(bank)/math.hypot(u,v)
+        ends=[at(x+r*u*scale,y+r*v*scale,z+r*math.sin(bank)) for r in (-.69,.69)]
+        if last:
+            for a,b in zip(last,ends):beam(pier,a,b,.212,yellow)
+        last=ends
+        if i%2==0 and i<240:beam(pier,*ends,.167,red)
+        if i%8==0 and i<240:
+            for sign in (-1,1):
+                beam(pier,at(x+sign*1.879*u*scale,y+sign*1.879*v*scale,deck+.669),ends[0 if sign<0 else 1],.255,teal)
+    return centre,radius,track
+
+
+def workout_sand(k,art):
+    """Original Muscle Beach sits on the sand just south of the pier."""
+    blue,grey,ivory,base,gold=map(lin,(0x38638A,0x6D8390,0xFFF8D7,0x353C4C,0xF5BE41))
+    # Parallel bars near the trail, high swinging rings beyond them.
+    for d,v in ((8524,11.37),(8530,11.37),(8536,11.37)):
+        at,h=site(k,d,v)
+        for side in (-.417,.417):
+            for u in (-1.51,1.51):
+                art.tube(at(u,side,-1.44),.081,.072,2.574,blue,blue,8)
+            beam(art,at(-1.761,side,1.123),at(1.761,side,1.123),.093,ivory)
+    for d in (8548,8557,8566):
+        at,h=site(k,d,16)
+        for u in (-4.367,4.367):
+            for sign in (-1,1):
+                beam(art,at(u,sign*2.43,-1.439),at(u,0,5.712),.211,grey)
+                beam(art,at(u,sign*.383,4.76),at(u-sign*.756,0,5.741),.139,blue)
+        beam(art,at(-4.873,0,5.711),at(4.873,0,5.711),.244,blue)
+        for u in (-2.81,-.918,.918,2.81):
+            beam(art,at(u,0,5.693),at(u,0,1.867),.051,base)
+            for j in range(12):
+                def ring(i):
+                    a=i*math.tau/12
+                    return at(u+.24*math.cos(a),0,1.691+.232*math.sin(a))
+                beam(art,ring(j),ring(j+1),.056,gold)
+    for x in (8610,8655,8747):
+        at,h=site(k,x,9)
+        for u in [-6,-1,4]:
+            art.tube(at(u,0,-.93),.082,.069,5.726,grey,ivory,8)
+            def flutter(a):
+                return at(u+.36+1.092*math.sin(a*.619),.72*math.sin(a*.61),4.746-a*.743)
+            for j in range(4):
+                art.face((flutter(j),flutter(j+1),at(u+.032,0,4.767-(j+1)*.74),at(u+.032,0,4.767-j*.74)),
+                         ((blue,ivory,gold)[(u+6)%3],)*4)
 
 
 def beach_open(d):
@@ -534,7 +774,7 @@ def scenery(k):
     art=Painted(k);pier=Painted(k,'peaks');ocean=pictured(k,'PacificWater')
     palms=[pictured(k,name) for name in ('FanPalm','LeaningPalm','PairedPalms')]
     flats=pictured(k,'BeachApartments');huts=pictured(k,'TowerBoards')
-    golden=lin(0xD6AE6F);wood=lin(0x715340);white=lin(0xE7DDD1)
+    wood=lin(0x715340);white=lin(0xE7DDD1)
     def panel(mesh,pts):
         picture(mesh,pts,((0,0),(1,0),(1,1),(0,1)))
     for d in range(-32,8960,19):
@@ -566,13 +806,15 @@ def scenery(k):
                 edge=leaf(span*.68,side*.46,.18)
                 art.face((crown,edge,mid),(shade,shade,light));art.face((mid,edge,tip),(light,shade,shade))
     previous=None
+    # Keep the inland ridge in land chunks so the pier group retains
+    # centimetre precision when the GLB exporter packs its coordinates.
     for i in range(110):
         x=-500+i*105;y=-1150-95*math.sin(i*.28)
         z=142+75*math.sin(i*.24)+37*math.sin(i*.66)+18*math.cos(i*1.45)
         row=((x,y,-5),(x,y,z),(x+27,y-52,z+17))
         if previous:
-            pier.face((previous[0],row[0],row[1],previous[1]),(lin(0xCBC2B4),lin(0xCBC2B4),lin(0x8088A0),lin(0xA19AAF)))
-            pier.face((previous[1],row[1],row[2],previous[2]),(lin(0xA19AAF),)*4)
+            art.face((row[0],previous[0],previous[1],row[1]),(lin(0xCBC2B4),lin(0xCBC2B4),lin(0x8088A0),lin(0xA19AAF)))
+            art.face((row[1],previous[1],previous[2],row[2]),(lin(0xA19AAF),)*4)
         previous=row
     for d in range(-20,8910,5):
         at,_=site(k,d);v=k.rng.choice((-1,1))*k.rng.uniform(2.22,2.6)
@@ -599,7 +841,7 @@ def scenery(k):
                 (3305,9.87),(5021,13),(6690,11),(7812,10),(8432,10)):
         restore(k,art,d,v)
     for d,v,c in ((102,20,0x218A83),(1940,23,0x5BA9C9),(2680,17,0xDA6546),(3650,21,0x188979),
-                  (5094,26,0x4384BE),(6935,15,0x1C9897),(8003,21,0xD85F41),(8512,17,0x2179BF)):
+                  (5094,26,0x4384BE),(6935,15,0x1C9897),(8003,21,0xD85F41),(8505,20,0x2179BF)):
         beach_club(k,art,d,v,c)
     date_palms(k,art)
     malibu(pier)
@@ -618,39 +860,15 @@ def scenery(k):
             art.face(vs,(c,)*3)
         art.box(q(1.3,-1.1,base+.037),(1.7,.78,.045),.3,shade)
     at,h=site(k,8830);deck=6.7
-    pier.box(at(0,93,deck),(22,270,.7),h,lin(0xBB9571))
-    for v in range(-38,228,6):
-        for u in (-9,0,9):
-            if -6<=v<=6:continue
-            pier.tube(at(u,v,-6),.43,.37,deck+6,wood,wood,8)
-            if abs(v)>10:beam(pier,at(u,v,-2),at(u,v+6,deck),.21,wood)
-        for u in (-10.9,10.9):
-            pier.box(at(u,v,deck+.7),(.14,.17,1.22),h,white)
-            beam(pier,at(u,v,deck+1.85),at(u,v+6,deck+1.85),.085,white)
-    for v in range(-41,229):
-        pier.box(at(0,v,deck+.70),(21.8,.044,.035),h,wood)
-    pier.box(at(-18,87,deck),(50,80,.68),h,lin(0xBB9571))
-    centre=at(-21,91,deck+21);radius=16.
-    for u in (-27,-15):
-        for v in (79,103):beam(pier,at(u,v,deck+.7),centre,.68,lin(0xE3D3AF))
-    # Fixed photovoltaic arrays beside the loading platform feed the Pacific Wheel.
-    for u in (-34,-31,-28):
-        for v in (61,65,69,73):
-            pier.box(at(u,v,deck+2.5),(2.8,3.7,.18),h,lin(0x49647A))
-            beam(pier,at(u,v,deck+.7),at(u,v,deck+2.5),.12,white)
-    track=[]
-    for i in range(121):
-        a=i*math.tau/120
-        pt=at(-18+19*math.sin(a),87+36*math.cos(a),deck+6+2.8*math.sin(2*a)+1.2*math.sin(3*a))
-        track.append(pt)
-        if i:
-            for off in (-.54,.54):
-                beam(pier,(track[-2][0]+off,*track[-2][1:]),(pt[0]+off,*pt[1:]),.2,lin(0xBF6247))
-        if i%4==0 and i<120:beam(pier,(pt[0],pt[1],at(0,0,deck)[2]),pt,.26,golden)
-    for v in (-8,8):pier.box(at(-.5,v,deck+.7),(.32,.34,6.0),h,lin(0x668A9C))
-    panel(pictured(k,'HarborSign'),[at(-.7,v,deck+z) for v,z in ((8,5.7),(-8,5.7),(-8,13.7),(8,13.7))])
-    pier.box(at(-13,-3.95,0),(.17,.17,3),h,wood)
-    panel(pictured(k,'TrailShield'),[at(-13.14,v,z) for v,z in ((-3.15,1.5),(-4.75,1.5),(-4.75,3.5),(-3.15,3.5))])
+    timber(k,pier,at,h,deck)
+    # Set the arch back from the front rail so it stays below the sky margin.
+    pier_arch(k,pier,lambda u,v,z:at(u+5.872,v,z),h,deck)
+    workout_sand(k,art)
+    hippodrome(pier,at,h,deck)
+    midway(pier,at,h,deck)
+    centre,radius,track=coasters(pier,at,h,deck)
+    pier.box(at(-13,-3.95,-.24),(.17,.17,3.27),h,wood)
+    panel(pictured(k,'TrailShield'),[at(-13.14,v,z) for v,z in ((-3.044,1.167),(-4.856,1.167),(-4.856,3.869),(-3.044,3.869))])
     def three(p):return [round(p[0],3),round(p[2],3),round(-p[1],3)]
     return {'efforts':0,'pacificPark':{'wheelCentre':three(centre),'wheelRadius':radius,'track':[three(p) for p in track]}}
 

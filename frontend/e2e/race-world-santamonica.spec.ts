@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(santamonicaCourseMap, [
+    ['passenger under the canopy', 8490, 'passengerHeight'],
+    ['banked West Coaster', 8490, 'coasterBank'],
     ['board paddle', 3210, 'paddleDepth'],
     ['trailing skate', 5060, 'heelHeight'],
     ['cruiser pedal stroke', 80, 'crankAngle'],
