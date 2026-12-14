@@ -16,11 +16,25 @@ import {
   type Texture,
   type Vector3,
 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, texture, uniform } from 'three/tsl';
+import {
+  color,
+  mix,
+  positionWorld,
+  sin,
+  smoothstep,
+  texture,
+  uniform,
+  uv,
+  fract,
+  floor,
+  abs,
+  max,
+  pow,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const views = [
-  [120, 148, 0, 4],
-  [1830, 1994, -25, 38],
+  [120, 134, 0, 4.86],
+  [1830, 1994, -9, 31],
   [3570, 3590, 5.4, 1.7],
   [5320, 5348, 1, 5],
   [7210, 7276, 10.3, 12],
@@ -32,7 +46,11 @@ export class GrandeIle {
   readonly materials = {
     AlsaceFronts: new MeshBasicMaterial({ side: DoubleSide }),
     AlsaceChalets: new MeshBasicMaterial({ side: DoubleSide }),
-    CathedralStone: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.44 }),
+    CathedralStone: new MeshBasicMaterial({
+      side: DoubleSide,
+      alphaTest: 0.44,
+      color: new Color().setRGB(1.85, 1.35, 0.84),
+    }),
     KleberFir: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.43 }),
     MarketGarlands: new MeshBasicMaterial({
       side: DoubleSide,
@@ -111,19 +129,46 @@ export class GrandeIle {
     this.materials.KleberFir.map = fir;
     this.materials.MarketShoppers.map = shoppers;
     cobbles.wrapS = cobbles.wrapT = RepeatWrapping;
-    const stone = texture(cobbles, positionWorld.xz.mul(0.34)).rgb;
-    const gleam = smoothstep(
-      0.66,
-      1.35,
-      sin(positionWorld.z.mul(1.34)).add(
-        sin(positionWorld.x.mul(0.83).add(positionWorld.z.mul(0.35))).mul(0.46),
+    // The laid stones follow bends and fan out as the lane enters the squares.
+    // Use the same cobble sample for the wet glints and the cool, dry grout.
+    const stone = texture(cobbles, positionWorld.xz.mul(0.32)).rgb;
+    const grain = stone.g;
+    const along = uv().y.mul(4);
+    const lane = uv().x.sub(0.5).mul(7.2);
+    const row = along.mul(3.54).add(grain.mul(0.16));
+    const column = lane.mul(2.6).add(floor(row).mul(0.5)).add(grain.mul(0.09));
+    const edge = max(abs(fract(row).sub(0.5)), abs(fract(column).sub(0.5)));
+    const grout = smoothstep(0.416, 0.506, edge);
+    // Break the reflected amber and cobalt strips into uneven paving-length pools.
+    // The slight shift per stone keeps bright edges from tracking the wheel.
+    const scatter = fract(sin(floor(row).mul(1.17).add(floor(column).mul(4.36))).mul(17.72));
+    const cross = lane.add(grain.sub(0.17).mul(1.71)).add(scatter.sub(0.5).mul(0.443));
+    const amber = sin(cross.mul(1.72).add(sin(along.mul(0.3)).mul(0.43)));
+    const pool = sin(along.mul(0.34).add(lane)).mul(0.31).add(0.69);
+    const puddle = smoothstep(
+      -0.84,
+      0.84,
+      sin(along.mul(1.28).add(cross.mul(1.38))).add(
+        sin(cross.mul(5.3).sub(floor(row).mul(0.83))).mul(0.6),
       ),
     );
-    this.materials.MarketSetts.colorNode = mix(
-      stone.mul(color(0xb5a6b3)),
-      color(0xcda876),
-      gleam.mul(0.055),
+    const shine = pow(abs(amber), 7)
+      .mul(pool)
+      .mul(puddle.mul(1.28).add(0.058))
+      .mul(smoothstep(0.052, 0.256, grain))
+      .mul(scatter.add(0.64));
+    const copper = mix(
+      color(0xff6631),
+      color(0xffda87),
+      smoothstep(-0.85, 0.87, sin(along.mul(0.19)))
+        .mul(0.6)
+        .add(0.4),
     );
+    const wet = mix(color(0x7798ce), copper, smoothstep(-0.86, -0.71, amber));
+    this.materials.MarketSetts.colorNode = stone
+      .mul(color(0x9794a3))
+      .add(wet.mul(shine.mul(2.91)))
+      .mul(grout.mul(-0.55).add(1));
     const waves = sin(
       positionWorld.z
         .mul(1.43)
@@ -188,10 +233,11 @@ export class GrandeIle {
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     for (const [at, to, lane, lift] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
+      if (gap > 105) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to + metres - at, lane, this.target);
-      const w = Math.min(1, (50 - gap) / 23);
+      const fade = gap / 105;
+      const w = 1 - fade * fade * (3 - 2 * fade);
       aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
     }
   }

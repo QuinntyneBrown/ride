@@ -3,7 +3,16 @@
   "side": "both",
   "models": [
     "lantern",
-    "fir",
-    "snowbank"
+    "fir"
+  ],
+  "skip": [
+    [
+      112,
+      155
+    ],
+    [
+      1816,
+      1918
+    ]
   ]
 }

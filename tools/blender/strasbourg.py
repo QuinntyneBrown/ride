@@ -1,5 +1,6 @@
 """The Strasbourg Christkindelsmärik at blue hour."""
 import math
+from strasbourg_lights import displays
 from arenberg import beam
 from iten_landmarks import site,pictured,picture
 from worldkit import Painted,lin
@@ -23,9 +24,15 @@ def route(course,theme,bc):
 
 def road(r,st,length,col,bc):
     path=bc.Builder('MarketSetts','terrain');path.colours=[];path.uvs=[]
+    def edges(i):
+        d=r.s[i]['d']
+        w=3.6+max(0,1-abs(d-1900)/155)*7+max(0,1-abs(d-7240)/187)*11
+        return r.at(i,-w,.04),r.at(i,w,.04)
     for i,p in enumerate(r.s[:-1]):
-        d=p['d'];w=3.6+max(0,1-abs(d-1900)/155)*7+max(0,1-abs(d-7240)/187)*11
-        picture(path,(r.at(i,-w,.04),r.at(i+1,-w,.04),r.at(i+1,w,.04),r.at(i,w,.04)),((0,d/4),(0,r.s[i+1]['d']/4),(1,r.s[i+1]['d']/4),(1,d/4)))
+        right,left=edges(i)
+        next_right,next_left=edges(i+1)
+        u,v=p['d']/4,r.s[i+1]['d']/4
+        picture(path,(right,next_right,next_left,left),((0,u),(0,v),(1,v),(1,u)))
     path.build(col)
 
 def land(r,col,theme,bc):
@@ -48,14 +55,22 @@ def scenery(k):
         canal=9510<d<10145;square=max(0,1-abs(d-7240)/155)*11+max(0,1-abs(d-1900)/145)*7
         for side in (-1,1):
             if canal and side==1:continue
-            if side==1 and 1950<d<2070:continue
-            dep=6.0;v=side*(8.0+square+dep/2);at,h=site(k,d,v);ht=9.5+((j+side)*7%5)
+            if side==1 and 1935<d<2070:continue
+            dep=6.0
+            plaza=7 if side==-1 and 1820<d<1890 else 0
+            if side==1 and 1820<d<1940:
+                # Set the shop row back from the axial sightline to the rose.
+                plaza=min(21,max(0,(d-1822)*.42))
+            v=side*(8.0+square+dep/2+plaza)
+            at,h=site(k,d,v);ht=9.5+((j+side)*7%5)
             art.box(at(0,0,.1),(11.89,dep,ht),h,brown);art.roof(at(0,0,ht+.10),11.93,dep,3.2,h,slate)
             wall(fronts,at,-side*(dep/2+.035),11.94,.08,ht+.12,(j*7+side)%4,4)
+            if not j%5 and (90<d<300 or 1770<d<1980):
+                k.halo(at(0,-side*3.68,2.73),'glow-door')
             if j%4==0:
                 art.tube(at(0,-side*(dep/2+1.6),.12),.071,.055,3.55,iron,iron,7)
                 art.tube(at(0,-side*(dep/2+1.6),3.65),.20,.27,.54,gold,gold,6,cap=iron)
-        if j%3==0 and not canal and square<4:
+        if j%3==0 and not canal and square<4 and not (89<d<303 or 1782<d<2000):
             at,h=site(k,d)
             u=.5 if 5000<d<5610 else 0
             picture(garlands,[at(0,v,z) for v,z in ((-7,4.6),(7,4.6),(7,7.4),(-7,7.4))],((u,.05),(u+.499,.05),(u+.499,1),(u,1)))
@@ -69,8 +84,11 @@ def scenery(k):
                     a=n*math.pi/5+math.pi/2;r=.62 if n%2==0 else .24
                     pts.append(at(0,c+r*math.cos(a),5.63+r*math.sin(a)))
                 for a,b in zip(pts,pts[1:]+pts[:1]):beam(art,a,b,.055,blue if 5050<d<5550 else gold)
-        if 3360<d<3860 or 7110<d<7360 or j%13==0 and d<9000:
+        if 1867<d<1937 or 3360<d<3860 or 7110<d<7360 or j%13==0 and d<9000 and not (100<d<151 or 1800<d<2020):
             side=1 if j%2==0 else -1;v=side*(5.55+square);at,h=site(k,d,v)
+            if 1867<d<1937:
+                at,h=site(k,d,side*(8.15+square))
+                k.halo(at(0,-side*1.91,2.42),'bulb')
             art.box(at(0,0,.10),(5.15,2.85,2.45),h,wood);art.roof(at(0,0,2.5),5.6,3.5,.99,h,brown)
             wall(chalets,at,-side*1.45,5.14,.13,2.57,j%4,4)
             for a in (-2.60,2.60):
@@ -82,9 +100,10 @@ def scenery(k):
                 v=-side*2.01;w=4.7
                 wall(shoppers,at,v,w,.1,1.95,0,1)
     # The west front stands across the square, its nave rising behind the portal screen.
-    at,h=site(k,2024,25)
+    displays(k)
+    at,h=site(k,2024,31)
     art.box(at(12,0,0),(81,31,28),h,stone);art.roof(at(12,0,28),81,31,10,h,slate)
-    picture(cathedral,[at(-30,v,z) for v,z in ((-24,.2),(24,.2),(24,93),(-24,93))],((0,0),(1,0),(1,1),(0,1)))
+    picture(cathedral,[at(-30,v,z) for v,z in ((24,.2),(-24,.2),(-24,93),(24,93))],((0,0),(1,0),(1,1),(0,1)))
     at,h=site(k,7276,-10.3)
     art.tube(at(0,0,0),2.4,2.35,.49,wood,wood,14,cap=wood)
     for a in (.12,1.68):
@@ -106,4 +125,4 @@ def scenery(k):
         picture(towers,[at(x0,v,z) for v,z in ((-30,-3.0),(30,-3.0),(30,2.05),(-30,2.05))],((.501,0),(1,0),(1,1),(.501,1)))
     return {'efforts':0}
 
-THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.6,'terrain':{'sea':False},'land':{'mid':0x534B58},'sky':[0x464867,0x303755,0x202B49,0x14203B,0x0D1625],'haze':0x404660,'light':[0xFFE1A5,1.13],'fill':[0xB2C1E0,0x807183],'sun_altitude':.21,'sun_azimuth':-.95}
+THEME={'chunks':{'Glow':1},'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.6,'terrain':{'sea':False},'land':{'mid':0x534B58},'sky':[0x2D456F,0x213972,0x102358,0x0D1939,0x080F22],'haze':0x29335B,'light':[0xFFE1A5,1.13],'fill':[0xB2C1E0,0x807183],'sun_altitude':.21,'sun_azimuth':-.95}

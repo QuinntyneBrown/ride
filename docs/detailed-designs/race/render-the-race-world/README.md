@@ -2535,14 +2535,14 @@ Extend the market itinerary to the original 10.15 km class distance. Keep the ca
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Garland lane, 0.12 km | Real 01, 02, 07 and 09. Games 01, 03 and 04. | Golden star garlands cross a narrow sandstone lane. The damp cobbles carry short broken highlights between the coloured timber frames. |
-| Cathedral square, 1.83 km | Real 03, 06, 08 and 12. Games 01 and 03. | The asymmetrical pink sandstone west front rises above the market roofs. One tall openwork spire, its rose window and recessed portals stand in warm floodlight against the deep blue sky. |
-| Market chalets, 3.57 km | Real 03, 04, 07, 10 and 11. Games 02 and 05. | Low wooden chalets display gingerbread hearts, bredele and painted ornaments beneath pine garlands. Steam lifts from a hot-drink stall beside winter shoppers. |
-| Rue Mercière, 5.32 km | Real 01, 08, 09 and 15. Games 01 and 02. | Large teddy bears and wrapped gifts cling to projecting half-timbered upper floors. Illuminated blue-and-gold angel motifs cross above the cyclists. |
-| Place Kléber, 7.21 km | Real 05, 10 and 13. Games 03 and 05. | The square opens to the enormous fir. Warm bulbs, baubles and the star brighten the branches; shoppers in hats and scarves gather at its foot. |
-| Ponts Couverts, 9.87 km | Real 09 and 14. Games 04 and 05. | The route follows the Ill to the stone bridge. The defensive towers break the low skyline, and reflections of the towers and amber lamps ripple in the dark water. |
+| Garland lane, 0.12 km | Real 01, 02, 07 and 09. Games 01, 03 and 04. | The Porte des Lumières spans the damp cobbles. Golden stars, two bright bears and a fan of white rays frame the red light curtains beyond. |
+| Cathedral square, 1.83 km | Real 03, 06, 08 and 12. Games 01 and 03. | A single sandstone spire rises above the amber rose window. A two-tier carousel with pale horses and a scalloped crown lights the opposite side of the square. |
+| Market chalets, 3.57 km | Real 03, 04, 07, 10 and 11. Games 02 and 05. | Steam rises from copper pots on the left. Striped light canes and hanging baubles mark the entrance to the Christkindelsmärik. |
+| Rue Mercière, 5.32 km | Real 01, 08, 09 and 15. Games 01 and 02. | Five blue and gold trumpet angels alternate over the lane. Bears and wrapped gifts perch on projecting timber bays. |
+| Place Kléber, 7.21 km | Real 05, 10 and 13. Games 03 and 05. | A star crowns the Grand Sapin above red ornaments and a village of lantern houses. A sandstone arcade frames the square. |
+| Ponts Couverts, 9.87 km | Real 09 and 14. Games 04 and 05. | Violet arches span the Ill between brick towers. The quay lanterns and golden embankments cast broken reflections over the dark water. |
 
-Use baked highlights on wet cobbles and lit facade recesses. Share materials across repeated roof timbers, market roofs and overhead lights. Tie cup steam, tree bulbs and rippling canal highlights to the ride clock. Bound translucent layers and release their textures and geometry on exit. Capture six rider views and measure the opening and Place Kléber on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Break warm highlights over individual paving stones. Compress the market into a single lane, drawing on decorations from several winters. See the [photographic references](../../../worlds/strasbourg/SOURCES.md). Share materials across repeated roof timbers, market roofs and overhead lights. Tie cup steam, tree bulbs and rippling canal highlights to the ride clock. Bound translucent layers and release their textures and geometry on exit. Capture six rider views and measure the opening and Place Kléber on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Suburban Sunrise (#2222)
 
