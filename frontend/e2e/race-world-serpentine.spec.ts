@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(serpentineCourseMap, [
+    ['Lido swimmer', 2130, 'swimmerArm'],
+    ['feeding swan', 3040, 'billHeight'],
     ['visitor pedalling', 80, 'pedalPhase'],
     ['visitor on lap two', 3398.75, 'pedalPhase'],
     ['runner recovering a foot', 620, 'heelLift'],
