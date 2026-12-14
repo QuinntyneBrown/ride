@@ -99,40 +99,6 @@ def scenery(k):
                     ((w/2,d/2),(-w/2,d/2)),((-w/2,d/2),(-w/2,-d/2))):
             panel(mesh,[at(u+x,v+y,z+zz) for (x,y),zz in ((a,0),(b,0),(b,h),(a,h))],math.dist(a,b)/tex,h/tex)
         panel(mesh,[at(u+x,v+y,z+h) for x,y in ((-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2))],w/tex,d/tex)
-    cx,cy,cz=1190,63,24
-    def ellipse(a,depth,z):return (cx+(94-depth)*math.cos(a),cy+(77-depth)*math.sin(a),cz+z)
-    # Every arch is open through the wall. The second ring filters light through the arcade.
-    for depth,n,base,height0 in ((0,72,0,10),(6,64,0,8.5)):
-        for j in range(n):
-            angle=(j+.5)*math.tau/n
-            tiers=3 if depth==0 and (j>n*.45 and j<n*.77) else 4 if depth==0 and (j<n*.31 or j>n*.86) else 2 if depth else 3
-            if depth==0 and j>=n*.50 and j<n*.68:tiers=2
-            for tier in range(tiers):
-                bottom=base+tier*height0;hi=bottom+height0
-                def p(t,w,z):return ellipse((j+t)*math.tau/n,depth+w,z)
-                # The piers flare below the arch springs and narrow under the entablature.
-                for a,b in ((0,.20),(.80,1)):
-                    panel(stone,[p(a,0,bottom),p(b,0,bottom),p(b,0,hi),p(a,0,hi)],.65,height0/3)
-                for i in range(10):
-                    a=math.pi*(1-i/10);b=math.pi*(1-(i+1)/10)
-                    u=.5+.30*math.cos(a);v=.5+.30*math.cos(b)
-                    z=bottom+height0*(.48+.29*math.sin(a));w=bottom+height0*(.48+.29*math.sin(b))
-                    panel(stone,[p(u,0,z),p(v,0,w),p(v,0,hi),p(u,0,hi)],.27,.86)
-                    arch=(p(u,0,z),p(u,2.9,z),p(v,2.9,w),p(v,0,w))
-                    art.face(arch,(lin(0xA79370),lin(0x735C45),lin(0x75604A),lin(0xA79675)))
-                for u in (.20,.80):
-                    art.face((p(u,0,bottom),p(u,2.9,bottom),p(u,2.9,bottom+.48*height0),p(u,0,bottom+.48*height0)),(lin(0x9A866A),)*4)
-                panel(stone,[p(0,-.34,hi-.55),p(1,-.34,hi-.55),p(1,-.34,hi+.10),p(0,-.34,hi+.10)],2,.24)
-                panel(stone,[p(0,-.34,hi+.10),p(1,-.34,hi+.10),p(1,3,hi+.10),p(0,3,hi+.10)],2,.87)
-                if depth==0:
-                    loc=p(.02,-.18,bottom+.35)
-                    art.tube(loc,.48,.39,height0-.95,lin(0xC9B798),lin(0xDCCCAB),8)
-                    art.tube(p(.02,-.18,hi-.95),.64,.66,.48,lin(0xC2AE89),lin(0xD5C5A3),8)
-                    art.tube(p(.02,-.18,bottom+.10),.63,.59,.38,lin(0xC2AE89),lin(0xD5C5A3),8)
-            if depth==0 and tiers==4:
-                top=tiers*height0
-                panel(stone,[p(0,0,top),p(1,0,top),p(1,0,top+4.8),p(0,0,top+4.8)],2,1.2)
-                panel(stone,[p(.43,-.05,top+1.4),p(.63,-.05,top+1.4),p(.63,-.05,top+3),p(.43,-.05,top+3)],.25,.4)
     # Rome uses the same marble bases, worn brick arches and cast iron along the route.
     crema,shade,cornice,iron=0xFFF2D8,0xBAA993,0xDBCAB1,0x263338
     def stonework(at,yaw,x,y,z,w,d,h,c=crema,foot=.77):
@@ -159,6 +125,123 @@ def scenery(k):
             front=y-math.copysign(.08,depth)
             art.face((q(a,r,front),q(b,r,front),q(b,r+band,front),q(a,r+band,front)),
                      (lin(trim if j%3 else trim-0x12100C),)*4)
+    # Preserve the ellipse under the missing south wall. One azimuth always
+    # corresponds to one of the eighty radial divisions, even on the inside.
+    def radial(j,depth):
+        phase=math.tau*(j+.5)/80
+        width=math.pi*2*math.hypot((94-depth)*math.sin(phase),(78-depth)*math.cos(phase))/80
+        def point(x,y,z):
+            a=phase+x/width*math.tau/80
+            return (1190+(94-depth-y)*math.cos(a),76+(78-depth-y)*math.sin(a),24.52+z)
+        return point,phase+math.pi/2,width/2
+    for j in range(80):
+        at,yaw,w=radial(j,0)
+        # Two low travertine steps and a broad radial apron.
+        for v,a,b in ((-4.9,-3.2,-.33),(-2.65,-.33,-.15),(-.61,-.15,0)):
+            panel(stone,[at(x,v,z) for x,z in ((-w,a),(w,a),(w,b),(-w,b))],1.7,.37)
+            stop={-4.9:-2.65,-2.65:-.61,-.61:15}[v]
+            panel(stone,[at(x,y,b) for x,y in ((-w,v),(w,v),(w,stop),(-w,stop))],2.1,(stop-v)/3.6)
+        # The outer screen preserves a high north-facing crescent with brick
+        # stabilisation at its ends. The inner ring is lower and more eroded.
+        for depth in (0,10.4):
+            p,yaw,r=radial(j,depth)
+            intact=5<=j<49
+            if not intact and not depth:
+                for y in (1,6.45):
+                    block(stone,p,-r+.56,y,0,1.93,1.72,.68+.027*(j%5))
+                continue
+            facing=stone if not depth or j%16<6 or 56<=j<62 else brick
+            tiers=3 if not depth else 2+(1 if 52<=j<61 or 69<=j<78 else 0)
+            radius=2.085 if not depth else 1.87
+            for tier in range(tiers):
+                bottom=tier*11.75
+                spring=bottom+5.1-tier*.35
+                cap=bottom+10.33
+                if depth:
+                    facing=brick if tier>0 and (j*4+3)%9>3 else stone
+                    # Traces of transverse brick walls and worn imposts stand
+                    # proud of the exposed inner piers on the southern arc.
+                    if not intact:
+                        block(brick,p,-r,-.26,bottom,.81+(j%4)*.14,.69,(spring-bottom)*.84)
+                        stonework(p,yaw,-r,.36,spring-.35,(r-radius)*2+.39,1.58,.35,shade)
+                        block(brick,p,-r,-.57,spring,.58,1.17,.62+(j%4)*.74)
+                        for n in range(j%3+1):
+                            stonework(p,yaw,-r+.37,-.032,spring+1+n*1.16,.27,.18,.32,0x4D3932)
+                        for x in (-1,0,1):
+                            stonework(p,yaw,1.12*x,.021,cap-.48,.26,.13,.33,0x704942)
+                # Each passage has a curved soffit, two reveals, and daylight
+                # through the opening. No opaque image spans a recess.
+                for side in (-1,1):
+                    x=radius*side
+                    panel(facing,[p(u,0,z) for u,z in ((x,bottom),(side*r,bottom),(side*r,cap),(x,cap))],.43,2.7)
+                    art.face((p(x,0,bottom),p(x,2.85,bottom),p(x,2.85,spring),p(x,0,spring)),
+                             (lin(0xB39E89),lin(0x382F2C),lin(0x4B392C),lin(0xB39E89)))
+                arcade(p,0,0,spring,radius,cap,2.85,.45,facing,0xDAC39C,10)
+                for y0,y1,a,b,c in ((-.28,3,cap,.37,shade),(0,2.85,cap+.37,.62,0xB29477),
+                                    (-.45,3.1,cap+.99,.43,crema)):
+                    stonework(p,yaw,0,(y0+y1)/2,a,2*r+.09,y1-y0,b,c)
+                if not depth:
+                    column(p,yaw,-r,-.04,bottom,.466+.016*tier,10.33,0xE9D9C2)
+                    stonework(p,yaw,0,-.08,spring+radius-.15,.52,.36,.88,cornice)
+                    stonework(p,yaw,-r,.41,spring-.26,2*(r-radius)+.2,1.36,.29,crema)
+            if depth:
+                # Broken crest, ragged masonry ribs, and a second open walk
+                # behind the arches instead of a flat slice of textured wall.
+                upper=tiers*11.75
+                block(brick,p,-r+.82,1.29,upper,1.71,2.42,1.14+(j*3%5)*.87)
+                block(brick,p,-r+1.69,2.95,upper,3.11,2.6,.69+(j*3%5)*.54)
+                block(brick,p,-r,6.7,0,1.81,8,upper-.39)
+                # Taper the shadowed seating substructure inward. Keep the
+                # axial tunnels open under the galleries.
+                if j%20 not in (0,19):
+                    for a,b,c in ((.15,10.6,0x6D4536),(10.6,17.2,0x80533F),(17.2,20.7,0x905E46)):
+                        fade=a*.34
+                        art.face((p(-r,12+fade,a),p(r,12+fade,a),p(r,12+b*.34,b),p(-r,12+b*.34,b)),(lin(c),)*4)
+                art.face((p(-r,4,0),p(r,4,0),p(r,30,0),p(-r,30,0)),(lin(0x865D47),)*4)
+                if j in (52,61,69,78):
+                    block(brick,p,-r,1.38,23.5,1.06,2.79,11.75)
+            else:
+                # Attic with pilasters, alternating rectangular windows and
+                # three corbels for the velarium masts over every bay.
+                for x,y,w0,h,z in ((0,1,2*r,3.48,35.25),(0,1,2*r,5.16,41.85),
+                                   (-r,-.13,.95,11.76,35.25)):
+                    block(stone,p,x,y,z,w0,2 if y>0 else .4,h)
+                if j%2: block(stone,p,0,1,38.73,2*r,2,3.12)
+                else:
+                    for sign in (-1,1):block(stone,p,sign*(r+.92)*.5,1,38.73,r-.92,2,3.12)
+                for x in (-r*.62,0,r*.62):
+                    stonework(p,yaw,x,-.61,44.05,.53,1.34,.74,cornice)
+                    stonework(p,yaw,x,-.37,43.53,.51,.89,.52,shade)
+                stonework(p,yaw,0,.66,47.01,2*r+.09,3.26,.57,crema)
+                stonework(p,yaw,0,.63,47.58,2*r+.11,2.91,.79,cornice)
+                if j in (5,48):
+                    # Stern's broad buttress at one end and a cascade of
+                    # stepped repairs at the other.
+                    end=1 if j==48 else -1
+                    for i in range(4):
+                        block(brick,p,end*(r+.47+i*1.26),1.59,0,1.26,4.15,47-(11 if end<0 else 9.1)*i)
+        if not intact:
+            for i in range(12):
+                x=w*(i/6-1)
+                stonework(at,yaw,x,-1.04,0,.051,.051,1.66 if i%4 else 1.81,iron)
+            for z in (.21,1.41):
+                # Follow the arc on the fence instead of cutting across bays.
+                art.face((at(-w,-1.04,z),at(w,-1.04,z),at(w,-1.04,z+.067),at(-w,-1.04,z+.067)),(lin(iron),)*4)
+
+    # The avenue draws toward the valley. Terrace walls, mixed pine
+    # heights and lower houses carry the street around the open piazza.
+    for i in range(11):
+        at,h=site(k,957+i*12,44)
+        block(brick,at,0,0,-3.5,11.58,5.4,8.74)
+        stonework(at,h,0,-.41,5.24,11.91,5.95,.59,crema)
+        if i%3!=1:column(at,h,0,0,5.83,.78,9.72+(i%2)*.71,0xBFAD93)
+    for d,x in ((1025,-26),(1128,-34),(1326,59),(1410,54),(1460,75)):
+        at,h=site(k,d,x)
+        for j in range(5):
+            ramp=.62+math.sin(j*5+d)*.14
+            taper(at,j*4,0,-2.12,ramp*2.1,ramp*3,10.3+j%3,0x32452B)
+            taper(at,j*4,0,8.18+j%3,ramp*3,.071,5.4+.77*(j%2),0x465C39,True)
+
     # The near flights have individual treads. Raise the podium behind them so
     # the colonnade, flanking porticoes and central bronze are separate silhouettes.
     at,h=site(k,105,-45)
@@ -265,11 +348,6 @@ def scenery(k):
         block(brick,bay,0,3.66,17,13.55,1.58,.57)
         if j in (1,2,5,6,7,10):
             block(brick,bay,0,10,17,15,6,3+(j*7)%4)
-    for d in range(458,626,13):
-        site0,angle0=site(k,d,110)
-        base=11.2
-        for i in range(3):
-            taper(site0,2.12*i,0,base+i*.69,2.77+i*.14,.31,7.3,0x536936,True)
     # A slight batter and lean distinguish the Torre delle Milizie.
     for n,(base,w,d,height1) in enumerate(((0,14.6,12,34.5),(34.5,11.2,9.6,12.4),(46.9,9.9,8.4,2.4))):
         def tower(x,y,z):return (600+x+z*.019,96+y,16+z)
@@ -334,8 +412,8 @@ def scenery(k):
             if d%18==5:
                 stonework(at,h,0,0,.72,.42,.5,.87,cornice)
                 stonework(at,h,0,0,1.59,.62,.67,.17,crema)
-        for d in range(12,1035,51):
-            if (side>0 and 480<d<540) or (side<0 and d<144) or (880<d<961):continue
+        for d in range(12,1068,51):
+            if (side>0 and 480<d<540) or (side<0 and d<144):continue
             at,h=site(k,d,side*10.94)
             for z,r0,r1,q,c in ((.23,.34,.29,.7,iron),(.93,.26,.18,.41,iron),(1.34,.123,.081,6.59,iron),(7.93,.14,.017,.57,iron)):
                 taper(at,0,0,z,r0,r1,q,c,False,7)
@@ -348,7 +426,7 @@ def scenery(k):
                     art.face((curve(i,0),curve(i+1,0),curve(i+1,.14),curve(i,.14)),(lin(iron),)*4)
                 for z,r0,r1,t,c in ((7.45,.071,.041,.34,iron),(7.18,.39,.084,.27,iron),(6.99,.25,.31,.19,0xFFE4A3)):
                     taper(at,end*1.12,0,z,r0,r1,t,c,True,7)
-        for d in (35,59,138,166,229,303,398,463,560,637,685,796,852):
+        for d in (35,59,138,166,229,303,398,463,560,637,685,796,852,928,989,1028):
             at,h=site(k,d,side*10.55)
             taper(at,0,0,.23,.56,.82,.86,cornice,True)
             taper(at,0,0,1.08,.88,.88,.17,crema,True)
@@ -368,7 +446,7 @@ def scenery(k):
                 stonework(at,h,0,0,.128,3.69,.56,.012,0xF4EFE3)
 
     # Warm rendered palazzi, roof terraces and church domes enclose the city beyond the ruins.
-    for first,last,side,step,setback in ((-70,240,1,24,29),(273,918,-1,34,85),(1680,2460,1,39,54),(2750,4550,-1,49,38),(4200,4910,1,41,39)):
+    for first,last,side,step,setback in ((-70,240,1,24,29),(273,918,-1,34,85),(1232,1610,1,29,68),(1680,2460,1,39,54),(2750,4550,-1,49,38),(4200,4910,1,41,39)):
         for d in range(first,last,step):
             near,h0=site(k,d,side*(setback+k.rng.uniform(-3,4)))
             w=step*k.rng.uniform(.73,.97);high=k.rng.uniform(12,22);depth=k.rng.uniform(10.5,14)
@@ -379,7 +457,7 @@ def scenery(k):
             for end in (-1,1):
                 for z in range(2,int(high)-2,4):
                     for y in (-depth*.27,depth*.18):art.box(near(end*(w/2+.05),y,z),(.1,1.1,2.0),h0,lin(0x786C5E))
-    for d,side in ((670,-89),(404,84),(454,92),(2350,86),(3490,-97)):
+    for d,side in ((1321,101),(670,-89),(404,84),(454,92),(2350,86),(3490,-97)):
         near,h0=site(k,d,side);rc=lin(0xAC8066);pale=lin(0xD4BD99)
         art.box(near(0,0,0),(19,17,14.5),h0,pale)
         for z,r1,r2,hi in ((14,8.4,8.4,4.5),(18.5,8.4,7.7,3.2),(21.7,7.7,5.4,3.3),(25,5.4,2.2,2.3),(27.3,2.2,1.3,2.1)):
@@ -411,24 +489,59 @@ def scenery(k):
         u=index%cols/cols;v=1-(index//cols+1)/rows
         picture(mesh,[at(-dx,-dy,0),at(dx,dy,0),at(dx,dy,h),at(-dx,-dy,h)],
                 ((u+.003,v+.003),(u+1/cols-.003,v+.003),(u+1/cols-.003,v+1/rows-.003),(u+.003,v+1/rows-.003)))
+    # Umbrella pines frame the approach. Keep the centre open along the
+    # southern face so the exposed tiers remain visible from the saddle.
+    for side in (-1,1):
+        for d in range(860 if side<0 else 867,1317 if side<0 else 941,26):
+            at,yaw=site(k,d,side*(13.9+1.21*math.cos(d)))
+            w=16+3.1*math.sin(d*.221)
+            sprite(trees,lambda x,y,z:at(x,y,z-1.26),0 if d%3 else 2,w,19+2*math.cos(d),3,1,1.47)
+        for d in range(967,1430,27):
+            if side>0:continue
+            at,yaw=site(k,d,-34-4*math.cos(d))
+            block(brick,at,0,0,-2.8,26.2,7.4,10.4+6.3*math.sin(d))
+            for x in (-9,-4,1,7):
+                block(brick,at,x,4.06,-2.9,2.3,1.17,8.84+4*math.sin(d+x))
+            sprite(trees,lambda x,y,z:at(x,8.3+y,z-1.55),d%3,18,22.3,3,1,1.34)
+        for d in range(934 if side<0 else 938,1290,31):
+            if abs(d-1169)<6 or (side>0 and 1169<d<1235):continue
+            at,yaw=site(k,d,side*(9.85+.58*math.sin(d)))
+            sprite(people,lambda x,y,z:at(x,y,z+.224),d%3,3.47,1.98,3,1,1.16+math.sin(d)*.38)
+    for d,lane in ((1058,-26),(1102,-34),(1110,-28),(1274,36),(1285,31),(1299,34),(1303,54),(1320,57),(1342,45),(1347,55)):
+        at,yaw=site(k,d,lane)
+        sprite(trees,lambda x,y,z:at(x,y,z-1.44),d%3,16.4,19.1+d%4,3,1,1.4)
+    for d,lane in ((924,-8.7),(953,8.8),(1173,9.56),(1177,10.1),(1184,11.2),(1196,8.8),(1216,9.9)):
+        at,yaw=site(k,d,lane)
+        sprite(people,lambda x,y,z:at(x,y,z+.224),d%3,3.41,1.92,3,1,1.4 if d<1000 else 2.16)
+    # Nasoni, the squat iron drinking fountains on Roman pavements.
+    for d,side in ((918,1),(945,-1),(1167,1),(1181,-1)):
+        at,yaw=site(k,d,side*8.51)
+        for z,r0,r1,h,c in ((.23,.23,.2,.14,iron),(.37,.161,.14,.82,0x435053),(1.19,.17,.164,.08,iron),
+                            (1.27,.152,.078,.12,0x435053),(1.39,.074,.041,.064,iron)):
+            taper(at,0,0,z,r0,r1,h,c,True,12)
+        stonework(at,yaw,-.23,0,.96,.22,.056,.059,0xBA905A)
+        taper(at,-.316,0,.9,.028,.027,.092,0xBA905A)
+        taper(at,-.316,0,.245,.014,.009,.66,0x97CBD4)
+        stonework(at,yaw,-.41,0,.23,.46,.32,.016,iron)
+        for i in range(8):stonework(at,yaw,-.578+i*.052,0,.246,.017,.32,.008,0x8C8174)
     for d,side,w in ((44,-49,18),(53,-46,16),(145,-50,21),(155,-51,17),(167,-36,14),
                      (487,78,18),(493,69,15),(502,87,17),(590,62,15),(575,104,17),
                      (596,118,15),(615,51,21),(562,118,24),(622,42,14),(511,111,25)):
         at,h=site(k,d,side)
-        sprite(trees,at,0 if d%2 else 2,w,w*1.09,3,1,.25 if d<900 else .38)
+        sprite(trees,at,0 if d%2 else 2,w,w*1.09,3,1,1.18 if d<370 else 1.49)
     for d,side,turn in ((74,-19.7,.19),(83,-19.4,.63),(112,-20,.32),(131,-18.7,.8),
                         (513,10.3,-.78),(535,10.5,-.3),(542,10.7,-.68),(551,10.9,-.38)):
         at,h=site(k,d,side)
         sprite(people,lambda x,y,z:at(x,y,z+.224),d%2,3.35,1.92,3,1,turn)
     for side in (-1,1):
         for d in range(150,int(LAP),27):
-            if 445<d<609:continue
+            if 445<d<609 or 830<d<1500:continue
             if (950<d<1500 or 280<d<780 and side==1) and k.rng.random()<.86:continue
             at,h=site(k,d,side*k.rng.uniform(12,18));height0=k.rng.uniform(11,18);width=height0*k.rng.uniform(.71,1.11)
             j=k.rng.randrange(3);angle=k.rng.uniform(.6,1.4)
             for rot in (angle,angle+math.pi/2):sprite(trees,at,j,width,height0,3,1,rot)
         for d in range(25,1590,7):
-            if d<170 or 480<d<570 or k.rng.random()<.6:continue
+            if d<170 or 480<d<570 or 850<d<1500 or k.rng.random()<.6:continue
             at,h=site(k,d+k.rng.uniform(-1.5,1.5),side*k.rng.uniform(8.3,12))
             sprite(people,at,k.rng.randrange(3),k.rng.uniform(2.7,4.5),k.rng.uniform(1.69,2.05),3,1,k.rng.uniform(.55,1.5))
     return {'efforts':0}

@@ -5,7 +5,8 @@ import {
   DynamicDrawUsage,
   InstancedMesh,
   TorusGeometry,
-  type BufferGeometry,
+  BufferGeometry,
+  BufferAttribute,
   type Object3D,
   ConeGeometry,
   DoubleSide,
@@ -13,7 +14,6 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
-  PlaneGeometry,
   RepeatWrapping,
   SphereGeometry,
   SRGBColorSpace,
@@ -32,7 +32,7 @@ const views = [
   [910, 1185, -64, 23],
   [1370, 1386, -17.5, 9],
   [2210, 2240, 7.0, 2.5],
-  [11150 - 2 * lap, 1195, -64, 23],
+  [11150 - 2 * lap, 1218, -47, 19],
 ] as const;
 
 export class ForumProcession {
@@ -65,10 +65,8 @@ export class ForumProcession {
   private readonly ordinary = this.makeOrdinary();
   private readonly player = this.makeViolinist();
   private readonly canopy = new ConeGeometry(0.7, 0.36, 12);
-  private readonly figures = new PlaneGeometry(3.4, 2.08);
   private readonly colours = new Map<number, MeshBasicMaterial>();
-  private readonly guides: Group[] = [];
-  private readonly parasols: Group[] = [];
+  private readonly guides;
   private readonly vespa = new Group();
   private readonly taxi = new Group();
   private readonly roadPoint = point();
@@ -78,6 +76,8 @@ export class ForumProcession {
     pedalHeight: null as number | null,
     tricolourTip: null as number | null,
     bowPosition: null as number | null,
+    flockHeight: null as number | null,
+    guideHand: null as number | null,
     guideUmbrella: null as number | null,
     vespaTravel: null as number | null,
     taxiTravel: null as number | null,
@@ -418,6 +418,125 @@ export class ForumProcession {
       this.readings.tricolourTip = strips[23]!.position.x;
     }
   }
+  // Keep the flock in one dynamic mesh. Each bird has a body and two
+  // independently lifted triangles, with a travelling compression wave.
+  private readonly flights = new BufferAttribute(new Float32Array(435 * 27), 3).setUsage(
+    DynamicDrawUsage,
+  );
+  private readonly flock = new Mesh(
+    new BufferGeometry().setAttribute('position', this.flights),
+    this.colour(0x302836),
+  );
+
+  private murmuration(d: number, t: number) {
+    const flock = this.flock;
+    flock.visible = Math.abs(d - 910) < 245;
+    this.readings.flockHeight = null;
+    if (!flock.visible) return;
+    flock.position.set(
+      1004 + 21 * Math.sin(t * 0.21),
+      56 + 4.8 * Math.sin(t * 0.43),
+      -17 - 17 * Math.cos(t * 0.21),
+    );
+    this.readings.flockHeight = flock.position.y;
+
+    const points = this.flights;
+    for (let i = 0, j = 0; i < points.count / 9; i++) {
+      const a = i * 2.39996;
+      const u = (((i * 0.77937) % 1) - 0.5) * 2;
+      const phase = t * 1.27 - 3.5 * u;
+      const radius = Math.sqrt(1 - u * u) * (4.2 + 1.78 * Math.sin(phase));
+      const x = 7 * Math.sin(phase * 0.6) + 4 * Math.sin(4 * a);
+      const y = 6.3 * Math.cos(phase) + radius * Math.cos(a);
+      const z = 32 * u + radius * Math.sin(a);
+      const bank = Math.sin(t * 2.43 + u * 4.83) * 0.46;
+      const span = 0.53 + 0.08 * Math.sin(7 * a);
+      const stroke = Math.sin(t * (32 + Math.cos(a) * 5) + 3 * a) * span * 0.76;
+      points.setXYZ(j++, x, y, z - 0.21);
+      points.setXYZ(j++, x - 0.083, y, z + 0.17);
+      points.setXYZ(j++, x + 0.083, y, z + 0.17);
+      for (let sign = -1; sign <= 1; sign += 2) {
+        points.setXYZ(j++, x, y, z - 0.11);
+        points.setXYZ(j++, x + sign * span, y + stroke + sign * bank * span, z + 0.14);
+        points.setXYZ(j++, x, y, z + 0.08);
+      }
+    }
+    points.needsUpdate = true;
+  }
+
+  private makeGuide(d: number, tint: number) {
+    const g = new Group();
+    this.actors.add(g);
+    this.place(g, d, -10);
+    g.rotation.y -= 2.17;
+    const navy = 0x242741,
+      skin = 0xedac73;
+    for (let sign = -1; sign <= 1; sign += 2) {
+      this.pose(g, navy, 0.123 * sign, 0.49, 0.048 * sign, 0.105, 0.48, 0.096);
+      this.pose(g, 0x563237, 0.123 * sign, 0.074, 0.048 * sign - 0.054, 0.093, 0.069, 0.17);
+      this.pose(g, skin, 0.061 * sign, 1.624, -0.138, 0.034, 0.016, 0.017);
+      this.pose(g, 0x181625, 0.059 * sign, 1.624, -0.146, 0.04, 0.032, 0.021);
+    }
+    this.pose(g, 0x82635c, 0, 0.04, 0.012, 0.33, 0.016, 0.21);
+    this.pose(g, navy, 0, 0.894, 0, 0.23, 0.194, 0.17);
+    this.pose(g, 0xfbe0b4, 0, 1.195, 0, 0.245, 0.349, 0.162);
+    this.pose(g, tint, 0, 1.392, 0, 0.249, 0.078, 0.18);
+    this.pose(g, tint, 0.119, 1.215, -0.132, 0.051, 0.17, 0.031).rotation.z = 0.2;
+    this.pose(g, skin, 0, 1.606, -0.018, 0.146, 0.189, 0.136);
+    this.pose(g, 0x522f2b, 0, 1.681, 0.034, 0.163, 0.143, 0.153);
+    this.pose(g, skin, 0, 1.59, -0.156, 0.029, 0.038, 0.032);
+    this.pose(g, 0xefbb5a, 0, 1.748, 0, 0.246, 0.024, 0.277);
+    this.pose(g, 0xdc9f42, 0, 1.77, 0, 0.155, 0.118, 0.176);
+    // Raise the entire arm about the shoulder so the fingertip always
+    // stays joined to the sleeve. The other hand grips the parasol pivot.
+    const arm = new Group();
+    g.add(arm);
+    arm.position.set(0.186, 1.327, 0);
+    this.pose(arm, 0xfbe0b4, 0.139, 0, 0, 0.217, 0.081, 0.079);
+    this.pose(arm, skin, 0.427, 0, 0, 0.174, 0.053, 0.049);
+    this.pose(arm, skin, 0.612, 0, 0, 0.079, 0.064, 0.051);
+    const finger = this.pose(arm, skin, 0.696, 0.038, 0, 0.078, 0.019, 0.018);
+
+    this.pose(g, 0xfbe0b4, -0.251, 1.228, -0.004, 0.088, 0.205, 0.077).rotation.z = -0.24;
+    this.pose(g, skin, -0.314, 1.135, -0.147, 0.059, 0.063, 0.196).rotation.x = 0.44;
+    this.pose(g, skin, -0.326, 1.21, -0.317, 0.065, 0.077, 0.061);
+    const parasol = new Group();
+    parasol.position.set(-0.326, 1.21, -0.317);
+    g.add(parasol);
+    this.pose(parasol, 0x533246, 0, 0.42, 0, 0.017, 0.603, 0.017);
+    this.pose(parasol, tint, 0, 1.034, 0, 1, 1, 1, this.canopy);
+    this.pose(parasol, 0xeeb761, 0, 1.229, 0, 0.034, 0.066, 0.034);
+    for (let i = 0; i < 12; i++) {
+      const a = (Math.PI * i) / 6;
+      this.pose(
+        parasol,
+        0xffd489,
+        0.693 * Math.sin(a),
+        0.856,
+        0.693 * Math.cos(a),
+        0.028,
+        0.028,
+        0.028,
+      );
+    }
+    return { g, arm, finger, parasol, d };
+  }
+
+  private showRuins(d: number, time: number) {
+    this.readings.guideHand = this.readings.guideUmbrella = null;
+    for (const { g, arm, finger, parasol, d: station } of this.guides) {
+      g.visible = Math.abs(d - station) < 110;
+      if (!g.visible) continue;
+      parasol.rotation.z = 0.22 + 0.16 * Math.sin(time * 0.9 + station);
+      arm.rotation.z = -0.22 + 0.86 * Math.sin(time * 0.93 + 0.52);
+      this.readings.guideUmbrella = parasol.rotation.z;
+      this.readings.guideHand =
+        arm.position.y +
+        Math.sin(arm.rotation.z) * finger.position.x +
+        Math.cos(arm.rotation.z) * finger.position.y;
+    }
+  }
+
   private colour(value: number) {
     let m = this.colours.get(value);
     if (!m) {
@@ -464,30 +583,9 @@ export class ForumProcession {
     });
     this.materials.RomanWalkers.alphaTest = 0.76;
     this.materials.RomanWalkers.color.setHex(0xdabea0);
-    // The middle atlas cell holds the guide and tourists. The hand-carried umbrella is articulated.
-    const uv = this.figures.getAttribute('uv');
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (1 + uv.getX(i)) / 3, uv.getY(i));
-    for (const [d, lane] of [
-      [1169, -10],
-      [1380, -10],
-    ] as const) {
-      const g = new Group();
-      this.place(g, d, lane);
-      g.rotation.y += 0.65;
-      const walkers = new Mesh(this.figures, this.materials.RomanWalkers);
-      walkers.position.y = 1.04;
-      g.add(walkers);
-      const parasol = new Group();
-      parasol.position.set(0.96, 1.46, 0);
-      g.add(parasol);
-      this.part(parasol, 0x80553b, 0, 0.47, 0, 0.033, 0.95, 0.033);
-      const shade = new Mesh(this.canopy, this.colour(0xd9902f));
-      shade.position.y = 0.96;
-      parasol.add(shade);
-      this.guides.push(g);
-      this.parasols.push(parasol);
-      this.root.add(g);
-    }
+    this.guides = [this.makeGuide(1169, 0xd1205d), this.makeGuide(1380, 0x337bd4)];
+    this.flock.frustumCulled = false;
+    this.root.add(this.flock);
     const v = this.vespa;
     for (const z of [-0.63, 0.61]) {
       this.part(v, 0x36383b, 0, 0.29, z, 0.13, 0.28, 0.28, true);
@@ -533,16 +631,10 @@ export class ForumProcession {
     this.tricolours(d, time);
     this.parade(d, time);
     this.recital(d, time);
+    this.showRuins(d, time);
+    this.murmuration(d, time);
     this.drawVisitors();
-    this.readings.guideUmbrella = this.readings.vespaTravel = this.readings.taxiTravel = null;
-    for (const [i, g] of this.guides.entries()) {
-      g.visible = Math.abs(d - (i === 0 ? 1169 : 1380)) < 170;
-      if (g.visible) {
-        const u = this.parasols[i]!;
-        u.rotation.z = 0.1 + 0.17 * Math.sin(time * 0.9 + i);
-        this.readings.guideUmbrella = u.rotation.z;
-      }
-    }
+    this.readings.vespaTravel = this.readings.taxiTravel = null;
     this.vespa.visible = this.taxi.visible = Math.abs(d - 2210) < 230;
     if (this.vespa.visible) {
       // Two small service-road circuits keep the wrap continuous in position and heading.
@@ -566,8 +658,8 @@ export class ForumProcession {
     const r = this.course.place(metres, 0, this.roadPoint),
       t = this.course.place(v[1], v[2], this.sight);
     if (v[0] === 910 || v === views[5]) {
-      t.x = 1190;
-      t.z = -63;
+      t.x = v === views[5] ? 1218 : 1190;
+      t.z = v === views[5] ? -47 : -76;
       t.y = 24;
     }
     // Let the point of interest track forward on exit. A fixed point on a
@@ -592,7 +684,7 @@ export class ForumProcession {
       this.box,
       this.oval,
       this.canopy,
-      this.figures,
+      this.flock.geometry,
       ...this.colours.values(),
       ...Object.values(this.materials),
       ...this.textures,
