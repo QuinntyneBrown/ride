@@ -1,4 +1,4 @@
-import { aimAtLandmark, roadView } from './road-view';
+import { roadView } from './road-view';
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -22,13 +22,16 @@ import {
 } from 'three/webgpu';
 import { positionWorld, texture } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
+
+// Station, sightline distance and lane, then chase pitch, extra height,
+// and following distance. Left of the rider is a negative lane.
 const views = [
-  [120, 151, 0, 4.01],
-  [2230, 2234.6, -7.85, 2.31],
-  [4540, 4545.75, -11.45, 1.44],
-  [6910, 6922, -43, 4.55],
-  [9120, 9138, 19, 3],
-  [12650, 12682, -15, 8],
+  [120, 31, 0, 4.01, 0.59, 7.41],
+  [2230, 4.6, -7.85, 2.31, 1.67, 7.41],
+  [4540, 5.75, -11.45, 1.44, 1.87, 7.41],
+  [6910, 12, -43, 4.55, 2.11, 10.34],
+  [9120, 6.4, 39, 1.31, 4.126, 10.99],
+  [12650, 38, -6.25, 4.87, 1.11, 9.43],
 ] as const;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
@@ -100,6 +103,10 @@ export class StampedeGrounds {
   private readonly team = new Group();
   private readonly midway = new Group();
   private readonly wheel = new Group();
+  private readonly river = new Group();
+  private readonly lift = new Group();
+  private readonly chairs: { seat: Group; direction: number; start: number }[] = [];
+  private readonly ripples: Object3D[] = [];
   private readonly cabins: Group[] = [];
   private readonly legs: {
     parent: Group;
@@ -129,7 +136,15 @@ export class StampedeGrounds {
   private readonly paint = new MeshLambertMaterial({ side: DoubleSide });
   private readonly pending = new Map<BufferGeometry, { node: Object3D; colour: number }[]>();
   private readonly batches: { rig: Group; parts: Object3D[]; batch: InstancedMesh }[] = [];
-  private readonly assemblies = [this.band, this.float, this.team, this.guard, this.midway];
+  private readonly assemblies = [
+    this.band,
+    this.float,
+    this.team,
+    this.guard,
+    this.river,
+    this.lift,
+    this.midway,
+  ];
   private readonly point = scratch();
   private readonly target = scratch();
   private readonly poses = {
@@ -140,6 +155,8 @@ export class StampedeGrounds {
     wagonAxle: null as number | null,
     standardAngle: null as number | null,
     wheelAngle: null as number | null,
+    rippleTravel: null as number | null,
+    chairTravel: null as number | null,
   };
   static async load(course: Course) {
     const loader = new TextureLoader();
@@ -192,9 +209,14 @@ export class StampedeGrounds {
     this.batch(this.team);
     this.buildGuard();
     this.batch(this.guard);
+    this.buildRiver();
+    this.batch(this.river);
+    this.buildLift();
+    this.batch(this.lift);
     this.buildWheel();
     this.batch(this.midway);
-    this.place(this.midway, 12682, -17);
+    this.place(this.midway, 12694, -34.44);
+    this.midway.rotation.y += 0.583;
     this.update(0, 0);
   }
   private part(
@@ -618,54 +640,155 @@ export class StampedeGrounds {
       }
     }
   }
-  private buildWheel() {
-    this.midway.add(this.wheel);
-    this.wheel.position.y = 8.6;
-    this.wheel.rotation.y = 0.52;
-    for (const side of [-1, 1]) {
-      const leg = this.part(
-        this.midway,
-        this.box,
-        0xb84c3c,
-        side * 2.25,
-        4.25,
+  private buildRiver() {
+    this.place(this.river, 9123, 27.25);
+    this.river.rotation.order = 'YXZ';
+    this.river.rotation.x = this.point.pitch;
+    for (let i = 0; i < 138; i++) {
+      const fleck = this.part(
+        this.river,
+        this.ball,
+        [0x99c9be, 0x5fa8a6, 0xb1d2ba][i % 3]!,
+        11.446 * Math.sin(4.016 * i),
+        0.008,
         0,
-        0.27,
-        9.55,
-        0.31,
+        0.024 + (i % 3) * 0.032,
+        0.009,
+        0.438 + 0.218 * (i % 4),
       );
-      leg.rotation.z = side * 0.48;
+      fleck.rotation.y = 0.11 * Math.sin(i * 2);
+      this.ripples.push(fleck);
     }
-    this.part(this.wheel, this.rim, 0xe2bc68, 0, 0, 0, 7.4, 7.4, 1.1);
-    for (let j = 0; j < 12; j++) {
-      const a = (j * Math.PI) / 6;
+  }
+
+  private buildLift() {
+    const aqua = 0x02a7aa,
+      shade = 0x046b71,
+      cream = 0xf8ead5,
+      black = 0x252932;
+    for (const direction of [-1, 1]) {
+      for (let j = 0; j < 16; j++) {
+        const seat = new Group();
+        this.lift.add(seat);
+        this.chairs.push({ seat, direction, start: j * 15 + (direction > 0 ? 7.018 : 1.966) });
+        this.part(seat, this.box, black, 0, 0.04, 0, 0.18, 0.16, 0.471);
+        this.rod(seat, aqua, 0, 0, 0, 0, -0.949, 0, 0.056);
+        this.rod(seat, aqua, 0, -0.938, 0, 0.806, -1.477, 0, 0.043);
+        this.rod(seat, aqua, 0, -0.938, 0, -0.806, -1.477, 0, 0.043);
+        this.part(seat, this.ball, aqua, 0, -1.369, 0, 0.963, 0.294, 0.791);
+        this.part(seat, this.box, cream, 0, -1.51, 0, 1.73, 0.069, 1.039);
+        this.part(seat, this.box, shade, 0, -2.68, 0, 1.772, 0.197, 0.844);
+        this.part(seat, this.box, aqua, 0, -2.332, 0.372, 1.794, 0.723, 0.29);
+        this.part(seat, this.box, cream, 0, -2.329, 0.524, 1.477, 0.518, 0.056);
+        this.rod(seat, aqua, -0.82, -2.162, -0.381, 0.82, -2.162, -0.381, 0.044);
+        for (const side of [-1, 1]) {
+          this.rod(seat, shade, side * 0.821, -2.162, -0.381, side * 0.821, -2.162, 0.395, 0.044);
+          this.rod(seat, aqua, side * 0.821, -2.77, 0, side * 0.821, -1.41, 0, 0.042);
+          if ((j + side) % 3 === 0) continue;
+          const x = side * 0.392;
+          this.part(
+            seat,
+            this.ball,
+            [0xc54e24, 0x17678f, 0xf8c464, 0xf6ebdb][(j + side + 1) % 4]!,
+            x,
+            -2.284,
+            0.079,
+            0.197,
+            0.329,
+            0.143,
+          );
+          this.part(seat, this.ball, 0xa97451, x, -1.887, 0.061, 0.121, 0.152, 0.131);
+          this.part(seat, this.ball, black, x, -1.788, 0.079, 0.128, 0.088, 0.14);
+          for (const leg of [-0.095, 0.095]) {
+            this.rod(seat, black, x + leg, -2.45, 0.073, x + leg, -2.437, -0.482, 0.082);
+            this.rod(seat, black, x + leg, -2.437, -0.482, x + leg, -2.899, -0.372, 0.065);
+          }
+        }
+      }
+    }
+  }
+  private runLift(time: number) {
+    for (const { seat, direction, start } of this.chairs) {
+      const along = (start + time * 2.133) % 240;
+      const t = (along % 48) / 48;
+      this.place(
+        seat,
+        12535 + (direction > 0 ? along : 240 - along),
+        direction > 0 ? -3.96 : -7.83,
+      );
+      seat.position.y += 9.36 - 1.372 * 4 * t * (1 - t);
+      if (direction < 0) seat.rotation.y += Math.PI;
+    }
+  }
+
+  private buildWheel() {
+    const white = 0xf6ecda,
+      steel = 0x717f8a,
+      yellow = 0xffb337,
+      red = 0xdb342f;
+    this.midway.add(this.wheel);
+    this.wheel.position.y = 14.267;
+    for (const side of [-1, 1]) {
+      for (const x of [-5.635, 5.635]) {
+        this.rod(this.midway, red, x, -0.23, side * 3.731, 0, 14.267, side * 1.883, 0.307);
+        this.rod(this.midway, white, x, 0.14, side * 3.732, -x * 0.535, 6.642, side * 2.941, 0.099);
+      }
+      this.rod(this.midway, steel, -5.49, 0.71, side * 3.658, 5.49, 0.71, side * 3.658, 0.143);
       this.part(
         this.wheel,
-        this.box,
-        0xe4c99c,
-        3.7 * Math.cos(a),
-        3.7 * Math.sin(a),
+        this.cylinder,
+        red,
         0,
-        7.4,
-        0.1,
-        0.12,
-      ).rotation.z = a;
+        0,
+        side * 1.633,
+        1.611,
+        0.419,
+        1.611,
+      ).rotation.x = Math.PI / 2;
+      this.part(
+        this.wheel,
+        this.cylinder,
+        yellow,
+        0,
+        0,
+        side * 1.891,
+        0.961,
+        0.144,
+        0.961,
+      ).rotation.x = Math.PI / 2;
+    }
+    this.rod(this.midway, steel, 0, 14.267, -2.15, 0, 14.267, 2.15, 0.317);
+    const count = 20;
+    for (let j = 0; j < count; j++) {
+      const a = (j * Math.PI * 2) / count,
+        b = a + (Math.PI * 2) / count;
+      const x = Math.cos(a),
+        y = Math.sin(a),
+        u = Math.cos(b),
+        v = Math.sin(b);
+      for (const side of [-1, 1]) {
+        const z = side * 1.358;
+        for (const r of [10.34, 12.47]) {
+          this.rod(this.wheel, r < 12 ? yellow : white, r * x, r * y, z, r * u, r * v, z, 0.126);
+        }
+        this.rod(this.wheel, white, 0, 0, z, 12.47 * x, 12.47 * y, z, 0.089);
+        this.rod(this.wheel, white, 10.34 * x, 10.34 * y, z, 12.47 * u, 12.47 * v, z, 0.074);
+        this.rod(this.wheel, white, 10.34 * u, 10.34 * v, z, 12.47 * x, 12.47 * y, z, 0.074);
+        this.part(this.wheel, this.ball, red, 12.47 * x, 12.47 * y, z, 0.248, 0.248, 0.207);
+      }
+      this.rod(this.wheel, steel, 12.47 * x, 12.47 * y, -1.36, 12.47 * x, 12.47 * y, 1.36, 0.093);
       const cab = new Group();
-      cab.position.set(7.35 * Math.cos(a), 7.35 * Math.sin(a), 0);
+      cab.position.set(12.47 * x, 12.47 * y, 0);
       this.wheel.add(cab);
       this.cabins.push(cab);
-      this.part(
-        cab,
-        this.box,
-        [0xb94038, 0xc7a73a, 0x467b8e][j % 3]!,
-        0,
-        -0.62,
-        0,
-        1.19,
-        0.61,
-        1.05,
-      );
-      this.part(cab, this.box, 0xe1d2a5, 0, 0.05, 0, 1.26, 0.09, 1.12);
+      const colour = [red, 0xeb9331, 0x118b9c, 0x4372aa, 0xbf3b6a][j % 5]!;
+      this.part(cab, this.cylinder, colour, 0, -1.127, 0, 1.066, 0.693, 0.851);
+      this.part(cab, this.cylinder, white, 0, -0.807, 0, 1.109, 0.102, 0.88);
+      this.part(cab, this.ball, colour, 0, -0.078, 0, 1.211, 0.293, 1.017);
+      for (const s of [-1, 1]) {
+        this.rod(cab, white, s * 0.655, -0.833, 0.488, s * 0.655, -0.083, 0.488, 0.055);
+        this.rod(cab, white, s * 0.655, -0.833, -0.488, s * 0.655, -0.083, -0.488, 0.055);
+      }
     }
   }
   private place(g: Group, d: number, lane: number) {
@@ -712,8 +835,24 @@ export class StampedeGrounds {
     this.gallop(time);
     this.poses.standardAngle = this.guard.visible ? this.flags[0]!.rotation.x : null;
     this.poses.wagonAxle = this.team.visible ? this.wagonWheels[0]!.rotation.x : null;
-    this.wheel.rotation.z = time * 0.073;
-    for (const cab of this.cabins) cab.rotation.z = -this.wheel.rotation.z;
+
+    this.river.visible = Math.abs(metres - 9123) < 213;
+    if (this.river.visible) {
+      for (let i = 0; i < this.ripples.length; i++) {
+        const fleck = this.ripples[i]!;
+        const fraction = (i * 0.327 + time * 0.017) % 1;
+        fleck.position.z = (0.5 - fraction) * 73;
+        fleck.scale.x = (0.041 + (i % 3) * 0.044) * Math.sin(Math.PI * fraction);
+      }
+    }
+    this.poses.rippleTravel = this.river.visible ? this.ripples[0]!.position.z : null;
+    this.lift.visible = Math.abs(metres - 12655) < 265;
+    if (this.lift.visible) this.runLift(time);
+    this.poses.chairTravel = this.lift.visible ? this.chairs[0]!.seat.position.x : null;
+    if (this.midway.visible) {
+      this.wheel.rotation.z = time * 0.073;
+      for (const cab of this.cabins) cab.rotation.z = -this.wheel.rotation.z;
+    }
     this.band.visible = Math.abs(metres - 133) < 135;
     if (this.band.visible) {
       const beat = Math.sin(time * 6.6);
@@ -736,36 +875,27 @@ export class StampedeGrounds {
     this.poses.wheelAngle = this.midway.visible ? this.wheel.rotation.z : null;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const d = metres;
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - d);
-      if (at < 9000) {
-        if (gap >= 72) continue;
-        // Turn towards the procession, keeping its bearing relative to the
-        // rider. A fixed point can pull the camera backwards as we pass.
-        const rider = this.course.place(metres, 0, this.point);
-        const p = this.course.place(to + metres - at, lane, this.target);
-        const t = 1 - gap / 72;
-        const height = at === 6910 ? 2.11 : at === 4540 ? 1.87 : at === 2230 ? 1.67 : 0.59;
-        roadView(
-          camera,
-          ahead,
-          rider,
-          p.x,
-          p.z,
-          t * t * (3 - 2 * t),
-          height,
-          lift,
-          at === 6910 ? 10.34 : 7.41,
-          'panorama',
-        );
-        return;
-      }
-      if (gap > 49) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (49 - gap) / 24);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8, 'forward');
+    for (const [station, distance, lane, pitch, lift, follow] of views) {
+      const gap = Math.abs(station - metres);
+      if (gap >= 72) continue;
+      // Preserve the bearing relative to the rider. A fixed point can
+      // pull the camera backwards as the rider passes the landmark.
+      const rider = this.course.place(metres, 0, this.point);
+      const p = this.course.place(distance + metres, lane, this.target);
+      const t = 1 - gap / 72;
+      roadView(
+        camera,
+        ahead,
+        rider,
+        p.x,
+        p.z,
+        t * t * (3 - 2 * t),
+        lift,
+        pitch,
+        follow,
+        'panorama',
+      );
+      return;
     }
   }
   get sideLandmark() {

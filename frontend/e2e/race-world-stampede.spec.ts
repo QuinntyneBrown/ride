@@ -12,6 +12,8 @@ test(
     ['Stampede chuckwagon team', 4540, 'horseStride'],
     ['Chuckwagon wheel', 4540, 'wagonAxle'],
     ['Arena standard bearer', 6910, 'standardAngle'],
+    ['Elbow River ripples', 9120, 'rippleTravel'],
+    ['Midway chairs', 12650, 'chairTravel'],
     ['Stampede midway wheel', 12650, 'wheelAngle'],
   ]),
 );
