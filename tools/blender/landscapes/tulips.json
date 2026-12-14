@@ -1,9 +1,6 @@
 {
   "light": "dawn",
   "side": "both",
-  "models": [
-    "tulips",
-    "willow",
-    "meadow"
-  ]
+  "models": ["tulips", "meadow"],
+  "skip": [[95, 226], [2090, 2230], [4110, 4300], [5840, 6000], [7550, 7790], [9850, 10100]]
 }

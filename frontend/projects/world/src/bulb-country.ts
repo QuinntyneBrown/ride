@@ -1,3 +1,4 @@
+import { canvasTexture } from './world-kit';
 import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
@@ -15,7 +16,9 @@ import {
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
 import {
+  cameraPosition,
   color,
+  vec2,
   mix,
   positionLocal,
   positionWorld,
@@ -30,14 +33,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Course, CoursePlace } from './course';
 
 const views = [
-  [140, 170, -8, 1.3],
-  [2160, 2184, -11, 1],
+  [140, 168, -7, 1.2],
+  [2160, 2180, -13, 2.3],
   [4170, 4222, 22, 7.4],
   [5890, 5914, -13, 1.3],
   [7640, 7655, 35, 4],
   [9920, 9974, -23, 7],
 ] as const;
-const palette = [0xca343b, 0xf2c13b, 0xe77ba1, 0xe87830, 0xf0e9d6, 0x797abd, 0xeec83f];
+const palette = [0xff1727, 0xffcf05, 0xff4a8e, 0xff6a0c, 0xfffbf0, 0x7145f5, 0xffe039];
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 export class BulbCountry {
   readonly root = new Group();
@@ -50,6 +53,7 @@ export class BulbCountry {
   private readonly cyclist = new Group();
   private readonly point = place();
   private readonly target = place();
+  private readonly depth: number;
   private section = -1;
   private readonly poses = { sailAngle: 0, bloomSway: 0, cyclistTravel: null as number | null };
   static async load(course: Course, low: boolean) {
@@ -83,19 +87,29 @@ export class BulbCountry {
     const cut = (map: Texture) => new MeshBasicMaterial({ map, alphaTest: 0.42, side: DoubleSide });
     const xz = positionWorld.xz;
     const dirt = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const grains = sin(xz.x.mul(31).add(sin(xz.y.mul(59))))
+    const grains = sin(
+      xz.x
+        .mul(29)
+        .add(sin(xz.y.mul(59)))
+        .add(sin(xz.x.mul(11).add(xz.y.mul(33)))),
+    )
       .mul(0.5)
       .add(0.5);
     lane!.wrapS = lane!.wrapT = RepeatWrapping;
-    dirt.colorNode = texture(lane!, xz.mul(0.45)).rgb.mul(0.83);
+    const margin = smoothstep(0.8, 1, uv().x.sub(0.5).abs().mul(2).add(grains.mul(0.065)));
+    dirt.colorNode = mix(
+      texture(lane!, xz.mul(0.45)).rgb.mul(0.76),
+      color(0x433a32),
+      margin.mul(0.59),
+    );
     const grass = new MeshBasicNodeMaterial({ side: DoubleSide });
     grass.colorNode = mix(
-      color(0x688044),
-      color(0x91a561),
-      grains
-        .mul(0.23)
+      color(0x43651b),
+      color(0x85b449),
+      texture(lane!, xz.mul(0.66))
+        .r.mul(1.7)
         .add(sin(xz.x.mul(0.9)).mul(0.15))
-        .add(0.41),
+        .add(0.13),
     );
     const crops = new MeshBasicNodeMaterial({ side: DoubleSide });
     const variety = uv().x.floor();
@@ -106,20 +120,81 @@ export class BulbCountry {
       petals = sin(xz.x.mul(18).add(sin(xz.y.mul(13))))
         .mul(0.08)
         .add(0.88);
+    // Small ivory narcissus petals break the solid yellow of the trumpet beds.
+    const narcissus = smoothstep(0.84, 0.96, grains).mul(smoothstep(5.2, 5.8, variety));
+    const blossoms = mix(heads, color(0xfffce8), narcissus);
     crops.colorNode = mix(
-      color(0x705b43),
-      mix(color(0x547337), heads.mul(petals), smoothstep(-0.8, -0.11, row)),
-      smoothstep(-0.99, -0.68, row),
+      color(0x745d40),
+      mix(color(0x547337), blossoms.mul(petals), smoothstep(-0.94, -0.62, row)),
+      smoothstep(-0.99, -0.9, row),
     );
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const ripple = sin(xz.x.mul(0.6).add(xz.y.mul(2.8)).add(this.time.mul(0.7)));
-    water.colorNode = mix(color(0x668183), color(0xb4c9c7), ripple.mul(0.16).add(0.53));
+    const ripple = sin(
+      xz.x
+        .mul(4.9)
+        .add(xz.y.mul(8.1))
+        .add(sin(xz.y.mul(2.7)).mul(0.8))
+        .add(sin(xz.x.mul(11)))
+        .add(this.time.mul(1.28)),
+    );
+    const ray = positionWorld.sub(cameraPosition).normalize();
+    const skyReflection = texture(
+      sky!,
+      vec2(ray.z.mul(0.43).add(0.5), ray.y.abs().mul(-1.38).add(0.95).add(ripple.mul(0.017))),
+    ).rgb;
+    const bank = smoothstep(0.65, 1, uv().x.sub(0.5).abs().mul(2).add(ripple.mul(0.06)));
+    water.colorNode = mix(
+      mix(color(0x225357), skyReflection, ripple.mul(0.05).add(0.34)),
+      color(0x243c26),
+      bank,
+    );
     const heaven = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
     const drift = sin(this.time.mul(0.018)).mul(0.009);
-    heaven.colorNode = texture(
-      sky!,
-      uv().add(drift.mul(smoothstep(0.1, 0.75, uv().y.oneMinus()))),
-    ).rgb;
+    heaven.colorNode = mix(
+      texture(sky!, uv().add(vec2(drift.mul(smoothstep(0.1, 0.75, uv().y.oneMinus())), 0))).rgb,
+      color(0x6fa9de),
+      smoothstep(0.77, 1.07, uv().y.oneMinus()),
+    );
+    const sign = canvasTexture(512, 256, (ctx) => {
+      for (const [y, label] of [
+        [0, 'Keukenhof'],
+        [136, 'Lisse'],
+      ] as const) {
+        ctx.save();
+        ctx.translate(0, y);
+        if (y) {
+          ctx.translate(512, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.fillStyle = '#fffef5';
+        ctx.fillRect(0, 0, 512, 120);
+        ctx.strokeStyle = '#b80023';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(5, 5, 502, 110);
+        ctx.beginPath();
+        ctx.moveTo(70, 30);
+        ctx.lineTo(32, 60);
+        ctx.lineTo(70, 90);
+        ctx.moveTo(32, 60);
+        ctx.lineTo(98, 60);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#b80023';
+        ctx.font = 'bold 56px sans-serif';
+        ctx.fillText(label, y ? 36 : 119, y + 80, 362);
+      }
+    });
+
+    this.maps.push(sign);
+    const signBoard = new PlaneGeometry(2, 1);
+    const enamel = cut(sign);
+    this.paint.push(enamel);
+    this.objects.push(signBoard);
+    const marker = new Mesh(signBoard, enamel);
+    const post = course.place(153.86, 3.58, this.point);
+    marker.position.set(post.x, post.y + 2.5, post.z);
+    marker.rotation.y = post.heading - 0.26;
+    this.root.add(marker);
     this.materials = {
       PolderLane: dirt,
       PolderGrass: grass,
@@ -189,6 +264,7 @@ export class BulbCountry {
       this.objects.push(geo);
       return geo;
     };
+    this.depth = low ? 2 : 4;
     for (let i = 0; i < 6; i++) {
       const mat = new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.48 });
       const printed = texture(flowers!, uv());
@@ -204,7 +280,7 @@ export class BulbCountry {
         ),
       );
       this.paint.push(mat);
-      const plants = new InstancedMesh(card(1.48, 0.64, i, 6), mat, low ? 96 : 180);
+      const plants = new InstancedMesh(card(1.37, 0.82, i, 6), mat, this.depth * 12 * 6 * 2);
       this.beds.push(plants);
       this.root.add(plants);
     }
@@ -219,28 +295,42 @@ export class BulbCountry {
     this.poses.sailAngle = t * 0.43;
     this.poses.bloomSway = Math.sin(t * 2.1);
     for (const rotor of this.rotors) rotor.rotation.z = this.poses.sailAngle + 0.32;
-    const section = Math.floor(metres / 54);
+    const section = Math.floor(metres / 18);
     if (section !== this.section) {
       this.section = section;
       const dummy = new Object3D();
-      for (const [variety, plants] of this.beds.entries()) {
-        for (let i = 0; i < plants.count; i++) {
-          const side = i % 2 === 0 ? -1 : 1;
-          const row = Math.floor(i / 2) % 4;
-          const d = section * 54 - 17 + Math.floor(i / 8) * 8.1 + variety * 1.21;
-          const p = this.course.place(
-            d,
-            side * (11.9 + row * 1.22 + (variety % 3) * 0.12),
-            this.point,
-          );
-          dummy.position.set(p.x, p.y - 0.55, p.z);
-          dummy.rotation.y = p.heading + side * 0.49;
-          dummy.scale.setScalar(0.8 + 0.25 * Math.abs(Math.sin(i * 5.1)));
-          dummy.updateMatrix();
-          plants.setMatrixAt(i, dummy.matrix);
+      for (const plants of this.beds) plants.count = 0;
+      // Fill only the nearest six parcels. Keep flower cards out of the
+      // expanded water channels in fields() and grow one variety per bed.
+      for (let j = section - 1; j <= section + 4; j++) {
+        for (const side of [-1, 1]) {
+          if (
+            (side < 0 && ((j >= 118 && j <= 122) || (j >= 551 && j <= 556))) ||
+            (side > 0 && j >= 232 && j <= 236)
+          )
+            continue;
+          let kind = (Math.floor(j / 4) + (side < 0 ? 3 : 0) + 6) % 6;
+          if ((j >= 7 && j <= 10) || (side > 0 && j >= 424 && j <= 427)) kind = 0;
+          if (j >= 325 && j <= 330) kind = side < 0 ? 5 : 1;
+          if (j >= 549 && j <= 556) kind = side > 0 ? 0 : 4;
+          const plants = this.beds[kind]!;
+          for (let i = 0; i < 12; i++) {
+            const d = j * 18 + i * 1.5 + 0.39;
+            for (let row = 0; row < this.depth; row++) {
+              const p = this.course.place(d, side * (8.76 + row * 0.85), this.point);
+              dummy.position.set(p.x, p.y - 0.23, p.z);
+              dummy.rotation.y = p.heading - side * (row % 2 ? 0.83 : 1.25);
+              dummy.scale.setScalar(0.87 + 0.21 * Math.abs(Math.sin(i * 5.1 + row)));
+              dummy.updateMatrix();
+              plants.setMatrixAt(plants.count++, dummy.matrix);
+            }
+          }
         }
+      }
+      for (const plants of this.beds) {
+        plants.visible = plants.count > 0;
         plants.instanceMatrix.needsUpdate = true;
-        plants.computeBoundingSphere();
+        if (plants.visible) plants.computeBoundingSphere();
       }
     }
     this.cyclist.visible = Math.abs(metres - 7640) < 410;
@@ -257,8 +347,8 @@ export class BulbCountry {
       if (gap > 45) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (45 - gap) / 22);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.45, 4.9, 18.9);
+      const w = Math.max(0, Math.min(1, (45 - gap) / 22, (to - metres) / 17));
+      aimAtLandmark(camera, ahead, r, p, w, lift, 3.35, 4.9, 18.9);
     }
   }
   report() {
