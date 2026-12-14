@@ -84,6 +84,21 @@ test.describe('Mount Teide chase views', () => {
     expect.soft(rocks.stucco, 'ochre chapel and lodge').toBeGreaterThan(290);
   });
 
+  test('the sky stays steady as the rider passes the roadcut', async ({
+    api,
+    bluetooth,
+    page,
+    worldRide,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const race = await enterCourse(teideCourseMap, 5351, { api, bluetooth, page, worldRide });
+    const before = await coverage(page, await race.chasePreview());
+    await worldRide.startAt(5354);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(5354, 0);
+    const after = await coverage(page, await race.chasePreview());
+    expect(Math.abs(before.sky - after.sky), 'visible sky across three metres').toBeLessThan(2200);
+  });
+
   test('the cable car passes the bloom below the white telescope ridge', async ({
     api,
     bluetooth,

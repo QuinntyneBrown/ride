@@ -2597,7 +2597,7 @@ The existing Teide street supplies the summit, Roques, cable and sea of clouds. 
 | --- | --- | --- |
 | Canary pine approach, 0.12 km | Real 03, 05, 06 and 11. Games 01 and 03. | TF-21 threads between deep green Canary pines on dark scoria. Recessed rose stone blocks guard the bend under a clear blue sky. |
 | Above the cloud sea, 2.78 km | Real 06, 11, 12 and 15. Games 01 and 05. | A rust-coloured park marker stands at the timber rail. The inversion rolls below the shoulder into the blue distance without a visible edge. |
-| La Tarta, 5.31 km | Real 02, 03 and 07. Games 02 and 04. | A broad cream wedge dips between ochre ash and charcoal beds on the right. Timber follows the gravel toe beside three climbing riders and scarlet flower spikes. |
+| La Tarta, 5.31 km | Real 02, 03 and 07. Games 02 and 04. | A broad cream wedge dips between ochre ash and charcoal beds on the right. Timber follows the gravel toe beside three climbing riders and scarlet flower spikes. The camera keeps following the lane as the rider passes the cut. |
 | Roques de García, 7.93 km | Real 01, 08–10, 13 and 14. Games 03 and 04. | Roque Cinchado rises from a broken red rock spur opposite the ochre chapel and low Parador roofs. Guajara steps up behind the buildings. |
 | Llano de Ucanca, 10.48 km | Real 01, 08, 12–15. Games 02 and 05. | A blue and white cabin travels between steel lattice supports above black lava. Red tajinaste and pale flowering broom flank the road below the summit. |
 | Izaña observatory, 13.19 km | Real 03, 04, 06 and 15. Games 01 and 04. | A square VTT tower with a projecting gallery rises above the smaller domes. GREGOR and the round THEMIS cap step along the ridge under blue sky. |

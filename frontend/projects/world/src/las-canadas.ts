@@ -236,10 +236,12 @@ export class LasCanadas {
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     for (const [at, to, lane, lift] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
+      if (gap >= 110) continue;
+      // Keep the sight line ahead of the cyclist even after passing the landmark.
       const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (50 - gap) / 23);
+        p = this.course.place(metres + (to - at), lane, this.target);
+      const t = gap / 110;
+      const w = 1 - t * t * (3 - 2 * t);
       aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
     }
   }
