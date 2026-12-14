@@ -2369,9 +2369,9 @@ Late afternoon sun warms the pit walls below a bank of soft cloud. A narrower gr
 | Rider view | References | Design |
 | --- | --- | --- |
 | Hamilton Straight and the Wing, 0.10 km | Real 01–03 and 09. Games 02 and 04. | Three cyclists warm up on trainers beside the striped pit apron. Numbered bays and a chequered podium sit under the Wing’s folded roof. A glass walkway crosses the grid to the hotel. |
-| BRDC clubhouse, 1.42 km | Real 04, 06 and 07. Games 01 and 03. | White canopy peaks and a glass front stand beyond the catch fence. A pit crew member rolls a trolley along the service apron. |
-| Maggotts and Becketts, 3.18 km | Real 05, 07, 08 and 13. Games 03 and 05. | Red-and-white inner kerbs alternate through the esses. The racing line switches sides below the long empty roof of the Becketts stand. |
-| Hangar Straight, 4.15 km | Real 08, 11 and 13. Games 01 and 02. | The uninterrupted straight rises gently toward Stowe. Paired distance boards and a sparse line of hedges recede into a grey horizon. |
+| BRDC clubhouse, 1.42 km | Real 04, 06 and 07. Games 01 and 03. | A crew member pushes a trolley of slick tyres past two curved glass terraces. White sails stretch between the masts and a flag streams beside the terrace. |
+| Maggotts and Becketts, 3.18 km | Real 05, 07, 08 and 13. Games 03 and 05. | Staggered timber suites overlook the red and white kerbs. The rubbered line changes sides beneath a blue grandstand. Flags stream behind the fence. |
+| Hangar Straight, 4.15 km | Real 08, 11 and 13. Games 01 and 02. | The straight passes under a green bridge between mown banks. Coloured boards and a line of flags carry the eye toward Stowe. |
 | Stowe gravel trap, 4.85 km | Real 10–15. Games 03 and 05. | A track-day sports car steers around the right apex. The grey gravel fan, alternating tyre stacks and orange marshal post follow the outside of the bend. |
 | Club and the pit entrance, 5.48 km | Real 01, 04, 07 and 09. Games 02 and 04. | A marshal in orange waves a chequered flag beside the pit wall. Grid boxes, the signal bridge and the Wing lead riders into the next lap. |
 
@@ -2380,6 +2380,8 @@ The asphalt carries the worn rubber line and edge paint. Batch fence posts, seat
 Use the course’s existing Blender rider kit and shared pedal batch for three stationary bikes on the service side of the straight. Pose each at its own cadence before batching. A fixed roller and axle supports hold each rear wheel. Keep the warm-up separate from the race standings and outside the eight-metre half width. Repeat the same installation on lap two and keep the camera and poses still relative to the road when reduced motion is on. The helmet and bike move together, following the baked turn from ADR 0036. Release each rider’s materials and skeleton on course exit.
 
 The flight of garage doors follows the grade into Club. Recess the podium into the silver roof, add a red lip to the upper gallery and carry a glass truss across the road to the hotel balconies. Use the timing line, staggered grid boxes and five banks of lights to frame Hamilton Straight. Shorten both buildings to fit the class and omit advertising.
+
+Build the BRDC clubhouse as a shallow curve. Use eight independent peaks in the canvas roof, two viewing galleries and a flag mast in front of the terraces. Centre the moving trolley on the paved service strip with clear space on either side. Turn the wheels through the distance rolled divided by the tyre radius. Offset the balconies of the timber suites along the approach to Becketts. On Hangar Straight distinguish the opaque green bridge and its wide banking from the glass truss on the pit straight. Group each line of flags into a single piece of cloth geometry, pinned along each mast. Let the free edges follow a travelling wave on ride time. Keep both stands and bridge legible on Low.
 
 ## Isle of Skye Fog (#2211)
 

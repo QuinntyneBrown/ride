@@ -11,6 +11,7 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshLambertNodeMaterial,
+  PlaneGeometry,
   RepeatWrapping,
   SphereGeometry,
   SRGBColorSpace,
@@ -27,9 +28,9 @@ const lap = 5543.75;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, pitch: 0, heading: 0 });
 const views = [
   [100, 144, 24, 7.5],
-  [1420, 1453, 25, 5],
-  [3180, 3220, 18, 2],
-  [4150, 4235, 0, 1.5],
+  [1420, 1452, 24, 7],
+  [3180, 3230, 6, 4.5],
+  [4150, 4201, 0, 3.9],
   [4850, 4881, 1.5, 1],
   [5480, 5499, 11, 3.6],
 ] as const;
@@ -98,10 +99,22 @@ export class SilverstoneTrack {
   private readonly chequers = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
   private readonly cloth = new BufferGeometry();
   private readonly trainers: RiderModel[] = [];
+  private readonly rollers: Group[] = [];
+  private readonly strides: Group[] = [];
+  private readonly banners: {
+    key: 'clubFlag' | 'standFlag' | 'bridgeFlag';
+    group: Group;
+    cloth: PlaneGeometry;
+    at: number;
+  }[] = [];
   private readonly wheels: Group[] = [];
   private readonly actor = scratch();
   private readonly target = scratch();
   private readonly poses = {
+    clubFlag: null as number | null,
+    standFlag: null as number | null,
+    bridgeFlag: null as number | null,
+    rollerAngle: null as number | null,
     trainerLean: null as number | null,
     wheelRotation: null as number | null,
     trolleyTravel: null as number | null,
@@ -187,25 +200,40 @@ export class SilverstoneTrack {
     this.part(this.trolley, this.box, 0, 0.42, 0, 1.28, 0.17, 2.12, 0x5d686d);
     for (const x of [-0.55, 0.55])
       for (const z of [-0.83, 0.83]) {
-        const roller = this.part(
-          this.trolley,
-          this.cylinder,
-          x,
-          0.22,
-          z,
-          0.21,
-          0.14,
-          0.21,
-          0x292d30,
-        );
+        const axle = new Group();
+        axle.position.set(x, 0.22, z);
+        this.trolley.add(axle);
+        this.rollers.push(axle);
+        const roller = this.part(axle, this.cylinder, 0, 0, 0, 0.21, 0.14, 0.21, 0x292d30);
         roller.rotation.z = Math.PI / 2;
+        this.part(axle, this.box, Math.sign(x) * 0.079, 0, 0, 0.035, 0.32, 0.062, 0xdcd5c6);
       }
     for (let i = 0; i < 3; i++)
       this.part(this.trolley, this.cylinder, 0, 0.56 + i * 0.23, -0.27, 0.53, 0.21, 0.53, 0x333536);
     for (const x of [-0.52, 0.52])
       this.part(this.trolley, this.box, x, 0.83, 0.88, 0.07, 0.94, 0.07, 0x919b9c);
     this.part(this.trolley, this.box, 0, 1.26, 0.88, 1.08, 0.08, 0.08, 0x919b9c);
-    this.person(this.trolley, 0, 1.43, 0x435167);
+    this.person(this.trolley, 0, 1.43, 0x176699);
+    this.part(this.trolley, this.box, 0, 1.748, 1.256, 0.27, 0.028, 0.23, 0x203944);
+    for (const x of [-0.39, 0.39]) {
+      this.part(this.trolley, this.box, x, 1.19, 1.146, 0.105, 0.106, 0.56, 0x105684);
+      this.part(this.trolley, this.sphere, x, 1.23, 0.884, 0.086, 0.092, 0.071, 0xf8dd39);
+      this.part(this.trolley, this.box, x, 0.54, 0.53, 0.19, 0.055, 0.56, 0xdc3538);
+    }
+    for (let i = 0; i < 3; i++)
+      this.part(
+        this.trolley,
+        this.cylinder,
+        0,
+        0.57 + i * 0.23,
+        -0.27,
+        0.54,
+        0.038,
+        0.54,
+        0xfaaf38,
+      );
+    this.part(this.trolley, this.cylinder, 0, 1.138, -0.27, 0.32, 0.038, 0.32, 0x8897a0);
+    this.part(this.trolley, this.box, 0, 0.415, 0, 1.3, 0.14, 2.19, 0xe33737);
     this.person(this.marshal, 0, 0, 0xf3671c);
     for (const side of [-1, 1]) {
       this.part(this.marshal, this.box, side * 0.12, 0.53, 0, 0.185, 0.69, 0.205, 0xe96228);
@@ -241,6 +269,59 @@ export class SilverstoneTrack {
     cloth.setAttribute('color', new Float32BufferAttribute(colours, 3));
     this.flag.add(new Mesh(cloth, this.chequers));
     this.root.add(this.car, this.marshal, this.trolley);
+    this.addBanners('clubFlag', 1420, 1433, 17, 10.1, 4.8, 1);
+    this.addBanners('standFlag', 3180, 3192, 18, 7.3, 4, 5);
+    this.addBanners('bridgeFlag', 4150, 4164, -14, 6.3, 3.6, 4);
+  }
+  private addBanners(
+    key: 'clubFlag' | 'standFlag' | 'bridgeFlag',
+    at: number,
+    first: number,
+    lane: number,
+    height: number,
+    width: number,
+    count: number,
+  ) {
+    // A row shares the same fabric, from the fixed leading seam to the free edge.
+    const group = new Group(),
+      cloth = new PlaneGeometry(width, width * 0.54, 36, 18);
+    cloth.translate(width / 2, -width * 0.27, 0);
+    const colors: number[] = [];
+    for (let j = 0; j <= 18; j++)
+      for (let i = 0; i <= 36; i++) {
+        const x = Math.abs(i / 18 - 1),
+          y = Math.abs(j / 9 - 1),
+          diagonal = Math.abs(x - y);
+        const red = 0xdc233b,
+          ivory = 0xfdfbf1;
+        const tint =
+          key === 'clubFlag'
+            ? x < 0.1 || y < 0.2 || (diagonal < 0.06 && x > 0.18 && y > 0.27)
+              ? red
+              : x < 0.17 || y < 0.31 || diagonal < 0.19
+                ? ivory
+                : 0x173c72
+            : Math.abs(x - y * 0.38 - 0.12) < 0.18
+              ? ivory
+              : key === 'standFlag'
+                ? 0xe2223d
+                : 0x087252;
+        colors.push(...new Color(tint).toArray());
+      }
+    cloth.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    for (let i = 0; i < count; i++) {
+      const p = this.course.place(first + 16 * i, lane, this.actor);
+      const mast = new Group();
+      mast.position.set(p.x, p.y, p.z);
+      mast.rotation.y = p.heading + (key === 'clubFlag' ? -0.58 : 0.41);
+      this.part(mast, this.cylinder, 0, height / 2 - 0.5, 0, 0.069, height + 1, 0.069, 0x96a1a6);
+      const fabric = new Mesh(cloth, this.chequers);
+      fabric.position.y = height - 0.16;
+      mast.add(fabric);
+      group.add(mast);
+    }
+    this.banners.push({ key, group, cloth, at });
+    this.root.add(group);
   }
   /** The bikes sit across the apron on the three roller stands in silverstone.py. */
   addTrainers(kit: CourseCyclistKit, batch: RiderBatch) {
@@ -283,7 +364,14 @@ export class SilverstoneTrack {
   }
   private person(parent: Group, x: number, z: number, tint: number) {
     for (const j of [-1, 1]) {
-      this.part(parent, this.box, x + j * 0.12, 0.45, z, 0.18, 0.89, 0.2, 0x43494c);
+      if (parent === this.trolley) {
+        const leg = new Group();
+        leg.position.set(x + j * 0.114, 0.87, z);
+        this.part(leg, this.box, 0, -0.389, 0, 0.161, 0.79, 0.193, 0x18344c);
+        this.part(leg, this.box, 0, -0.8, -0.065, 0.18, 0.13, 0.31, 0x25282c);
+        this.strides.push(leg);
+        parent.add(leg);
+      }
       this.part(parent, this.sphere, x + j * 0.25, 1.13, z, 0.104, 0.3, 0.12, tint);
     }
     this.part(parent, this.sphere, x, 1.12, z, 0.27, 0.42, 0.2, tint);
@@ -303,9 +391,26 @@ export class SilverstoneTrack {
     this.car.rotation.set(p.pitch, p.heading, 0, 'YXZ');
     for (const wheel of this.wheels) wheel.rotation.x = (-seconds * 10.4) / 0.34;
     this.poses.wheelRotation = this.car.visible ? this.wheels[0]!.rotation.x : null;
-    const crew = this.course.place(1445 + Math.sin(seconds * 0.16) * 6, 16, this.actor);
+    const travel = Math.sin(seconds * 0.16) * 5;
+    const crew = this.course.place(1438 + travel, 12, this.actor);
+    for (const axle of this.rollers) axle.rotation.x = -travel / 0.21;
+    for (let i = 0; i < this.strides.length; i++)
+      this.strides[i]!.rotation.x = 0.29 * Math.sin(travel * 5.2 + Math.PI * i);
+    this.poses.rollerAngle = Math.abs(d - 1420) < 145 ? this.rollers[0]!.rotation.x : null;
+    for (const { key, cloth, group, at } of this.banners) {
+      group.visible = Math.abs(d - at) < 215;
+      this.poses[key] = null;
+      if (!group.visible) continue;
+      const points = cloth.getAttribute('position');
+      for (let i = 0; i < points.count; i++) {
+        const x = points.getX(i);
+        points.setZ(i, 0.125 * x * Math.sin(x * 1.8 + points.getY(i) * 0.4 - seconds * 3.4));
+      }
+      points.needsUpdate = true;
+      this.poses[key] = points.getZ(36);
+    }
     this.trolley.visible = Math.abs(d - 1420) < 145;
-    this.trolley.position.set(crew.x, crew.y, crew.z);
+    this.trolley.position.set(crew.x, crew.y + 0.052, crew.z);
     this.trolley.rotation.y = crew.heading;
     this.poses.trolleyTravel = this.trolley.visible
       ? this.trolley.position.x + this.trolley.position.z
@@ -340,6 +445,10 @@ export class SilverstoneTrack {
     this.trolley.clear();
     this.marshal.clear();
     this.flag.clear();
+    for (const row of this.banners) row.cloth.dispose();
+    this.banners.length = 0;
+    this.strides.length = 0;
+    this.rollers.length = 0;
     this.wheels.length = 0;
     for (const rider of this.trainers) {
       for (const item of rider.owned) item.dispose();

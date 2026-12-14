@@ -3,6 +3,7 @@ from bisect import bisect_right
 from pathlib import Path
 import math
 import json
+from mathutils import Vector
 from worldkit import Painted,lin
 from iten_landmarks import pictured,picture,site
 from arenberg import beam
@@ -55,6 +56,15 @@ def road(r,st,length,col,bc):
             band(i,-14.67,-14.43,0xF3F6F2,.046)
             band(i,-8.63,-8.03,0xC03442,.049)
             band(i,-8.82,-8.63,0xF2EBDA,.049)
+        if 1375<=d<1524:
+            band(i,-24,-8.04,0x7C878C,.013)
+            band(i,-10.02,-9.77,0xFBECBD,.046)
+            band(i,-9.17,-8.04,0xB32E38,.044)
+        if 4032<=d<4504:
+            for side in (-1,1):
+                for strip in range(4):
+                    start=8.04+strip*2.86
+                    band(i,*sorted((side*start,side*(start+2.86))),0x73974E if strip%2 else 0x80A456,.027)
         # The entry and exit strips extend beyond the geometric turn, as at Becketts and Stowe.
         zones=((3150,3350,-1),(3360,3490,1),(3490,3595,-1),(3595,3740,1),(3740,3835,-1),
                (4580,4770,-1),(4770,4920,1),(5420,5510,1))
@@ -103,8 +113,12 @@ def land(r,col,theme,bc):
 
 def sheet(art,points,tint):
     """Two-sided fabric, glazing, or the underside of a deck."""
-    art.face(points,(tint,)*len(points))
-    art.face(points[::-1],(tint,)*len(points))
+    # Separate the two sides. Coincident reverse faces collapse when the
+    # course builder welds vertices, leaving the canopy invisible from below.
+    a,b,c=map(Vector,points[:3])
+    n=(b-a).cross(c-a).normalized()*.017
+    art.face([tuple(Vector(p)+n) for p in points],(tint,)*len(points))
+    art.face([tuple(Vector(p)-n) for p in reversed(points)],(tint,)*len(points))
 
 
 def garage_number(art,at,h,u,number):
@@ -234,6 +248,130 @@ def pit_details(k,art,at,h):
             art.box(at(centre+side*(8.86+i*.59),14.08,6.65-.44*i),(.085,.085,1.06),h,navy)
 
 
+def clubhouse(k,art):
+    """Glass drum, projecting decks and eight saddles of white cloth."""
+    at,h=site(k,1453,-29)
+    steel,iron,white,teal,black,red=map(lin,(0xA9BEC9,0x354D5E,0xFFF5E5,0x52849A,0x172C42,0xC52A39))
+    def pt(a,r,z):return at(r*math.sin(a),r*math.cos(a)-16,z)
+    def strip(a,b,r,z,rr,zz,colour):
+        sheet(art,[pt(a,r,z),pt(b,r,z),pt(b,rr,zz),pt(a,rr,zz)],colour)
+    # Drum below the roof. Upper windows set further back for balcony depth.
+    for n in range(32):
+        a=(n-16)*.072
+        b=a+.072
+        strip(a,b,25.8,-1,25.8,1.45,iron)
+        for z,r in ((1.45,25.8),(5.61,24.2)):
+            strip(a,b,r,z,r,z+3.7,teal if n%5 else lin(0x6299AD))
+            strip(a,b,r+.08,z,r+.08,z+.48,black)
+            strip(a,b,r+.08,z+2.8,r+.08,z+3.61,lin(0x90B9CB))
+            beam(art,pt(a,r+.15,z),pt(a,r+.15,z+3.68),.14,white)
+        for z,r in ((1.45,27.2),(5.61,28.42),(9.78,27.75)):
+            strip(a,b,1,z,r,z,steel)
+            strip(a,b,r,z-.45,r,z,white)
+            strip(a,b,r,z-.6,r,z-.45,black)
+            for dz in (.35,.69,1):beam(art,pt(a,r,z+dz),pt(b,r,z+dz),.063,white)
+            beam(art,pt(a,r,z),pt(a,r,z+1),.084,steel)
+        if n%2==0:beam(art,pt(a,26.6,.04),pt(a,27.55,5.35),.21,white)
+    for a in (-1.152,1.152):
+        sheet(art,[pt(a,2,0),pt(a,25,0),pt(a,25,9.5),pt(a,2,9.5)],iron)
+    for i in range(8):
+        a=(i-4)*.288
+        # The front of the sail sags to a low seam on either side of the peak.
+        def sail(u,v):
+            span=math.sin(u*math.pi)
+            return pt(a+u*.288,15.6+v*(12.4+span),12.02+.45*v+span*(1.49+1.94*v*v))
+        peak=sail(.5,1)
+        beam(art,sail(0,1),pt(a,26.9,9.72),.147,steel)
+        beam(art,pt(a+.144,18,9.7),peak,.13,iron)
+        beam(art,peak,pt(a+.144,26.8,17.09),.068,iron)
+        for j in range(6):
+            u=j/6
+            beam(art,sail(u,1),sail(u+1/6,1),.13,white)
+            for l in range(3):
+                v=l/3
+                sheet(art,[sail(u,v),sail(u+1/6,v),sail(u+1/6,v+1/3),sail(u,v+1/3)],
+                      lin((0xD4E2E4,0xE5EFED,0xFFF8E2)[l]))
+    art.box(at(0,-10,-1),(43,12,11.6),h,iron)
+    # Low service curb and rail keep the trolley visible in front of the paddock.
+    for d in range(1388,1524,8):
+        pos,yaw=site(k,d,-15.82)
+        art.box(pos(0,0,-.72),(8.02,.64,1.13),yaw,white)
+        for z in (.51,.78,1.05):art.box(pos(0,0,z),(8.02,.37,.19),yaw,red if d%48 else white)
+
+
+def trackside_suites(k,art):
+    """Shift and rotate the upper units, looking back towards the turn."""
+    timber,coal,glazing,metal,trim=map(lin,(0xC4A47E,0x1E2A37,0x53788B,0x75868D,0xE5E6DC))
+    for j,d in enumerate(range(2998,3320,21)):
+        at,h=site(k,d,41+2*math.cos(j))
+        if k.road.tree.find((*at(0,0)[:2],0))[2]<30:continue
+        art.box(at(0,0,-1),(16,14,5.8),h,coal)
+        art.box(at(0,-7.16,.59),(13.2,.48,3.48),h,glazing)
+        centre=at(0,-1,4.59)
+        yaw=h-.32
+        def upper(u,v,z):return (centre[0]+u*math.cos(yaw)-v*math.sin(yaw),
+                               centre[1]+u*math.sin(yaw)+v*math.cos(yaw),centre[2]+z)
+        art.box(upper(0,0,0),(17.9,12.2,4.6),yaw,coal)
+        art.box(upper(0,-6.22,.15),(15,.29,3.97),yaw,glazing)
+        art.box(upper(0,-6.56,0),(18.2,4.1,.42),yaw,timber)
+        art.box(upper(0,0,4.47),(18.4,13.78,.34),yaw,trim)
+        for j in range(6):
+            x=j*2.78-7
+            art.box(upper(x,-6.49,.34),(.15,.17,4.2),yaw,metal)
+            art.box(upper(x,-8.25,.34),(.09,.13,1.1),yaw,metal)
+        art.box(upper(0,-8.25,1.32),(17.8,.12,.11),yaw,trim)
+        for side in (-1,1):
+            for p in range(6):
+                art.box(upper(side*(8.82-.31*p),-6.68,.19),(.187,.21,4.31),yaw,timber)
+
+
+def hangar(k,art):
+    """Green bridge and grassed approaches over the long straight."""
+    at,h=site(k,4204)
+    jade,shadow,white,steel=map(lin,(0x006451,0x003932,0xEBEBCD,0x94A09E))
+    art.box(at(0,0,7.02),(6.8,65,3.83),h,jade)
+    art.box(at(-3.5,0,7.04),(.26,65,.33),h,shadow)
+    art.box(at(-3.61,0,10.53),(.06,64,.105),h,white)
+    sheet(art,[at(u,v,7.02) for u,v in ((3.4,32),(-3.4,32),(-3.4,-32),(3.4,-32))],shadow)
+    for side in (-1,1):
+        art.box(at(0,side*22.8,-1),(7,8.8,8.7),h,jade)
+        art.box(at(0,side*18.42,-.61),(6.9,.61,7.63),h,steel)
+        beam(art,at(-3.6,side*18.65,5.18),at(-3.6,side*16.82,7.17),.53,jade)
+        # End the grass below the parapet, with the cut verge on the inside.
+        for i in range(-9,10):
+            u=i*5
+            def slope(x,y):
+                return at(x,side*y,-.35+7.56*min(1,(y-19)/10,(72-y)/25)*max(0,1-abs(x)/45))
+            for l,r in ((19,29),(29,47),(47,72)):
+                sheet(art,[slope(u,l),slope(u,r),slope(u+5,r),slope(u+5,l)],
+                      lin(0x77994D if i%2 else 0x688D48))
+        for n in range(-11,12):
+            u=n*8
+            # Separate sections of red and white rail over the turf.
+            for z in (.43,.73,1.03):
+                art.box(at(u,side*17.2,z),(8.02,.18,.22),h,white if (n//4)%2 else lin(0xCA3E31))
+            art.box(at(u,side*17.36,-.92),(.15,.22,2.13),h,steel)
+        for d in (4118,4145,4185,4235,4295):
+            mark,angle=site(k,d,side*11.4)
+            art.box(mark(0,0,-.09),(.24,3.34,1.18),angle,jade)
+            for n in (-1,0,1):
+                for z in (-1,1):
+                    beam(art,mark(-.14,n*.74+.21,.52),mark(-.14,n*.74-.21,.52+z*.29),.107,white)
+    # A track section label replaces the sponsor board at riding height.
+    letters={'H':(17,17,17,31,17,17,17),'A':(14,17,17,31,17,17,17),
+             'N':(17,25,25,21,19,19,17),'G':(14,17,16,23,17,17,14),'R':(30,17,17,30,20,18,17)}
+    for i,key in enumerate('HANGAR'):
+        for j,mask in enumerate(letters[key]):
+            for p in range(5):
+                if mask & 16>>p:
+                    art.box(at(-3.52,7.23-i*2.48-p*.42,9.78-j*.39),(.13,.43,.4),h,white)
+    for n in range(3):
+        for side in (-1,1):
+            for z in (-1,1):
+                y=side*(11+n*1.54)
+                beam(art,at(-3.61,y-.66,8.91),at(-3.61,y+.27,8.91+z*.94),.274,white)
+
+
 def scenery(k):
     art=Painted(k);sky=Painted(k,'peaks');atlas=pictured(k,'PaddockAtlas');boards=pictured(k,'CircuitBoards')
     metal,iron,white,red=map(lin,(0xACB1B3,0x4B5054,0xE9E8DF,0xB93A41))
@@ -255,10 +393,11 @@ def scenery(k):
         art.face([at(a,14,z-.32),at(b,14,zz-.32),at(b,14,zz+.12),at(a,14,z+.12)],(red,)*4)
         # Solid silver soffit and end cheeks make the folded roof readable from rider height.
         pts=[at(a,13.8,10.5),at(b,13.8,10.5),at(b,13.8,zz-.35),at(a,13.8,z-.35)]
-        art.face(pts,(lin(0x879498),lin(0xAEB9BE),white,metal));art.face(pts[::-1],(white,metal,metal,white))
+        sheet(art,pts,metal)
         for endpoint,top in ((a,z),(b,zz)):
+            if endpoint not in (-135,138):continue
             side=[at(endpoint,-13.9,10.4),at(endpoint,-13.9,top-1.5),at(endpoint,14,top),at(endpoint,14,10.4)]
-            art.face(side,(iron,metal,white,iron));art.face(side[::-1],(iron,white,metal,iron))
+            sheet(art,side,metal)
         beam(art,at(a,11,8.2),at(a,14,z),.27,iron)
         # Red coping, pale gutter and dark joints define the faceted fascia from below.
         beam(art,at(a,14.1,z-.41),at(b,14.1,zz-.41),.53,red)
@@ -312,7 +451,13 @@ def scenery(k):
             panel(at,[(a,-away*5,1.2),(b,-away*5,1.2),(b,away*4,8.1),(a,away*4,8.1)],2)
             art.box(at(a,away*4,0),(.22,.25,11.4),h,iron)
             beam(art,at(a,away*4,10.8),at(a,-away*6,12.5),.23,metal)
-            sheet(art,[at(a,-away*7,12.5),at(b,-away*7,12.5),at(b,away*5,11.2),at(a,away*5,11.2)],white)
+            for n in range(4):
+                # Four folded panels under the roof carry a dark front gutter.
+                lo=-7+n*3
+                z=12.48-.326*n
+                sheet(art,[at(a,away*lo,z),at(b,away*lo,z),at(b,away*(lo+3),z-.326),at(a,away*(lo+3),z-.326)],lin(0xB3C1CA))
+                art.box(at(a+4.5,away*lo,z-.2),(9.02,.31,.24),h,metal)
+            beam(art,at(a,away*4,10.9),at(b,away*-7,12.2),.16,iron)
             art.box(at(a+4.5,-away*7,12.01),(9.02,.18,.53),h,lin(0x1D3D55))
             art.box(at(a+4.5,-away*7,12.5),(9.02,.23,.18),h,white)
             art.box(at(a+4.5,-away*5,-.98),(9.02,.48,2.31),h,lin(0xCFD1D3))
@@ -323,11 +468,9 @@ def scenery(k):
             beam(art,at(a,away*3.97,8.45),at(a,-away*6,12.41),.17,white)
             beam(art,at(a,away*3.9,.23),at(b,away*3.9,8.21),.23,metal)
     for d,s,w in ((27,30,90),(1450,37,72),(3220,-43,126),(3600,38,90),(4800,-54,81)):stand(d,s,w)
-    at,h=site(k,1453,-25)
-    art.box(at(0,0,-.5),(55,13,6.9),h,metal)
-    for i in range(-27,27,9):
-        panel(at,[(i,6.54,1.5),(i+9,6.54,1.5),(i+9,6.54,6.3),(i,6.54,6.3)],1)
-        art.face([at(i,7.2,7.3),at(i+9,7.2,7.3),at(i+4.5,0,9.7)],(white,)*3)
+    clubhouse(k,art)
+    trackside_suites(k,art)
+    hangar(k,art)
     # Braking boards, gravel walls and screened marshal posts.
     for idx,d in enumerate((540,1380,3120,3260,3520,4580,4625,4670,4850,5480)):
         side=13 if idx%2 else -13;at,h=site(k,d,side)
@@ -337,7 +480,7 @@ def scenery(k):
             art.box(at(3,side*.46,0),(3.4,2.6,2.4),h,lin(0xD46A31));art.box(at(3,side*.46,2.4),(3.9,3.1,.25),h,iron)
     for d in range(0,5544,14):
         for side in (-1,1):
-            if side==-1 and (d<225 or d>5420):continue
+            if side==-1 and (d<225 or d>5420 or 1375<d<1524):continue
             at,h=site(k,d,side*(27 if 2800<d<4900 else 19))
             art.tube(at(0,0,-.55),.069,.058,3.85,iron,metal,6)
             for z in (1.24,2.15,3.05):beam(art,at(0,0,z),at(14,0,z+.015),.025,metal)
