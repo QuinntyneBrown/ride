@@ -54,7 +54,9 @@ def shore(d):
 def land(r,col,theme,bc):
     b=bc.Builder('BeachAndBluff','terrain');b.colours=[]
     def ground(d,v):
-        if v>0:return elevation(d)-.14-(elevation(d)-.38)*smooth(3,shore(d),v)-1.8*smooth(shore(d),shore(d)+26,v)
+        if v>0:
+            w=shore(d)
+            return elevation(d)-.14-(elevation(d)-.38)*smooth(3,w,v)-1.8*smooth(w,w+26,v)
         return elevation(d)-.14+12.5*smooth(59,110,-v)
     def height(x,y):
         _,i,_=r.tree.find((x,y,0));s=r.s[i];v=(y-s['y'])*math.cos(s['h'])-(x-s['x'])*math.sin(s['h'])
@@ -63,7 +65,7 @@ def land(r,col,theme,bc):
     previous=None
     for i in range(0,len(r.s),2):
         d=r.s[i]['d'];w=shore(d);row=[]
-        for v,c in ((-420,0xA49D83),(-105,0xA99977),(-83,0xB59774),(-60,0xD3B891),(-42,0xD7BC91),(-12,0xE3C99E),(-3,0xDDC399),(3,0xE0C395),(w*.69,0xE6C899),(w*.86,0xD5B486),(w,0xB39F87),(w+12,0xA19D90),(w+55,0x8F9F9B)):
+        for v,c in ((-420,0xA49D83),(-105,0xA99977),(-83,0xB59774),(-60,0xD3B891),(-42,0xD7BC91),(-12,0xE3C99E),(-3,0xDDC399),(3,0xE0C395),(w*.69,0xE6C899),(w*.86,0xD1A674),(w,0x799699),(w+12,0xA19D90),(w+55,0x8F9F9B)):
             x,y,_=r.at(i,v);row.append(((x,y,ground(d,v)),lin(c)))
         if previous:
             for j in range(len(row)-1):
@@ -191,7 +193,7 @@ def tower(k,art,huts,d,n):
     # Keep the long plank and post shadows close to the irregular sand.
     def footprint(u,v):
         x,y,_=at(u,v)
-        return x,y,k.height_at(x,y)+.048
+        return x,y,k.height_at(x,y)+.083
     shadow=lin(0xA97853)
     if shore(d)>28:
         art.face([footprint(u,v) for u,v in ((-2.94,1.27),(2.92,1.27),(.28,-5.71),(-4.96,-5.71))],(shadow,)*4)
@@ -205,7 +207,7 @@ def patrol(k,art):
     red,white,glass,dark,trim,orange=map(lin,(0xE5352B,0xFFEFD2,0x29475F,0x273237,0xACBABF,0xFBB82F))
     def sand(u,v):
         x,y,_=at(u,v)
-        return (x,y,k.height_at(x,y)+.067)
+        return (x,y,k.height_at(x,y)+.089)
     art.face([sand(u,v) for u,v in ((-3.23,-2.65),(2.83,-2.65),(3.15,1.15),(-2.82,1.22))],(lin(0x95694D),)*4)
     for sign in (-1,1):
         for i in range(7):
@@ -354,6 +356,176 @@ def veranda(k,art,d,base,sections):
         art.box(at(0,8.91,z),(width+4.537,.45,thick),h,colour)
 
 
+def breakers(k,ocean):
+    """Give just the breaking waves enough sections for short, moving crests."""
+    previous=None
+    for d in range(-72,9066,8):
+        row=[]
+        # In metres, from the wet margin out to the calmer water.
+        for v in (-1,0,1.1,2.2,3.3,4.4,5.5,6.6,7.7,8.8,10,11.4,12.8,14.2,15.6,17,18.5,20,23,28,37,49):
+            x,y,_=k.road.pos(d,shore(d)+v)
+            row.append(((x,y,.35),(d,v)))
+        row.append(((x,2600,.35),(d,2600-y+49)))
+        if previous:
+            for j in range(1,len(row)):
+                quad=(previous[j-1],row[j-1],row[j],previous[j])
+                picture(ocean,[pt for pt,uv in quad],[uv for pt,uv in quad])
+        previous=row
+
+
+def footbridge(k,art):
+    """Pedestrian helix and the stair landing above the Pacific Coast Highway."""
+    stone,concrete,steel,deck,asphalt,chalk,gold=map(lin,(0x92725A,0xC3BAA6,0x5A6469,0xE6DAC0,0x5D6062,0xEEE6D2,0xF4BC62))
+    p=k.road.pos
+    for d in range(4720,5439,16):
+        for near,far,z,c in ((-30,-53,.085,asphalt),(-30.8,-31,.136,chalk),
+                             (-52,-52.2,.136,chalk),(-41.23,-41.452,.139,gold),(-41.806,-42,.139,gold),
+                             (-36.136,-36.336,.14,chalk),(-47.31,-47.51,.14,chalk)):
+            l=4.2 if near==-36.136 or near==-47.31 else 16
+            art.face([p(d+x,y,z) for x,y in ((0,far),(l,far),(l,near),(0,near))],(c,)*4)
+        at,h=site(k,d,-29.7)
+        if d%32==0:
+            art.box(at(0,0,-.21),(.129,.103,1.105),h,steel)
+            beam(art,at(0,0,.68),p(d+32,-29.7,.68),.18,concrete)
+    at,h=site(k,5085,-19.58)
+    def section(a,b):
+        x,y,z,tx,ty=a;u,v,w,sx,sy=b
+        def a0(r,t):return at(x+r*tx,y+r*ty,z+t)
+        def a1(r,t):return at(u+r*sx,v+r*sy,w+t)
+        art.face((a0(-1.56,0),a1(-1.56,0),a1(1.56,0),a0(1.56,0)),(deck,)*4)
+        art.face((a0(-1.56,-.59),a0(1.56,-.59),a1(1.56,-.59),a1(-1.56,-.59)),(stone,)*4)
+        for side in (-1.56,1.56):
+            art.face((a0(side,0),a1(side,0),a1(side,-.59),a0(side,-.59)),(deck,deck,concrete,concrete))
+            for t,width in ((.09,.23),(.666,.04),(1.123,.082)):
+                beam(art,a0(side,t),a1(side,t),width,concrete if t<.1 else steel)
+            beam(art,a0(side,0),a0(side,1.122),.076,steel)
+            for j in [1,2,3,4]:
+                def between(d):
+                    return tuple(a+(b-a)*j/5 for a,b in zip(a0(side,d),a1(side,d)))
+                beam(art,between(.149),between(1.107),.027,steel)
+    def leg(x,y,z,a):
+        if z<1:return
+        art.box(at(x,y,-.89),(.513,1.771,z+.36),a,concrete)
+        art.box(at(x,y,z-1.023),(.69,2.874,.475),a,deck)
+    last=None
+    for i in range(49):
+        a=-math.tau*i/48;cs,sn=math.cos(a),math.sin(a);z=6.847*i/48
+        current=(6.881*cs,6.881*sn,z,cs,sn)
+        if last:section(last,current)
+        if i%6==0 and i<48:leg(current[0],current[1],z,h+a-math.pi/2)
+        last=current
+    for i in range(1,25):
+        y=-1.824*i
+        current=(6.881,y,6.847+.69*math.sin(i*math.pi/24),1,0)
+        section(last,current)
+        if i in (5,20,24):leg(6.881,y,current[2],h-math.pi/2)
+        last=current
+    # A short stair against the bluff joins the overlook.
+    for i in range(35):
+        art.box(at(6.881+.378*i,-45.39,6.383+i*.181),(.384,3.053,.61),h,deck)
+        for y in (-46.85,-43.95):
+            if i%4==0:art.box(at(6.881+.378*i,y,6.947+i*.181),(.109,.109,1.132),h,steel)
+    for y in (-46.85,-43.95):
+        beam(art,at(6.88,y,8.061),at(19.78,y,14.238),.105,steel)
+    art.box(at(19.931,-59.6,12.899),(3.031,31.73,.48),h,concrete)
+    for v in (-45,-51,-57,-62):
+        leg(19.941,v,13.474,h-math.pi/2)
+
+
+def palisades(k,art):
+    sand,clay,stone,grass,rail,trunk,pine=map(lin,(0xEAC495,0xC78153,0xAC7657,0x7D9955,0x7E5237,0x79513A,0x406248))
+    p=k.road.pos;last=None
+    for i in range(289):
+        d=4636+i*3.2
+        j=2.41*math.sin(i*.91)+1.6*math.cos(i*2.43)
+        v=-56.7+j;h=12.84+.36*math.sin(i*.337)
+        row=[p(d,v,-.63),p(d,v-4.7+j*.5,2.85+.54*j),p(d,v-9.2-j*.61,9+j*.62),
+             p(d,v-16.5,h),p(d,-89,h),p(d,-116,12.44)]
+        if last:
+            for a,t in enumerate((stone,clay,sand,grass,grass)):
+                c=t if i%5 else (clay if a<3 else grass)
+                art.face((last[a],last[a+1],row[a+1],row[a]),(c,t,t,c))
+        last=row
+        art.box(p(d,-76,12.076),(.14,.148,2.158),heading(d),rail)
+        for y in (13.464,14.17):beam(art,p(d,-76,y),p(d+3.2,-76,y),.125,rail)
+        if i%3!=1:continue
+        at,_=site(k,d,-78.92-j)
+        tall=12+6*math.sin(i)+2*j
+        top=at(j*.74,0,tall+12.71)
+        beam(art,at(0,0,11.832),top,.354,trunk)
+        for n in range(12):
+            a=n*2.4;r=2.23+.81*math.sin(n*5)
+            def leaf(l,v,z):
+                return top[0]+l*math.cos(a)-v*math.sin(a),top[1]+l*math.sin(a)+v*math.cos(a),top[2]+z
+            art.face((top,leaf(r*.5,.551,.335),leaf(r,0,-.34-n*.14),leaf(r*.5,-.551,.414)),(pine,grass,pine,grass))
+        if i%4==1:
+            art.tube(at(4.212,-7,11.6),.691,.37,7.31,trunk,trunk,7)
+            for v in (2,5,9):
+                art.tube(at(v,-7,16.69),.54,3.63,2.566,pine,pine,7)
+                art.tube(at(v,-7,19.256),3.63,.12,1.63,pine,grass,7,cap=grass)
+
+
+def date_palms(k,art):
+    """Broad crowns and a broken centre line of old petioles."""
+    bark,gold,dark,lit,leaf=map(lin,(0x87664A,0xB69464,0x46522D,0xB7BF6A,0x778C4A))
+    for d,v,h,slope in ((84,-7.26,10.7,-.64),(99,-9.97,9.1,-1.28),(157,-6.44,12.11,.85),
+                       (1879,-9.13,10.85,.48),(1901,-7.9,9.24,-1.7),(3191,-8.41,11,-1.5),
+                       (3218,-7.38,10.3,.57),(3245,-9.35,8.01,-.86),(3261,-9.54,12,.92),
+                       (5067,-9.52,8.66,.93),(5081,-8.91,12.1,-1.24),(5107,-8.31,10.31,-.74),
+                       (5128,-13.2,13.2,1.57),(8504,-7.05,12.4,-1.24),(8531,-13.6,10,.74),
+                       (8814,-8.9,9.83,1.05)):
+        at,_=site(k,d,v)
+        for i in range(16):
+            r=i/16;q=(i+1)/16
+            beam(art,at(slope*r*r,0,h*r-.214),at(slope*q*q,0,h*q),.498-.167*r,bark if i%3 else gold)
+            art.tube(at(slope*q*q,0,h*q-.211),.316-.082*q,.205-.064*q,.165,gold,bark,7)
+        art.tube(at(slope,0,h-.926),.603,.747,1.148,bark,dark,8)
+        def tip(a,r,w,z):
+            return at(slope+r*math.cos(a)-w*math.sin(a),r*math.sin(a)+w*math.cos(a),z+h)
+        for j in range(23):
+            a=j*2.4+j*.044
+            bend=1.06-.053*j; length=3.07+.573*math.cos(j)
+            def frond(t,w):
+                return tip(a,t*length,w,2.064*math.sin(t*2.63)*bend+t*t*(1.7-j*.18))
+            for i in range(6):
+                t=i/6;w=.35*math.sin(t*2.05)+.11
+                for sign in (-1,1):
+                    art.face((frond(t,0),frond(t+.165,0),frond(t+.305,w*sign),frond(t+.17,w*.866*sign)),
+                             (dark,leaf,lit if sign>0 else leaf,leaf))
+        # Trunk and crown shade fall away from the seaward light.
+        def on_sand(u,v):
+            x,y,_=at(u,v)
+            return x,y,k.height_at(x,y)+.034
+        shade=lin(0xB69473)
+        art.face([on_sand(u,y) for u,y in ((-.252,0),(.25,0),(-3.83,-8.83),(-4.325,-8.83))],(shade,)*4)
+        for j in range(9):
+            a=j*math.tau/9
+            art.face((on_sand(-4.05,-8.85),on_sand(-4+2.3*math.cos(a),-9+2.3*math.sin(a)),
+                      on_sand(-4+3.81*math.cos(a+.36),-9.21+3.63*math.sin(a+.36))),(shade,)*3)
+
+
+def malibu(pier):
+    """From the bay, the mountain foothills narrow into blue headlands."""
+    for depth in (0,1):
+        previous=None
+        for i in range(105):
+            x=9450+depth*299+127*math.cos(i*.172)+34*math.sin(i*.52)
+            y=-420+27*i
+            lift=(1-smooth(1080,2400,y))*(1-.246*depth)
+            z=7+lift*(129+depth*94+39*math.sin(i*.426)+23*math.sin(i*.91)+14*math.cos(i*2.271))
+            row=((x,y,-3),(x+14,y,z*.417),(x+18,y,z))
+            if previous:
+                base=lin(0xCFC3AF if depth==0 else 0xB9B7B7)
+                ridge=lin(0x948F9F if depth==0 else 0xACA5B0)
+                side=lin(0xC2B1AB if i%4 else 0xA9A2AB)
+                pier.face((previous[0],row[0],row[1],previous[1]),(base,base,side,side))
+                pier.face((previous[1],row[1],row[2],previous[2]),(side,side,ridge,ridge))
+            previous=row
+            if depth or i%5==0 or y>1500:continue
+            for j in range(4):
+                pier.box((x-5-j*3,y+j*6,1.06+(i+j)%4*3.71),(8,6,4.872+i%3),0,lin(0xE5D8C6))
+
+
 def beach_open(d):
     return any(a<=d<=b for a,b in ((-4,170),(1812,1940),(3140,3320),(4960,5220),(8380,8910)))
 
@@ -370,7 +542,7 @@ def scenery(k):
             if side>0 and k.rng.random()<.87:continue
             v=side*k.rng.uniform(11,31);at,_=site(k,d,v);z=k.height_at(*at(0,0)[:2])-at(0,0)[2]
             tall=k.rng.uniform(9,19);j=k.rng.randrange(3);wide=tall*(.37 if j<2 else .62)
-            if v>0 and beach_open(d):continue
+            if (v>0 and beach_open(d)) or 5060<d<5141 or 4700<d<5396 and v<-22:continue
             panel(palms[j],[at(.32*u,u,z+h) for u,h in ((-wide/2,0),(wide/2,0),(wide/2,tall),(-wide/2,tall))])
             # Follow the terrain. A level shadow cast from the upper bluff can float above the sand.
             if v<0:
@@ -378,7 +550,7 @@ def scenery(k):
     # Fan palms have tapering ringed trunks and overlapping pleated leaf blades.
     for d in range(-10,8910,27):
         v=-k.rng.uniform(5.5,22) if d%4 else k.rng.uniform(8,15)
-        if v>0 and beach_open(d):continue
+        if (v>0 and beach_open(d)) or 5060<d<5141 or 4700<d<5396 and v<-22:continue
         at,_=site(k,d,v);tall=k.rng.uniform(10,17);lean=k.rng.uniform(-1.4,1.4)
         for j in range(4):
             a=j/4;b=(j+1)/4
@@ -399,14 +571,15 @@ def scenery(k):
         z=142+75*math.sin(i*.24)+37*math.sin(i*.66)+18*math.cos(i*1.45)
         row=((x,y,-5),(x,y,z),(x+27,y-52,z+17))
         if previous:
-            pier.face((previous[0],row[0],row[1],previous[1]),(lin(0xB4A993),lin(0xB4A993),lin(0x928D85),lin(0xA4988E)))
-            pier.face((previous[1],row[1],row[2],previous[2]),(lin(0xA4988E),)*4)
+            pier.face((previous[0],row[0],row[1],previous[1]),(lin(0xCBC2B4),lin(0xCBC2B4),lin(0x8088A0),lin(0xA19AAF)))
+            pier.face((previous[1],row[1],row[2],previous[2]),(lin(0xA19AAF),)*4)
         previous=row
     for d in range(-20,8910,5):
         at,_=site(k,d);v=k.rng.choice((-1,1))*k.rng.uniform(2.22,2.6)
         tone=lin(k.rng.choice((0xD9C6A1,0xD2BD9A,0xE3CCAA)))
         art.face((at(-1.6,v,.149),at(.5,v-.19,.149),at(1.7,v,.149),at(.6,v+.15,.149)),(tone,)*4)
     for d in range(22,8950,68):
+        if 4680<d<5450:continue
         at,h=site(k,d,-k.rng.uniform(38,68));w=k.rng.uniform(10,24);t=k.rng.uniform(4,13)
         art.box(at(0,0,0),(w,10,t),h,lin(k.rng.choice((0xD1B594,0xDBB9A2,0xE2CCB6,0xB7B7AE))))
         art.box(at(0,0,t),(w+1,11,.42),h,white)
@@ -422,29 +595,23 @@ def scenery(k):
     for i,d in enumerate((132,630,1210,1882,2500,3376,4120,5104,6200,7430,8360)):
         tower(k,art,huts,d,i)
     patrol(k,art)
-    for d,v in ((84,10.62),(168,14),(1518,12),(1845,9.77),(3062,12),(3193,9.29),
+    for d,v in ((84,10.62),(1906,16.81),(168,14),(1518,12),(1845,9.77),(3062,12),(3193,9.29),
                 (3305,9.87),(5021,13),(6690,11),(7812,10),(8432,10)):
         restore(k,art,d,v)
     for d,v,c in ((102,20,0x218A83),(1940,23,0x5BA9C9),(2680,17,0xDA6546),(3650,21,0x188979),
                   (5094,26,0x4384BE),(6935,15,0x1C9897),(8003,21,0xD85F41),(8512,17,0x2179BF)):
         beach_club(k,art,d,v,c)
-    for d in range(-64,9070,12):
-        q,_=site(k,d);next_q,_=site(k,d+12)
-        a=shore(d);b=shore(d+12)
-        l=q(0,a,-elevation(d)+.35);r=next_q(0,b,-elevation(d+12)+.35)
-        vs=[l,r,(r[0],2600,.35),(l[0],2600,.35)]
-        picture(ocean,vs,((d,0),(d+12,0),(d+12,2600-b),(d,2600-a)))
-    for d in range(-40,8930,9):
-        for j in range(3):
-            v=shore(d)+j*8+3*math.sin(d/29+j*1.3);q,_=site(k,d,v)
-            pts=[q(u,vv,-elevation(d)+.53+j*.035) for u,vv in ((0,0),(9,1.1),(9,2.0),(4,1.9),(0,.8))]
-            art.face(pts,(lin(0xD3DBCB),)*5)
+    date_palms(k,art)
+    malibu(pier)
+    breakers(k,ocean)
+    palisades(k,art)
+    footbridge(k,art)
     # Umbrellas and towels sit back from the riding line, with shadows on the sand.
     for d in range(32,8810,67):
         if beach_open(d):continue
         v=k.rng.uniform(8,24);q,_=site(k,d,v);base=k.height_at(*q(0,0)[:2])-q(0,0)[2]
         art.tube(q(0,0,base),.036,.032,1.92,wood,wood,6)
-        shade=lin(k.rng.choice((0xC56851,0xC9A04C,0x699B97,0x6398AE)))
+        shade=lin(k.rng.choice((0xD85748,0xD9AB36,0x238D82,0x4286BB)))
         for j in range(10):
             a=j*math.tau/10;b=(j+1)*math.tau/10;c=shade if j%2 else white
             vs=(q(0,0,base+2.13),q(1.42*math.cos(a),1.42*math.sin(a),base+1.56),q(1.42*math.cos(b),1.42*math.sin(b),base+1.56))

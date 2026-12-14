@@ -19,9 +19,20 @@ import {
   TextureLoader,
   TorusGeometry,
   type Texture,
-  type Vector3,
+  Vector3,
 } from 'three/webgpu';
-import { mix, sin, smoothstep, uniform, uv, vec3 } from 'three/tsl';
+import {
+  cameraPosition,
+  modelScale,
+  mix,
+  positionLocal,
+  positionWorld,
+  sin,
+  smoothstep,
+  uniform,
+  uv,
+  vec3,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
 const ASSETS = [
@@ -41,13 +52,17 @@ const ASSETS = [
 const printed = () => new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.4 });
 const station = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
+// Metres seaward of the route, shared with the sand profile in santamonica.py.
+const shore = (d: number) =>
+  41 + 11 * Math.sin(d / 277) - 18 * Math.exp(-(((d - 3260) / 145) ** 2));
+
 const VIEWS = [
   [80, 110, -3.8, 1.45],
   [1860, 1882, -12, 3.3],
-  [3210, 3245, -39, 0.2],
-  [5060, 5090, 9, 6],
+  [3210, 3238, -24, -0.326],
+  [5060, 5092, 12.76, 4.175],
   [8490, 8790, -81, 20],
-  [8800, 8830, 0, 9.4],
+  [8800, 8830, 0, 5.3],
 ];
 
 export class PacificPark {
@@ -93,13 +108,20 @@ export class PacificPark {
   private readonly dummy = new Object3D();
   private readonly rider = station();
   private readonly people = [printed(), printed(), printed()];
-  private readonly beachgoers: Mesh[] = [];
+  private readonly racks: { d: number; base: Group; display: Group }[] = [];
+  private readonly up = new Vector3(0, 1, 0);
+  private readonly axis = new Vector3();
+  private readonly skaters = [this.makeSkater(), this.makeSkater()];
+  private readonly paddler = this.makeBoard();
+  private readonly flock = [this.makeGull(), this.makeGull(), this.makeGull()];
   private readonly sampled = station();
   private readonly reads = {
     santamonicaStation: 0,
     crankAngle: 0,
     flagTip: 0,
     skaterStride: 0,
+    heelHeight: 0,
+    paddleDepth: 0,
     gondolaRise: 0,
     coasterTravel: 0,
   };
@@ -143,19 +165,40 @@ export class PacificPark {
       }
       material.map = texture;
     }
-    const offshore = uv().y.oneMinus();
-    const swell = sin(
-      offshore
-        .mul(0.74)
-        .add(sin(uv().x.mul(0.16)))
-        .sub(this.clock.mul(1.25)),
+    // Only the first 49 metres of water have a dense wave grid. The same
+    // phase anchors the board in the swell as the crests run up the beach.
+    const x = uv().x,
+      offshore = uv().y.oneMinus(),
+      t = this.clock;
+    const phase = offshore
+      .mul(0.727)
+      .add(t.mul(1.612))
+      .add(sin(x.mul(0.144)).mul(0.775));
+    const swell = sin(phase);
+    const shallows = smoothstep(14, 36, offshore).oneMinus();
+    const surge = smoothstep(-1, 3, offshore);
+    const chop = sin(x.mul(2.11).add(offshore.mul(4.53)).add(t.mul(1.24))).add(
+      sin(x.mul(5.32).sub(offshore.mul(1.749)).sub(t.mul(2.91))),
     );
-    const foam = smoothstep(0.79, 0.99, swell).mul(smoothstep(1, 32, offshore).oneMinus());
-    this.materials.PacificWater.colorNode = mix(
-      mix(vec3(0.19, 0.45, 0.48), vec3(0.08, 0.29, 0.38), smoothstep(0, 52, offshore)),
-      vec3(0.83, 0.88, 0.8),
-      foam,
+    const cap = smoothstep(0.68, 0.97, swell.add(chop.mul(0.091)));
+    const ripple = sin(x.mul(0.28).add(offshore.mul(2.84)).sub(t.mul(0.868))).mul(0.038);
+    this.materials.PacificWater.positionNode = positionLocal.add(
+      vec3(0, swell.mul(0.138).add(cap.mul(0.146)).mul(shallows).mul(surge).div(modelScale.y), 0),
     );
+    const depth = smoothstep(1, 65, offshore);
+    const deep = mix(vec3(0.11, 0.47, 0.477), vec3(0.048, 0.196, 0.341), depth);
+    const face = deep
+      .add(vec3(0.04, 0.135, 0.114).mul(swell.mul(shallows)))
+      .add(ripple)
+      .add(chop.mul(0.011));
+    const foam = cap.mul(0.905).add(chop.mul(0.029)).mul(shallows).max(surge.oneMinus().mul(0.87));
+    const eye = positionWorld.sub(cameraPosition);
+    const reflection = eye.xz.normalize().dot(vec3(...this.course.file.sun).xz.normalize());
+    const glitter = smoothstep(0.958, 1, reflection)
+      .mul(smoothstep(0.26, 1.86, chop.add(swell.mul(0.2))))
+      .mul(0.84);
+    const blue = mix(face, vec3(1, 0.715, 0.348), glitter);
+    this.materials.PacificWater.colorNode = mix(blue, vec3(0.932, 0.962, 0.937), foam);
     this.wheel.position.set(...park.wheelCentre);
     this.root.add(this.wheel);
     this.wheel.rotation.y = Math.PI / 2;
@@ -171,11 +214,7 @@ export class PacificPark {
       this.roofs.setColorAt(i, tint);
     }
     this.root.add(this.train);
-    for (let i = 0; i < 6; i++) {
-      const m = new Mesh(this.card, this.people[i % 3]!);
-      this.root.add(m);
-      this.beachgoers.push(m);
-    }
+    this.rentals();
     for (const m of [this.spokes, this.cabins, this.roofs, this.train]) m.frustumCulled = false;
     this.makeFlag();
     this.batchParts();
@@ -415,6 +454,305 @@ export class PacificPark {
     }
   }
 
+  // Aim a link along its long axis between two moving joints.
+  private link(node: Group, x: number, y: number, z: number, bx: number, by: number, bz: number) {
+    const axis = this.axis.set(bx - x, by - y, bz - z);
+    node.scale.y = 0.5 * axis.length() + 0.015;
+    node.position.set((x + bx) / 2, (y + by) / 2, (z + bz) / 2);
+    node.quaternion.setFromUnitVectors(this.up, axis.normalize());
+  }
+
+  private makeSkater() {
+    const body = new Group(),
+      torso = new Group();
+    this.actors.add(body);
+    body.add(torso);
+    const skin = 0xbc7248,
+      hair = 0x372018,
+      tee = 0xffb521,
+      shorts = 0x1f5b6e,
+      boot = 0xfbefe1;
+    this.part(torso, shorts, 0, 0.031, 0, 0.232, 0.136, 0.164);
+    this.part(torso, tee, 0, 0.295, 0.032, 0.207, 0.278, 0.141);
+    this.part(torso, skin, 0, 0.646, 0.058, 0.112, 0.152, 0.121);
+    this.part(torso, hair, 0, 0.678, -0.011, 0.131, 0.156, 0.122);
+    this.part(torso, hair, 0.018, 0.654, -0.174, 0.088, 0.076, 0.159);
+    this.part(torso, 0x2b5a6f, 0, 0.728, 0.066, 0.149, 0.119, 0.152);
+    this.part(torso, tee, 0, 0.771, 0.066, 0.15, 0.052, 0.161);
+    this.part(torso, 0x392035, 0, 0.676, 0.163, 0.129, 0.038, 0.035);
+    this.part(torso, skin, 0, 0.635, 0.176, 0.029, 0.031, 0.021);
+    const shade = this.part(body, 0x82705c, 0, 0.009, -0.018, 0.253, 0.009, 0.389);
+    const legs = [-1, 1].map((sign) => {
+      const arm = new Group(),
+        skate = new Group();
+      torso.add(arm);
+      arm.position.set(0.213 * sign, 0.453, 0.015);
+      this.part(arm, skin, 0.046 * sign, -0.141, -0.016, 0.061, 0.167, 0.066);
+      this.part(arm, tee, 0.037 * sign, -0.056, -0.012, 0.077, 0.103, 0.077);
+      this.part(arm, skin, 0.069 * sign, -0.34, 0.075, 0.057, 0.158, 0.051).rotation.x = -0.703;
+      this.part(arm, skin, 0.064 * sign, -0.44, 0.166, 0.044, 0.046, 0.059);
+      body.add(skate);
+      this.part(skate, boot, 0, 0.131, -0.047, 0.067, 0.089, 0.083);
+      this.part(skate, boot, 0, 0.106, 0.034, 0.071, 0.054, 0.129);
+      this.part(skate, shorts, 0, 0.076, 0, 0.108, 0.042, 0.261, this.box);
+      this.part(skate, tee, 0, 0.039, 0.134, 0.033, 0.036, 0.028);
+      for (const x of [-0.057, 0.057])
+        for (const z of [-0.089, 0.089]) {
+          this.part(skate, 0xff7764, x, 0.038, z, 0.022, 0.039, 0.039);
+          this.part(skate, hair, x * 1.35, 0.038, z, 0.006, 0.019, 0.019);
+        }
+      return {
+        sign,
+        skate,
+        arm,
+        thigh: this.part(body, shorts, 0, 0, 0, 0.092, 1, 0.094),
+        shin: this.part(body, skin, 0, 0, 0, 0.067, 1, 0.068),
+      };
+    });
+    return { body, torso, legs, shade };
+  }
+
+  private skating(metres: number, time: number) {
+    const phase = 5070.5 + (30 - time) * 2.68;
+    const step = time * 3.893;
+    for (const [i, { body, torso, legs, shade }] of this.skaters.entries()) {
+      const d = phase + 427 * (Math.floor((metres - phase + 64) / 427) + i);
+      body.visible = d >= -30 && d <= 8875 && d - metres < 364;
+      if (!body.visible) continue;
+      const p = this.course.place(d, -4.071, this.sampled);
+      body.position.set(p.x, p.y - 0.026, p.z);
+      body.rotation.y = p.heading;
+      const sway = Math.sin(step);
+      const hipX = sway * 0.109,
+        hipY = 0.933 - 0.049 * sway * sway;
+      torso.position.set(hipX, hipY, 0);
+      torso.rotation.set(0.205, -0.205 * sway, -0.179 * sway);
+      shade.position.x = hipX;
+      this.reads.skaterStride = torso.rotation.z;
+      for (const { sign, skate, arm, thigh, shin } of legs) {
+        const push = sign * Math.cos(step),
+          recovery = Math.max(0, -sign * sway);
+        const high = 0.172 * recovery * recovery;
+        skate.position.set(
+          sign * (0.148 + 0.249 * recovery),
+          high,
+          push * 0.208 - 0.145 * recovery,
+        );
+        skate.rotation.set(-high * 1.86, sign * (0.094 + recovery * 0.359), 0);
+        arm.rotation.set(0.297 + push * 0.851, 0, 0.224 * sign);
+        const { x, y, z } = skate.position;
+        const cx = hipX + 0.122 * sign;
+        const kneeX = (cx + x) / 2,
+          kneeY = 0.5 * (hipY + y + 0.171);
+        const kneeZ =
+          z * 0.5 +
+          Math.sqrt(
+            Math.max(0.002, 0.393 ** 2 - ((cx - x) ** 2 + (hipY - y - 0.164) ** 2 + z * z) * 0.25),
+          );
+        this.link(thigh, cx, hipY, 0, kneeX, kneeY, kneeZ);
+        this.link(shin, kneeX, kneeY, kneeZ, x, y + 0.143, z - 0.033);
+        if (sign === 1) this.reads.heelHeight = y - legs[0]!.skate.position.y;
+      }
+    }
+  }
+  private makeBoard() {
+    const board = new Group(),
+      torso = new Group();
+    this.actors.add(board);
+    board.add(torso);
+    const ivory = 0xffffeb,
+      teal = 0x15b9b2,
+      skin = 0xdb9362,
+      hair = 0x3b231e,
+      dark = 0x183855;
+    this.part(board, 0xff7146, 0, 0, 0, 0.457, 0.142, 1.926);
+    this.part(board, ivory, 0, 0.064, 0, 0.421, 0.101, 1.864);
+    this.part(board, teal, 0, 0.108, -0.22, 0.4, 0.061, 0.922);
+    this.part(board, 0xffbe27, 0, 0.117, 1.185, 0.065, 0.028, 0.548);
+    for (const sign of [-1, 1]) {
+      this.part(board, skin, 0.161 * sign, 0.223, 0.033 * sign, 0.075, 0.051, 0.152);
+      this.part(
+        board,
+        skin,
+        0.161 * sign,
+        0.438,
+        0.081 + 0.034 * sign,
+        0.069,
+        0.249,
+        0.077,
+      ).rotation.x = 0.247;
+      this.part(
+        board,
+        dark,
+        0.154 * sign,
+        0.802,
+        0.012 + 0.034 * sign,
+        0.113,
+        0.269,
+        0.119,
+      ).rotation.x = -0.365;
+      this.part(board, ivory, sign * 0.478, 0.009, -1.483, 0.081, 0.029, 0.736).rotation.y =
+        -0.276 * sign;
+    }
+    this.part(board, dark, 0, 0.942, -0.071, 0.223, 0.164, 0.155);
+    this.part(torso, teal, 0, 0.255, 0, 0.265, 0.313, 0.181);
+    this.part(torso, ivory, 0, 0.396, 0.043, 0.277, 0.046, 0.143);
+    this.part(torso, skin, 0, 0.665, 0.04, 0.135, 0.17, 0.142);
+    this.part(torso, hair, 0, 0.731, -0.029, 0.156, 0.147, 0.129);
+    this.part(torso, 0xfb6431, 0, 0.777, 0.048, 0.164, 0.098, 0.182);
+    this.part(torso, 0xfb6431, 0, 0.751, 0.216, 0.16, 0.027, 0.101);
+    const blade = this.part(board, 0xffa31d, 0, 0, 0, 0.119, 1, 0.063);
+    const shaft = this.part(board, dark, 0, 0, 0, 0.024, 1, 0.024);
+    const arms = [-1, 1].map((sign) => ({
+      shoulder: new Vector3(0.226 * sign, 0.431, 0.032),
+      hand: this.part(board, skin, 0, 0, 0, 0.058, 0.067, 0.061),
+      upper: this.part(board, skin, 0, 0, 0, 0.076, 1, 0.073),
+      lower: this.part(board, skin, 0, 0, 0, 0.059, 1, 0.056),
+    }));
+    return { board, torso, arms, blade, shaft };
+  }
+
+  private paddle(metres: number, time: number) {
+    const { board, torso, arms, blade, shaft } = this.paddler;
+    board.visible = Math.abs(metres - 3210) < 238;
+    if (!board.visible) return;
+    // A continuous oval outside the wash. Keep both the heading and the
+    // turn at either end tangent to the changing shoreline.
+    const a = (time - 30) * 0.043,
+      d = 3227 - 55 * Math.sin(a);
+    const offshore = 11.324 + 28 * (1 - Math.cos(a));
+    const p = this.course.place(d, -shore(d) - offshore, this.sampled);
+    const next = d - 55 * Math.sin(a + 0.012) + 55 * Math.sin(a);
+    const q = this.course.place(
+      next,
+      -shore(next) - 11.324 - 28 * (1 - Math.cos(a + 0.012)),
+      this.rider,
+    );
+    const wave = Math.sin(offshore * 0.727 + time * 1.612 + Math.sin(d * 0.144) * 0.775);
+    const fade = Math.max(0, Math.min(1, (36 - offshore) / 22));
+    const lift = fade * (0.138 * wave + 0.146 * Math.max(0, (wave - 0.68) / 0.32));
+    board.position.set(p.x, 0.39 + lift, p.z);
+    board.rotation.set(
+      0.058 * wave * fade,
+      Math.atan2(q.x - p.x, q.z - p.z),
+      0.023 * Math.sin(time * 3.21),
+      'YXZ',
+    );
+
+    // The top hand reaches across the board. The blade enters ahead of
+    // the rider, exits beside the foot and turns flat on the recovery.
+    const stroke = time * 3.014,
+      pull = Math.sin(stroke),
+      reach = Math.cos(stroke);
+    torso.position.set(0, 0.938, -0.075);
+    torso.rotation.x = 0.289 + 0.171 * reach + 0.116 * pull;
+    torso.rotation.y = -0.372 * reach;
+    torso.updateMatrix();
+    const x = 0.115 + 0.057 * reach,
+      y = 1.621 - 0.178 * pull,
+      z = 0.397 + 0.135 * reach;
+    const dx = 0.438 + 0.141 * (1 - pull),
+      dz = 0.172 + 0.752 * reach;
+    const dy = -Math.sqrt(1.891 ** 2 - dx * dx - dz * dz);
+    this.link(shaft, x, y, z, x + 0.88 * dx, y + 0.88 * dy, z + 0.88 * dz);
+    this.link(blade, x + 0.78 * dx, y + 0.78 * dy, z + 0.78 * dz, x + dx, y + dy, z + dz);
+    blade.rotateY(0.955 * Math.max(0, -pull));
+    this.reads.paddleDepth = board.position.y + y + dy;
+    for (const [i, { shoulder, hand, upper, lower }] of arms.entries()) {
+      const start = this.axis.copy(shoulder).applyMatrix4(torso.matrix);
+      const sx = start.x,
+        sy = start.y,
+        sz = start.z;
+      const t = i ? 0.331 : 0.008;
+      const hx = x + t * dx,
+        hy = y + t * dy,
+        hz = z + t * dz;
+      hand.position.set(hx, hy, hz);
+      const ex = 0.5 * (sx + hx) + (i ? 0.136 : -0.115);
+      const ey = 0.5 * (sy + hy) + (i ? -0.083 : 0.134);
+      const ez = 0.5 * (sz + hz) - 0.078;
+      this.link(upper, sx, sy, sz, ex, ey, ez);
+      this.link(lower, ex, ey, ez, hx, hy, hz);
+    }
+  }
+
+  private makeGull() {
+    const bird = new Group();
+    this.actors.add(bird);
+    const white = 0xf7f4df,
+      grey = 0x8a95a4,
+      black = 0x1b2430;
+    this.part(bird, white, 0, 0, 0, 0.122, 0.115, 0.368);
+    this.part(bird, white, 0, 0.094, 0.275, 0.079, 0.076, 0.122);
+    this.part(bird, 0xfac045, 0, 0.082, 0.409, 0.027, 0.024, 0.088);
+    this.part(bird, grey, 0, 0.058, -0.269, 0.142, 0.023, 0.198);
+    const wings = [-1, 1].map((sign) => {
+      const wing = new Group(),
+        tip = new Group();
+      wing.position.set(sign * 0.057, 0.069, 0.038);
+      wing.add(tip);
+      bird.add(wing);
+      tip.position.set(sign * 0.421, 0.063, 0.043);
+      this.part(wing, grey, 0.223 * sign, 0.032, 0.023, 0.287, 0.047, 0.164).rotation.z =
+        sign * 0.135;
+      this.part(tip, grey, 0.146 * sign, 0, -0.065, 0.214, 0.027, 0.123).rotation.y = 0.365 * sign;
+      this.part(tip, black, 0.331 * sign, 0, -0.141, 0.167, 0.026, 0.077).rotation.y = 0.478 * sign;
+      return { sign, wing, tip };
+    });
+    return { bird, wings };
+  }
+
+  private gulls(metres: number, time: number) {
+    const beach = Math.round((metres - 3210) / 426) * 426 + 3210;
+    for (const [i, { bird, wings }] of this.flock.entries()) {
+      bird.visible = Math.abs(metres - beach) < 173;
+      if (!bird.visible) continue;
+      const a = time * 0.328 + i * 0.361;
+      const d = beach + 35 + 14 * Math.cos(a) + i * 2.82;
+      const p = this.course.place(d, -28 - 18 * Math.sin(a) - i * 1.71, this.sampled);
+      bird.position.set(p.x, 6.751 + Math.sin(a * 2) + i * 0.717, p.z);
+      bird.rotation.set(
+        0.145 * Math.sin(2 * a),
+        p.heading + Math.atan2(-18 * Math.cos(a), 14 * Math.sin(a)),
+        0.312,
+      );
+      for (const { sign, wing, tip } of wings) {
+        const beat = time * 9.91 + i * 1.667;
+        const flap = Math.max(0, Math.sin(a * 1.81));
+        wing.rotation.z = sign * (0.193 + 0.476 * flap * Math.sin(beat));
+        tip.rotation.z = sign * (-0.495 + 0.633 * flap * Math.sin(beat - 0.93));
+      }
+    }
+  }
+
+  private rentals() {
+    // Use the original painted activity cards on the rental boards.
+    for (const d of [104, 648, 1824, 3339, 5016, 5711, 7820, 8416]) {
+      const place = this.course.place(d, 7.818, this.sampled);
+      const base = new Group();
+      base.position.set(place.x, place.y - 0.132, place.z);
+      base.rotation.y = place.heading - 0.761;
+      this.actors.add(base);
+      const display = new Group();
+      display.position.copy(base.position);
+      display.rotation.copy(base.rotation);
+      this.root.add(display);
+      this.racks.push({ d, base, display });
+      for (const x of [-2.391, 2.391]) {
+        this.part(base, 0x62554a, x, 1.118, 0, 0.142, 2.837, 0.137, this.box);
+        this.part(base, 0xfe9930, x, 2.535, 0, 0.169, 0.164, 0.169, this.box);
+      }
+      this.part(base, 0x277d93, 0, 1.337, 0, 4.862, 1.788, 0.127, this.box);
+      this.part(base, 0xf9b24d, 0, 2.206, 0, 4.888, 0.14, 0.18, this.box);
+      for (const [i, face] of this.people.entries()) {
+        const image = new Mesh(this.card, face);
+        image.scale.set(1.458, 1.371, 1);
+        image.position.set((i - 1) * 1.552, 1.314, 0.081);
+        display.add(image);
+      }
+    }
+  }
+
   private pose(
     mesh: InstancedMesh,
     i: number,
@@ -484,29 +822,12 @@ export class PacificPark {
         m.instanceMatrix.needsUpdate = true;
     }
     this.promenade(metres, time);
+    this.paddle(metres, time);
+    this.gulls(metres, time);
+    this.skating(metres, time);
+    for (const { d, base, display } of this.racks)
+      base.visible = display.visible = d - metres > -32 && d - metres < 172;
     this.drawVisitors();
-    const rider = this.course.place(metres, 0, this.rider);
-    for (const [i, m] of this.beachgoers.entries()) {
-      const kind = i % 3,
-        interval = 177;
-      const base = Math.floor((metres - 6) / interval) + Math.floor(i / 3);
-      const d = base * interval + kind * 9 + 7 * Math.sin(time * 0.19 + base);
-      const left = kind === 2 ? -(47 + 14 * Math.sin(d / 277)) : kind === 1 ? 7.4 : -4.1;
-      const pt = this.course.place(d, left, this.sampled);
-      const height = kind === 2 ? 1.07 : 1.82;
-      m.position.set(
-        pt.x,
-        kind === 2 ? 0.75 + height * 0.5 + 0.13 * Math.sin(time + d) : pt.y + height * 0.5 + 0.08,
-        pt.z,
-      );
-      m.rotation.set(
-        0,
-        Math.atan2(rider.x - pt.x, rider.z - pt.z),
-        kind === 0 ? 0.055 * Math.sin(time * 3 + i) : 0,
-      );
-      m.scale.set(kind === 1 ? 2.1 : kind === 2 ? 2.25 : 1.16, height, 1);
-      if (!i) this.reads.skaterStride = m.rotation.z;
-    }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     const view = VIEWS.find((v) => Math.abs(metres - v[0]!) < 55);

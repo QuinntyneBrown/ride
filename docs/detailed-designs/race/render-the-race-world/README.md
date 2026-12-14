@@ -2250,14 +2250,16 @@ The 8.85 km beach course follows an undulating concrete ribbon north to one fixe
 | --- | --- | --- |
 | Marvin Braude beach path, 0.08 km | Real 01, 02, 11 and 12. Games 01 and 04. | A striped crossing and a line of low bollards separate the walkers from a cyclist on a beach cruiser. The broken yellow stripe bends between low dunes and fan palms. |
 | Lifeguard tower, 1.86 km | Real 03, 04, 09 and 11. Games 01 and 02. | A flag streams above a blue timber hut with sloping windows, numbered rails, a long ramp and a rescue board. A red pickup sits in the sand beyond its cross-braced legs. |
-| Pacific breakers, 3.21 km | Real 06, 08, 10 and 11. Games 01 and 02. | A bend reveals parallel foamy breakers, wet sand and a surfer waiting beyond the break. A low western sun casts a warm reflection on the water. |
-| Palisades palms, 5.06 km | Real 01, 02, 11, 12 and 14. Games 03 and 04. | Slender fan palms line the bluff beyond raised beach houses. A skater and a cruiser travel along the path edge while shadows stretch across the concrete. |
+| Pacific breakers, 3.21 km | Real 06, 08, 10 and 11. Games 01 and 02. | Staggered foam lines break over the edge of the wet sand. A paddleboarder in teal dips a blade and pulls it back beside the board. |
+| Palisades palms, 5.06 km | Real 01, 02, 11, 12 and 14. Games 03 and 04. | A skater pushes off on quad wheels beside the rider. A spiral footbridge curls above the highway and the top of the bluff carries a line of palms. |
 | Pacific Park, 8.49 km | Real 05–08 and 15. Games 03–05. | The pier crosses the shore on dark timber piles. The turning Pacific Wheel has open spokes and upright passenger cars; the coaster runs over its red-and-yellow track. |
 | Yacht Harbor and Route 66, 8.80 km | Real 05–08, 13 and 15. Games 03–05. | The last sprint reaches the timber pier and its elevated approach with the blue-and-gold Yacht Harbor arch, End of the Trail shield, deck rail and shadow beneath the pilings. |
 
 Build the timber deck, cross-braces and piles in place. Mount the rotating wheel on its axle with gravity-upright cars. Drive the coaster train along the actual fixed track and animate the skater, cruiser and surf from ride time. Bake plank wear, salt residue and sand drifts. Batch palms and beachgoers by distance, keep a bounded surf band, and release owned geometry and materials on exit. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
 
 At the first beach crossing, tuck the cycle path between a separate walkway and the hotel frontage. Show the cruiser rider pedalling around the crank with both hands on the raised bar. Keep the wheels on the ground and out of the racing line. At the next view, lift a striped flag above the tower and let the free edge follow the moving fabric. Keep paths and signs clear of the rider and the chase camera.
+
+Keep the surf low and stagger the crests in the shallows. Show the blade entering at the front of the board, pulling towards the feet and clearing the water. Bank the upper body of the skater towards each loaded foot, then lift the free skate. Follow the coast through the view change. The camera should keep pointing along the route even as the rider leaves a landmark behind.
 
 ## Sea Point, Cape Town (#2203)
 

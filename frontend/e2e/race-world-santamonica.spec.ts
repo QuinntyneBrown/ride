@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(santamonicaCourseMap, [
+    ['board paddle', 3210, 'paddleDepth'],
+    ['trailing skate', 5060, 'heelHeight'],
     ['cruiser pedal stroke', 80, 'crankAngle'],
     ['tower pennant', 1860, 'flagTip'],
     ['Palisades skater', 5060, 'skaterStride'],
