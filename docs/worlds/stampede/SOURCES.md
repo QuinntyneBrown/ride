@@ -25,3 +25,14 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [04_optimized](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2024/08/04_optimized.png) (g0691) | © MyWhoosh |
 | game-04.jpg | Zwift: [“Petite Douleur” Route Details (France)](https://zwiftinsider.com/route/petite-douleur/) (g0118) | © Zwift |
 | game-05.jpg | Zwift: [“California Dreamin’” Route Details (Watopia)](https://zwiftinsider.com/route/california-dreamin/) (g0010) | © Zwift |
+
+## Calgary parade and park study
+
+The 13.2 km ride combines views from several years of the Stampede. The [city’s parade map](https://www.calgary.ca/content/dam/www/transportation/roads/documents/traffic/advisories-closures-and-detours/stampede-parade-accessible-map.pdf) and [park photography](https://www.visitcalgary.com/plan-and-stay/itineraries-and-travel-inspiration/best-places-to-take-photos-in-and-around-calgary) informed the sequence. Distances and the skyline are compressed to fit the workout. The new models are built in code. Photographs served as reference only.
+
+### Downtown parade and white hat float
+
+- Compare photos 01 and 02 with the [Palliser entrance](https://www.travelalberta.com/listings/fairmont-palliser-1110) and the [parade beside Calgary Tower](https://www.westjet.com/en-ca/sponsorship/calgary-stampede). Sandstone arches, globe lamps and a dark iron canopy sit across from modern glass. The [Plus 15 cover photo](https://www.calgary.ca/content/dam/www/ca/city-clerks/documents/council-policy-library/cp2021-03-plus-15-policy.pdf) shows the blue glass and pale mullions of a raised walkway.
+- Photo 15 and [the tower’s architectural record](https://www.calgarytower.com/architecture) show the tall concrete shaft and red observation deck. The [Bow’s structural triangles](https://www.archdaily.com/384425/the-bow-foster-partners) span six floors at a time.
+- [Parade](https://www.calgarystampede.com/stampede/parade) and [Showband](https://corporate.calgarystampede.com/foundation/programs/stampede-showband) photos show musicians in white hats and red shirts. The drum mallets move in time with the ride clock. The busy steps behind the band follow the [bleachers in the crowd](https://www.kelownanow.com/news/news/National_News/Photos_Calgary_Stampede_Parade_2025/).
+- The [parade entry from 2023](https://portal.clubrunner.ca/758/Stories/international-rotary-convention-coming-to-calgary) and its [organisers’ photo](https://clubrunner.blob.core.windows.net/00000000952/en-ca/files/page/bulletins/june-22nd-2023-bulletin/Bull062223.pdf#page=3) show a giant white hat carried down the street. The game’s float tips an original [cattleman crown](https://smithbilthats.com/product-category/the-white-hat/) with a red band over a gilded cart. Photos 02 and 04 guide the turned-up brim.

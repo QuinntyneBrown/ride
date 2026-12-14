@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(stampedeCourseMap, [
+    ['Stampede brass and drums', 120, 'bassMallet'],
+    ['White hat salute', 2230, 'hatTip'],
     ['Stampede parade float', 2230, 'floatAxle'],
     ['Stampede chuckwagon team', 4540, 'horseStride'],
     ['Stampede midway wheel', 12650, 'wheelAngle'],
