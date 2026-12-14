@@ -14,7 +14,18 @@ import {
   type Texture,
   type Vector3,
 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv, vec2 } from 'three/tsl';
+import {
+  color,
+  mix,
+  positionWorld,
+  sin,
+  smoothstep,
+  texture,
+  uniform,
+  uv,
+  vec2,
+  vertexColor,
+} from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
@@ -31,10 +42,15 @@ export class LasCanadas {
   readonly root = new Group();
   readonly materials = {
     FrozenLava: new MeshBasicNodeMaterial({ side: DoubleSide }),
-    TradeHorizon: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
+    TradeHorizon: new MeshBasicNodeMaterial({
+      side: DoubleSide,
+      fog: false,
+      transparent: true,
+      depthWrite: false,
+    }),
     IzanaDrum: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.43 }),
     PicoTeide: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.35, fog: false }),
-    CanaryPlants: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.43 }),
+    CanaryPlants: new MeshBasicMaterial({ color: 0x81ac81, side: DoubleSide, alphaTest: 0.43 }),
     Tajinaste: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.4 }),
     CloudSea: new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
     RoqueTuff: new MeshBasicNodeMaterial({ side: DoubleSide }),
@@ -102,28 +118,35 @@ export class LasCanadas {
     for (const m of maps.slice(2)) m.wrapS = m.wrapT = RepeatWrapping;
     const xy = positionWorld.xz,
       stone = texture(maps[2]!, xy.mul(0.19)).rgb;
-    const band = sin(xy.y.mul(0.023).add(sin(xy.x.mul(0.009)).mul(3.8)))
-      .mul(0.5)
-      .add(0.5);
-    this.materials.Malpais.colorNode = mix(
-      stone.mul(color(0x857268)),
-      stone.mul(1.1).add(color(0x796140)),
-      smoothstep(0.13, 0.87, band),
+    const scree = texture(maps[2]!, xy.mul(0.039)).r;
+    this.materials.Malpais.colorNode = vertexColor().rgb.mul(
+      stone.r.mul(2.5).add(scree.mul(1.14)).add(0.54),
     );
     this.materials.IzanaDrum.map = maps[5]!;
     this.materials.TradeHorizon.colorNode = texture(
       maps[6]!,
       uv().add(vec2(sin(this.time.mul(0.085)).mul(0.006), 0)),
     ).rgb;
+    // Feather all four edges, especially the blue strip above the trade cloud.
+    this.materials.TradeHorizon.opacityNode = smoothstep(0.32, 0.49, uv().y)
+      .mul(smoothstep(0, 0.16, uv().y.oneMinus()))
+      .mul(smoothstep(0, 0.2, sin(uv().x.mul(Math.PI))));
     this.materials.FrozenLava.colorNode = texture(maps[2]!, uv()).rgb.mul(0.67);
     this.materials.RoqueTuff.colorNode = texture(maps[7]!, uv().mul(0.61)).rgb.mul(0.95);
-    this.materials.CalderaRoad.colorNode = texture(maps[3]!, xy.mul(0.19)).rgb.mul(0.64);
+    // Fade the pine shadows as the road clears the tree line.
+    const needleShade = smoothstep(0.11, 0.48, texture(maps[4]!, xy.mul(0.032)).r)
+      .mul(0.64)
+      .add(0.36);
+    this.materials.CalderaRoad.colorNode = texture(maps[3]!, xy.mul(0.19))
+      .rgb.mul(0.36)
+      .add(color(0x302f33))
+      .mul(mix(color(0xffffff), color(0xffffff).mul(needleShade), vertexColor().r));
     const cloud = texture(
       maps[4]!,
       xy.mul(0.0038).add(vec2(this.time.mul(0.015), this.time.mul(0.004))),
     );
     const edges = sin(uv().x.mul(Math.PI)).mul(sin(uv().y.mul(Math.PI)));
-    this.materials.CloudSea.colorNode = mix(color(0xa5b7c3), color(0xfff7e8), cloud.r);
+    this.materials.CloudSea.colorNode = mix(color(0xb4cce4), color(0xfffdf5), cloud.r);
     this.materials.CloudSea.opacityNode = edges
       .mul(0.91)
       .mul(smoothstep(0.01, 0.45, cloud.r).mul(0.5).add(0.5));
