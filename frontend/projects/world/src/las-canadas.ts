@@ -53,7 +53,7 @@ export class LasCanadas {
     CanaryPlants: new MeshBasicMaterial({ color: 0x81ac81, side: DoubleSide, alphaTest: 0.43 }),
     Tajinaste: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.4 }),
     CloudSea: new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
-    RoqueTuff: new MeshBasicNodeMaterial({ side: DoubleSide }),
+    RoqueTuff: new MeshBasicNodeMaterial({ side: DoubleSide, toneMapped: false }),
     CalderaRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
     Malpais: new MeshBasicNodeMaterial({ side: DoubleSide }),
   };
@@ -132,7 +132,9 @@ export class LasCanadas {
       .mul(smoothstep(0, 0.16, uv().y.oneMinus()))
       .mul(smoothstep(0, 0.2, sin(uv().x.mul(Math.PI))));
     this.materials.FrozenLava.colorNode = texture(maps[2]!, uv()).rgb.mul(0.67);
-    this.materials.RoqueTuff.colorNode = texture(maps[7]!, uv().mul(0.61)).rgb.mul(0.95);
+    this.materials.RoqueTuff.colorNode = vertexColor().rgb.mul(
+      texture(maps[7]!, uv().mul(0.61)).r.mul(1.37).add(0.64),
+    );
     // Fade the pine shadows as the road clears the tree line.
     const needleShade = smoothstep(0.11, 0.48, texture(maps[4]!, xy.mul(0.032)).r)
       .mul(0.64)

@@ -39,7 +39,7 @@ async function coverage(page: Page, frame: Buffer) {
         if (y < 185 && g > r + 6 && g > b + 12 && g > 42) visible.pine++;
         if (x < 205 && y > 98 && r > 185 && g > 191 && b > 190) visible.cloud++;
         if (x > 308 && y < 190 && r > 181 && g > 142 && r > b + 45) visible.cream++;
-        if (x > 286 && y > 85 && r > 168 && g > 126 && r > b + 37) visible.stucco++;
+        if (x > 286 && y > 84 && y < 172 && r > 188 && g > 143 && r > b + 37) visible.stucco++;
         if (y > 128 && r > 128 && r > 1.8 * g && r > 1.6 * b) visible.red++;
         if (y > 65 && b > 115 && b > 2.8 * r && b > 1.64 * g) visible.cobalt++;
         if (y < 159 && r > 198 && g > 198 && b > 196) visible.white++;
@@ -67,5 +67,20 @@ test.describe('Mount Teide chase views', () => {
     expect.soft(woods.pine, 'Canary pine canopy').toBeGreaterThan(2600);
     expect.soft(ridge.sky, 'open sky above the inversion').toBeGreaterThan(19000);
     expect.soft(ridge.cloud, 'cloud tops below the ridge').toBeGreaterThan(800);
+  });
+
+  test('pumice and the chapel pick out separate bends', async ({
+    api,
+    bluetooth,
+    page,
+    worldRide,
+  }) => {
+    const race = await enterCourse(teideCourseMap, 5310, { api, bluetooth, page, worldRide });
+    const cut = await coverage(page, await race.chasePreview());
+    await worldRide.startAt(7930);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(7930, 0);
+    const rocks = await coverage(page, await race.chasePreview());
+    expect.soft(cut.cream, 'sunlit La Tarta pumice').toBeGreaterThan(520);
+    expect.soft(rocks.stucco, 'ochre chapel and lodge').toBeGreaterThan(290);
   });
 });
