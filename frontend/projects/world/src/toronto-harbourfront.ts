@@ -8,6 +8,8 @@ import {
   DoubleSide,
   Float32BufferAttribute,
   Group,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
@@ -27,9 +29,9 @@ const views = [
   [140, 297, -8, 12],
   [2630, 2668, -13, 2.91],
   [4910, 4936, 9.5, 2.87],
-  [7050, 7093, 18, 2],
+  [7050, 7068, 13.1, 3.07],
   [9880, 9916, 42, 4.82],
-  [12810, 12849, 18, 2.2],
+  [12810, 12827, 14.8, 2.83],
 ] as const;
 function grains() {
   const c = document.createElement('canvas');
@@ -57,13 +59,17 @@ export class TorontoHarbourfront {
   private readonly clock = uniform(0);
   private readonly skyline = new Group();
   private readonly tram = streetcar();
-  private readonly ferry = islandFerry();
+  private readonly boat = islandFerry();
+  private readonly ferry = this.boat.root;
   private readonly runner = new TrailRunner();
   private readonly runnerShadow = new Group();
   private readonly sailboats: Group[] = [];
   private readonly point = place();
   private readonly target = place();
+  private readonly jets: InstancedMesh;
+  private readonly spray = new Matrix4();
   private readonly poses = {
+    jetHeight: null as number | null,
     streetcarPosition: null as number | null,
     ferryCrossing: null as number | null,
     runnerStride: null as number | null,
@@ -72,16 +78,9 @@ export class TorontoHarbourfront {
   static async load(course: Course) {
     const loader = new TextureLoader();
     const res = await Promise.allSettled(
-      [
-        'condos',
-        'lakesky',
-        'shoretrees',
-        'trail-users',
-        'mark',
-        'beach',
-        'stone',
-        'beach-sand',
-      ].map((n) => loader.loadAsync('courses/toronto-' + n + '.webp')),
+      ['condos', 'lakesky', 'shoretrees', 'trail-users', 'mark', 'stone', 'beach-sand'].map((n) =>
+        loader.loadAsync('courses/toronto-' + n + '.webp'),
+      ),
     );
     const maps = res.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     const err = res.find((r) => r.status === 'rejected');
@@ -100,7 +99,7 @@ export class TorontoHarbourfront {
       map.colorSpace = SRGBColorSpace;
       map.anisotropy = 4;
     }
-    const [condos, sky, tree, people, mark, furniture, slabs, sand] = maps;
+    const [condos, sky, tree, people, mark, slabs, sand] = maps;
     const grit = grains();
     maps.push(grit);
     const stone = texture(grit, positionWorld.xz.mul(0.5)).rgb;
@@ -164,14 +163,28 @@ export class TorontoHarbourfront {
       g.fillStyle = '#ad0711';
       for (let x = 0; x < 256; x += 6) g.fillRect(x, 0, 2, 48);
     });
-    maps.push(steel);
+    const furniture = canvasTexture(128, 128, (g) => {
+      for (let row = 0; row < 2; row++) {
+        const wash = g.createLinearGradient(0, 0, 128, 0);
+        wash.addColorStop(0, row ? '#ffe21e' : '#ff9ad5');
+        wash.addColorStop(0.43, row ? '#e68e00' : '#ff6dab');
+        wash.addColorStop(1, row ? '#e68e00' : '#fe8fc1');
+        g.fillStyle = wash;
+        g.fillRect(0, row * 64, 128, 64);
+        g.fillStyle = '#ffffff32';
+        g.fillRect(0, row * 64 + 12, 128, 6);
+      }
+    });
+    furniture.flipY = false;
+    const parasols = new MeshBasicMaterial({ map: furniture, side: DoubleSide });
+    maps.push(steel, furniture);
     this.materials = {
       WaveTimber: new MeshBasicMaterial({ map: steel, side: DoubleSide }),
       TrailPaving: paving(0xab594e),
       QuayGranite: granite,
       QuayRoad: paving(0x79777a),
       BeachSand: tile(sand!, 0.35),
-      BeachFurniture: new MeshBasicMaterial({ map: furniture, side: DoubleSide, alphaTest: 0.47 }),
+      BeachFurniture: parasols,
       HarbourWater: water,
       QuayCondos: new MeshBasicMaterial({ map: condos, side: DoubleSide }),
       IslandHorizon: heaven,
@@ -184,6 +197,14 @@ export class TorontoHarbourfront {
       this.paints.push(m);
       return m;
     };
+    // A single repeated mesh for the 27 independently pulsing fountain jets.
+    const nozzle = new CylinderGeometry(0.073, 0.033, 1, 7).translate(0, 0.5, 0);
+    this.geometries.add(nozzle);
+    const fountain = (this.jets = new InstancedMesh(nozzle, paint(0x92e8ff), 27));
+    const plaza = course.place(12818, 7.38);
+    fountain.position.set(plaza.x, plaza.y + 0.096, plaza.z);
+    fountain.rotation.y = plaza.heading;
+    this.root.add(fountain);
     const concrete = paint(0xc4bdb1),
       grey = paint(0xe0dcd0),
       glass = paint(0x18354b);
@@ -313,6 +334,21 @@ export class TorontoHarbourfront {
   }
   update(metres: number, t: number) {
     this.clock.value = t;
+    this.jets.visible = Math.abs(metres - 12818) < 170;
+    if (this.jets.visible) {
+      for (let i = 0; i < 27; i++) {
+        const ring = i < 9 ? 0 : 1,
+          angle = (i * Math.PI) / (ring ? 9 : 4.5),
+          radius = ring ? 1.83 : 0.77;
+        const phase = t * 1.86 + angle * 2 + ring;
+        const height = 0.16 + (0.55 + 0.45 * Math.sin(phase)) * (ring ? 0.98 : 1.57);
+        this.spray.makeScale(1, height, 1);
+        this.spray.setPosition(radius * Math.sin(angle), 0, radius * Math.cos(angle));
+        this.jets.setMatrixAt(i, this.spray);
+        if (i === 0) this.poses.jetHeight = height;
+      }
+      this.jets.instanceMatrix.needsUpdate = true;
+    }
     // The skyline uses the same distant layer as Caribana. Its bearing stays fixed
     // in the world as the trail bends, while nearby condos and the rails pass freely.
     const eye = this.course.place(metres, 0, this.point);
@@ -345,6 +381,18 @@ export class TorontoHarbourfront {
       );
       this.ferry.position.set(q.x, q.y - 1.06 + 0.079 * Math.sin(t * 0.99), q.z);
       this.ferry.rotation.set(0, q.heading + 0.96, 0.01 * Math.sin(t * 0.7));
+      // The double-ended boat reverses without turning around. The wake
+      // shortens to zero at slack water and trails the new stern on departure.
+      const speed = Math.cos(t * 0.069);
+      const wake = this.boat.wake;
+      wake.position.set(
+        0,
+        (q.y - 1.07 - this.ferry.position.y) / this.ferry.scale.y,
+        Math.sign(speed) * 17,
+      );
+      wake.rotation.y = speed < 0 ? Math.PI : 0;
+      wake.scale.z = Math.abs(speed);
+      wake.visible = Math.abs(speed) > 0.02;
       this.poses.ferryCrossing = this.ferry.position.z;
     }
     this.runnerShadow.visible = this.runner.root.visible = metres < 480;
@@ -385,23 +433,14 @@ export class TorontoHarbourfront {
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
       const w = Math.min(1, (50 - gap) / 23);
-      aimAtLandmark(
-        camera,
-        ahead,
-        r,
-        p,
-        w,
-        lift,
-        at === 4910 || at === 9880 ? 3.3 : 2.35,
-        4.8,
-        18.8,
-      );
+      aimAtLandmark(camera, ahead, r, p, w, lift, at >= 4910 ? 3.3 : 2.35, 4.8, 18.8);
     }
   }
   report() {
     return this.poses;
   }
   dispose() {
+    this.jets.dispose();
     this.root.clear();
     for (const item of new Set([
       ...this.geometries,

@@ -207,7 +207,8 @@ export class TrailRunner {
  * flared hull with rubbing strips. Local -Z points towards the landing. */
 export function islandFerry() {
   const root = new Group(),
-    ship = new Assembly();
+    ship = new Assembly(),
+    spray = new Assembly();
   const navy = 0x123659,
     blue = 0x1762ad,
     ring = 0xff5d0b;
@@ -273,10 +274,10 @@ export function islandFerry() {
     ship.block(0, 8.79, s * 16.55 + 0.92, 0.051, 1.18, 0.61, white);
     ship.block(0.46 * s, 7.86, 0, 0.38, 1.32, 0.41, ink);
     for (let i = 0; i < 32; i++) {
-      const z = 17 + i * 0.76;
-      ship.block(
-        s * (4.29 + i * 0.195),
-        0.072 + 0.043 * Math.sin(i * 1.31),
+      const z = i * 0.36;
+      spray.block(
+        s * (3.15 + i * 0.111),
+        0.043 + 0.021 * Math.sin(i * 1.31),
         z,
         0.24 + 0.24 * Math.sin(i * 4.36),
         0.084,
@@ -287,6 +288,8 @@ export function islandFerry() {
   }
   ship.add(new CylinderGeometry(0.93, 1.13, 2.53, 16).translate(0, 6.93, 0), white);
   ship.add(new CylinderGeometry(1.03, 1.02, 0.62, 16).translate(0, 8.02, 0), navy);
-  ship.mount(root, new MeshBasicMaterial({ vertexColors: true }));
-  return root;
+  const paint = new MeshBasicMaterial({ vertexColors: true });
+  ship.mount(root, paint);
+  const wake = spray.mount(root, paint);
+  return { root, wake };
 }

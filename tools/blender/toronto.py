@@ -50,11 +50,10 @@ def land(r,col,theme,bc):
         ribbon(r,meshes[0],i,lambda d:2.8,lambda d:8,.015)
         ribbon(r,meshes[3],i,lambda d:8,lambda d:29,-.05)
         ribbon(r,meshes[0],i,lambda d:29,lambda d:320,-.08)
-        # Keep the near-water quads inside the same visibility cells as
-        # the promenade when the chase camera turns across the lake.
-        ribbon(r,meshes[2],i,lambda d:-102,shore,-1.07)
-        ribbon(r,meshes[2],i,lambda d:-510,lambda d:-102,-1.07)
-        ribbon(r,meshes[2],i,lambda d:-4400,lambda d:-510,-1.07)
+        # The camera measures visibility to the centre of the whole tile.
+        # A 4.4 km-wide tile can vanish on Low even at the waterline.
+        # Stop 1.8 km out, beyond the fog and ahead of the island panorama.
+        ribbon(r,meshes[2],i,lambda d:-1800,shore,-1.07)
     for m in meshes:m.build(col)
     return None,lambda x,y:r.s[r.tree.find((x,y,0))[1]]['z']
 
@@ -215,6 +214,7 @@ def landing(k,art):
     ink,blue,silver,red,cream,glass,deck=map(lin,(0x172435,0x155297,0xCDDCE0,0xFF1617,0xFFFBF2,0x395A74,0x997456))
     at,h=site(k,9926,-10.75)
     # Corrugated steel transom and vertical seams across the sliding doors.
+    # Reuse the course's existing landmark texture slot for the corrugation.
     steel=pictured(k,'WaveTimber')
     def fascia(pts):
         picture(steel,[at(*p) for p in pts],[(0,0),(1,0),(1,1),(0,1)])
@@ -263,6 +263,117 @@ def landing(k,art):
             for i in range(3):art.tube(at(x,v,-.62+i*.27),.53,.54,.19,ink,ink,10,cap=ink)
 
 
+def park_beaches(k,art,trees,card,furniture):
+    """HTO's ribbed steel and Sugar Beach's scalloped shells over paired slatted chairs."""
+    steel,post,white,timber,sand=map(lin,(0x72898F,0xB7C4C5,0xFFF9EF,0x78482D,0xBEA382))
+    def parasol(d,lane,pink,near):
+        at,h=site(k,d,-lane)
+        radius=1.66 if pink else 1.37
+        shade,fold,edge=map(lin,(0xFF7AB8,0xFF97CA,0xFD6AA3) if pink else (0xFFCB05,0xFFE436,0xEBA910))
+        segments=24 if near else 8
+        art.tube(at(0,0,.019),.114,.082,.156,steel,steel,8)
+        art.tube(at(0,0,.12),.062,.041,2.56,steel,post,8)
+        def point(i,t):
+            a=i*math.tau/segments
+            scallop=.074*math.sin(4*a)**2 if pink else 0
+            return at(radius*t*math.cos(a),radius*t*math.sin(a),2.94-.53*t*t-t**3*scallop)
+        for j in range(segments):
+            for t,u in ((.015,.58),(.58,1)):
+                pts=[point(j,t),point(j,u),point(j+1,u),point(j+1,t)]
+                # Two tonal rows in the beach material. Fade along each
+                # rib without letting a backlit shade turn muddy at low detail.
+                band=(.74 if pink else .24)+(.084 if j%3 else 0)
+                picture(furniture,pts,[(t,band),(u,band),(u,band+.07),(t,band+.07)])
+                underside=[(x,y,z-.092) for x,y,z in pts[::-1]]
+                picture(furniture,underside,[(t,band),(u,band),(u,band+.053),(t,band+.053)])
+            a,b=point(j,1),point(j+1,1)
+            picture(furniture,(a,(a[0],a[1],a[2]-.092),(b[0],b[1],b[2]-.092),b),[(.72,band),(.96,band),(.96,band+.08),(.72,band+.08)])
+            if near and not pink and j%3==0:
+                x,y,z=point(j,.67)
+                beam(art,at(0,0,1.97),(x,y,z-.1),.046,edge)
+                beam(art,(x,y,z-.1),point(j,1),.044,edge)
+            def shadow(i):
+                a=i*math.tau/segments
+                return at(.8+radius*math.cos(a),-.58+radius*math.sin(a),.025)
+            art.face((at(.8,-.58,.025),shadow(j),shadow(j+1)),(sand,)*3)
+        if not near:return
+        art.tube(at(0,0,2.89),.113,.091,.112,edge,shade,8,cap=shade)
+        # Generous arms, angled back and sloped seat. White three-slat chairs
+        # at Sugar Beach and darker five-slat timber chairs at HTO.
+        for side in (-1,1):
+            n=3 if pink else 5
+            tint=white if pink else timber
+            a=side*.36+.27
+            def chair(x,y,z):
+                return at(side*.72+x*math.cos(a)-y*math.sin(a),-.24+x*math.sin(a)+y*math.cos(a),z)
+            for s in (-1,1):
+                beam(art,chair(s*.314,-.29,.032),chair(s*.314,-.29,.642),.071,tint)
+                beam(art,chair(s*.314,-.37,.455),chair(s*.314,.53,.058),.084,tint)
+                beam(art,chair(s*.359,-.336,.63),chair(s*.359,.369,.63),.138,tint)
+            beam(art,chair(-.36,.33,.628),chair(.36,.33,.628),.069,tint)
+            for j in range(n):
+                x=-.31+(j+.5)*.62/n
+                art.box(chair(x,.022,.344),(.554/n,.64,.055),h+a,tint)
+                # A solid slat keeps its edge in the quantised GLB.
+                beam(art,chair(x,.231,.345),chair(x,.526,1.24-.22*abs(x)),.545/n,tint)
+    def meadow(d,lane):
+        at,_=site(k,d,-lane)
+        for i in range(16):
+            def green(j,t):return at(9*t*math.cos(j*math.pi/8),4.7*t*math.sin(j*math.pi/8),.062+1.62*(1-t*t))
+            for t,u in ((.006,.36),(.36,.75),(.75,1)):
+                pts=[green(i,t),green(i,u),green(i+1,u),green(i+1,t)]
+                art.face(pts,tuple(lin(c) for c in (0x91BA41,0x58822A,0x598C34,0x7FAD38)))
+        card(trees,lambda u,v,z:at(u,v,z+1.62),11,10,3)
+    for d,lane in ((7015,11),(7086,10),(7118,19),(12853,10),(12874,21)):meadow(d,lane)
+    for c,pink in ((7050,False),(12810,True)):
+        parasol(c-1.61,6.18,pink,True)
+        parasol(c+3.74,12.96 if pink else 9.21,pink,True)
+        parasol(c+.48,17.84 if pink else 13.66,pink,True)
+        for row,lane in enumerate((8.3,14.6,21.4,26.6)):
+            for j in range(9):
+                d=c+3.3+row*2.47+j*6.4
+                if (pink and row==0 and j in (0,1,3,4)) or (row==1 and j==0):continue
+                if row==0 and 26<d-c<51:continue
+                if not pink and row==0 and j==0:continue
+                parasol(d,lane+math.sin(d*.519),pink,d<c+38 and row<3)
+        for j in range(-3,10):
+            at,h=site(k,c+j*6,shore(c+j*6)+.34)
+            art.tube(at(0,0,.01),.053,.045,1.14,steel,post,7)
+            for z in (.38,.78,1.13):beam(art,at(0,0,z),at(6,0,z),.046,steel)
+    # Brushed HTO letters and orange crossbar.
+    at,h=site(k,7058,-5.84)
+    stone=lin(0xA1ACAC)
+    art.box(at(0,0,.02),(.86,4.04,.184),h,white)
+    for v in (1.74,.81,-.069):art.box(at(0,v,.178),(.374,.255,1.58),h,stone)
+    art.box(at(0,1.27,.84),(.38,.96,.255),h,stone)
+    art.box(at(0,-.069,1.55),(.393,1.274,.235),h,lin(0xFF6518))
+    def letter(i):return at(0,-1.24+.62*math.cos(i*math.pi/10),.968+.655*math.sin(i*math.pi/10))
+    for j in range(20):beam(art,letter(j),letter(j+1),.243,stone)
+    # Glacier boulder painted in thirteen alternating stripes over its uneven crown.
+    at,h=site(k,12836,-7.82)
+    for i in range(13):
+        tint=lin(0xF22937 if i%2==0 else 0xFFF9ED)
+        def stone_pt(j,t):
+            x=-3.25+j*.5
+            edge=math.sqrt(1-.078*x*x)
+            return at(x,2.88*t*edge,.057+edge*(1.18-.97*t*t)+.072*math.sin(4*x))
+        for m in range(10):
+            a,b=-1+m*.2,-.8+m*.2
+            art.face([stone_pt(u,v) for u,v in ((i,a),(i+1,a),(i+1,b),(i,b))],(tint,)*4)
+        for s in (-1,1):
+            a,b=stone_pt(i,s),stone_pt(i+1,s)
+            art.face((a,b,(b[0],b[1],b[2]-.45),(a[0],a[1],a[2]-.45)),(tint,)*4)
+    # Flush grey plaza and white maple-leaf fountain.
+    at,h=site(k,12818,-7.38)
+    art.box(at(0,0,.01),(8.31,7.82,.07),h,lin(0xADABA6))
+    leaf=[(0,3.29),(.64,2.13),(1.19,2.45),(.83,.56),(1.91,1.42),(2.18,.94),(3.35,1.15),(3.03,.085),(3.53,-.14),(1.68,-1.7),(1.98,-2.21),(.125,-1.81),(0,-1.8)]
+    for s in (-1,1):
+        for a,b in zip(leaf,leaf[1:]):
+            pts=[at(0,0,.092),at(s*a[0],a[1],.092),at(s*b[0],b[1],.092)]
+            art.face(pts[::-1] if s>0 else pts,(white,)*3)
+    art.box(at(0,-2.3,.09),(.246,1.6,.025),h,white)
+
+
 def scenery(k):
     art=Painted(k);facades=pictured(k,'QuayCondos');trees=pictured(k,'MapleTrees')
     people=pictured(k,'TrailVisitors');sky=pictured(k,'IslandHorizon')
@@ -278,6 +389,7 @@ def scenery(k):
         u=idx/cols;v=(idx+1)/cols;picture(m,pts,((u+.002,0),(v-.002,0),(v-.002,1),(u+.002,1)))
     def card(m,at,w,h,i):
         panel(m,[at(0,v,z) for v,z in ((-w/2,0),(w/2,0),(w/2,h),(-w/2,h))],i,4)
+    park_beaches(k,art,trees,card,furniture)
     for j,d in enumerate(range(-72,13280,12)):
         at,h=site(k,d)
         for v in (-2.94,2.94):art.box(at(0,v,.01),(11.98,.27,.16),h,gray)
@@ -308,7 +420,7 @@ def scenery(k):
                 panel(facades,[at(x,v,z) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))],j//4%4,4)
             for x in (-w/2-.06,w/2+.06):
                 panel(facades,[at(x,v,z) for v,z in ((0,0),(18,0),(18,ht),(0,ht))],j//4%4,4)
-        if not (2616<d<2682 or d==156 or 4890<d<4934 or 9861<d<9918):
+        if not (2616<d<2682 or d==156 or 4890<d<4934 or 9861<d<9918 or 7030<d<7066 or 12790<d<12832):
             at,h=site(k,d+2,5.9)
             art.box(at(0,0,.019),(2.1,1.86,.084),h,lin(0x9E9079))
             # The two middle trees overlap their atlas boundaries. Keep their
@@ -319,39 +431,15 @@ def scenery(k):
             at,h=site(k,d-2,-7.5)
             art.box(at(0,0,.016),(2.16,2.16,.101),h,lin(0x948875))
             card(trees,at,9.56,10.38,0)
-        if j%5==0 and d!=168 and not 9840<d<9940:
+        if j%5==0 and d!=168 and not 9840<d<9940 and not 12806<d<12831:
             at,h=site(k,d+6,-5.1);card(people,at,(1.32,2.23,3.42,2.32)[j//5%4],1.8,j//5%4)
         if beach(d)<.06 and not (4906<d<4968 or 9870<d<9940):
             at,h=site(k,d,shore(d)+.28)
             for u in (-5.9,0):art.tube(at(u,0,-.03),.068,.058,1.05,iron,steel,7)
             for z in (.49,.96):beam(art,at(-6,0,z),at(6,0,z),.038,steel)
-        if beach(d)>.16 and j%2==0:
-            for i in range(2):
-                at,h=site(k,d+i*5,-8.3-i*6.1-k.rng.uniform(0,5))
-                canopy=lin(0xFFC21C if d<10000 else 0xFF71AB)
-                art.tube(at(0,0,0),.064,.058,2.95,iron,white,8)
-                art.tube(at(0,0,2.58),2.21,.1,.55,canopy,canopy,12,cap=canopy)
-                for ang in (-.5,.5):
-                    art.box(at(.65,ang,.38),(1.09,.5,.13),h,white)
-                    beam(art,at(.09,ang,.38),at(-.27,ang,.93),.19,white)
-    for d in (7071,7098,12832,12860):
-        at,h=site(k,d,-4.7)
-        art.box(at(0,0,.48),(2.3,.55,.16),h,wood)
-        art.box(at(0,-.34,.82),(2.32,.12,.46),h,wood)
-        for u in (-.81,.81):art.box(at(u,0,.03),(.12,.49,.52),h,iron)
-    for j,d in enumerate((7062,7073,7082,7095,12820,12837,12852)):
-        at,h=site(k,d,-9.4-j%3*2.3)
-        foot=lin(0xEEEBDF)
-        for side in (-.32,.32):
-            beam(art,at(0,side,.12),at(.65,side,.56),.081,foot)
-            beam(art,at(.63,side,.51),at(1.31,side,1.06),.09,foot)
-        art.box(at(.54,0,.45),(.78,.75,.085),h,foot)
-    for j,d in enumerate((7012,7038,7066,7078,7096,7123,12789,12807,12831,12852,12871,12897)):
-        at,h=site(k,d,-8.4-2*(j%3))
-        card(furniture,at,5.3,3.2,0 if d<10000 else 1)
     for j,d in enumerate((197,229,12841)):
         at,h=site(k,d,4.5 if j%2 else -4.9)
-        card(furniture,at,3.4 if j%2 else 2.4,1.42 if j%2 else 1.12,3 if j%2 else 2)
+        card(people,at,1.68,1.71,1)
     for j in range(80):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=(j%20)/20;v=u+1/20
         if j//20%2:u,v=1-u,1-v

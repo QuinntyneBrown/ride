@@ -10,6 +10,7 @@ test(
     ['Toronto Island ferry', 9880, 'ferryCrossing'],
     ['Waterfront trail jogger', 140, 'runnerStride'],
     ['Jogger knee', 140, 'runnerKnee'],
+    ['Maple fountain', 12810, 'jetHeight'],
   ]),
 );
 
@@ -42,7 +43,10 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
           streetcar = 0,
           timber = 0,
           ferry = 0,
-          shed = 0;
+          shed = 0,
+          yellow = 0,
+          pink = 0,
+          lake = 0;
         for (let y = 55; y < 337; y++) {
           for (let x = 0; x < 640; x++) {
             const i = (y * 640 + x) * 4;
@@ -71,6 +75,19 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
             )
               ferry++;
             if (x > 51 && x < 309 && y > 73 && y < 189 && r > 124 && r - g > 80 && b < 74) shed++;
+            if (x > 552 && x < 623 && y > 214 && y < 229 && r < 120 && b - r > 37) lake++;
+            if (
+              x > 227 &&
+              x < 560 &&
+              y > 95 &&
+              y < 215 &&
+              Math.min(r, g) > 148 &&
+              r - b > 112 &&
+              g - b > 60
+            )
+              yellow++;
+            if (x > 238 && x < 590 && y > 81 && y < 202 && r > 190 && r - g > 49 && b - g > 14)
+              pink++;
             if (y > 178 && x > 100 && x < 540) {
               if (b > 143 && b - r > 88 && g > 91 && g < 180) blue++;
               if (g > 138 && g - b > 82 && g - r > 9) green++;
@@ -79,7 +96,7 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
               streetcar++;
           }
         }
-        return { blue, green, streetcar, timber, ferry, shed };
+        return { blue, green, streetcar, timber, ferry, shed, yellow, pink, lake };
       },
       (await race.chasePreview()).toString('base64'),
     );
@@ -101,4 +118,9 @@ test('the waterfront route keeps its trail markings and landmarks visible in the
   const terminal = await at(9880);
   expect.soft(terminal.ferry, 'bright ferry superstructure in the harbour').toBeGreaterThan(1040);
   expect.soft(terminal.shed, 'red Pier 6 gable on the landing').toBeGreaterThan(330);
+  expect.soft(terminal.lake, 'blue water continues up to the pier').toBeGreaterThan(180);
+  const park = await at(7050);
+  expect.soft(park.yellow, 'golden yellow shades at HTO Park').toBeGreaterThan(780);
+  const beach = await at(12810);
+  expect.soft(beach.pink, 'candy pink canopies at Sugar Beach').toBeGreaterThan(720);
 });
