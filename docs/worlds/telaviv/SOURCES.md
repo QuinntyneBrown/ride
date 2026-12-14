@@ -25,3 +25,10 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Coastal Crown Loop” Route Details (Watopia)](https://zwiftinsider.com/route/coastal-crown-loop/) (g0022) | © Zwift |
 | game-04.jpg | MyWhoosh: [5](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2023/11/5-1.png) (g0806) | © MyWhoosh |
 | game-05.jpg | Zwift: [“Oh Hill No” Route Details (Watopia)](https://zwiftinsider.com/route/oh-hill-no/) (g0112) | © Zwift |
+
+## Tayelet follow-up study
+
+The six views use original geometry and the existing course textures. The public photos below informed proportions, materials and placement. The ride combines landmarks from different eras along its established 10.70 km route.
+
+- **Herbert Samuel.** The [promenade architects’ photographs](https://www.archdaily.com/913023/tel-avivs-central-promenade-renewal-mayslits-kassif-architects) show the change from a wall to broad seating steps. Photos 01–03 above inform the lane markings, paired globe lamps and circles. Photo 07 and the [history of the Dan Hotel facade](https://www.ynetnews.com/real-estate/article/s19jcdszfx) inform a strip of recessed windows and projecting fins whose colours change with viewpoint.
+- **Gordon.** The [pool designer’s plan](https://studio-ma.co.il/project/gordon-pool/) shows four 50 m lanes alongside three 40 m lanes. The [pool operator](https://www.gordon-pool.co.il/en/the-pools/) describes two smaller basins. Photo 15 and the [marina view](https://commons.wikimedia.org/wiki/File:Tel_Aviv_marina.JPG) inform the shade structures, lane ropes, decking and dense rows of masts.

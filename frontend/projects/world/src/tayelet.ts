@@ -16,8 +16,8 @@ import {
 import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const views = [
-  [120, 164, 0, 2],
-  [2080, 2133, 25, -2],
+  [120, 164, -9, 4.4],
+  [2080, 2110, 28, -2.4],
   [4250, 4280, 22, 1],
   [6470, 6506, 16, 1.1],
   [8360, 8420, 220, 1],
@@ -102,10 +102,13 @@ export class Tayelet {
     const path = texture(maps[4]!, uv().mul(0.19)).rgb,
       lane = color(0xb55f52).mul(grain.mul(0.32).add(0.86));
     const white = smoothstep(1.52, 1.54, uv().x.abs()).mul(smoothstep(1.63, 1.61, uv().x.abs()));
+    const dash = smoothstep(0.02, 0.114, uv().x.abs())
+      .oneMinus()
+      .mul(smoothstep(0.33, 0.43, sin(uv().y.mul(2.1))));
     this.materials.TayeletPaving.colorNode = mix(
       mix(lane, path, smoothstep(1.63, 1.66, uv().x.abs())),
       color(0xe7d9bf),
-      white,
+      white.max(dash),
     );
     this.materials.LevantSand.colorNode = texture(maps[5]!, xy.mul(0.31)).rgb;
     const swell = sin(
@@ -130,15 +133,15 @@ export class Tayelet {
       .mul(sin(uv().x.mul(Math.PI)))
       .mul(0.74);
     this.materials.GordonPool.colorNode = mix(
-      color(0x469baf),
-      color(0x87c5c6),
+      color(0x00b9ef),
+      color(0x15fff2),
       swell.mul(0.27).add(0.46),
     );
     for (let i = 0; i < 9; i++) {
       const boat = new Group();
       this.shape(boat, 0, 0.3, 0, 1.22, 0.54, 3.95, i % 2 ? 0xeee8d8 : 0xc38a62);
-      this.shape(boat, 0, 0.78, -0.23, 1.52, 0.35, 2.6, 0x8a8f87, true);
-      this.shape(boat, 0, 3.92, -0.36, 0.07, 6.3, 0.07, 0xa5a29b, true);
+      this.shape(boat, 0, 0.78, -0.23, 1.52, 0.35, 2.6, 0x2365ae, true);
+      this.shape(boat, 0, 5.86, -0.36, 0.09, 10.1, 0.09, 0xe0ded3, true);
       this.shape(boat, 0, 1.56, 1.07, 0.08, 0.09, 2.65, 0x6b7676, true);
       this.boats.push(boat);
       this.root.add(boat);
@@ -255,7 +258,8 @@ export class Tayelet {
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
       const w = Math.min(1, (50 - gap) / 23);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
+      const eye = at === 2080 ? 5.2 : 2.35;
+      aimAtLandmark(camera, ahead, r, p, w, lift, eye, 4.8, 18.8);
     }
   }
   report() {

@@ -53,6 +53,130 @@ def land(r,col,theme,bc):
     sea.build(col);wash.build(col)
     return bed.build(col),lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.19
 
+def boulevard(k, art, palm):
+    """Plant the median and carry the steps down to the sand outside the pool and courts."""
+    kerb, road, timber, hedge, grass, brass, milk, charcoal = map(
+        lin, (0xD7C6A8, 0x504F56, 0xB68A58, 0x637B3D, 0x839549, 0x73503C, 0xFFF1CA, 0x34424B))
+    for j, d in enumerate(range(-50, 10070, 17)):
+        at, h = site(k, d)
+        art.box(at(0, 12.6, -.21), (17.6, 11.4, .15), h, road)
+        for v in (7.18, 17.8):
+            art.box(at(0, v, -.15), (17.3, .42, .32), h, kerb)
+        for u in (-6, 0, 6):
+            art.box(at(u, 13.7, -.06), (3.1, .1, .02), h, milk)
+        art.box(at(0, 8.65, -.08), (15.1, 2.5, .43), h, kerb)
+        art.box(at(0, 8.65, .35), (14.7, 2.1, .37), h, hedge if j % 3 else grass)
+        if j % 2 == 0:
+            palm(site(k, d, 8.65)[0], h, 7.1, 10.5 + j % 4, j//2)
+        # Shallow steps interleaved with the darker timber seat edges.
+        if not (2050 < d < 2180 or 4210 < d < 4360 or 6350 < d < 6750):
+            for step in range(4):
+                v = -7.64 - 1.29 * step
+                z = sand(d, v) - elevation(d)
+                art.box(at(0, v, z - .45), (17.45, 1.31, .63), h, kerb)
+                if j % 3 and step % 2:
+                    art.box(at(0, v, z + .18), (14, .88, .17), h, timber)
+        if j % 2 or 2050 < d < 2170 or 8340 < d < 8380:
+            continue
+        # Paired globes above a short cantilever, each with a bronze equator.
+        lamp, _ = site(k, d + 8, 6.15 if j % 4 else -6.2)
+        art.tube(lamp(0, 0), .114, .07, 4.86, charcoal, charcoal, 6)
+        for s in (-1, 1):
+            beam(art, lamp(0, 0, 4.35), lamp(0, s*.59, 4.79), .096, brass)
+            art.tube(lamp(0, s*.59, 4.76), .12, .34, .28, milk, milk, 8)
+            art.tube(lamp(0, s*.59, 5.04), .36, .36, .07, charcoal, charcoal, 8)
+            art.tube(lamp(0, s*.59, 5.11), .34, .13, .28, milk, milk, 8, cap=milk)
+
+
+def hotel(k, art):
+    """A deep window grid, with different colours on the returns of each fin."""
+    at, h = site(k, 161, 20.6)
+    ivory, white, glass, sky, indigo = map(
+        lin, (0xFFF7E4, 0xFFFFFF, 0x008CD2, 0x17D8FC, 0x19394F))
+    fins = list(map(lin, (0x147AEF, 0x03C5C1, 0xFFCD37, 0xFF6729, 0xFF4713, 0xE73142, 0xEF5F25)))
+    art.box(at(0, 8.3, -.32), (61, 15.4, 23.7), h, ivory)
+    art.box(at(6, 7, 23), (25, 7, 3.8), h, ivory)
+    art.box(at(0, -.5, 4.6), (63, 5.5, .58), h, white)
+    for u in range(-30, 31, 6):
+        art.box(at(u, -2.45, -.1), (.46, .46, 4.8), h, ivory)
+        art.box(at(u, .13, 0), (5.75, 1.06, 4.54), h, indigo)
+    for j in range(18):
+        x = (j - 8.5) * 3.35
+        c = fins[j * len(fins) // 18]
+        art.box(at(x, -1, 3.67), (3.1, 1.6, .68), h, c)
+        for level in range(5):
+            z = 5.2 + level * 3.55
+            art.box(at(x, .24, z), (3.32, .86, 3.55), h, sky if (j + level) % 3 == 1 else glass)
+            art.box(at(x, -.28, z + 1.3), (3.28, .22, 1.66), h, indigo)
+            art.box(at(x, -.43, z + 1.1), (.09, .12, 2.1), h, white)
+            art.box(at(x, -.48, z), (3.3, .33, 1.13), h, c)
+        art.box(at(x - 1.61, -.52, 5), (.25, 1.51, 18.2), h, ivory)
+        art.box(at(x - 1.84, -.57, 5.1), (.19, 1.33, 17.91), h, c)
+    for j in range(6):
+        art.box(at(0, -.65, 5.12 + j*3.55), (61.4, 1.48, .21), h, white)
+    # Rounded tower beyond the lower seafront strip.
+    at, h = site(k, 231, 34)
+    art.tube(at(0, 0, -.3), 12.2, 12.2, 63.3, indigo, glass, 24, cap=ivory)
+    for i in range(20):
+        art.tube(at(0, 0, i*3 + 3.2), 13.2, 13.2, .66, ivory, white, 24, cap=ivory)
+    for i in range(20):
+        a = i * math.tau / 20
+        art.box(at(12.2*math.sin(a), 12.2*math.cos(a)), (.78, .78, 63.6), h, ivory)
+    art.tube(at(0, 0, 63), 7.4, 7.4, 3, ivory, white, 20, cap=white)
+
+
+def gordon(k, art, pool):
+    at, h = site(k, 2116, -29)
+    timber, dark, cobalt, plaster, cloth, mast, navy = map(
+        lin, (0x875640, 0x4B3A37, 0x1050CD, 0xEFF8F8, 0xFFF3DD, 0xE4E3E3, 0x17416A))
+    # The terrace is cut into the beach. The deeper seaward footing reaches the sand.
+    art.box(at(0, 0, -5), (70, 38, 4.14), h, timber)
+    for i in range(-34, 35):
+        art.box(at(i, 0, -.86), (.055, 37.9, .015), h, dark)
+    def basin(u, v, length, width):
+        art.box(at(u, v, -.86), (length+.72, width+.72, .17), h, plaster)
+        corners = ((-1,-1),(1,-1),(1,1),(-1,1))
+        picture(pool, [at(u+a*length/2, v+b*width/2, -.67) for a,b in corners], corners)
+    basin(1, -6, 50, 12)
+    basin(6, 4.5, 40, 9)
+    basin(-21.5, 5.2, 12, 9.8)
+    for v in range(-9, 9, 3):
+        for u in range(-24 if v <= 0 else -14, 26):
+            art.box(at(u+.5, v, -.63), (1, .15, .11), h, cobalt if u%4 else plaster)
+    for i in range(20):
+        a, b = math.tau*i/20, math.tau*(i+1)/20
+        def rim(t, r):
+            return at(-30 + r*math.sin(t), -6 + r*math.cos(t), -.63)
+        picture(pool, (rim(a, 0), rim(a, 3.9), rim(b, 3.9), rim(b, 0)), ((0,0),(1,0),(1,1),(0,1)))
+        beam(art, rim(a, 3.96), rim(b, 3.96), .19, plaster)
+    for v in (-15.7, 13):
+        for i in range(-30, 32, 6):
+            if v > 0 and i < 0:
+                continue
+            art.tube(at(i, v, -.87), .055, .055, 2.6, dark, timber, 6)
+            art.tube(at(i, v, 1.56), 2.29, .14, .87, cloth, plaster, 8, cap=cloth)
+            for u in (i-1.1, i+1.1):
+                art.box(at(u, v, -.82), (.86, 2, .35), h, cloth)
+                art.box(at(u, v+.73, -.5), (.84,.45,.39), h, plaster)
+    # Tiered seating wraps back to the promenade along the short end.
+    for i in range(6):
+        art.box(at(-35.72 - i*1.44, 0, -5.1), (1.46, 37.9, 4.2 - i*.38), h, timber)
+        art.box(at(-35.81 - i*1.44, 0, -.91 - i*.38), (1.09, 37.9, .12), h, plaster)
+    for i in range(-33, 35, 3):
+        art.tube(at(i, 18.85, -.9), .048, .048, 1.55, dark, dark, 6)
+    beam(art, at(-34,18.85,.63), at(34,18.85,.63), .088, dark)
+    # The distant berths use static hulls. The near row rocks on ride time.
+    for i in range(35):
+        d = 2076 + 3.2 * i
+        berth, angle = site(k, d, -shore(d)-24 - (i % 3)*2)
+        def moored(x, y, z):
+            return (*berth(x, y)[:2], z)
+        art.box(moored(0, 0, .02), (2.65, 7, .91), angle, plaster)
+        art.box(moored(0, 0, .93), (2.16, 4, .76), angle, navy if i%3 else cloth)
+        art.tube(moored(0, 0, 1.5), .09, .06, 9 + i % 7, mast, plaster, 6)
+        beam(art, moored(0,0,10), moored(0,-3,.8), .058, cloth)
+        beam(art, moored(0,0,2.4), moored(0,3,2.4), .09, mast)
+
 def scenery(k):
     cafe=pictured(k,'TayeletCafe');art=Painted(k);facade=pictured(k,'TelAvivHotels');palms=pictured(k,'DatePalms');jaffa=pictured(k,'JaffaStone');pool=pictured(k,'GordonPool');sky=pictured(k,'WesternSky')
     cream,stucco,wood,steel,gold,blue,red,stone,leaf=map(lin,(0xE6D4BB,0xC6BBAC,0x977E61,0x656D73,0xF1D7A1,0x567D8D,0xA3594A,0x9F988C,0x757C51))
@@ -64,34 +188,28 @@ def scenery(k):
     for j,d in enumerate(range(-50,10790,17)):
         at,h=site(k,d)
         for v in (-6.66,6.78):art.box(at(0,v,-.05),(17.1,.21,.19),h,cream)
-        if j%2==0:
-            side=-1 if j%4==0 else 1;at,h=site(k,d,side*6.1);palm(at,h,7.5+k.rng.random()*2,10+j%6,j//2)
-            if j%4==0:
-                at,h=site(k,d+7,5.8);art.tube(at(0,0,.04),.134,.09,6.8,steel,steel,8)
-                for v in (-1,1):
-                    beam(art,at(0,0,6.3),at(.26,v*1.15,6.94),.075,steel);art.box(at(.26,v*1.15,6.91),(.66,.31,.095),h,gold)
-        if j%3==0:
+        if j%2==0 and min(abs(d-i) for i in (120,2080,4250,6470,8360,10410))>54:
+            side=-1 if j%4==0 else 1
+            palm(site(k,d,side*6.1)[0],h,7.5+k.rng.random()*2,10+j%6,j//2)
+        if j%3==0 and abs(d-2080)>43:
             at,h=site(k,d+4,-5.8);art.box(at(0,0,.46),(2.25,.62,.13),h,wood);art.box(at(0,-.27,.55),(2.25,.12,.50),h,wood)
             for u in (-.78,.78):art.box(at(u,0,0),(.12,.43,.53),h,steel)
-        if d<10040 and j%2==0:
+        if d<10040 and j%2==0 and not 111<d<253:
             centre=36+4*math.sin(d/57);at,h=site(k,d,centre);ht=16+(j*7%8)*3.7;w=28+j%6;dep=15
             art.box(at(0,0,-.2),(w,dep,ht),h,stucco)
             for v in (-dep*.5-.04,dep*.5+.04):
                 panel(facade,[at(x,v,z) for x,z in ((-w/2,.05),(w/2,.05),(w/2,ht),(-w/2,ht))],j//2%4,4)
             for u in (-w/2-.04,w/2+.04):panel(facade,[at(u,v,z) for v,z in ((-dep/2,0),(dep/2,0),(dep/2,ht),(-dep/2,ht))],(j//2+1)%4,4)
             for f in range(1,int(ht/3.1),2):art.box(at(0,-7.68,f*3.1),(w+.33,.87,.19),h,cream)
-        if j%11==0 and d<9800 and not 6360<d<6650:
+        if j%11==0 and d<9800 and not 6360<d<6650 and min(abs(d-i) for i in (120,2080,4250,8360))>117:
             at,h=site(k,d,-18);base=sand(d,-18)-elevation(d)
             for u in (-2.4,2.4):
                 for v in (-1.8,1.8):art.box(at(u,v,base),(.2,.2,2.52),h,wood)
             art.box(at(0,0,base+2.1),(5.3,4.1,.18),h,wood);art.box(at(0,0,base+2.27),(4.6,3.5,1.80),h,cream)
             art.box(at(-2.34,0,base+3.05),(.11,2.8,.72),h,blue);art.roof(at(0,0,base+4.07),5.3,4.04,.9,h,red)
-    # Gordon Pool lies inside the marina, with lane dividers between two pale tile decks.
-    at,h=site(k,2133,-25);z=sand(2133,-25)-elevation(2133)
-    art.box(at(0,0,z),(52,24,1.16),h,cream)
-    panel(pool,[at(u,v,z+1.18) for u,v in ((-24,-10),(24,-10),(24,10),(-24,10))])
-    for v in range(-8,10,3):
-        for j in range(16):beam(art,at(-24+j*3,v,z+1.22),at(-21+j*3,v,z+1.22),.076,(blue,cream,red,cream)[j%4])
+    boulevard(k, art, palm)
+    hotel(k, art)
+    gordon(k, art, pool)
     for d in (2117,2170):
         at,h=site(k,d,-shore(d)-9)
         art.box((at(0,0)[0],at(0,0)[1],.61),(19,2,.37),h,wood)

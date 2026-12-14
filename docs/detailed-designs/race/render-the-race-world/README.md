@@ -2640,8 +2640,8 @@ The existing seafront preset supplies the warm light. The Race catalogue resolve
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Herbert Samuel promenade, 0.12 km | Real 01–05 and 07. Games 01 and 03. | The red bike lane passes circles of cream and brown stone. Date palms cast long shadows between the path and the white hotel balconies. |
-| Gordon Pool and marina, 2.08 km | Real 04, 07, 12 and 15. Games 01 and 02. | Lane ropes stripe an open-air swimming pool. Masts and bobbing sailboats rise beyond its fence inside the rock breakwater. |
+| Herbert Samuel promenade, 0.12 km | Real 01–05 and 07. Games 01 and 03. | A dashed red cycle lane and circular stone paving pass pale palms, paired globe lamps and the changing blue, gold and coral fins of a seafront hotel. |
+| Gordon Pool and marina, 2.08 km | Real 04, 07, 12 and 15. Games 01 and 02. | At Gordon Pool, four long and three shorter lanes lead into an aqua basin. White parasols overlook a timber deck, a splash pool and a marina of bobbing sailboats. |
 | Frishman Beach courts, 4.25 km | Real 06, 08 and 09. Games 02 and 04. | A volleyball crosses a net on the sand while a pair plays matkot nearer the water. Ochre lifeguard huts and tall lamps overlook the courts. |
 | Beachfront cafés, 6.47 km | Real 01, 03, 09, 10 and 14. Games 01, 03 and 05. | Timber shade pergolas, parasols, sunbeds and café tables face the sea. White apartment and hotel towers rise behind the palms. |
 | Banana Beach, 8.36 km | Real 09–14. Games 03 and 04. | Turquoise surf breaks over warm sand as the setting sun reflects on the Mediterranean. The stone Jaffa headland marks the southern end of the coast. |
