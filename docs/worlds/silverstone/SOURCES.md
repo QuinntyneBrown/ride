@@ -27,3 +27,14 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-05.jpg | Zwift: [“Gentil 8” Route Details (France)](https://zwiftinsider.com/route/gentil-8/) (g0052) | © Zwift |
 
 The native centreline uses the Silverstone LineString from Tomislav Bacinger’s [F1 circuits](https://github.com/bacinger/f1-circuits/blob/master/circuits/gb-1948.geojson), projected to local metres, rotated to Hamilton Straight and scaled to the class distance. Its MIT notice accompanies the source in tools/blender/courses/silverstone-line.LICENSE. The pit, garage, glass, seating and tyre imagery is original course artwork.
+
+## Silverstone photo study
+
+These are visual references for the new course geometry. No photographs, advertisements, team liveries or identifiable people have been imported. The ride combines a cycling evening with a track day on two shortened laps. The links below explain the visual choices.
+
+### Hamilton Straight and Club
+
+- [Tour de Silverstone](https://www.silverstone.co.uk/news/tour-de-silverstone) shows cyclists under the pit galleries. The circuit also hosts [timed cycle events](https://www.silverstone.co.uk/news/cycle-silverstone-and-set-your-lap-time-beatthetrack). The warm-up is an interpretation of a [team time trial](https://www.cyclingweekly.com/news/racing/tour-de-france/sky-at-the-tour-team-time-trial-photo-special-50559) and [wheel-on trainers](https://www.bikeradar.com/news/tacx-boost). Use the game’s own rigged riders and place the triangular supports below their rear axles.
+- [Populous](https://populous.com/showcases/silverstone-circuit) and [trackside photographs](https://oversteer48.com/silverstone-wing/) show the folded roof and chequered podium. Compare real 01–03 and 09 with [the garage doors](https://www.alankennyphotography.com/Automotive/Motor-Racing/Silverstone-Classic). Keep the narrow red roof edge, blue glass, beams, roller shutters and repeated numbers visible from below.
+- [The circuit](https://www.silverstone.co.uk/news/silverstone-bridges-gap-connect-trackside-hotel-international-conference-and-exhibition-centre) and [the fabricator](https://www.jdpierce.co.uk/portfolio/silverstone-bridge/) show an 80 m glazed walkway on a steel truss. The hotel’s [upper terrace](https://www.hilton.com/en/hotels/bhxssgi-hilton-garden-inn-silverstone/) faces the track. Shorten the span to meet the scaled buildings.
+- Use the [grid boxes](https://formula1-data.com/glossary/race/game/starting-grid), [gantry](https://formula1-data.com/media/66045) and [round signal lamps](https://formula1-data.com/media/37586) as separate silhouettes. The [circuit’s marshals](https://www.silverstone.co.uk/about/volunteering/race-marshals) wear bright orange. A [chequered flag](https://www.silverstone.co.uk/track-and-testing/contact-us) reaches beyond the barrier.

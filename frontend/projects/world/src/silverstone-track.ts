@@ -26,12 +26,12 @@ import type { RiderBatch } from './rider-batch';
 const lap = 5543.75;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, pitch: 0, heading: 0 });
 const views = [
-  [100, 147, 30, 11],
+  [100, 144, 24, 7.5],
   [1420, 1453, 25, 5],
   [3180, 3220, 18, 2],
   [4150, 4235, 0, 1.5],
   [4850, 4881, 1.5, 1],
-  [5480, 5499, 4, 2],
+  [5480, 5499, 11, 3.6],
 ] as const;
 
 // Sections of the GT coupe from the front splitter to the rear diffuser.
@@ -95,6 +95,8 @@ export class SilverstoneTrack {
   private readonly trolley = new Group();
   private readonly marshal = new Group();
   private readonly flag = new Group();
+  private readonly chequers = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  private readonly cloth = new BufferGeometry();
   private readonly trainers: RiderModel[] = [];
   private readonly wheels: Group[] = [];
   private readonly actor = scratch();
@@ -133,7 +135,7 @@ export class SilverstoneTrack {
     road.anisotropy = 4;
     this.materials.PaddockAtlas.map = paddock;
     this.materials.CircuitBoards.map = boards;
-    this.materials.CircuitAsphalt.colorNode = texture(road, positionWorld.xz.div(3.2)).rgb.mul(
+    this.materials.CircuitAsphalt.colorNode = texture(road, positionWorld.xz.div(1.9)).rgb.mul(
       attribute('color', 'vec3'),
     );
     this.car.add(
@@ -204,11 +206,40 @@ export class SilverstoneTrack {
       this.part(this.trolley, this.box, x, 0.83, 0.88, 0.07, 0.94, 0.07, 0x919b9c);
     this.part(this.trolley, this.box, 0, 1.26, 0.88, 1.08, 0.08, 0.08, 0x919b9c);
     this.person(this.trolley, 0, 1.43, 0x435167);
-    this.person(this.marshal, 0, 0, 0xeb722a);
-    this.flag.position.set(0.24, 1.35, 0);
+    this.person(this.marshal, 0, 0, 0xf3671c);
+    for (const side of [-1, 1]) {
+      this.part(this.marshal, this.box, side * 0.12, 0.53, 0, 0.185, 0.69, 0.205, 0xe96228);
+      this.part(this.marshal, this.box, side * 0.12, 0.35, 0, 0.19, 0.079, 0.21, 0xe7e9e6);
+      this.part(this.marshal, this.box, side * 0.12, 0.07, 0.04, 0.19, 0.14, 0.29, 0x252c35);
+      this.part(this.marshal, this.sphere, side * 0.158, 1.65, 0, 0.054, 0.088, 0.065, 0x1c3043);
+    }
+    this.part(this.marshal, this.box, 0, 1.16, 0.18, 0.36, 0.3, 0.045, 0xf3f4ed);
+    this.part(this.marshal, this.box, 0, 1.18, 0.217, 0.28, 0.057, 0.04, 0x334554);
+    this.part(this.marshal, this.sphere, -0.285, 1.36, 0, 0.084, 0.086, 0.097, 0x17202d);
+    this.flag.position.set(-0.24, 1.35, 0);
     this.marshal.add(this.flag);
-    this.part(this.flag, this.box, 0.48, 0.04, 0, 1, 0.035, 0.035, 0xa79978);
-    this.part(this.flag, this.box, 0.74, -0.18, 0, 0.54, 0.41, 0.03, 0xead153);
+    this.part(this.flag, this.box, -0.75, 0, 0, 1.62, 0.036, 0.036, 0xe7e3d6);
+    const cloth = this.cloth;
+    const vertices: number[] = [],
+      colours: number[] = [];
+    const corner = (x: number, y: number, value: number) => {
+      vertices.push(-0.47 - 0.18 * x, -0.18 * y + 0.02 * Math.sin(x), 0.06 * Math.sin(x * 1.8));
+      colours.push(value, value, value);
+    };
+    for (let x = 0; x < 6; x++) {
+      for (let y = 0; y < 4; y++) {
+        const c = (x + y) % 2 ? 1 : 0.018;
+        corner(x, y, c);
+        corner(x + 1, y, c);
+        corner(x, y + 1, c);
+        corner(x + 1, y, c);
+        corner(x + 1, y + 1, c);
+        corner(x, y + 1, c);
+      }
+    }
+    cloth.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+    cloth.setAttribute('color', new Float32BufferAttribute(colours, 3));
+    this.flag.add(new Mesh(cloth, this.chequers));
     this.root.add(this.car, this.marshal, this.trolley);
   }
   /** The bikes sit across the apron on the three roller stands in silverstone.py. */
@@ -280,10 +311,10 @@ export class SilverstoneTrack {
       ? this.trolley.position.x + this.trolley.position.z
       : null;
     const post = this.course.place(5491, 11.5, this.actor);
-    this.marshal.visible = Math.abs(d - 5480) < 140;
+    this.marshal.visible = d > 5340 || d < 28;
     this.marshal.position.set(post.x, post.y, post.z);
     this.marshal.rotation.y = post.heading;
-    this.flag.rotation.z = 0.5 + 0.48 * Math.sin(seconds * 2.6);
+    this.flag.rotation.z = -0.76 + 0.46 * Math.sin(seconds * 2.6);
     this.poses.flagAngle = this.marshal.visible ? this.flag.rotation.z : null;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
@@ -315,6 +346,8 @@ export class SilverstoneTrack {
     }
     this.trainers.length = 0;
     for (const asset of [
+      this.chequers,
+      this.cloth,
       this.hull,
       this.canopy,
       this.box,
