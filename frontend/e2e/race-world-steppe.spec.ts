@@ -11,3 +11,21 @@ test(
     ['Mounted steppe herder', 13420, 'herderTravel'],
   ]),
 );
+
+test(
+  'wind carries smoke and scarf ends with the ride clock from the camp to sunset',
+  movingLandmarks(steppeCourseMap, [
+    ['Ger stovepipe smoke', 3160, 'smokeDrift'],
+    ['Free end of the khadag', 9740, 'scarfLift'],
+    ['Evening stovepipe smoke', 18740, 'smokeDrift'],
+  ]),
+);
+
+test(
+  'the leading forehoof and grazing heads move, pause and resume',
+  movingLandmarks(steppeCourseMap, [
+    ['Galloping horse forehoof', 6550, 'foreHoofLift'],
+    ['Grazing yak', 13420, 'yakMuzzle'],
+    ['Grazing horse', 18740, 'horseMuzzle'],
+  ]),
+);
