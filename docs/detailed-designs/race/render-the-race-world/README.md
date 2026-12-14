@@ -2360,6 +2360,10 @@ The race catalogue selects an 8.15 km course comprising two 4.075 km laps. Use o
 | Dogenzaka climb, 2.65 km | Real 03, 09, 10 and 12. Games 01, 02 and 05. | Vertical karaoke and hotel signs stack above narrow shopfronts. Clear umbrellas catch the colour of individual signs as riders climb Dogenzaka. |
 | Station return, 4.79 km | Real 04, 06, 07, 11 and 14. Games 03 and 04. | A second pass brings the screen, waiting pedestrians and elevated train into a single street-level view. The tower lights remain visible above the train. |
 
+Use the [six matched views and photographic notes](../../../worlds/shibuya/scenery/README.md) for the spring evening treatment. Keep the viaduct's cream fascia and dark cross-bracing legible behind Hachikō. Four perimeter zebras and the broader diagonal share rounded waiting areas with ribbed umbrella silhouettes. The QFRONT mullions continue in front of the stacked display. Carry its changing light into the wet lane. Keep the 109 drum silver and gridded, and set its entrance against the passing cab's illuminated roof and rotating wheels. A vermilion gateway, backlit lanterns and shop curtains break the climb into short blocks.
+
+Drive the umbrella height from the gait, wheel rotation from distance traveled, reflected light from the screen clock and the suspended lanterns from a small pendulum swing. Check moving, held and resumed poses through the normal ride probe along with preview framing and a cached finish.
+
 Bake window and shop lighting into shared facade atlases. Draw the near wet-asphalt reflection in the same colours as the screen above it. One pedestrian cycle holds the umbrella groups on both corners and starts the diagonal and straight crossings together. Keep the rider lane clear. The train follows the viaduct, and the taxi follows the road. Batch repeated street and window geometry by block and retain the distinctive silhouettes on Low. Dispose the scene and its materials on exit. Use the performance design and ADRs 0021, 0023, 0030, 0034 and 0035 for the submitted-frame checks.
 
 ## Silverstone Track Day (#2210)
