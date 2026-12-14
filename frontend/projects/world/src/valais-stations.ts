@@ -1,6 +1,8 @@
+import { summerHerbs } from './valais-paint';
 import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
+  Color,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -13,7 +15,7 @@ import {
   TextureLoader,
 } from 'three/webgpu';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
-import { mix, positionWorld, sin, texture } from 'three/tsl';
+import { mix, positionWorld, sin, texture, smoothstep, uv, vec3 } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
@@ -96,13 +98,28 @@ export class ValaisStations {
       texture(pasture!, xz.mul(0.36)).rgb,
       texture(pasture!, xz.mul(0.059)).rgb,
       0.31,
-    ).mul(
-      sin(xz.x.mul(0.041).add(xz.y.mul(0.038)))
-        .mul(0.095)
-        .add(0.92),
-    );
+    )
+      .mul(
+        sin(xz.x.mul(0.041).add(xz.y.mul(0.038)))
+          .mul(0.095)
+          .add(0.92),
+      )
+      .mul(vec3(0.73, 1.09, 0.82));
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
-    road.colorNode = texture(asphalt!, xz.mul(0.47)).rgb.mul(0.84);
+    const paint = smoothstep(0.07, 0.09, uv().x.abs().sub(2.995).abs());
+    road.colorNode = mix(
+      vec3(0.96, 0.94, 0.85),
+      texture(asphalt!, xz.mul(0.42)).rgb.mul(vec3(0.64, 0.67, 0.72)),
+      paint,
+    );
+    const sky = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
+    sky.colorNode = mix(
+      vec3(0.012, 0.144, 0.424),
+      texture(horizon!).rgb,
+      smoothstep(0, 0.108, uv().y),
+    );
+    const flowers = summerHerbs();
+    maps.push(flowers);
     const cut = (map: Texture) => new MeshBasicMaterial({ map, side: DoubleSide, alphaTest: 0.46 });
     this.materials = {
       RhoneValley: new MeshBasicMaterial({
@@ -117,7 +134,13 @@ export class ValaisStations {
       ValaisTimber: cut(houses!),
       ValaisPines: cut(trees!),
       ValaisSigns: cut(signs!),
-      ValaisRange: new MeshBasicMaterial({ map: horizon, side: DoubleSide, fog: false }),
+      ValaisRange: sky,
+      AlpineFlowers: new MeshBasicMaterial({
+        map: flowers,
+        side: DoubleSide,
+        alphaTest: 0.25,
+        color: new Color(1.3, 1.3, 1.3),
+      }),
     };
     const box = new BoxGeometry();
     this.geometries.push(box);

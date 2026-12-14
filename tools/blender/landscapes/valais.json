@@ -1,9 +1,7 @@
 {
-  "light": "frost",
+  "light": "alpine",
   "side": "both",
-  "models": [
-    "fir",
-    "snowbank",
-    "snowrock"
-  ]
+  "widths": [4.2, 4.1],
+  "models": ["meadow","heather","fir"],
+  "skip": [[5, 265], [2230, 2530], [4510, 4705], [6600, 6900], [8790, 9120], [11520, 12000]]
 }

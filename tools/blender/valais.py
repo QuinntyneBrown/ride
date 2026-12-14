@@ -27,7 +27,8 @@ def road(r,st,length,col,bc):
     for i,p in enumerate(r.s[:-1]):
         for a,b,za,zb in ((-3.2,0,.04,.1),(0,3.2,.1,.04)):
             pts=(r.at(i,a,za),r.at(i+1,a,za),r.at(i+1,b,zb),r.at(i,b,zb))
-            picture(m,pts,[(x*.37,y*.37) for x,y,_ in pts])
+            # Meter coordinates drive the two edge lines on the crowned surface.
+            picture(m,pts,[(a,0),(a,1),(b,1),(b,0)])
     m.build(col)
 def land(r,col,theme,bc):
     m=bc.Builder('AlpineMeadow','terrain');m.colours=[];m.uvs=[]
@@ -39,21 +40,83 @@ def land(r,col,theme,bc):
         _,i,dist=r.tree.find((x,y,0));p=r.s[i]
         raw=base+min(18,dist*.061)*(math.sin(x/77)*math.cos(y/89)+.42*math.sin(y/49))
         weight=max(0,min(1,(dist-5)/34))
-        z=p['z']-.74+(raw-p['z'])*weight
+        z=p['z']-.55+(raw-p['z'])*weight
+        # Keep the road corridor and village sites low, raise the treeline.
+        cross=(y-p['y'])*math.cos(p['h'])-(x-p['x'])*math.sin(p['h'])
+        slope=max(0, min(1,(cross-14)/90))
+        z += min(79, max(0, dist-18)*.39)*slope*(.8+.17*math.sin(p['d']/256))
         along=(x-ox)*math.cos(oh)+(y-oy)*math.sin(oh)
         down=(x-ox)*math.sin(oh)-(y-oy)*math.cos(oh)
         if down>4 and abs(along)<180:
             fade=max(0,min(1,(180-abs(along))/55))
             z-=min(76,(down-4)*.32)*fade*min(1,dist/12)
         return z
+    # Bridge the four-metre road samples to the coarser ground grid.
+    for i in range(len(r.s)-1):
+        for side in (-1,1):
+            for a,b,z0,z1 in ((3.2,4.45,.04,-.13),(4.45,6.6,-.13,-.95)):
+                pts=(r.at(i,side*a,z0),r.at(i+1,side*a,z0),r.at(i+1,side*b,z1),r.at(i,side*b,z1))
+                picture(m,pts,[(x*.1,y*.1) for x,y,_ in pts])
     last=None
-    for x in range(int(min(xs))-380,int(max(xs))+385,11):
-        row=[(x,y,height(x,y)) for y in range(int(min(ys))-300,int(max(ys))+310,11)]
+    for x in range(int(min(xs))-380,int(max(xs))+385,9):
+        row=[(x,y,height(x,y)) for y in range(int(min(ys))-300,int(max(ys))+310,9)]
         if last:
             for a,b,c,d in zip(last,last[1:],row[1:],row):
                 pts=(a,d,c,b);picture(m,pts,[(x*.1,y*.1) for x,y,_ in pts])
         last=row
     return m.build(col),height
+
+def banks(k,art,tree):
+    plants=pictured(k,'AlpineFlowers')
+    rng=k.rng
+    # Meadow sweeps alternate with thick stands of larch, leaving the exits open.
+    for i in range(2360):
+        d=rng.uniform(-60,12130)
+        side=rng.choice((-1,1))
+        dense=(3010<d<4250 or 5230<d<6150 or 7370<d<8650 or 9540<d<10900)
+        close=(120<d<240 or 2210<d<2530 or 4510<d<4730 or 6610<d<6900 or 8820<d<9120)
+        if 11370<d and side<0:
+            continue
+        v=rng.uniform(53 if close else 10 if dense else 28,106 if dense else 181)
+        x,y,z=k.road.pos(d,v*side)
+        _,_,distance=k.road.tree.find((x,y,0))
+        if distance<9:
+            continue
+        root,_=site(k,d,v*side)
+        height=rng.uniform(8,20)
+        tree(root,height*rng.uniform(.31,.53),height,rng.randrange(4))
+
+    for d in range(-68,12110,5):
+        if 2280<d<2470 or 8880<d<8990:
+            continue
+        full=d<310 or 4510<d<4700 or 6520<d<6860 or d>11610
+        for side in (-1,1):
+            for i in range(4 if full else 1):
+                s=d+rng.random()*5
+                v=(3.98+rng.random()**2*.78)*side
+                at,_=site(k,s,v)
+                index=rng.randrange(4)
+                height=rng.uniform(.81,1.25)
+                width=rng.uniform(.85,1.86)
+                # Upright clusters seen end-on and side-on as the rider passes.
+                for angle in (-.81,.81):
+                    c,sn=math.cos(angle),math.sin(angle)
+                    pts=[at(x*c,x*sn,z-.33-.3*max(0,abs(v+x*sn)-4.15)) for x,z in
+                         ((-width/2,0),(width/2,0),(width/2,height),(-width/2,height))]
+                    a=index/4+.002;b=a+.246
+                    picture(plants,pts,[(a,0),(b,0),(b,1),(a,1)])
+
+    # Swiss roadside posts have a vertical strip to the right and two discs to the left.
+    white,black,light=map(lin,(0xf4f4ea,0x161f2d,0xfffdec))
+    for d in range(20,12050,48):
+        if 2250<d<2500 or 8870<d<9030 or 6640<d<6830:
+            continue
+        for side in (-1,1):
+            at,h=site(k,d,side*3.61)
+            art.box(at(0,0,-.46),(.12,.14,1.42),h,white)
+            art.box(at(0,0,.56),(.124,.146,.31),h,black)
+            for z in ([.61] if side<0 else [.61,.75]):
+                art.box(at(-.066,0,z),(.02,.063,.19 if side<0 else .069),h,light)
 
 def scenery(k):
     art=Painted(k);houses=pictured(k,'ValaisTimber');trees=pictured(k,'ValaisPines');rim=pictured(k,'ValaisRange');clad=pictured(k,'MazotLogs');valley=pictured(k,'RhoneValley');sign=pictured(k,'ValaisSigns')
@@ -64,18 +127,7 @@ def scenery(k):
         x,y,_=at(0,0);z=k.height_at(x,y)-at(0,0)[2]-.28
         for c,s in ((1,0),(0,1)):
             panel(trees,[at(c*u,s*u,z+v) for u,v in ((-w/2,0),(w/2,0),(w/2,h),(-w/2,h))],idx,4)
-    for j,d in enumerate(range(-80,12100,8)):
-        at,h=site(k,d)
-        for side in (-1,1):
-            pts=[k.road.pos(d+u,side*v,.066) for u,v in ((0,2.96),(8,2.96),(8,3.06),(0,3.06))]
-            art.face(pts,(white,)*4)
-            if 3200<d<5410 or 7300<d<8440:
-                if j%2==0:
-                    v=side*(18+(j*13)%55);t,_=site(k,d+3,v);tree(t,5.3+(j%3),11+j%7,j%4)
-        if (j%166)<23:
-            side=1 if math.sin(h)>0 else -1
-            for t in (0,4):
-                art.box(at(t,side*3.52,-.35),(3.88,.72,.97),h,stone)
+    banks(k,art,tree)
     for idx,(d,v) in enumerate(((175,5),(2360,-5),(4690,-5),(6745,5),(8950,5),(11795,-5))):
         at,h=site(k,d,v)
         panel(sign,[at(0,y,z) for y,z in ((-1.05,0),(1.05,0),(1.05,3.4),(-1.05,3.4))],idx%3,3)
@@ -140,11 +192,16 @@ def scenery(k):
     for i in range(12):
         a=at((i%6)*9-26,-93-(i//6)*14);z=k.height_at(*a[:2])
         art.box((*a[:2],z),(6.7,5.5,4.3),h,white);art.roof((*a[:2],z+4.3),7.3,6.1,1.95,h,slate)
-    for j in range(72):
-        a=j*math.tau/72;b=(j+1)*math.tau/72;u=j%24/24;v=u+1/24
-        if j//24%2:u,v=1-u,1-v
-        def sky(t,z):return 2300+8800*math.cos(t),8600*math.sin(t),z+1540
-        picture(rim,(sky(a,-5100),sky(b,-5100),sky(b,4800),sky(a,4800)),((u,0),(v,0),(v,1),(u,1)))
+    # One continuous skyline. The seam is on the far side of the ridge
+    # behind every heading, unlike a reflected panorama repeated each turn.
+    def sky(t,z):
+        return 2650+14800*math.cos(t),14800*math.sin(t),1540+z
+    for j in range(108):
+        u=j/108;v=(j+1)/108
+        a=(u-.5)*math.tau;b=(v-.5)*math.tau
+        for lo,hi,low,high in ((-9800,8300,0,1),(8300,22900,1,1)):
+            picture(rim,(sky(a,lo),sky(b,lo),sky(b,hi),sky(a,hi)),
+                    ((u,low),(v,low),(v,high),(u,high)))
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':3.2,'terrain':{'sea':False},'land':{'mid':0x869465},'sky':[0xd8e2de,0xbcd6e4,0x9bbfdb,0x7ca6ce,0x6696c3],'haze':0xc8d8dd,'light':[0xffefd0,1.56],'fill':[0xd5e4ed,0x9b967a],'sun_altitude':.81,'sun_azimuth':-.83}
