@@ -499,6 +499,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
   MuirRedwoods: 1800,
   SierraRim: 62000,
   TahoePines: 1800,
+  ShoreGranite: 1800,
   WesternSky: 62000,
   TelAvivHotels: 1800,
   BerlinHorizon: 62000,
@@ -4907,6 +4908,7 @@ export class CourseRenderer implements WorldRenderer {
         group === 'Ground' ||
         group === 'Pave' ||
         group === 'GrandviewTemple' ||
+        group === 'ShoreGranite' ||
         group === 'CanyonStrata'
       )
         mesh.geometry.computeVertexNormals();
