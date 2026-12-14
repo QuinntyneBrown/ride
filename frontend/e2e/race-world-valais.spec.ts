@@ -29,7 +29,10 @@ async function picture(page: Page, frame: Buffer) {
     let left = 0,
       right = 0,
       flowers = 0,
-      sky = 0;
+      sky = 0,
+      coach = 0,
+      geraniums = 0,
+      chairs = 0;
     for (let y = 0; y < 355; y++) {
       let leftLine = false,
         rightLine = false;
@@ -44,12 +47,16 @@ async function picture(page: Page, frame: Buffer) {
         }
         if (y > 197 && Math.abs(x - 320) > 90 && r > 150 && b > 92 && g + 46 < r && g + 9 < b)
           flowers++;
+        if (x < 303 && y > 113 && y < 273 && r > 187 && g > 117 && b + 70 < g && r > g + 12)
+          coach++;
+        if (y < 212 && x < 275 && r > 152 && g + 91 < r && b + 87 < r) geraniums++;
+        if (y < 155 && r < 81 && b > 129 && b > g + 87) chairs++;
         if (y < 24 && x > 207 && x < 432 && b >= 114 && b > r + 39) sky++;
       }
       if (leftLine) left++;
       if (rightLine) right++;
     }
-    return { left, right, flowers, sky };
+    return { left, right, flowers, sky, coach, geraniums, chairs };
   }, frame.toString('base64'));
 }
 
@@ -68,4 +75,23 @@ test('summer flowers stay off the two road lines and sky covers the lift', async
   await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(4650, 0);
   const lift = await picture(page, await race.chasePreview());
   expect.soft(lift.sky, 'blue sky above the cables').toBeGreaterThan(2850);
+});
+
+test('Valais red balconies, idle blue chairs and yellow postal bus in the opposite lane', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  const race = await enterCourse(valaisCourseMap, 2350, { api, bluetooth, page, worldRide });
+  const chalet = await picture(page, await race.chasePreview());
+  expect.soft(chalet.geraniums, 'red geraniums on the left gallery').toBeGreaterThan(180);
+  await worldRide.startAt(4650);
+  await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(4650, 0);
+  const piste = await picture(page, await race.chasePreview());
+  expect.soft(piste.chairs, 'blue seats overhead').toBeGreaterThan(95);
+  await worldRide.startAt(8920);
+  await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(8920, 0);
+  const junction = await picture(page, await race.chasePreview());
+  expect.soft(junction.coach, 'postal yellow to the left of the rider').toBeGreaterThan(225);
 });

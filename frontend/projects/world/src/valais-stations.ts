@@ -1,4 +1,4 @@
-import { summerHerbs } from './valais-paint';
+import { summerHerbs, villagePaint, destinationBoard } from './valais-paint';
 import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
@@ -20,11 +20,11 @@ import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 174, 1, 2],
-  [2350, 2375, 14, 3],
-  [4650, 4697, 2, 9],
-  [6730, 6752, 6.2, 1.3],
-  [8920, 8952, 1.7, 2.3],
-  [11760, 11777, 90, 8],
+  [2350, 2375, 1, 3.25],
+  [4650, 4684, 1, 9],
+  [6730, 6748, 2.81, 2.1],
+  [8920, 8952, 2.45, 5.6],
+  [11760, 11787, 75, -1.4],
 ] as const;
 
 export class ValaisStations {
@@ -33,6 +33,8 @@ export class ValaisStations {
   private readonly geometries: BufferGeometry[] = [];
   private readonly paints: MeshBasicMaterial[] = [];
   private readonly bus = new Group();
+  private readonly wheels: Group[] = [];
+  private arrival: number | null = null;
   private readonly cows: { head: Group; bell: Group }[] = [];
   private readonly point = place();
   private readonly target = place();
@@ -45,7 +47,6 @@ export class ValaisStations {
         'pasture',
         'houses',
         'conifers',
-        'signs',
         'asphalt',
         'postauto',
         'bus-front',
@@ -76,7 +77,6 @@ export class ValaisStations {
       pasture,
       houses,
       trees,
-      signs,
       asphalt,
       bus,
       front,
@@ -101,10 +101,10 @@ export class ValaisStations {
     )
       .mul(
         sin(xz.x.mul(0.041).add(xz.y.mul(0.038)))
-          .mul(0.095)
-          .add(0.92),
+          .mul(0.18)
+          .add(0.87),
       )
-      .mul(vec3(0.73, 1.09, 0.82));
+      .mul(vec3(0.62, 1.02, 0.81));
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
     const paint = smoothstep(0.07, 0.09, uv().x.abs().sub(2.995).abs());
     road.colorNode = mix(
@@ -119,8 +119,13 @@ export class ValaisStations {
       smoothstep(0, 0.108, uv().y),
     );
     const flowers = summerHerbs();
-    maps.push(flowers);
+    const signs = villagePaint(),
+      board = destinationBoard();
+    signs.anisotropy = 8;
+    maps.push(flowers, signs, board);
     const cut = (map: Texture) => new MeshBasicMaterial({ map, side: DoubleSide, alphaTest: 0.46 });
+    const waymarks = cut(signs);
+    waymarks.toneMapped = false;
     this.materials = {
       RhoneValley: new MeshBasicMaterial({
         map: rhone,
@@ -133,7 +138,7 @@ export class ValaisStations {
       AlpineMeadow: grass,
       ValaisTimber: cut(houses!),
       ValaisPines: cut(trees!),
-      ValaisSigns: cut(signs!),
+      ValaisSigns: waymarks,
       ValaisRange: sky,
       AlpineFlowers: new MeshBasicMaterial({
         map: flowers,
@@ -155,36 +160,113 @@ export class ValaisStations {
       const coords = geo.getAttribute('uv');
       for (let i = 0; i < coords.count; i++) coords.setY(i, 1 - coords.getY(i));
       const mat = cut(map);
+      mat.toneMapped = false;
       this.paints.push(mat);
       return new Mesh(geo, mat);
     };
-    const coach = new Mesh(box, plain(0xe3ad35));
-    coach.scale.set(2.3, 1.96, 8.9);
-    coach.position.y = 1.49;
-    this.bus.add(coach);
+    // A compact two-axle PostAuto approaching the stop. The original vintage
+    // coach paintings stay on the sides and grille of the narrower chassis.
+    const yellow = plain(0xffd100),
+      red = plain(0xba1e12),
+      cream = plain(0xf4e5cd),
+      rubber = plain(0x12171d),
+      rim = plain(0xbfc1bf);
+    const part = (
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      height: number,
+      length: number,
+      mat: MeshBasicMaterial,
+    ) => {
+      const piece = new Mesh(box, mat);
+      piece.scale.set(w, height, length);
+      piece.position.set(x, y, z);
+      this.bus.add(piece);
+    };
+    part(0, 1.04, 0, 2.5, 1.04, 10.54, yellow);
+    part(0, 2.2, 0, 2.41, 1.36, 10.49, rubber);
+    part(0, 2.99, 0, 2.32, 0.32, 10.24, cream);
+    part(0, 1.55, 0, 2.53, 0.11, 10.53, red);
+    part(0, 0.48, 5.31, 2.46, 0.14, 0.14, rim);
+    part(0, 0.47, -5.42, 2.49, 0.13, 0.14, rim);
+    const shade = new MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.46,
+      color: 0x110e22,
+      depthWrite: false,
+    });
+    this.paints.push(shade);
+    const foot = new PlaneGeometry(2.83, 11.2);
+    this.geometries.push(foot);
+    const shadow = new Mesh(foot, shade);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.set(-0.12, 0.012, 0);
+    this.bus.add(shadow);
+    const tyres = new CylinderGeometry(0.5, 0.5, 0.31, 18);
+    const hubs = new CylinderGeometry(0.28, 0.28, 0.34, 14);
+    this.geometries.push(tyres, hubs);
     for (const s of [-1, 1]) {
-      const side = plate(bus!, 9.55, 2.94);
-      side.position.set(s * 1.21, 1.47, 0);
+      const side = plate(bus!, 10.8, 3.06);
+      side.position.set(s * 1.274, 1.62, 0);
       side.rotation.y = (s * Math.PI) / 2;
+      side.scale.x = s;
       this.bus.add(side);
+      part(s * 1.12, 1.02, 5.31, 0.18, 0.31, 0.13, red);
+      part(s * 1.21, 2.56, -5.25, 0.54, 0.063, 0.11, rubber);
+      part(s * 1.45, 2.35, -5.23, 0.18, 0.48, 0.12, rubber);
+      for (const z of [-4.02, 2.35]) {
+        const wheel = new Group();
+        for (const [geo, mat] of [
+          [tyres, rubber],
+          [hubs, yellow],
+        ] as const) {
+          const disc = new Mesh(geo, mat);
+          disc.rotation.z = Math.PI / 2;
+          wheel.add(disc);
+        }
+        const nut = new Mesh(box, rim);
+        nut.position.x = s * 0.184;
+        nut.scale.set(0.04, 0.091, 0.32);
+        wheel.add(nut);
+        wheel.position.set(s * 1.122, 0.5, z);
+        this.wheels.push(wheel);
+        this.bus.add(wheel);
+      }
     }
-    const nose = plate(front!, 2.45, 2.94);
+    const nose = plate(front!, 2.76, 3.12);
     nose.rotation.y = Math.PI;
-    nose.position.set(0, 1.47, -4.79);
-    this.bus.add(nose);
-    const rear = new Mesh(box, plain(0x65808b));
-    rear.scale.set(1.96, 0.78, 0.03);
-    rear.position.set(0, 1.97, 4.47);
-    this.bus.add(rear);
+    nose.position.set(0, 1.56, -5.404);
+    // The lower apron projects in front of the painted grille.
+    part(0, 1.02, -5.434, 2.46, 1.03, 0.04, yellow);
+    part(0, 1.53, -5.475, 2.47, 0.048, 0.084, red);
+    for (let i = 0; i < 5; i++) part(0, 0.64 + i * 0.065, -5.479, 1.13, 0.034, 0.059, rubber);
+    const light = new CylinderGeometry(0.16, 0.17, 0.11, 12);
+    this.geometries.push(light);
+    for (const side of [-1, 1]) {
+      const lamp = new Mesh(light, cream);
+      lamp.rotation.x = Math.PI / 2;
+      lamp.position.set(side * 0.925, 0.98, -5.493);
+      this.bus.add(lamp);
+      part(side * 0.91, 0.688, -5.49, 0.18, 0.092, 0.038, red);
+    }
+    part(0, 1.241, -5.477, 0.278, 0.28, 0.04, red);
+    part(0, 1.241, -5.505, 0.17, 0.055, 0.045, cream);
+    part(0, 1.241, -5.505, 0.056, 0.17, 0.045, cream);
+    const display = plate(board, 2.09, 0.39);
+    display.position.set(0, 2.77, -5.44);
+    display.rotation.y = Math.PI;
+    this.bus.add(nose, display);
     this.root.add(this.bus);
-    const brass = plain(0xa78347);
-    const bellGeo = new CylinderGeometry(0.055, 0.12, 0.19, 9, 1, true);
+    const brass = plain(0xecaf38);
+    const bellGeo = new CylinderGeometry(0.063, 0.15, 0.225, 12, 1, true);
     this.geometries.push(bellGeo);
     // The head turns around the printed neck and the brass bell swings from the collar.
     for (const [distance, lane, facing] of [
       [201, 6.2, 0.23],
-      [6754, 6.4, -0.83],
-      [6770, 9.6, -0.43],
+      [6738.8, 5.68, -0.46],
+      [6743, 10.5, -0.25],
     ] as const) {
       const p = course.place(distance, lane, this.point);
       const cow = new Group(),
@@ -199,7 +281,10 @@ export class ValaisStations {
       bell.position.set(0.08, -0.29, 0.036);
       const cup = new Mesh(bellGeo, brass);
       cup.position.y = -0.085;
-      bell.add(cup);
+      const clapper = new Mesh(box, brass);
+      clapper.position.y = -0.219;
+      clapper.scale.set(0.048, 0.118, 0.048);
+      bell.add(cup, clapper);
       neck.add(bell);
       cow.add(torso, neck);
       cow.position.set(p.x, p.y - 0.59, p.z);
@@ -207,7 +292,8 @@ export class ValaisStations {
       this.root.add(cow);
       this.cows.push({ head: neck, bell });
       const young = plate(calf!, 1.5, 1.03);
-      young.position.set(p.x + 1.35, p.y - 0.075, p.z + 1.54);
+      const q = course.place(distance + 1.52, lane + 1.58, this.target);
+      young.position.set(q.x, q.y - 0.061, q.z);
       young.rotation.y = p.heading - 0.41;
       this.root.add(young);
     }
@@ -215,9 +301,14 @@ export class ValaisStations {
   }
   update(metres: number, t: number) {
     this.bus.visible = Math.abs(metres - 8920) < 420;
-    if (this.bus.visible) {
-      const p = this.course.place(8970 + 6 * Math.sin(t * 0.105), 1.58, this.point);
-      this.bus.position.set(p.x, p.y + 0.085, p.z);
+    if (!this.bus.visible) this.arrival = null;
+    else {
+      // Approach once and coast to a halt, with no reversal on a long ride.
+      this.arrival ??= t;
+      const approach = 1.83 * Math.exp(-Math.max(0, t - this.arrival) / 13);
+      const p = this.course.place(8929.77 + approach, -1.812, this.point);
+      for (const wheel of this.wheels) wheel.rotation.x = approach / 0.5;
+      this.bus.position.set(p.x, p.y + 0.021, p.z);
       this.bus.rotation.set(-p.pitch, p.heading + Math.PI, 0, 'YXZ');
       this.poses.busTravel = this.bus.position.x + this.bus.position.z;
     }
@@ -238,7 +329,7 @@ export class ValaisStations {
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
       const w = Math.min(1, (48 - gap) / 24);
-      const height = at === 11760 ? 3.65 : 2.5;
+      const height = at === 11760 ? 6.3 : 2.5;
       aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.9, 18.9);
     }
   }
