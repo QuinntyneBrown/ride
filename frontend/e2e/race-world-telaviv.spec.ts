@@ -52,6 +52,22 @@ test('the promenade keeps its local landmarks legible in the chase view', async 
           return result;
         };
         return {
+          tape: count(
+            197,
+            95,
+            588,
+            235,
+            (r, g, b) => r > 171 && g > 106 && r - b > 104 && g - b > 52,
+          ),
+          blue: count(155, 135, 596, 253, (r, g, b) => b > 109 && b - r > 58 && b - g > 26),
+          cafe: count(
+            238,
+            75,
+            615,
+            215,
+            (r, g, b) => g > 88 && b > 105 && b - r > 56 && g - r > 52 && g > b + 8,
+          ),
+          lights: count(202, 52, 609, 185, (r, g, b) => r > 222 && g > 147 && r - b > 77),
           fins: count(0, 58, 298, 190, (r, g, b) => r > 150 && r - g > 58 && r - b > 83),
           glass: count(0, 58, 298, 190, (r, g, b) => b > 124 && b - r > 55 && g - r > 34),
           pool: count(
@@ -72,4 +88,10 @@ test('the promenade keeps its local landmarks legible in the chase view', async 
   expect
     .soft((await at(2080)).pool, 'aqua water visible beyond the timber deck')
     .toBeGreaterThan(360);
+  const court = await at(4250);
+  expect.soft(court.tape, 'yellow headband and posts of the net').toBeGreaterThan(175);
+  expect.soft(court.blue, 'blue court boundaries').toBeGreaterThan(49);
+  const cafe = await at(6470);
+  expect.soft(cafe.cafe, 'turquoise terrace counter').toBeGreaterThan(245);
+  expect.soft(cafe.lights, 'warm terrace lamps').toBeGreaterThan(31);
 });

@@ -2642,8 +2642,8 @@ The existing seafront preset supplies the warm light. The Race catalogue resolve
 | --- | --- | --- |
 | Herbert Samuel promenade, 0.12 km | Real 01–05 and 07. Games 01 and 03. | A dashed red cycle lane and circular stone paving pass pale palms, paired globe lamps and the changing blue, gold and coral fins of a seafront hotel. |
 | Gordon Pool and marina, 2.08 km | Real 04, 07, 12 and 15. Games 01 and 02. | At Gordon Pool, four long and three shorter lanes lead into an aqua basin. White parasols overlook a timber deck, a splash pool and a marina of bobbing sailboats. |
-| Frishman Beach courts, 4.25 km | Real 06, 08 and 09. Games 02 and 04. | A volleyball crosses a net on the sand while a pair plays matkot nearer the water. Ochre lifeguard huts and tall lamps overlook the courts. |
-| Beachfront cafés, 6.47 km | Real 01, 03, 09, 10 and 14. Games 01, 03 and 05. | Timber shade pergolas, parasols, sunbeds and café tables face the sea. White apartment and hotel towers rise behind the palms. |
+| Frishman Beach courts, 4.25 km | Real 06, 08 and 09. Games 02 and 04. | Blue tape outlines the sand court. A yellow-edged net divides two teams as the volleyball rises above them. Matkot players swing wooden paddles beside the court. |
+| Beachfront cafés, 6.47 km | Real 01, 03, 09, 10 and 14. Games 01, 03 and 05. | A turquoise café and its counter sit under slatted timber shades. Warm lights cross the terrace above tables, parasols and chairs. |
 | Banana Beach, 8.36 km | Real 09–14. Games 03 and 04. | Turquoise surf breaks over warm sand as the setting sun reflects on the Mediterranean. The stone Jaffa headland marks the southern end of the coast. |
 | Old Jaffa, 10.41 km | Real 10–13. Games 02 and 05. | The clock tower, St Peter’s bell tower and stepped sandstone buildings stand above the beach ahead, behind benches and promenade lamps. |
 

@@ -177,6 +177,135 @@ def gordon(k, art, pool):
         beam(art, moored(0,0,10), moored(0,-3,.8), .058, cloth)
         beam(art, moored(0,0,2.4), moored(0,3,2.4), .09, mast)
 
+def frishman(k, art):
+    yellow, dark, blue, white, rust = map(lin, (0xFFEA00, 0x40302E, 0x005FFF, 0xFFFFE0, 0x763A20))
+    for d in (4268, 4296, 4324):
+        at, h = site(k, d, -17)
+        def point(u, v, z=0):
+            return at(u, v, sand(d+u, v-17)-elevation(d)+z)
+        for side in (-1, 1):
+            v = 4.45*side
+            art.tube(point(0, v, -.35), .27, .22, 3.08, yellow, yellow, 8, cap=yellow)
+            beam(art, point(8*side, -4, .09), point(8*side, 4, .09), .158, blue)
+            beam(art, point(-8, 4*side, .09), point(8, 4*side, .09), .158, blue)
+            for end in (-1, 1):
+                p = point(9*end, 6*side)
+                art.tube(p, .13, .09, 8.5, rust, rust, 6)
+                for x in (-.3,.3):
+                    art.box((p[0]+x,p[1],p[2]+8.4), (.55,.24,.4), h, dark)
+                    art.box((p[0]+x,p[1]+.04,p[2]+8.44), (.47,.27,.27), h, white)
+        for i in range(7):
+            z = 1.54 + i*.16
+            border = i in (0,6)
+            beam(art, point(0,-4.35,z), point(0,4.35,z), .148 if border else .022, yellow if border else dark)
+        for i in range(-18,19):
+            beam(art, point(0,i*.23,1.54), point(0,i*.23,2.5), .024, dark)
+    # Timber beach seats and shade decks between the courts and the water.
+    for d in range(4244, 4344, 4):
+        at,h=site(k,d,-29)
+        z=sand(d,-29)-elevation(d)
+        for v in (-1,1):
+            art.box(at(0,v,z-.2), (2.3, .83, .51),h,white)
+            art.box(at(0,v,z+.31), (2.14, .75, .09),h, rust if d%8 else blue)
+            art.box(at(.79,v,z+.39), (.63, .75, .24),h, white)
+    # Low hip roofs in a second row on the far side of the court.
+    for d in range(4243, 4345, 8):
+        at,h = site(k,d,-34)
+        z = sand(d,-34) - elevation(d)
+        for u in (-2.6,2.6):
+            for v in (-2,2):
+                art.box(at(u,v,z-.66),(.17,.17,3.08),h,rust)
+        corners=[at(u,v,z+2.38) for u,v in ((-2.92,-2.43),(2.92,-2.43),(2.92,2.43),(-2.92,2.43))]
+        for i in range(4):
+            a,b=corners[i],corners[(i+1)%4]
+            peak=at(0,0,z+3.65)
+            art.face((a,b,peak), (white,white,white))
+            beam(art,a,peak,.087,rust)
+            beam(art,a,b,.108,white)
+
+
+def beach_bar(k, art, cafe):
+    teal, oak, red, cream, brass, dark = map(lin, (0x00FFCF, 0xC28340, 0xF13425, 0xFFF4DF, 0xCE8637, 0x43322D))
+    at,h = site(k,6488,-15.6)
+    art.box(at(0,0,-4),(61,16.2,3.85),h,oak)
+    for i in range(-30,31):
+        art.box(at(i,0,-.15),(.03,16.1,.02),h,dark)
+    # Open shade deck with a recessed service window underneath.
+    art.box(at(3,0,-.15),(6.4,11.6,4.75),h,teal)
+    picture(cafe, [at(-.22,v,z) for v,z in ((-5.6,0),(5.6,0),(5.6,4.1),(-5.6,4.1))],
+            ((0,0),(1,0),(1,1),(0,1)))
+    art.box(at(-1,0,-.15),(1.3,10,1.42),h,teal)
+    art.box(at(-1,0,1.27),(1.6,10.3,.16),h,oak)
+    for v in range(-5,6,2):
+        art.tube(at(-2.34,v,-.1),.11,.07,.85,dark,dark,6)
+        art.tube(at(-2.34,v,.75),.42,.42,.12,red,red,10,cap=red)
+    for u in (-4.8,6.3):
+        for v in (-6,6):
+            art.box(at(u,v,-.16),(.31,.31,5.07),h,teal)
+    for i in range(-12,16):
+        art.box(at(.44*i,0,4.86),(.3,13.4,.27),h,oak)
+    for v in (-6.38,6.38):
+        art.box(at(.6,v,4.21),(12.7,.26,.63),h,teal)
+    art.box(at(-5.54,0,4.21),(.35,13.1,.63),h,teal)
+    # The cafe material reserves two solid swatches outside the photo UV range.
+    for i in range(-4,5):
+        picture(cafe,[at(-1.66,i+v,z) for v,z in ((-.46,0),(.46,0),(.46,1.25),(-.46,1.25))], ((2,0),)*4)
+    for i in range(-6,7):
+        picture(cafe,[at(-5.73,i+v,z) for v,z in ((-.48,4.27),(.48,4.27),(.48,4.8),(-.48,4.8))], ((2,0),)*4)
+    def glow(u,v,z,r):
+        for dx,dy in ((r,0),(0,r)):
+            picture(cafe,[at(u+dx*x,v+dy*x,z+y*r) for x,y in ((-1,0),(0,-1),(1,0),(0,1))],
+                    ((3,0),)*4)
+    # Slats and a cut-out timber sign face the cycle lane.
+    for i in range(24):
+        art.box(at(.27*i, 5.84, -.08),(.094,.12,2.73),h,oak)
+    art.box(at(3,5.92,2.54),(5.6,.13,1.52),h,dark)
+    for n,letter in enumerate((
+        ((.9,1),(.12,1),(.12,0),(.9,0)),
+        ((0,0),(.44,1),(.55,1),(1,0)),
+        ((.13,0),(.13,1),(.9,1)),
+        ((.9,1),(.13,1),(.13,0),(.9,0)),
+    )):
+        def glyph(x,z):
+            return at(5.31-1.23*n-.92*x,6.03,2.79+z)
+        for start,end in zip(letter,letter[1:]):
+            beam(art, glyph(*start), glyph(*end), .117, cream)
+        if n:
+            beam(art, glyph(.16,.44), glyph(.8,.44), .107, cream)
+    # Festoon arcs run from the roofline towards the terrace edge.
+    for row in range(4):
+        start = -5.5 + row * 3.8
+        art.box(at(-15,start,-.16),(.13,.13,4.46),h,dark)
+        for i in range(13):
+            u = -15 + i*.79
+            v = start + (2 if row%2==0 else -2)*i/12
+            z = 4.26 - .94 * math.sin(i*math.pi/12)
+            if i:
+                beam(art, previous, at(u,v,z), .041, dark)
+            previous = at(u,v,z)
+            glow(u,v,z-.19,.18)
+    for u in (-23,-17,-11,-6,11,16,21,26):
+        for v in (-5,0,5):
+            art.tube(at(u,v,-.15),.09,.085,1,brass,dark,7)
+            art.tube(at(u,v,.84),.84,.84,.11,oak,cream,10,cap=cream)
+            for j in range(4):
+                a=j*math.pi/2
+                x,y=math.cos(a),math.sin(a)
+                c=cream if j%2 else red
+                art.box(at(u+x*1.14,v+y*1.14,.32),(.54,.54,.08),h,c)
+                art.box(at(u+x*1.39,v+y*1.39,.38),(.075,.54,.47),h+a,c)
+                for left in (-.19,.19):
+                    for rear in (.94,1.35):
+                        foot=at(u+x*rear-y*left, v+y*rear+x*left, -.14)
+                        art.box(foot,(.045,.045,.46),h,dark)
+            if v<0 or u>7:
+                art.tube(at(u,v,.95),.055,.055,2.31,dark,oak,6)
+                folded = u in (-11,16)
+                art.tube(at(u,v,1.32 if folded else 2.52),.34 if folded else 2.19,.06,
+                         2.24 if folded else .83,cream,cream,10,cap=cream)
+            else:
+                glow(u,v,1.1,.145)
+
 def scenery(k):
     cafe=pictured(k,'TayeletCafe');art=Painted(k);facade=pictured(k,'TelAvivHotels');palms=pictured(k,'DatePalms');jaffa=pictured(k,'JaffaStone');pool=pictured(k,'GordonPool');sky=pictured(k,'WesternSky')
     cream,stucco,wood,steel,gold,blue,red,stone,leaf=map(lin,(0xE6D4BB,0xC6BBAC,0x977E61,0x656D73,0xF1D7A1,0x567D8D,0xA3594A,0x9F988C,0x757C51))
@@ -217,25 +346,17 @@ def scenery(k):
         for j in range(36):
             at,h=site(k,d+j*2.4,-shore(d)-33-j*.39);x,y,z=at(0,0)
             art.tube((x,y,-.37),2.9,1.75,1.65+(j%3)*.19,stone,stone,7,cap=stone)
-    for d in (4240,4280,4330):
-        at,h=site(k,d,-22);base=sand(d,-22)-elevation(d)
-        for v in (-5,5):
-            art.tube(at(v*.67,v*.74,base),.11,.105,2.65,blue,blue,8)
-        for n in range(5):beam(art,at(-3.35,-3.7,base+1.65+n*.23),at(3.35,3.7,base+1.65+n*.23),.043 if n<4 else .072,gold if n==4 else cream)
-        for v in range(-5,6):beam(art,at(v*.67,v*.74,base+1.65),at(v*.67,v*.74,base+2.59),.030,cream)
-        for u in (-8,8):beam(art,at(u,-5,base+.06),at(u,5,base+.06),.06,blue)
-    for j,d in enumerate(range(6360,6746,13)):
+    frishman(k, art)
+    beach_bar(k, art, cafe)
+    for d in (6380,6422,6543,6580,6620,6660,6700,6740):
         at,h=site(k,d,-14);base=sand(d,-14)-elevation(d)
         for u in (-4.9,4.9):
-            for v in (-2.7,2.7):art.box(at(u,v,base),(.19,.19,3.3),h,wood)
+            for v in (-2.7,2.7):art.box(at(u,v,base-.45),(.19,.19,3.75),h,wood)
         for n in range(-6,7):art.box(at(n*.84,0,base+3.35),(.55,6,.16),h,wood)
         at,h=site(k,d,-23);base=sand(d,-23)-elevation(d)
         art.tube(at(0,0,base),.068,.055,2.17,wood,wood,7)
-        art.tube(at(0,0,base+2.1),2.16,.17,.88,(cream,red,blue)[j%3],cream,10,cap=cream)
+        art.tube(at(0,0,base+2.1),2.16,.17,.88,cream,cream,10,cap=cream)
         for v in (-1.1,1.1):art.box(at(0,v,base+.26),(2.06,.72,.15),h,cream)
-    for d in (6506,6556):
-        at,h=site(k,d,-16);base=sand(d,-16)-elevation(d)
-        panel(cafe,[at(-3.7,v,z+base) for v,z in ((-7,0),(7,0),(7,4.6),(-7,4.6))])
     # Static headland and the church and clock towers sit beyond the curving southern path.
     at,h=site(k,10565,-26);art.box(at(0,0,-1.7),(41,58,2.12),h,stone)
     panel(jaffa,[at(0,v,z) for v,z in ((-49,.13),(49,.13),(49,30),(-49,30))])

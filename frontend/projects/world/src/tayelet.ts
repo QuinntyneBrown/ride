@@ -18,8 +18,8 @@ import type { Course, CoursePlace } from './course';
 const views = [
   [120, 164, -9, 4.4],
   [2080, 2110, 28, -2.4],
-  [4250, 4280, 22, 1],
-  [6470, 6506, 16, 1.1],
+  [4250, 4268, 18.6, 0.12],
+  [6470, 6489, 13, 1.6],
   [8360, 8420, 220, 1],
   [10410, 10565, 26, 10],
 ] as const;
@@ -34,7 +34,7 @@ function sand(d: number, v: number, z: number) {
 export class Tayelet {
   readonly root = new Group();
   readonly materials = {
-    TayeletCafe: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.44 }),
+    TayeletCafe: new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.44 }),
     TayeletPaving: new MeshBasicNodeMaterial({ side: DoubleSide }),
     LevantSand: new MeshBasicNodeMaterial({ side: DoubleSide }),
     LevantSea: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
@@ -91,7 +91,12 @@ export class Tayelet {
       m.flipY = false;
       m.colorSpace = SRGBColorSpace;
     }
-    this.materials.TayeletCafe.map = maps[7]!;
+    const counter = texture(maps[7]!, uv());
+    // Pack the counter paint (2) and hanging bulbs (3) into the same draw as the kiosk.
+    const trim = uv().x.greaterThan(1.5);
+    const paint = uv().x.greaterThan(2.5).select(color(0xff7100).rgb.mul(5), color(0x00dcc0).rgb);
+    this.materials.TayeletCafe.colorNode = trim.select(paint, counter.rgb);
+    this.materials.TayeletCafe.opacityNode = trim.select(1, counter.a);
     this.materials.TelAvivHotels.map = maps[0]!;
     this.materials.DatePalms.map = maps[1]!;
     this.materials.JaffaStone.map = maps[2]!;
@@ -146,12 +151,14 @@ export class Tayelet {
       this.boats.push(boat);
       this.root.add(boat);
     }
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 6; i++) {
       const g = new Group(),
         arm = new Group(),
         skin = [0xb67e59, 0xc39272, 0xad7859, 0xd6a683][i % 4]!;
       for (const side of [-1, 1]) {
-        this.shape(g, 0.13 * side, 0.48, side * 0.15, 0.11, 0.42, 0.13, skin);
+        this.shape(g, 0.14 * side, 0.35, side * 0.17, 0.103, 0.295, 0.106, skin).rotation.x = -0.31;
+        this.shape(g, 0.14 * side, 0.65, side * 0.11 - 0.09, 0.126, 0.254, 0.132, skin).rotation.x =
+          0.41;
         this.shape(g, 0.13 * side, 0.09, side * 0.15 - 0.08, 0.115, 0.08, 0.18, 0xc8b5a0);
         this.shape(
           g,
@@ -164,13 +171,13 @@ export class Tayelet {
           i % 2 ? 0x426d84 : 0x59565a,
         );
       }
-      this.shape(g, 0, 1.2, 0, 0.32, 0.39, 0.2, [0xd36144, 0xe6b74f, 0x49858c, 0x71819c][i % 4]!);
+      this.shape(g, 0, 1.2, 0, 0.32, 0.39, 0.2, [0xe64725, 0x00c4f2, 0xe64725, 0x00c4f2][i % 4]!);
       this.shape(g, 0, 1.77, 0, 0.151, 0.18, 0.15, skin);
       this.shape(g, 0, 1.88, 0.022, 0.156, 0.11, 0.16, 0x55423b);
       arm.position.set(0.26, 1.48, -0.05);
       this.shape(arm, 0.17, 0, -0.14, 0.23, 0.077, 0.095, skin);
       this.shape(arm, 0.35, 0.095, -0.25, 0.085, 0.18, 0.091, skin);
-      if (i > 5) {
+      if (i >= 4) {
         this.shape(arm, 0.37, 0.32, -0.23, 0.041, 0.18, 0.052, 0x90674e);
         this.shape(arm, 0.37, 0.52, -0.23, 0.18, 0.23, 0.044, 0xd3ab73);
       }
@@ -206,6 +213,7 @@ export class Tayelet {
     part.position.set(x, y, z);
     part.scale.set(w, h, d);
     parent.add(part);
+    return part;
   }
   update(metres: number, t: number) {
     this.time.value = t;
@@ -222,34 +230,37 @@ export class Tayelet {
     }
     const play = Math.abs(metres - 4250) < 340;
     this.volleyball.visible = this.matkotBall.visible = play;
+    if (!play) {
+      for (const player of this.players) player.visible = false;
+      return;
+    }
+    // Reflect a linear flight at each player, with the jump peaking on contact.
+    const volley = Math.abs(((t * 0.64) % 2) - 1);
+    const rally = Math.abs(((t * 1.48) % 2) - 1);
     for (const [i, g] of this.players.entries()) {
-      g.visible = play;
-      if (!play) continue;
-      const near = i < 6,
-        d = near ? 4280 + (i % 2 ? 4 : -4) + Math.floor(i / 2) * 0.65 : 4260 + (i % 2 ? 3.4 : -3.4);
-      const lane = near ? 19 + Math.floor(i / 2) * 2.9 : 13.4;
+      g.visible = true;
+      const side = i % 2 ? 1 : -1;
+      const paddle = i >= 4;
+      const active = i < 2 || paddle;
+      const f = paddle ? rally : volley;
+      const hit = active ? Math.max(0, 1 - Math.abs(f - (side + 1) / 2) * 5) : 0;
+      const d = paddle ? 4256 + side * 2.8 : 4268 + side * (active ? 4 : 6.2);
+      const lane = (paddle ? 11 : active ? 17 : 19.8) + side * 0.6;
       const p = this.course.place(d, lane, this.point);
-      const phase = t * 2.3 + i * 0.8;
-      g.position.set(
-        p.x,
-        sand(d, lane, p.y) + (near ? 0.18 * Math.max(0, Math.sin(phase)) : 0),
-        p.z,
-      );
-      g.rotation.y = p.heading + (i % 2 ? Math.PI : 0);
-      this.arms[i]!.rotation.z = 0.55 + 0.69 * Math.sin(phase);
+      const jump = paddle ? 0 : 0.34 * hit * hit;
+      g.position.set(p.x, sand(d, lane, p.y) + jump, p.z);
+      g.rotation.y = p.heading + (side > 0 ? Math.PI : 0);
+      this.arms[i]!.rotation.x = paddle ? -0.9 * hit : -0.65 * (1 - hit);
+      this.arms[i]!.rotation.z = active ? -0.71 * (1 - hit) : -0.64 + 0.21 * Math.sin(t * 2 + i);
     }
-    if (play) {
-      const f = (Math.sin(t * 1.92) + 1) / 2,
-        d = 4276 + 8 * f,
-        p = this.course.place(d, 22, this.point),
-        h = 2.22 + 2.45 * 4 * f * (1 - f);
-      this.volleyball.position.set(p.x, sand(d, 22, p.y) + h, p.z);
-      this.volleyball.rotation.y = t * 2.7;
-      this.poses.beachBall = this.volleyball.position.y;
-      const n = 4260 + 3.2 * Math.sin(t * 2.7),
-        q = this.course.place(n, 13.4, this.point);
-      this.matkotBall.position.set(q.x, sand(n, 13.4, q.y) + 1.51 + 0.28 * Math.cos(t * 5.4), q.z);
-    }
+    const d = 4264.27 + 7.46 * volley;
+    const p = this.course.place(d, 17, this.point);
+    this.volleyball.position.set(p.x, sand(d, 17, p.y) + 2.28 + 9.6 * volley * (1 - volley), p.z);
+    this.volleyball.rotation.z = t * 5;
+    this.poses.beachBall = this.volleyball.position.y;
+    const n = 4253.76 + 4.48 * rally;
+    const q = this.course.place(n, 11, this.point);
+    this.matkotBall.position.set(q.x, sand(n, 11, q.y) + 1.61 + 1.18 * rally * (1 - rally), q.z);
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     for (const [at, to, lane, lift] of views) {
@@ -258,7 +269,7 @@ export class Tayelet {
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
       const w = Math.min(1, (50 - gap) / 23);
-      const eye = at === 2080 ? 5.2 : 2.35;
+      const eye = at === 2080 ? 5.2 : at === 4250 ? 3.17 : 2.35;
       aimAtLandmark(camera, ahead, r, p, w, lift, eye, 4.8, 18.8);
     }
   }
