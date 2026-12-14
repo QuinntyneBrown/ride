@@ -1,7 +1,9 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
+  CircleGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
@@ -31,7 +33,7 @@ const views = [
   [1420, 1452, 24, 7],
   [3180, 3230, 6, 4.5],
   [4150, 4201, 0, 3.9],
-  [4850, 4881, 1.5, 1],
+  [4850, 4870, -7.9, 1.46],
   [5480, 5499, 11, 3.6],
 ] as const;
 
@@ -78,6 +80,16 @@ export class SilverstoneTrack {
   private readonly box = new BoxGeometry();
   private readonly cylinder = new CylinderGeometry(1, 1, 1, 20);
   private readonly sphere = new SphereGeometry(1, 12, 8);
+  private readonly combined: BufferGeometry[] = [];
+  private readonly painted = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  private readonly tail = new MeshBasicMaterial({ color: 0xff3419 });
+  private readonly contact = new CircleGeometry(1, 20);
+  private readonly shade = new MeshBasicMaterial({
+    color: 0x0d111c,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+  });
   private readonly hull = shell([
     [-2.24, 0.79, 0.19, 0.41],
     [-1.77, 0.99, 0.23, 0.62],
@@ -117,6 +129,7 @@ export class SilverstoneTrack {
     rollerAngle: null as number | null,
     trainerLean: null as number | null,
     wheelRotation: null as number | null,
+    steeringAngle: null as number | null,
     trolleyTravel: null as number | null,
     flagAngle: null as number | null,
   };
@@ -151,20 +164,11 @@ export class SilverstoneTrack {
     this.materials.CircuitAsphalt.colorNode = texture(road, positionWorld.xz.div(1.9)).rgb.mul(
       attribute('color', 'vec3'),
     );
-    this.car.add(
-      new Mesh(this.hull, this.tint(0xd05436)),
-      new Mesh(this.canopy, this.tint(0x405564)),
-    );
-    this.part(this.car, this.box, 0, 1.156, 0.17, 1.18, 0.06, 0.79, 0xd6bcb0);
-    this.part(this.car, this.box, 0, 0.69, -1.22, 0.36, 0.026, 0.71, 0xe7ded1);
-    this.part(this.car, this.box, 0, 0.69, 1.75, 1.96, 0.08, 0.29, 0x363b3e);
+    this.buildCoupe();
     for (const side of [-1, 1]) {
-      this.part(this.car, this.box, side * 0.61, 0.49, -2.18, 0.41, 0.1, 0.12, 0xf5e0ac);
-      this.part(this.car, this.box, side * 0.64, 0.57, 2.12, 0.41, 0.1, 0.08, 0xae292d);
-      this.part(this.car, this.box, side * 0.94, 0.76, -0.46, 0.18, 0.11, 0.19, 0xb74a32);
       for (const station of [-1.36, 1.39]) {
         const wheel = new Group();
-        wheel.position.set(side * 0.94, 0.335, station);
+        wheel.position.set(side * 0.971, 0.34, station);
         this.car.add(wheel);
         this.wheels.push(wheel);
         const tyre = this.part(wheel, this.cylinder, 0, 0, 0, 0.34, 0.22, 0.34, 0x282b2e);
@@ -178,7 +182,7 @@ export class SilverstoneTrack {
           0.225,
           0.012,
           0.225,
-          0x898c8b,
+          0x242933,
         );
         rim.rotation.z = Math.PI / 2;
         for (let j = 0; j < 5; j++) {
@@ -191,7 +195,7 @@ export class SilverstoneTrack {
             0.024,
             0.045,
             0.37,
-            0x44484c,
+            0xc7d5da,
           );
           spoke.rotation.x = (j * Math.PI) / 5;
         }
@@ -268,11 +272,113 @@ export class SilverstoneTrack {
     cloth.setAttribute('position', new Float32BufferAttribute(vertices, 3));
     cloth.setAttribute('color', new Float32BufferAttribute(colours, 3));
     this.flag.add(new Mesh(cloth, this.chequers));
+    this.castShadow(this.car, 1.2, 2.61, 0.09);
+    this.castShadow(this.trolley, 0.82, 1.65, 0.06);
+    this.castShadow(this.marshal, 0.39, 0.5, 0.047);
+    for (const part of [
+      this.car,
+      this.marshal,
+      this.trolley,
+      ...this.wheels,
+      ...this.rollers,
+      ...this.strides,
+    ])
+      this.pack(part);
     this.root.add(this.car, this.marshal, this.trolley);
     this.addBanners('clubFlag', 1420, 1433, 17, 10.1, 4.8, 1);
     this.addBanners('standFlag', 3180, 3192, 18, 7.3, 4, 5);
     this.addBanners('bridgeFlag', 4150, 4164, -14, 6.3, 3.6, 4);
   }
+  /** One lit mesh per rigid assembly. The tail lamps, cloth and wheels stay independent. */
+  private pack(parent: Group) {
+    const parts = parent.children.filter(
+      (item): item is Mesh<BufferGeometry, MeshLambertMaterial> =>
+        item instanceof Mesh && item.material instanceof MeshLambertMaterial,
+    );
+    const shapes = parts.map((part) => {
+      part.updateMatrix();
+      const shape = part.geometry.clone().applyMatrix4(part.matrix);
+      shape.deleteAttribute('uv');
+      const colour = new Float32Array(shape.getAttribute('position').count * 3);
+      for (let i = 0; i < colour.length; i += 3) part.material.color.toArray(colour, i);
+      shape.setAttribute('color', new Float32BufferAttribute(colour, 3));
+      return shape;
+    });
+    const merged = mergeGeometries(shapes);
+    for (const shape of shapes) shape.dispose();
+    if (!merged) return;
+    parent.remove(...parts);
+    this.combined.push(merged);
+    parent.add(new Mesh(merged, this.painted));
+  }
+
+  private castShadow(parent: Group, width: number, depth: number, lift: number) {
+    const blob = new Mesh(this.contact, this.shade);
+    blob.rotation.x = -Math.PI / 2;
+    blob.scale.set(width, depth, 1);
+    blob.position.set(0.035, lift, 0.038);
+    parent.add(blob);
+  }
+
+  private buildCoupe() {
+    const paint = 0x154f8d,
+      dark = 0x111d2b,
+      yellow = 0xffad19,
+      white = 0xfcf5d5;
+    this.car.add(new Mesh(this.hull, this.tint(paint)), new Mesh(this.canopy, this.tint(0x233747)));
+    const trim = (x: number, y: number, z: number, w: number, h: number, d: number, tint: number) =>
+      this.part(this.car, this.box, x, y, z, w, h, d, tint);
+    // Windshield, swept headlight pods, rear hatch and roof aerial.
+    trim(0, 1.152, 0.17, 1.17, 0.063, 0.83, yellow);
+    trim(0, 1.25, 0.33, 0.014, 0.21, 0.018, dark).rotation.x = 0.37;
+    trim(0, 0.54, -2.06, 1.37, 0.043, 0.46, yellow).rotation.x = -0.21;
+    trim(0, 0.324, -2.235, 1.19, 0.21, 0.043, dark);
+    trim(0, 0.162, -2.063, 1.96, 0.065, 0.62, dark);
+    trim(0, 0.156, 0.1, 1.82, 0.073, 3.79, dark);
+    trim(0, 0.736, 1.72, 1.71, 0.05, 0.64, yellow);
+    // Rear diffuser, horizontal lamp strip and the wing on two narrow mounts.
+    trim(0, 0.33, 2.14, 1.74, 0.26, 0.144, dark);
+    trim(0, 0.593, 2.152, 1.58, 0.116, 0.044, dark);
+    trim(0, 0.456, 2.175, 1.54, 0.066, 0.055, yellow);
+    trim(0, 1.265, 1.905, 2.18, 0.075, 0.428, dark).rotation.x = -0.128;
+    trim(0, 1.317, 2.099, 2.18, 0.043, 0.052, yellow);
+    for (let i = -3; i <= 3; i++)
+      trim(i * 0.215, 0.239, 2.073, 0.045, 0.187, 0.33, dark).rotation.x = -0.17;
+    const centre = new Mesh(this.box, this.tail);
+    centre.scale.set(0.158, 0.145, 0.055);
+    centre.position.set(0, 0.332, 2.217);
+    this.car.add(centre);
+    for (const side of [-1, 1]) {
+      trim(side * 0.442, 1.0, 1.834, 0.054, 0.58, 0.112, dark).rotation.x = 0.281;
+      trim(side * 1.051, 1.261, 1.928, 0.047, 0.218, 0.475, yellow);
+      trim(side * 0.63, 0.493, -2.164, 0.391, 0.109, 0.21, white).rotation.y = -side * 0.21;
+      const lamp = new Mesh(this.box, this.tail);
+      lamp.position.set(side * 0.548, 0.586, 2.186);
+      lamp.scale.set(0.478, 0.068, 0.048);
+      this.car.add(lamp);
+      trim(side * 0.597, 0.538, 2.19, 0.338, 0.019, 0.027, 0xe64926);
+      trim(side * 0.956, 0.764, -0.463, 0.198, 0.124, 0.212, yellow);
+      trim(side * 0.837, 0.712, -0.469, 0.174, 0.043, 0.04, dark);
+      trim(side * 0.579, 0.934, 0.928, 0.081, 0.078, 1.02, yellow).rotation.x = 0.507;
+      trim(side * 0.593, 0.919, -0.564, 0.086, 0.073, 0.898, paint).rotation.x = -0.752;
+      trim(side * 0.707, 0.926, 0.245, 0.071, 0.48, 0.118, dark);
+      trim(side * 0.985, 0.328, 0.015, 0.057, 0.18, 1.92, yellow);
+      trim(side * 0.993, 0.193, 0, 0.132, 0.124, 1.94, dark);
+      trim(side * 0.966, 0.504, -0.026, 0.081, 0.256, 0.746, white);
+      trim(side * 1.007, 0.481, 0.021, 0.021, 0.071, 0.62, paint).rotation.x = -0.107;
+      for (let i = 0; i < 4; i++)
+        trim(side * 0.936, 0.53, 0.612 + i * 0.09, 0.082, 0.267, 0.041, dark).rotation.x = 0.33;
+      for (const z of [-1.36, 1.39]) {
+        trim(side * 0.91, 0.692, z, 0.26, 0.136, 0.58, paint);
+        trim(side * 1.022, 0.739, z, 0.072, 0.055, 0.508, yellow);
+        for (const direction of [-1, 1]) {
+          trim(side * 0.958, 0.632, z + 0.343 * direction, 0.177, 0.142, 0.312, paint).rotation.x =
+            direction * 0.6;
+        }
+      }
+    }
+  }
+
   private addBanners(
     key: 'clubFlag' | 'standFlag' | 'bridgeFlag',
     at: number,
@@ -385,12 +491,38 @@ export class SilverstoneTrack {
       rider.group.visible = d < 150 || d > lap - 35;
       if (rider.group.visible) rider.pose((seconds * (80 + i * 6) * Math.PI) / 30 + i * 2.1);
     }
-    const p = this.course.place(d + 16 + 11 * Math.sin(seconds * 0.23), -2.7, this.actor);
+    // Stowe is one circuit lane wide on each side of the cycle route. The car
+    // draws level before edging ahead, staying more than five metres left.
     this.car.visible = Math.abs(d - 4850) < 330;
-    this.car.position.set(p.x, p.y, p.z);
-    this.car.rotation.set(p.pitch, p.heading, 0, 'YXZ');
-    for (const wheel of this.wheels) wheel.rotation.x = (-seconds * 10.4) / 0.34;
+    if (this.car.visible) {
+      const phase = seconds * 0.17;
+      // Approach from behind and pull away down to Vale before leaving the view.
+      const t = Math.max(0, (Math.abs(d - 4850) - 160) / 170);
+      const separation = t * t * (3 - 2 * t) * (d < 4850 ? -35 : 215);
+      const station = metres + separation + 6.7 + 4.85 * Math.sin(phase);
+      const lateral = seconds * 0.56;
+      const lane = -5.8 + 0.26 * Math.sin(lateral);
+      const p = this.course.place(station, lane, this.actor);
+      const nose = this.course.place(station + 8, lane, this.target);
+      // Convert the bend and the smooth lateral adjustment into front wheel
+      // steering using the coupé's 2.75 m wheelbase and nominal 10.4 m/s speed.
+      const delta = nose.heading - p.heading;
+      const curvature = Math.atan2(Math.sin(delta), Math.cos(delta)) / 8;
+      const speed = 10.4 + 4.85 * 0.17 * Math.cos(phase);
+      const drift = Math.atan2(-0.26 * 0.56 * Math.cos(lateral), speed);
+      const steer = Math.atan(
+        2.75 * (curvature + (0.26 * 0.56 ** 2 * Math.sin(lateral)) / (speed * speed)),
+      );
+      this.car.position.set(p.x, p.y, p.z);
+      this.car.rotation.set(p.pitch, p.heading + drift, 0, 'YXZ');
+      for (const wheel of this.wheels) {
+        wheel.rotation.set(-station / 0.34, wheel.position.z < 0 ? steer : 0, 0, 'YXZ');
+      }
+      const brake = Math.min(1, Math.max(0, Math.sin(phase)) + 31 * Math.abs(curvature));
+      this.tail.color.setRGB(0.94 + brake, 0.012 + brake * 0.026, 0.011);
+    }
     this.poses.wheelRotation = this.car.visible ? this.wheels[0]!.rotation.x : null;
+    this.poses.steeringAngle = this.car.visible ? this.wheels[0]!.rotation.y : null;
     const travel = Math.sin(seconds * 0.16) * 5;
     const crew = this.course.place(1438 + travel, 12, this.actor);
     for (const axle of this.rollers) axle.rotation.x = -travel / 0.21;
@@ -425,11 +557,14 @@ export class SilverstoneTrack {
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     const d = metres % lap;
     for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - d);
-      if (gap > 55) continue;
+      // Keep looking ahead as the cyclist passes the subject. Blend across
+      // the Club finish seam as well as on either side of every other view.
+      const gap = Math.min(Math.abs(at - d), lap - Math.abs(at - d));
+      if (gap >= 74) continue;
       const r = this.course.place(metres, 0, this.actor),
-        landmark = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (55 - gap) / 24);
+        landmark = this.course.place(d + to - at, lane, this.target);
+      const t = gap / 74;
+      const w = (1 - t) * (1 - t) * (1 + 2 * t);
       aimAtLandmark(camera, ahead, r, landmark, w, lift, 2.4, 5, 19);
     }
   }
@@ -455,6 +590,11 @@ export class SilverstoneTrack {
     }
     this.trainers.length = 0;
     for (const asset of [
+      this.painted,
+      ...this.combined,
+      this.tail,
+      this.contact,
+      this.shade,
       this.chequers,
       this.cloth,
       this.hull,
@@ -468,5 +608,6 @@ export class SilverstoneTrack {
     ])
       asset.dispose();
     this.metal.clear();
+    this.combined.length = 0;
   }
 }

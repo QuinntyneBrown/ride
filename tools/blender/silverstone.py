@@ -2,6 +2,7 @@
 from bisect import bisect_right
 from pathlib import Path
 import math
+import random
 import json
 from mathutils import Vector
 from worldkit import Painted,lin
@@ -42,6 +43,14 @@ def road(r,st,length,col,bc):
     edge=bc.Builder('PaintAndRunoff','terrain');edge.colours=[]
     def band(i,a,b,c,lift):
         edge.quad(r.at(i,a,lift),r.at(i+1,a,lift),r.at(i+1,b,lift),r.at(i,b,lift));edge.colours.extend((lin(c),)*4)
+    def lane(i):
+        # Ease the rubber track across the asphalt before each apex. The two
+        # faces at each seam share exactly the same coordinates and shade.
+        j=i+3
+        bend=math.sin(r.s[j+7]['h']-r.s[j-7]['h'])/(14*bc.STEP)
+        x=3.75*math.tanh(bend*135)
+        return ((-8,1.),(x-1.64,.97),(x-.95,.69),(x-.5,.84),
+                (x+.5,.84),(x+.95,.69),(x+1.64,.97),(8,1.))
     for i,p in enumerate(r.s[:-1]):
         if p['d']<0 or p['d']>=LAP:continue
         j=min(i+3,len(r.s)-1)
@@ -60,7 +69,7 @@ def road(r,st,length,col,bc):
             band(i,-24,-8.04,0x7C878C,.013)
             band(i,-10.02,-9.77,0xFBECBD,.046)
             band(i,-9.17,-8.04,0xB32E38,.044)
-        if 4032<=d<4504:
+        if 4032<=d<4504 or 425<=d<1335 or 1952<=d<2792:
             for side in (-1,1):
                 for strip in range(4):
                     start=8.04+strip*2.86
@@ -69,11 +78,11 @@ def road(r,st,length,col,bc):
         zones=((3150,3350,-1),(3360,3490,1),(3490,3595,-1),(3595,3740,1),(3740,3835,-1),
                (4580,4770,-1),(4770,4920,1),(5420,5510,1))
         kerb_side=next((side for start,end,side in zones if start<=d<end),0)
-        # A separate rubbered strip follows the approaching apex across the actual road width.
-        racing=3.65*math.tanh(bend*135)
-        for a,b,shade in ((-8,racing-1.42,1.),(racing-1.42,racing+1.42,.88),(racing+1.42,8,1.)):
-            pts=[r.at(i,a),r.at(i+1,a),r.at(i+1,b),r.at(i,b)];picture(track,pts,((0,0),(1,0),(1,1),(0,1)))
-            track.colours[-4:]=[(shade,shade,shade,1)]*4
+        lo,hi=lane(i),lane(i+1)
+        for j in range(len(lo)-1):
+            corners=((i,*lo[j]),(i+1,*hi[j]),(i+1,*hi[j+1]),(i,*lo[j+1]))
+            picture(track,[r.at(index,x) for index,x,_ in corners],((0,0),(1,0),(1,1),(0,1)))
+            track.colours[-4:]=[(v*.91,v*.95,v,1) for _,_,v in corners]
         for side in (-1,1):
             def ribbon(a,b,c,h=.035):band(i,*sorted((side*a,side*b)),c,h)
             ribbon(7.78,8.03,0xEFEBE0)
@@ -372,6 +381,109 @@ def hangar(k,art):
                 beam(art,at(-3.61,y-.66,8.91),at(-3.61,y+.27,8.91+z*.94),.274,white)
 
 
+def stowe(k,art,panel):
+    """Uncovered bleachers on gravel, marshal platforms, the turn to Vale."""
+    navy,steel,white,red,orange=map(lin,(0x1D344D,0x9AACBF,0xF5F3E5,0xC93035,0xFC6B23))
+
+    def bleachers(d,offset,n):
+        # Empty rows, stepped aisles and an exposed underside. At Stowe the
+        # rider sees the raking steelwork rather than a covered grandstand.
+        sign=1 if offset>0 else -1
+        at,h=site(k,d,offset)
+        for i in range(n):
+            a=(i-n/2)*8.99
+            b=a+8.98
+            panel(at,[(a,-sign*5,1.58),(b,-sign*5,1.58),(b,sign*5,9.75),(a,sign*5,9.75)],2)
+            art.box(at(a+4.5,-sign*5,-1.67),(8.94,.39,3.24),h,navy)
+            art.box(at(a+4.5,-sign*5,1.62),(8.94,.23,.115),h,white)
+            art.box(at(a+4.5,sign*5,9.73),(8.94,.18,.55),h,steel)
+            art.box(at(a+4.5,sign*5,10.7),(8.94,.09,.12),h,navy)
+            for u in ((a,b) if i==n-1 else (a,)):
+                for v,z in ((0,5.63),(5.01,10.87)):
+                    art.box(at(u,sign*v,-1.6),(.15,.15,z+1.63),h,steel)
+                beam(art,at(u,-sign*5,1.54),at(u,sign*5,9.71),.19,white)
+                beam(art,at(u,-sign*5,2.59),at(u,sign*5,10.73),.11,white)
+                for j in (-4.5,0,4.5):
+                    z=1.56+(j+5)*.818
+                    art.box(at(u,sign*j,z),(.111,.11,1.07),h,steel)
+            for s in (a,b):
+                beam(art,at(s,sign*5,1.02),at(a+b-s,sign*5,9.43),.157,navy)
+
+    bleachers(4907,42,12)
+    bleachers(4769,-53,9)
+    bleachers(5044,-49,8)
+    for d in (4598,4762,4886,5060):
+        pos,yaw=site(k,d,-19.3)
+        art.box(pos(0,0,-1.12),(5.7,2.9,1.68),yaw,navy)
+        art.box(pos(0,0,.56),(5.87,3.1,.18),yaw,white)
+        for u in (-2.65,2.65):
+            for v in (-1.24,1.24):art.box(pos(u,v,.72),(.12,.12,2.61),yaw,steel)
+        art.box(pos(0,0,3.2),(6.72,3.6,.23),yaw,orange)
+        art.box(pos(0,0,3.42),(6.78,3.83,.17),yaw,white)
+        art.box(pos(0,1.4,.68),(5.42,.14,.74),yaw,orange)
+        art.box(pos(0,1.4,1.4),(5.51,.143,.11),yaw,navy)
+        # The radios, white tabards and caps pick up light behind the rail.
+        for u in (-1.41,.65):
+            for sign in (-1,1):
+                art.box(pos(u+sign*.12,.3,.76),(.16,.22,.8),yaw,orange)
+                beam(art,pos(u+sign*.23,.3,2.14),pos(u+sign*.31,.51,1.63),.147,orange)
+            art.tube(pos(u,.3,1.5),.21,.268,.68,red,orange,8)
+            art.tube(pos(u,.3,1.83),.248,.266,.22,white,white,8)
+            art.tube(pos(u,.3,2.17),.138,.169,.3,lin(0xAA785B),lin(0xD49D7E),8)
+            art.tube(pos(u,.3,2.43),.187,.167,.113,navy,navy,8,cap=navy)
+            art.box(pos(u,.45,2.437),(.3,.19,.03),yaw,navy)
+            art.box(pos(u+.149,.32,2.32),(.094,.11,.145),yaw,navy)
+    # White concrete and metal rails beneath the catch fence, with gaps at the posts.
+    for d in range(4616,5116,8):
+        for side in (-1,1):
+            pos,yaw=site(k,d,side*(24.8 if side==1 else 16.8))
+            art.box(pos(0,0,-.76),(8.08,.41,1.41),yaw,red if d%80<35 else white)
+            art.box(pos(0,0,.68),(8.11,.48,.18),yaw,white)
+            art.box(pos(0,0,.86),(.13,.15,2.65),yaw,navy)
+            beam(art,pos(0,0,3.51),pos(0,side*.48,4.02),.122,steel)
+            for z in (1.29,2.11,3.31):
+                beam(art,pos(-4,0,z),pos(4,0,z),.046,steel)
+    # Woodlands at Club. Bring two short rows forward to sit beyond the fencing.
+    for d in (4972,4998,5024,5050,5076,5102):
+        pos,yaw=site(k,d,48)
+        for x in (-8,0,8):
+            for row in (0,1):
+                u=x+2.3*row
+                v=row*8
+                low,high=lin(0xC4B89E),lin(0xFBEAC6 if (x+row+d)%3 else 0xFFFFED)
+                art.tube(pos(u,v,-2.1),3.12,3.12,3.65,low,high,14)
+                art.tube(pos(u,v,1.55),3.12,.48,2.44,high,white,14)
+                art.tube(pos(u,v,3.99),.48,.103,.6,white,high,14,cap=steel)
+                beam(art,pos(u,v,4.45),pos(u,v,4.88),.097,navy)
+                for sign in (-1,1):
+                    beam(art,pos(u+sign*2.66,v-1.61,1.52),pos(u+sign*3.51,v-2.6,-1.1),.042,white)
+                sheet(art,[pos(u-1.31,v-3.18,-1),pos(u+1.31,v-3.18,-1),pos(u,v-3.17,1.97)],navy)
+                for sign in (-1,1):
+                    beam(art,pos(u+sign*1.32,v-3.19,-1),pos(u,v-3.18,1.97),.069,white)
+
+
+def outfield(k,art):
+    """Airfield perimeter hedges and uneven belts of broadleaf trees."""
+    rng=random.Random(2210)
+    bark=lin(0x594C3D)
+    greens=list(map(lin,(0x3C6051,0x4B6941,0x5C803E,0x3F6647)))
+    tops=list(map(lin,(0x8FA957,0x8BA663,0x6D935F,0x578166)))
+    for d in range(0,5540,57):
+        for side in (-1,1):
+            at,h=site(k,d,side*rng.uniform(81,112))
+            if k.road.tree.find((*at(0,0,0)[:2],0))[2]<69:continue
+            art.box(at(0,0,-1.82),(rng.uniform(26,51),4.3,rng.uniform(3.8,6.27)),h,rng.choice(greens))
+            for j in range(rng.randint(3,7)):
+                u,v=rng.uniform(-22,22),rng.uniform(-5,9)
+                x,y,z=at(u,v,-2.5)
+                if k.road.tree.find((x,y,0))[2]<51:continue
+                radius=rng.uniform(3.2,6.37)
+                art.tube((x,y,z),.61,.45,7.68,bark,bark,5)
+                mid,top=rng.choice(greens),rng.choice(tops)
+                art.tube((x,y,z+5.1),.63*radius,radius,.76*radius,greens[0],mid,6)
+                art.tube((x,y,z+5.1+.76*radius),radius,.54*radius,.94*radius,mid,top,6,cap=top)
+
+
 def scenery(k):
     art=Painted(k);sky=Painted(k,'peaks');atlas=pictured(k,'PaddockAtlas');boards=pictured(k,'CircuitBoards')
     metal,iron,white,red=map(lin,(0xACB1B3,0x4B5054,0xE9E8DF,0xB93A41))
@@ -467,10 +579,11 @@ def scenery(k):
             beam(art,at(a,-away*5,1.05),at(a,away*4,8.11),.26,iron)
             beam(art,at(a,away*3.97,8.45),at(a,-away*6,12.41),.17,white)
             beam(art,at(a,away*3.9,.23),at(b,away*3.9,8.21),.23,metal)
-    for d,s,w in ((27,30,90),(1450,37,72),(3220,-43,126),(3600,38,90),(4800,-54,81)):stand(d,s,w)
+    for d,s,w in ((27,30,90),(1450,37,72),(3220,-43,126),(3600,38,90)):stand(d,s,w)
     clubhouse(k,art)
     trackside_suites(k,art)
     hangar(k,art)
+    stowe(k,art,panel)
     # Braking boards, gravel walls and screened marshal posts.
     for idx,d in enumerate((540,1380,3120,3260,3520,4580,4625,4670,4850,5480)):
         side=13 if idx%2 else -13;at,h=site(k,d,side)
@@ -481,6 +594,11 @@ def scenery(k):
     for d in range(0,5544,14):
         for side in (-1,1):
             if side==-1 and (d<225 or d>5420 or 1375<d<1524):continue
+            if 4595<d<5115:
+                if side==1:
+                    at,h=site(k,d,23.9)
+                    panel(at,[(0,0,-.15),(14,0,-.15),(14,0,1.12),(0,0,1.12)],3)
+                continue
             at,h=site(k,d,side*(27 if 2800<d<4900 else 19))
             art.tube(at(0,0,-.55),.069,.058,3.85,iron,metal,6)
             for z in (1.24,2.15,3.05):beam(art,at(0,0,z),at(14,0,z+.015),.025,metal)
@@ -488,15 +606,7 @@ def scenery(k):
                 panel(at,[(0,0,-.05),(14,0,-.05),(14,0,1.05),(0,0,1.05)],3)
             elif d%42==0:
                 art.box(at(0,side*64,-1),(35,3.25,2.35),h,lin(0x687D4F))
-    for i in range(0,5540,67):
-        for side in (-1,1):
-            at,h=site(k,i,side*(85+26*math.sin(i*.16)))
-            if k.road.tree.find((*at(0,0,0)[:2],0))[2]<47:continue
-            for j in range(3):
-                x,y,z=at(j*3.5,1.2*math.cos(j+i),-1.1)
-                art.tube((x,y,z),.39,.26,3.4,iron,iron,6)
-                art.tube((x,y,z+2.25),3.2,3.55,2.5,lin(0x495F45),lin(0x637B55),9)
-                art.tube((x,y,z+4.75),3.55,.64,2.65,lin(0x637B55),lin(0x809069),9)
+    outfield(k,art)
     return {'efforts':0}
 
 THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':8,
