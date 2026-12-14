@@ -2771,18 +2771,18 @@ Use Caribana’s separation of textured foreground, moving middle-distance subje
 
 ## Utrecht Bike City (#2237)
 
-The Race catalogue and native course registry currently lack Utrecht. Bind the historical class to a 22.59 km route with short rises at canal bridges. Give the water, wharf, cellar fronts and upper road separate heights, seen together from the opposite bank. Use a fixed Dom Tower with square lower tiers, an open octagonal belfry and a spire.
+Interpret Utrecht as a sequence of recognisable places, with distances adapted to the workout. Bind the historical class to a 22.59 km route with short rises at canal bridges. Give the water, wharf, cellar fronts and upper road separate heights, seen together from the opposite bank. Use a fixed Dom Tower with square lower tiers, an open octagonal belfry and a spire.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Oudegracht aan de Werf, 0.14 km | Real 01–03, 10, 13 and games 01–02 | An upper brick street looks across a lower cafe terrace, vaulted cellar doors and the green canal beneath the gabled houses. |
-| The Dom Tower approach, 4.25 km | Real 01, 04, 12–13 and games 02–03 | A straight street frames the square Gothic tower. The open bell lantern rises above the rooftops. |
-| Stationsplein bicycle garage, 8.36 km | Real 05, 07–09 and game 05 | A red two-way bicycle ramp leads under the station canopy. Two tiers of parked bikes line the illuminated garage entrance. |
-| The red cycle lane, 12.32 km | Real 05–07, 12, 15 and games 03–04 | White shark teeth and dashed lane markings lead up to traffic lights where a cargo bike joins waiting Dutch cyclists. |
-| Nieuwegracht bridge, 16.78 km | Real 02–03, 10–11, 14 and games 01, 04 | A low brick arch with iron railings spans the green canal. A tour boat and a paddler pass beneath the trees. |
-| The wharf finish, 22.32 km | Real 01–03, 10, 13–14 and games 01–02 | Gabled trading houses, lit cellar cafes, hanging greenery and the distant Dom mark the return to the old wharves. |
+| Oudegracht aan de Werf, 0.14 km | Real 01–03, 10, 13 and games 01–02 | Over the iron railing, stone steps descend to red café parasols and a tour boat sits below the vaulted cellar doors. |
+| The Dom Tower approach, 4.25 km | Real 01, 04, 12–13 and games 02–03 | Shop awnings frame the clock, the open octagonal lantern and the slate spire. Widen the real Jacob van Eyckpassage to clear the whole cycle lane and camera. |
+| Stationsplein bicycle garage, 8.36 km | Real 05, 07–09 and game 05 | A sweeping glass station wall frames seven flared supports and a scalloped canopy of 49 round cushions. Timber fins and a ramp flank the illuminated double racks. |
+| The red cycle lane, 12.32 km | Real 05–07, 12, 15 and games 03–04 | A cross street opens on both sides. White crossing blocks, give-way triangles on the approaches, a rainbow crossing and striped signal poles flank the cycle route. |
+| Nieuwegracht bridge, 16.78 km | Real 02–03, 10–11, 14 and games 01, 04 | A single brick arch carries iron X braces and parked bikes. A paddler passes the tour boat under closely spaced lindens. |
+| The wharf finish, 22.32 km | Real 01–03, 10, 13–14 and games 01–02 | Oudaen’s stepped silhouette rises over warm café lights. Two blue-lit brick arches are reflected in the canal. |
 
-Adapt Caribana’s tower proportions, layered skyline and animated middle distance. Build cellar-front walls and narrow canal houses in runs; vary frontage, roof, greenery and terraces. Share geometry for the garage racks, boats and street traffic, render distant landmarks at low detail, and release the course-specific resources on exit. Capture the six rider locations and measure the two tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Use the surveyed Dom proportions and simplify the stonework for a moving rider. Build cellar-front walls and narrow canal houses in runs with varied shop fronts, roofs and planting. Keep the red lane and the view through the Dom free of scattered plants. Share geometry for the garage racks, boats and street traffic, render distant landmarks at low detail, and release the course-specific resources on exit. Capture the six rider locations and measure the two tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Valais Ski Stations (#2238)
 
