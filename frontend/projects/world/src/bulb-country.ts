@@ -2,6 +2,8 @@ import { canvasTexture } from './world-kit';
 import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
+  Color,
+  Float32BufferAttribute,
   DoubleSide,
   Group,
   InstancedMesh,
@@ -35,10 +37,10 @@ import type { Course, CoursePlace } from './course';
 const views = [
   [140, 168, -7, 1.2],
   [2160, 2180, -13, 2.3],
-  [4170, 4222, 22, 7.4],
+  [4170, 4222, 19, 9],
   [5890, 5914, -13, 1.3],
   [7640, 7655, 35, 4],
-  [9920, 9974, -23, 7],
+  [9920, 9974, -19, 9],
 ] as const;
 const palette = [0xff1727, 0xffcf05, 0xff4a8e, 0xff6a0c, 0xfffbf0, 0x7145f5, 0xffe039];
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
@@ -206,49 +208,65 @@ export class BulbCountry {
       SmockTimber: new MeshBasicMaterial({ map: wood, side: DoubleSide }),
       PolderHorizon: heaven,
     };
-    // Four lattice sails share two merged meshes per mill; only the shaft rotates.
-    const lattice: BoxGeometry[] = [];
-    const cloth: BoxGeometry[] = [];
-    const part = (
-      dst: BoxGeometry[],
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      d: number,
-      angle: number,
-    ) => {
-      const box = new BoxGeometry(w, h, d);
-      box.translate(x, y, z);
-      box.rotateZ(angle);
-      dst.push(box);
-    };
-    for (let n = 0; n < 4; n++) {
-      const angle = (n * Math.PI) / 2;
-      part(lattice, 0, 4.35, 0, 0.18, 8.7, 0.2, angle);
-      for (let i = 0; i < 9; i++) part(lattice, 0.64, 2.5 + i * 0.72, 0, 1.48, 0.065, 0.1, angle);
-      for (let i = 0; i < 3; i++) part(lattice, 0.26 + i * 0.49, 5.45, 0, 0.065, 6.18, 0.1, angle);
-      part(cloth, 0.69, 5.7, -0.05, 1.16, 4.28, 0.025, angle);
-    }
-    const blades = mergeGeometries(lattice),
-      canvas = mergeGeometries(cloth);
-    for (const g of [...lattice, ...cloth]) g.dispose();
-    this.objects.push(blades, canvas);
-    const timber = new MeshBasicMaterial({ color: 0x493d31 });
-    const linen = new MeshBasicMaterial({ color: 0xd1c3a5 });
-    this.paint.push(timber, linen);
-    for (const [d, lane] of [
-      [4222, 22],
-      [9974, -23],
+    // A single rotating mesh per mill. The two opposed cloths leave a
+    // see-through grid on the other sails; the shaft stays fixed in the cap.
+    const timber = new MeshBasicMaterial({ vertexColors: true });
+    this.paint.push(timber);
+    for (const [d, lane, hub, radius, reach] of [
+      [4222, 22, 16.19, 8.95, 7.26],
+      [9974, -23, 14.08, 13.42, 5.76],
     ] as const) {
+      const gallery = d === 4222;
+      const frame: BoxGeometry[] = [];
+      const scale = radius / 8.95;
+      const cream = 0xfff9dd,
+        dark = 0x28231e,
+        red = 0xb82624;
+      const part = (
+        x: number,
+        y: number,
+        z: number,
+        w: number,
+        h: number,
+        depth: number,
+        hue: number,
+        angle: number,
+      ) => {
+        const box = new BoxGeometry(w * scale, h * scale, depth * scale);
+        box.translate(x * scale, y * scale, z * scale);
+        box.rotateZ(angle);
+        const colors = new Float32BufferAttribute(
+          new Float32Array(box.getAttribute('position').count * 3),
+          3,
+        );
+        const tint = new Color(hue);
+        for (let j = 0; j < colors.count; j++) colors.setXYZ(j, tint.r, tint.g, tint.b);
+        box.setAttribute('color', colors);
+        frame.push(box);
+      };
+      for (let n = 0; n < 4; n++) {
+        const a = n * Math.PI * 0.5;
+        part(0, 4.47, 0, 0.28, 8.94, 0.28, gallery ? cream : 0x176245, a);
+        part(-0.22, 5.62, 0, 0.21, 6.48, 0.09, cream, a);
+        part(-0.36, 5.62, 0, 0.085, 6.48, 0.12, dark, a);
+        for (let i = 0; i < 14; i++) part(0.74, 2.6 + 0.47 * i, 0, 1.41, 0.075, 0.08, dark, a);
+        for (let i = 0; i < 4; i++) part(0.23 + i * 0.389, 5.68, 0, 0.058, 6.32, 0.09, dark, a);
+        if (n % 2 === 0)
+          part(0.8, 5.5, -0.055, 1.16, 5.48, 0.038, gallery ? 0x352d2c : 0x322c29, a);
+        part(-0.13, 8.77, 0.1, 0.42, 0.09, 0.07, gallery ? dark : red, a);
+      }
+      part(0, 0, 0.19, 0.85, 0.85, 0.34, red, 0);
+      part(0, 0, 0.405, 0.42, 0.42, 0.14, cream, Math.PI * 0.25);
+      const blades = mergeGeometries(frame);
+      for (const piece of frame) piece.dispose();
+      this.objects.push(blades);
       const p = course.place(d, lane, this.point);
       const support = new Group(),
         rotor = new Group();
-      support.position.set(p.x, p.y + 12.1, p.z);
-      support.rotation.y = p.heading + 0.38;
-      rotor.position.z = 2.7;
-      rotor.add(new Mesh(blades, timber), new Mesh(canvas, linen));
+      support.position.set(p.x, p.y + hub, p.z);
+      support.rotation.y = p.heading;
+      rotor.position.z = reach;
+      rotor.add(new Mesh(blades, timber));
       support.add(rotor);
       this.root.add(support);
       this.rotors.push(rotor);
@@ -294,7 +312,8 @@ export class BulbCountry {
     this.time.value = t;
     this.poses.sailAngle = t * 0.43;
     this.poses.bloomSway = Math.sin(t * 2.1);
-    for (const rotor of this.rotors) rotor.rotation.z = this.poses.sailAngle + 0.32;
+    this.rotors[0]!.rotation.z = this.poses.sailAngle + 0.32;
+    this.rotors[1]!.rotation.z = this.poses.sailAngle * 0.7 + 0.96;
     const section = Math.floor(metres / 18);
     if (section !== this.section) {
       this.section = section;

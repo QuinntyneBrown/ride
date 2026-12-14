@@ -37,13 +37,31 @@ test('the bulb route keeps its flowers and landmarks in the chase view', async (
         const pixels = ctx.getImageData(0, 0, 640, 360).data;
         let tulips = 0,
           bridge = 0,
-          hyacinths = 0;
-        for (let y = 94; y < 280; y++) {
+          hyacinths = 0,
+          drawbridge = 0,
+          sails = 0;
+        for (let y = 45; y < 280; y++) {
           for (let x = 0; x < 640; x++) {
             const i = (y * 640 + x) * 4;
             const r = pixels[i]!,
               g = pixels[i + 1]!,
               b = pixels[i + 2]!;
+            // The bridge posts read as warm grey where the timber is in shadow.
+            if (
+              y > 162 &&
+              y < 211 &&
+              x > 343 &&
+              x < 489 &&
+              r > 108 &&
+              g > 100 &&
+              b > 89 &&
+              r >= b &&
+              r - b < 28 &&
+              Math.abs(r - g) < 12
+            )
+              drawbridge++;
+            if (y < 121 && x > 229 && x < 423 && r < 123 && g < 122 && b < 120) sails++;
+            if (y < 94) continue;
             if (r > 164 && r - g > 82 && r - b > 46) tulips++;
             if (
               x > 176 &&
@@ -59,7 +77,7 @@ test('the bulb route keeps its flowers and landmarks in the chase view', async (
             if (x < 350 && b > 133 && b - g > 48 && b - r > 39) hyacinths++;
           }
         }
-        return { tulips, bridge, hyacinths };
+        return { tulips, bridge, hyacinths, drawbridge, sails };
       },
       (await race.chasePreview()).toString('base64'),
     );
@@ -68,6 +86,10 @@ test('the bulb route keeps its flowers and landmarks in the chase view', async (
   expect.soft(opening.tulips, 'broad red tulip beds').toBeGreaterThan(1350);
   const water = await at(2160);
   expect.soft(water.bridge, 'ochre beam beside the canal').toBeGreaterThan(180);
+  const garden = await at(4170);
+  expect.soft(garden.drawbridge, 'white timber bridge at Keukenhof').toBeGreaterThan(700);
   const bulbs = await at(5890);
   expect.soft(bulbs.hyacinths, 'blue and purple hyacinths').toBeGreaterThan(640);
+  const sprint = await at(9920);
+  expect.soft(sprint.sails, 'dark sail lattice against the sky').toBeGreaterThan(140);
 });

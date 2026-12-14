@@ -170,6 +170,136 @@ def fields(k,art,beds,water,trees,homes,folk,billboard):
     flowers(k,art)
 
 
+def mill_body(k,art,mill,folk,billboard,d,offset,gallery):
+    at,h=site(k,d,offset)
+    cream,green,red,brick,trim,black,oak=map(lin,(0xfff5dd,0x14503a,0xb82b22,0x943c28,0xc99563,0x252221,0x75523c))
+    def ring(z,r,n):
+        angle=(n+.5)*math.tau/8
+        return at(r*math.cos(angle),r*math.sin(angle),z)
+    def belt(z,ra,y,rb,tint):
+        for n in range(8):
+            art.face((ring(z,ra,n),ring(z,ra,n+1),ring(y,rb,n+1),ring(y,rb,n)),(tint,)*4)
+
+    def cladding(rows,cell):
+        for (z,r),(y,s) in zip(rows,rows[1:]):
+            for n in range(8):
+                pts=(ring(z,r,n),ring(z,r,n+1),ring(y,s,n+1),ring(y,s,n))
+                picture(mill,pts,((cell+.002,0),(cell+.498,0),(cell+.498,1),(cell+.002,1)))
+    if gallery:
+        belt(-.29,4.15,6.1,3.81,brick)
+        for i in range(1,10):belt(.4*i,4.17-.022*i,.4*i+.029,4.17-.022*i,oak)
+        # White braces fan out over the red-brick tower. The walkway starts
+        # 6.1 metres above the turf, with a light board skirt underneath.
+        belt(5.78,6.77,6.04,6.77,oak)
+        belt(6.04,6.77,6.1,1.0,oak)
+        belt(6.1,3.87,7.54,3.87,trim)
+        for n in range(8):
+            for i in range(5):
+                a=n+i/5;b=n+(i+1)/5
+                def edge(t,z):
+                    x=ring(z,6.8,n);y=ring(z,6.8,n+1)
+                    return tuple(p+(q-p)*(t-n) for p,q in zip(x,y))
+                beam(art,ring(2.2,4.0,a),edge(a,5.87),.14,cream)
+                beam(art,edge(a,5.82),edge(a,7.34),.09,cream)
+            for z in (6.17,6.71,7.34):
+                beam(art,ring(z,6.8,n),ring(z,6.8,n+1),.12,cream)
+        cladding(((7.48,4.05),(9.3,3.27),(12.1,2.65),(15.3,2.29)),0)
+        for n in range(8):
+            beam(art,ring(7.5,4.12,n),ring(9.23,3.31,n),.095,black)
+            beam(art,ring(9.23,3.31,n),ring(12,2.67,n),.095,black)
+            beam(art,ring(12,2.67,n),ring(15.3,2.34,n),.095,black)
+        billboard(folk,at,-4.72,1.7,2.12,1.76,2,3,6.11)
+        billboard(folk,at,-5.03,-2.61,1.93,1.81,1,3,6.11)
+        art.box(at(-3.79,0,-.29),(.24,1.8,2.49),h,cream)
+        art.box(at(-3.95,0,-.29),(.23,1.55,2.32),h,green)
+    else:
+        belt(-.28,5.24,2.17,4.94,brick)
+        cladding(((2.12,5.16),(5.26,4.06),(9.42,3.07),(13.2,2.47)),.5)
+        for n in range(8):
+            a=(n+1)*math.tau/8
+            x=-4.65*math.cos(a);y=-4.65*math.sin(a)
+            art.box(at(x,y,.24),(.22,1.72,1.61),h+a,cream)
+            art.box(at(x*1.025,y*1.025,.36),(.16,1.46,1.39),h+a,green)
+            art.box(at(x*1.044,y*1.044,.36),(.07,.74,1.39),h+a,black)
+        art.box(at(-3.01,0,8.17),(.83,1.72,1.97),h,cream)
+        art.box(at(-3.46,0,8.28),(.1,1.48,1.72),h,green)
+    cap=15.25 if gallery else 13.14
+    belt(cap-.19,2.78,cap+.33,2.84,green)
+    belt(cap+.35,2.87,cap+1.73,2.36,black)
+    belt(cap+1.73,2.36,cap+2.81,1.13,black)
+    belt(cap+2.81,1.13,cap+2.94,0,black)
+    belt(cap+.30,2.88,cap+.43,2.88,cream)
+    art.box(at(-2.6,0,cap-.09),(.39,3.41,.91),h,green)
+    art.box(at(-2.79,0,cap+.01),(.14,3.19,.13),h,cream)
+    # Aft trestle for turning the cap. The lower end is on the gallery or turf.
+    end=6.15 if gallery else -.07
+    for side in (-1,1):
+        beam(art,at(.61,side*4.31,cap+.29),at(6.33,0,end),.16,oak)
+        beam(art,at(-2.44,side*3.38,cap+.29),at(6.33,0,end+1.8),.13,cream)
+    beam(art,at(.61,-4.6,cap+.29),at(.61,4.6,cap+.29),.28,trim)
+    beam(art,at(1.3,0,cap+2.01),at(6.33,0,end),.31,trim)
+    beam(art,at(-2,0,cap+.94),at(-7.34 if gallery else -5.84,0,cap+.94),.43,black)
+
+def garden(k,art,trees,folk,billboard):
+    # White timber footbridge with overhead balance beams. Long counterweights
+    # hang back over the mill bank, leaving the cyclist's shoulder open.
+    at,h=site(k,4180)
+    white,oak,dark,green=map(lin,(0xfff8df,0x895835,0x263e41,0x1e5440))
+    art.box(at(0,-9,-.22),(2.65,12,.36),h,oak)
+    art.box(at(0,-9,.12),(2.68,12,.07),h,lin(0xb98056))
+    for x in (-1.3,1.3):
+        for j in range(6):
+            art.box(at(x,-4-2*j,-.64),(.18,.19,2),h,white)
+        for z in (.24,.88,1.31):
+            beam(art,at(x,-3.35,z),at(x,-14.16,z),.14,white)
+        art.box(at(x,-11.75,-.65),(.26,.29,5.8),h,white)
+        beam(art,at(x,-16,5.58),at(x,-6.8,3.95),.29,white)
+        beam(art,at(x,-6.8,3.95),at(x,-5.14,.26),.055,dark)
+        beam(art,at(x,-11.75,4.1),at(x,-14.41,.21),.16,white)
+    art.box(at(0,-15.4,5.28),(2.91,.96,.58),h,green)
+    art.box(at(0,-11.75,4.92),(2.84,.28,.23),h,white)
+    art.face((at(-1.91,-11.7,-.48),at(1.43,-11.7,-.48),at(1.43,-4.53,-.48),at(-1.91,-4.53,-.48)),(lin(0x32464b),)*4)
+    at,h=site(k,4222,-22)
+    for i in range(2):
+        art.box(at(-11-i*3,2+i*4,-.19),(1.86,.46,.46),h,oak)
+        art.box(at(-11-i*3,1.82+i*4,.14),(1.86,.12,.61),h,oak)
+    for j in range(8):
+        billboard(trees,at,-18+6*j,-13+1.2*math.cos(j),9,11+2.3*math.sin(j),1 if j%2 else 2,4,-.26)
+    for i,x in enumerate((-12,-9,5,11)):
+        billboard(folk,at,x,3,2.31,1.78,1+i%2,3,-.19)
+    # Yellow and cream flowers follow the bank in irregular drifts.
+    for i in range(90):
+        y=7.89+math.sin(i*.38)*.66
+        x=-32+.53*i
+        if -45<x<-40:continue
+        tint=lin(0xffdc22 if i%4 else 0xfff8d8)
+        art.tube(at(x,y,-.2),.46,.32,.45,green,tint,5,tint)
+        art.tube(at(x+.23,y-.43,-.2),.39,.27,.34,green,tint,5,tint)
+
+
+def boat(k,art):
+    # A shallow open punt at the foot of the working mill.
+    at,h=site(k,9940,10.25)
+    hull,oak,paint,shade=map(lin,(0x255947,0x9a613c,0xfff4d6,0x273a32))
+    art.box(at(0,0,-.62),(5.4,1.81,.39),h,hull)
+    art.box(at(0,0,-.24),(5.04,1.43,.06),h,shade)
+    for s in (-1,1):
+        art.box(at(0,s*.85,-.28),(5.42,.12,.34),h,hull)
+        art.box(at(0,s*.86,.035),(5.47,.13,.075),h,paint)
+        art.box(at(s*2.62,0,-.24),(.16,1.79,.34),h,hull)
+        art.box(at(s*1.14,0,-.03),(.53,1.55,.11),h,oak)
+        art.tube(at(s*3.14,1.36,-.86),.133,.133,1.42,shade,oak,8,paint)
+        beam(art,at(s*2.68,.73,.1),at(s*3.14,1.35,.28),.052,paint)
+    # Timber rails follow the bank but leave a gap at the landing.
+    for i in range(18):
+        at,h=site(k,9927+i*3.1,14.22)
+        if i in (3,4,5):continue
+        art.box(at(0,0,-.24),(.18,.18,1.36),h,oak)
+        if i not in (2,17):
+            for z in (.41,.91):
+                beam(art,at(0,0,z),at(3.1,0,z),.124,oak)
+
+
 def scenery(k):
     art=Painted(k);beds=pictured(k,'BulbBeds');water=pictured(k,'Sloten');trees=pictured(k,'PolderTrees');homes=pictured(k,'BulbFarms');folk=pictured(k,'BulbVisitors');rim=pictured(k,'PolderHorizon');mill=pictured(k,'SmockTimber')
     wood,dark,cream,green,slate=map(lin,(0x80553c,0x32352e,0xe4dfc6,0x5d6d44,0x57636a))
@@ -177,19 +307,10 @@ def scenery(k):
         a=cell/count;b=(cell+1)/count
         picture(mesh,[at(u,v+dx,base+z) for dx,z in ((-w/2,0),(w/2,0),(w/2,h),(-w/2,h))],((a+.001,0),(b-.001,0),(b-.001,1),(a+.001,1)))
     fields(k,art,beds,water,trees,homes,folk,billboard)
-    for d,v in ((4222,-22),(9974,23)):
-        at,h=site(k,d,v)
-        def ring(z,r,a):return at(r*math.cos(a),r*math.sin(a),z)
-        for n in range(12):
-            a=n*math.tau/12;b=(n+1)*math.tau/12
-            for lo,hi,ra,rb in ((-.7,4.2,4.55,4.1),(4.2,12.8,3.6,2.15),(12.8,14.45,2.4,.55)):
-                pts=(ring(lo,ra,a),ring(lo,ra,b),ring(hi,rb,b),ring(hi,rb,a))
-                cell=0 if lo<4 or lo>12 else .5
-                picture(mill,pts,((cell+.002,0),(cell+.498,0),(cell+.498,1),(cell+.002,1)))
-            beam(art,ring(4.2,4.7,a),ring(4.2,4.7,b),.58,wood)
-            beam(art,ring(5.4,4.7,a),ring(5.4,4.7,b),.12,cream)
-            beam(art,ring(4.3,4.7,a),ring(5.4,4.7,a),.12,cream)
-            beam(art,ring(.5,4.0,a),ring(4.1,4.7,a),.17,wood)
+    mill_body(k,art,mill,folk,billboard,4222,-22,True)
+    garden(k,art,trees,folk,billboard)
+    mill_body(k,art,mill,folk,billboard,9974,23,False)
+    boat(k,art)
     for idx,(u,v) in enumerate(((7635,-35),(7655,-43),(7700,-57))):
         at,h=site(k,u,v);billboard(homes,at,0,0,25,12,idx,4)
     for j in range(72):
