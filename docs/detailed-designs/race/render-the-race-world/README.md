@@ -2310,16 +2310,18 @@ The existing SerpentineStreet repeats a 500 m section. Preserve its lakeside rai
 | --- | --- | --- |
 | Boathouse jetty, 0.08 km | Real 05, 06 and 13. Games 01 and 03. | A timbered boathouse with a brick base stands above a wooden jetty. A blue pedalo carries two people past the moored fleet. |
 | Deckchair lawn, 0.62 km | Real 03, 07, 11, 12 and 15. Games 02 and 03. | Two joggers pass a line of striped deckchairs on a path beside the road. Small groups of chairs turn towards the lake under the plane trees. |
-| Bridge approach, 1.29 km | Real 01, 02, 04 and 10. Games 02 and 04. | Five pale stone arches meet the water on tapered piers. The near abutment grows beside the approaching rider while a far tower stays steady above the trees. |
+| Bridge approach, 1.29 km | Real 01, 02, 04 and 10. Games 02 and 04. | A cormorant dries its wings on a post near the bridge. Five pale arches span the water under stone balusters and a projecting cornice. |
 | South-bank Lido, 2.13 km | Real 05, 09 and 13. Games 03 and 05. | A clock turret rises over white columns and a café terrace. Beyond the white parasols, swimmers in bright caps move along a line of buoys. |
 | Reed-edge birds, 3.04 km | Real 01, 06, 08 and 14. Games 01 and 03. | Black and white swans trail narrow wakes past the reeds. One bends down to feed. A grey heron watches from the bank. |
-| Long Water vista, 4.51 km | Real 02, 04, 09 and 10. Games 04 and 05. | A moving rowboat crosses a gap in the nearer tree cover. The five-arch bridge and slim Knightsbridge tower overlap at different distances. |
+| Long Water vista, 4.51 km | Real 02, 04, 09 and 10. Games 04 and 05. | A rower feathers the blades above the lake. The ribbed Knightsbridge tower rises behind the bridge and tree line. |
 
 Build the bridge from arch rings, spandrels, a parapet and cutwaters. Use a dark underside and a baked reflection at water level. Near the shore, articulated oars and swimming birds expose their actual pose to the simulated ride. Merge static deckchair frames and benches by section, instance original plane crowns, and keep the most distant skyline in one fixed mesh. Original artwork uses the reference folder for scale and light. Load course data on selection, dispose textures and geometry on exit and measure actual submitted frames for the opening and second bridge approach. ADRs 0021, 0023, 0030, 0034 and 0035 and the performance design govern those checks.
 
 At 80 m and 3,398.75 m the jetty and gable stand behind the blue twin hulls. Animate the front rider’s legs around a shared pedal axle. At 620 m the joggers stay on a separate path between the tarmac and the chairs. Knees flex in recovery and the opposite arm swings forward. Pause freezes the pedal and stride phases. Keep moving parts together by geometry so each arm and leg needs no separate draw call.
 
 Colour the Lido in weathered brick, chalk white and copper green. Rope off a swim lane, leave room for a timber jetty and metal handrails and animate alternating front crawl strokes. Place reeds and purple flowers along short sections of the waterline. Keep the two adult swans close enough to see the difference between their bills. Attach the head and bill to the end of the moving neck. Let the camera turn towards the water as each group approaches and return to the road before it passes behind.
+
+Leave a clear margin between the near cutwater and the riding surface on both laps. Timber posts and sagging chains mark the water beneath the bridge. A cormorant spreads its wings in the foreground. In the wider view on lap two, place a seated rower facing the stern. Match the torso, hands and blades through catch, drive, extraction and recovery. The blades leave the water before they feather. Keep rowing boats clear of the hire jetty and swimming area. As the bike passes a nearby subject, ease the view back along the bank. Check the rotation as well as the rider’s position every 25 cm, particularly alongside the joggers.
 
 ## Seven Sisters Cliffs (#2207)
 

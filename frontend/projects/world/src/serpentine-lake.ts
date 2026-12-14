@@ -75,6 +75,8 @@ export class SerpentineLake {
     mesh: InstancedMesh;
     parts: { actor: Object3D; node: Group; tint: Color }[];
   }[] = [];
+  private readonly cormorant = new Group();
+  private readonly wings: Group[] = [];
   private readonly pedalo = new Group();
   private readonly axle = new Group();
   private readonly seated: { sign: number; thigh: Group; calf: Group; shoe: Group }[] = [];
@@ -97,7 +99,13 @@ export class SerpentineLake {
   private readonly birds: Group[] = [];
   private readonly necks: { neck: Group; bill: Group }[] = [];
   private readonly swimmers: { group: Group; roll: Group; arms: Group[] }[] = [];
-  private readonly rowboats: { group: Group; oars: Group[]; rower: Group }[] = [];
+  private readonly rowboats: {
+    group: Group;
+    oars: Group[];
+    blades: Group[];
+    arms: [Group, Group, Group][];
+    rower: Group;
+  }[] = [];
   private readonly runners: Runner[] = [];
   private readonly p = position();
   private readonly focus = position();
@@ -106,6 +114,8 @@ export class SerpentineLake {
     heelLift: null as number | null,
     swimmerArm: null as number | null,
     billHeight: null as number | null,
+    wingSpread: null as number | null,
+    featherAngle: null as number | null,
     swanHeading: null as number | null,
     oarSweep: null as number | null,
     joggerKnee: null as number | null,
@@ -201,6 +211,7 @@ export class SerpentineLake {
     this.makeSwimmer(0);
     this.makeSwimmer(1);
     this.makePedalo();
+    this.makeCormorant();
     this.batchParts();
     this.update(0, 0);
   }
@@ -504,28 +515,85 @@ export class SerpentineLake {
     });
   }
 
+  private makeCormorant() {
+    const g = this.cormorant;
+    this.actors.add(g);
+    g.position.set(1295, WATER + 2.17, 32);
+    g.rotation.y = 0.428;
+    const black = 0x141924,
+      green = 0x243737;
+    this.part(g, black, 0, 0.16, 0.39, 0.13, 0.06, 0.38).rotation.x = 0.24;
+    this.part(g, green, 0, 0.32, 0, 0.19, 0.247, 0.402).rotation.x = 0.47;
+    this.part(g, green, 0, 0.588, -0.218, 0.098, 0.28, 0.1).rotation.x = -0.19;
+    this.part(g, black, 0, 0.854, -0.297, 0.092, 0.107, 0.155);
+    this.part(g, 0xffc457, 0, 0.82, -0.48, 0.04, 0.034, 0.145);
+    this.part(g, 0xd98e39, 0, 0.792, -0.607, 0.024, 0.044, 0.021);
+    for (const sign of [-1, 1]) {
+      this.part(g, black, 0.088 * sign, 0.05, 0.03, 0.054, 0.05, 0.125);
+      this.part(g, 0xeee1c7, 0.061 * sign, 0.797, -0.356, 0.036, 0.061, 0.074);
+      this.part(g, 0x3bb3a1, 0.084 * sign, 0.876, -0.349, 0.018, 0.021, 0.021);
+      const wing = new Group();
+      this.wings.push(wing);
+      wing.position.set(sign * 0.12, 0.403, -0.064);
+      g.add(wing);
+      this.part(wing, green, 0.317 * sign, 0, 0.091, 0.415, 0.084, 0.223);
+      for (let i = 0; i < 7; i++) {
+        this.part(
+          wing,
+          i % 2 ? black : 0x202731,
+          sign * (0.82 - i * 0.092),
+          -0.028,
+          -0.047 + i * 0.058,
+          0.331,
+          0.043,
+          0.067,
+        ).rotation.y = -sign * (0.22 + i * 0.13);
+      }
+    }
+  }
+
   private makeBoat(i: number) {
     const group = new Group(),
       rower = new Group(),
-      oars: Group[] = [];
-    group.add(rower);
+      oars: Group[] = [],
+      blades: Group[] = [],
+      arms: [Group, Group, Group][] = [];
     this.actors.add(group);
-    this.part(group, 0x315a6c, 0, 0.1, 0, 0.71, 0.27, 2.23);
-    this.part(group, 0xc7bb93, 0, 0.29, 0, 0.61, 0.07, 1.9);
-    for (const z of [-0.78, 0.18, 0.93])
-      this.part(group, 0x87684d, 0, 0.35, z, 1.12, 0.07, 0.27, this.box);
-    this.part(rower, i % 2 ? 0xa15f40 : 0x406f79, 0, 0.68, 0.2, 0.23, 0.33, 0.17);
-    this.part(rower, 0xba8765, 0, 1.08, 0.2, 0.14, 0.18, 0.15);
+    group.add(rower);
+    const wood = 0xbd8352,
+      skin = i % 2 ? 0x985d43 : 0xe8a573,
+      cloth = i % 2 ? 0x238590 : 0xdc4831;
+    this.part(group, 0x265f83, 0, 0.123, 0, 0.726, 0.294, 2.222);
+    this.part(group, 0xe8d5ac, 0, 0.3, 0, 0.725, 0.122, 2.21);
+    this.part(group, 0x6a4936, 0, 0.375, 0, 0.647, 0.05, 1.921);
+    for (const z of [-0.94, -0.17, 0.924])
+      this.part(group, wood, 0, 0.433, z, 1.14, 0.067, 0.247, this.box);
+    rower.position.set(0, 0.489, -0.17);
+    this.part(rower, cloth, 0, 0.26, 0, 0.225, 0.326, 0.15);
+    this.part(rower, skin, 0, 0.67, 0, 0.134, 0.17, 0.144);
+    this.part(rower, 0x452929, 0, 0.751, -0.023, 0.143, 0.129, 0.154);
+    this.part(rower, 0xe8b646, 0, 0.819, -0.01, 0.163, 0.106, 0.173);
+    this.part(rower, 0xf5c551, 0, 0.787, 0.14, 0.153, 0.03, 0.129);
     for (const sign of [-1, 1]) {
-      const pivot = new Group();
-      pivot.position.set(sign * 0.55, 0.45, 0.12);
-      group.add(pivot);
+      this.part(group, 0x28303e, sign * 0.105, 0.516, 0.064, 0.087, 0.085, 0.281);
+      this.part(group, 0x38484e, sign * 0.667, 0.455, 0.27, 0.063, 0.114, 0.074);
+      const pivot = new Group(),
+        blade = new Group();
       oars.push(pivot);
-      this.part(pivot, 0xa5865f, sign * 0.49, 0, 0, 2.1, 0.052, 0.055, this.box);
-      this.part(pivot, 0xe5d9bc, sign * 1.54, -0.024, 0, 0.52, 0.064, 0.2, this.box);
-      this.part(rower, 0xc59271, sign * 0.22, 0.72, -0.03, 0.075, 0.08, 0.23);
+      blades.push(blade);
+      group.add(pivot);
+      pivot.add(blade);
+      pivot.position.set(sign * 0.667, 0.472, 0.27);
+      this.part(pivot, wood, sign * 0.493, 0, 0, 2.017, 0.053, 0.053, this.box);
+      this.part(blade, 0xf7de96, sign * 1.721, 0, 0, 0.558, 0.213, 0.044, this.box);
+      this.part(blade, cloth, sign * 1.902, 0, 0, 0.083, 0.22, 0.055, this.box);
+      arms.push([
+        this.part(group, cloth, sign * 0.225, 0, 0, 0.073, 1, 0.068),
+        this.part(group, skin, sign * 0.225, 0, 0, 0.054, 1, 0.053),
+        this.part(group, skin, 0, 0, 0, 0.068, 0.065, 0.071),
+      ]);
     }
-    this.rowboats.push({ group, oars, rower });
+    this.rowboats.push({ group, rower, oars, blades, arms });
   }
   private makeRunner(i: number): Runner {
     const body = new Group(),
@@ -653,27 +721,60 @@ export class SerpentineLake {
       this.necks[i]!.neck.rotation.x = -0.052 - (pair ? 1.073 : 0.26) * dip * dip;
       if (i === 0) this.data.swanHeading = g.rotation.y;
     });
-    this.rowboats.forEach(({ group, oars, rower }, i) => {
-      const home = [1192, 1231, 176, 227, 2200][i]!;
+    this.cormorant.visible = Math.abs(lap - 1295) < 175;
+    this.wings.forEach(
+      (wing, i) => (wing.rotation.z = (i ? 1 : -1) * (0.43 + 0.32 * Math.sin(seconds * 2.84))),
+    );
+    this.data.wingSpread = this.cormorant.visible ? this.wings[0]!.rotation.z : null;
+    this.data.featherAngle = null;
+    this.rowboats.forEach(({ group, rower, oars, blades, arms }, i) => {
+      const home = [1208, 1234, 176, 227, 2200][i]!;
       group.visible = Math.abs(lap - home) < 295;
       if (!group.visible) return;
-      const phase = seconds * 0.027 + i * 2.4;
-      const station = home + 17 * Math.sin(phase);
+      const phase = seconds * 0.066 + i * 2.4 - 1.83;
+      const station = home + 10 * Math.sin(phase);
       const p = this.course.place(
         station,
-        shore(station) + 10 + (i % 3) * 5 + 6 * Math.cos(phase),
+        shore(home) + 10 + (i % 3) * 5 + 4 * Math.cos(phase),
         this.p,
       );
       group.position.set(p.x, WATER + 0.04, p.z);
-      group.rotation.y = p.heading - Math.atan2(-6 * Math.sin(phase), 17 * Math.cos(phase));
+      group.rotation.y = p.heading - Math.atan2(-4 * Math.sin(phase), 10 * Math.cos(phase));
+      // Pull in as the blades drive. Lift clear, then roll each blade onto its side.
       const stroke = seconds * 2.2 + i * 0.91;
-      rower.rotation.x = Math.sin(stroke) * 0.11;
+      const sweep = 0.59 * Math.sin(stroke),
+        recovery = 0.5 + 0.5 * Math.cos(stroke);
+      const lift = -0.365 + 0.313 * recovery;
+      const lean = 0.24 * Math.sin(stroke);
+      rower.rotation.x = lean;
       oars.forEach((o, j) => {
-        const side = j ? 1 : -1;
-        o.rotation.y = side * 0.65 * Math.sin(stroke);
-        o.rotation.z = side * 0.13 * Math.cos(stroke);
+        const sign = j ? 1 : -1;
+        o.rotation.set(0, sign * sweep, sign * lift, 'YXZ');
+        blades[j]!.rotation.x = sign * 1.52 * recovery ** 3;
+        const [upper, fore, hand] = arms[j]!;
+        const y = 0.472 - 0.46 * Math.sin(lift),
+          z = 0.27 + 0.46 * Math.cos(lift) * Math.sin(sweep);
+        // Two equal arm links bend the elbow down and aft.
+        const sy = 0.489 + 0.45 * Math.cos(lean),
+          sz = -0.17 + 0.45 * Math.sin(lean);
+        const dy = y - sy,
+          dz = z - sz;
+        const reach = Math.hypot(dy, dz);
+        const bend = Math.sqrt(Math.max(0, 0.326 ** 2 - (0.5 * reach) ** 2)) / reach;
+        const ey = 0.5 * (sy + y) - dz * bend,
+          ez = 0.5 * (sz + z) + dy * bend;
+        hand.position.set(sign * (0.667 - 0.46 * Math.cos(lift) * Math.cos(sweep)), y, z);
+        this.segment(upper, sy, sz, ey, ez);
+        this.segment(fore, ey, ez, y, z);
+        const dx = hand.position.x - upper.position.x;
+        fore.position.x = (upper.position.x + hand.position.x) * 0.5;
+        fore.rotation.z = -Math.atan2(dx, Math.hypot(y - ey, z - ez));
+        fore.scale.y = 0.5 * Math.hypot(dx, y - ey, z - ez) + 0.015;
       });
-      if (this.data.oarSweep === null) this.data.oarSweep = oars[0]!.rotation.y;
+      if (this.data.oarSweep === null) {
+        this.data.oarSweep = oars[0]!.rotation.y;
+        this.data.featherAngle = blades[0]!.rotation.x;
+      }
     });
     this.data.pedalPhase = this.data.heelLift = null;
     this.pedal(lap, seconds);
@@ -699,8 +800,14 @@ export class SerpentineLake {
       t.z = boat.z;
       t.y = boat.y - 2.4;
     }
-    // Follow the bird flock on the near water and the arch span across the rider's bank.
-    const u = Math.min(1, (63 - Math.abs(metres - v[0])) / 28),
+    // Once abreast, carry the sightline along the straight bank. Holding
+    // a fixed point as it passes the rider makes the camera whip around.
+    // Let the second lap follow the rowboat a little longer.
+    const past = Math.max(0, metres - v[0] - (v[0] === 4510 ? 12 : 0));
+    const carry = (past * past) / (past + 3);
+    t.x -= Math.sin(r.heading) * carry;
+    t.z -= Math.cos(r.heading) * carry;
+    const u = Math.min(1, (63 - Math.abs(metres - v[0])) / 28, Math.max(0, 1 - past / 48)),
       w = u * u * (3 - 2 * u);
     aimAtLandmark(
       camera,

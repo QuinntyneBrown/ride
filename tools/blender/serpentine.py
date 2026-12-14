@@ -92,38 +92,104 @@ def land(r,col,theme,bc):
 
 
 def serpentine_bridge(art, masonry):
-    # Five elliptical ashlar arches run across the narrow western neck.
-    stone=lin(0xA49B89);sun=lin(0xC6BBA7);mortar=lin(0x857E70);dark=lin(0x685F50)
-    start=-202;span=39.3;deck=27.0
-    for arch in range(5):
-        cy=start+(arch+.5)*span
-        for side in [-1,1]:
-            face_x=BRIDGE_X+side*5.25
-            for j in range(20):
-                a=math.pi*j/20;b=math.pi*(j+1)/20
-                def pt(angle,outer=False):
-                    return (face_x,cy+math.cos(angle)*(span/2-(.86 if outer else 2.05)),
-                            WATER-.55+(8.00 if outer else 6.76)*math.sin(angle))
+    # Five broad elliptic water arches. A narrower foot arch takes each
+    # abutment onto dry land, well back from the two cycling paths.
+    stone=lin(0xC2B49B);sun=lin(0xE6CDA4);mortar=lin(0x8A7D69);dark=lin(0x5B554A)
+    deck=27;mid=-109;length=202.4
+    spans=[(-205.1,10.2,5.2)]+[(-181.8+i*36.4,36.4,6.76) for i in range(5)]+[(-12.9,10.2,5.2)]
+    art.box((BRIDGE_X,mid,deck-.18),(10.5,length,.52),0,stone)
+    for side in (-1,1):
+        x=BRIDGE_X+side*5.25
+        for arch,(cy,span,rise) in enumerate(spans):
+            def pt(a,outer=False):
+                radius=span/2-(.65 if outer else 1.96)
+                return (x,cy+math.cos(a)*radius,WATER-.55+(rise+(1.24 if outer else 0))*math.sin(a))
+            for j in range(23):
+                a=math.pi*j/23;b=math.pi*(j+1)/23
                 left,right=pt(a),pt(b);top_l,top_r=pt(a,True),pt(b,True)
                 shade=sun if (arch*7+j)%4 else stone
-                art.face((left,right,top_r,top_l),(dark,stone,shade,shade))
-                spandrel=(top_l,top_r,(face_x,top_r[1],deck),(face_x,top_l[1],deck))
-                picture(masonry,spandrel,[(pt[1]/7.6,pt[2]/4.8) for pt in spandrel])
-                # Each joint follows the ellipse from intrados to extrados.
-                if j%2==0:beam(art,left,top_l,.072,mortar)
+                if side<0:art.face((left,right,top_r,top_l),(mortar,stone,shade,shade))
+                else:art.face((top_l,top_r,right,left),(shade,shade,stone,mortar))
+                spandrel=(top_l,top_r,(x,top_r[1],deck-.1),(x,top_l[1],deck-.1))
+                if side>0:spandrel=spandrel[::-1]
+                picture(masonry,spandrel,[(p[1]/7.6,p[2]/4.8) for p in spandrel])
+                beam(art,left,top_l,.058,mortar)
                 if side==1:
-                    art.face((left,right,(face_x-10.5,right[1],right[2]),(face_x-10.5,left[1],left[2])),(dark,)*4)
-            art.box((face_x,cy,deck+.34),(.46,span,.36),0,stone)
-            for j in range(19):
-                art.box((face_x,cy-span/2+(j+.5)*span/19,deck+.69),(.38,.32,.71),0,sun)
-            art.box((face_x,cy,deck+1.39),(.68,span,.19),0,sun)
-        art.box((BRIDGE_X,cy,deck-.14),(10.5,span,.5),0,stone)
-        for end in ([-1,1] if arch==0 else [1]):
-            y=cy+end*span/2
-            art.box((BRIDGE_X,y,WATER-1.1),(11.2,3.9,deck-WATER+1.1),0,stone)
-            for side in (-1,1):
-                art.tube((BRIDGE_X+side*5.64,y,WATER-.7),1.97,1.77,4.25,mortar,sun,9)
-                art.tube((BRIDGE_X+side*5.64,y,WATER+3.55),1.77,.12,1.15,sun,mortar,9)
+                    art.face((left,right,(x-10.5,right[1],right[2]),(x-10.5,left[1],left[2])),(dark,)*4)
+            art.box((x,cy,WATER+rise-.67),(.41,1.42,1.63),0,sun)
+        for j in range(8):
+            y=[-210.2,-200,-163.6,-127.2,-90.8,-54.4,-18,-7.8][j]
+            if side==1:
+                art.box((BRIDGE_X,y,WATER-1.1),(10.48,3.88,deck-WATER+.9),0,stone)
+            art.tube((x+side*.43,y,WATER-.7),1.92,1.72,4.25,mortar,sun,10)
+            art.tube((x+side*.43,y,WATER+3.55),1.72,.18,1.15,sun,mortar,10)
+            art.box((x,y,deck+.33),(.81,1.2,1.42),0,sun)
+            art.box((x,y,deck+1.75),(.98,1.38,.16),0,stone)
+            if j in (1,3,5,6):
+                art.tube((x,y,deck+1.91),.12,.065,2.5,dark,mortar,6)
+                art.tube((x,y,deck+4.41),.22,.34,.64,sun,lin(0xFFFADE),8)
+                art.tube((x,y,deck+5.05),.38,.05,.27,dark,mortar,8)
+        # Continuous string courses and inset turned balusters.
+        for z,w,h,c in [(-.21,.84,.28,mortar),(.07,1.08,.3,sun),(.37,.45,.24,stone),(1.39,.64,.2,sun)]:
+            art.box((x,mid,deck+z),(w,length,h),0,c)
+        for j in range(247):
+            y=mid+(j-123)*.816
+            if j%2==0:art.box((x,y,deck-.61),(.76,.44,.43),0,stone)
+            art.tube((x,y,deck+.61),.115,.185,.28,stone,sun,6)
+            art.tube((x,y,deck+.89),.185,.095,.5,sun,stone,6)
+    # Short broken reflections taper down the water away from the cutwaters.
+    # Keep the strips above the lake surface and clear of both paths.
+    for pier in range(6):
+        y=-200+36.4*pier
+        for side in (-1,1):
+            for j in range(23):
+                x=BRIDGE_X+side*(5.65+j*.566)
+                wave=y+math.sin(j*1.82+pier*5)*.42
+                half=2.02-.054*j+.31*math.cos(j*2.75)
+                width=.257-.009*j
+                stone_glint=lin((0x66817D,0x586E6B,0x79928E,0x8A948B)[(j+pier)%4])
+                water=WATER+.034
+                art.face(((x-width,wave-half,water),(x+width,wave-half+.36,water),
+                          (x+width,wave+half,water),(x-width,wave+half-.19,water)),(stone_glint,)*4)
+    # Masonry returns and coping over both end walls.
+    for side in (-1,1):
+        y=mid+side*(length/2+1.96)
+        lo,hi=WATER,deck-.2
+        face=[(BRIDGE_X+side*u,y,z) for u,z in [(-5.23,lo),(-5.23,hi),(5.23,hi),(5.23,lo)]]
+        picture(masonry,face,[(p[0]/7.6,p[2]/4.8) for p in face])
+        art.box((BRIDGE_X,y-side*1.025,hi),(10.9,2.31,.346),0,sun)
+        for j in (-1,1):
+            art.box((BRIDGE_X+j*4.92,y,lo),(.93,.43,hi-lo),0,stone)
+        art.box((BRIDGE_X,y-side*.22,hi+.346),(10.41,.57,.29),0,mortar)
+    # The first pile carries the drying bird. Chains hang low between piles.
+    last=None
+    for j in range(7):
+        x=1295+j*4.1;y=-32-j*2.2
+        art.tube((x,y,WATER-.21),.208,.18,2.38,dark,mortar,9,cap=stone)
+        if j:
+            for i in range(1,9):
+                u=i/8
+                cur=(x-4.1*(1-u),y+2.2*(1-u),WATER+1.6-2.15*u*(1-u))
+                beam(art,last,cur,.035,dark)
+                last=cur
+        last=(x,y,WATER+1.6)
+
+
+def knightsbridge(art):
+    # Pale ribs stand proud of continuous smoked glass balcony bands.
+    x,y=1456,-303
+    glaze=lin(0x5A747F);stone=lin(0xD6D1C0)
+    art.tube((x,y,18),13,12,79,glaze,glaze,16)
+    for i in range(24):
+        r=13.4-i*.037
+        art.tube((x,y,25+i*3.1),r,r,.71,stone,stone,16)
+    for i in range(16):
+        a=i*math.pi/8
+        beam(art,(x+13.5*math.cos(a),y+13.5*math.sin(a),23),
+             (x+12.6*math.cos(a),y+12.6*math.sin(a),98),1.01,stone)
+    art.tube((x,y,97),12.8,12.8,1.2,stone,stone,16,cap=stone)
+    art.tube((x,y,98.2),8,8,3.4,glaze,stone,16,cap=stone)
+    art.tube((x,y,101.6),.24,.1,6,glaze,glaze,6)
 
 
 def along(d,lane):
@@ -496,6 +562,8 @@ def scenery(k):
     def tile(index,cols,rows):
         u=(index%cols)/cols;v=1-(index//cols+1)/rows
         return ((u+.003,v+.003),(u+1/cols-.003,v+.003),(u+1/cols-.003,v+1/rows-.003),(u+.003,v+1/rows-.003))
+    def open_bank(d):
+        return 74<d<109 or 2100<d<2150 or 3012<d<3056
     for d in range(0,int(LAP),13):
         for row in (0,1,2):
             if row==0 and (d%187<51 or 460<d<750 or 1150<d<1450 or 1975<d<2288 or d<140):continue
@@ -508,14 +576,18 @@ def scenery(k):
             lamp(art,d,8.96)
         # The low kerb at the jetty, swimming steps and bird beach opens the
         # foreground without interrupting the rail along the rest of the bank.
-        if 74<d<109 or 2100<d<2150 or 3012<d<3056:
+        if open_bank(d):
             for i in range(4):
                 a=d+3.25*i
                 beam(art,pos(a,-4.18,-.024),pos(a+3.25,-4.18,-.024),.126,cream)
         else:
             v=-4.65
-            x,y,z=pos(d,v);art.tube((x,y,z),.048,.048,.75,dark,dark,6)
-            for t in (.31,.67):beam(art,pos(d,v,t),pos(min(LAP,d+13),v,t),.05,dark)
+            end=min(LAP,d+13)
+            for post in (d,(d+end)/2):
+                art.tube(pos(post,v,-.29),.048,.048,1.04,dark,dark,6,cap=dark)
+            if open_bank(end):
+                art.tube(pos(end,v,-.29),.068,.068,1.07,dark,dark,7,cap=dark)
+            for t in (.31,.67):beam(art,pos(d,v,t),pos(end,v,t),.05,dark)
         if d%39==0 and not (2990<d<3090 or 1210<d<1470 or 55<d<140 or 2070<d<2200):
             x,y,z=pos(d,-8);a=centre(d)[2]+.65
             portrait(people,x,y,z-.16,1.7 if d%3 else 1.85,2.65,a,tile((d//39)%6,3,2))
@@ -544,8 +616,8 @@ def scenery(k):
     swim_platform(art)
     reeds(art)
     serpentine_bridge(art,masonry)
-    # Knightsbridge's pale slab and the narrower Park Lane hotels rise behind the park canopy.
-    for idx,(x,y,w,depth,h) in enumerate(((1050,-435,23,17,77),(1031,-428,12,15,56),(282,-570,42,22,42),(360,-580,18,16,49),(466,-609,29,19,39),(712,-638,23,19,55))):
+    knightsbridge(sky)
+    for idx,(x,y,w,depth,h) in enumerate(((282,-570,42,22,42),(360,-580,18,16,49),(466,-609,29,19,39),(712,-638,23,19,55))):
         sky.box((x,y,18),(w,depth,h),0,lin(0x9DA4A0))
         for floor in range(3,int(h)-1,3):
             sky.box((x,y+depth*.5+.04,18+floor),(w*.92,.08,1.1),0,lin(0x717D80))
