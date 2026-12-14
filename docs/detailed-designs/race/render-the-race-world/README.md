@@ -2542,7 +2542,7 @@ Extend the market itinerary to the original 10.15 km class distance. Keep the ca
 | Place Kléber, 7.21 km | Real 05, 10 and 13. Games 03 and 05. | A star crowns the Grand Sapin above red ornaments and a village of lantern houses. A sandstone arcade frames the square. |
 | Ponts Couverts, 9.87 km | Real 09 and 14. Games 04 and 05. | Violet arches span the Ill between brick towers. The quay lanterns and golden embankments cast broken reflections over the dark water. |
 
-Break warm highlights over individual paving stones. Compress the market into a single lane, drawing on decorations from several winters. See the [photographic references](../../../worlds/strasbourg/SOURCES.md). Share materials across repeated roof timbers, market roofs and overhead lights. Tie cup steam, tree bulbs and rippling canal highlights to the ride clock. Bound translucent layers and release their textures and geometry on exit. Capture six rider views and measure the opening and Place Kléber on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Break warm highlights over individual paving stones. Compress the market into a single lane, drawing on decorations from several winters. See the [photographic references](../../../worlds/strasbourg/SOURCES.md). Share materials across repeated roof timbers, market roofs and overhead lights. Vary the lanes between landmarks with ice-blue stars and three-tier chandeliers. Tie the steam from the copper pots, tree bulbs and rippling canal highlights to the ride clock. Bound translucent layers and release their textures and geometry on exit. Capture six rider views and measure the opening and Place Kléber on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Suburban Sunrise (#2222)
 

@@ -7,7 +7,7 @@ from math import cos, sin, pi, tau
 from random import Random
 
 from arenberg import beam
-from iten_landmarks import site
+from iten_landmarks import picture, site
 from worldkit import Painted, lin
 
 
@@ -276,7 +276,12 @@ def west_front(k, art):
 
 def chalet(k, lamps):
     """The five hammered pots face the road in front of the open serving hatch."""
-    at,h=site(k,3582,5.73)
+    # Turn the hatch 15 degrees toward arriving riders to reveal the pots.
+    counter,h=site(k,3582,5.98)
+    angle=-pi/12
+    def at(x,y,z):
+        return counter(x*cos(angle)-y*sin(angle),x*sin(angle)+y*cos(angle),z)
+    h+=angle
     oak, pine, copper, copper_lip = map(lin, (0x723C31,0x244B2D,0xA43C19,0xFFBB5C))
     def box(x,y,z,w,d,height,tint):
         lamps.box(at(x,y,z),(w,d,height),h,tint)
@@ -286,9 +291,9 @@ def chalet(k, lamps):
         box(2.73*side,.04,1,.31,3,1.79,oak)
         box(2.73*side,-1.51,1,.31,.11,1.79,honey)
         for row in range(4):
-            box(2.908*side,.04,.2+row*.25,.08,3,.04,copper_lip)
+            box(2.908*side,.04,.2+row*.25,.08,3,.062,copper_lip)
     box(0,-1.44,1,5.95,.91,.12,dark)
-    box(0,-1.86,1.04,5.97,.11,.07,honey)
+    box(0,-1.86,1.04,5.97,.11,.10,honey)
     for i in range(-2,3):
         x=.91*i
         for z,r0,r1,d,lo,hi in ((1.12,.25,.385,.26,copper,copper_lip),
@@ -319,7 +324,7 @@ def chalet(k, lamps):
         x=j*.2
         globe(lamps,at(x,-2.27,2.59),.121,red if j%3==0 else pine,sides=5)
         globe(lamps,at(x,-2.29,2.36),.066,snow,sides=4)
-        if j%8==0:
+        if j==12:
             k.halo(at(x,-2.42,2.41),'bulb')
     # Ceramic storks nesting on the chimney above the chalet.
     box(-1.74,-.25,3.19,.61,.66,1.12,copper)
@@ -362,7 +367,8 @@ def broglie(k, art):
             y=i*2.65
             globe(art,at(0,y,5.13+y*y*.037),.216,red,1,1.6)
             globe(art,at(-.21,y,5.13+y*y*.037),.097,ivory,sides=5)
-            k.halo(at(-.24,y,5.13+y*y*.037),'neon-pink')
+            if i%2:
+                k.halo(at(-.24,y,5.13+y*y*.037),'neon-amber')
 
 def angels(k, art):
     """Five alternating trumpeters, with the high point of each swag on axis."""
@@ -456,6 +462,234 @@ def oriels(k, art):
                      .76, -1 if x<0 else 1, lin(0xD6945A),ivory)
 
 
+def aubette(k, art):
+    # Pink sandstone arcade with two storeys of lights under round dormers.
+    at,h=site(k,7264,-26)
+    pink, stone, buff, roof=map(lin,(0x9F5A4F,0xBD775B,0xFCBF83,0x30283B))
+    art.box(at(0,0,-.22),(125,9,13),h,pink)
+    art.roof(at(0,0,12.78),125,9,5.3,h,roof)
+    for z in (.23,5.63,9.69,12.67):
+        art.box(at(0,4.56,z),(125,.64,.27),h,buff)
+    for j in range(-12,13):
+        x=j*5
+        art.box(at(x,4.55,0),(3.94,.3,3.35),h,dark)
+        crown=[at(x+2*cos(pi*i/12),4.71,3.35+1.83*sin(pi*i/12)) for i in range(13)]
+        panel(art,crown,dark)
+        stroke(art,[at(x+2,4.74,.13)]+crown+[at(x-2,4.74,.13)],.21,buff)
+        art.box(at(x+2.5,4.59,0),(.44,.53,12.63),h,stone)
+        for a in (-1.04,1.04):
+            art.box(at(x+a,4.75,.3),(1.67,.1,2.84),h,honey if j%3 else amber)
+        for z,n in ((6.14,3),(10.24,2)):
+            art.box(at(x,4.69,z),(2.45,.28,n+.07),h,dark)
+            for row in range(n):
+                for dx in (-.54,.54):
+                    art.box(at(x+dx,4.862,z+row+.13),(.96,.08,.77),h,
+                            (ivory if n==3 else honey) if (x+n)%3==0 else lin(0x574359))
+            art.box(at(x,4.68,z-.14),(2.83,.91,.2),h,buff)
+        art.box(at(x,3.68,12.72),(1.45,.86,1.37),h,pink)
+        globe(art,at(x,3.77,14.2),.86,stone)
+        globe(art,at(x,4.49,14.2),.54,ivory,height=1.12)
+        for z in (1.06,2.35):
+            art.box(at(x,4.87,z),(3.97,.12,.13),h,dark)
+        if not j%3:
+            k.halo(at(x,5,3.85),'glow-door')
+    panel(art,[at(x,4.92,z) for x,z in ((-8,13.1),(8,13.1),(0,16.1))],pink)
+    stroke(art,[at(x,5,z) for x,z in ((-8,13.1),(0,16.1),(8,13.1))],.32,buff)
+    globe(art,at(0,4.98,14.32),.86,honey)
+
+
+def sapin(k,art):
+    at,h=site(k,7276,-10.3)
+    star(art,at,-.4,0,26.65,1.94,honey,8,rim=True)
+    k.halo(at(-.86,0,26.64),'bulb')
+    # Swags hang low between ornaments. Vary the pitch as the boughs taper.
+    for j in range(8):
+        z=4.85+2.73*j
+        count=16-j
+        def point(n):
+            a=tau*(n+.42*j)/count
+            height=z-.82*sin(pi*n)**2
+            radius=8.17*(1-height/27)
+            return at(radius*cos(a),radius*sin(a),height)
+        stroke(art,[point(i/6) for i in range(count*6+1)],.104,honey)
+        for i in range(count):
+            scale=.67-.031*j
+            pivot=point(i)
+            if (i+j)%4:
+                globe(art,pivot,scale,red if i%3 else amber)
+                globe(art,(pivot[0]-.8*scale,pivot[1],pivot[2]+.57*scale),scale*.2,ivory,sides=5)
+            else:
+                # Painted wooden hearts, with two lobes above a tapered point.
+                x,y,u=pivot
+                for side in (-1,1):
+                    globe(art,(x,y+side*scale*.54,u),.62*scale,red)
+                art.tube((x,y,u-1.6*scale),.035,scale*.99,scale*1.56,wine,red,7,cap=red)
+            if not (j+i)%7:
+                k.halo(point(i+.5),'bulb')
+    # Lantern village. The inner row sits on a higher white bank.
+    for row in (1,0):
+        radius=5.6 if row else 7.55
+        count=14 if row else 19
+        level=.7+1.24*row
+        art.tube(at(0,0,.02),radius+1.52,radius+.94,level,lin(0x8F839D),snow,36,cap=ivory)
+        for i in range(count):
+            a=tau*(i+row*.5)/count
+            x,y=cos(a)*radius,sin(a)*radius
+            def p(u,v,z):
+                return at(x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a),level+z)
+            ht=1.62 if i%3 else 2.05
+            art.box(p(0,0,.02),(1.39,1.92,ht),h+a,snow)
+            art.roof(p(0,0,ht),1.1,1.53,.86,h+a,honey)
+            for v in (-.62,0,.62):
+                for z in (.22,.92):
+                    art.box(p(.714,v,z),(.065,.33,.54),h+a,amber)
+            if i in (6,11) and not row:
+                art.box(p(.36,.32,ht),(1.02,1.12,2),h+a,ivory)
+                art.box(p(.89,.32,ht+.48),(.12,.42,.96),h+a,amber)
+                art.tube(p(.36,.32,ht+2),.96,.03,2.4,snow,honey,4)
+                k.halo(p(.36,.32,ht+4.4),'bulb')
+
+
+def tower(k,lamps,towers,d,v):
+    at,h=site(k,d,v)
+    roof,edge,ochre,purple=map(lin,(0x201D35,0x493244,0xB86832,0xB58CFF))
+    # A long stone island extends forward of the square brick shaft.
+    lamps.box(at(-2,0,-2.9),(22,9.35,3.77),h,ochre)
+    lamps.box(at(-2,0,.73),(22.38,9.62,.29),h,honey)
+    lamps.box(at(0,0,1),(8.7,8.7,17.45),h,ochre)
+    lamps.box(at(0,0,18.34),(9.17,9.17,.51),h,edge)
+    lamps.box(at(0,0,18.78),(9.67,9.67,.18),h,honey)
+    for side in range(4):
+        a=side*pi/2
+        def p(x,y,z):
+            return at(x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z)
+        picture(towers,[p(-4.37,y,z) for y,z in ((-4.35,1),(4.35,1),(4.35,18.32),(-4.35,18.32))],
+                ((.001,0),(.499,0),(.499,1),(.001,1)))
+        # Warm light fades up the stone, then four lavender slits under the eaves.
+        for x,half,bottom,top in ((-13.04,4.66,-2.73,.72),(-4.39,4.34,1.03,3.89)):
+            if side and x < -10:
+                continue
+            pts=[p(x,y,z) for y,z in ((-half,bottom),(-half,top),(half,top),(half,bottom))]
+            lamps.face(pts,(honey,ochre,ochre,honey))
+        for z,width in ((1.16,.38),(3.73,.18)):
+            lamps.box(p(-4.42,0,z),(.31,8.9,width),h+a,edge)
+        for y in (-3,-1,1,3):
+            lamps.box(p(-4.4,y,14.77),(.14,.94,2.24),h+a,roof)
+            lamps.box(p(-4.5,y,14.98),(.12,.48,1.82),h+a,purple)
+            lamps.box(p(-4.54,y,14.69),(.43,1,.21),h+a,edge)
+        panel(lamps,[p(-4.99,-4.99,18.95),p(-4.99,4.99,18.95),
+                     p(-1.2,1.2,24.93),p(-1.2,-1.2,24.93)],roof if side%2 else lin(0x362B43))
+        lamps.box(p(-3.54,1.35,20.18),(1.66,1.43,1.69),h+a,edge)
+        lamps.box(p(-4.41,1.35,20.33),(.15,.78,1.18),h+a,honey)
+        lamps.roof(p(-3.54,1.35,21.87),1.66,1.4,.86,h+a,roof)
+    lamps.box(at(0,0,24.92),(2.51,2.51,.28),h,edge)
+    for y in (-3,0,3):
+        k.halo(at(-13.29,y,-1.25),'glow-door')
+    k.halo(at(-4.9,0,15.7),'neon-violet')
+
+
+def bridge(k,lamps):
+    at,h=site(k,9935)
+    sandstone,cope,violet,grape=map(lin,(0x9F6450,0xD98451,0xC18BFF,0x7130E0))
+    lamps.box(at(0,36,1.64),(7.45,62,.36),h,sandstone)
+    for end in (-1,1):
+        lamps.box(at(3.67*end,36,1.91),(.38,62,.71),h,cope)
+        lamps.box(at(3.67*end,36,2.59),(.48,62,.16),h,honey)
+    lamps.box(at(0,34,-2.83),(8.12,2.51,4.69),h,sandstone)
+    # One arch at each end and two between the towers. Model both reveals
+    # so the violet light remains under the spans as the rider passes.
+    for left,right in ((5,10.9),(19.2,32.89),(35.11,48.8),(57,67)):
+        cy=(left+right)/2
+        radius=(right-left)/2
+        def arch(x,i,r=0):
+            angle=i*pi/18
+            return at(x,cy+(radius+r)*cos(angle),-2.31+(3.44+r)*sin(angle))
+        for i in range(18):
+            panel(lamps,[arch(-3.77,i),arch(-3.77,i+1),arch(3.77,i+1),arch(3.77,i)],grape)
+            for x in (-3.77,3.77):
+                def edge(n):return at(x,cy+radius*cos(n*pi/18),1.9)
+                panel(lamps,[edge(i),edge(i+1),arch(x,i+1),arch(x,i)],sandstone)
+                u=x*1.013
+                panel(lamps,[arch(u,i),arch(u,i+1),arch(u,i+1,.37),arch(u,i,.37)],
+                      violet if i%3 else lin(0x9567EF))
+                beam(lamps,arch(u,i,.41),arch(u,i+1,.41),.105,honey)
+        for y in (-.5,0,.5):
+            k.halo(at(-3.97,cy+radius*y,.3),'neon-violet')
+
+
+def canal(k,lamps,towers,water,fronts,wall):
+    iron,slate,brown,stone=map(lin,(0x211F33,0x252134,0x743E37,0x8D6A61))
+    for d in range(9506,10146,8):
+        # Keep the ripple phase continuous across the bends. glTF flips V.
+        section=((d,5),(d+8,5),(d+8,67),(d,67))
+        picture(water,[k.road.pos(s,v,-2.24) for s,v in section],
+                [(s-9935,1-v) for s,v in section])
+        at,h=site(k,d+4)
+        lamps.box(at(0,5.61,-3),(8.23,1.22,3.19),h,stone)
+        lamps.box(at(0,5.61,.18),(8.36,1.32,.17),h,lin(0xBB977D))
+        for z in (.76,1.18):
+            beam(lamps,at(-4.1,5.6,z),at(4.1,5.6,z),.081,iron)
+        for u in (-4,0):
+            lamps.box(at(u,5.6,.34),(.13,.13,.94),h,iron)
+        if d%24==2:
+            # Curved iron crooks carry the illuminated stars of Quai des Bateliers.
+            lamps.tube(at(0,5.62,.28),.102,.066,4.39,iron,iron,8)
+            stroke(lamps,[at(0,5.03+.59*cos(i*pi/12),4.66+.59*sin(i*pi/12))
+                          for i in range(13)],.104,iron)
+            beam(lamps,at(0,4.44,4.66),at(0,4.44,4.17),.035,iron)
+            star(lamps,at,0,4.44,3.91,.72,honey,8,rim=True)
+            k.halo(at(-.18,4.44,3.91),'bulb')
+    for j,d in enumerate(range(9512,10150,11)):
+        at,h=site(k,d,71.7)
+        height=8+j*3%5
+        lamps.box(at(0,0,-3),(13,13,3.4),h,stone)
+        lamps.box(at(0,0,.4),(10.81,8,height),h,brown)
+        wall(fronts,at,-4.05,10.81,.4,.41+height,j%4,4)
+        if j%3:
+            lamps.roof(at(0,0,height+.4),8,10.81,4,h+pi/2,slate)
+            panel(lamps,[at(-5.64,-4.39,height+.4),at(5.64,-4.39,height+.4),at(0,-4.39,height+4.4)],ivory)
+            for u in (-1,1):
+                for x,z in ((0,4),(2.8,2),(5.4,.2)):
+                    beam(lamps,at(x*u,-4.47,height+z+.45),at(0,-4.47,height+.4),.28,brown)
+        else:
+            lamps.roof(at(0,0,height+.4),10.81,8,4,h,slate)
+            lamps.tube(at(0,-6,.4),.12,.087,3.71,iron,iron,6)
+            k.halo(at(0,-6,4.13),'bulb')
+            globe(lamps,at(0,-6,4.13),.32,ivory)
+    for d,v in ((9935,15),(9935,53),(10054,40)):
+        tower(k,lamps,towers,d,v)
+    bridge(k,lamps)
+
+
+def chandelier(k,art,at):
+    """Tiered crystal drops alternate with the flatter strings of stars."""
+    stroke(art,[at(0,-8,8.24),at(0,0,7.46),at(0,8,8.24)],.054,amber)
+    for radius,z in ((.67,7.32),(1.52,6.54),(.89,5.72)):
+        def drop(i):
+            return at(radius*cos(i*pi/6),radius*sin(i*pi/6),z)
+        stroke(art,[drop(i) for i in range(13)],.085,honey)
+        for i in range(12):
+            x,y,height=drop(i)
+            art.tube((x,y,height-.49),.019,.104,.47,
+                     honey if i%2 else blue,snow,4)
+    for i in range(4):
+        c,s=cos(i*pi/2),sin(i*pi/2)
+        stroke(art,[at(0,0,7.46),at(1.52*c,1.52*s,6.54),
+                    at(.89*c,.89*s,5.72),at(0,0,5.06)],.059,honey)
+    star(art,at,0,0,5.12,.49,snow,8)
+    k.halo(at(0,0,5.29),'bulb')
+
+
+def rime(art,at):
+    stroke(art,[at(0,y,6.48+.024*y*y) for y in range(-8,9)],.056,honey)
+    for i in range(-3,4):
+        y=2.2*i
+        z=6.48+.024*y*y
+        drop=.73 if i%2 else 1.45
+        beam(art,at(0,y,z),at(0,y,z-drop),.035,snow)
+        star(art,at,0,y,z-drop,.67 if i%2 else .44,blue if i%2 else ivory,6)
+
+
 def displays(k):
     # Painted colours share the existing unlit, distance-chunked Glow material.
     k.B['market-lights'] = type(k.B['terrain'])('Christmas','glint')
@@ -468,3 +702,6 @@ def displays(k):
     broglie(k,lamps)
     angels(k,lamps)
     oriels(k,lamps)
+    aubette(k,lamps)
+    sapin(k,lamps)
+    return lamps

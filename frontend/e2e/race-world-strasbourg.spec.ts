@@ -109,4 +109,21 @@ test.describe('Strasbourg chase views', () => {
     expect.soft(lane.angel, 'ice blue trumpeters').toBeGreaterThan(280);
     expect.soft(lane.gifts, 'red ribbons on projecting bays').toBeGreaterThan(74);
   });
+
+  test('the tree and bridges light up the square and the river', async ({
+    api,
+    bluetooth,
+    page,
+    worldRide,
+  }) => {
+    const race = await enterCourse(strasbourgCourseMap, 7210, { api, bluetooth, page, worldRide });
+    const tree = await coverage(page, await race.chasePreview());
+    await worldRide.startAt(9870);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(9870, 0);
+    const ill = await coverage(page, await race.chasePreview());
+    expect.soft(tree.bulbs, 'tree bulbs and lanterns').toBeGreaterThan(175);
+    expect.soft(tree.red, 'red ornaments').toBeGreaterThan(63);
+    expect.soft(ill.violet, 'violet under the stone arches').toBeGreaterThan(55);
+    expect.soft(ill.gold, 'lit embankment and reflections').toBeGreaterThan(90);
+  });
 });

@@ -32,14 +32,18 @@ import {
   pow,
 } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
+// Distance, sightline target, lateral offset, target height and eye height (metres).
 const views = [
-  [120, 134, 0, 4.86],
-  [1830, 1994, -9, 31],
-  [3570, 3594, -2.9, 3.85],
-  [5320, 5337, -0.68, 4.85],
-  [7210, 7276, 10.3, 12],
-  [9870, 9935, -29, 3.7],
+  [120, 134, 0, 4.86, 2.35],
+  [1830, 1994, -9, 31, 2.35],
+  [3570, 3594, -2.9, 3.85, 2.35],
+  [5320, 5337, -0.68, 4.85, 2.35],
+  [7210, 7276, 8, 11, 2.35],
+  [9870, 9935, -28, 4.63, 4.1],
 ] as const;
+// In strasbourg_lights.chalet the serving hatch is 15° to the lane.
+const alongHatch = Math.cos(Math.PI / 12);
+const acrossHatch = Math.sin(Math.PI / 12);
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 export class GrandeIle {
   readonly root = new Group();
@@ -70,9 +74,9 @@ export class GrandeIle {
     depthWrite: false,
   });
   private readonly steam: Sprite[] = [];
-  private readonly lamp = new SphereGeometry(0.105, 6, 4);
-  private readonly glow = new MeshBasicMaterial({ color: 0xffe19b });
-  private readonly bulbs = new InstancedMesh(this.lamp, this.glow, 78);
+  private readonly lamp = new SphereGeometry(0.194, 5, 3);
+  private readonly glow = new MeshBasicMaterial({ color: 0xffefd8, toneMapped: false });
+  private readonly bulbs = new InstancedMesh(this.lamp, this.glow, 428);
   private readonly clock = uniform(0);
   private readonly point = scratch();
   private readonly target = scratch();
@@ -169,19 +173,40 @@ export class GrandeIle {
       .mul(color(0x9794a3))
       .add(wet.mul(shine.mul(2.91)))
       .mul(grout.mul(-0.55).add(1));
-    const waves = sin(
-      positionWorld.z
-        .mul(1.43)
-        .add(sin(positionWorld.x.mul(0.51)))
-        .add(this.clock),
-    )
-      .mul(0.32)
-      .add(sin(positionWorld.x.mul(0.43)).mul(0.81));
-    this.materials.IllWater.colorNode = mix(
-      color(0x26354e),
-      color(0xdeaa69),
-      smoothstep(0.72, 1.09, waves).mul(0.82),
+    // In the continuous river UVs, u is metres upstream of the bridge,
+    // v is distance across the Ill. Keep the long reflections tied to
+    // their islands, with movement only on the crests between them.
+    const river = uv().x;
+    const bank = abs(uv().y);
+    const wind = sin(river.mul(0.37).add(bank.mul(1.5)).sub(this.clock));
+    const wake = sin(
+      river
+        .mul(5.7)
+        .add(sin(bank.mul(1.9).add(wind)))
+        .add(this.clock.mul(1.6)),
     );
+    const crest = sin(
+      river
+        .mul(11.74)
+        .add(bank.mul(1.63))
+        .add(sin(bank.mul(3.13)).mul(1.81))
+        .add(wake.mul(2.48))
+        .sub(this.clock),
+    );
+    const wave = wake.mul(0.58).add(crest.mul(0.29)).add(wind.mul(0.26));
+    const glint = smoothstep(-0.36, 0.87, wave);
+    // The camera sees each tower's reflection extend back toward its own bank.
+    const reflected = bank.add(river.mul(-0.44)).add(wave.mul(1.36)).add(wind);
+    const island = (site: number) => smoothstep(2.18, 7.4, abs(reflected.sub(site))).oneMinus();
+    const upstream = smoothstep(9, 59, abs(river)).oneMinus();
+    const gilt = max(island(15), island(53)).mul(upstream);
+    const vault = max(island(26), island(42)).mul(upstream);
+    const lanterns = pow(abs(sin(reflected.mul(0.73))), 9).mul(smoothstep(0.35, 0.97, wave));
+    const shade = mix(color(0x111329), color(0x48518b), glint.mul(0.73));
+    this.materials.IllWater.colorNode = shade
+      .add(color(0xffc667).mul(gilt).mul(glint.mul(1.92).add(0.031)))
+      .add(color(0xb270ff).mul(vault).mul(glint.mul(1.62).add(0.23)))
+      .add(color(0xffbb72).mul(lanterns.mul(0.65)));
     this.mist.map = mist;
     for (let i = 0; i < 12; i++) {
       const s = new Sprite(this.mist);
@@ -191,14 +216,15 @@ export class GrandeIle {
     const tree = course.place(7276, 10.3, this.point),
       part = new Object3D(),
       tint = new Color();
-    for (let i = 0; i < 78; i++) {
-      const h = 1.5 + (i / 78) * 24,
+    for (let i = 0; i < this.bulbs.count; i++) {
+      const h = 2.1 + Math.pow(i / this.bulbs.count, 1.16) * 23.6,
         angle = i * 2.397,
-        rad = (1 - h / 27) * 5.6;
+        rad = (1 - h / 27) * 7.48;
       part.position.set(tree.x + rad * Math.cos(angle), tree.y + h, tree.z + rad * Math.sin(angle));
+      part.scale.setScalar(i % 5 ? 1.18 : 0.88);
       part.updateMatrix();
       this.bulbs.setMatrixAt(i, part.matrix);
-      this.bulbs.setColorAt(i, tint.setHex(i % 5 === 0 ? 0xf28145 : 0xffe6a9));
+      this.bulbs.setColorAt(i, tint.setHex(i % 5 === 0 ? 0xff3e23 : i % 3 ? 0xffffff : 0xffce77));
     }
     this.bulbs.computeBoundingSphere();
     this.root.add(this.bulbs);
@@ -211,7 +237,12 @@ export class GrandeIle {
       s.visible = near;
       if (!near) continue;
       const part = (t * 0.41 + i * 0.27) % 1,
-        p = this.course.place(3582 + ((i % 3) - 1) * 0.91, -4.2, this.point);
+        offset = ((i % 3) - 1) * 0.91,
+        p = this.course.place(
+          3582 - 1.53 * acrossHatch + alongHatch * offset,
+          -5.98 + 1.53 * alongHatch + acrossHatch * offset,
+          this.point,
+        );
       s.position.set(
         p.x + 0.15 * Math.sin(t + i) + part * 0.15,
         p.y + 1.58 + part * 0.92,
@@ -223,22 +254,22 @@ export class GrandeIle {
     this.bulbs.visible = Math.abs(metres - 7252) < 220;
     this.poses.treeGlow = null;
     if (this.bulbs.visible) {
-      const glow = 0.83 + 0.15 * Math.sin(t * 2.1);
-      this.glow.color.setRGB(1, glow, 0.54 + glow * 0.21);
+      const glow = 0.89 + 0.11 * Math.sin(t * 2.1);
+      this.glow.color.setRGB(1, glow, 0.8 + glow * 0.2);
       this.poses.treeGlow = glow;
     }
     this.clock.value = t * 1.38;
     this.poses.canalRipple = metres > 9500 ? Math.sin(this.clock.value) : null;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
+    for (const [at, to, lane, lift, eye] of views) {
       const gap = Math.abs(at - metres);
       if (gap > 105) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to + metres - at, lane, this.target);
       const fade = gap / 105;
       const w = 1 - fade * fade * (3 - 2 * fade);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
+      aimAtLandmark(camera, ahead, r, p, w, lift, eye, 4.8, 18.8);
     }
   }
   report() {
