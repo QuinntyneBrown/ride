@@ -28,8 +28,8 @@ import type { Course, CoursePlace } from './course';
 const views = [
   [80, 96, -4.411, 1.67],
   [3420, 3466, -72, 8.4],
-  [6210, 6270, -74, -15],
-  [10660, 10725, -90, 31],
+  [6210, 6231, -32, -2.32],
+  [10660, 10693, -43, 16.8],
   [15470, 15710, 0, -17],
   [20910, 20944, -13.3, 13.4],
 ] as const;
@@ -66,6 +66,8 @@ export class AndalusianRoad {
   private readonly q = point();
   private readonly readings = {
     pueblosStation: 0,
+    bladeLevel: null as number | null,
+    bellSwing: null as number | null,
     muzzleHeight: null as number | null,
     clothEdge: null as number | null,
     boatTravel: null as number | null,
@@ -163,6 +165,186 @@ export class AndalusianRoad {
   private readonly muzzle: Group;
   private readonly ripple: Group;
 
+  private readonly paddlers: {
+    torso: Group;
+    paddle: Group;
+    arms: { upper: Group; lower: Group; hand: Group }[];
+    blade: Group;
+  }[] = [];
+  private readonly flock: { body: Group; neck: Group; bell: Group }[] = [];
+  private readonly shoulder = new Vector3();
+  private readonly elbow = new Vector3();
+  private readonly grip = new Vector3();
+  private readonly up = new Vector3(0, 1, 0);
+
+  private link(piece: Group, a: Vector3, b: Vector3) {
+    piece.position.addVectors(a, b).multiplyScalar(0.5);
+    piece.scale.y = this.axis.subVectors(a, b).length() * 0.57;
+    piece.quaternion.setFromUnitVectors(this.up, this.axis.normalize());
+  }
+
+  private tandem() {
+    const hull = this.boat;
+    const red = 0xec4822,
+      lemon = 0xfdd653,
+      charcoal = 0x253034;
+    this.pose(hull, red, 0, 0.03, 0, 0.516, 0.201, 2.084);
+    this.pose(hull, lemon, 0, 0.135, 0, 0.513, 0.156, 2.127);
+    for (const s of [-1, 1]) {
+      this.pose(hull, 0xffac24, 0, 0.184, s * 1.731, 0.246, 0.168, 0.583).rotation.x = -s * 0.168;
+      for (let i = 0; i < 3; i++)
+        this.pose(
+          hull,
+          i ? 0x89d3ce : 0xf2fbea,
+          s * (0.622 + i * 0.18),
+          0,
+          -1.772 - i * 0.69,
+          0.025,
+          0.019,
+          1.727 - i * 0.21,
+        ).rotation.y = -s * 0.217;
+    }
+    for (const i of [0, 1]) {
+      const z = 0.812 - 1.721 * i,
+        skin = i ? 0x9d603e : 0xcd9262,
+        shirt = i ? 0x153759 : 0x137886;
+      this.pose(hull, charcoal, 0, 0.283, z + 0.131, 0.342, 0.081, 0.643);
+      this.pose(hull, charcoal, 0, 0.426, z - 0.225, 0.232, 0.237, 0.092).rotation.x = -0.25;
+      for (const s of [-1, 1]) {
+        this.pose(hull, charcoal, 0.114 * s, 0.361, z + 0.345, 0.089, 0.112, 0.339);
+        this.pose(hull, shirt, 0.121 * s, 0.331, z + 0.656, 0.084, 0.094, 0.142);
+      }
+      const torso = new Group(),
+        paddle = new Group();
+      torso.position.set(0, 0.33, z);
+      hull.add(torso, paddle);
+      this.pose(torso, shirt, 0, 0.29, 0, 0.201, 0.32, 0.147);
+      this.pose(torso, i ? 0xff6331 : lemon, 0, 0.337, 0, 0.233, 0.264, 0.181);
+      for (const y of [0.201, 0.362])
+        this.pose(torso, charcoal, 0, y, 0, 0.222, 0.048, 0.187, this.canopy);
+      this.pose(torso, skin, 0, 0.732, 0.024, 0.118, 0.169, 0.128);
+      this.pose(torso, i ? lemon : 0xff5724, 0, 0.849, 0.027, 0.135, 0.108, 0.139);
+      this.pose(torso, i ? lemon : 0xff5724, 0, 0.83, 0.145, 0.114, 0.021, 0.123);
+      this.pose(torso, 0x1b262a, 0, 0.767, 0.119, 0.128, 0.034, 0.041);
+      const arms = [];
+      this.pose(paddle, 0x33383b, 0, 0, 0, 0.021, 2.39, 0.021, this.canopy).rotation.z =
+        Math.PI / 2;
+      for (const side of [-1, 1]) {
+        this.pose(torso, shirt, side * 0.21, 0.448, 0, 0.091, 0.128, 0.118);
+        const upper = this.pose(hull, shirt, 0, 0, 0, 0.078, 1, 0.078);
+        const lower = this.pose(hull, skin, 0, 0, 0, 0.058, 1, 0.058);
+        const hand = this.pose(hull, skin, 0, 0, 0, 0.073, 0.073, 0.073);
+        arms.push({ upper, lower, hand });
+      }
+      const blade = this.pose(paddle, 0xff9826, 1.102, 0, 0, 0.26, 0.126, 0.052);
+      this.pose(paddle, 0xff9826, -1.102, 0, 0, 0.26, 0.126, 0.052);
+      this.paddlers.push({ torso, paddle, arms, blade });
+    }
+  }
+
+  private paddle(time: number) {
+    // The long axis follows the tangent of an oval off the jetty. Both
+    // paddlers draw from feet to hips, the stern following the bow stroke.
+    const angle = time * 0.132;
+    const p = this.course.place(6235 + 11 * Math.sin(angle), -37 - 5 * Math.cos(angle), this.p);
+    this.boat.position.set(p.x, 486.007 + 0.016 * Math.sin(time * 2.8), p.z);
+    this.boat.rotation.y = p.heading + Math.atan2(5 * Math.sin(angle), -11 * Math.cos(angle));
+    this.readings.boatTravel = this.boat.position.x;
+    for (const [i, { torso, paddle, arms, blade }] of this.paddlers.entries()) {
+      const phase = time * 3.241 - i * 0.197;
+      const reach = Math.cos(phase);
+      torso.rotation.set(
+        0.13 + 0.063 * Math.sin(phase * 2),
+        -0.286 * reach,
+        -0.072 * Math.sin(phase),
+      );
+      paddle.position.set(0, 0.823 + 0.034 * Math.sin(phase * 2), torso.position.z + 0.306);
+      paddle.rotation.set(0, -0.406 * reach, -0.772 * Math.sin(phase), 'YXZ');
+      for (const [j, { upper, lower, hand }] of arms.entries()) {
+        const side = j ? 1 : -1;
+        this.shoulder
+          .set(0.218 * side, 0.44, 0)
+          .applyQuaternion(torso.quaternion)
+          .add(torso.position);
+        this.grip
+          .set(0.415 * side, 0, 0)
+          .applyQuaternion(paddle.quaternion)
+          .add(paddle.position);
+        this.elbow.lerpVectors(this.grip, this.shoulder, 0.5);
+        this.elbow.x += side * (0.178 - 0.057 * side * reach);
+        this.elbow.y -= 0.116;
+        this.elbow.z -= 0.109;
+        this.link(upper, this.shoulder, this.elbow);
+        this.link(lower, this.elbow, this.grip);
+        hand.position.copy(this.grip);
+      }
+      if (i === 0) this.readings.bladeLevel = blade.getWorldPosition(this.axis).y - 486;
+    }
+  }
+
+  private meadow() {
+    const p = this.course.place(10668, -6.26, this.p);
+    for (const [i, [x, z, yaw]] of [
+      [0, 0, 1.22],
+      [-2.56, 2.3, 0.37],
+      [-1.39, -2.2, 1.71],
+      [-3.21, -3.9, 0.66],
+      [-2.87, 5.73, 2.76],
+    ].entries()) {
+      const body = new Group(),
+        neck = new Group(),
+        bell = new Group();
+      this.actors.add(body);
+      body.add(neck);
+      neck.add(bell);
+      body.position.set(p.x, p.y + 0.056, p.z);
+      body.rotation.y = p.heading;
+      body.translateX(x!);
+      body.translateZ(z!);
+      body.rotateY(yaw!);
+      if (i === 2) body.scale.setScalar(0.701);
+      neck.position.set(0, 0.656, 0.366);
+      bell.position.set(0, -0.126, 0.11);
+      const fleece = i % 3 === 0 ? 0x7e4b32 : 0xe9dfbf;
+      const leg = i % 3 === 0 ? 0x442f22 : 0xb8a589;
+      this.pose(body, 0x53592e, 0, 0.004, 0, 0.31, 0.003, 0.55);
+      this.pose(body, fleece, 0, 0.552, 0, 0.279, 0.314, 0.572);
+      for (let j = -2; j <= 2; j++) {
+        for (const s of [-1, 1])
+          this.pose(body, fleece, 0.119 * s, 0.612, 0.162 * j, 0.16, 0.263 - 0.01 * j * j, 0.179);
+      }
+      for (const s of [-1, 1]) {
+        for (const w of [-1, 1]) {
+          this.pose(body, leg, s * 0.142, 0.214, w * 0.332, 0.05, 0.367, 0.055, this.canopy);
+          this.pose(body, 0x342927, s * 0.142, 0.037, w * 0.332 + 0.019, 0.062, 0.042, 0.088);
+        }
+        this.pose(neck, leg, s * 0.159, 0.034, 0.144, 0.119, 0.042, 0.053).rotation.z = -s * 0.271;
+        this.pose(neck, 0x191611, s * 0.108, 0.033, 0.241, 0.018, 0.017, 0.016);
+      }
+      this.pose(neck, leg, 0, 0.023, 0.108, 0.153, 0.151, 0.2);
+      this.pose(neck, leg, 0, -0.023, 0.262, 0.114, 0.117, 0.183).rotation.x = 0.512;
+      this.pose(neck, 0xfdf5d8, 0, 0.026, 0.303, 0.037, 0.092, 0.136).rotation.x = 0.606;
+      this.pose(neck, 0x463532, 0, -0.093, 0.391, 0.079, 0.048, 0.045);
+      this.pose(neck, 0x943c22, 0, 0, 0.044, 0.161, 0.057, 0.162, this.canopy).rotation.x =
+        Math.PI / 2;
+      this.pose(bell, 0xc5863a, 0, -0.082, 0, 0.07, 0.154, 0.064, this.canopy);
+      this.pose(bell, 0x453028, 0, -0.167, 0, 0.026, 0.032, 0.027);
+      this.flock.push({ body, neck, bell });
+    }
+  }
+
+  private graze(time: number, metres: number) {
+    for (const [i, { body, neck, bell }] of this.flock.entries()) {
+      body.visible = Math.abs(metres - 10668) < 96;
+      if (!body.visible) continue;
+      neck.rotation.x = 0.637 + 0.682 * Math.sin(time * 1.422 + i * 2.154);
+      neck.position.y = 0.656 - 0.202 * Math.max(0, Math.sin(neck.rotation.x));
+      neck.rotation.y = 0.159 * Math.sin(time * 0.721 + i);
+      bell.rotation.x = -neck.rotation.x + 0.167 * Math.sin(time * 2.844 + i * 1.431);
+      if (!i) this.readings.bellSwing = bell.rotation.x;
+    }
+  }
+
   private millYard() {
     // The pack stands square on the stone apron. Animate from a fixed shoulder
     // so the load, four hooves and the water line do not slide as the head dips.
@@ -174,6 +356,7 @@ export class AndalusianRoad {
       dark = 0x382d27,
       pale = 0xefe2cb,
       leather = 0x0d6e62;
+    this.pose(pack, 0x897251, 0, 0.003, 0, 0.426, 0.003, 0.837);
     this.pose(pack, grey, 0, 1.04, 0, 0.343, 0.425, 0.84);
     this.pose(pack, 0x706054, 0, 0.795, -0.01, 0.284, 0.16, 0.61);
     this.pose(pack, 0xa59789, 0, 1.095, -0.5, 0.339, 0.384, 0.372);
@@ -186,7 +369,7 @@ export class AndalusianRoad {
         this.pose(pack, 0x696159, x, 0.528, z - (rear ? 0.053 : 0), 0.08, 0.099, 0.085);
         this.pose(pack, 0xbfb5a7, x, 0.308, z - (rear ? 0.02 : 0), 0.063, 0.23, 0.058).rotation.x =
           rear ? -0.146 : 0;
-        this.pose(pack, dark, x, 0.068, z + 0.028, 0.085, 0.068, 0.113, this.canopy);
+        this.pose(pack, dark, x, 0.052, z + 0.028, 0.085, 0.104, 0.113, this.canopy);
       }
       for (let j = 0; j < 10; j++) {
         const z = -0.43 + 0.082 * j,
@@ -358,15 +541,10 @@ export class AndalusianRoad {
     const ripples = sin(positionWorld.z.mul(2.97).add(sin(positionWorld.x.mul(0.87)).mul(2.4)))
       .add(sin(positionWorld.x.mul(2.1).add(positionWorld.z.mul(5.3))))
       .smoothstep(0.4, 1.67);
+    m.ZaharaRock.vertexColors = true;
     m.ZaharaWater.colorNode = vertexColor().rgb.mul(ripples.mul(0.24).add(0.87));
-    this.part(this.boat, this.oval, 0xeee6ce, 0, 0.06, 0, 1.08, 0.46, 3.24);
-    this.part(this.boat, this.box, 0x8b715b, 0, 0.33, 0, 1.32, 0.16, 3.58);
-    for (const z of [-1.06, 0.9])
-      for (const x of [-0.58, 0.58])
-        this.part(this.boat, this.canopy, 0x475450, x, 0.97, z, 0.035, 1.36, 0.035);
-    this.part(this.boat, this.box, 0xd7ae60, 0, 1.66, -0.1, 1.57, 0.17, 2.7);
-    this.part(this.boat, this.oval, 0x517f8d, 0, 0.73, 0.66, 0.28, 0.4, 0.25);
-    this.part(this.boat, this.oval, 0xbd9a80, 0, 1.16, 0.66, 0.17, 0.21, 0.17);
+    this.tandem();
+    this.meadow();
     const wingPoints = [
       0, 0, 0, 1.1, 0.18, 0.29, 1.58, 0.09, 0.36, 1.39, 0.12, -0.03, 1.57, 0.06, -0.12, 1.3, 0.13,
       -0.25, 0.55, 0.12, -0.37, 0, 0.01, -0.3,
@@ -391,9 +569,9 @@ export class AndalusianRoad {
     this.muzzle = nose;
     this.ripple = ripple;
     this.balconyRug();
-    this.actors.add(this.donkey, this.rail);
+    this.actors.add(this.donkey, this.rail, this.boat);
     this.batchParts();
-    this.root.add(this.boat, this.griffon, this.holder);
+    this.root.add(this.griffon, this.holder);
   }
   update(metres: number, time: number) {
     this.readings.pueblosStation = metres;
@@ -409,15 +587,11 @@ export class AndalusianRoad {
       );
       this.readings.clothEdge = this.rug[this.rug.length - 1]!.getWorldPosition(this.axis).x;
     }
+    this.readings.bladeLevel = this.readings.bellSwing = null;
+    this.graze(time, metres);
+    this.boat.visible = Math.abs(metres - 6232) < 187;
+    if (this.boat.visible) this.paddle(time);
     this.drawVisitors();
-    this.boat.visible = Math.abs(metres - 6245) < 230;
-    if (this.boat.visible) {
-      const angle = time * 0.072;
-      const p = this.course.place(6264 + 12 * Math.sin(angle), -69 - 5 * Math.cos(angle), this.p);
-      this.boat.position.set(p.x, 472.25 + 0.046 * Math.sin(time * 1.3), p.z);
-      this.boat.rotation.y = p.heading + angle;
-      this.readings.boatTravel = this.boat.position.x;
-    }
     this.griffon.visible = Math.abs(metres - 15540) < 180;
     if (this.griffon.visible) {
       const angle = time * 0.18;
@@ -447,8 +621,10 @@ export class AndalusianRoad {
       t = this.course.place(view[1], view[2], this.q);
     t.x -= Math.sin(r.heading) * carry;
     t.z -= Math.cos(r.heading) * carry;
-    if (view[0] === 3420) {
-      // The keep rises above the white village on the 51 m limestone crag.
+    if (view[0] === 6210) {
+      landmarkView(camera, ahead, r, t, f, -0.57, 2.58, false);
+    } else if (view[0] === 3420) {
+      // Frame both the upper keep and lower fountain terrace.
       landmarkView(camera, ahead, r, t, f, 7.17, 0.04, false);
     } else {
       aimAtLandmark(camera, ahead, r, t, f, view[3], 2.3, 5, 18);

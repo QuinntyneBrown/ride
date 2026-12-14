@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(pueblosCourseMap, [
+    ['Tandem paddle', 6210, 'bladeLevel'],
+    ['Merina sheep bell', 10660, 'bellSwing'],
     ['Olive grove drinking trough', 80, 'muzzleHeight'],
     ['Cloth overlooking Zahara', 3420, 'clothEdge'],
     ['Zahara reservoir boat', 6210, 'boatTravel'],

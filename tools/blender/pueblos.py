@@ -8,7 +8,7 @@ PROFILE=((0,492),(1200,506),(2480,537),(3420,574),(4750,539),(6210,493),(7880,52
          (9320,597),(10660,654),(11980,613),(13600,585),(15280,588),(15470,597),(15664,631),
          (15800,632),(17000,593),(18300,611),(19700,644),(20910,685),(21377,683))
 BRIDGE=15710
-LAKE=472
+LAKE=486
 
 
 def height(d):
@@ -42,8 +42,10 @@ def ground(d,v):
     z+=zahara*smooth(17,112,v)*34
     forest=smooth(9600,10300,d)*(1-smooth(11020,11600,d))
     z+=forest*smooth(21,248,abs(v))*(39+56*math.sin(v/210)**2)
-    bay=smooth(5600,6020,d)*(1-smooth(6600,7040,d))*smooth(8,54,v)*(1-smooth(224,350,v))
+    bay=smooth(5600,6020,d)*(1-smooth(6600,7040,d))*smooth(7,18,v)*(1-smooth(224,350,v))
     z+=(LAKE-5-z)*bay
+    if 5600<d<7040:
+        z+=smooth(217,388,v)*smooth(5600,6030,d)*(1-smooth(6600,7040,d))*(47+16*math.sin(d/137+v/227))
     axis=d-BRIDGE+.53*v+5*math.sin(v/39)
     gorge=(1-smooth(27+4*math.sin(v/29),52+4*math.sin(v/41),abs(axis)))*smooth(14900,15150,d)*(1-smooth(16000,16260,d))
     # A second ravine meets the Tajo under the approach bend. A rider on its
@@ -106,9 +108,9 @@ def land(r,col,theme,bc):
             b.uvs.extend(((x+.23*y)/(11 if idx else 16),(z+.20*y)/(11 if idx else 16) if idx else y/16) for x,y,z in pts)
         if 5680<d<6930:
             w=layers[3]
-            for u,v in ((27,76),(76,160),(160,270)):
+            for u,v in ((10,76),(76,160),(160,270)):
                 pts=[pt(n,t) for n,t in ((i,u),(j,u),(j,v),(i,v))]
-                w.quad(*[(x,y,LAKE) for x,y,_ in pts]);w.colours.extend([lin(0x4A9C9C)]*4);w.uvs.extend(((0,0),(1,0),(1,1),(0,1)))
+                w.quad(*[(x,y,LAKE) for x,y,_ in pts]);w.colours.extend([lin(0x17888E)]*4);w.uvs.extend(((0,0),(1,0),(1,1),(0,1)))
         i=j
     for b in layers:b.build(col)
     def sample(x,y):
@@ -366,13 +368,12 @@ def scenery(k):
             for x in range(-5,6,2):art.box(at(x,side*4.3,z+t),(1.02,.78,1.08),h,ochre)
             for y in range(-3,4,2):art.box(at(side*5.27,y,z+t),(.81,1.04,1.08),h,ochre)
         art.box(at(-5.74,0,z+t*.58),(.16,1.05,2.35),h,iron)
-    for centre in (10709,21028):
+    for centre in (21028,):
         for j in range(38):
             d=centre+(j%9-4)*10.1+3*(j//9)
             v=24+(j//9)*15+(j%2)*2
-            if centre==10709:v+=31+(j//9)*6
             house(d,v,7.7+j%4,7.3+j%3,5.5+j%4,j%3)
-        if centre!=10709:keep(centre+15,94,17)
+        keep(centre+15,94,17)
     # Limestone spine of Zahara. The towers and ramparts sit clear
     # above the tiled roofline on a second, much narrower ledge.
     crag=pictured(k,'ZaharaRock')
@@ -456,18 +457,155 @@ def scenery(k):
     art.tube(at(-5.3,-2.51,1.683),.088,.056,1.53,shadow,iron,10,bronze)
     lantern(at,h,-5.3,-2.51,3.191,1.227)
 
-    # A pale limestone escarpment behind Grazalema, with tilted beds and distinct peaks.
-    for j in range(36):
-        d=10510+j*12
-        for band in range(3):
-            at,h,z=place(d,135+band*31)
-            high=28+11*math.sin(j*.82)+7*math.sin(j*1.57)+band*18
-            p=(at(-8,-12,z-5),at(8,-11,z-4),at(12,13,z+high-2),at(-5,17,z+high+4))
-            picture(crag,p,((j/3,0),((j+1)/3,0),((j+1)/3,high/11),(j/3,high/11)))
-    for d in range(9950,11080,15):
+    def pinsapo(at,x,y,z,t):
+        # A Spanish fir carries horizontal whorls of short, dense foliage.
+        dark,mid,tip=lin(0x193729),lin(0x2A5241),lin(0x587461)
+        art.tube(at(x,y,z),.217,.082,.88*t,bronze,iron,7)
+        for j in range(5):
+            r=t*(.225-j*.0341)
+            art.tube(at(x,y,z+(.201+.139*j)*t),r,.115*r,t*.291,dark,tip if j>2 else mid,9)
+
+    # Tilt individual beds of the limestone sierra above the town. Buttresses,
+    # joints and summits overlap rather than repeating one continuous cliff face.
+    for j in range(14):
+        at,h,z=place(10433+j*39,168+27*math.sin(j))
+        escarpment(at,0,0,z+18+26*math.sin(j*1.656)+12*math.cos(j),44,53,94,j+3)
+    for j in range(17):
+        at,h,z=place(10404+j*32,104+11*math.sin(j))
+        escarpment(at,0,0,z+6+13*math.sin(j*1.656),32,39,44,j+8)
+        for i in range(4):
+            panel(at,trees,-7+4*i,-19,z-17,12+i,21+i,1.227*i+.371,3 if i%2 else 2,3,2)
+    for d in range(9950,11080,13):
         for side in (-1,1):
             if 10560<d<10810 and side==1:continue
-            tree(d,side*(19+d%45),2 if d%3==0 else 3,9+d%7)
+            for j in range(4):
+                tree(d+1.42*j,side*(16+j*13+d%8),2 if (d+j)%3==0 else 3,9+(d+j)%7)
+            if abs(d-10660)<229:
+                at,h,z=place(d,side*(12.84+d%5))
+                pinsapo(at,0,0,z-.48,11.64+d%3)
+
+    # Grazalema's whitewashed blocks follow the slope up to tree line.
+    for j in range(5):
+        for i in range(16):
+            d=10570+i*10.52+3.16*(j%2);v=36+j*11+math.sin(d*2)
+            if (10651<d<10723 and j<2) or (10674<d<10710 and j==2):continue
+            villa(d,v,8.57+.612*((i+j)%3),7.3+.92*(i%3),5.86+.57*((i+j)%3),i+2*j,1.32+j*1.39,8.69)
+            if (i+j)%4==0:
+                at,h,z=place(d,v-5.91)
+                pinsapo(at,0,0,z,8.9+i%6)
+    for d,v in ((10632,14.81),(10643,16.62),(10651,17.25),(10723,17.1),(10733,18.04),(10746,23.05)):
+        villa(d,v,8.684,8.151,6.276+d%3,d,.791,6.2)
+    for d,v in ((10634,20),(10645,22),(10649,32),(10689,27),(10723,24),(10733,28),(10737,36)):
+        at,h,z=place(d,v)
+        for dx,dy in ((0,0),(3.66,4.938),(-2.91,6.429)):
+            pinsapo(at,dx,dy,z-1.2,11+d%4+dy*.495)
+
+    # Gardener's wall below the plaza, low flowerbeds on both sides.
+    for j in range(10):
+        d=10632+9.61*j
+        at,h,z=place(d,21.24+1.31*math.sin(j))
+        ramble(at,h,0,0,z-.77,9.314,.81,2.01)
+        for i in range(5):
+            bunch(at(-3.54+i*1.751,-1.348,z-.39),1.063+.312*(i%3),leaf,lin(0x3C6D32),lin(0x769543))
+            for q in range(3):
+                art.tube(at(-3.64+i*1.751+.355*q,-2.025,z+.874-.13*q),.162,.136,.25,lin(0xAC1F2B),lin(0xE63763),5,lin(0xF37F98))
+        if j%3!=1:citrus(at,-1.61,1.21,z)
+    # The clock is on the town hall, directly over the three arches.
+    at,h,z=place(10672,36)
+    z+=1.97
+    art.box(at(0,0,z-6.311),(18.41,12,6.311),h,bronze)
+    art.box(at(0,0,z),(17.97,11.3,8.89),h,white)
+    art.roof(at(0,0,z+8.89),18.022,11.71,1.762,h,clay)
+    for q in (-1,0,1):
+        x=5.25*q
+        portal(at,h,x,-5.681,z,1.901,2.194,ochre,shadow)
+        portal(at,h,x,-5.691,z+4.631,.88,1.87,pale,lin(0x275647))
+        art.box(at(x,-5.752,z+4.631),(.097,.117,2.72),h,cream)
+        for side in (-1,1):
+            art.box(at(x+side*1.191,-5.811,z+4.758),(.572,.269,2.251),h,leaf)
+    balcony(at,h,0,-6.476,z+4.572,15.946)
+    for x in (-5.43,-2.67,2.67,5.43):pot(at,x,-6.231,z+4.68,1.03)
+    for x in (-7.731,0,7.731):
+        beam(art,at(x,-6.447,z+4.581),at(x,-7.64,z+8.68),.055,.053,shadow)
+        for j in range(3):
+            c=([leaf,white,leaf] if x<0 else [clay,gold,clay] if x==0 else [blue,blue,blue])[j]
+            art.box(at(x+.829,-7.59+j*.112,z+8.183-.461*j),(1.791,.091,.475),h,c)
+    art.box(at(0,-3.41,z+8.89),(3.51,4.33,4.193),h,pale)
+    art.box(at(0,-3.41,z+13.02),(3.81,4.671,.31),h,ochre)
+    art.roof(at(0,-3.41,z+13.33),3.41,4.175,1.39,h,clay)
+    for i in range(24):
+        a=math.tau*i/24;b=math.tau*(i+1)/24
+        def clock(q,r,y):return at(r*math.cos(q),y,z+11.094+r*math.sin(q))
+        art.face((clock(a,1.188,-5.652),clock(b,1.188,-5.652),at(0,-5.652,z+11.094)),(white,)*3)
+        art.face((clock(a,1.188,-5.652),clock(a,1.31,-5.647),clock(b,1.31,-5.647),clock(b,1.188,-5.652)),(shadow,)*4)
+        if i%2==0:beam(art,clock(a,.913,-5.706),clock(a,1.123,-5.706),.112,.116,shadow)
+    for a,r in ((2.42,1.034),(.611,.73)):
+        beam(art,at(0,-5.729,z+11.094),clock(a,r,-5.731),.143,.137,shadow)
+    art.tube(at(0,-3.41,z+14.7),.052,.047,1.291,iron,iron,6,shadow)
+    art.box(at(.27,-3.41,z+15.66),(1.283,.099,.198),h,iron)
+
+    # Nuestra Señora de la Aurora has rough grey masonry, open twin
+    # bell bays, a smaller third bay and a dome on an octagonal drum.
+    at,h,z=place(10702,42)
+    z+=3.148
+    grey=lin(0x9B8C7C)
+    art.box(at(0,0,z-7.341),(24.644,26.62,7.341),h,bronze)
+    art.box(at(.93,0,z),(17.72,25.88,9.41),h,pale)
+    art.roof(at(.93,0,z+9.41),18.11,26.06,3.917,h,clay)
+    art.box(at(-4.44,0,z),(9.1,26.411,13.72),h,white)
+    art.roof(at(-4.44,0,z+13.72),9.13,26.4,2.591,h,tile)
+    art.tube(at(.13,2.947,z+12.64),6.49,6.49,4.457,pale,cream,8,cream)
+    crown(at,.13,2.947,z+17.095,6.147)
+    for n in range(7):
+        y=-10.919+n*3.66
+        art.box(at(-9.254,y,z),(.711,.724,13.86),h,cream)
+        art.box(at(-9.317,y+1.644,z+6.217),(.286,1.59,4.516),h,iron)
+        for u in (-.81,.81):
+            art.box(at(-9.387,y+1.644+u,z+6.053),(.296,.155,4.882),h,ochre)
+    art.box(at(.72,-12.81,z),(18.92,2.184,11.91),h,grey)
+    portal(at,h,-3.67,-13.927,z,2.237,4.27,cream,shadow)
+    for x in (-7.65,.27,2.14,9.23):
+        art.box(at(x,-14.031,z),(.624,.64,12.221),h,ochre)
+    for lo,w,x in ((11.8,19.33,.73),(17.12,10.797,5.48),(21.74,5.34,5.48)):
+        art.box(at(x,-12.827,z+lo),(w,2.82,.512),h,grey)
+        art.box(at(x,-12.827,z+lo+.45),(w+.133,3.14,.216),h,cream)
+    for i in range(2):
+        for x in ((1.24,5.48,9.72) if not i else (3.616,7.344)):
+            art.box(at(x,-12.81,z+12.436+5.351*i),(1.51,2.184,4.83-i*.873),h,grey)
+        for x in ((3.36,7.60) if not i else (5.48,)):
+            y=z+14.12+5.19*i
+            art.tube(at(x,-12.863,y),1.062-.21*i,.489,1.581,bronze,shadow,9,iron)
+            art.box(at(x,-12.864,y+1.55),(3.12-i*.178,.278,.304),h,shadow)
+    art.roof(at(5.48,-12.827,z+22.391),4.892,2.931,1.71,h,grey)
+    cross(at,h,5.48,-12.827,z+24.11,2.133)
+
+    # An open pasture below the mirador. Match the same flat patch
+    # to the flock's footprint before letting the meadow roll away.
+    at,h=site(k,10668,6.26)
+    art.box(at(0,4.362,-.458),(15.34,12.516,.514),h,lin(0x798441))
+    for j in range(32):
+        x=-7.341+j*.476
+        for side in (-1,1):
+            yy=-1.817 if side<0 else 11.12
+            art.tube(at(x,yy,-.13),.271,.213,.221+.126*math.sin(j*.886),bronze,ochre,6,pale)
+    for j in range(51):
+        x=-7.44+j*.296;y=6.46+.979*math.cos(j*.713)
+        bunch(at(x,y,.015),.743+.214*math.sin(j*.863),leaf,lin(0x7A8134),lin(0x9DAB52))
+        if j%2==0:
+            for i in range(3):
+                art.tube(at(x+i*.143,y,.83+.132*i),.057,.056,.124,leaf,lin(0xBD8CC8),6,lin(0xDA9BD8))
+    for j in range(15):
+        x=j-7
+        art.box(at(x,8.72,-.42),(.151,.167,1.946),h,bronze)
+    for up in (.65,1.349):
+        art.box(at(0,8.731,up),(14.091,.138,.172),h,bronze)
+    for d in range(10556,10770,9):
+        if 10650<d<10686:continue
+        at,h,z=place(d,7.89)
+        for j in range(4):
+            art.tube(at(j-2,math.sin(d+j),z-.169),.741,.524,.586+.462*math.cos(j),bronze,pale,6,cream)
+        if d%2==1:tree(d,13,2,7.771+d%4)
+
     # Low, jointed parapet along the outside of winding mountain bends.
     for a,b,side in ((70,320,-1),(3350,3520,-1),(6110,6380,1),(10480,10800,-1),(BRIDGE-55,BRIDGE+58,-1)):
         last=None
@@ -518,15 +656,115 @@ def scenery(k):
     for j in range(22):
         d=BRIDGE+58+(j%9)*9+(j//9)*4;v=15+j//9*15
         house(d,v,7.8,7.4,6.2+j%4,j%3)
-    # Pinch the reservoir shore into coves, with small islands of hillside scrub at water level.
-    for d in range(5980,6530,14):
-        tree(d,289+d%59,3,7.5+d%7)
-    for j in range(7):
-        d=6210+25*j;v=128+9*math.sin(j*.92);at,h=site(k,d,v);zz=LAKE-height(d)
-        for n in range(18):
-            a=n*math.tau/18;b=(n+1)*math.tau/18
-            art.face((at(29*math.cos(a),12*math.sin(a),zz-.1),at(29*math.cos(b),12*math.sin(b),zz-.1),at(0,0,zz+2.5)),(lin(0x829154),lin(0x819057),lin(0x8C955C)))
-        panel(at,trees,0,0,zz+2.3,7.3,6.7,1.24,j%2,3,2)
+    # Recessed bights in a green bank, with exposed red earth where
+    # reservoir levels fluctuate. Give each spit its own cap and shore.
+    water_level=LAKE-height(6240)
+    for d in range(5960,6570,10):
+        for band in range(4):
+            v=274+14*band+6*math.sin(d*1.776)
+            # Far terrain vertices gradually align to the map y axis.
+            # Plant into the same frame rather than rotating around a bend.
+            px,py,_=k.road.pos(d)
+            def stand(a,b,c):return (px+a,py+v+b,c)
+            for a in (.42,2.062):
+                panel(stand,trees,0,0,ground(d,v)-3.74,15.77,12.8+d%6,a,(band+1)%2,3,2)
+    at,h=site(k,6240,0)
+    for i,(x,y,rx,ry,t) in enumerate(((-127,120,62,75,23),(-61,173,89,46,29),
+                                      (-31,93,21,14,3.6),(41,139,37,23,6.2),
+                                      (98,95,57,31,9.6),(163,85,61,49,7.4),
+                                      (126,164,99,67,32),(87,202,143,33,28))):
+        levels=((-1.4,1),(.76,.938),(1.49,.898),(t*.58,.573),(t,.073))
+        def shore(j,k):
+            a=(j%27)*math.tau/27
+            dz,r=levels[k]
+            wobble=1+.069*math.sin(7*a+i)+.08*math.cos(4*a)
+            return at(x+rx*math.cos(a)*r*wobble,y+ry*math.sin(a)*r*wobble,water_level+dz)
+        for j in range(27):
+            tones=[lin(0xA75935),lin(0xCD7645),lin(0xD39757),lin(0x7C9241),lin(0x71833E)]
+            for q in range(4):
+                a,b=tones[q:q+2]
+                art.face((shore(j,q),shore(j+1,q),shore(j+1,q+1),shore(j,q+1)),(a,a,b,b))
+            art.face((shore(j,4),shore(j+1,4),at(x,y,water_level+t)),(leaf,)*3)
+        for j in range(13):
+            a=j*2.4+i;r=.14+(j%3)*.177
+            panel(at,trees,x+rx*math.cos(a)*r,y+ry*math.sin(a)*r,
+                  water_level+t*(.93-.78*r)-1.11,6.89+j%5,6.41+j%4,.816+j*.37,j%2,3,2)
+    # Ramp down from a small landing beside the turnout to an L-shaped
+    # floating pontoon. Boats are tied across the far side of its fingers.
+    at,h=site(k,6260,0)
+    z=LAKE-height(6260)
+    art.box(at(0,8.81,-.713),(4.34,4.51,.78),h,ochre)
+    beam(art,at(0,10.67,-.03),at(0,28.08,z+.31),2.87,.217,bronze)
+    for side in (-1,1):
+        for j in range(8):
+            y=10.67+j*17.41/7;zz=-.03+j*(z+.34)/7
+            art.box(at(side*1.344,y,zz),(.085,.094,1.126),h,pale)
+        for up in (1.096,.533):
+            beam(art,at(side*1.344,10.67,up-.03),at(side*1.344,28.08,z+.31+up),.077,.077,white)
+    for j in range(32):
+        art.box(at(-16+j*.89,28.87,z-.241),(.877,2.81,.671),h,pale if j%4 else ochre)
+    for j in range(6):
+        x=-15.64+5.352*j
+        art.box(at(x,33.477,z-.224),(.947,6.44,.644),h,pale)
+        for y in (30.45,36.31):
+            art.tube(at(x,y,z+.393),.133,.133,.929,iron,iron,8,pale)
+        if j==5:continue
+        sail=lin((0xDE4932,0x2D85AB,0xFABD19,0x4C8572,0xD8324C)[j])
+        for sign in (-1,1):
+            u=x+2.676+sign*1.07
+            art.box(at(u,33.73,z-.094),(.781,4.69,.617),h,white)
+            art.box(at(u,33.73,z+.5),(.831,4.75,.164),h,sail)
+            for y in (32.46,34.83):
+                art.box(at(u,y,z+.609),(.075,.076,1.964),h,iron)
+        art.box(at(x+2.676,33.687,z+.11),(2.52,3.46,.351),h,pale)
+        art.box(at(x+2.676,33.08,z+.431),(1.776,.543,.547),h,sail)
+        art.box(at(x+2.676,33.633,z+2.495),(2.82,3.41,.122),h,sail)
+        for y in (31.923,35.362):
+            art.box(at(x+2.676,y,z+2.265),(2.85,.114,.28),h,sail)
+    # The white farmhouse on the opposite headland helps gauge its
+    # distance from the tower. Site it directly on the capped summit.
+    at,h=site(k,6240,0)
+    for i in range(3):
+        x=-61+(i-1)*7.367
+        y=173-.42*i
+        z=water_level+28.17
+        art.box(at(x,y,z-2.1),(7.651,7.38,7.117+1.02*(i%2)),h,white)
+        art.roof(at(x,y,z+4.981+1.02*(i%2)),7.93,7.4,1.42,h,tile)
+        panel(at,front,x,y-3.761,z-.3,7.51,5.317+1.02*(i%2),0,i,2,2)
+    cypress(at,-47,172,water_level+26.486,10.5)
+    # A small intake tower catches the light between the peninsulas.
+    at,h=site(k,6232,71)
+    z=LAKE-height(6232)
+    art.tube(at(0,0,z-.8),2.13,1.97,6.95,bronze,cream,12,cream)
+    art.tube(at(0,0,z+6.15),2.37,2.37,.34,pale,white,12,pale)
+    art.box(at(0,0,z+6.46),(2.61,2.51,2.14),h,white)
+    art.roof(at(0,0,z+8.58),2.59,2.49,.79,h,tile)
+    art.box(at(0,-1.275,z+6.45),(.944,.11,1.866),h,iron)
+    for j in range(12):
+        a=math.tau*j/12
+        art.box(at(2.18*math.cos(a),2.18*math.sin(a),z+6.49),(.083,.081,.91),h,iron)
+        beam(art,at(2.18*math.cos(a),2.18*math.sin(a),z+7.38),at(2.18*math.cos(a+math.pi/6),2.18*math.sin(a+math.pi/6),z+7.38),.068,.064,shadow)
+    for d in range(6180,6300,4):
+        if 6203<d<6235 or 6254<d<6268:continue
+        at,h,z=place(d,7.93)
+        for j in range(7):
+            x=.74*j-2;y=.75*math.sin(d*.042+j)
+            bunch(at(x,y,z-.31),.493+.219*math.sin(j*2+d),leaf,lin(0x67712D),lin(0xA5AC57))
+            if j%4==0:
+                for q in range(3):
+                    art.tube(at(x+.08*q,y,z+.202+.048*q),.073,.082,.083,leaf,gold,5,lin(0xFFF1AA))
+    for j in range(15):
+        d=6076+j*21
+        tree(d,-8.57-(j%3)*1.393,j%2,5.914+.86*(j%3))
+        if d<6189 or d>6267:
+            at,h,z=place(d,7.48)
+            art.tube(at(0,0,z-.049),.21,.15,1.014,bronze,ochre,8)
+            bunch(at(0,0,z+.422),.884,leaf,lin(0x648239),lin(0x90A54C))
+    for d in range(6100,6320,9):
+        at,h,z=place(d,-12.3)
+        cypress(at,0,0,z,7.33+d%4)
+        tree(d,-17.73-d%26,d%2,5.25+d%5)
+
     for d in range(3340,3510,13):
         tree(d,-13-d%19,0,4.8)
     for d in range(20700,21140,13):

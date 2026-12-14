@@ -2145,14 +2145,16 @@ Use one Blender course for the opening olive road, the lake descent, the limesto
 | --- | --- | --- |
 | Olive road, 0.08 km | Real 01, 04, 14 and 15. Games 01 and 02. | A grey Andalusian donkey lowers its muzzle to a stone trough beneath silver olive branches. A striped rug, paired panniers and low plaster piers mark the entrance to the white mill yard. |
 | Zahara de la Sierra, 3.42 km | Real 02, 03, 08 and 09. Games 01 and 04. | A limestone crag carries the square keep high above tiers of white houses. A blue and white spire breaks the roofline. Striped cloth stirs beside a lamp fountain on the terrace. |
-| Zahara-El Gastor reservoir, 6.21 km | Real 03, 08 and 09. Games 01 and 05. | The verge drops away to uneven turquoise coves. A small boat crosses the water below olive terraces, and the distant shoreline stays fixed behind it. |
-| Grazalema pass, 10.66 km | Real 01, 04, 10 and 15. Games 01 and 03. | Oak and pinsapo forest frame the mountain bend. The village appears as a band of white walls against the tilted limestone layers of the sierra. |
+| Zahara-El Gastor reservoir, 6.21 km | Real 03, 08 and 09. Games 01 and 05. | A tandem kayak passes the rental pontoon. Its two paddlers lean forward together as their blades catch the turquoise water. Rough red banks divide the green headlands. |
+| Grazalema pass, 10.66 km | Real 01, 04, 10 and 15. Games 01 and 03. | Merina sheep graze on the verge beneath the clock tower. Dark green pinsapos frame the stone belfry and staggered façades, with exposed limestone beds high on the ridge. |
 | Puente Nuevo and El Tajo, 15.47 km | Real 11–14. Games 03 and 04. | Before the crossing the rider sees the tall central arch of Puente Nuevo and its upper openings between sheer cliffs. Houses line the rim, with the river far below the bridge deck. |
 | Olvera white streets, 20.91 km | Real 02, 05–08, 12 and 15. Games 02–05. | Iron grilles, hanging geraniums and terracotta pots border a tight whitewashed lane. Beyond it the bell tower, red tile roofs and ruined keep share the hilltop skyline. |
 
 Keep the masonry bridge fixed in the gorge, visible from its approach before the rider crosses the same deck. Place the castle above the roofs and give the white walls hard shade beneath every ledge and balcony. Reuse the silhouettes of the near olive trees on the distant terraces. Drive the boat, bird and bell from ride time. Bound the moving actors and release all course geometry, materials and textures on exit. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/pueblos/SOURCES.md.
 
 Set the trough across the orchard turnout. Keep the donkey’s hooves on the same paving throughout the drinking cycle. Rotate the neck and head together to lower the muzzle just to water level, tip each ear separately and ripple the surface under the nose. Where the road overlooks Zahara, put the keep on exposed limestone and shape a stepped street below it, with white walls, dark shutters and clay tiles in staggered rows. Keep the upper edge of the fabric fixed while the hem responds to the wind.
+
+Place the rental gangway and floating berths at reservoir level. Keep the kayak in open water, with the stern trailing a short wake. Offset the rear paddler’s stroke just behind the front. Turn shoulders into each stroke, then pull the lower blade from feet to hips. Beyond the lake, set Grazalema’s small clock above the three town hall arches. Keep the stone belfry distinct from Zahara’s tiled spire. Let the sheep drop their heads independently, their feet remaining on the grass as their bells swing.
 
 ## Old Québec (#2196)
 
