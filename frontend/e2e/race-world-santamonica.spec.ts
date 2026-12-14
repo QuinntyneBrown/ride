@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(santamonicaCourseMap, [
+    ['cruiser pedal stroke', 80, 'crankAngle'],
+    ['tower pennant', 1860, 'flagTip'],
     ['Palisades skater', 5060, 'skaterStride'],
     ['Pacific Wheel gondola', 8490, 'gondolaRise'],
     ['West Coaster train', 8490, 'coasterTravel'],

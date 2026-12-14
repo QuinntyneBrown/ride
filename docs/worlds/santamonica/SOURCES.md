@@ -25,3 +25,15 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Flat Out Fast” Route Details (Watopia)](https://zwiftinsider.com/route/flat-out-fast/) (g0047) | © Zwift |
 | game-04.jpg | Zwift: [“Oh Hill No” Route Details (Watopia)](https://zwiftinsider.com/route/oh-hill-no/) (g0112) | © Zwift |
 | game-05.jpg | Zwift: [“Island Hopper” Route Details (Makuri Islands)](https://zwiftinsider.com/route/island-hopper/) (g0069) | © Zwift |
+
+## Santa Monica photo study
+
+The game draws together sights from both sides of the [pier](https://www.santamonica.com/beaches/santa-monica-beach/). In particular, the bluffs and some paths are north of the pier in real life. Photographs guide the models, colours and poses. No new photographs, branding or recording files ship in the ride.
+
+### Crossing and lifeguard tower
+
+- Real 01 and 12 show the width and slope of the beach. [The City](https://www.santamonica.gov/blog/north-beach-trail-project-moves-to-next-phase-in-early-november) describes a separate walking path on the seaward side near Bay Street. Adapt [the carved bollards and gaps](https://mooool.com/en/north-beach-trail-santa-monica-by-swa-group.html) and [the striped crossing](https://matadornetwork.com/read/the-pierside-santa-monica/) to the existing course width.
+- The [rental fleet](https://www.shuttersonthebeach.com/events/) and [blue cruisers](https://www.joyridesantamonica.com/service-page/beach-cruiser-santa-monica) have raised handlebars, baskets and broad whitewall tyres. Keep the rider upright and model the crank, wheels, hips, knees and feet separately.
+- In real 03, 04 and 09, and in [the wide view](https://commons.wikimedia.org/wiki/File:Santa_Monica_–_Lifeguard_tower_(wide)_2017.jpg), pale blue timber frames hold broad, dark windows under a projecting roof. Put a station number on the rail, a bright rescue board by the ramp and [a red truck](https://www.santamonica.gov/blog/your-fire-department-is-now-stationed-at-the-beach) beyond it.
+- Mix tidy pairs of [rental chairs](https://www.perrysbeach.com/) with the looser clusters in real 11. Break the sand with short sections of [wood fencing](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1187488/full) and patches of [evening primrose and sand verbena](https://www.santamonica.gov/blog/santa-monica-s-natural-dune-restoration-project-celebrates-4-years).
+- Borrow the long, pale [hotel porches](https://www.shuttersonthebeach.com/gallery/) and pitched roofs of the waterfront for the first approach.
