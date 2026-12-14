@@ -2278,12 +2278,16 @@ The catalogue selects the single Passo Sella climb, 11.6375 km, independently of
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Larch wood, 0.08 km | Real 02, 12 and 15. Game 03. | Warm larches and darker spruce enclose the lower SS242. A white edge line and delineator posts follow the road into a sunlit opening. |
-| Numbered tornante, 2.46 km | Real 01, 02 and 04. Games 02 and 04. | Look across the inside of a numbered hairpin toward the next stretch of smooth road. A motorbike leans on the far arm and climbs away. |
-| Hay barn and pasture, 4.92 km | Real 04, 12, 14 and 15. Games 01 and 03. | A dark larch hay barn sits on a stone foot in a sloping meadow. Cattle lower their heads among patches of alpine flowers. |
-| Sassolungo walls, 7.29 km | Real 01, 07–09 and 11. Games 01, 02 and 05. | Three distinct pale towers stand over a continuous scree apron. Their deep clefts and sunlit facets clear the treeline above the cyclist group. |
-| Città dei Sassi, 9.74 km | Real 10–13. Games 04 and 05. | Angular limestone blocks rise alongside the road between dwarf pines. Across the saddle the Sella group has a tiered table-like rim. |
-| Passo Sella summit, 11.58 km | Real 05–07 and 14. Games 01 and 02. | A summit sign reads Passo Sella / Sellajoch 2244 m beside the rifugio. Timber balconies, the gravel forecourt and white road edge remain visible against the mountains. |
+| Larch wood, 0.08 km | Real 02, 12 and 15. Game 03. | A silver coach waits off the SS242 beside the yellow cycle lane. Larches and spruce frame the opening. |
+| Numbered tornante, 2.46 km | Real 01, 02 and 04. Games 02 and 04. | A touring motorbike banks past a numbered bend, silver rails and black chevrons. |
+| Hay barn and pasture, 4.92 km | Real 04, 12, 14 and 15. Games 01 and 03. | Cattle graze beside a log hay barn. Bright flowers and a split rail fence mark the pasture. |
+| Sassolungo walls, 7.29 km | Real 01, 07–09 and 11. Games 01, 02 and 05. | A group of cyclists climbs beneath the three broken towers of Sassolungo and their pale scree slopes. |
+| Città dei Sassi, 9.74 km | Real 10–13. Games 04 and 05. | White lift cabins climb from the timber station above angular boulders and the striped trail 525 arrows. |
+| Passo Sella summit, 11.58 km | Real 05–07 and 14. Games 01 and 02. | The summit board faces the rider between the stepped Hotel Maria Flora and the gabled souvenir shop. |
+
+Use the [photographic study and six rider views](../../../worlds/sella/scenery/README.md) for the buildings, signs and light. The pass compresses both approaches into one climb. Alternate pale ledges and recessed faces under the Sella plateau. Give Sassolungo separate needles and a broken apron of scree that continues below the horizon. The two mountain groups need to read in silhouette from the saddle.
+
+Keep the route samples, workout, rider and controls unchanged. Bake fixed structures with the surrounding ground. Leave space beside the road for the lift, lay-by, grazing herd and hotel. The lift hangers follow parallel cables. The cabins stay upright and the return line descends. Let the cowbells swing as the heads lower. Drive the wheel angles from travel and keep the existing lean through the curve. In the normal chase, fade each glance back to the road before passing its target. Reduced motion keeps a forward view.
 
 Reference signs show 2240 m and several historical names. Use the issue’s required bilingual 2244 m label with the proportions and painted finish of real-05 and real-06. Real-03 and real-09 inform regional road and stone character. Sample the same centre-line elevation in the HUD. Merge fixed scenery by distance, keep distant cliffs visible on Low and advance nearby road traffic and grazing poses on the ride clock. Release scene assets on exit. Measure opening and upper samples as specified in meet-performance-budgets. See ADRs 0021, 0023, 0030, 0034 and 0035.
 

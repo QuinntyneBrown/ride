@@ -1,4 +1,7 @@
 # Passo Sella
+
+See the [six rider views and photographic study](scenery/README.md) for the SS242 climb, Sassolungo lift and Hotel Maria Flora.
+
 The Passo Sella road. A steady, rhythmic Dolomite climb through larch woods and switchbacks beneath the towering Sassolungo walls to the summit meadows.
 
 ## 10 critical details
