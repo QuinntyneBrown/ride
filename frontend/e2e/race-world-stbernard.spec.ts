@@ -8,6 +8,7 @@ test(
   movingLandmarks(stbernardCourseMap, [
     ['St Bernard summit lake', 12750, 'lakeRipple'],
     ['Hospice kennel dog', 15510, 'dogHead'],
+    ['Swiss flag at the hospice footbridge', 15510, 'hospiceFlag'],
     ['Swiss border flag', 17090, 'flagFold'],
   ]),
 );
