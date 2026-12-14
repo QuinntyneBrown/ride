@@ -2,6 +2,7 @@ import { aimAtLandmark } from './road-view';
 import {
   BoxGeometry,
   BufferGeometry,
+  Color,
   CylinderGeometry,
   DoubleSide,
   Float32BufferAttribute,
@@ -19,6 +20,8 @@ import {
 } from 'three/webgpu';
 import { attribute, positionWorld, texture } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
+import type { CourseCyclistKit, RiderModel } from './course-cyclist';
+import type { RiderBatch } from './rider-batch';
 
 const lap = 5543.75;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, pitch: 0, heading: 0 });
@@ -92,10 +95,12 @@ export class SilverstoneTrack {
   private readonly trolley = new Group();
   private readonly marshal = new Group();
   private readonly flag = new Group();
+  private readonly trainers: RiderModel[] = [];
   private readonly wheels: Group[] = [];
   private readonly actor = scratch();
   private readonly target = scratch();
   private readonly poses = {
+    trainerLean: null as number | null,
     wheelRotation: null as number | null,
     trolleyTravel: null as number | null,
     flagAngle: null as number | null,
@@ -206,6 +211,20 @@ export class SilverstoneTrack {
     this.part(this.flag, this.box, 0.74, -0.18, 0, 0.54, 0.41, 0.03, 0xead153);
     this.root.add(this.car, this.marshal, this.trolley);
   }
+  /** The bikes sit across the apron on the three roller stands in silverstone.py. */
+  addTrainers(kit: CourseCyclistKit, batch: RiderBatch) {
+    for (const [i, tint] of [0x0ba8bd, 0xf5b32a, 0xcd2770].entries()) {
+      const rider = kit.make(new Color(tint), 19 + i, true, 0.48);
+      this.trainers.push(rider);
+      this.root.add(rider.group);
+      batch.add(rider);
+      const p = this.course.place(103.5 + i * 3, 10.35, this.actor);
+      rider.group.position.set(p.x, p.y + 0.15, p.z);
+      rider.group.rotation.y = p.heading + Math.PI / 2;
+      rider.group.visible = false;
+    }
+  }
+
   private tint(c: number) {
     let mat = this.metal.get(c);
     if (!mat) {
@@ -242,6 +261,11 @@ export class SilverstoneTrack {
   }
   update(metres: number, seconds: number) {
     const d = metres % lap;
+    for (let i = 0; i < this.trainers.length; i++) {
+      const rider = this.trainers[i]!;
+      rider.group.visible = d < 150 || d > lap - 35;
+      if (rider.group.visible) rider.pose((seconds * (80 + i * 6) * Math.PI) / 30 + i * 2.1);
+    }
     const p = this.course.place(d + 16 + 11 * Math.sin(seconds * 0.23), -2.7, this.actor);
     this.car.visible = Math.abs(d - 4850) < 330;
     this.car.position.set(p.x, p.y, p.z);
@@ -274,6 +298,9 @@ export class SilverstoneTrack {
     }
   }
   report() {
+    // Vertical component of the first frame’s lateral axis as the rider rocks the bike.
+    const rider = this.trainers[0];
+    this.poses.trainerLean = rider?.group.visible ? rider.still.matrixWorld.elements[1] : null;
     return this.poses;
   }
   dispose() {
@@ -283,6 +310,10 @@ export class SilverstoneTrack {
     this.marshal.clear();
     this.flag.clear();
     this.wheels.length = 0;
+    for (const rider of this.trainers) {
+      for (const item of rider.owned) item.dispose();
+    }
+    this.trainers.length = 0;
     for (const asset of [
       this.hull,
       this.canopy,

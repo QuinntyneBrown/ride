@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(silverstoneCourseMap, [
+    ['pit cyclist', 100, 'trainerLean'],
+    ['pit cyclist on the second lap', 5643.75, 'trainerLean'],
     ['Stowe sports car', 4850, 'wheelRotation'],
     ['pit trolley', 1420, 'trolleyTravel'],
     ['Club marshal', 5480, 'flagAngle'],
