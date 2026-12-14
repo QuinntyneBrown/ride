@@ -2,7 +2,7 @@
 import math
 from arenberg import beam
 from iten_landmarks import pictured, picture
-from teotihuacan_landmarks import citadel, guide, offset, painted, panel, platforms, pyramids, stairs
+from teotihuacan_landmarks import citadel, craft_court, guide, offset, painted, panel, platforms, pyramids, stairs
 from worldkit import Painted, lin
 
 PROFILE = [[0, 2280], [2125.0, 2282.9168], [2525.0, 2282.6738], [3025.0, 2284.3501], [3425.0, 2284.1071], [4425.0, 2287.4597], [5225.0, 2286.9738], [6725.0, 2292.0027], [7925.0, 2291.2738], [9925.0, 2297.979], [11525.0, 2297.0071], [14025.0, 2305.3886], [16025.0, 2304.1738], [19025.0, 2314.2316], [21425.0, 2312.7738], [21675.0, 2313.7769], [22275.0, 2313.4125]]
@@ -126,7 +126,7 @@ def scenery(k):
             cutout(people,d+8,lane,2.08,1.78,2)
             shade(d+8,lane,1.11,.72)
 
-    for d,v,tile in ((153,-5.25,0),(4217,6.6,1),(8501,-7.2,2),(22070,-7.4,3)):
+    for d,v,tile in ((162,-5.63,0),(4217,6.6,1),(8501,-7.2,2),(22070,-7.4,3)):
         guide(art,atlas,lambda u,y,z:pos(d+u,v+y,z),tile)
         shade(d,v,1.29,.53)
 
@@ -164,16 +164,15 @@ def scenery(k):
     platforms(masonry,wall,1.62,8.8,1,3.14)
     panel(atlas,offset(wall,-.33),13.52,1.75,2.81,6)
 
-    # The shaded stalls stand on alternate sides of the market.
-    for j,d in enumerate((17405,17431,17470,17517,17566)):
-        side = -1 if j%3 else 1
-        cutout(people,d,side*(9+j%2),3.4,1.22,3)
-        if j!=2:
-            cutout(people,d+1,side*11,1.06,1.86,0)
-        for v in (-1.8,1.8):
-            art.box(pos(d,side*(9+j%2)+v,-.15),(.12,.12,2.58),0,lin(0x846A50))
-        art.box(pos(d,side*(9+j%2),2.43),(2.68,4.2,.16),0,lin((0x866B55,0xA0956D,0xAF6E4C)[j%3]))
-        tuft(d+5,side*15,3)
+    craft_court(art,atlas,pos,cutout,tuft,shade,people)
+
+    # Pepper trees and maguey at the edges of the two open squares.
+    for d,v,n,s in ((140,-16,0,1.82),(144,-19,3,1.39),(151,-18,1,1.19),
+                    (147,-12,2,1.49),(135,-22,3,1.19),(148,-24,3,.93),
+                    (17454,-10.88,1,1.42),(17458,-12.95,0,1.58),
+                    (17451,-13.12,3,1.72),(17455,-14.36,3,1.52),
+                    (17456,7.52,0,1.52),(17485,-17.6,3,1.76)):
+        tuft(d,v,n,s,-.87 if d<180 else -.53)
 
     # The upper extension closes the gap above the cylindrical panorama in raised views.
     for j in range(96):

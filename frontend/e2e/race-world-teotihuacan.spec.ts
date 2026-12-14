@@ -28,6 +28,8 @@ async function picture(page: Page, frame: Buffer) {
     const pixels = ctx.getImageData(0, 0, 640, 360).data;
     let plants = 0,
       sky = 0,
+      balloons = 0,
+      craft = 0,
       stone = 0;
     for (let y = 0; y < 300; y++) {
       for (let x = 0; x < 640; x++) {
@@ -37,11 +39,13 @@ async function picture(page: Page, frame: Buffer) {
           b = pixels[i + 2]!;
         if (y > 100 && g > r + 8 && g > b + 13) plants++;
         if (y < 9 && x > 232 && x < 408 && b > r + 42) sky++;
+        if (y < 145 && r > 155 && r > g + 58 && r > b + 65) balloons++;
+        if (y > 92 && y < 235 && r > 131 && b > g + 17 && r > g + 40) craft++;
         // Dark stone in the upper part of each distant monument.
         if (y > 59 && y < 121 && x > 211 && x < 429 && b < 108 && g < 120 && r < 140) stone++;
       }
     }
-    return { plants, sky, stone };
+    return { plants, sky, stone, balloons, craft };
   }, frame.toString('base64'));
 }
 
@@ -61,4 +65,19 @@ test('Teotihuacán avenue has open sky, green verges and a raised silhouette at 
     const plaza = await picture(page, await race.chasePreview());
     expect.soft(plaza.stone, 'monument at ' + metres).toBeGreaterThan(680);
   }
+});
+
+test('Teotihuacán dawn flight and vendors show bright balloon panels and woven colours', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  const race = await enterCourse(teotihuacanCourseMap, 12780, { api, bluetooth, page, worldRide });
+  const sky = await picture(page, await race.chasePreview());
+  expect.soft(sky.balloons, 'red and orange panels above the horizon').toBeGreaterThan(330);
+  await worldRide.startAt(17450);
+  await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(17450, 0);
+  const stalls = await picture(page, await race.chasePreview());
+  expect.soft(stalls.craft, 'magenta threads across the market stalls').toBeGreaterThan(170);
 });

@@ -20,6 +20,11 @@ export function valleyAtlas(serpent: CanvasImageSource) {
   for (const [i, label] of ['CIUDADELA', 'CALZADA', 'DEL SOL', 'DE LA LUNA'].entries()) {
     draw(i, (c) => plaque(c, label, i));
   }
+  draw(4, market);
+  draw(5, paper);
+  for (let i = 0; i < 4; i++) draw(8 + i, (c) => serape(c, i));
+  draw(12, (c) => awning(c, true));
+  draw(13, (c) => awning(c, false));
   draw(6, puma);
   draw(14, mask);
   draw(15, (c) => c.drawImage(serpent, 0, 0, cell, cell));
@@ -212,4 +217,99 @@ function mask(c: Pencil) {
   c.fillRect(215, 277, 82, 60);
   c.fillStyle = '#e2b79d';
   for (let j = 0; j < 8; j++) c.fillRect(54 + 52 * j, 345, 33, 61);
+}
+
+// Woven textiles use a central stepped medallion and narrow bands of alternating thread.
+function serape(c: Pencil, variant: number) {
+  const colours = [
+    ['#063c58', '#08b39d', '#fff2d0', '#096b87', '#fe4b77'],
+    ['#81063b', '#ff2646', '#ff9a10', '#fff0c9', '#ffa739'],
+    ['#801361', '#ff1684', '#ffb4d4', '#ff2983', '#a10e4a'],
+    ['#1b2154', '#bf1258', '#f37b23', '#fff1dd', '#e53067'],
+  ][variant]!;
+  c.fillStyle = colours[0]!;
+  c.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) {
+    for (const [j, h] of [3, 9, 12, 26, 9].entries()) {
+      c.fillStyle = colours[(j + (i % 2)) % 5]!;
+      c.fillRect(0, i * 64 + [0, 5, 16, 29, 56][j]!, 512, h);
+    }
+  }
+  // The medallions are stepped to follow the loom.
+  for (const x of [17, 256, 495]) {
+    for (let j = 0; j < 19; j++) {
+      const d = Math.abs(j - 9);
+      for (let k = 0; k < 5; k++) {
+        const width = (10 - d - k * 2) * 12;
+        if (width <= 0) continue;
+        c.fillStyle = colours[(k + 1) % 5]!;
+        c.fillRect(x - width, 28 + j * 24, width * 2, 24);
+      }
+    }
+  }
+  c.fillStyle = '#fff4c847';
+  for (let y = 1; y < 512; y += 5) c.fillRect(0, y, 512, 1);
+}
+
+function market(c: Pencil) {
+  c.scale(0.15, 1);
+  c.fillStyle = '#63132c';
+  c.fillRect(0, 0, 3420, 512);
+  c.lineWidth = 24;
+  c.strokeStyle = '#fbd27e';
+  c.strokeRect(22, 23, 3365, 466);
+  c.fillStyle = '#fff1be';
+  c.textAlign = 'center';
+  c.font = 'bold 342px Arial';
+  c.fillText('ARTESANÍAS', 1705, 379, 3080);
+}
+
+function paper(c: Pencil) {
+  const flags = [
+    '#f72571',
+    '#ffb410',
+    '#17cec0',
+    '#8b1bc2',
+    '#ff256b',
+    '#fbb812',
+    '#00ace0',
+    '#fe5010',
+  ];
+  for (const [i, shade] of flags.entries()) {
+    c.save();
+    c.translate(i * 64 + 3, 11);
+    c.scale(1, 8);
+    c.fillStyle = shade;
+    c.fillRect(0, 0, 58, 46);
+    for (let j = 0; j < 4; j++) {
+      c.beginPath();
+      c.arc(j * 14 + 8, 46, 7, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalCompositeOperation = 'destination-out';
+    for (let j = 0; j < 8; j++) {
+      c.beginPath();
+      const t = (j * Math.PI) / 4;
+      c.arc(29 + Math.cos(t) * 15, 23 + Math.sin(t) * 15, 4, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.beginPath();
+    c.arc(29, 23, 7, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+}
+
+function awning(c: Pencil, left: boolean) {
+  c.fillStyle = left ? '#cc155d' : '#04939b';
+  c.fillRect(0, 0, 512, 512);
+  for (let i = 1; i < 13; i += 2) {
+    c.fillStyle = left ? '#ffbb27' : '#ffdd84';
+    c.fillRect(0, i * 40, 512, 37);
+  }
+  const fade = c.createLinearGradient(0, 0, 512, 0);
+  fade.addColorStop(0, '#fff8bd1f');
+  fade.addColorStop(1, '#260f2e66');
+  c.fillStyle = fade;
+  c.fillRect(0, 0, 512, 512);
 }

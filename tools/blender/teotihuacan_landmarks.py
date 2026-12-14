@@ -28,13 +28,13 @@ def block(mesh, pts, light=1, foot=.67, tile=3.4):
         return
     # A full flank can be over 200 m wide. Break up its repeating stone texture
     # with weathering in bands. Interpolate the geometry at the same projected UVs.
-    rows, cols = math.ceil(h*1.5),math.ceil(w*1.3)
+    rows, cols = math.ceil(h*.8),math.ceil(w*.84)
     def sample(i,j):
         u,v = i/cols,j/rows
         weights = ((1-u)*(1-v),u*(1-v),u*v,(1-u)*v)
         p = tuple(sum(a*pt[k] for a,pt in zip(weights,pts)) for k in range(3))
-        grain = .25*math.sin(p[0]*5+p[1]*2+p[2]*7) + .16*math.sin(p[0]*.4+p[1]*.5)
-        wear = .13*math.cos(p[0]*.17+p[1]*.14+p[2]*.19)
+        grain = .44*((math.sin(p[0]*14+p[1]*2+p[2]*7)*376.37)%1-.5)
+        wear = .09*math.cos(p[0]*.17+p[1]*.14+p[2]*.19)
         c = scale(tint,(.63+.39*v)*(1+grain+wear))
         return p,(u*w,v*h),c
     row = [sample(i,0) for i in range(cols+1)]
@@ -186,3 +186,77 @@ def pyramids(sun, moon, art, pos):
     art.box(pos(22124,51,8.71),(35,5,5.22),0,lin(0x6C3520))
     art.box(pos(22124,45,13.66),(36,16,.95),0,lin(0xAC3E2A))
     art.box(pos(22124,45,14.61),(36.7,16.7,.47),0,lin(0xC39562))
+
+
+def craft_court(art,atlas,pos,cutout,tuft,shade,people):
+    """Timber market frames, paper valances and a mix of seated and standing displays."""
+    pole = lin(0xAA7443)
+    straw = lin(0xFFCF69)
+    band = lin(0x573024)
+    clay = lin(0xC75A27)
+    obsidian = lin(0x182433)
+    def finish(f, tile):
+        # Faceted canvas folds over the ridge beam.
+        for side in (-1,1):
+            roof = [f(0,-2.71,3.88),f(side*1.96,-2.71,3.12),f(side*1.96,2.71,3.12),f(0,2.71,3.88)]
+            x,y = tile%4/4,1-tile//4/4
+            picture(atlas,roof,[(x+u*.25,y-v*.25) for u,v in ((0,0),(1,0),(1,1),(0,1))])
+        for v in (-2.59,2.59):
+            for side in (-1,1):
+                art.box(f(side*1.61,v,-.14),(.15,.15,3.42),0,pole)
+            beam(art,f(0,v,3.82),f(0,v,2.98),.12,pole)
+            beam(art,f(-1.91,v,3.1),f(1.91,v,3.1),.14,pole)
+        beam(art,f(-1.88,-2.71,3.12),f(-1.88,2.71,3.12),.16,pole)
+        panel(atlas,offset(f,-1.97),5.42,2.48,3.16,5)
+
+    def sombrero(pt, count):
+        x,y,z = pt
+        for i in range(count):
+            art.tube((x,y,z+.055*i),.34,.36,.045,band,straw,12,straw)
+        z += count*.055
+        art.tube((x,y,z),.17,.126,.18,band,straw,12,straw)
+
+    for j,(d,lane) in enumerate(((17324,-9),(17352,8),(17379,9),(17399,-9),
+                                 (17421,-8),(17442,8),(17461,-8.72),(17470,8.4),
+                                 (17479,-8),(17492,9),(17507,-8.4),(17529,-8.4),
+                                 (17544,8),(17569,-8.4))):
+        f = lambda u,v,z: pos(d+u,lane+v,z)
+        finish(f,12+j%2)
+        shade(d,lane,3.28,2.94)
+        tuft(d+6,lane*1.64,3,1.29)
+        tuft(d+2.86,lane,0,.77)
+        # The hanging textiles, and a rack of hats on one side.
+        for n in range(4):
+            x = 1.42+abs(n-1.5)*.06
+            v = 1.77-n*1.18
+            panel(atlas,offset(f,x,v),1.16,.48,2.98,8+(n+j)%4)
+        art.box(f(-.55,0,.89),(1.12,4.1,.085),0,pole)
+        for y in (-1.8,1.8):
+            art.box(f(-.63,y,0),(.52,.11,.94),0,pole)
+        panel(atlas,offset(f,-1.12),4.13,.11,.99,8+j%4)
+        for n in range(6):
+            pt = f(-.61,n*.67-1.73,.98)
+            if n in (0,1,5):
+                sombrero(pt,1+(n+j)%6)
+            elif n==2:
+                for row in range(4):
+                    r = .44-.09*row
+                    art.box(f(-.61,n*.67-1.73,.98+.115*row),(r,r,.12),0,obsidian)
+            else:
+                art.tube(pt,.16,.24,.28,band,clay,10)
+                art.tube(f(-.61,n*.67-1.73,1.26),.24,.10,.22,clay,straw,10,band)
+        if j!=6:
+            cutout(people,d-1.58,lane*.77,1.47,1.83,0)
+        cutout(people,d-1.26,lane*1.30,1.61,1.24,3)
+        cutout(people,d+4,lane*.71,2.41,1.83,2)
+        shade(d+4,lane*.71,1.29,.79)
+        # Side displays face the riders after they pass each stall.
+        facing = 1 if lane>0 else -1
+        side = lambda u,v,z: f(v,facing*(u-2.6),z)
+        panel(atlas,side,2.71,.34,2.44,8+(j+1)%4)
+
+    # A hanging board behind the seller identifies the court in the broad plaza.
+    for v in (-2.53,2.53):
+        art.box(pos(17461,-8.72+v,3.18),(.15,.12,1.18),0,pole)
+    art.box(pos(17461,-8.72,3.82),(.14,5.16,.88),0,band)
+    panel(atlas,lambda u,v,z:pos(17460.92+u,-8.72+v,z),5.02,3.89,4.63,4)
