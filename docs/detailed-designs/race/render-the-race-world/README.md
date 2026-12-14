@@ -2233,12 +2233,14 @@ Place one fixed 700 m avenue between the stands. Three complete laps of 1,866⅔
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Marquês de Sapucaí, 0.08 km | Real 02, 07, 11 and 13–15. Games 01 and 03. | Floodlights and crowded stepped stands converge on the single concrete runway. The white Apoteose arch marks the far end and the rider lane remains clear. |
-| Feathered alas, 0.21 km | Real 01, 07–11. Games 02 and 04. | Coordinated wings of turquoise, green and pink feathered dancers fill the flanks. Bare concrete, paint joints, cast light and scattered confetti remain visible beneath them. |
-| Carros alegóricos, 0.34 km | Real 01–06 and 12. Games 03–05. | Tall original floats stack moving performers, sculpted tropical birds, gold foliage and luminous blue scrolls. Nearby figures give their three-dimensional decks scale. |
-| Bateria, 2.34 km | Real 07–09 and 11. Games 01, 02 and 04. | Uniformed musicians stand in deep staggered ranks with surdos, raised mallets and tamborims. The foreground drumline performs beneath the stadium lights. |
-| Mestre-sala and porta-bandeira, 4.29 km | Real 03, 05 and 07–11. Games 02–04. | A flag-bearer in a wide embroidered skirt turns an original blue-and-gold school banner beside her partner, with spectators, phones and waving flags on the terraces. |
-| Praça da Apoteose, 6.25 km | Real 01, 02 and 12–15. Games 01, 03 and 05. | The runway opens out beneath Niemeyer’s white arch, with its central suspended sweep and two wide legs. The finish crosses the arch axis against layered Rio hills and favela windows. |
+| Marquês de Sapucaí, 0.08 km | Real 02, 07, 11 and 13–15. Games 01 and 03. | An orrery rises above the first carro. Banks of white and coloured lights pick out the runway between blue rails, speaker stands and tiered boxes. |
+| Feathered alas, 0.21 km | Real 01, 07–11. Games 02 and 04. | Spinning baianas spread their white and turquoise skirts in front of the feathered alas. Gold trim picks out the turns against the concrete. |
+| Carros alegóricos, 0.34 km | Real 01–06 and 12. Games 03–05. | A macaw opens long blue wings above a gold breast on the illuminated carro. The bend of its dark bill frames a white cheek. |
+| Bateria, 2.34 km | Real 07–09 and 11. Games 01, 02 and 04. | Drummers in matching plumes lift their padded mallets and damp the surdos with the opposite palm. The drum rims and tension rods catch the light. |
+| Mestre-sala and porta-bandeira, 4.29 km | Real 03, 05 and 07–11. Games 02–04. | The porta-bandeira presents a radiating blue and white flag with a gold centre. The mestre-sala raises a hand to salute it. |
+| Praça da Apoteose, 6.25 km | Real 01, 02 and 12–15. Games 01, 03 and 05. | The stands open to Praça da Apoteose. A slim stem suspends a broad acoustic plate beneath the illuminated arch, with Catumbi’s bell tower and hillside lights behind. |
+
+Use the [rider comparisons and source notes](../../../worlds/sambadrome/scenery/README.md) for the colour rhythm, costume silhouettes and the shoulder of the arch. Keep four passes aligned to one avenue. Separate the low sound towers from the banks of lamps above the terraces. Leave the carriageway clear below the suspended plate. Place the four moving details on visible articulated groups and freeze their transforms with ride time.
 
 Model Niemeyer’s arch as a continuous sculptural span with clear air under its two openings. Build original carros alegóricos with stepped decks, large figures and lamps. Use batched crowd bands along the stepped stands and animate individual foreground performers, surdo mallets and the couple’s actual cloth banner on ride time. Bake pools of coloured light and bound the confetti particles. Keep the Rio ridge and hillside windows fixed beyond the outer streets. Dispose of owned GPU resources on exit. See ADRs 0021, 0023, 0030, 0034 and 0035, Caribana’s screenshots and performance-budget design.
 
