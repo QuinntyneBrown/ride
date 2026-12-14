@@ -1,3 +1,4 @@
+import { BulbCyclist } from './bulb-cyclist';
 import { canvasTexture } from './world-kit';
 import { aimAtLandmark } from './road-view';
 import {
@@ -39,7 +40,7 @@ const views = [
   [2160, 2180, -13, 2.3],
   [4170, 4222, 19, 9],
   [5890, 5914, -13, 1.3],
-  [7640, 7655, 35, 4],
+  [7640, 7666, 31, 5.5],
   [9920, 9974, -19, 9],
 ] as const;
 const palette = [0xff1727, 0xffcf05, 0xff4a8e, 0xff6a0c, 0xfffbf0, 0x7145f5, 0xffe039];
@@ -52,12 +53,17 @@ export class BulbCountry {
   private readonly objects: BufferGeometry[] = [];
   private readonly paint: (MeshBasicMaterial | MeshBasicNodeMaterial)[] = [];
   private readonly beds: InstancedMesh[] = [];
-  private readonly cyclist = new Group();
+  private readonly cyclist = new BulbCyclist();
   private readonly point = place();
   private readonly target = place();
   private readonly depth: number;
   private section = -1;
-  private readonly poses = { sailAngle: 0, bloomSway: 0, cyclistTravel: null as number | null };
+  private readonly poses = {
+    sailAngle: 0,
+    bloomSway: 0,
+    bulbPedalAngle: 0,
+    cyclistTravel: null as number | null,
+  };
   static async load(course: Course, low: boolean) {
     const loader = new TextureLoader();
     const result = await Promise.allSettled(
@@ -302,10 +308,7 @@ export class BulbCountry {
       this.beds.push(plants);
       this.root.add(plants);
     }
-    const bikeMat = cut(people!);
-    this.paint.push(bikeMat);
-    this.cyclist.add(new Mesh(card(2.25, 1.88, 0, 3), bikeMat));
-    this.root.add(this.cyclist);
+    this.root.add(this.cyclist.root);
     this.update(0, 0);
   }
   update(metres: number, t: number) {
@@ -329,7 +332,7 @@ export class BulbCountry {
           )
             continue;
           let kind = (Math.floor(j / 4) + (side < 0 ? 3 : 0) + 6) % 6;
-          if ((j >= 7 && j <= 10) || (side > 0 && j >= 424 && j <= 427)) kind = 0;
+          if ((j >= 7 && j <= 10) || (side > 0 && j >= 424 && j <= 428)) kind = 0;
           if (j >= 325 && j <= 330) kind = side < 0 ? 5 : 1;
           if (j >= 549 && j <= 556) kind = side > 0 ? 0 : 4;
           const plants = this.beds[kind]!;
@@ -352,12 +355,19 @@ export class BulbCountry {
         if (plants.visible) plants.computeBoundingSphere();
       }
     }
-    this.cyclist.visible = Math.abs(metres - 7640) < 410;
-    if (this.cyclist.visible) {
-      const p = this.course.place(7652 + 11 * Math.sin(t * 0.13), -2.84, this.point);
-      this.cyclist.position.set(p.x, p.y + 0.04, p.z);
-      this.cyclist.rotation.y = p.heading + 0.62;
+    // Reuse one local cyclist for the next pass. A rider is replaced only
+    // when behind the camera or more than 100 m down the shoulder.
+    const visitor = this.cyclist.root;
+    visitor.visible = Math.abs(metres - 7640) < 282;
+    if (visitor.visible) {
+      const travel = 4 * t;
+      const anchor = 7648 + travel;
+      const d = anchor + 120 * Math.ceil((metres - 20 - anchor) / 120);
+      const p = this.course.place(d, 2.81, this.point);
+      visitor.position.set(p.x, p.y - 0.031, p.z);
+      visitor.rotation.y = p.heading;
       this.poses.cyclistTravel = p.x;
+      this.poses.bulbPedalAngle = this.cyclist.update(travel);
     }
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
@@ -375,6 +385,7 @@ export class BulbCountry {
   }
   dispose() {
     this.root.clear();
+    this.cyclist.dispose();
     for (const m of this.beds) m.dispose();
     for (const m of [
       ...this.maps,

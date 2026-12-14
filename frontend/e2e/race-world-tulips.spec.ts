@@ -9,6 +9,7 @@ test(
     ['Keukenhof sails', 4170, 'sailAngle'],
     ['Bollenstreek tulips', 5890, 'bloomSway'],
     ['Bollenstreek cyclist', 7640, 'cyclistTravel'],
+    ['City bike pedals', 7640, 'bulbPedalAngle'],
   ]),
 );
 
@@ -39,6 +40,7 @@ test('the bulb route keeps its flowers and landmarks in the chase view', async (
           bridge = 0,
           hyacinths = 0,
           drawbridge = 0,
+          brick = 0,
           sails = 0;
         for (let y = 45; y < 280; y++) {
           for (let x = 0; x < 640; x++) {
@@ -46,6 +48,17 @@ test('the bulb route keeps its flowers and landmarks in the chase view', async (
             const r = pixels[i]!,
               g = pixels[i + 1]!,
               b = pixels[i + 2]!;
+            if (
+              x > 181 &&
+              x < 435 &&
+              y > 87 &&
+              y < 152 &&
+              r > 59 &&
+              r - g > 28 &&
+              r - b > 31 &&
+              g < 83
+            )
+              brick++;
             // The bridge posts read as warm grey where the timber is in shadow.
             if (
               y > 162 &&
@@ -77,7 +90,7 @@ test('the bulb route keeps its flowers and landmarks in the chase view', async (
             if (x < 350 && b > 133 && b - g > 48 && b - r > 39) hyacinths++;
           }
         }
-        return { tulips, bridge, hyacinths, drawbridge, sails };
+        return { tulips, bridge, hyacinths, drawbridge, sails, brick };
       },
       (await race.chasePreview()).toString('base64'),
     );
@@ -90,6 +103,8 @@ test('the bulb route keeps its flowers and landmarks in the chase view', async (
   expect.soft(garden.drawbridge, 'white timber bridge at Keukenhof').toBeGreaterThan(700);
   const bulbs = await at(5890);
   expect.soft(bulbs.hyacinths, 'blue and purple hyacinths').toBeGreaterThan(640);
+  const farm = await at(7640);
+  expect.soft(farm.brick, 'brick farmhouse and bulb drying shed').toBeGreaterThan(1070);
   const sprint = await at(9920);
   expect.soft(sprint.sails, 'dark sail lattice against the sky').toBeGreaterThan(140);
 });

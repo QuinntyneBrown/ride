@@ -27,8 +27,9 @@ def route(course,theme,bc):
 
 def road(r,st,length,col,bc):
     paving=bc.Builder('PolderLane','terrain');paving.colours=[];paving.uvs=[]
+    # Keep the asphalt at the rider contact plane, including at the shallow crown.
     for i,p in enumerate(r.s[:-1]):
-        for a,b,za,zb in ((-2.45,0,.045,.1),(0,2.45,.1,.045)):
+        for a,b,za,zb in ((-2.45,0,-.006,.003),(0,2.45,.003,-.006)):
             pts=[r.at(i,a,za),r.at(i+1,a,za),r.at(i+1,b,zb),r.at(i,b,zb)]
             picture(paving,pts,[((v+2.45)/4.9,0) for v in (a,a,b,b)])
     paving.build(col)
@@ -118,7 +119,7 @@ def fields(k,art,beds,water,trees,homes,folk,billboard):
             # Keep farmyards, the gallery and working sails clear.
             first=0
             if bank>8:first=2
-            if side<0 and 424<=j<=427:
+            if side<0 and 424<=j<=428:
                 first=3
                 # A short red nursery bed between the ditch and the farmhouse.
                 picture(beds,quad(9,19,.24,.24),((.06,0),(.06,12),(.94,12),(.94,0)))
@@ -300,6 +301,73 @@ def boat(k,art):
                 beam(art,at(0,0,z),at(3.1,0,z),.124,oak)
 
 
+def farmyard(k,art,trees,billboard):
+    # Brick farm with projecting gables and capped central steps. Long green
+    # shutters on both floors of the neighbouring bulb drying shed.
+    at,h=site(k,7664,-34)
+    brick,mortar,cream,roof,slate,glass,green,soil,leaves=map(lin,(
+        0xbb5035,0xcc7b4d,0xfff9dd,0xb23922,0x433733,0x304b54,0x125441,0xa99268,0x416320))
+    def box(x,y,z,w,d,t,hue):
+        art.box(at(x,y,z),(w,d,t),h,hue)
+    def window(x,y,z,w=1.27,t=2.32,doors=False):
+        box(x,y,z,w+.26,.16,t+.25,cream)
+        box(x,y+.1,z+.12,w,.14,t,green if doors else glass)
+        box(x,y+.21,z+.12,.064,.06,t,cream)
+        if not doors:
+            for i in (1,2):box(x,y+.21,z+.12+i*t/3,w,.06,.065,cream)
+            for s in (-1,1):box(x+s*(w/2+.36),y+.12,z+.06,.43,.11,t+.14,green)
+        else:
+            for i in range(5):box(x,y+.18,z+.4+.5*i,w,.04,.067,slate)
+    box(8,1,-.25,45,24,.12,soil)
+    box(0,0,-.18,18,10,5.24,brick)
+    for j in range(10):
+        box(0,0,j*.49,18.065,10.065,.052,mortar)
+    for side in (-1,1):
+        pts=(at(-9,side*5,5),at(9,side*5,5),at(9,0,9),at(-9,0,9))
+        art.face(pts[::-side],(roof,)*4)
+        art.face((at(side*9,-5,5),at(side*9,5,5),at(side*9,0,9))[::side],(brick,)*3)
+        for i in (-2.5,2.5):
+            box(side*9.08,i,.6,.2,1.6,2.79,cream)
+            box(side*9.2,i,.74,.09,1.36,2.51,glass)
+            box(side*9.3,i,.78,.06,.08,2.49,cream)
+            box(side*9.3,i,2.31,.06,1.36,.12,cream)
+        beam(art,at(-9.21,side*5.2,5),at(-9.21,0,9.16),.21,cream)
+        box(side*7,-.7,7.81,.82,.95,2.7,brick)
+        box(side*7,-.7,10.3,1.1,1.18,.34,slate)
+        x=side*6.41
+        box(x,5.49,-.18,4.01,1.24,5.37,brick)
+        window(x,6.1,.67,1.62,2.92)
+        window(x,6.14,5.06,.78,1.29)
+        art.face((at(x+2,6.1,5),at(x-2,6.1,5),at(x,6.1,8.03)),(brick,)*3)
+        for s in (-1,1):
+            pts=(at(x+s*2.21,6.44,5.03),at(x+s*2.21,1,5.03),at(x,1,8.18),at(x,6.44,8.18))
+            art.face(pts[::-s],(roof,)*4)
+            beam(art,pts[0],pts[-1],.17,cream)
+        window(side*3.18,5.08,.86,1.05,2.42)
+    box(0,5.28,-.21,3.54,.88,6.35,brick)
+    for j in range(5):
+        box(0,5.28,6+j*.72,3.43-j*.68,.88,.77,brick)
+        box(0,5.28,6.67+j*.72,3.69-j*.68,1.02,.15,cream)
+    window(0,5.8,4.21,1.1,1.96)
+    box(0,5.81,-.15,1.87,.31,3.61,cream)
+    box(0,6,-.15,1.54,.19,3.34,green)
+    box(0,6.18,2.61,1.32,.11,.52,glass)
+    box(0,6.4,-.12,2.41,1,.21,slate)
+    # Wide paired air doors and a flat overhanging cornice.
+    box(22,1,-.25,21,10,7.77,brick)
+    box(22,1,7.48,21.71,10.54,.42,slate)
+    box(22,1,7.35,21.39,10.21,.19,cream)
+    for i in range(7):
+        for j in range(2):
+            window(13+i*3,6.08,.19+3.5*j,1.96,2.78,True)
+    for i in range(13):
+        billboard(trees,at,-12+i*4.1,-12+math.sin(i),6.23,15+2*math.sin(i*1.5),3,4,-.22)
+    for i in range(20):
+        if abs(i-6)>1:box(-12+i*2,12,-.24,2.03,1,1+.11*math.sin(i),leaves)
+    for i in range(5):
+        billboard(trees,at,34,.42-3.58*i,10,10.67+.8*math.cos(i),2,4,-.29)
+
+
 def scenery(k):
     art=Painted(k);beds=pictured(k,'BulbBeds');water=pictured(k,'Sloten');trees=pictured(k,'PolderTrees');homes=pictured(k,'BulbFarms');folk=pictured(k,'BulbVisitors');rim=pictured(k,'PolderHorizon');mill=pictured(k,'SmockTimber')
     wood,dark,cream,green,slate=map(lin,(0x80553c,0x32352e,0xe4dfc6,0x5d6d44,0x57636a))
@@ -311,8 +379,7 @@ def scenery(k):
     garden(k,art,trees,folk,billboard)
     mill_body(k,art,mill,folk,billboard,9974,23,False)
     boat(k,art)
-    for idx,(u,v) in enumerate(((7635,-35),(7655,-43),(7700,-57))):
-        at,h=site(k,u,v);billboard(homes,at,0,0,25,12,idx,4)
+    farmyard(k,art,trees,billboard)
     for j in range(72):
         a=j*math.tau/72;b=(j+1)*math.tau/72;u=j%18/18;v=u+1/18
         if j//18%2:u,v=1-u,1-v
