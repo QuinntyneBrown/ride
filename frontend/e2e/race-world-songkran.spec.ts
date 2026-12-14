@@ -11,3 +11,12 @@ test(
     ['Bangkok tuk-tuk', 1420, 'taxiWheel'],
   ]),
 );
+
+test(
+  'Songkran banners, wok steam and evening lights follow the ride clock',
+  movingLandmarks(songkranCourseMap, [
+    ['Khao San festival banner', 100, 'bannerSwing'],
+    ['Pad thai cart steam', 960, 'steamRise'],
+    ['Evening festival lights', 9310, 'lightChase'],
+  ]),
+);
