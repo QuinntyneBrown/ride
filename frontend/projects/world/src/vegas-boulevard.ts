@@ -20,13 +20,14 @@ import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
 import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Course, CoursePlace } from './course';
+import { canvasTexture } from './world-kit';
 import { medianWelcome } from './vegas-welcome-sign';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 165, -9.5, 4.2],
   [1860, 1954, -42, 26],
-  [3840, 3890, 32, 8.6],
-  [4780, 4853, 45, 30],
+  [3840, 3890, -53, 14.2],
+  [4780, 4899, 62, 28],
   [6330, 6380, 37, 13],
   [8810, 8950, 75, 48],
 ] as const;
@@ -39,6 +40,7 @@ export class VegasBoulevard {
   private readonly time = uniform(0);
   private readonly jets: InstancedMesh;
   private readonly mist: InstancedMesh;
+  private readonly reflections: InstancedMesh;
   private readonly rotor = new Group();
   private readonly wheelStand = new Group();
   private readonly fleet: Group[] = [];
@@ -114,7 +116,7 @@ export class VegasBoulevard {
     );
     const water = new MeshBasicNodeMaterial({ side: DoubleSide });
     const ripple = sin(xz.x.mul(0.8).add(sin(xz.y.mul(0.94).add(this.time.mul(0.98)))));
-    water.colorNode = mix(color(0x202537), color(0x9d9179), ripple.mul(0.19).add(0.27));
+    water.colorNode = mix(color(0x071d2c), color(0x1d8689), ripple.mul(0.26).add(0.34));
     const flat = (m: Texture) => new MeshBasicMaterial({ map: m, side: DoubleSide });
     const cut = (m: Texture) =>
       new MeshBasicMaterial({ map: m, side: DoubleSide, alphaTest: 0.48 });
@@ -122,7 +124,7 @@ export class VegasBoulevard {
       BoulevardSigns: flat(signs!),
       BoulevardAsphalt: road,
       VegasPavement: paving,
-      CasinoFronts: flat(casinos!),
+      CasinoFronts: cut(casinos!),
       HotelWindows: new MeshBasicMaterial({ map: hotels!, vertexColors: true, side: DoubleSide }),
       VegasMarquees: leds,
       StripPalms: new MeshBasicMaterial({
@@ -181,8 +183,29 @@ export class VegasBoulevard {
     welcome.position.y = 4.97;
     sign.scale.setScalar(1.14);
     sign.add(welcome);
-    this.jetCount = low ? 52 : 80;
-    const jetGeo = new CylinderGeometry(0.12, 0.35, 1, 6, 1, false);
+    const paris = new Group();
+    anchor(4815, 34, paris);
+    const cursive = canvasTexture(512, 224, (g) => {
+      g.textAlign = 'center';
+      g.font = 'bold italic 198px Georgia, serif';
+      g.fillStyle = '#fff9da';
+      g.strokeStyle = '#c91e1a';
+      g.lineWidth = 17;
+      g.lineJoin = 'round';
+      g.strokeText('Paris', 256, 175, 489);
+      g.fillText('Paris', 256, 175, 489);
+    });
+    this.maps.push(cursive);
+    const scriptGeo = new PlaneGeometry(13.8, 5.9);
+    this.geometries.push(scriptGeo);
+    const scriptPaint = cut(cursive);
+    this.paint.push(scriptPaint);
+    const script = new Mesh(scriptGeo, scriptPaint);
+    script.position.set(-5.85, 20.2, 6.49);
+    script.rotation.set(0, -0.736, 0.19, 'YXZ');
+    paris.add(script);
+    this.jetCount = low ? 64 : 96;
+    const jetGeo = new CylinderGeometry(0.055, 0.21, 1, 6);
     this.geometries.push(jetGeo);
     const spray = mat(0xffedca);
     this.jets = new InstancedMesh(jetGeo, spray, this.jetCount);
@@ -200,18 +223,35 @@ export class VegasBoulevard {
       .mul(falling)
       .mul(
         sin(uv().y.mul(45).add(this.time.mul(4)))
-          .mul(0.08)
-          .add(0.25),
+          .mul(0.05)
+          .add(0.154),
       );
     const mistPlane = new PlaneGeometry(3.5, 1.23);
-    mistPlane.rotateY(-0.72);
+    mistPlane.rotateY(0.88);
     this.geometries.push(mistPlane);
     this.paint.push(mistMaterial);
     this.mist = new InstancedMesh(mistPlane, mistMaterial, this.jetCount);
     this.mist.frustumCulled = this.jets.frustumCulled = false;
     const basin = new Group();
-    anchor(3890, 39, basin);
-    basin.add(this.jets, this.mist);
+    // Reflections rise with their corresponding nozzle. The same ripples
+    // that shade the lake break up the highlights near the promenade.
+    const sheen = new MeshBasicNodeMaterial({
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    });
+    sheen.colorNode = color(0xffbc67);
+    const edge = uv().y.sub(0.5).abs().mul(2);
+    sheen.opacityNode = spread.oneMinus().mul(edge.oneMinus()).mul(ripple.mul(0.33).add(0.42));
+    const plane = new PlaneGeometry(1, 1);
+    plane.rotateX(-Math.PI / 2);
+    this.geometries.push(plane);
+    this.paint.push(sheen);
+    this.reflections = new InstancedMesh(plane, sheen, this.jetCount);
+    this.reflections.frustumCulled = false;
+    anchor(3890, -60, basin);
+    basin.add(this.jets, this.mist, this.reflections);
     const wheel = this.wheelStand;
     anchor(8950, 75, wheel);
     const hoop = new TorusGeometry(this.ringRadius, 0.48, 5, 96);
@@ -275,19 +315,35 @@ export class VegasBoulevard {
   }
   update(metres: number, t: number) {
     this.time.value = t;
-    this.mist.visible = this.jets.visible = Math.abs(metres - 3890) < 660;
+    this.reflections.visible =
+      this.mist.visible =
+      this.jets.visible =
+        Math.abs(metres - 3890) < 660;
     if (this.jets.visible) {
+      const main = this.jetCount / 2;
       for (let i = 0; i < this.jetCount; i++) {
-        const u = i / (this.jetCount - 1),
-          wave = Math.sin(t * 1.9 + u * 13),
-          h = 2.1 + 11.5 * (0.5 + 0.5 * wave) ** 2.2;
-        this.pose.position.set(8 * Math.sin(u * Math.PI * 3), h * 0.5 + 0.24, -48 + u * 96);
-        this.pose.scale.set(0.8 + 0.36 * (1 + wave), h, 1);
+        const sweep = i < main;
+        const u = (i % main) / main;
+        const angle = u * 2 * Math.PI;
+        const wave = Math.sin(t * 1.86 + angle * (sweep ? 2 : 3));
+        const h = 1.87 + (sweep ? 17.2 : 8.7) * (0.5 + 0.5 * wave) ** 2.3;
+        const x = sweep ? Math.sin(angle * 2) * 4.3 : Math.cos(angle) * 16;
+        const z = sweep ? 112 * (u - 0.5) : Math.sin(angle) * 39;
+        const tilt = sweep ? 0.23 * Math.sin(1.43 * t + angle * 2) : 0.34 * Math.cos(angle);
+        this.pose.rotation.z = tilt;
+        this.pose.position.set(x - Math.sin(tilt) * h * 0.5, 0.2 + Math.cos(tilt) * h * 0.5, z);
+        this.pose.scale.set(1.16 + 0.33 * wave, h, 1.1);
         this.pose.updateMatrix();
         this.jets.setMatrixAt(i, this.pose.matrix);
         this.mist.setMatrixAt(i, this.pose.matrix);
+        this.pose.rotation.z = 0;
+        this.pose.position.set(x + h * 0.26, 0.208, z);
+        this.pose.scale.set(h * 0.88 + 5, 1, 3.35);
+        this.pose.updateMatrix();
+        this.reflections.setMatrixAt(i, this.pose.matrix);
         if (i === 7) this.poses.jetHeight = h;
       }
+      this.reflections.instanceMatrix.needsUpdate = true;
       this.jets.instanceMatrix.needsUpdate = true;
       this.mist.instanceMatrix.needsUpdate = true;
     }
@@ -314,7 +370,7 @@ export class VegasBoulevard {
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to + Math.max(0, metres - at), lane, this.target);
       const w = Math.min(1, (48 - gap) / 24);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.54, 4.9, 18.9);
+      aimAtLandmark(camera, ahead, r, p, w, lift, at === 3840 ? 4.6 : 2.54, 4.9, 18.9);
     }
   }
   report() {
@@ -324,6 +380,7 @@ export class VegasBoulevard {
     this.root.clear();
     this.jets.dispose();
     this.mist.dispose();
+    this.reflections.dispose();
     this.welcome.dispose();
     for (const m of [
       ...this.maps,

@@ -37,7 +37,9 @@ test('the northbound boulevard frames its landmarks against the night sky', asyn
         const pixels = context.getImageData(0, 0, 640, 360).data;
         let skyCap = 0,
           welcome = 0,
-          track = 0;
+          track = 0,
+          fountain = 0,
+          balloon = 0;
         for (let y = 0; y < 360; y++)
           for (let x = 0; x < 640; x++) {
             const i = (y * 640 + x) * 4;
@@ -50,8 +52,11 @@ test('the northbound boulevard frames its landmarks against the night sky', asyn
               welcome++;
             if (y > 45 && y < 207 && x > 25 && x < 392 && r > 170 && r - g > 95 && r - b > 77)
               track++;
+            if (x < 265 && y > 86 && y < 215 && r > 196 && g > 170 && b > 127 && r > b + 8)
+              fountain++;
+            if (x > 200 && y > 29 && y < 194 && b > 167 && b > r + 85 && b > g + 59) balloon++;
           }
-        return { skyCap, welcome, track };
+        return { skyCap, welcome, track, fountain, balloon };
       },
       (await race.chasePreview()).toString('base64'),
     );
@@ -61,4 +66,8 @@ test('the northbound boulevard frames its landmarks against the night sky', asyn
   expect.soft(start.welcome, 'red Welcome lettering and star').toBeGreaterThan(55);
   const ny = await viewAt(1860);
   expect.soft(ny.track, 'red coaster on the west side').toBeGreaterThan(85);
+  const lake = await viewAt(3840);
+  expect.soft(lake.fountain, 'fountains and lanterns west of the road').toBeGreaterThan(750);
+  const paris = await viewAt(4780);
+  expect.soft(paris.balloon, 'blue balloon visible below the tower').toBeGreaterThan(320);
 });

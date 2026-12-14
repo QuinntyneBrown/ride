@@ -100,6 +100,8 @@ def blocks(k, art, light, hotels, boards, casinos):
             for j in range(4):
                 pts=[at(-36+j*24+side*x,0,z) for x,z in ((-12,.05),(12,.05),(12,15.45),(-12,15.45))]
                 panel(casinos,pts,(i+side)%3,4)
+            for u in (-48,48):
+                panel(casinos,[at(u+math.copysign(.08,u),side*y,z) for y,z in ((0,0),(15.94,0),(15.94,15.45),(0,15.45))],idx%3,4)
             light.box(at(0,0,15.48),(97,1.25,.27),h,lin(accents[idx]))
             art.box(at(-24,-side*4,.01),(1.24,.72,16),h,lin(0x292637))
             panel(boards,[at(-24.8,y-side*4,z) for y,z in ((4.6,3),(-4.6,3),(-4.6,16),(4.6,16))],i%4,4)
@@ -119,7 +121,7 @@ def boulevard(k, art, light, palms, crowd):
             for v in (7.85,11.25):
                 art.box(at(0,v,.025),(16.08,.25,.245),h,kerb)
             stripe(0,9.55,.22,16.04,3.23,turf)
-        if j%2 and not any(abs(d-a)<w for a,w in ((165,24),(1890,29),(3860,97),(4860,28),(6365,30),(8890,43))):
+        if j%2 and not any(abs(d-a)<w for a,w in ((165,24),(1890,29),(3860,97),(4840,72),(6365,30),(8890,43))):
             for v in (9.6,-10.3,30):
                 size=9.2+(j%5)*.83
                 panel(palms,[at(0,v+y,z) for y,z in ((3.36,.22),(-3.36,.22),(-3.36,size),(3.36,size))],j%3,3)
@@ -234,39 +236,150 @@ def south_strip(k, art, light, hotels):
             beam(art,at(u,y,3.54),at(u,y,crest(u+28)),.10,steel)
 
 
+
+def bellagio(k, art, light, casinos, lake):
+    """Wrap a single central cupola with arcing, progressively recessed wings."""
+    at,h=site(k,3890,60)
+    honey, cream, blue, shadow = map(lin,(0xFFCE82,0xFFF0CD,0x3044B4,0x201828))
+    def shore(t,r,z=0.17):
+        return at(r*math.cos(t)*89,r*math.sin(t)*31,z)
+    for j in range(72):
+        a,b=j*math.tau/72,(j+1)*math.tau/72
+        picture(lake,(shore(a,.001),shore(b,.001),shore(b,1),shore(a,1)),((0,0),(0,.01),(1,1),(1,0)))
+        beam(art,shore(a,1,.38),shore(b,1,.38),.63,cream)
+        beam(light,shore(a,.996,.73),shore(b,.996,.73),.13,honey)
+        if j%3==0:
+            light.tube(shore(a,1,.71),.18,.11,.58,honey,cream,6)
+            light.tube(shore(a,1,1.29),.25,.22,.4,cream,cream,8,cap=cream)
+    for i in range(-5,6):
+        x0,x1=-35+min(i,0)*14,35+max(i,0)*14
+        if i<0: x1=x0+14
+        if i>0: x0=x1-14
+        def wall(x): return 48-.0023*x*x
+        base=5.2
+        top=base+49-abs(i)*2.8
+        # Only the centre uses the dome. Crop the straight side bays from
+        # either edge of that same existing atlas cell for the wings.
+        u,v,cap=(.751,.999,1) if not i else (.755,.827,.89) if i<0 else (.924,.996,.89)
+        picture(casinos,[at(x,wall(x),z) for x,z in ((x0,base),(x1,base),(x1,top),(x0,top))],
+                ((u,0),(v,0),(v,cap),(u,cap)))
+        if i:
+            beam(light,at(x0,wall(x0)-.2,top-.43),at(x1,wall(x1)-.2,top-.43),.44,honey)
+        else:
+            light.tube(at(0,wall(x0)+7,43.6),6.37,6.2,7.2,cream,honey,14,cap=cream)
+            light.tube(at(0,wall(x0)+7,50.8),6.34,.45,4.4,honey,cream,14,cap=cream)
+        beam(light,at(x0,wall(x0),4.66),at(x1,wall(x1),4.66),1.42,cream)
+        for j in range(round((x1-x0)/3.5)):
+            x=x0+1.75+j*3.5
+            light.box(at(x,wall(x),0),(3.67,2.4,4.21),h,blue)
+            light.box(at(x-1.56,wall(x)-2,0),(.56,.75,4.2),h,honey)
+            for n in range(6):
+                def arch(a):
+                    return at(x+1.48*math.cos(a),wall(x)-1.89,2.68+1.32*math.sin(a))
+                beam(light,arch(n*math.pi/6),arch((n+1)*math.pi/6),.25,cream)
+    for i in range(-17,18):
+        v=34-.0017*(i*6.3)**2
+        art.box(at(i*6.3,v,.12),(6.35,3.27,1.38),h,shadow)
+        art.tube(at(i*6.3,v,1.5),2.7,1.1,2.15,lin(0x366429),lin(0x668951),7)
+
+
+def paris(k, art, light, hotels, casinos, boards):
+    gold, ivory, amber, oxide, dark = map(lin,(0xFFB649,0xFFF3C3,0xE07B1D,0x642812,0x271E30))
+    at,h=site(k,4899,-57)
+    # Amber lattice, four flared feet framing open arches, lit platforms.
+    def radius(z): return 15*(1-z/82)**2.13+.92
+    for i in range(15):
+        z0,z1=5*i,5*i+5
+        a,b=radius(z0),radius(z1)
+        for sx in (-1,1):
+            for sy in (-1,1):
+                beam(light,at(sx*a,sy*a,z0),at(sx*b,sy*b,z1),.73 if i<5 else .44,gold)
+                # Leave the lower central arch open between the feet.
+                far=b if i<3 else -b
+                near=a*.55 if i<3 else a
+                beam(light,at(sx*near,sy*a,z0),at(sx*far,sy*b,z1),.24,amber)
+                beam(light,at(sx*a,sy*near,z0),at(sx*b,sy*far,z1),.24,amber)
+                beam(light,at(sx*b,sy*b,z1),at(sx*b,-sy*b,z1),.16,gold)
+                if i<3:
+                    beam(light,at(sx*a,sy*a,z0),at(sx*b*.55,sy*b,z1),.26,gold)
+                    beam(light,at(sx*a,sy*a,z0),at(sx*b,sy*b*.55,z1),.26,gold)
+        if i in (2,6,14):
+            width=b*2+3.92
+            light.box(at(0,0,z1-1.5),(width,width,1.93),h,oxide)
+            for z in (z1-1.52,z1+.39):
+                light.box(at(0,0,z),(width+.22,width+.22,.24),h,ivory)
+            for j in range(-int(b),int(b)+1):
+                for s in (-1,1):
+                    light.box(at(j,s*(width/2+.1),z1-1.07),(.53,.22,.91),h,gold)
+                    light.box(at(s*(width/2+.1),j,z1-1.07),(.22,.53,.91),h,gold)
+    for sign in (-1,1):
+        def arch(a,cross):
+            x,z=11.2*math.cos(a),3+10.8*math.sin(a)
+            y=sign*radius(z)
+            return at(x,y,z) if cross else at(y,x,z)
+        for j in range(20):
+            for cross in (True,False):
+                beam(light,arch(j*math.pi/20,cross),arch((j+1)*math.pi/20,cross),.73,gold)
+    light.tube(at(0,0,75.58),1.44,.1,7,gold,ivory,8,cap=ivory)
+    for i in range(-5,5):
+        panel(casinos,[at(i*19+u,-33,z) for u,z in ((-9.5,0),(9.5,0),(9.5,26),(-9.5,26))],2,4)
+    for u in (-53,43): tower(hotels,at,u,-53,22,62,44,0xFFD09A)
+    # Jewel-blue balloon on a display pylon, with tapering neck, gilded ribs,
+    # double waist bands and a collar of diamond-shaped bulbs.
+    at,h=site(k,4815,-34)
+    red, blue, cobalt, deep=map(lin,(0xFF2615,0x0433FD,0x0077FF,0x072596))
+    light.tube(at(0,0,.1),3.5,2.8,10.1,dark,dark,10)
+    panel(boards,[at(-3.32,v,z) for v,z in ((3.3,1),(-3.3,1),(-3.3,9.4),(3.3,9.4))],1,4)
+    shape=((9.9,2.4,deep),(11.3,3.54,blue),(14.1,6.55,cobalt),(17.4,8.1,blue),
+           (20.7,8.5,deep),(23.6,7.8,blue),(26.1,6.2,cobalt),(28.3,3.15,blue),(29,.1,deep))
+    def point(z,r,j): return at(r*math.cos(j*math.pi/8),r*math.sin(j*math.pi/8),z)
+    for (z,r,c),(zz,rr,cc) in zip(shape,shape[1:]):
+        light.tube(at(0,0,z),r,rr,zz-z,c,cc,32)
+        for j in range(16):
+            beam(light,point(z,r,j),point(zz,rr,j),.13,gold)
+    for z,r,ht,c in ((9.6,3.6,.64,gold),(11.04,3.65,.43,red),(17.4,8.4,.37,red),
+                     (17.86,8.44,.2,gold),(22.15,8.45,.49,red),(22.6,8.32,.17,ivory),
+                     (28.36,3.29,.28,gold)):
+        light.tube(at(0,0,z),r,r,ht,c,c,32,cap=c)
+    for j in range(16):
+        for s in (-.48,.48):
+            beam(light,point(24.25,7.71,j),point(25.45,6.97,j+s),.18,ivory)
+            beam(light,point(26.44,5.95,j),point(25.45,6.97,j+s),.18,ivory)
+    # Planter boxes and the hotel forecourt flank the balloon's pylon.
+    for u in (-12,12,31,50,69,88,107):
+        for v in (4,10):
+            art.box(at(u,v,.08),(11.2,3.24,1.42),h,lin(0xDBAD84))
+            light.box(at(u,v,.15),(11.56,3.5,.22),h,ivory)
+            for x in (-3,0,3):
+                art.tube(at(u+x,v,1.5),1.61,.97,1.26,lin(0x32482E),lin(0x83AD57),7,cap=lin(0x83AD57))
+        light.tube(at(u,12.3,.08),.16,.1,3.8,oxide,gold,6)
+        light.tube(at(u,12.3,3.87),.39,.39,.66,gold,ivory,8,cap=ivory)
+    # Facing south east across the median, a Roman portico on a plinth.
+    at,h=site(k,4860,43)
+    for i in range(-4,5):
+        x=i*5.5
+        light.tube(at(x,-3,.3),.75,.58,10.58,lin(0x8C5949),ivory,10)
+        for z in (.22,10.64):
+            light.box(at(x,-3,z),(1.84,1.84,.71),h,gold)
+    light.box(at(0,0,11.23),(49,10,1.32),h,ivory)
+    art.roof(at(0,0,12.55),49,10,4,h,gold)
+    for i in range(-3,4):
+        panel(casinos,[at(i*16-u,6,z) for u,z in ((-8,0),(8,0),(8,23),(-8,23))],0,4)
+    for u in (-25,25):
+        tower(hotels,at,u,23,27,46,53,0xFFB664)
+
+
 def scenery(k):
     art=Painted(k);casinos=pictured(k,'CasinoFronts');hotels=pictured(k,'HotelWindows');boards=pictured(k,'VegasMarquees');palms=pictured(k,'StripPalms');crowd=pictured(k,'StripVisitors');lake=pictured(k,'BellagioWater');sky=pictured(k,'DesertMidnight');neon=pictured(k,'BoulevardNeon');signs=pictured(k,'BoulevardSigns')
     amber,brass,dark,red,cream,slate,blue,green,white=map(lin,(0xf2ad47,0xc8a05c,0x292630,0xb85244,0xdfcdb0,0x4b4656,0x536282,0x426a5d,0xe1d8c1))
     light=Light(neon)
     blocks(k,art,light,hotels,boards,casinos)
     boulevard(k,art,light,palms,crowd)
-    for d,v,idx in ((3885,-19,0),(4818,-21,1),(1910,31,2),(4810,34,3),(6395,-20,4),(8890,-20,5)):
+    for d,v,idx in ((3899,34,0),(4850,-15,1),(1910,31,2),(4810,34,3),(6395,-20,4),(8890,-20,5)):
         directory(k,art,light,signs,d,v,idx)
     south_strip(k,art,light,hotels)
-    # A real lake opening framed by the curved, terraced Bellagio frontage.
-    at,h=site(k,3890,-39)
-    for j in range(32):
-        a=j*math.tau/32;b=(j+1)*math.tau/32
-        def shore(t,r):return at(r*math.cos(t)*74,r*math.sin(t)*25,.17)
-        picture(lake,(shore(a,.001),shore(b,.001),shore(b,1),shore(a,1)),((0,0),(0,.01),(1,1),(1,0)))
-    for i in range(7):
-        u=(i-3)*19;v=-37+.0026*u*u
-        tower(hotels,at,u,v,16,19.4,29)
-        panel(casinos,[at(u+x,v+8.14,z) for x,z in ((-9.7,0),(9.7,0),(9.7,29.1),(-9.7,29.1))],3,4)
-    # Four tapering lattice legs and three platforms identify the Paris replica.
-    at,h=site(k,4853,-45)
-    for i in range(10):
-        z0=i*8;z1=z0+8;a=12*(1-z0/94)**1.7+1;b=12*(1-z1/94)**1.7+1
-        for s1 in (-1,1):
-            for s2 in (-1,1):
-                beam(art,at(s1*a,s2*a,z0),at(s1*b,s2*b,z1),.65,amber)
-                beam(art,at(s1*a,s2*a,z0),at(-s1*b,s2*b,z1),.22,brass)
-                beam(art,at(s1*a,s2*a,z0),at(s1*b,-s2*b,z1),.22,brass)
-        if i in (2,5,9):art.box(at(0,0,z1-.45),(b*2+2,b*2+2,.93),h,amber)
-    art.tube(at(0,0,80),1.08,.13,12,brass,white,8,cap=white)
-    at,h=site(k,4805,44)
-    for i in range(9):art.tube(at(-22+i*5.4,0,0),.7,.64,8.3,cream,cream,10,cap=cream)
-    art.box(at(0,0,8.25),(50,8,1.5),h,cream);art.roof(at(0,0,9.75),50,10,3,h,cream)
+    bellagio(k,art,light,casinos,lake)
+    paris(k,art,light,hotels,casinos,boards)
     # The Venetian campanile and pedestrian bridge at the intersection.
     at,h=site(k,6380,-37)
     art.box(at(0,0,0),(8.8,8.8,38),h,red);art.box(at(0,0,38),(10,10,6.8),h,cream)
