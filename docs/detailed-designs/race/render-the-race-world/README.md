@@ -2383,14 +2383,14 @@ Retain the muted light and moist single-track road of the existing world palette
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Carbost crofts, 0.10 km | Real 02, 03 and 14. Games 01 and 02. | White harled houses, a chapel bellcote and dark slate roofs step down to Loch Harport. A white diamond marks a passing place on the narrow damp road. |
-| Loch Harport, 1.78 km | Real 03, 12 and 14. Games 01 and 05. | Grey water and a handful of moorings lie below the grassy bank. The road leaves the coastal strip for rough heather, with rounded red granite ahead. |
-| Red Cuillin shoulder, 3.98 km | Real 06, 11 and 15. Games 03 and 05. | The Red Cuillin rises in smooth russet screes. A horned Highland cow turns its head beside the passing bay while sheep crop the unfenced verge. |
-| Fairy Pools burn, 6.32 km | Real 04, 05 and 07. Games 03 and 04. | A short white cascade drops over a rocky bank into a blue-green pool. Face the cascade toward the road, bend the surface at the rock lip and spread the pool toward the verge. Check the projected triangle area when the rider draws level. The dark gabbro skyline rises behind the boulders. |
-| Black Cuillin mist, 8.84 km | Real 01, 05, 08, 09 and 13. Games 02 and 04. | A ragged gabbro ridge appears through moving low cloud. The white passing-place diamond and near sheep stay readable against the heather. |
-| Glen Brittle shore, 12.14 km | Real 01, 04, 10 and 11. Games 01 and 05. | The glen opens onto grey sea water below the crofts. A shaft of light touches the last grassy shoulder; the dark ridge stays fixed on the horizon. |
+| Carbost crofts, 0.10 km | Real 02, 03 and 14. Games 01 and 02. | The shore road squeezes between a white distillery warehouse and the rail. Ahead, the inn, coffee cabin and slate roofs give way to a white church with paired round windows. |
+| Loch Harport, 1.78 km | Real 03, 12 and 14. Games 01 and 05. | A timber pier reaches into the loch. A saltire moves over a two-masted sailing ship. Yachts line up at yellow moorings below a continuous, inhabited hillside. |
+| Red Cuillin shoulder, 3.98 km | Real 06, 11 and 15. Games 03 and 05. | A Highland cow grazes near a white diamond and a field gate. Rough wire fences rise and dip over the heather below the rounded russet summits. |
+| Fairy Pools burn, 6.32 km | Real 04, 05 and 07. Games 03 and 04. | The trail marker stands beside a sinuous gravel path. White cascades plunge between dark ledges into a green pool on the right. A sharp cleft splits the mountain above them. |
+| Black Cuillin mist, 8.84 km | Real 01, 05, 08, 09 and 13. Games 02 and 04. | Pale threads of cloud cut across the dark peaks above a belt of conifers. A small flock grazes near the passing place in front of the ridge. |
+| Glen Brittle shore, 12.14 km | Real 01, 04, 10 and 11. Games 01 and 05. | Beyond the burn and hostel, the road skirts black sand and turns past the green campsite café with a red telephone kiosk. Pale breakers pick out the edge of the bay. |
 
-The ridge is fixed beyond the travelling bike. Place low moving fog in the glen between rider and peaks, keeping nearby signs and the HUD clear. A separate water surface carries the falls over the lip of the rock cut. Keep the two lochs in their own valleys. Batch bracken, stones and roadside clumps, use one reusable rig for grazing cattle, and release the glen materials and moving groups on exit. Use the budgets and backends in ADRs 0021, 0023, 0030, 0034 and 0035.
+Follow the [photo study](../../../worlds/skye/README.md#following-the-glen-brittle-road). Join both lochs to sloping banks. Fold the corries into the hillside and vary cloud opacity with altitude. Drive the ship flag with the ride clock and freeze it on pause. The ridge is fixed beyond the travelling bike. Place low moving fog in the glen between rider and peaks, keeping nearby signs and the HUD clear. A separate water surface carries the falls over the lip of the rock cut. Keep the two lochs in their own valleys. Batch bracken, stones and roadside clumps, use one reusable rig for grazing cattle, and release the glen materials and moving groups on exit. Use the budgets and backends in ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Songkran, Bangkok (#2212)
 
