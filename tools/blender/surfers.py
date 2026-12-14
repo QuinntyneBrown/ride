@@ -51,6 +51,276 @@ def land(r,col,theme,bc):
         last=row
     sand.build(col);shore.build(col);sea.build(col);return None,lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.13
 
+# Sunlit concrete, oxide-red awnings and blue-green curtain wall.
+IVORY, ALLOY, SLATE, SHADE, SURF, CORAL, HONEY = map(
+    lin, (0xFFF9E9, 0xBACBCD, 0x39464C, 0x103A52, 0x149FB3, 0xFF6039, 0xF7B74A))
+
+
+def q1(k, art):
+    """Curved white ribbons, inset SkyPoint gallery and hollow steel crown."""
+    at, h = site(k, 2480, 49)
+    # A separate stepped wing and the dark northern slot break up the oval.
+    def rim(i, z, radius=1):
+        a = i * math.tau / 24
+        return at(16 * math.cos(a) * radius, 20 * math.sin(a) * radius, z)
+
+    for i in range(24):
+        pane = lin((0x34C3DE, 0x67E2E9, 0x58D6DB, 0x2892BB)[i // 4 % 4])
+        if i in (11, 12, 17):
+            pane = SHADE
+        for lo, hi, tint in ((0, 95, pane), (95, 100, SHADE), (100, 103, pane)):
+            art.face((rim(i, lo), rim(i+1, lo), rim(i+1, hi), rim(i, hi)),
+                     (SHADE if lo == 0 else tint, tint, tint, tint))
+        for z in range(3, 104, 3):
+            if 95 < z < 99:
+                continue
+            enamel(k, (rim(i, z-.68, 1.008), rim(i+1, z-.68, 1.008),
+                       rim(i+1, z, 1.008), rim(i, z, 1.008)), 3)
+        beam(art, rim(i, 0), rim(i, 104), .82 if i % 3 == 0 else .23, IVORY)
+        beam(art, rim(i, 103), rim(i+1, 103), .71, IVORY)
+
+    art.box(at(2, -17, 0), (19, 10, 78), h, SURF)
+    for z in range(3, 79, 3):
+        art.box(at(2, -17, z), (19.3, 10.3, .59), h, IVORY)
+    for i in range(25):
+        tip = 114 + 10 * math.sin(i * math.tau / 24)
+        beam(art, rim(i, 103), rim(i, tip), .62, IVORY)
+        if i:
+            beam(art, rim(i-1, last), rim(i, tip), .65, IVORY)
+        last = tip
+    art.tube(at(0, 20, 89), .87, .48, 43, ALLOY, IVORY, 10)
+    art.tube(at(0, 20, 132), .65, .08, 13, HONEY, IVORY, 8)
+
+
+def jewel(k, art):
+    """The three dark crystal silhouettes stand beyond the shop verandas."""
+    for d, v, height in ((255, 42, 61), (287, 57, 86), (317, 34, 70)):
+        at, _ = site(k, d, v)
+        ring = [(-11, -6), (-4, -12), (9, -10), (13, 1), (4, 13), (-12, 8)]
+        for i, (x, y) in enumerate(ring):
+            a, b = ring[(i+1) % len(ring)]
+            foot = at(x, y)
+            tip = at(.83*x, .83*y, height + y*.54)
+            side = at(.83*a, .83*b, height + b*.54)
+            art.face((foot, at(a, b), side), (SHADE, SHADE, SURF))
+            art.face((foot, side, tip), (SHADE, lin(0x357795), lin(0x265274)))
+            for end in (tip, side):
+                beam(art, foot, end, .43, IVORY)
+
+
+# UVs above the patrol placard select enamel paint chips in GoldCoast.
+# The same double-sided material draws both sides of each thin panel.
+def enamel(k, points, chip):
+    picture(k.B['PatrolNotice'], points, ((chip, .5),)*4)
+
+
+def arcade(k, art, d, front, i):
+    """A deep, two-storey active frontage under the residential towers."""
+    at, h = site(k, d, front)
+    tint = (CORAL, SURF, HONEY, lin(0x68BD93))[i % 4]
+    art.box(at(0, 4, -.15), (31.9, 8, 7.6), h, SHADE)
+    def panel(x, y, z, width, height, colour):
+        art.face([at(x + a, y, z + b) for a, b in
+                  ((-width/2, 0), (width/2, 0), (width/2, height), (-width/2, height))],
+                 (colour,)*4)
+
+    for x in range(-16, 17, 4):
+        panel(x, -.1, .07, .23, 7.4, ALLOY)
+    for x in (-12, -4, 4, 12):
+        panel(x, -.045, 4, 7.77, 2.76, lin(0x256378))
+        art.box(at(x, -.97, 3.12), (7.87, 2.2, .26), h, tint)
+        panel(x, -2.13, 3, 7.83, .24, tint)
+        panel(x, -.18, .2, 1.18, 2.54, lin(0x234C5A))
+        panel(x, -.26, 2.42, 2.25, .32, IVORY)
+        panel(x, -.32, 2.43, 1.48, .21, tint)
+        # A lit transom breaks up the recessed window bays.
+        enamel(k, [at(x+a, -.37, b) for a, b in
+                   ((-2.94, 2.77), (2.94, 2.77), (2.94, 2.87), (-2.94, 2.87))], 3)
+    for z in (3.38, 7.39):
+        art.box(at(0, -.39, z), (32, 2.93, .34), h, IVORY)
+        art.face([at(x, y, z) for x, y in
+                  ((-16, -1.85), (-16, .1), (16, .1), (16, -1.85))], (IVORY,)*4)
+    for x in (-15.5, 0, 15.5):
+        art.box(at(x, -1.68, .12), (.26, .29, 3.26), h, IVORY)
+    for x in (-15.9, 15.9):
+        for z in (1, 4):
+            art.box(at(x, 4, z), (.27, 7.8, 2.1), h, lin(0x326C80))
+
+
+def lamp(k, at, h, art, v, tint):
+    """Bent necks carry double-sided striped festival banners."""
+    art.tube(at(0, v, .07), .115, .078, 6.45, SLATE, ALLOY, 6)
+    for a, b in (((0, 6.5), (-.22, 7.07)), ((-.22, 7.07), (-.9, 7.45)),
+                 ((-.9, 7.45), (-2.31, 7.67))):
+        beam(art, at(0, v+a[0], a[1]), at(0, v+b[0], b[1]), .116, IVORY)
+    art.box(at(0, v-2.35, 7.55), (.46, .8, .18), h, SLATE)
+    art.box(at(0, v-2.35, 7.54), (.38, .71, .05), h, IVORY)
+    for z in (3.18, 6.27):
+        art.box(at(0, v+.64, z), (.08, 1.31, .07), h, ALLOY)
+    enamel(k, [at(0, v+y, z) for y, z in ((.16,3.22),(1.28,3.22),(1.28,6.26),(.16,6.26))], tint)
+    for z, colour in ((3.42, HONEY), (3.67, IVORY), (5.82, HONEY)):
+        art.box(at(0, v+.72, z), (.064, 1.13, .14), h, colour)
+
+
+def wheel(at, art, x, v, z, radius, side):
+    def ring(i, inset, r):
+        a = i * math.tau / 8
+        return at(x + r*math.sin(a), v + inset*side, z + r*math.cos(a))
+    for i in range(8):
+        for lo, hi, depth, tint in ((radius, radius, -.22, lin(0x22262A)),
+                                    (radius, .55*radius, .01, lin(0x182530)),
+                                    (.55*radius, 0, .05, ALLOY)):
+            a = ring(i, 0 if hi else .01, lo)
+            b = ring(i+1, 0 if hi else .01, lo)
+            c = ring(i+1, depth, hi)
+            if hi:
+                art.face((a, b, c, ring(i, depth, hi)), (tint,)*4)
+            else:
+                art.face((a, b, c), (tint,)*3)
+
+
+def parked(k, art, d, tint):
+    at, h = site(k, d, 5.83)
+    art.box(at(0, 0, .4), (4.42, 1.76, .58), h, tint)
+    art.box(at(0, 0, .29), (4.53, 1.81, .17), h, SLATE)
+    art.box(at(-.13, 0, 1.53), (1.97, 1.48, .08), h, tint)
+    for s in (-1, 1):
+        art.face([at(x, s*y, z) for x, y, z in
+                  ((-1.83,.83,.98), (1.41,.83,.98), (.86,.73,1.53), (-1.11,.73,1.53))],
+                 (SHADE, SHADE, lin(0x4F7888), SHADE))
+        inner, outer = (-1.11, -1.83) if s == -1 else (.86, 1.41)
+        art.face([at(x, y, z) for x, y, z in
+                  ((outer,-.83,.98), (outer,.83,.98), (inner,.73,1.53), (inner,-.73,1.53))],
+                 (SHADE, SHADE, lin(0x5E8391), lin(0x436884)))
+        for x, xx in ((-1.83, -1.11), (1.41, .86), (.14, .14)):
+            beam(art, at(x, .83*s, .98), at(xx, .73*s, 1.55), .06, tint)
+        art.box(at(1.29, .96*s, .99), (.25, .21, .12), h, tint)
+        art.box(at(-2.23, .63*s, .69), (.08, .44, .225), h, lin(0xF32E1C))
+        art.box(at(2.23, .58*s, .75), (.08, .48, .15), h, IVORY)
+        for x in (-1.41, 1.41):
+            wheel(at, art, x, .93*s, .44, .34, s)
+    art.box(at(-2.24, 0, .54), (.08, .52, .17), h, IVORY)
+
+
+def lounger(at, h, art):
+    """Steam-bent timber slats following a shallow S-shaped frame."""
+    for x in (-.84, .84):
+        art.box(at(x, -8.75, .13), (.19, 1.14, .36), h, SLATE)
+    for j in range(10):
+        z = .46 + .031*(j-4)**2
+        art.box(at(0, -9.46+j*.154, z), (2.17, .126, .13), h,
+                lin((0xD08241, 0xAD6635)[j % 2]))
+    for x in (-.81, .81):
+        for lo, hi in ((0, 3), (3, 6), (6, 9)):
+            beam(art, at(x, -9.46+lo*.154, .44+.031*(lo-4)**2),
+                 at(x, -9.46+hi*.154, .44+.031*(hi-4)**2), .106, SLATE)
+
+
+def frontage(k, art, green):
+    # The four cut-outs occupy unequal columns. Each trunk needs one base,
+    # and the pandanus silhouettes overlap just above the bottom margin.
+    trees = ((.001, .228, 6.9, 10), (.235, .433, 6.5, 9.1),
+             (.446, .715, 4.1, 3.7), (.751, .998, 4.8, 4.4))
+    for i, d in enumerate(range(-36, 13270, 32)):
+        transit = 12630 < d < 13110
+        square = 6505 < d < 6755
+        q1_view = 2210 < d < 2480
+        if i % 2 or d < 280 or q1_view or transit:
+            arcade(k, art, d, 23 if transit else 12.5+(i%3)*2, i)
+        at, h = site(k, d)
+        if not transit and not square and (not q1_view or d > 2350) and (i % 2 or d < 280):
+            lamp(k, at, h, art, 7.28, (2, 4, 5)[(i+1) % 3])
+        if not transit and not square and i % 2 and not 2200 < d < 2260 and not 4390 < d < 4455:
+            parked(k, art, d+7, (lin(0xBBD1D8), lin(0xDB452D), IVORY, lin(0x218699))[i//2 % 4])
+        for v, index, spot in ((-11.25, i%2, d), (-14, 2+i%2, d+4), (9.2, 1-i%2, d+11)):
+            if (v < 0 and any(abs(spot-c) < 25 for c in (4425, 6636, 9057))) or (
+                    v > 0 and (transit or q1_view)):
+                continue
+            a, _ = site(k, spot, v)
+            u0, u1, width, height = trees[index]
+            phi = .85 if v < 0 else -.85
+            dx, dy = width*.5*math.cos(phi), width*.5*math.sin(phi)
+            z0 = -.13 if v < 0 else .14
+            picture(green, [a(x, y, z) for x, y, z in
+                            ((-dx,-dy,z0), (dx,dy,z0), (dx,dy,height), (-dx,-dy,height))],
+                    ((u0,0), (u1,0), (u1,1), (u0,1)))
+        if not any(abs(d-c) < 36 for c in (4425, 6636, 9057)):
+            if i % 2 or d < 300:
+                lounger(at, h, art)
+            for x in (-5, 0, 5):
+                art.box(at(x, -9.83, .13), (.09, .11, .94), h, ALLOY)
+            for z in (.63, 1.02):
+                art.box(at(0, -9.83, z), (10, .088, .087), h, IVORY)
+
+    for i, d in enumerate(range(-20, 13250, 15)):
+        at, h = site(k, d)
+        # Parking pockets lie entirely outside the 8.4 m ride surface.
+        art.box(at(0, -7.1, -.14), (15.04, 5.82, .29), h, lin(0xD5C5B0))
+        art.box(at(0, -4.49, .151), (15.03, .24, .016), h, SLATE)
+        art.box(at(0, 5.71, -.14), (15.04, 3.04, .23), h, lin(0x727D80))
+        art.box(at(0, 12.53, -.15), (15.05, 10.72, .29), h, lin(0xD3CBC0))
+        if not 6505 < d < 6755:
+            art.box(at(0, 0, .065), (4.25, .13, .016), h, IVORY)
+        for side in (-1, 1):
+            art.face([k.road.pos(d+x, side*3.92+y, .067) for x, y in
+                      ((-7.5, -.055), (7.5, -.055), (7.5, .055), (-7.5, .055))],
+                     (IVORY,)*4)
+        if not any(abs(d-c) < 26 for c in (4425, 6636, 9057)):
+            for x in (-4, 4):
+                art.box(at(x, -4.97, .15), (.44, .45, .57), h, SLATE)
+                art.box(at(x, -4.97, .5), (.49, .49, .088), h, IVORY)
+        if 12630 < d < 13110:
+            for v in (5.78, 7.21):
+                art.box(at(0, v, .177), (15, .085, .021), h, ALLOY)
+            if i % 3 == 0:
+                art.tube(at(0, 9.3, .16), .093, .066, 5.92, ALLOY, ALLOY, 8)
+                beam(art, at(0, 9.3, 6.02), at(0, 6.5, 6.02), .044, SLATE)
+                beam(art, at(0, 6.5, 6.02), at(45, 6.5, 6.02), .02, SLATE)
+
+
+def promenade(k, art):
+    """Lookouts, raised banks and tufts of beach spinifex on the ocean edge."""
+    grass, lime, straw, wood = map(lin, (0x507345, 0x7AA445, 0xCCD472, 0xB27349))
+    for i, d in enumerate(range(-28, 13240, 32)):
+        if any(abs(d-c) < 30 for c in (4425, 6636, 9057)):
+            continue
+        at, h = site(k, d)
+        for v, y, z, tint in ((-10, -11, .35, grass), (-11, -14, .38, lime),
+                             (-14, -16, -.13, grass)):
+            near = .14 if v == -10 else .35 if v == -11 else .38
+            art.face((at(-9, y, z), at(9, y, z), at(9, v, near), at(-9, v, near)),
+                     (grass, grass, tint, tint))
+        for n in range(14 if i % 3 == 0 or d < 310 else 5):
+            x = (n*4.34) % 17 - 8
+            for b in range(7):
+                offset = b/3-1
+                a = at(x, -10.86, .15)
+                tip = at(x+offset*.71, -11.15, 1.15 - abs(offset)*.46)
+                art.face((a, at(x+.22, -10.86, .15), tip),
+                         (grass, grass, straw if b%2 else lime))
+        if i % 5 != 1:
+            continue
+        a, _ = site(k, d+15)
+        art.box(a(0, -12, -.15), (5, 4.22, .32), h, wood)
+        for x in (-2.39, 2.39):
+            for y in (-10.2, -13.8):
+                art.box(a(x, y, .16), (.16, .16, 3.15), h, SLATE)
+            art.box(a(x, -12, 3.2), (.18, 4.47, .18), h, ALLOY)
+        for z in (.57, 1.06):
+            art.box(a(0, -13.8, z), (4.86, .067, .071), h, IVORY)
+        for n in range(13):
+            art.box(a((n-6)*.417, -12, 3.37), (.24, 4.33, .13), h, wood)
+
+    # Paired arrows mark the two traffic directions on the approach.
+    for d in (112, 151, 2222, 2255, 4300, 6430, 9190, 12600):
+        at, h = site(k, d)
+        for side in (-1, 1):
+            y = side*1.91
+            art.box(at(-.65*side, y, .068), (2.86, .22, .014), h, IVORY)
+            art.face((at(.76*side, y-.57*side, .081), at(2.23*side, y, .081),
+                      at(.76*side, y+.57*side, .081)), (IVORY,)*3)
+
+
 def scenery(k):
     art=Painted(k);sides=pictured(k,'GoldBalconies');green=pictured(k,'ForeshorePalms');rim=pictured(k,'PacificRim');arch=pictured(k,'CavillArch');patrol=pictured(k,'PatrolNotice')
     cream,concrete,rail,glass,slate,red,yellow,blue=map(lin,(0xE9E7D7,0xB4BAB5,0x8A999B,0x91B9C5,0x53666B,0xC24C43,0xE4B646,0x486D87))
@@ -63,40 +333,14 @@ def scenery(k):
                     picture(sides,pts,((u,0),(u+.249,0),(u+.249,1),(u,1)))
         art.box(at(0,0,ht),(w+.49,dep+.49,.54),h,cream)
     for j,d in enumerate(range(-60,13270,43)):
-        if 12660<d<13100 or 2175<d<2625:continue
+        if 12660<d<13100 or 2175<d<2515 or 238<d<340:continue
         w=18+(j*5)%9;dep=15+j%5;ht=24+(j*23)%52
         tower(d,18+dep/2,w,dep,ht,j%4)
         if j%2==0:tower(d+17,65,20,18,55+j*11%71,(j+1)%4)
-    # Low podiums along the first block leave the Q1 crown visible over the street.
-    for j,d in enumerate(range(2200,2570,34)):
-        tower(d,26,20,13,7.2+j%3,j%4)
-    # The tapered Q1 crown and slender mast stay fixed behind the foreshore.
-    tower(2590,36,25,23,124,1);at,h=site(k,2590,36)
-    for v in (-11.07,11.07):art.face([at(x,v,z) for x,z in ((-12,124),(12,124),(12,144),(-12,131))],(glass,glass,cream,glass))
-    for u,z in ((-12,131),(12,144)):
-        beam(art,at(u,-11,124),at(u,-11,z),.34,cream);beam(art,at(u,-11,z),at(u,11,z),.34,cream)
-    beam(art,at(-12,-11,131),at(12,-11,144),.33,cream)
-    art.tube(at(10,0,125),.64,.22,31,rail,yellow,10);art.tube(at(10,0,156),.22,.024,13,yellow,cream,8)
-    for j,d in enumerate(range(-20,13250,15)):
-        at,h=site(k,d)
-        for v in (-4.33,4.33):art.box(at(0,v,.02),(15,.22,.16),h,concrete)
-        art.box(at(0,-7.1,.05),(15,3.3,.11),h,concrete);art.box(at(0,7,.05),(15,4.9,.11),h,concrete)
-        art.box(at(0,0,.052),(4.2,.105,.014),h,cream)
-        if j%2==0:
-            for v,t,ht,w in ((-10.4,j%2+(j//2)%2,9.7+j%4,6.7),(-14.8,2+j%2,3.1+j%2,4.4)):
-                for phi in (.45,2.02):
-                    dx=w/2*math.cos(phi);dy=w/2*math.sin(phi);u=t/4
-                    picture(green,[at(x,v+y,z) for x,y,z in ((-dx,-dy,-.13),(dx,dy,-.13),(dx,dy,ht),(-dx,-dy,ht))],((u,0),(u+.25,0),(u+.25,1),(u,1)))
-        if j%5==0:
-            v=3.24;paint=lin((0x688696,0xC7C2AF,0xB75550,0x55746F)[j%4])
-            art.box(at(0,v,.28),(4,1.56,.63),h,paint);art.box(at(.04,v,.91),(2.12,1.42,.48),h,glass);art.box(at(.04,v,1.4),(1.91,1.34,.11),h,paint)
-            for x in (-1.28,1.28):
-                for side in (-1,1):art.box(at(x,v+side*.78,.13),(.54,.12,.41),h,slate)
-        if 12630<d<13110:
-            for v in (5.78,7.21):art.box(at(0,v,.177),(15,.085,.021),h,rail)
-            if j%3==0:
-                art.tube(at(0,9.3,.16),.093,.066,5.92,rail,rail,8)
-                beam(art,at(0,9.3,6.02),at(0,6.5,6.02),.044,slate);beam(art,at(0,6.5,6.02),at(45,6.5,6.02),.02,slate)
+    jewel(k, art)
+    q1(k, art)
+    promenade(k, art)
+    frontage(k, art, green)
     base,h=site(k,6662,-10.8)
     # Cavill Avenue meets the beachfront at an angle; its arch reads from the street.
     def at(u,v,w=0):return base(.34*u-.94*v,.94*u+.34*v,w)
@@ -132,7 +376,7 @@ def scenery(k):
         a=math.tau*j/64;b=math.tau*(j+1)/64;u=j%16/16;v=u+1/16
         if j//16%2:u,v=1-u,1-v
         def edge(t,z):return 6500+11200*math.cos(t),9300*math.sin(t),z
-        for z0,z1,t0,t1 in ((-1600,3300,0,1),(3300,21700,.999,1)):picture(rim,(edge(a,z0),edge(b,z0),edge(b,z1),edge(a,z1)),((u,t0),(v,t0),(v,t1),(u,t1)))
+        for z0,z1,t0,t1 in ((-2980,6520,0,1),(6520,21700,.999,1)):picture(rim,(edge(a,z0),edge(b,z0),edge(b,z1),edge(a,z1)),((u,t0),(v,t0),(v,t1),(u,t1)))
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':4.2,'terrain':{'sea':False},'land':{'mid':0xC1BA94},'sky':[0xDBD9CB,0xB8D4DE,0x8DBFDA,0x75B0D3,0x5C9CC8],'haze':0xBED1D1,'light':[0xFFE0B0,1.45],'fill':[0xCBDEE5,0xBDAA88],'sun_altitude':.46,'sun_azimuth':-.94}

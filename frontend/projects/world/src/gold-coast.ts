@@ -17,8 +17,8 @@ import {
 import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv, vec2 } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const views = [
-  [120, 156, 1, 3],
-  [2230, 2590, -36, 70],
+  [120, 166, -1, 2.24],
+  [2230, 2480, -14, 49],
   [4420, 4448, 76, -1],
   [6630, 6662, 11, 4.6],
   [9050, 9068, 25, 2.2],
@@ -33,7 +33,7 @@ export class GoldCoast {
     PacificRim: new MeshBasicMaterial({ side: DoubleSide, fog: false }),
     CavillArch: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42 }),
     GoldWash: new MeshBasicNodeMaterial({ side: DoubleSide }),
-    PatrolNotice: new MeshBasicMaterial({ side: DoubleSide }),
+    PatrolNotice: new MeshBasicNodeMaterial({ side: DoubleSide }),
     GoldSand: new MeshBasicNodeMaterial({ side: DoubleSide }),
     PacificSwell: new MeshBasicNodeMaterial({ side: DoubleSide }),
     EsplanadeRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
@@ -100,7 +100,12 @@ export class GoldCoast {
     ];
     const shore = maps[7]!;
     shore.wrapS = RepeatWrapping;
-    this.materials.PatrolNotice.map = maps[8]!;
+    // The placard occupies the unit square. The spare UV range carries
+    // solid enamel colours for backlit panels and Q1's white spandrels.
+    let sign = texture(maps[8]!).rgb;
+    for (const [i, tint] of [0xff5534, 0xfff7de, 0x00b4cb, 0xffcf21].entries())
+      sign = mix(sign, color(tint), smoothstep(1.25 + i, 1.75 + i, uv().x));
+    this.materials.PatrolNotice.colorNode = sign;
     const waveUV = uv().add(vec2(0, sin(this.time.add(uv().x.mul(0.43))).mul(0.033)));
     this.materials.GoldWash.colorNode = texture(shore, waveUV).rgb;
     this.materials.GoldBalconies.map = towers;
@@ -110,7 +115,11 @@ export class GoldCoast {
     sand.wrapS = sand.wrapT = road.wrapS = road.wrapT = RepeatWrapping;
     this.side.map = tram;
     this.side.map.flipY = true;
-    this.materials.EsplanadeRoad.colorNode = texture(road, positionWorld.xz.mul(0.16)).rgb;
+    this.materials.EsplanadeRoad.colorNode = mix(
+      texture(road, positionWorld.xz.mul(0.24)).rgb,
+      color(0x56616b),
+      0.48,
+    );
     const sandgrain = texture(sand, positionWorld.xz.mul(0.54)).rgb;
     this.materials.GoldSand.colorNode = mix(
       sandgrain,
@@ -235,10 +244,11 @@ export class GoldCoast {
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     for (const [at, to, lane, lift] of views) {
       const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
+      if (gap >= 68) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to + metres - at, lane, this.target);
-      const w = Math.min(1, (50 - gap) / 23);
+      const u = 1 - gap / 68;
+      const w = u * u * (3 - 2 * u);
       aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
     }
   }

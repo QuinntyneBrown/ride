@@ -25,3 +25,10 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“1 x 3 Min Lightning Lap” Route Details (Watopia)](https://zwiftinsider.com/route/1-x-3-min-lightning-lap/) (g0001) | © Zwift |
 | game-04.jpg | Zwift: [“Fine and Sandy” Route Details (Makuri Islands)](https://zwiftinsider.com/route/fine-and-sandy/) (g0046) | © Zwift |
 | game-05.jpg | Zwift: [“Coast Crusher” Route Details (Watopia)](https://zwiftinsider.com/route/coast-crusher/) (g0020) | © Zwift |
+
+## Street and skyline study
+
+The reconstruction uses original geometry and the existing local textures. The linked photographs informed colours, proportions and sightlines. The compressed itinerary adapts real buildings to a low rider camera.
+
+- [RCP foreshore works](https://www.rcp.net.au/projects/surfers-paradise-foreshore-redevelopment/), [ACO promenade detail](https://www.acoaus.com.au/drain/case-studies/surfers-paradise-foreshore.pdf) and [Gold Coast Urban Design Awards](https://architectureau.com/articles/gold-coast-urban-design-awards-2011/) show the promenade edge, linear drains, banded bollards, silver handrail and curved timber seats beneath pandanus. See also [Place Design Group’s foreshore photographs](https://worldlandscapearchitect.com/surfers-paradise-foreshore-redevelopment-surfers-paradise-australia-place-design-group/).
+- [Q1 façade details](https://www.networkarchitectural.com.au/projects/q1-tower-surfers-paradise/), [steel crown](https://orrcon.com.au/resources/case-studies/q1-tower-project/) and [the SkyPoint gallery](https://www.skypoint.com.au/q1-resort-spa) explain the white bands, curved glass and open sail seen in real-03 and real-05. [Jewel](https://www.dbi.com.au/project/jewel) inspired the faceted group near the opening.
