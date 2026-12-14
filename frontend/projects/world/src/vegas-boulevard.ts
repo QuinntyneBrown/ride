@@ -2,6 +2,9 @@ import { aimAtLandmark } from './road-view';
 import {
   AdditiveBlending,
   BoxGeometry,
+  Color,
+  Float32BufferAttribute,
+  SphereGeometry,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -28,8 +31,8 @@ const views = [
   [1860, 1954, -42, 26],
   [3840, 3890, -53, 14.2],
   [4780, 4899, 62, 28],
-  [6330, 6380, 37, 13],
-  [8810, 8950, 75, 48],
+  [6330, 6402, 21, 18.4],
+  [8810, 8950, 34, 42],
 ] as const;
 
 export class VegasBoulevard {
@@ -41,6 +44,8 @@ export class VegasBoulevard {
   private readonly jets: InstancedMesh;
   private readonly mist: InstancedMesh;
   private readonly reflections: InstancedMesh;
+  private readonly pods: InstancedMesh;
+  private readonly floors: InstancedMesh;
   private readonly rotor = new Group();
   private readonly wheelStand = new Group();
   private readonly fleet: Group[] = [];
@@ -252,35 +257,92 @@ export class VegasBoulevard {
     this.reflections.frustumCulled = false;
     anchor(3890, -60, basin);
     basin.add(this.jets, this.mist, this.reflections);
+    const gate = new Group();
+    anchor(8895.2, -9.56, gate);
+    const city = canvasTexture(1024, 324, (g) => {
+      g.textAlign = 'center';
+      g.fillStyle = '#fff7ec';
+      g.font = '700 54px Arial, sans-serif';
+      g.fillText('C I T Y   O F', 512, 75);
+      g.font = 'italic 900 217px Georgia, serif';
+      g.strokeStyle = '#b4095d';
+      g.lineJoin = 'round';
+      g.lineWidth = 22;
+      g.strokeText('Las Vegas', 512, 246, 925);
+      g.fillText('Las Vegas', 512, 246, 925);
+      for (const x of [196, 828]) {
+        g.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI) / 8;
+          const r = i % 2 === 0 ? 40 : 8;
+          g.lineTo(x + r * Math.sin(a), 58 + r * Math.cos(a));
+        }
+        g.closePath();
+        g.fill();
+      }
+    });
+    this.maps.push(city);
+    const gateGeo = new PlaneGeometry(18.71, 5.78);
+    const gatePaint = cut(city);
+    this.geometries.push(gateGeo);
+    this.paint.push(gatePaint);
+    const title = new Mesh(gateGeo, gatePaint);
+    title.position.y = 15.56;
+    gate.add(title);
     const wheel = this.wheelStand;
     anchor(8950, 75, wheel);
-    const hoop = new TorusGeometry(this.ringRadius, 0.48, 5, 96);
+    const hoop = new TorusGeometry(this.ringRadius, 0.69, 6, 112);
+    const colours = [];
+    const positions = hoop.getAttribute('position');
+    const tint = new Color();
+    for (let i = 0; i < positions.count; i++) {
+      const a = Math.atan2(positions.getY(i), positions.getX(i));
+      tint.setHSL(0.677 + 0.208 * Math.sin(a), 0.99, 0.59);
+      colours.push(tint.r, tint.g, tint.b);
+    }
+    hoop.setAttribute('color', new Float32BufferAttribute(colours, 3));
+    const glow = new MeshBasicMaterial({ vertexColors: true });
+    this.paint.push(glow);
     this.geometries.push(hoop);
-    this.rotor.add(new Mesh(hoop, mat(0xf2c7b3)));
+    this.rotor.add(new Mesh(hoop, glow));
     this.rotor.position.y = 53;
     wheel.add(this.rotor);
+    // Cabins stay level outside the rotating rim. Split wires converge
+    // onto opposite ends of the axle along the viewing direction.
     const spokes: BoxGeometry[] = [];
-    const cabins: BoxGeometry[] = [];
-    for (let i = 0; i < 28; i++) {
-      const a = (i * Math.PI) / 14;
-      const spoke = new BoxGeometry(0.13, this.ringRadius, 0.16);
-      spoke.translate(0, this.ringRadius * 0.5, 0);
-      spoke.rotateZ(a);
-      spokes.push(spoke);
-      const cabin = new BoxGeometry(2.5, 1.7, 2.05);
-      cabin.translate(0, this.ringRadius, 0);
-      cabin.rotateZ(a);
-      cabins.push(cabin);
+    const count = 28;
+    for (let i = 0; i < count; i++) {
+      const a = (i * Math.PI * 2) / count;
+      for (const side of [-1, 1]) {
+        const spoke = new BoxGeometry(0.113, Math.hypot(this.ringRadius, 5.1), 0.112);
+        spoke.rotateX(side * Math.atan2(5.1, this.ringRadius));
+        spoke.translate(0, this.ringRadius * 0.5, -side * 2.55);
+        spoke.rotateZ(a);
+        spokes.push(spoke);
+        const rack = new BoxGeometry(0.26, 3.8, 0.32);
+        rack.rotateZ(0.66 * side);
+        rack.translate(side * 1.17, this.ringRadius + 1.43, 0);
+        rack.rotateZ(a);
+        spokes.push(rack);
+      }
     }
-    const ss = mergeGeometries(spokes),
-      cc = mergeGeometries(cabins);
-    this.geometries.push(ss, cc);
-    for (const g of [...spokes, ...cabins]) g.dispose();
-    this.rotor.add(new Mesh(ss, steel), new Mesh(cc, mat(0xc57ccd)));
-    for (const s of [-1, 1]) {
-      const leg = bar(wheel, s * 8, 26, 0, 1.3, 55, 1.4, steel);
-      leg.rotation.z = s * 0.3;
-    }
+    const frame = mergeGeometries(spokes);
+    const globe = new SphereGeometry(1.91, 12, 8);
+    const floor = new CylinderGeometry(1.88, 1.83, 0.67, 12);
+    const hub = new CylinderGeometry(2.83, 2.83, 12, 14);
+    hub.rotateX(Math.PI / 2);
+    this.geometries.push(frame, globe, floor, hub);
+    for (const part of spokes) part.dispose();
+    this.rotor.add(new Mesh(frame, steel), new Mesh(hub, steel));
+    this.pods = new InstancedMesh(globe, mat(0x6791ef), count);
+    this.floors = new InstancedMesh(floor, mat(0xffeeda), count);
+    this.pods.frustumCulled = this.floors.frustumCulled = false;
+    wheel.add(this.pods, this.floors);
+    for (const side of [-1, 1])
+      for (const end of [-1, 1]) {
+        const leg = bar(wheel, side * 8.1, 26, end * 5, 1.5, 55.4, 1.62, steel);
+        leg.rotation.z = side * 0.3;
+      }
     for (const [i, map] of vehicles.entries()) {
       const dims = [
           [8.1, 1.48, 1.86],
@@ -307,6 +369,13 @@ export class VegasBoulevard {
       for (const x of [-0.61, 0.61]) {
         bar(g, x, h! * 0.42, l! * 0.46, 0.3, 0.13, 0.06, red);
         bar(g, x, h! * 0.42, -l! * 0.46, 0.3, 0.12, 0.06, gold);
+      }
+      if (i === 2) {
+        // A legible back to the coach when the rider is directly behind it.
+        bar(g, 0, 1.92, 4.07, 2.13, 1.03, 0.12, mat(0x252338));
+        bar(g, 0, 2.12, 4.16, 0.98, 0.12, 0.05, gold);
+        bar(g, 0, 0.48, 4.04, 2.29, 0.24, 0.13, steel);
+        for (const side of [-1, 1]) bar(g, side * 0.91, 0.9, 4.05, 0.19, 0.53, 0.08, red);
       }
       this.fleet.push(g);
       this.root.add(g);
@@ -348,7 +417,24 @@ export class VegasBoulevard {
       this.mist.instanceMatrix.needsUpdate = true;
     }
     this.rotor.rotation.z = t * 0.012;
-    this.poses.podHeight = 53 + this.ringRadius * Math.cos(this.rotor.rotation.z);
+    this.wheelStand.visible = metres > 8190;
+    if (this.wheelStand.visible) {
+      this.pose.scale.setScalar(1);
+      this.pose.rotation.set(0, 0, 0);
+      for (let i = 0; i < this.pods.count; i++) {
+        const a = this.rotor.rotation.z + (2 * Math.PI * i) / this.pods.count;
+        const radius = this.ringRadius + 2.7;
+        this.pose.position.set(-radius * Math.sin(a), 53 + radius * Math.cos(a), 0);
+        if (i === 0) this.poses.podHeight = this.pose.position.y;
+        this.pose.updateMatrix();
+        this.pods.setMatrixAt(i, this.pose.matrix);
+        this.pose.position.y -= 0.49;
+        this.pose.updateMatrix();
+        this.floors.setMatrixAt(i, this.pose.matrix);
+      }
+      this.pods.instanceMatrix.needsUpdate = true;
+      this.floors.instanceMatrix.needsUpdate = true;
+    }
     for (const [i, g] of this.fleet.entries()) {
       const at = [1860, 3840, 6330][i]!;
       g.visible = Math.abs(metres - at) < 480;
@@ -381,6 +467,8 @@ export class VegasBoulevard {
     this.jets.dispose();
     this.mist.dispose();
     this.reflections.dispose();
+    this.pods.dispose();
+    this.floors.dispose();
     this.welcome.dispose();
     for (const m of [
       ...this.maps,

@@ -39,7 +39,9 @@ test('the northbound boulevard frames its landmarks against the night sky', asyn
           welcome = 0,
           track = 0,
           fountain = 0,
-          balloon = 0;
+          balloon = 0,
+          violet = 0,
+          cyan = 0;
         for (let y = 0; y < 360; y++)
           for (let x = 0; x < 640; x++) {
             const i = (y * 640 + x) * 4;
@@ -55,8 +57,30 @@ test('the northbound boulevard frames its landmarks against the night sky', asyn
             if (x < 265 && y > 86 && y < 215 && r > 196 && g > 170 && b > 127 && r > b + 8)
               fountain++;
             if (x > 200 && y > 29 && y < 194 && b > 167 && b > r + 85 && b > g + 59) balloon++;
+            if (
+              x > 75 &&
+              x < 486 &&
+              y > 140 &&
+              y < 276 &&
+              r > 86 &&
+              b > 162 &&
+              b - g > 71 &&
+              b - r > 38
+            )
+              violet++;
+            if (
+              x > 116 &&
+              x < 527 &&
+              y > 39 &&
+              y < 275 &&
+              b > 187 &&
+              g > 165 &&
+              b - r > 80 &&
+              g - r > 48
+            )
+              cyan++;
           }
-        return { skyCap, welcome, track, fountain, balloon };
+        return { skyCap, welcome, track, fountain, balloon, violet, cyan };
       },
       (await race.chasePreview()).toString('base64'),
     );
@@ -70,4 +94,8 @@ test('the northbound boulevard frames its landmarks against the night sky', asyn
   expect.soft(lake.fountain, 'fountains and lanterns west of the road').toBeGreaterThan(750);
   const paris = await viewAt(4780);
   expect.soft(paris.balloon, 'blue balloon visible below the tower').toBeGreaterThan(320);
+  const canal = await viewAt(6330);
+  expect.soft(canal.violet, 'lit pedestrian deck under the crowd').toBeGreaterThan(160);
+  const finish = await viewAt(8810);
+  expect.soft(finish.cyan, 'illuminated arches and wheel').toBeGreaterThan(135);
 });
