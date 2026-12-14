@@ -3,14 +3,17 @@ import {
   BoxGeometry,
   Color,
   DoubleSide,
+  CylinderGeometry,
   Group,
   InstancedMesh,
+  IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MeshStandardMaterial,
   Object3D,
   RepeatWrapping,
+  PlaneGeometry,
   SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
@@ -37,11 +40,16 @@ import type { RiderBatch } from './rider-batch';
 const views = [
   [120, 155, 0, 3],
   [1190, 1210, -11.6, 3.5],
-  [2460, 2476, 8, 1.05],
-  [3730, 3750, 2.8, 1.45],
-  [4910, 4929, -11.8, 1.75],
+  [2460, 2474, 7.44, 1.49],
+  [3730, 3746, 2.1, 1.68],
+  [4910, 4928, -10.25, 1.9],
   [6350, 6377, -10.5, 3.48],
 ] as const;
+const sides = [-1, 1] as const;
+const complexions = [0xe9b490, 0x88513f, 0xba7553] as const;
+const shirts = [0x126399, 0xdc573f, 0x436460] as const;
+const nozzles = 13;
+const beads = 32;
 const scratch = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 export class MapleMorning {
   readonly root = new Group();
@@ -64,11 +72,23 @@ export class MapleMorning {
   };
   private readonly sphere = new SphereGeometry(1, 10, 6);
   private readonly box = new BoxGeometry();
+  private readonly roll = new CylinderGeometry(0.5, 0.5, 1, 12).rotateZ(Math.PI / 2);
   private readonly boxes = new Map<number, MeshBasicMaterial>();
   private readonly peoplePaint = new MeshStandardMaterial({ roughness: 0.86 });
   private readonly people = new InstancedMesh(this.sphere, this.peoplePaint, 100);
-  private readonly dropsPaint = new MeshBasicMaterial({ color: 0xc1d8d5 });
-  private readonly drops = new InstancedMesh(this.sphere, this.dropsPaint, 110);
+  private readonly plane = new PlaneGeometry();
+  private readonly contactPaint = new MeshBasicNodeMaterial({
+    color: 0x251f29,
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+  });
+  private readonly contacts = new InstancedMesh(this.plane, this.contactPaint, 4);
+  private readonly dropsPaint = new MeshBasicMaterial({ color: 0xfff9df, toneMapped: false });
+  private readonly drop = new IcosahedronGeometry(1);
+  private readonly drops = new InstancedMesh(this.drop, this.dropsPaint, nozzles * beads);
+  private release = 0;
+  private lastThrow = -1;
   private readonly actor = new Group();
   private readonly part = new Object3D();
   private readonly joint = new Vector3();
@@ -81,6 +101,9 @@ export class MapleMorning {
   private cyclist: RiderModel | null = null;
   private count = 0;
   private readonly poses = {
+    dropletHeight: null as number | null,
+    paperSpin: null as number | null,
+    pawStride: null as number | null,
     sprinklerAngle: null as number | null,
     paperHeight: null as number | null,
     neighbourWave: null as number | null,
@@ -155,12 +178,26 @@ export class MapleMorning {
       air,
     );
     const leaf = uv().x.mul(4).fract();
+    // Break up the straight edges of the tree atlas as its branches
+    // approach the outside of each crown.
+    const margin = leaf
+      .sub(0.5)
+      .abs()
+      .add(sin(uv().y.mul(62)).mul(0.017))
+      .add(sin(uv().y.mul(141)).mul(0.012));
     this.materials.MapleCanopy.opacityNode = foliage.a
       .mul(edge)
       .mul(smoothstep(2, 4.9, view.length()))
-      .mul(smoothstep(0.006, 0.03, leaf))
-      .mul(smoothstep(0.97, 0.994, leaf).oneMinus())
-      .mul(smoothstep(0.676, 0.793, uv().y).oneMinus());
+      .mul(smoothstep(0.422, 0.488, margin).oneMinus())
+      .mul(
+        smoothstep(
+          0.62,
+          0.77,
+          uv()
+            .y.add(sin(leaf.mul(27)).mul(0.035))
+            .add(sin(leaf.mul(57)).mul(0.015)),
+        ).oneMinus(),
+      );
     this.materials.AvenueSigns.map = signs;
     road.wrapS = road.wrapT = grass.wrapS = grass.wrapT = RepeatWrapping;
     // Branch gaps share a single projected pattern on the road, lawn,
@@ -214,17 +251,36 @@ export class MapleMorning {
       air,
     );
     this.drops.frustumCulled = this.people.frustumCulled = false;
+    this.contacts.frustumCulled = false;
+    this.contactPaint.opacityNode = smoothstep(0.095, 0.5, uv().sub(0.5).length())
+      .oneMinus()
+      .mul(0.54);
     this.actor.add(this.part);
-    this.root.add(this.people, this.drops, this.paper, this.bag);
-    this.block(this.paper, 0, 0, 0, 0.36, 0.078, 0.097, 0xe9e4d3);
-    this.block(this.paper, 0, 0, 0, 0.041, 0.083, 0.105, 0x8a5850);
-    this.block(this.bag, 0, 0, 0, 0.46, 0.27, 0.23, 0x72634c);
+    this.root.add(this.contacts, this.people, this.drops, this.paper, this.bag);
+    this.block(this.paper, 0, 0, 0, 0.493, 0.148, 0.148, 0xfffee9);
+    this.block(this.paper, 0, 0, 0, 0.499, 0.086, 0.086, 0x564840);
+    this.block(this.paper, 0, 0, 0, 0.115, 0.16, 0.16, 0xec2514);
+    this.block(this.bag, 0, 0, 0, 0.486, 0.284, 0.265, 0xe0c599);
+    this.block(this.bag, 0, 0.12, 0, 0.495, 0.051, 0.291, 0x9e3b24);
+    for (const sign of sides) {
+      this.block(this.bag, sign * 0.155, 0, 0.14, 0.04, 0.281, 0.021, 0x7c4a38);
+      this.block(this.bag, sign * 0.12, -0.202, 0, 0.018, 0.141, 0.187, 0x343035);
+    }
     for (let i = 0; i < 4; i++)
-      this.block(this.bag, -0.16 + i * 0.106, 0.16, 0, 0.075, 0.14, 0.155, 0xe7e1cd);
+      this.block(
+        this.bag,
+        -0.16 + i * 0.114,
+        0.137 + 0.029 * (i % 3),
+        0,
+        0.094,
+        0.235,
+        0.147,
+        0xfff9ee,
+      );
     this.update(0, 0);
   }
   addDelivery(kit: CourseCyclistKit, batch: RiderBatch) {
-    const cyclist = kit.make(new Color(0x719287), 47, true, 0.52);
+    const cyclist = kit.make(new Color(0x145c73), 47, true, 0.52);
     this.cyclist = cyclist;
     this.root.add(cyclist.group);
     batch.add(cyclist);
@@ -241,10 +297,10 @@ export class MapleMorning {
   ) {
     let paint = this.boxes.get(c);
     if (!paint) {
-      paint = new MeshBasicMaterial({ color: c });
+      paint = new MeshBasicMaterial({ color: c, toneMapped: false });
       this.boxes.set(c, paint);
     }
-    const m = new Mesh(this.box, paint);
+    const m = new Mesh(parent === this.paper ? this.roll : this.box, paint);
     m.position.set(x, y, z);
     m.scale.set(w, h, d);
     parent.add(m);
@@ -283,96 +339,234 @@ export class MapleMorning {
     this.part.scale.set(r, len * 0.52, r);
     this.draw(c);
   }
-  private resident(i: number, phase: number) {
-    const skin = [0xdbab90, 0xb68871, 0x996f59][i]!,
-      shirt = [0x976955, 0x698e8a, 0x697998][i]!;
-    const stride = i === 0 ? 0 : Math.sin(phase) * 0.25;
-    for (const side of [-1, 1]) {
-      this.limb(0.11 * side, 0.8, 0, 0.13 * side, 0.16, stride * side, 0.09, 0x415564);
-      this.oval(0.13 * side, 0.09, stride * side - 0.048, 0.094, 0.076, 0.15, 0x544f4a);
-    }
-    this.oval(0, 1.12, 0, 0.233, 0.37, 0.175, shirt);
-    this.oval(0, 1.65, 0, 0.145, 0.18, 0.14, skin);
-    this.oval(0, 1.79, 0.016, 0.147, 0.079, 0.145, 0x58473d);
-    this.limb(-0.18, 1.4, 0, -0.27, 1.14, -0.06, 0.072, shirt);
-    this.limb(-0.27, 1.14, -0.06, -0.21, 1.22, -0.23, 0.054, skin);
-    if (i === 0) {
-      this.oval(-0.21, 1.28, -0.25, 0.073, 0.084, 0.071, 0xddd6b9);
-      const wave = 0.17 * Math.sin(phase);
-      this.limb(0.18, 1.41, 0, 0.35, 1.46, -0.08, 0.075, shirt);
-      this.limb(0.35, 1.46, -0.08, 0.39 + wave, 1.74, -0.1, 0.06, skin);
-      this.poses.neighbourWave = wave;
-    } else this.limb(0.18, 1.41, 0, 0.28, 1.15, stride * 0.8, 0.075, shirt);
+  // Soft contact shadows under feet and wheels follow the actor rather
+  // than a fixed place on the route.
+  private shade(x: number, z: number, width: number, length: number) {
+    this.part.position.set(x, 0.026, z);
+    this.part.rotation.set(-Math.PI / 2, 0, 0);
+    this.part.scale.set(width, length, 1);
+    this.part.updateWorldMatrix(false, false);
+    this.contacts.setMatrixAt(this.contacts.count++, this.part.matrixWorld);
   }
+
+  private resident(i: 0 | 1 | 2, phase: number) {
+    const skin = complexions[i];
+    const shirt = shirts[i];
+    const run = i === 1,
+      reach = run ? 0.348 : 0.238;
+    const stride = i === 0 ? 0 : Math.sin(phase);
+    const bob = i === 0 ? 0 : stride * stride * (run ? 0.058 : 0.032);
+    const hip = 0.866 + bob;
+    for (const side of sides) {
+      const foot = side * stride * reach,
+        x = 0.113 * side;
+      const lift = i === 0 ? 0 : Math.max(0, side * Math.cos(phase)) * (run ? 0.255 : 0.102);
+      const knee = foot * 0.57 - 0.076 - lift * 0.69;
+      this.limb(x, hip, 0, x, 0.5 + lift * 0.38, knee, 0.101, 0x404c64);
+      this.limb(x, 0.5 + lift * 0.38, knee, x, 0.138 + lift, foot, 0.077, run ? skin : 0x3d4f65);
+      this.oval(x, 0.087 + lift, foot - 0.052, 0.097, 0.077, 0.161, run ? 0xf4eece : 0x553e35);
+    }
+    this.oval(0, hip + 0.028, 0, 0.208, 0.155, 0.172, 0x354453);
+    this.oval(0, hip + 0.304, run ? -0.062 : 0, 0.243, 0.358, 0.18, shirt);
+    const z = run ? -0.135 : -0.052;
+    this.oval(0, hip + 0.624, z, 0.082, 0.122, 0.085, skin);
+    this.oval(0, hip + 0.779, z, 0.132, 0.176, 0.139, skin);
+    this.oval(0, hip + 0.886, z + 0.019, 0.146, 0.081, 0.149, i === 0 ? 0xb8a494 : 0x392b25);
+    this.oval(0, hip + 0.758, z - 0.124, 0.034, 0.048, 0.044, skin);
+    if (i === 0) {
+      // A porcelain cup in one hand, a wave above the railing in the other.
+      this.limb(-0.194, 1.4, 0, -0.299, 1.14, -0.066, 0.081, shirt);
+      this.limb(-0.299, 1.14, -0.066, -0.216, 1.24, -0.247, 0.064, skin);
+      this.oval(-0.216, 1.3, -0.25, 0.081, 0.118, 0.081, 0xfff2ce);
+      this.oval(-0.216, 1.397, -0.25, 0.068, 0.011, 0.067, 0x61402c);
+      const wave = 0.198 * Math.sin(phase);
+      this.limb(0.182, 1.41, 0, 0.367, 1.47, -0.08, 0.079, shirt);
+      this.limb(0.367, 1.47, -0.08, 0.552 + wave, 1.77, -0.133, 0.068, skin);
+      this.oval(0.552 + wave, 1.796, -0.143, 0.072, 0.109, 0.057, skin);
+      this.poses.neighbourWave = wave;
+      return;
+    }
+    if (run) {
+      this.oval(0, hip + 0.89, z - 0.089, 0.161, 0.031, 0.193, 0xd88132);
+      this.oval(0, hip + 0.779, z + 0.179, 0.082, 0.138, 0.131, 0x38231d);
+    }
+    for (const side of sides) {
+      const swing = !run && side === 1 ? 0 : -stride * side * reach * 0.76;
+      const elbow = 0.296 * side;
+      this.limb(0.191 * side, hip + 0.534, z, elbow, hip + 0.26, swing, 0.075, shirt);
+      this.limb(
+        elbow,
+        hip + 0.26,
+        swing,
+        elbow,
+        hip + (run ? 0.352 : 0.218),
+        swing - 0.246,
+        0.061,
+        skin,
+      );
+      this.oval(elbow, hip + (run ? 0.352 : 0.218), swing - 0.246, 0.06, 0.072, 0.06, skin);
+    }
+  }
+
+  private terrier(phase: number) {
+    const coat = 0xd68b4c,
+      pale = 0xffebd6;
+    const bob = 0.026 * Math.sin(phase * 2);
+    // The diagonally opposite paws rise together during a trot.
+    const stride = 0.155 * Math.sin(phase);
+    for (const leg of sides)
+      for (const side of sides) {
+        const x = 0.518 + 0.093 * side,
+          z = -1.073 + leg * 0.247;
+        const reach = stride * leg * side;
+        const rise = 0.079 * Math.max(0, side * leg * Math.cos(phase));
+        this.limb(x, 0.376 + bob, z, x, 0.078 + rise, z + reach, 0.055, coat);
+        this.oval(x, 0.061 + rise, z + reach - 0.023, 0.055, 0.056, 0.089, pale);
+      }
+    this.poses.pawStride = stride;
+    this.oval(0.518, 0.438 + bob, -1.084, 0.174, 0.185, 0.426, coat);
+    this.oval(0.518, 0.508 + bob, -1.325, 0.173, 0.204, 0.154, pale);
+    this.oval(0.518, 0.615 + bob, -1.374, 0.169, 0.069, 0.137, 0xf23b21);
+    this.oval(0.518, 0.735 + bob, -1.424, 0.174, 0.177, 0.18, coat);
+    this.oval(0.518, 0.684 + bob, -1.553, 0.117, 0.077, 0.134, pale);
+    this.oval(0.518, 0.693 + bob, -1.676, 0.06, 0.039, 0.042, 0x352b26);
+    for (const side of sides) {
+      this.oval(0.518 + 0.159 * side, 0.751 + bob, -1.395, 0.054, 0.119, 0.096, 0x6a3e2f);
+      this.oval(0.518 + 0.078 * side, 0.777 + bob, -1.579, 0.023, 0.028, 0.021, 0x221c19);
+    }
+    const tail = 0.51 + stride * 0.63;
+    this.limb(0.518, 0.477 + bob, -0.729, tail, 0.658 + bob, -0.474, 0.055, coat);
+    this.limb(tail, 0.658 + bob, -0.474, tail, 0.807 + bob, -0.509, 0.053, pale);
+    // Let the leash bow downwards between the wrist and the collar.
+    this.limb(0.296, 1.11, -0.246, 0.43, 0.697, -0.778, 0.022, 0xef371c);
+    this.limb(0.43, 0.697, -0.778, 0.518, 0.642 + bob, -1.346, 0.022, 0xef371c);
+  }
+
   update(metres: number, t: number) {
+    this.contacts.count = 0;
     this.count = 0;
     this.poses.sprinklerAngle = this.poses.paperHeight = this.poses.neighbourWave = null;
+    this.poses.dropletHeight = this.poses.paperSpin = this.poses.pawStride = null;
     this.drops.visible = Math.abs(metres - 2460) < 125;
-    if (this.drops.visible) {
-      const p = this.course.place(2474, 8.0, this.point),
-        angle = 0.99 * Math.sin(t * 1.22);
-      this.poses.sprinklerAngle = angle;
-      for (let i = 0; i < 110; i++) {
-        const jet = Math.floor(i / 22),
-          u = ((i % 22) / 22 + t * 1.32) % 1,
-          a = p.heading + angle + jet * 0.16;
-        this.part.position.set(
-          p.x + Math.cos(a) * u * 3.6,
-          p.y + 0.12 + 4.8 * u * (1 - u),
-          p.z + Math.sin(a) * u * 3.6,
-        );
-        this.part.rotation.set(0, a, 0);
-        this.part.scale.set(0.027, 0.043, 0.027);
-        this.part.updateMatrix();
-        this.drops.setMatrixAt(i, this.part.matrix);
-      }
-      this.drops.instanceMatrix.needsUpdate = true;
-    }
+    if (this.drops.visible) this.sprinkle(t);
     const delivery = Math.abs(metres - 3730) < 140;
     this.paper.visible = this.bag.visible = delivery;
     if (this.cyclist) this.cyclist.group.visible = delivery;
-    if (delivery && this.cyclist) {
-      const along = metres + 11 + 2 * Math.sin(t * 0.24),
-        p = this.course.place(along, 2.55, this.point);
-      this.cyclist.group.position.set(p.x, p.y, p.z);
-      this.cyclist.group.rotation.set(p.pitch, p.heading, 0, 'YXZ');
-      this.cyclist.pose(t * 7.85, 0.15);
-      const basket = this.course.place(along - 0.57, 2.55, this.target);
-      this.bag.position.set(basket.x, basket.y + 0.89, basket.z);
-      this.bag.rotation.y = p.heading;
-      const u = Math.min(1, ((t * 0.38) % 1) * 1.48),
-        q = this.course.place(along + 1.2 * u, 2.55 + u * 6.8, this.target);
-      this.paper.position.set(q.x, q.y + 1.35 * (1 - u) + 4.3 * u * (1 - u) + 0.08, q.z);
-      this.paper.rotation.set(u * 4.8, p.heading + 0.41, u * 5.8);
-      this.poses.paperHeight = this.paper.position.y;
-    }
-    this.people.visible = Math.abs(metres - 4910) < 140;
-    if (this.people.visible) {
-      this.locate(4923, -12.0, 0.45, -1.49);
+    if (delivery && this.cyclist) this.deliver(metres, t, this.cyclist);
+    else this.lastThrow = -1;
+    if (Math.abs(metres - 4910) < 140) {
+      this.locate(4925.72, -11.49, 0.624, -1.86);
+      this.shade(0, 0, 0.91, 0.95);
       this.resident(0, t * 2.24);
-      this.locate(4935 + 3 * Math.sin(t * 0.27), 6.88, 0.14, 0);
-      this.resident(1, t * 5.8);
-      this.locate(4943 + 1.9 * Math.sin(t * 0.23), -6.9, 0.14, 0.14);
-      this.resident(2, t * 2.7);
-      this.oval(0.68, 0.42, -0.65, 0.18, 0.22, 0.39, 0x957659);
-      this.oval(0.68, 0.66, -0.94, 0.14, 0.16, 0.18, 0x8c6d50);
-      for (const v of [-0.8, -0.47])
-        for (const s of [-0.12, 0.12])
-          this.limb(
-            0.68 + s,
-            0.34,
-            v,
-            0.68 + s,
-            0.045,
-            v + 0.035 * Math.sin(t * 2.9),
-            0.046,
-            0x816349,
-          );
-      this.limb(0.21, 1.13, -0.1, 0.68, 0.61, -0.85, 0.012, 0x6d5845);
+      // The phase advances in proportion to distance on each sidewalk.
+      // Turn beside the driveways before heading back down the block.
+      const run = (t - 30) * 0.179,
+        walk = (t - 30) * 0.123;
+      const jog = 14 * Math.sin(run),
+        stroll = 9 * Math.sin(walk);
+      this.locate(4927.32 - jog, 6.88, 0.15, Math.atan2(0.125, -Math.cos(run)));
+      this.shade(0, 0, 0.91, 1.48);
+      this.resident(1, jog * 3.57);
+      this.locate(4915.07 + stroll, -6.94, 0.15, Math.atan2(0.125, Math.cos(walk)));
+      this.shade(0, 0, 0.93, 1.37);
+      this.shade(0.518, -1.07, 0.78, 1.65);
+      this.resident(2, stroll * 4.32);
+      this.terrier(stroll * 7.36);
+    }
+    this.contacts.visible = this.contacts.count > 0;
+    if (this.contacts.visible) this.contacts.instanceMatrix.needsUpdate = true;
+    this.people.visible = this.count > 0;
+    if (this.people.visible) {
       this.people.count = this.count;
       this.people.instanceMatrix.needsUpdate = true;
       if (this.people.instanceColor) this.people.instanceColor.needsUpdate = true;
     }
+  }
+  private sprinkle(t: number) {
+    // Set the sprinkler on the grass immediately behind the path. All
+    // streams start on the same oscillating bar. A drop keeps the angle
+    // the bar had when it left the nozzle.
+    this.locate(2468.266, 8.57, 0.102, -0.2);
+    this.shade(0, 0, 0.85, 0.81);
+    const angle = Math.sin(t * 1.42) * 0.71;
+    this.poses.sprinklerAngle = angle;
+    for (const side of sides) {
+      this.limb(-0.25, 0.054, 0.244 * side, 0.25, 0.054, 0.244 * side, 0.055, 0xfdb929);
+      this.limb(0, 0.06, 0.24 * side, 0, 0.164, 0.232 * side, 0.068, 0x2d414a);
+    }
+    this.limb(0, 0.155, -0.239, 0, 0.155, 0.239, 0.051, 0x37a7af);
+    let x = 0,
+      z = 0.24;
+    for (let i = 1; i <= 28; i++) {
+      const a = i / 28,
+        b = 1.2 * Math.sin(a * 11.4);
+      const nx = 3.812 * a + 0.48 * Math.sin(a * 6.1),
+        nz = 0.24 + b + 0.39 * Math.sin(17 * a);
+      this.limb(x, 0.031, z, nx, 0.031, nz, 0.037, 0x157957);
+      x = nx;
+      z = nz;
+    }
+    const p = this.actor.position,
+      yaw = this.actor.rotation.y;
+    const cs = Math.cos(yaw),
+      sn = Math.sin(yaw);
+    const g = 9.81;
+    for (let jet = 0; jet < nozzles; jet++) {
+      const nozzle = (jet - 6) / 6;
+      const vy = 6.7 - 0.96 * nozzle * nozzle;
+      const duration = (vy + Math.sqrt(vy * vy + 2 * g * 0.186)) / g;
+      for (let i = 0; i < beads; i++) {
+        const u = ((i + ((jet * 7) % 5) * 0.21) / beads + t / duration) % 1;
+        const age = u * duration,
+          tilt = 0.71 * Math.sin(1.42 * (t - age));
+        const vx = Math.sin(tilt) * 3.9;
+        const vz = nozzle * 2.65;
+        const drift = u * u * 0.084 * Math.cos(i * 3.05 + jet * 5.56);
+        const dx = vx * age + drift,
+          dz = nozzle * 0.21 + vz * age + 0.47 * drift;
+        const py = p.y + 0.189 + age * (vy - g * age * 0.5);
+        this.part.position.set(p.x + cs * dx + sn * dz, py, p.z + cs * dz - sn * dx);
+        this.joint.set(cs * vx + sn * vz, vy - g * age, cs * vz - sn * vx);
+        this.part.quaternion.setFromUnitVectors(this.up, this.joint.normalize());
+        // The lit streaks near the nozzle break into round beads.
+        const width = 0.021 + (0.007 * (i % 4)) / 3;
+        this.part.scale.set(width, 0.034 + 0.109 * (1 - u) * (1 - u), width);
+        this.part.updateMatrix();
+        this.drops.setMatrixAt(jet * beads + i, this.part.matrix);
+        if (jet === 6 && i === 0) this.poses.dropletHeight = py;
+      }
+    }
+    this.drops.instanceMatrix.needsUpdate = true;
+  }
+
+  private deliver(metres: number, t: number, cyclist: RiderModel) {
+    const along = metres + 3.91 + 1.12 * Math.sin(t * 0.36);
+    const lane = 2.478;
+    this.locate(along, lane, 0.042, 0);
+    this.shade(0, 0, 0.84, 2.19);
+    const p = this.course.pavedPlace(along, lane, this.point);
+    cyclist.group.position.set(p.x, p.y, p.z);
+    cyclist.group.rotation.set(p.pitch, p.heading, 0, 'YXZ');
+    cyclist.pose(t * 7.85, 0.15);
+    const basket = this.course.place(along - 0.579, lane, this.target);
+    this.bag.position.set(basket.x, basket.y + 0.855, basket.z);
+    this.bag.rotation.set(p.pitch, p.heading, 0, 'YXZ');
+
+    // The newspaper leaves the rack in the direction of travel. Once it
+    // touches down, keep it on the lawn while the bicycle carries on.
+    const cycle = (t + 0.567) / 2.5;
+    const turn = Math.floor(cycle);
+    const u = Math.min(1, (cycle - turn) * 2);
+    if (t === 0 || this.lastThrow !== turn || Math.abs(along - this.release) > 60) {
+      this.lastThrow = turn;
+      this.release = along - 0.579;
+    }
+    const q = this.course.place(this.release + 6.28 * u, lane + u * 6.75, this.target);
+    const height = 1.15 * (1 - u) + 7.67 * u * (1 - u) + 0.181 * u;
+    this.paper.position.set(q.x, q.y + height, q.z);
+    this.paper.rotation.set(u * Math.PI * 2, q.heading + u * 0.54, u * Math.PI * 3);
+    this.poses.paperHeight = this.paper.position.y;
+    this.poses.paperSpin = this.paper.rotation.z;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
     for (const [at, to, lane, lift] of views) {
@@ -391,10 +585,15 @@ export class MapleMorning {
     this.root.clear();
     this.people.dispose();
     this.drops.dispose();
+    this.contacts.dispose();
     if (this.cyclist) for (const item of this.cyclist.owned) item.dispose();
     for (const m of [
       this.sphere,
+      this.plane,
+      this.contactPaint,
+      this.drop,
       this.box,
+      this.roll,
       this.peoplePaint,
       this.dropsPaint,
       ...this.boxes.values(),

@@ -8,8 +8,11 @@ test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(suburbiaCourseMap, [
     ['Suburban lawn sprinkler', 2460, 'sprinklerAngle'],
+    ['Suburban sprinkler drops', 2460, 'dropletHeight'],
     ['Suburban newspaper delivery', 3730, 'paperHeight'],
+    ['Suburban paper spin', 3730, 'paperSpin'],
     ['Suburban porch neighbour', 4910, 'neighbourWave'],
+    ['Suburban terrier', 4910, 'pawStride'],
   ]),
 );
 
