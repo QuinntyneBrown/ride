@@ -42,7 +42,11 @@ def ground(d, v):
     if v < 0:
         distance = min(abs(d - m) for m in (133, 2324, 5400, 8008, 9880))
         rise *= 1 - .96 * (1 - smooth(8, 20, distance)) * (1 - smooth(9, 17, -v))
-    return elevation(d) - .105 + rise + min(.9, edge / 14) * undulation * (1 + min(edge, 116) * .054)
+    z = elevation(d) - .105 + rise + min(.9, edge / 14) * undulation * (1 + min(edge, 116) * .054)
+    # Ease into the museum terrace and the foot of the fire lookout.
+    pad = 11937 if v > 0 else 11959
+    level = smooth(4,8,abs(v)) * (1 - smooth(17,32,abs(v))) * (1 - smooth(24,41,abs(d-pad)))
+    return z*(1-level) + (elevation(pad)-.14)*level
 
 
 def surface(road, d, v):
@@ -72,7 +76,14 @@ def land(r, col, theme, bc):
                 # Carry real road distance and absolute verge offset to the soil material.
                 # Blender's glTF export inverts V.
                 u, v = 1-abs(offsets[j]), 1-abs(offsets[j+1])
-                picture(m, (last[j],row[j],row[j+1],last[j+1]), ((previous,u),(d,u),(d,v),(previous,v)))
+                pts = (last[j],row[j],row[j+1],last[j+1])
+                uv = ((previous,u),(d,u),(d,v),(previous,v))
+                picture(m, pts, uv)
+                # Independently compressed chunks may round their shared vertices
+                # differently. Overlap below the bank at each possible join.
+                gap = (d + bc.LEAD_IN) % bc.CHUNK
+                if 5 <= abs(offsets[j]) <= 42 and min(gap,bc.CHUNK-gap) < 28:
+                    picture(m, [(x,y,z-.24) for x,y,z in pts], uv)
         last, previous = row, d
     return m.build(col), lambda x,y: elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.105
 
@@ -254,6 +265,8 @@ def markers(k, art):
 
 def guard(k, art, d, index):
     """Short timber barriers at pullouts and a steel W rail around the wooded bends."""
+    if 11910 < d < 11995:
+        return
     steel = 1770 < d < 3440
     if not (d < 315 or 2150 < d < 2500 or
             (math.cos(d/125) > .45 and min(abs(d-c) for c in (4770,6950,9420)) > 125)):
@@ -270,6 +283,195 @@ def guard(k, art, d, index):
         art.box(at(-.063,4.49,1.03),(.028,.10,.26),h,lin(0xffa21d))
 
 
+def golden_gate(k, art):
+    """Two stepped portals, trussed deck and parallel cables emerging from the fog."""
+    at, h = site(k,6950)
+    yaw = h + .303
+    red, shadow, edge = map(lin, (0xf54b26,0x9d301e,0xff7741))
+    concrete = lin(0xa9a6a0)
+
+    def span(u,v,z):
+        return at(58 + u*.954 - v*.298, 280 + u*.298 + v*.954, z)
+
+    art.box(span(90,0,-14.5),(290,10,1.5),yaw,shadow)
+    for u in (0,180):
+        art.box(span(u,0,-54),(12,21,23),yaw,concrete)
+        art.box(span(u,0,-31),(10,20,2),yaw,lin(0xe2d9c2))
+        for side in (-1,1):
+            v = 6.7*side
+            for z, top, width in ((-29,-10,5),(-10,20,4.3),(20,46,3.7),(46,49,2.9)):
+                art.box(span(u,v,z),(width,width*.89,top-z),yaw,red)
+                for rib in (-1,1):
+                    art.box(span(u+rib*width*.35,v-width*.44,z),(.46,.68,top-z),yaw,edge)
+            art.box(span(u,v,48.9),(3.2,2.8,.72),yaw,shadow)
+        for height in (-19,4,19,33,44):
+            art.box(span(u,0,height),(3.1,12,2.7),yaw,red)
+            art.box(span(u,0,height-.21),(3.2,11.8,.43),yaw,shadow)
+            for side in (-1,1):
+                beam(art,span(u,side*5,height-2),span(u,side*2,height+.7),.96,red)
+
+    def cable(u):
+        if 0 <= u <= 180:
+            return -7 + 55*((u-90)/90)**2
+        return 48 - .93 * max(-u, u-180)
+
+    for v in (-5.4,5.4):
+        beam(art,span(-55,v,-16.7),span(235,v,-16.7),.59,red)
+        for u in range(-55,235,5):
+            beam(art,span(u,v,cable(u)),span(u+5,v,cable(u+5)),.92,red)
+            beam(art,span(u,v,-13),span(u,v,cable(u)),.29,shadow)
+            beam(art,span(u,v,-14),span(u+2.5,v,-16.7),.49,red)
+            beam(art,span(u+2.5,v,-16.7),span(u+5,v,-14),.49,red)
+
+    # Distant skyline beyond the north portal. Leave air around the spire and rounded crown.
+    water = pictured(k,'GateWater')
+    picture(water,[at(u,v,-49) for u,v in ((-250,6),(410,6),(410,753),(-250,753))],
+            ((0,0),(1,0),(1,1),(0,1)))
+    for i in range(17):
+        crag(art,k.rng,at(-99+i*16,438,-55),43,24+i%3,lin(0x637780),lin(0x8fa1ac),i*.7)
+    for i in range(51):
+        u = -79 + i * 4.9
+        v = k.rng.uniform(426,517)
+        tint = lin(k.rng.choice((0x89a3b1,0xacb6b9,0x899baa,0x718b9c)))
+        art.box(at(u,v,-50),(k.rng.uniform(6,14),12,42+k.rng.uniform(2,20)),h,tint)
+        if i%4 == 0:
+            art.box(at(u,v,-2),(4.7,6,12),h,lin(0xafbbc0))
+        for n in range(12):
+            art.box(at(u,v-6,-29+n*2.2),(4.2,.26,.52),h,lin(0xd5e0de))
+    art.tube(at(49,470,-36),14,1,77,lin(0x7893ad),lin(0xf5ebe1),4)
+    art.tube(at(85,476,-34),10,9,69,lin(0x62869b),lin(0xc1d1db),12)
+    art.tube(at(85,476,35),9,5,9,lin(0xc1d1db),lin(0xecf1f2),12,cap=lin(0xd3dfdf))
+    for i in range(12):
+        u = (-68 if i < 6 else 237) + 7*(i%6-3)
+        crag(art,k.rng,span(u,3,-46),33,25+i%4*4,lin(0x74808a),lin(0x95a68c),i)
+
+
+def gardner_lookout(k, art):
+    """A rock staircase approaches the stone base and a gallery wraps the glazed cabin."""
+    at, h = site(k,11959,-15.3)
+    shade, stone, light, frame, glass, iron = map(lin,
+        (0x4f4c47,0x9f9582,0xd4cdbd,0xf5e1bc,0x417480,0x333d3f))
+    for i in range(51):
+        angle = i * 2.4
+        radius = 2 + .121*i
+        u,v = radius*math.cos(angle), radius*math.sin(angle)
+        top = k.rng.uniform(6.5,8.1) - .078*radius**2
+        crag(art,k.rng,at(u,v,-.75),3.7,top+1.5,shade,light if i%3 else stone,angle)
+    art.box(at(0,0,2),(5.2,5.2,8),h,shade)
+    for j in range(9):
+        z = 5.35+j*.525
+        width = 6.2-j*.08
+        for n in range(7):
+            offset = width*(n-3)/7 + (.11 if j%2 else -.11)
+            for u,v,w,s in ((-width/2,offset,.31,width/7-.032),(offset,width/2,width/7-.032,.31)):
+                tint = k.rng.choice((light,stone,stone,lin(0x7f8078)))
+                art.box(at(u,v,z),(w,s,.5),h,tint)
+    art.box(at(-3.18,0,6.51),(.3,1.44,2.63),h,frame)
+    art.box(at(-3.35,0,6.48),(.11,1.12,2.48),h,iron)
+    for j in range(20):
+        art.box(at(-3.8-j*.41,0,-1),(.46,2.07,7.66-j*.312),h,stone if j%2 else light)
+    for sign in (-1,1):
+        for n in range(0,20,4):
+            art.box(at(-3.8-n*.41,sign*.96,6.3-n*.312),(.09,.09,1.39),h,iron)
+        beam(art,at(-3.8,sign*.96,7.66),at(-11.56,sign*.96,1.72),.105,iron)
+
+    art.box(at(0,0,9.99),(8.7,8.7,.39),h,lin(0x75503c))
+    art.box(at(0,0,10.38),(6,6,.69),h,frame)
+    art.box(at(0,0,11.07),(5.89,5.89,1.9),h,glass)
+    for side in (-1,1):
+        for n in range(-3,4):
+            for u,v in ((n,3*side),(side*3,n)):
+                art.box(at(u,v,10.93),(.124,.124,2.04),h,iron)
+        for n in range(-4,5):
+            for u,v in ((n*1.05,4.2*side),(4.2*side,n*1.05)):
+                art.box(at(u,v,10.37),(.085,.085,1.12),h,frame)
+        for z in (10.77,11.48):
+            beam(art,at(-4.26,4.2*side,z),at(4.26,4.2*side,z),.11,frame)
+            beam(art,at(4.2*side,-4.26,z),at(4.2*side,4.26,z),.11,frame)
+        for n in (-2,2):
+            beam(art,at(-2,n,7.7),at(-4.18,n,10),.22,iron)
+            beam(art,at(n,2,7.7),at(n,4.18,10),.22,iron)
+
+    art.box(at(0,0,12.88),(6.17,6.17,.52),h,frame)
+    art.box(at(0,0,12.97),(7.56,7.56,.43),h,lin(0xba452c))
+    art.face([at(u,v,12.97) for u,v in ((-3.78,-3.78),(-3.78,3.78),(3.78,3.78),(3.78,-3.78))],
+             (lin(0x6a3722),)*4)
+    corners = [at(u,v,13.4) for u,v in ((-3.8,-3.8),(3.8,-3.8),(3.8,3.8),(-3.8,3.8))]
+    for p,q in zip(corners,corners[1:]+corners[:1]):
+        art.face((p,q,at(0,0,15.38)), (lin(0xc5462b),lin(0xdb512e),lin(0xec704e)))
+        beam(art,p,at(0,0,15.38),.128,lin(0x802c22))
+    for u,v,ht in ((0,0,8.6),(-3.66,1.71,9.2),(3.61,-3.6,6.3)):
+        art.tube(at(u,v,10.27),.112,.037,ht,iron,iron,7)
+    for n in range(3):
+        beam(art,at(-3.66,.65,17+n*.7),at(-3.66,2.75,17+n*.7),.07,iron)
+
+
+def gravity_car(k, art):
+    """No. 22 replica with five oak seats, flanged iron wheels, bell and two pennants."""
+    at,h = site(k,11937,10.65)
+    iron, steel, gold, cream = map(lin,(0x29282b,0xaeb1a7,0xffbc48,0xffedb0))
+    red, oak, timber = map(lin,(0xd32a29,0xc48c56,0x6c4131))
+
+    # A short section of standard-gauge track on a level terrace.
+    art.box(at(2,0,-1.9),(29,4.8,2.21),h,lin(0x807767))
+    for n in range(-17,24):
+        art.box(at(n*.68,0,.31),(.232,2.54,.16),h,timber)
+    for side in (-1,1):
+        v = side*.756
+        art.box(at(2,v,.47),(28,.1,.146),h,iron)
+        art.box(at(2,v,.616),(28,.12,.042),h,steel)
+        for u in (-5.57,-2.43):
+            def rim(i, radius):
+                a = math.tau*i/12
+                return at(u + radius*math.cos(a), v+side*.096, .953 + radius*math.sin(a))
+            for i in range(12):
+                art.face((rim(i,.302),rim(i+1,.302),rim(i+1,.248),rim(i,.248)),(steel,)*4)
+                art.face((rim(i,.248),rim(i+1,.248),rim(i,0)),(iron,)*3)
+            beam(art,at(u,0,.953),at(u,v+side*.17,.953),.119,iron)
+        art.box(at(-4,v,1.07),(5.14,.19,.29),h,timber)
+        art.box(at(-4,side*1.13,1.31),(5.14,.12,.46),h,red)
+        beam(art,at(-6.54,1.16*side,1.76),at(-1.46,1.16*side,1.76),.052,gold)
+        for n in range(5):
+            u = -5.94 + n*.98
+            art.box(at(u,side*.83,1.34),(.19,.085,.51),h,iron)
+            art.box(at(u+.27,side*.9,1.62),(.058,.082,.64),h,iron)
+        beam(art,at(-6.46,side,.99),at(-6.46,side*1.34,3.38),.04,iron)
+        pennant = lin(0x345d7d) if side > 0 else red
+        flag = (at(-6.46,side*1.32,3.39),at(-6.46,side*1.27,3),at(-6.39,side*2.04,3.04))
+        art.face(flag[::(-side)], (pennant,cream,pennant))
+    art.box(at(-4,0,1.31),(5,2.22,.11),h,oak)
+    for n in range(5):
+        u = -5.94 + n*.98
+        art.box(at(u,0,1.81),(.51,2.14,.08),h,oak)
+        art.box(at(u+.232,0,2.02),(.073,2.14,.27),h,oak)
+        art.box(at(u+.207,0,2.31),(.1,2.15,.049),h,cream)
+    art.box(at(-6.56,0,1.17),(.13,2.3,.88),h,red)
+    for z in (1.21,1.98):
+        art.box(at(-6.64,0,z),(.045,2.27,.033),h,gold)
+    lettering(art,at,"22",-6.68,0,1.61,.074,cream)
+    art.tube(at(-6.51,0,2.03),.16,.079,.22,gold,cream,8,cap=gold)
+
+    # Dark sliding doors open on either side of the track.
+    pine, trim, navy = map(lin,(0x684738,0xd9cbad,0x22455b))
+    art.box(at(15,0,-.14),(9.74,8.36,4.93),h,lin(0x34281e))
+    for side in (-1,1):
+        art.box(at(9,side*3.92,-.14),(4,.52,4.95),h,pine)
+        for n in range(28):
+            art.box(at(7+n*.45,side*4.18,-.14),(.104,.11,4.95),h,timber)
+        art.box(at(7,side*3.12,.04),(.31,2.38,4.6),h,pine)
+        for v in (1.92,4.31):
+            art.box(at(6.77,side*v,.13),(.14,.15,4.52),h,trim)
+            beam(art,at(6.76,side*v,.3),at(6.76,side*(6.23-v),4.47),.1,trim)
+        beam(art,at(6.61,side*4.53,4.93),at(6.61,0,7.08),.19,trim)
+        beam(art,at(6.67,side*2.65,4.47),at(6.12,side*2.65,4.47),.083,iron)
+        art.tube(at(6.16,side*2.65,4.15),.23,.064,.32,lin(0x1c5546),iron,8)
+        art.tube(at(6.16,side*2.65,4),.083,.13,.15,gold,cream,8)
+    art.roof(at(13.4,0,4.82),12.8,8.44,2.22,h,lin(0x565049))
+    art.box(at(12.9,0,4.59),(12.7,8.68,.28),h,trim)
+    art.box(at(6.51,0,4.88),(.15,4.61,1.06),h,navy)
+    lettering(art,at,"GRAVITY",6.405,0,5.4,.095,cream)
+
+
 def scenery(k):
     trunks = pictured(k, 'RedwoodBark')
     woods = pictured(k, 'MuirRedwoods')
@@ -277,11 +479,9 @@ def scenery(k):
     inlet = pictured(k, 'MarinInversion')
     sea = pictured(k, 'StinsonShore')
     fog = pictured(k, 'Inversion')
-    tower = pictured(k, 'GardnerLookout')
     sign = pictured(k, 'MarinSigns')
     art = Painted(k)
     yellow, cream = lin(0xd6ae43), lin(0xc9c4ad)
-    wood, rock, roof, glass, red, iron = map(lin,(0x807059,0x8B8980,0x626959,0x6D8B94,0xCA583B,0x5A625C))
 
     markers(k, art)
     for j,d in enumerate(range(-40,12200,8)):
@@ -289,6 +489,8 @@ def scenery(k):
             pts=[k.road.pos(d+u,v+side,.066) for u,side in ((-4,-.055),(4,-.055),(4,.055),(-4,.055))]
             art.face(pts, ((yellow if abs(v)<1 else cream),)*4)
         guard(k, art, d, j)
+        if 11910 < d < 11995:
+            continue
         for side in (-1, 1):
             if d < 3415:
                 protected = side < 0 and min(abs(d-133),abs(d-2324)) < 14
@@ -302,7 +504,7 @@ def scenery(k):
                     foliage(woods, (x,y,z-2.4), height*.47, height, 2*((j+row)%2), dist*.14)
                 if not protected:
                     # Low tanoak and sorrel close gaps along the bank.
-                    x,y,z = surface(k.road,d+1.6,side*k.rng.uniform(6.4,10.7))
+                    x,y,z = surface(k.road,d+1.6,side*k.rng.uniform(7.7,11.2))
                     foliage(woods,(x,y,z-.86),6.1,2.2+(j%3)*.44,3,j*.67,crown=True)
                 if j % 3 == 0:
                     # Broadleaved neighbours close the gaps between the giant trunks.
@@ -343,39 +545,23 @@ def scenery(k):
             height = k.rng.uniform(11,24)
             foliage(woods, (x,y,z-5.3), height*.82, height, 2*(d%2), d*.23)
 
-    # Both main towers and the suspension cable cross a distant arm of the bay.
-    at,h=site(k,7075,350);zw=elevation(6950)-32
-    def bridge(u,v,z):
-        x,y,_=at(u,v);return x,y,zw+z
-    art.box(bridge(0,0,12),(360,7,2.2),h,red)
-    for u in (-80,80):
-        for v in (-4.8,4.8):art.box(bridge(u,v,0),(3.4,2.3,69),h,red)
-        for ht in (19,39,59,65):
-            beam(art,bridge(u,-4.8,ht),bridge(u,4.8,ht),1.05,red)
-    def cable(u):
-        if abs(u)<=80:return 27+39*(u/80)**2
-        return 66-(abs(u)-80)*.45
-    for u in range(-170,170,5):
-        for v in (-4.8,4.8):
-            beam(art,bridge(u,v,cable(u)),bridge(u+5,v,cable(u+5)),.48,red)
-            if u%10==0:beam(art,bridge(u,v,14),bridge(u,v,cable(u)),.21,red)
-    # East Peak's glass lookout, deck and radio mast rise above the summit outcrop.
-    at,h=site(k,11999,-11);base=ground(11999,-11)-elevation(11999)
-    for i in range(22):
-        a=i*2.4;r=2+i%5
-        art.tube(at(r*math.cos(a),r*math.sin(a),base-.7),2.6,1.9,2+i%3,rock,rock,7,cap=rock)
-    art.box(at(0,0,base+2),(7.7,6.7,4.3),h,cream);art.box(at(0,0,base+6.3),(9.6,8.5,.37),h,wood)
-    art.box(at(0,0,base+6.67),(6.6,5.75,2.55),h,glass);art.roof(at(0,0,base+9.22),7.4,6.6,1.6,h,roof)
-    for side in (-1,1):
-        for u in range(-3,4):art.box(at(u,side*2.9,base+6.7),(.105,.11,2.55),h,cream)
-        for u in range(-4,5,2):art.box(at(u,side*4.13,base+6.67),(.10,.10,1.02),h,iron)
-        beam(art,at(-4.65,side*4.13,base+7.66),at(4.65,side*4.13,base+7.66),.057,iron)
-    art.tube(at(-3.7,1.9,base+6.7),.077,.045,10,iron,iron,7)
-    picture(tower,[at(-5.1,v,base+z) for v,z in ((-7.2,-2),(7.2,-2),(7.2,12.3),(-7.2,12.3))],((0,0),(1,0),(1,1),(0,1)))
-    for d in (11945,):
-        at,h=site(k,d,5.9)
-        for v in (-1,1):art.box(at(0,v,-.40),(.18,.18,2.75),h,wood)
-        if d==11945:picture(sign,[at(0,v,z) for v,z in ((-1.14,1.26),(1.14,1.26),(1.14,2.4),(-1.14,2.4))],((1,0),(0,0),(0,1),(1,1)))
+    # Slope planting leaves sight lines open to the two East Peak exhibits.
+    for d,v in ((11925,19.6),(11935,20.8),(11957,-32),(11988,-21)):
+        live_oak(k,art,woods,d,v,.84)
+    for d,v in ((11924,8.1),(11925,10),(11925,13),(11936,14),(11937,7.6),
+                (11929,-7.2),(11942,-13),(11944,-15),(11954,-6.8),(11960,-7.2),
+                (11964,-6.7),(11970,-9),(11975,-11)):
+        brush(k,art,woods,d,v,k.rng.uniform(.37,.56) if v>0 else k.rng.uniform(.76,1.31),d)
+    golden_gate(k,art)
+    gardner_lookout(k,art)
+    gravity_car(k,art)
+
+    at,h = site(k,11984,-6.45)
+    for v in (-1,1):
+        art.box(at(0,v,-.40),(.18,.18,2.75),h,lin(0x807059))
+    picture(sign,[at(-.12,v,z) for v,z in ((-1.14,1.26),(1.14,1.26),(1.14,2.4),(-1.14,2.4))],
+            ((1,0),(0,0),(0,1),(1,1)))
+
     for i in range(96):
         a=math.tau*i/96;b=math.tau*(i+1)/96;u=i%16/16;v=u+1/16
         if i//16%2:u,v=1-u,1-v
@@ -384,11 +570,11 @@ def scenery(k):
     at,h=site(k,4830,310)
     picture(inlet,[at(u,0,z) for u,z in ((-365,-125),(365,-125),(365,82),(-365,82))],((0,0),(1,0),(1,1),(0,1)))
     at,h=site(k,9460,425)
-    picture(sea,[at(u,0,z) for u,z in ((-370,-172),(370,-172),(370,74),(-370,74))],((0,0),(1,0),(1,1),(0,1)))
+    picture(sea,[at(u,0,z) for u,z in ((-410,-172),(410,-172),(410,74),(-410,74))],((0,0),(1,0),(1,1),(0,1)))
     # Soft banks spill between spurs, angled up towards the sun instead of lying flat.
     for j,d in enumerate(range(3770,8040,68)):
         at, _ = site(k,d,150+j%4*23)
-        base = -39 + 5*math.sin(j*.76)
+        base = -39 + 5*math.sin(j*.76) - 13*(1-smooth(60,290,abs(d-6950)))
         profile = ((-154,-44,-26),(154,-44,-26),(154,56,32),(-154,56,32))
         picture(fog,[at(u,v,base+q) for u,v,q in profile],((0,0),(1,0),(1,1),(0,1)))
     return {'efforts':0}

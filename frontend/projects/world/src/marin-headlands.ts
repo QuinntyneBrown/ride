@@ -29,7 +29,7 @@ const views = [
   [120, 165, 0, 5],
   [2310, 2339, 0.4, 1.1],
   [4770, 4830, -310, -4],
-  [6950, 7075, -350, 20],
+  [6950, 7094, -350, 20],
   [9420, 9460, -425, -17],
   [11920, 11999, 11, 10],
 ] as const;
@@ -41,10 +41,10 @@ export class MarinHeadlands {
   readonly materials = {
     MarinInversion: vista(),
     RedwoodBark: new MeshBasicNodeMaterial({ side: DoubleSide }),
-    GardnerLookout: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.44 }),
     MuirRedwoods: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42, color: 0xa7c3ad }),
     BayHorizon: vista(),
-    StinsonShore: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
+    GateWater: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
+    StinsonShore: vista(),
     MarinSigns: new MeshBasicMaterial({ side: DoubleSide }),
     MarinRidge: new MeshBasicNodeMaterial({ side: DoubleSide }),
     PanoramicRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
@@ -76,7 +76,6 @@ export class MarinHeadlands {
         'galibier-tarmac',
         'galibier-cloud',
         'tamalpais-bark',
-        'tamalpais-lookout',
         'tamalpais-inversion',
       ].map((n) => loader.loadAsync('courses/' + n + '.webp')),
     );
@@ -119,11 +118,10 @@ export class MarinHeadlands {
     for (const m of maps.slice(4, 8)) m.wrapS = m.wrapT = RepeatWrapping;
     const margin = sin(uv().x.mul(Math.PI)).mul(sin(uv().y.mul(Math.PI)));
     this.materials.MarinInversion.colorNode = texture(
-      maps[9]!,
+      maps[8]!,
       uv().add(vec2(sin(this.time.mul(0.047)).mul(0.003), 0)),
     ).rgb;
     this.materials.MarinInversion.opacityNode = smoothstep(0.035, 0.43, margin);
-    this.materials.GardnerLookout.map = maps[8]!;
 
     const ground = positionWorld.xz;
     const upper = smoothstep(294, 359, positionWorld.y);
@@ -158,18 +156,46 @@ export class MarinHeadlands {
       maps[6]!,
       ground.mul(0.0048).add(vec2(this.time.mul(0.016), this.time.mul(0.005))),
     );
+    // Slightly rippled bay below the fog. Fade into the haze before the
+    // water reaches the distant skyline or either end of the valley.
+    const ripples = sin(
+      ground.x
+        .mul(0.15)
+        .add(sin(ground.y.mul(1.8)))
+        .add(this.time.mul(0.36)),
+    );
+    const shimmer = cloud.r.mul(0.41).add(0.27).add(ripples.mul(0.098));
+    this.materials.GateWater.colorNode = mix(
+      color(0xbccbd2),
+      mix(color(0x356786), color(0xacc4c2), shimmer),
+      smoothstep(0.022, 0.4, margin),
+    );
     this.materials.Inversion.colorNode = mix(color(0xabbac4), color(0xfff3df), cloud.r);
     this.materials.Inversion.opacityNode = smoothstep(0.01, 0.43, cloud.r)
       .mul(smoothstep(0.01, 0.81, margin))
       .mul(0.58);
-    const beach = texture(maps[2]!, uv()),
-      surf = smoothstep(0.4, 0.76, beach.r).mul(smoothstep(0.4, 0.75, beach.b));
-    const line = sin(uv().x.mul(165).add(uv().y.mul(288)).add(this.time.mul(2.3)));
+    // Approximate the sand line in the Stinson panorama. Positive values lie
+    // offshore. Only the ocean receives a moving crest, never the lagoon.
+    const beach = texture(maps[2]!, uv()).rgb;
+    const along = uv().y.sub(0.48);
+    const offshore = along.mul(along.mul(-0.91).sub(0.48)).add(0.599).sub(uv().x);
+    const ocean = smoothstep(0.43, 0.53, uv().y).mul(smoothstep(0, 0.021, offshore));
+    const shallow = ocean.mul(smoothstep(0, 0.27, offshore).oneMinus());
+    const water = mix(beach, color(0x309b9a), shallow.mul(0.79));
+    const ripple = sin(along.mul(73))
+      .mul(0.52)
+      .add(sin(uv().x.mul(165)).mul(0.27));
+    const crest = sin(offshore.mul(136).add(ripple).add(this.time.mul(2.3)));
+    const broken = sin(uv().y.mul(207).add(uv().x.mul(93)))
+      .mul(0.27)
+      .add(0.72);
+    const surf = ocean.mul(smoothstep(0.02, 0.124, offshore).oneMinus());
     this.materials.StinsonShore.colorNode = mix(
-      beach.rgb,
+      water,
       color(0xfffaf0),
-      surf.mul(smoothstep(0.65, 1, line)).mul(0.3),
+      surf.mul(smoothstep(0.59, 0.99, crest)).mul(broken),
     );
+    this.materials.StinsonShore.opacityNode = smoothstep(0.012, 0.23, margin);
     for (const [i, jersey] of [0xff512e, 0x1baadd, 0xffdc2b, 0xf7f3e5].entries()) {
       const rider = kit.make(new Color(jersey), i + 5);
       rider.setCastShadow(false);
