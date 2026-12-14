@@ -2625,14 +2625,14 @@ The original TahoeStreet repeats 360 m of shoreline. Retain its clear summer lig
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| The shore highway, 0.12 km | Real 01–05 and 15. Games 01–04. | Paired yellow lines and an edge stripe lead around a granite cut. Jeffrey pine trunks interrupt the lake view beyond a low guard rail. |
-| Sand Harbor, 3.82 km | Real 06, 08, 09 and 11. Games 02 and 05. | Pale rounded boulders sit partly below the surface. The sand bed and dark underwater stones show through turquoise shallows that deepen to sapphire. |
-| Zephyr Cove, 7.18 km | Real 08, 10 and 12. Games 02 and 04. | A paddler dips a blade beside the sandy beach and timber pier. Swimmers and the pine-covered headland give scale to the cove. |
-| Emerald Bay overlook, 11.24 km | Real 04, 05, 07 and 14. Games 01 and 05. | Guard rails open a view down to Fannette Island with its tiny stone tea house. Dark green slopes enclose the bay and a snowy Sierra ridge stands beyond. |
-| Tahoe City marina, 15.63 km | Real 03, 10, 12 and 13. Games 03 and 05. | Moored boats bob at finger piers below the highway. A green-roofed timber lodge faces the slips while light catches the windows and hulls. |
-| East Shore pines, 19.38 km | Real 01, 02, 06 and 15. Games 01, 03 and 04. | Tall Jeffrey and sugar pines shade a needle-covered shoulder. A yellow curve sign stands against the forest and the lake opens between branches. |
+| The shore highway, 0.12 km | Real 01–05 and 15. Games 01–04. | The double yellow highway bends between granite and a weathering steel trail bridge. Trout panels line the lake rail below a continuous sky. |
+| Sand Harbor, 3.82 km | Real 06, 08, 09 and 11. Games 02 and 05. | Four small trees grow from the slanted crown of Bonsai Rock. Pale boulders cluster along turquoise shallows above a visible lake bed. |
+| Zephyr Cove, 7.18 km | Real 08, 10 and 12. Games 02 and 04. | Kayakers paddle between a sandy rental beach and a timber pier. The white decks, twin stacks and red sternwheel of the M.S. Dixie II stand clear of the rider. |
+| Emerald Bay overlook, 11.24 km | Real 04, 05, 07 and 14. Games 01 and 05. | The open windows of a roofless stone tea house crown Fannette Island. A rocky spit points into a bay framed by forested headlands and a snowy ridge. |
+| Tahoe City marina, 15.63 km | Real 03, 10, 12 and 13. Games 03 and 05. | White hulls rock beside finger piers. Masts, a fuel kiosk and dormers on a green metal roof rise above the moorings, with curved sails farther out. |
+| East Shore pines, 19.38 km | Real 01, 02, 06 and 15. Games 01, 03 and 04. | Jeffrey pines shade the double yellow lines and a needle-covered bank. Granite, low brush and a yellow curve sign frame a last opening onto the lake. |
 
-Use the Caribana skyline technique for the fixed Sierra rim. Place dimensional boulders at the waterline and vary pine trunks and crowns along the road. Grade the water from clear shallow sand to deep blue according to distance from the shore. Batch the static roadside objects, keep the paddle, water and hull animations bounded and release the assets on exit. Compare six rider views, then measure submitted frames for sixty seconds on low/WebGL2 at the highway and marina. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Blend the upper Sierra panorama into the sky. Preserve the existing road, grade and chase targets. Break up the forest with a Spooner Meadow clearing and west shore timber piers. Place dimensional boulders at the waterline and vary pine trunks and crowns along the road. Grade the water from clear shallow sand to deep blue according to distance from the shore. Batch the static roadside objects, keep the paddle, water and hull animations bounded and release the assets on exit. Compare six rider views, then measure submitted frames for sixty seconds on low/WebGL2 at the highway and marina. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Tel Aviv Promenade (#2228)
 
