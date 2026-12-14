@@ -26,13 +26,18 @@ const lap = 14980.8333333333 / 3;
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const surface = (cutout = false) =>
   new MeshBasicMaterial({ side: DoubleSide, alphaTest: cutout ? 0.49 : 0 });
+const colosseumBend = 11150 - 2 * lap;
 const views = [
   [80, 105, 45, 17],
   [520, 536, -57, 12],
   [910, 1185, -64, 23],
-  [1370, 1386, -17.5, 9],
-  [2210, 2240, 7.0, 2.5],
-  [11150 - 2 * lap, 1218, -47, 19],
+  [1370, 1393, -23.6, 9.6],
+  [2210, 2240, -9.2, 6.6],
+  [colosseumBend, 1218, -47, 19],
+  [2544, 2572, 34.8, 9],
+  [2680, 2808, 83, 6],
+  [3319, 3355, -29, 8],
+  [4160, 4209, -37, 11],
 ] as const;
 
 export class ForumProcession {
@@ -67,8 +72,9 @@ export class ForumProcession {
   private readonly canopy = new ConeGeometry(0.7, 0.36, 12);
   private readonly colours = new Map<number, MeshBasicMaterial>();
   private readonly guides;
-  private readonly vespa = new Group();
-  private readonly taxi = new Group();
+  private readonly rubber = new TorusGeometry(0.815, 0.185, 9, 32);
+  private readonly photographer;
+  private readonly trafficLanes;
   private readonly roadPoint = point();
   private readonly sight = point();
   private readonly readings = {
@@ -79,6 +85,8 @@ export class ForumProcession {
     flockHeight: null as number | null,
     guideHand: null as number | null,
     guideUmbrella: null as number | null,
+    phoneLift: null as number | null,
+    scooterBank: null as number | null,
     vespaTravel: null as number | null,
     taxiTravel: null as number | null,
   };
@@ -545,23 +553,241 @@ export class ForumProcession {
     }
     return m;
   }
-  private part(
-    group: Group,
-    value: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    round = false,
-  ) {
-    const m = new Mesh(round ? this.oval : this.box, this.colour(value));
-    m.position.set(x, y, z);
-    m.scale.set(w, h, d);
-    group.add(m);
-    return m;
+  private makePhotographer() {
+    const body = new Group(),
+      lens = new Group();
+    this.actors.add(body);
+    this.place(body, 1378, -8.84);
+    body.rotation.y += 0.82;
+    body.position.y += 0.03;
+    body.add(lens);
+    const skin = 0x955132,
+      shirt = 0x278b91;
+    for (let i = -1; i <= 1; i += 2) {
+      this.pose(body, 0x26314b, i * 0.137, 0.495, i * 0.049, 0.093, 0.464, 0.103);
+      this.pose(body, 0x413328, i * 0.137, 0.066, i * 0.049 - 0.061, 0.09, 0.067, 0.17);
+      this.pose(lens, skin, i * 0.121, 0, 0, 0.043, 0.061, 0.056);
+    }
+    this.pose(body, shirt, 0, 1.147, 0, 0.246, 0.392, 0.174);
+    this.pose(body, skin, 0, 1.628, -0.037, 0.154, 0.176, 0.153);
+    this.pose(body, 0x2b242a, 0, 1.692, 0.025, 0.171, 0.163, 0.176);
+    this.pose(body, 0xd44c29, 0, 1.749, 0.011, 0.171, 0.132, 0.188);
+    this.pose(body, 0xac3119, 0, 1.767, -0.092, 0.15, 0.022, 0.219);
+    this.pose(body, 0xa14c22, 0, 1.177, 0.171, 0.221, 0.321, 0.137);
+    this.pose(body, 0x713426, 0, 1.059, 0.264, 0.165, 0.114, 0.076);
+    this.pose(body, 0x60504c, 0, 0.034, 0.024, 0.369, 0.011, 0.22);
+    this.pose(lens, 0x171628, 0, 0, 0, 0.213, 0.114, 0.025, this.box);
+    this.pose(lens, 0x9fc8ee, 0, 0, 0.013, 0.187, 0.098, 0.005, this.box);
+    this.pose(lens, 0x556685, 0.076, 0.033, -0.016, 0.013, 0.013, 0.006);
+    const arms = [-1, 1].map((sign) => ({
+      sign,
+      upper: this.pose(body, shirt, 0, 0, 0, 0.081, 1, 0.083),
+      lower: this.pose(body, skin, 0, 0, 0, 0.057, 1, 0.056),
+    }));
+    return { body, lens, arms };
   }
+
+  private photograph(d: number, t: number) {
+    const { body, lens, arms } = this.photographer;
+    body.visible = Math.abs(d - 1378) < 185;
+    this.readings.phoneLift = null;
+    if (!body.visible) return;
+    const high = 0.5 + 0.5 * Math.tanh(2.93 * Math.sin(t * 1.14));
+    const y = 1.22 + 0.531 * high,
+      z = -0.47 - 0.051 * high;
+    lens.position.set(0, y, z);
+    lens.rotation.x = 0.16 + 0.29 * high;
+    this.readings.phoneLift = lens.position.y;
+    // A fixed shoulder-to-hand span determines both elbow positions.
+    for (const { sign, upper, lower } of arms) {
+      const dy = y - 1.354,
+        dx = 0.121 - 0.214,
+        len = Math.hypot(dy, z);
+      const bend = Math.sqrt(0.359 ** 2 - (dx * dx + len * len) * 0.25);
+      const ex = sign * 0.1675,
+        ey = 1.354 + dy * 0.5 + (bend * z) / len,
+        ez = z * 0.5 - (bend * dy) / len;
+      this.connect(upper, sign * 0.214, 1.354, 0, ex, ey, ez);
+      this.connect(lower, ex, ey, ez, 0.121 * sign, y, z);
+    }
+  }
+
+  // Parameterising an ellipse directly by time makes the traffic brake
+  // at the ends. Invert a table of arc lengths to maintain constant speed.
+  private serviceLane(side: number) {
+    const body = new Group(),
+      chassis = new Group();
+    this.actors.add(body);
+    body.add(chassis);
+    const a = 14.5 + side * 1.88,
+      b = 34.5 + side * 1.88;
+    const lengths = [0],
+      step = Math.PI / 128;
+    let distance = 0;
+    for (let i = 0; i < 256; i++) {
+      const phase = step * (i + 0.5);
+      distance += step * Math.hypot(a * Math.sin(phase), b * Math.cos(phase));
+      lengths.push(distance);
+    }
+    const wheels: { hub: Group; tyre: Group; radius: number; front: boolean }[] = [];
+    const wheel = (x: number, z: number, r: number) => {
+      const hub = new Group(),
+        tyre = new Group();
+      chassis.add(hub);
+      hub.add(tyre);
+      hub.position.set(x, r, z);
+      this.pose(tyre, 0x242228, 0, 0, 0, r, r, r, this.rubber).rotation.y = Math.PI / 2;
+      this.pose(tyre, 0x677079, 0, 0, 0, r * 0.244, r * 0.696, r * 0.696);
+      for (let sign = -1; sign <= 1; sign += 2) {
+        this.pose(tyre, 0xc2bba7, sign * r * 0.241, 0, 0, r * 0.051, r * 0.507, r * 0.507);
+        for (let j = 0; j < 3; j++)
+          this.pose(
+            tyre,
+            0xefe9de,
+            sign * r * 0.291,
+            0,
+            0,
+            0.019,
+            r * 1.01,
+            r * 0.116,
+            this.box,
+          ).rotation.x = (j * Math.PI) / 3;
+      }
+      wheels.push({ hub, tyre, radius: r, front: z < 0 });
+    };
+    return { body, chassis, a, b, lengths, distance, step, wheels, wheel };
+  }
+
+  private makeScooter() {
+    const lane = this.serviceLane(1);
+    const v = lane.chassis;
+    const scarlet = 0xc72d1b,
+      wine = 0x952016,
+      navy = 0x28314e;
+    const chrome = 0xcacdd2,
+      leather = 0x442821,
+      skin = 0xc98657;
+    lane.wheel(0, -0.589, 0.253);
+    lane.wheel(0, 0.589, 0.253);
+    this.pose(v, scarlet, 0, 0.33, -0.124, 0.488, 0.094, 0.918, this.box);
+    this.pose(v, scarlet, 0, 0.52, 0.391, 0.343, 0.315, 0.49);
+    this.pose(v, scarlet, 0, 0.75, -0.429, 0.309, 0.439, 0.151);
+    this.pose(v, scarlet, 0, 0.459, -0.601, 0.168, 0.116, 0.285);
+    this.pose(v, chrome, 0, 0.873, -0.523, 0.049, 0.338, 0.054);
+    this.pose(v, scarlet, 0, 1.14, -0.504, 0.139, 0.147, 0.153);
+    this.pose(v, chrome, 0, 1.14, -0.616, 0.122, 0.121, 0.056);
+    this.pose(v, 0xffedb4, 0, 1.14, -0.653, 0.099, 0.098, 0.033);
+    this.pose(v, leather, 0, 0.84, 0.312, 0.236, 0.083, 0.389);
+    this.pose(v, 0xff4422, 0, 0.638, 0.844, 0.098, 0.066, 0.051);
+    this.pose(v, chrome, 0, 0.74, 0.68, 0.48, 0.028, 0.254, this.box);
+    this.pose(v, 0x211f24, 0, 0.99, 0.786, 0.238, 0.235, 0.096);
+    this.pose(v, chrome, 0, 0.99, 0.87, 0.174, 0.174, 0.049);
+    this.pose(v, chrome, 0, 1.114, -0.416, 0.747, 0.038, 0.046, this.box);
+    // The rider and grips tilt with the bodywork. Both feet are planted
+    // on the running board. The steering joint carries the front wheel.
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const x = sign * 0.192,
+        u = sign * 0.317;
+      this.pose(v, wine, sign * 0.251, 0.525, 0.432, 0.142, 0.175, 0.335);
+      this.pose(v, chrome, sign * 0.334, 0.526, 0.438, 0.06, 0.056, 0.226);
+      const link = (c: number, r: number) => this.pose(v, c, 0, 0, 0, r, 1, r);
+      this.connect(link(chrome, 0.022), u, 1.114, -0.423, sign * 0.401, 1.375, -0.45);
+      this.pose(v, chrome, sign * 0.403, 1.405, -0.454, 0.071, 0.074, 0.023);
+      this.pose(v, leather, u, 1.114, -0.416, 0.103, 0.037, 0.047);
+      this.pose(v, skin, u, 1.124, -0.416, 0.071, 0.064, 0.072);
+      this.connect(link(0xad4c23, 0.088), x, 1.313, 0.046, sign * 0.289, 1.132, -0.168);
+      this.connect(link(0xb05a2c, 0.076), sign * 0.289, 1.132, -0.168, u, 1.125, -0.412);
+      this.connect(link(navy, 0.109), x, 0.921, 0.134, x, 0.788, -0.21);
+      this.connect(link(navy, 0.097), x, 0.788, -0.21, x, 0.477, -0.132);
+      this.pose(v, leather, x, 0.432, -0.186, 0.076, 0.066, 0.145);
+    }
+    this.pose(v, navy, 0, 0.942, 0.158, 0.222, 0.142, 0.166);
+    this.pose(v, 0xb15627, 0, 1.178, 0.091, 0.234, 0.318, 0.174).rotation.x = -0.215;
+    this.pose(v, 0xf7ca48, 0, 1.417, 0.022, 0.169, 0.084, 0.176);
+    this.pose(v, skin, 0, 1.587, -0.018, 0.149, 0.187, 0.153);
+    this.pose(v, 0xf9e6bf, 0, 1.684, -0.019, 0.176, 0.151, 0.174);
+    this.pose(v, 0x1a212b, 0, 1.624, -0.149, 0.154, 0.061, 0.043);
+    this.pose(v, 0xf7dfbf, 0, 1.786, -0.014, 0.078, 0.051, 0.129);
+    return lane;
+  }
+
+  private makeTaxi() {
+    const lane = this.serviceLane(-1),
+      car = lane.chassis;
+    const cream = 0xf7eee1,
+      glass = 0x36465b,
+      trim = 0x151f29;
+    const box = (c: number, x: number, y: number, z: number, w: number, h: number, d: number) =>
+      this.pose(car, c, x, y, z, w, h, d, this.box);
+    box(cream, 0, 0.699, 0, 1.75, 0.637, 4.3);
+    box(cream, 0, 0.964, 0.018, 1.83, 0.154, 4.16);
+    box(glass, 0, 1.256, 0.169, 1.635, 0.492, 2.27);
+    box(cream, 0, 1.541, 0.153, 1.74, 0.102, 2.321);
+    box(0xffde82, 0, 1.674, 0.011, 0.53, 0.18, 0.21);
+    box(trim, 0, 1.648, -0.1, 0.37, 0.058, 0.021);
+    box(glass, 0, 1.247, -1.079, 1.6, 0.552, 0.307).rotation.x = 0.569;
+    box(trim, 0, 0.714, -2.153, 0.88, 0.207, 0.052);
+    box(0xfbecc0, 0, 0.551, -2.176, 0.472, 0.116, 0.024);
+    box(trim, 0, 0.719, 2.153, 0.62, 0.17, 0.052);
+    for (let side = -1; side <= 1; side += 2) {
+      for (const z of [-1.316, 1.293]) lane.wheel(side * 0.847, z, 0.34);
+      for (const z of [-0.963, 0.22, 1.25]) box(cream, side * 0.826, 1.256, z, 0.057, 0.549, 0.101);
+      for (const z of [0.053, 1.057]) box(trim, side * 0.879, 0.875, z, 0.02, 0.041, 0.146);
+      box(cream, side * 0.792, 1.249, -1.212, 0.061, 0.676, 0.08).rotation.x = 0.57;
+      box(cream, side * 0.942, 1.158, -0.884, 0.253, 0.104, 0.122);
+      box(trim, side * 0.878, 0.684, 0, 0.04, 0.065, 3.973);
+      box(0xffe6a2, side * 0.667, 0.821, -2.161, 0.387, 0.144, 0.067);
+      box(0xcc3425, side * 0.68, 0.816, 2.164, 0.372, 0.178, 0.073);
+    }
+    return lane;
+  }
+
+  private traffic(d: number, t: number) {
+    this.readings.scooterBank = this.readings.vespaTravel = this.readings.taxiTravel = null;
+    for (const lane of this.trafficLanes) {
+      const { body, chassis, lengths, distance, a, b, step } = lane;
+      body.visible = Math.abs(d - 2210) < 243;
+      if (!body.visible) continue;
+      const scooter = lane === this.trafficLanes[0];
+      const speed = scooter ? 4.8 : -4.25;
+      const initial = scooter ? 0.586 : 0.147;
+      const s = (distance * initial + t * speed) % distance;
+      const travel = s < 0 ? s + distance : s;
+      let lo = 0,
+        hi = 256;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (lengths[mid]! <= travel) lo = mid;
+        else hi = mid;
+      }
+      const phi = step * (lo + (travel - lengths[lo]!) / (lengths[hi]! - lengths[lo]!));
+      const sin = Math.sin(phi),
+        cos = Math.cos(phi),
+        z = 929 + b * sin;
+      const dx = -a * sin,
+        dz = b * cos,
+        len = Math.hypot(dx, dz),
+        sign = Math.sign(speed);
+      const curvature = (a * b) / (len * len * len);
+      body.position.set(1575 + a * cos, 32.51 + 0.017 * (z - 929), z);
+      body.rotation.set(
+        Math.atan((0.017 * sign * dz) / len),
+        Math.atan2(-sign * dx, -sign * dz),
+        0,
+        'YXZ',
+      );
+      chassis.rotation.z = scooter ? -Math.atan((speed * speed * curvature) / 9.81) : 0;
+      for (const { hub, tyre, radius, front } of lane.wheels) {
+        hub.rotation.y = front ? -sign * Math.atan((scooter ? 1.178 : 2.609) * curvature) : 0;
+        tyre.rotation.x = (-Math.abs(speed) * t) / radius;
+      }
+      if (scooter) {
+        this.readings.scooterBank = chassis.rotation.z;
+        this.readings.vespaTravel = z;
+      } else this.readings.taxiTravel = z;
+    }
+  }
+
   private place(group: Group, d: number, lane: number) {
     const p = this.course.place(d, lane, this.roadPoint);
     group.position.set(p.x, p.y + 0.2, p.z);
@@ -586,38 +812,8 @@ export class ForumProcession {
     this.guides = [this.makeGuide(1169, 0xd1205d), this.makeGuide(1380, 0x337bd4)];
     this.flock.frustumCulled = false;
     this.root.add(this.flock);
-    const v = this.vespa;
-    for (const z of [-0.63, 0.61]) {
-      this.part(v, 0x36383b, 0, 0.29, z, 0.13, 0.28, 0.28, true);
-      this.part(v, 0xaaa69a, 0.06, 0.29, z, 0.08, 0.16, 0.16, true);
-    }
-    this.part(v, 0xba3f39, 0, 0.52, 0.32, 0.35, 0.31, 0.51, true);
-    this.part(v, 0xc5483e, 0, 0.72, -0.43, 0.33, 0.48, 0.2, true);
-    this.part(v, 0xa8a193, 0, 0.28, -0.08, 0.5, 0.08, 0.65);
-    this.part(v, 0x493e37, 0, 0.91, 0.29, 0.42, 0.12, 0.53);
-    this.part(v, 0xcabdb0, 0, 1.15, -0.51, 0.69, 0.07, 0.13);
-    this.part(v, 0xf3dbab, 0, 1.13, -0.61, 0.14, 0.13, 0.09, true);
-    this.part(v, 0x5c6471, 0, 0.83, 0.1, 0.27, 0.24, 0.33, true);
-    this.part(v, 0x735b48, 0, 1.19, 0.16, 0.27, 0.35, 0.21, true);
-    this.part(v, 0xb78a6a, 0, 1.62, 0.12, 0.16, 0.19, 0.15, true);
-    this.part(v, 0xeee4cd, 0, 1.72, 0.14, 0.175, 0.15, 0.17, true);
-    for (const x of [-0.23, 0.23]) {
-      const arm = this.part(v, 0x85634c, x, 1.2, -0.14, 0.11, 0.13, 0.39);
-      arm.rotation.x = -0.31;
-    }
-    this.root.add(v);
-    const taxi = this.taxi;
-    this.part(taxi, 0xede9db, 0, 0.72, 0, 1.8, 0.7, 4.25);
-    this.part(taxi, 0x5e6f77, 0, 1.24, 0.08, 1.55, 0.66, 2.31);
-    this.part(taxi, 0xe4e1d6, 0, 1.59, 0.1, 1.58, 0.12, 2.19);
-    this.part(taxi, 0xd7be6a, 0, 1.73, 0.11, 0.57, 0.19, 0.24);
-    for (const x of [-0.88, 0.88])
-      for (const z of [-1.26, 1.21]) this.part(taxi, 0x36393b, x, 0.4, z, 0.115, 0.36, 0.36, true);
-    for (const x of [-0.63, 0.63]) {
-      this.part(taxi, 0xebdcb2, x, 0.77, -2.14, 0.37, 0.15, 0.06);
-      this.part(taxi, 0xb54b38, x, 0.79, 2.14, 0.35, 0.15, 0.06);
-    }
-    this.root.add(taxi);
+    this.photographer = this.makePhotographer();
+    this.trafficLanes = [this.makeScooter(), this.makeTaxi()];
     this.coloursAtGate = [this.hangColours(-1), this.hangColours(1)];
     this.place(this.player.body, 529, -9.68);
     this.player.body.position.y += 0.03;
@@ -633,22 +829,9 @@ export class ForumProcession {
     this.recital(d, time);
     this.showRuins(d, time);
     this.murmuration(d, time);
+    this.photograph(d, time);
+    this.traffic(d, time);
     this.drawVisitors();
-    this.readings.vespaTravel = this.readings.taxiTravel = null;
-    this.vespa.visible = this.taxi.visible = Math.abs(d - 2210) < 230;
-    if (this.vespa.visible) {
-      // Two small service-road circuits keep the wrap continuous in position and heading.
-      for (const [g, phase, length, lane] of [
-        [this.vespa, time * 0.097, 48, 4.55],
-        [this.taxi, time * 0.076 + 2.1, 62, -4.48],
-      ] as const) {
-        const s = 2218 + length * Math.sin(phase);
-        this.place(g, s, lane + 1.04 * Math.cos(phase));
-        g.rotation.y += Math.atan2(1.04 * Math.sin(phase), length * Math.cos(phase));
-        if (g === this.vespa) this.readings.vespaTravel = s;
-        else this.readings.taxiTravel = s;
-      }
-    }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     const d = ((metres % lap) + lap) % lap;
@@ -657,9 +840,10 @@ export class ForumProcession {
 
     const r = this.course.place(metres, 0, this.roadPoint),
       t = this.course.place(v[1], v[2], this.sight);
-    if (v[0] === 910 || v === views[5]) {
-      t.x = v === views[5] ? 1218 : 1190;
-      t.z = v === views[5] ? -47 : -76;
+    // Use world coordinates on both approaches to the amphitheatre.
+    if (v[0] === 910 || v[0] === colosseumBend) {
+      t.x = v[0] === colosseumBend ? 1218 : 1190;
+      t.z = v[0] === colosseumBend ? -47 : -76;
       t.y = 24;
     }
     // Let the point of interest track forward on exit. A fixed point on a
@@ -685,6 +869,7 @@ export class ForumProcession {
       this.oval,
       this.canopy,
       this.flock.geometry,
+      this.rubber,
       ...this.colours.values(),
       ...Object.values(this.materials),
       ...this.textures,
