@@ -5449,6 +5449,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.zoncolan) ahead.y -= 0.85;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.sanFrancisco?.frameView(metres, this.camera.position, ahead, reducedMotion, follow);
     if (!reducedMotion) {
       this.mountain?.frameView(metres, this.camera.position, ahead);
       this.rush?.sightline(metres, this.camera.position, ahead);
@@ -5513,7 +5514,6 @@ export class CourseRenderer implements WorldRenderer {
       this.sellaRonda?.frameView(metres, this.camera.position, ahead);
       this.serpentine?.frameView(metres, this.camera.position, ahead);
       this.downs?.frameView(metres, this.camera.position, ahead);
-      this.sanFrancisco?.frameView(metres, this.camera.position, ahead);
       this.tokyo?.frameView(metres, this.camera.position, ahead);
       this.silverstone?.frameView(metres, this.camera.position, ahead);
       this.skye?.frameView(metres, this.camera.position, ahead);

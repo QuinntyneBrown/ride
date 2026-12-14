@@ -607,7 +607,35 @@ export class SanFranciscoHills {
     }
   }
 
-  frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
+  frameView(
+    metres: number,
+    camera: Vector3,
+    ahead: CoursePlace,
+    reducedMotion: boolean,
+    follow: number,
+  ) {
+    // The long sightline cuts across Lombard’s flower beds at each apex.
+    // Normalise the chord under the bike and aim through the rider instead.
+    // On Filbert use the slope already under the wheels so the camera
+    // doesn't pitch upward before the foot of the climb.
+    if ((metres > 2710 && metres < 2880) || (metres > 6515 && metres < 6990)) {
+      const rider = this.course.place(metres, 0, this.p);
+      const x = rider.x - camera.x,
+        z = rider.z - camera.z;
+      const span = Math.hypot(x, z);
+      if (span > 0) {
+        const grade = (rider.y - camera.y + 1.8) / span;
+        camera.set(
+          rider.x - (follow * x) / span,
+          rider.y + 1.8 - follow * grade,
+          rider.z - (follow * z) / span,
+        );
+        ahead.x = rider.x + (14 * x) / span;
+        ahead.z = rider.z + (14 * z) / span;
+        ahead.y = rider.y + 14 * grade;
+      }
+    }
+    if (reducedMotion) return;
     const view = views.find((v) => Math.abs(v[0] - metres) < 66);
     if (!view) return;
     const [centre, look, offset, eye, aim, back] = view;
