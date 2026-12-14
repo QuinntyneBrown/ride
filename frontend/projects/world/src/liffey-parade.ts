@@ -1,4 +1,4 @@
-import { aimAtLandmark } from './road-view';
+import { aimAtLandmark, roadView } from './road-view';
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -11,8 +11,9 @@ import {
   MeshStandardMaterial,
   Object3D,
   RepeatWrapping,
-  Sprite,
-  SpriteMaterial,
+  Mesh,
+  BufferGeometry,
+  Float32BufferAttribute,
   SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
@@ -28,9 +29,119 @@ const views = [
   [2180, 2198, -5.99, 9.64],
   [4290, 4306, 17.4, 12.2],
   [6580, 6581.32, -5.56, 1.16],
-  [8710, 8727, 2.3, 3.8],
-  [11790, 11813, -4.6, 4.6],
+  [8710, 8712.5, 6.32, 3.24],
+  [11790, 11790, 47, 3.62],
 ] as const;
+/** A scaled river salmon over a hand-built cart. The puppet has volume
+ * on both sides so the fins and tail stay legible as the bike passes. */
+function riverSalmon() {
+  const xyz: number[] = [];
+  const colours: number[] = [];
+  const ink = new Color();
+  type Point = [number, number, number];
+  const triangle = (a: Point, b: Point, c: Point, tint: number) => {
+    xyz.push(...a, ...b, ...c);
+    ink.setHex(tint);
+    for (let i = 0; i < 3; i++) colours.push(ink.r, ink.g, ink.b);
+  };
+  const coral = 0xff4400,
+    amber = 0xffb51a,
+    jade = 0x009967,
+    blue = 0x006278,
+    navy = 0x153b52;
+  // The ring radii narrow into the tail and widen at the gills.
+  const radii = [
+    0.09, 0.38, 0.66, 0.8, 0.87, 0.9, 0.91, 0.91, 0.9, 0.87, 0.81, 0.74, 0.65, 0.56, 0.45, 0.32,
+    0.24, 0.19,
+  ];
+  const surface = (i: number, a: number, offset = 0): Point => {
+    const r = radii[i]! + offset;
+    return [r * Math.cos(a), r * 1.29 * Math.sin(a) + 0.0014 * i * i, 2.72 - i * 0.268];
+  };
+  for (let i = 0; i < 17; i++)
+    for (let j = 0; j < 24; j++) {
+      const a = (j * Math.PI) / 12,
+        b = a + Math.PI / 12;
+      const middle = (a + b) * 0.5;
+      const tint = Math.sin(middle) < -0.62 ? 0xffcf51 : Math.sin(middle) > 0.72 ? blue : jade;
+      triangle(surface(i, a), surface(i, b), surface(i + 1, b), tint);
+      triangle(surface(i + 1, b), surface(i + 1, a), surface(i, a), tint);
+      if (i >= 5 && i < 15 && j % 2 === i % 2 && Math.abs(Math.sin(middle)) < 0.78) {
+        const tip = surface(i + 1, middle, 0.043);
+        triangle(
+          surface(i, a, 0.027),
+          surface(i, b, 0.027),
+          tip,
+          (i + j) % 4 === 1 ? 0x15cc87 : 0x00aaa0,
+        );
+        triangle(surface(i, b, 0.028), tip, surface(i + 1, b, 0.037), 0xffd64d);
+      }
+    }
+  function fin(origin: Point, outline: Point[]) {
+    for (let j = 1; j < outline.length; j++)
+      triangle(origin, outline[j - 1]!, outline[j]!, j % 2 ? coral : amber);
+  }
+  fin(
+    [0, 0.36, -1.67],
+    [
+      [0, 0.62, -1.67],
+      [0, 1.21, -2.28],
+      [0, 1.63, -3.14],
+      [0, 1.09, -3.01],
+      [0, 0.42, -2.61],
+      [0, 0.02, -2.94],
+      [0, -0.56, -3.22],
+      [0, -0.38, -2.54],
+      [0, 0.17, -1.67],
+    ],
+  );
+  fin(
+    [0, 1.03, 0.24],
+    [
+      [0, 1.01, 1.31],
+      [0, 1.49, 0.64],
+      [0, 1.67, 0.2],
+      [0, 1.89, -0.69],
+      [0, 1.44, -0.54],
+      [0, 1.13, -0.66],
+      [0, 0.92, -0.88],
+    ],
+  );
+  for (const side of [-1, 1]) {
+    const x = side * 0.95;
+    fin(
+      [x, -0.07, 1.08],
+      [
+        [x, -0.33, 1.29],
+        [x, -0.83, 0.65],
+        [x, -1.11, 0.14],
+        [x, -1.11, -0.53],
+        [x, -0.74, -0.21],
+        [x, -0.37, 0.03],
+        [x, -0.11, 0.56],
+      ],
+    );
+    const disc = (dx: number, y: number, z: number, r: number, c: number) => {
+      const point = (i: number): Point => [
+        dx,
+        y + r * Math.sin((i * Math.PI) / 10),
+        z + r * Math.cos((i * Math.PI) / 10),
+      ];
+      for (let i = 0; i < 20; i++) triangle([dx, y, z], point(i), point(i + 1), c);
+    };
+    disc(x * 0.88, 0.218, 1.991, 0.337, navy);
+    disc(x * 0.89, 0.218, 1.991, 0.276, 0xfffcdf);
+    disc(x * 0.9, 0.221, 2.036, 0.171, navy);
+    disc(x * 0.91, 0.29, 2.12, 0.058, 0xffffff);
+    triangle([x * 0.91, -0.188, 1.71], [x * 0.42, -0.322, 2.66], [x * 0.79, -0.446, 2.018], navy);
+    triangle([x * 0.85, -0.116, 1.54], [x * 0.97, 0.22, 1.182], [x * 0.79, 0.69, 1.17], amber);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(xyz, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
+  return new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }));
+}
+
 export class LiffeyParade {
   readonly root = new Group();
   readonly materials = {
@@ -46,10 +157,9 @@ export class LiffeyParade {
   private readonly cloth = new MeshBasicMaterial();
   private readonly bodies = new InstancedMesh(this.geometry, this.paint, 820);
   private readonly props = new InstancedMesh(this.board, this.cloth, 612);
-  private readonly puppetFace = new SpriteMaterial({ transparent: true, alphaTest: 0.33 });
-  private readonly figure = new Sprite(this.puppetFace);
+  private readonly figure = riverSalmon();
   private readonly shell = new CylinderGeometry(1, 1, 1, 18);
-  private readonly drums = new InstancedMesh(this.shell, this.cloth, 24);
+  private readonly drums = new InstancedMesh(this.shell, this.cloth, 32);
   private rings = 0;
   private readonly actor = new Object3D();
   private readonly part = new Object3D();
@@ -74,7 +184,6 @@ export class LiffeyParade {
         'galibier-tarmac',
         'dublin-portico',
         'dublin-bronze',
-        'dublin-puppet',
       ].map((n) => loader.loadAsync('courses/' + n + '.webp')),
     );
     const maps = result.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])),
@@ -114,16 +223,24 @@ export class LiffeyParade {
       new Color(0x126bc9),
       new Color(1.21, 0.79, 0.43),
       new Color(1.44, 0.99, 0.61),
+      new Color(0x154459),
+      new Color(0x28788e),
+      new Color(0x42849c),
+      new Color(0.67, -0.036, -0.017),
     ];
     for (const [i, tint] of swatches.entries()) {
       ink = mix(ink, color(tint), smoothstep(1.25 + i, 1.75 + i, uv().x));
     }
-    this.materials.PostOffice.fragmentNode = vec4(ink, 1);
+    // Shade just the water chips. Break long sky reflections across the
+    // channel with short ripples, without a second render or depth pass.
+    const across = positionWorld.z.add(positionWorld.x.mul(0.049));
+    const waves = sin(across.mul(3.74).add(sin(positionWorld.x.mul(1.14)).mul(2.76)));
+    const flecks = sin(across.mul(6.42).add(sin(positionWorld.x.mul(0.57)).mul(3.71)));
+    const glint = smoothstep(0.45, 1.88, waves.add(flecks));
+    const wet = smoothstep(15.35, 15.85, uv().x).sub(smoothstep(18.25, 18.75, uv().x));
+    const reflection = mix(ink.mul(0.68), color(0x92bdca), glint.mul(0.75));
+    this.materials.PostOffice.fragmentNode = vec4(mix(ink, reflection, wet), 1);
     this.materials.ConnellBronze.map = maps[4]!;
-    this.puppetFace.map = maps[5]!;
-    this.puppetFace.map.flipY = true;
-    this.figure.scale.set(2.72, 4.34, 1);
-    this.figure.center.set(0.5, 0);
     this.root.add(this.figure);
     this.materials.DublinShops.map = shops;
     this.materials.LiffeySpectators.map = spectators;
@@ -224,7 +341,7 @@ export class LiffeyParade {
     this.flag(0.42 + 0.12 * wave, 1.63, wave);
     if (i === 0) this.poses.flagWave = wave;
   }
-  private drumRing(
+  private cylinder(
     x: number,
     y: number,
     z: number,
@@ -311,9 +428,9 @@ export class LiffeyParade {
       const centre = bass ? 1.239 : 1.067;
       const z = bass ? -0.52 : -0.418;
       // The bass hangs vertically, while snares face upwards at the waist.
-      this.drumRing(0, centre, z, radius, 0.361, bass, red);
+      this.cylinder(0, centre, z, radius, 0.361, bass, red);
       for (const side of [-1, 1]) {
-        this.drumRing(
+        this.cylinder(
           bass ? 0.18 * side : 0,
           centre + (bass ? 0 : 0.18 * side),
           z,
@@ -322,7 +439,7 @@ export class LiffeyParade {
           bass,
           silver,
         );
-        this.drumRing(
+        this.cylinder(
           bass ? 0.204 * side : 0,
           centre + (bass ? 0 : 0.204 * side),
           z,
@@ -397,35 +514,61 @@ export class LiffeyParade {
     }
   }
   private puppet(t: number) {
-    const nod = 0.16 * Math.sin(t * 1.71);
+    const nod = 0.093 * Math.sin(t * 1.71);
     this.poses.puppetNod = nod;
-    this.locate(8727 + 2.3 * Math.sin(t * 0.14), 2.3, 0);
-    this.shape(0, 0.56, 0, 2.2, 0.68, 3.8, 0x38765d, true);
-    for (const side of [-1, 1])
-      for (const z of [-1.04, 1.11]) this.shape(side * 1.04, 0.39, z, 0.175, 0.36, 0.36, 0x383b3b);
-    this.figure.position.copy(this.actor.position);
-    this.figure.position.y += 0.94 + nod * 0.18;
-    this.puppetFace.rotation = nod * 0.24;
+    this.locate(8712.5 + 1.23 * Math.sin(t * 0.24), 6.32, 0, 0.09);
+    const gold = 0xffb733,
+      green = 0x008864,
+      navy = 0x07394e;
+    this.shape(0, 0.616, 0, 2.64, 0.63, 5.66, green, true);
     for (const side of [-1, 1]) {
-      this.shape(side * 1.12, 0.66, 0, 0.05, 0.29, 3.6, 0xd0a35c, true);
-      for (let i = 0; i < 6; i++)
+      for (const z of [-1.83, 1.83]) {
+        this.cylinder(side * 1.26, 0.356, z, 0.368, 0.245, true, navy);
+        this.cylinder(side * 1.4, 0.356, z, 0.172, 0.053, true, gold);
+      }
+      for (const height of [0.411, 0.863])
+        this.shape(side * 1.32, height, 0, 0.09, 0.117, 5.7, gold, true);
+      for (let j = 0; j < 12; j++)
         this.shape(
-          side * 1.15,
-          0.66,
-          -1.43 + 0.56 * i,
-          0.055,
-          0.16,
-          0.27,
-          i % 2 ? 0x4b9591 : 0xf0db94,
+          side * 1.345,
+          0.65,
+          -2.55 + j * 0.461,
+          0.073,
+          0.192,
+          0.289,
+          j % 2 ? 0x00e8ce : 0xffefae,
           true,
         );
+      this.beam(0, 0.88, side * 1.36, 0, 3.256, side * 1.09, 0.075, navy);
+      // Tiers of red parasols carried by the two blue-clad handlers.
+      const x = side * 0.66,
+        z = side * 2.228;
+      for (const foot of [-1, 1])
+        this.beam(x + 0.14 * foot, 0.87, z, x + 0.096 * foot, 1.57, z, 0.104, navy);
+      this.shape(x, 1.81, z, 0.277, 0.441, 0.161, 0x05acc5);
+      this.shape(x, 2.361, z, 0.153, 0.171, 0.151, 0xdca27c);
+      this.shape(x, 2.479, z, 0.214, 0.063, 0.18, 0x70366d);
+      this.beam(x, 1.98, z, x, 2.06, z + side * 0.382, 0.113, 0x14b3ec);
+      this.beam(x, 1.51, z + side * 0.38, x, 3.86, z + side * 0.38, 0.028, gold);
+      for (let j = 0; j < 3; j++) {
+        const y = 2.814 + 0.477 * j;
+        const radius = 0.71 - 0.103 * j;
+        this.cylinder(x, y, z + side * 0.38, radius, 0.086, false, 0xff1231);
+        this.cylinder(x, y + 0.073, z + side * 0.38, radius * 0.768, 0.064, false, gold);
+        this.cylinder(x, y + 0.14, z + side * 0.38, radius * 0.493, 0.087, false, 0xff1231);
+      }
     }
+    this.figure.scale.set(1.03, 1.08, 1.09);
+    this.figure.position.copy(this.actor.position);
+    this.figure.position.y += 4.12 + nod * 0.17;
+    this.figure.quaternion.copy(this.actor.quaternion);
+    this.figure.rotateX(nod);
   }
   update(metres: number, t: number) {
     this.curves = this.blocks = this.rings = 0;
     this.poses.flagWave = this.poses.puppetNod = this.poses.drumStroke = null;
     const at = views.find((v) => Math.abs(metres - v[0]) < 165);
-    if (at) {
+    if (at && at[0] !== 11790) {
       for (let i = 0; i < 12; i++)
         this.spectator(at[0] + 11 + Math.floor(i / 2) * 2.15, i % 2 === 0 ? -8.8 : 8.8, i, t);
     }
@@ -450,7 +593,12 @@ export class LiffeyParade {
       // would swing behind the rider on the way out of a close pass.
       const target = this.course.place(to + metres - at, lane, this.target);
       const t = 1 - gap / 68;
-      aimAtLandmark(camera, ahead, rider, target, t * t * (3 - 2 * t), lift, 2.61, 5.2, 19.2);
+      const weight = t * t * (3 - 2 * t);
+      if (at === 11790) {
+        roadView(camera, ahead, rider, target.x, target.z, weight, 5.97, lift, 12.65, 'alongside');
+      } else {
+        aimAtLandmark(camera, ahead, rider, target, weight, lift, 2.61, 5.2, 19.2);
+      }
       return;
     }
   }
@@ -463,7 +611,8 @@ export class LiffeyParade {
     this.props.dispose();
     this.drums.dispose();
     for (const resource of [
-      this.puppetFace,
+      this.figure.material,
+      this.figure.geometry,
       this.geometry,
       this.board,
       this.shell,

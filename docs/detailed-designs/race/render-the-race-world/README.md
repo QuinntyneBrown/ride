@@ -2509,8 +2509,8 @@ Stretch the parade itinerary to the original class distance. Keep the Spire in w
 | The Spire, 2.18 km | Real 07, 09 and 15. Games 02 and 05. | The lower ten metres of the Spire pick up fragments of street colour above a bronze spiral. Pale steel tapers out of the frame between the avenue’s lamps. |
 | General Post Office, 4.29 km | Real 06, 08 and 10. Games 03 and 05. | The camera turns towards the six pale Ionic columns, their decorated frieze, gable and roof figures. Across the tracks a gold clock projects from Clerys’ iron windows. |
 | Pipe band, 6.58 km | Real 01, 02, 04 and 05. Games 01 and 03. | A scarlet sash, red drums and blue tartan pick out a moving line of pipers and drummers. Black drones with pale mounts rise above the shoulders beside a packed grandstand. |
-| Parade puppet, 8.71 km | Real 03, 11, 12 and 14. Games 01 and 04. | An oversized puppet nods above a rolling float. Spectators wave Irish flags beside a camera platform and a temporary grandstand. |
-| O’Connell Bridge, 11.79 km | Real 09, 10, 13 and 15. Games 02 and 05. | The bronze O’Connell Monument marks the bridge approach. Stone balusters and lanterns open onto the Liffey; the shopfronts drop away until the opposite quay. |
+| Parade puppet, 8.71 km | Real 03, 11, 12 and 14. Games 01 and 04. | A large river salmon nods above a wheeled parade cart. Scaled green flanks, orange fins, gold trim and bright parasols lift the pageant above the railings. |
+| O’Connell Bridge, 11.79 km | Real 09, 10, 13 and 15. Games 02 and 05. | Beyond the O’Connell Monument, three-light standards flank the stone balustrade. A red launch sits on the Liffey below the pale arch of the Ha’penny Bridge. |
 
 Model six Ionic columns, a tapered steel Spire, bridge piers and the bronze monument. Batch the static crowd and animate bounded near figures on the ride clock. Wet stone uses baked highlights and dark recesses. Scale curb and track height to the class grade. Capture the six rider views and measure the opening and pipe band on the simulated tablet. Dispose of route textures, figures and instance buffers on exit. See ADRs 0021, 0023, 0030, 0034 and 0035.
 

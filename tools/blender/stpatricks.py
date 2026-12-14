@@ -27,10 +27,186 @@ def road(r,st,length,col,bc):
         picture(pavement,(r.at(i,-9,.025),r.at(i+1,-9,.025),r.at(i+1,9,.025),r.at(i,9,.025)),((0,p['d']/7),(0,r.s[i+1]['d']/7),(1,r.s[i+1]['d']/7),(1,p['d']/7)))
     pavement.build(col)
 
+def crossing(d):
+    return 11755 <= d <= 11825
+
+
+def bridge_lamp(art, at, x, y):
+    gold = lin(0xDEB75C)
+    art.tube(at(x, y, 1.18), .266, .171, .86, IRON, DARK, 9)
+    art.tube(at(x, y, 2.04), .142, .093, 2.65, DARK, IRON, 8)
+    for z in (2, 2.34, 3.71, 4.13, 4.61):
+        art.tube(at(x, y, z), .184, .151, .098, IRON, gold, 8)
+    for n in (-1, 0, 1):
+        u = x+1.08*n
+        z = 4.67-.66*abs(n)
+        if n:
+            beam(art, at(x, y, 3.43), at(u, y, z), .138, IRON)
+            beam(art, at(x, y, 4.13), at(u, y, z), .073, IRON)
+        art.tube(at(u, y, z), .175, .347, .23, DARK, IRON, 8)
+        art.tube(at(u, y, z+.23), .346, .447, .78, PALE, lin(0xFFF6C9), 8)
+        art.tube(at(u, y, z+1.01), .53, .12, .21, DARK, IRON, 8)
+        art.tube(at(u, y, z+1.22), .119, .031, .33, IRON, gold, 8)
+        for j in (-1, 1):
+            beam(art, at(u+.34*j, y, z+.2), at(u+.421*j, y, z+1.04), .048, IRON)
+
+
+def liffey(k, art):
+    """O'Connell's limestone parapets frame an upstream view."""
+    at, h = site(k, 11790)
+    for side in (-1, 1):
+        v = side*10.94
+        art.box(at(0, side*9.9, -1.63), (72, 3.21, 1.71), h, GRANITE)
+        for z, height in ((.14, .24), (1.13, .17)):
+            art.box(at(0, v, z), (72, .63, height), h, PALE)
+        for i in range(-36, 37):
+            if abs(i) % 22 == 13 or abs(i) == 35:
+                art.box(at(i, v, .13), (1.51, 1.42, 1.28), h, EDGE)
+                bridge_lamp(art, at, i, v)
+            elif i % 5 == 0:
+                art.box(at(i, v, .17), (.62, .67, 1.05), h, PALE)
+            else:
+                art.tube(at(i, v, .36), .19, .289, .36, GRANITE, PALE, 8)
+                art.tube(at(i, v, .72), .289, .113, .43, PALE, GRANITE, 8)
+        # Quays run at right angles to the route, with shopfronts on each bank.
+        x = side*34.3
+        for bank in (-1, 1):
+            art.box(at(x+side*8, bank*81, -5.6), (16.6, 140, 5.61), h, IRON)
+            art.box(at(x, bank*81, -.38), (.64, 140, .69), h, EDGE)
+            art.box(at(x, bank*81, 1.16), (.12, 140, .12), h, IRON)
+            # Return the corner shops along both quays.
+            picture(k.B['DublinShops'], [at(x+side*10.6, bank*(18+v), z) for v, z in
+                    ((-4.78, .12), (4.78, .12), (4.78, 14.7), (-4.78, 14.7))],
+                    ((.25, 0), (.5, 0), (.5, 1), (.25, 1)))
+        for i in range(-10, 11):
+            y = 14.56*i
+            if abs(i) < 2:
+                continue
+            top = 12.1+(i*11)%6
+            frame = side*45
+            art.box(at(frame+side*5.2, y, -.23), (10.32, 14.62, top), h, GRANITE)
+            tile = ((i+side)%4)*.25
+            picture(k.B['DublinShops'], [at(frame, y+v, z) for v, z in
+                    ((-7.31, .03), (7.31, .03), (7.31, top), (-7.31, top))],
+                    ((tile, 0), (tile+.25, 0), (tile+.25, 1), (tile, 1)))
+            art.box(at(frame+side*2, y, top-.26), (4.61, 14.7, .42), h, EDGE)
+            for q in (-3, 4):
+                art.box(at(frame+side*2, y+q, top-.21), (1.17, 1.51, 1.32), h, IRON)
+            if i % 2 == 0:
+                lamp(art, at, x+side*1.56, y)
+        for i in range(-7, 8):
+            y = i*16
+            if not i:
+                continue
+            tile = (0, 1) if i%2 else (1, 0)
+            picture(k.B['LiffeySpectators'], [at(x+side, y+b, z) for b, z in
+                    ((-4.5, .1), (4.5, .1), (4.5, 2.46), (-4.5, 2.46))],
+                    ((tile[0], 0), (tile[1], 0), (tile[1], 1), (tile[0], 1)))
+        for n in range(-140, 141, 6):
+            if abs(n)>11:
+                art.box(at(x, n, .19), (.345, .37, 1.01), h, IRON)
+        for i in range(3):
+            start = 15.5+6.17*i
+            picture(k.B['LiffeySpectators'], [at(side*(u+start), -9.92+i*.15, z) for u, z in
+                    ((0, .17), (6.21, .17), (6.21, 2.36), (0, 2.36))],
+                    ((0, 0), (1, 0), (1, 1), (0, 1)))
+        for u in (19, 27):
+            beam(art, at(side*u, -9.98, .17), at(side*u, -9.98, 4.23), .062, IRON)
+            for n in range(3):
+                a = side*(u+.92*n)
+                b = side*(u+.92*(n+1))
+                ink(k, (at(a,-9.98,4.16), at(b,-10.09,4.16),
+                        at(b,-10.09,2.78), at(a,-9.98,2.78)), (EMERALD, WHITE, ORANGE)[n])
+
+    # Distant terraces and a small church spire close the upstream view.
+    for j in range(-4, 5):
+        rise = 13.34+(j*7)%6
+        art.box(at(j*14, -153, -1), (14.1, 10.1, rise), h, GRANITE)
+        u = j%4/4
+        picture(k.B['DublinShops'], [at(j*14+dx, -147.72, z) for dx, z in
+                ((-7, -.7), (7, -.7), (7, rise), (-7, rise))],
+                ((u,0), (u+.25,0), (u+.25,1), (u,1)))
+    art.box(at(-18, -160, -.3), (7, 7, 21), h, IRON)
+    art.tube(at(-18, -160, 20.7), 4.72, .148, 15.78, DARK, GRANITE, 8)
+
+    # The north bank has a timber boardwalk cantilevered over the water.
+    art.box(at(-32.87, -53, -.46), (3, 83, .48), h, lin(0x8A6946))
+    for y in range(-93, -10, 3):
+        beam(art, at(-34, y, -2.51), at(-31.5, y, -.39), .234, DARK)
+        beam(art, at(-31.5, y, -.21), at(-31.34, y, 1.23), .12, IRON)
+    for z in (.61, 1.17):
+        art.box(at(-31.43, -53, z), (.11, 83, .11), h, STEEL)
+
+    # Broken bands of sky and dark reflections from the two walls. The
+    # river sits below road level to let the arches clear the launch.
+    def ripple(x, y, length, width, depth, tint):
+        ink(k, (at(x, y, depth), at(x+.42, y+length, depth),
+                at(x+width, y+length+.24, depth), at(x+width+.23, y, depth)), tint)
+    for j in range(-17, 17):
+        tint = DEEP if abs(j) > 12 else WATER
+        ripple(j*2.04, -154, 300, 2.56, -3.31, tint)
+    for n in range(2100):
+        x = 33.7*math.sin(n*6.57)
+        y = -11.6-(n*3.67)%119
+        tint = (SHADE, WATER, TIDE, SILVER, DEEP)[n%5]
+        ripple(x, y, .16+.15*math.sin(n), 1.3+.91*math.sin(n*.754), -3.22+n%7*.005, tint)
+    for x in range(-33, 34):
+        if x%2 == 0:
+            ripple(x, -75.3, 7.63, 2.16, -3.161, DEEP)
+    # Ha'penny Bridge. Single elliptical arch and three overhead lamp gates.
+    def rise(u):
+        return .73 + 4.58*(1-(u/34)**2)
+    for j in range(-34, 34):
+        for v in (-73, -70):
+            for z, w in ((-.71, .32), (.024, .14), (1.26, .103)):
+                ink(k, (at(j, v, rise(j)+z), at(j+1, v, rise(j+1)+z),
+                        at(j+1, v, rise(j+1)+z+w), at(j, v, rise(j)+z+w)), WHITE)
+            beam(art, at(j, v, rise(j)-.55), at(j, v, rise(j)+1.32), .098, PALE)
+        level = rise(j)
+        art.box(at(j+.5, -71.5, level-.31), (1.02, 3.11, .28), h, GRANITE)
+    for x in (-17, 0, 17):
+        z = rise(x)
+        for v in (-73, -70):
+            beam(art, at(x, v, z+.79), at(x, v, z+3.55), .183, PALE)
+            beam(art, at(x, v, z+3.55), at(x, -71.5, z+4.63), .171, PALE)
+        art.tube(at(x, -71.5, z+3.59), .206, .34, .74, PALE, PALE, 8, cap=DARK)
+    launch(k, art, at, h)
+
+
+def launch(k, art, at, h):
+    """Low, glass-topped sightseeing launch, turning across the channel."""
+    angle = -.41
+    def pt(u, v, z):
+        return at(-6.7+u*math.cos(angle)-v*math.sin(angle),
+                  -36.5+u*math.sin(angle)+v*math.cos(angle), -3.18+z)
+    for sign in (-1, 1):
+        a, b = sign*1.86, sign*1.49
+        ink(k, (pt(-7.41, a, .02), pt(7.41, a, .02), pt(7.41, a, 1.11), pt(-7.41, a, 1.11)), BARGE)
+        for end in (-1, 1):
+            ink(k, (pt(end*7.4, a, .02), pt(end*8.74, 0, .02),
+                    pt(end*9.26, 0, 1.13), pt(end*7.4, a, 1.13)), BARGE)
+        ink(k, (pt(-6.14, a, 1.08), pt(6.14, a, 1.08),
+                pt(5.87, b, 2.21), pt(-5.87, b, 2.21)), INK)
+        for j in range(-6, 7):
+            beam(art, pt(j, a, 1.08), pt(j*.96, b, 2.22), .082, PALE)
+            beam(art, pt(j*.96, b, 2.22), pt(j*.96, 0, 2.37), .095, PALE)
+        ink(k, (pt(-5.87, b, 2.22), pt(5.87, b, 2.22),
+                pt(5.87, 0, 2.36), pt(-5.87, 0, 2.36)), SHADE)
+        ink(k, (pt(-5.91, b, 2.17), pt(5.91, b, 2.17),
+                pt(5.91, b, 2.42), pt(-5.91, b, 2.42)), BARGE)
+        for n in (-4, -1, 2, 5):
+            art.tube(pt(n, sign*1.88, .18), .138, .14, .64, DARK, IRON, 6)
+    art.box(pt(0, 0, .88), (14.88, 3.75, .22), h+angle, PALE)
+    for j in range(12):
+        x, y = -6+j, 2.5+.76*math.sin(j)
+        ink(k, (pt(x, y, .012), pt(x+1.4, y, .012), pt(x+1.9, y+.21, .012),
+                pt(x+.2, y+.23, .012)), COPPER if j%2 else RUBY)
+
+
 def land(r,col,theme,bc):
     m=bc.Builder('DublinGround','terrain');m.colours=[];prev=None
     for i in range(0,len(r.s),2):
-        d=r.s[i]['d'];z=elevation(d);river=11802<d<11966
+        d=r.s[i]['d'];z=elevation(d);river=crossing(d)
         row=[r.at(i,v,(-5.8 if river else -.08)) for v in (-860,-32,-10,10,32,860)]
         if prev:
             for a,b,c,e in zip(prev,prev[1:],row[1:],row):
@@ -41,6 +217,7 @@ def land(r,col,theme,bc):
 # The order matches the ink swatches in LiffeyParade. Keep every cloth
 # double-sided and batch its faces with the portico atlas.
 EMERALD, WHITE, ORANGE, INK, GOLD, MINT, SILVER, CHROME, SHADE, COPPER, RUBY, AZURE, PORTLAND, SUN = range(2, 16)
+DEEP, WATER, TIDE, BARGE = range(16, 20)
 GRANITE, EDGE, IRON, DARK, STEEL, PALE = map(lin, (
     0xA9A9A8, 0xDBD4C9, 0x3A4448, 0x202E37, 0xADBCC0, 0xF6EBD8))
 STATIONS = (120, 2180, 4290, 6580, 8710, 11790)
@@ -214,7 +391,7 @@ def paving(k, art):
     """Leave a clear eight-metre corridor between the mall and the tramway."""
     for i, p in enumerate(k.s[:-1]):
         d = p['d']
-        bridge = 11802 < d < 11966
+        bridge = crossing(d)
 
         def strip(a, b, z, colour):
             art.face((k.road.at(i, a, z), k.road.at(i+1, a, z),
@@ -225,11 +402,10 @@ def paving(k, art):
             strip(rail-.127, rail+.127, .079, DARK)
             strip(rail-.03, rail+.1, .111, lin(0xECF4FF))
         for side in (-1, 1):
-            strip(side*8.47, side*17.5, .191, GRANITE)
+            strip(side*8.47, side*(11 if bridge else 17.5), .191, GRANITE)
             strip(side*8.45, side*8.69, .211, EDGE)
             strip(side*3.84, side*3.99, .059, EDGE)
-            if bridge:
-                strip(side*12.8, side*13.7, 1.22, PALE)
+
         if not bridge and i % 22 < 19:
             strip(4.19, 7.92, .148, EDGE)
             strip(4.43, 7.64, .17, lin(0xBAB5AC if i % 2 else 0xB0ADA8))
@@ -442,9 +618,10 @@ def scenery(k):
     crowd = pictured(k, 'LiffeySpectators')
     pictured(k, 'PostOffice')
     statue = pictured(k, 'ConnellBronze')
-    pale, granite, bronze = PALE, GRANITE, lin(0x415349)
+    granite, bronze = GRANITE, lin(0x415349)
     paving(k, art)
     spire(k, art)
+    liffey(k, art)
     general_post_office(k, art)
     clerys(k, art)
     grandstand(k, art, 6584)
@@ -452,7 +629,7 @@ def scenery(k):
 
     for j, d in enumerate(range(-45, 12070, 19)):
         at, h = site(k, d)
-        bridge = 11802 < d < 11966
+        bridge = crossing(d)
         parade = any(abs(d-x) < 145 for x in STATIONS)
         if parade and not bridge:
             # Scattered pieces of paper cluster near the flag bearers.
@@ -465,9 +642,7 @@ def scenery(k):
                         at(x+a-b, y+b+a, .117), at(x-a-b, y-b+a, .117)),
                     (MINT, WHITE, GOLD, EMERALD, ORANGE)[n % 5])
         for side in (-1, 1):
-            if bridge:
-                for u in range(0, 19, 2):
-                    art.tube(at(u, side*13.1, .18), .285, .21, .97, pale, granite, 6)
+            if bridge or 11750 <= d <= 11831:
                 continue
             plaza = (4257 < d < 4355 and side == -1) or (4257 < d < 4334 and side == 1)
             tv = side == 1 and (6564 < d < 6607 or 8690 < d < 8744)
@@ -515,7 +690,7 @@ def scenery(k):
             continue
         if j % 4 == 0 and abs(d-2198) > 26 and not (4257 < d < 4355):
             bunting(k, art, at)
-        if j % 4 == 0 and not (4240 < d < 4354):
+        if j % 4 == 0 and d < 11670 and not (4240 < d < 4354):
             beam(art, at(0, -5.47, 6.6), at(76, -5.47, 6.6), .025, IRON)
             beam(art, at(0, -5.47, 6.6), at(0, -10.45, 6.6), .051, IRON)
         if abs(d-120) < 95 or abs(d-2198) < 110:
@@ -530,8 +705,8 @@ def scenery(k):
         for side in (-1, 1):
             colours(k, art, at, 0, side, 5.84, 3.28, side == 1 and x%3 != 0)
     # Freestanding bronze figure on a stepped drum above the bridge approach.
-    at,h=site(k,11813,4.6)
-    for z,rad,ht,tint in ((.14,2.65,.38,granite),(.52,2.24,.86,pale),(1.38,1.59,3.12,granite),(4.5,1.83,.43,pale)):
+    at,h=site(k,11727,7.1)
+    for z,rad,ht,tint in ((.14,2.65,.38,granite),(.52,2.24,.86,PALE),(1.38,1.59,3.12,granite),(4.5,1.83,.43,PALE)):
         art.tube(at(0,0,z),rad,rad*.91,ht,tint,tint,12,cap=tint)
     for dx,dy in ((.52,.87),(.97,-.24)):
         picture(statue,[at(dx*w,dy*w,z) for w,z in ((-1.07,4.94),(1.07,4.94),(1.07,8.88),(-1.07,8.88))],((0,0),(1,0),(1,1),(0,1)))
@@ -540,6 +715,13 @@ def scenery(k):
         a=math.tau*j/4+.5;x=1.61*math.cos(a);y=1.61*math.sin(a)
         art.tube(at(x,y,1.15),.38,.24,1.24,bronze,bronze,8)
         art.tube(at(x,y,2.36),.16,.15,.29,bronze,bronze,9,cap=bronze)
+        for side in (-1,1):
+            beam(art, at(x,y,1.91), at(x+.35*side-y*.35,y-.36*side+x*.15,3.23), .34, bronze)
+    for j in range(24):
+        a = math.tau*j/24
+        x, y = 1.49*math.cos(a), 1.49*math.sin(a)
+        art.tube(at(x,y,2.06),.21,.131,1.04,bronze,IRON,6)
+        art.tube(at(x,y,3.1),.108,.116,.249,IRON,bronze,6,cap=bronze)
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':9,'terrain':{'sea':False},'land':{'mid':0x969899},'sky':[0xCAD1D1,0xB9C7CC,0xB4C5D2,0xABC1D1,0x91ACBF],'haze':0xBAC4C7,'light':[0xF2DFC4,1.34],'fill':[0xBFCFD7,0xA39E92],'sun_altitude':.57,'sun_azimuth':-.92}

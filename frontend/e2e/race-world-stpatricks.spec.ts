@@ -74,6 +74,22 @@ test('the Dublin parade keeps local landmarks visible in the chase view', async 
             256,
             (r, g, b) => r > 154 && r - g > 68 && r - b > 62 && g < 91,
           ),
+          scales: count(133, 53, 517, 218, (r, g, b) => g > 117 && g - r > 52 && b - r > 25),
+          fins: count(90, 43, 555, 228, (r, g, b) => r > 170 && r - g > 61 && r - b > 88),
+          water: count(
+            45,
+            126,
+            590,
+            296,
+            (r, g, b) => b > 99 && b - r > 28 && g - r > 18 && b - g < 39,
+          ),
+          launch: count(
+            76,
+            109,
+            590,
+            253,
+            (r, g, b) => r > 151 && r - g > 69 && r - b > 62 && g < 97,
+          ),
           shamrock: count(6, 40, 284, 199, (r, g, b) => g > 121 && g - r > 51 && g - b > 36),
           tricolour: count(380, 40, 639, 209, (r, g, b) => r > 178 && r - g > 50 && r - b > 85),
           steel: count(
@@ -99,4 +115,10 @@ test('the Dublin parade keeps local landmarks visible in the chase view', async 
   const band = await at(6580);
   expect.soft(band.tartan, 'blue tartan below the tunics').toBeGreaterThan(251);
   expect.soft(band.drum, 'scarlet drum shells and sash').toBeGreaterThan(152);
+  const puppet = await at(8710);
+  expect.soft(puppet.scales, 'green scales above the cart').toBeGreaterThan(1268);
+  expect.soft(puppet.fins, 'coral fins and gold trim').toBeGreaterThan(933);
+  const river = await at(11790);
+  expect.soft(river.water, 'open river below the footbridge').toBeGreaterThan(4163);
+  expect.soft(river.launch, 'red launch upstream').toBeGreaterThan(119);
 });
