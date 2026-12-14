@@ -52,6 +52,23 @@ test('the Esplanade keeps local landmarks visible in the chase view', async ({
           return result;
         };
         return {
+          boards: count(2, 117, 635, 258, (r, g, b) => b > 135 && b - r > 79 && b - g > 42),
+          foam: count(
+            80,
+            104,
+            600,
+            237,
+            (r, g, b) => Math.min(r, g, b) > 194 && b > r - 20 && Math.abs(g - b) < 28,
+          ),
+          ocean: count(
+            12,
+            114,
+            631,
+            231,
+            (r, g, b) => b > 145 && g > 148 && g - r > 67 && b - r > 64,
+          ),
+          paving: count(0, 137, 635, 296, (r, g, b) => b > 133 && b - r > 70 && b - g > 32),
+          gold: count(0, 137, 635, 296, (r, g, b) => r > 201 && r - g > 19 && g - b > 61),
           banner: count(0, 16, 292, 200, (r, g, b) => r > 167 && r - g > 72 && r - b > 79),
           shop: count(0, 110, 231, 240, (r, g, b) => b > 66 && b - r > 31 && g - r > 18 && r < 53),
           tower: count(
@@ -70,4 +87,11 @@ test('the Esplanade keeps local landmarks visible in the chase view', async ({
   expect.soft(street.banner, 'warm banner fabric above shopfronts').toBeGreaterThan(81);
   expect.soft(street.shop, 'blue shaded windows along the podium').toBeGreaterThan(297);
   expect.soft((await at(2230)).tower, 'turquoise Q1 rises above low shops').toBeGreaterThan(493);
+  const surf = await at(4420);
+  expect.soft(surf.boards, 'bright blue training boards on the sand').toBeGreaterThan(245);
+  expect.soft(surf.foam, 'white foam breaking across the Pacific').toBeGreaterThan(285);
+  expect.soft(surf.ocean, 'turquoise water behind the shallows').toBeGreaterThan(1200);
+  const plaza = await at(6630);
+  expect.soft(plaza.paving, 'blue paving beneath the Cavill arch').toBeGreaterThan(440);
+  expect.soft(plaza.gold, 'gold wave painted across the plaza').toBeGreaterThan(247);
 });

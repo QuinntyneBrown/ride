@@ -33,20 +33,20 @@ def land(r,col,theme,bc):
     shore=bc.Builder('GoldWash','terrain');shore.colours=[];shore.uvs=[];sand=bc.Builder('GoldSand','terrain');sand.colours=[];sand.uvs=[];sea=bc.Builder('PacificSwell','terrain');sea.colours=[];sea.uvs=[];last=None
     for i in range(0,len(r.s),3):
         p=r.s[i];row=[]
-        for v in (260,33,8,0,-9,-16,-26,-47,-62,-71,-96,-140,-800):
-            z=-.13 if v>=-16 else max(-3.86,(v+16)*.07)
+        for v in (260,33,8,0,-9,-16,-26,-31,-40,-48,-58,-112,-800):
+            z=beach_level(v)
             x,y,h=r.at(i,v,z);row.append((x,y,h))
         if last:
             for j,(a,b,c,e) in enumerate(zip(last,last[1:],row[1:],row)):
                 pts=(a,e,c,b)
                 if j<7:picture(sand,pts,[(x/9,y/9) for x,y,h in pts])
                 elif j<10:
-                    near,far=((47,62),(62,71),(71,96))[j-7]
+                    near,far=((31,40),(40,48),(48,58))[j-7]
                     u0=r.s[max(0,i-3)]['d']/53;u1=p['d']/53
-                    v0=(near-47)/49;v1=(far-47)/49
+                    v0=(near-31)/27;v1=(far-31)/27
                     picture(shore,pts,((u0,v0),(u1,v0),(u1,v1),(u0,v1)))
                 else:
-                    near,far=((71,96),(96,140),(140,800))[j-9]
+                    near,far=((58,112),(112,800))[j-10]
                     picture(sea,pts,((r.s[max(0,i-3)]['d']/16,near/8),(p['d']/16,near/8),(p['d']/16,far/8),(r.s[max(0,i-3)]['d']/16,far/8)))
         last=row
     sand.build(col);shore.build(col);sea.build(col);return None,lambda x,y:elevation(r.s[r.tree.find((x,y,0))[1]]['d'])-.13
@@ -225,16 +225,16 @@ def frontage(k, art, green):
         transit = 12630 < d < 13110
         square = 6505 < d < 6755
         q1_view = 2210 < d < 2480
-        if i % 2 or d < 280 or q1_view or transit:
+        if (i % 2 or d < 280 or q1_view or transit) and not 4350 < d < 4490:
             arcade(k, art, d, 23 if transit else 12.5+(i%3)*2, i)
         at, h = site(k, d)
-        if not transit and not square and (not q1_view or d > 2350) and (i % 2 or d < 280):
+        if not transit and not square and not 4350 < d < 4490 and (not q1_view or d > 2350) and (i % 2 or d < 280):
             lamp(k, at, h, art, 7.28, (2, 4, 5)[(i+1) % 3])
-        if not transit and not square and i % 2 and not 2200 < d < 2260 and not 4390 < d < 4455:
+        if not transit and not square and not 4350 < d < 4490 and i % 2 and not 2200 < d < 2260:
             parked(k, art, d+7, (lin(0xBBD1D8), lin(0xDB452D), IVORY, lin(0x218699))[i//2 % 4])
         for v, index, spot in ((-11.25, i%2, d), (-14, 2+i%2, d+4), (9.2, 1-i%2, d+11)):
             if (v < 0 and any(abs(spot-c) < 25 for c in (4425, 6636, 9057))) or (
-                    v > 0 and (transit or q1_view)):
+                    v > 0 and (transit or q1_view or 4350 < d < 4490 or 6590 < d < 6670)):
                 continue
             a, _ = site(k, spot, v)
             u0, u1, width, height = trees[index]
@@ -321,6 +321,149 @@ def promenade(k, art):
                       at(.76*side, y+.57*side, .081)), (IVORY,)*3)
 
 
+def beach_level(v):
+    """Rise relative to the road. The high-water line begins at 31 metres."""
+    return max(-3.86, min(-.13, (v + 16)*.114 - .13))
+
+
+def surf_class(k, art):
+    at, h = site(k, 4420)
+    # Soft boards with a rounded nose and tail, a white stringer and rail.
+    for n in range(6):
+        x = -3.2 + 1.01*n
+        def point(a, b):
+            return at(x + a, -16.25 - b*.31, -.15 + b)
+        for j in range(10):
+            def width(t):
+                return .38 * math.sqrt(max(0, 1 - (.2*t-1)**4))
+            a, b = j*.256, (j+1)*.256
+            r, s = width(j), width(j+1)
+            enamel(k, [point(u, v) for u, v in ((-r, a), (r, a), (s, b), (-s, b))],
+                   6 if n != 4 else 4)
+            for side in (-1, 1):
+                beam(art, point(r*side, a), point(s*side, b), .054, IVORY)
+        beam(art, point(0, .07), point(0, 2.51), .054, IVORY)
+    art.box(at(-.65, -16.74, 1.19), (6.88, .11, .13), h, HONEY)
+    for x in (-3.89, 2.58):
+        art.box(at(x, -16.74, -.25), (.13, .16, 1.68), h, SLATE)
+    for n in range(8):
+        x = 7.4 + 1.46*n
+        for j in range(6):
+            def edge(t, s):
+                v = -16.1 - .52*t
+                w = .41*math.sqrt(max(0, 1-(t/3-1)**4))
+                return at(x + s*w + .15*t, v, beach_level(v) + .084)
+            enamel(k, [edge(t, s) for t, s in
+                       ((j,-1), (j,1), (j+1,1), (j+1,-1))], 6 if n % 3 else 4)
+
+    for n in range(17):
+        x = (n * 7.635) % 27 - 8
+        v = -22.4 - 6.3 * math.sin(n)**2
+        z = beach_level(v)
+        for s in (-.04, .04):
+            beam(art, at(x, v+s, z), at(x, v+s, z+.17), .031, CORAL)
+        art.tube(at(x, v, z+.14), .088, .17, .18, ALLOY, IVORY, 7, IVORY)
+        art.tube(at(x+.13, v, z+.27), .084, .071, .16, IVORY, IVORY, 6, IVORY)
+        art.box(at(x+.24, v, z+.34), (.107, .05, .046), h, HONEY)
+        art.face([at(x+a, v+b, z+.32) for a, b in ((-.35,0),(.08,-.12),(.08,.12))],
+                 (SLATE, ALLOY, ALLOY))
+
+
+def beach_access(k, art, d):
+    at, _ = site(k, d)
+    # Blue access mat continues to the edge of the dry sand.
+    def ramp(x, v):
+        return at(x, v, max(beach_level(v) + .05, .21 + (v+16)*.173))
+
+    for start, end in ((-16, -22), (-22, -31)):
+        enamel(k, (ramp(-1.54, start), ramp(1.54, start),
+                   ramp(1.54, end), ramp(-1.54, end)), 6)
+    for side in (-1, 1):
+        for v in range(-16, -23, -2):
+            base = ramp(1.68 * side, v)
+            beam(art, base, (*base[:2], base[2]+1), .085, ALLOY)
+        a, b = ramp(1.68*side, -16), ramp(1.68*side, -22)
+        for z in (.52, 1):
+            beam(art, (*a[:2], a[2]+z), (*b[:2], b[2]+z), .074, IVORY)
+
+
+def picnic(k, art, d):
+    at, h = site(k, d, -7.74)
+    for x in (-.84, .84):
+        for direction in (-1, 1):
+            beam(art, at(x, direction*.76, .21), at(x, -direction*.32, 1.02), .133, IVORY)
+        art.box(at(x, 0, .54), (.15, 2.17, .14), h, IVORY)
+    for y in (-.92, .92):
+        art.box(at(0, y, .66), (2.28, .39, .1), h, IVORY)
+    for i in range(-2, 3):
+        art.box(at(0, i*.197, 1.02), (2.28, .183, .085), h, IVORY)
+    art.tube(at(0, 0, 1.08), .054, .04, 2.23, ALLOY, IVORY, 8)
+    for i in range(20):
+        def rim(j, z):
+            phi = j * math.pi / 10
+            return at(1.76*math.cos(phi), 1.76*math.sin(phi), z)
+        tint = IVORY if i%2 else lin(0x20BE76)
+        art.face((at(0,0,3.28), rim(i,2.62), rim(i+1,2.62)), (tint,)*3)
+        art.face((rim(i,2.62), rim(i+1,2.62), rim(i+1,2.41), rim(i,2.41)), (tint,)*4)
+
+
+def cavill(k, art, lettering):
+    plaza, h = site(k, 6635)
+    art.box(plaza(0, -10.12, -.23), (54, 11.69, .43), h, lin(0xDCD0C2))
+    for j in range(-85, 85):
+        def paint(i, v):
+            x = i*.3
+            return plaza(x, v + .62*math.sin(x*.69), .225)
+        for y, width, tint in ((-5.97, .82, 6), (-6.92, .95, 5), (-7.23, .31, 4),
+                               (-10.34, .52, 6), (-10.96, .62, 5)):
+            enamel(k, (paint(j, y), paint(j+1, y), paint(j+1, y+width), paint(j, y+width)), tint)
+    for s in (-1, 1):
+        for n in (11, 16, 21):
+            picnic(k, art, 6635+n*s)
+    beach_access(k, art, 6636)
+
+    # The steel frames converge above tapered stone plinths. The curve of
+    # the lettering follows the rails, leaving daylight between the letters.
+    base, _ = site(k, 6635, -13.7)
+    def at(x, y, z):
+        return base(-.968*x+.251*y, -.251*x-.968*y, z)
+    for s in (-1, 1):
+        for y in (-.93, .93):
+            points = [at(s*x, y, z) for x, z in
+                      ((5.75,.2), (10.75,.2), (10.75,.82), (5.75,1.69))]
+            art.face(points if s*y < 0 else points[::-1], (SLATE,)*4)
+        for x, u, z, w in ((5.75,10.75,1.69,.82), (5.75,5.75,1.69,.2), (10.75,10.75,.82,.2)):
+            points = (at(s*x,-.93,z), at(s*x,.93,z), at(s*u,.93,w), at(s*u,-.93,w))
+            reverse = (s == 1) != (u == x == 5.75)
+            art.face(points[::-1] if reverse else points, (SLATE, SLATE, ALLOY, SLATE))
+        for y in (-.22, .22):
+            beam(art, at(s*7.48,y,1.17), at(s*9.11,y,8.14), .189, ALLOY)
+            for j in range(14):
+                def fin(t):
+                    return at(s*(6.39+2.72*t**2.86), y, 1.43+6.71*t)
+                beam(art, fin(j/14), fin((j+1)/14), .171, ALLOY)
+        for j in range(8):
+            def brace(t):
+                return at(s*(7.95+1.27*math.sin(t*1.58)), 0, 1.01+1.94*math.cos(t*1.58))
+            beam(art, brace(j/8), brace((j+1)/8), .089, ALLOY)
+    def top(x):
+        return 6.81 - 1.27*(x/9.61)**2
+    for i in range(32):
+        a = -9.61 + i*19.22/32
+        b = a + 19.22/32
+        for rise, width in ((-.13,.062), (0,.125), (1.04,.125), (1.17,.062)):
+            for y in (-.15,.15):
+                beam(art, at(a,y,top(a)+rise), at(b,y,top(b)+rise), width, ALLOY)
+        if i%2 == 0:
+            for rise in (0, 1.04):
+                beam(art, at(a,-.23,top(a)+rise), at(a,.23,top(a)+rise), .11, SLATE)
+        a, b = -7.59+i*15.18/32, -7.59+(i+1)*15.18/32
+        picture(lettering, (at(a,-.237,top(a)-.04), at(b,-.237,top(b)-.04),
+                            at(b,-.237,top(b)+1.07), at(a,-.237,top(a)+1.07)),
+                ((i/32,.273), ((i+1)/32,.273), ((i+1)/32,.73), (i/32,.73)))
+    art.tube(at(0,0,7.89), .117, .015, 1.75, ALLOY, IVORY, 8)
+
+
 def scenery(k):
     art=Painted(k);sides=pictured(k,'GoldBalconies');green=pictured(k,'ForeshorePalms');rim=pictured(k,'PacificRim');arch=pictured(k,'CavillArch');patrol=pictured(k,'PatrolNotice')
     cream,concrete,rail,glass,slate,red,yellow,blue=map(lin,(0xE9E7D7,0xB4BAB5,0x8A999B,0x91B9C5,0x53666B,0xC24C43,0xE4B646,0x486D87))
@@ -333,7 +476,7 @@ def scenery(k):
                     picture(sides,pts,((u,0),(u+.249,0),(u+.249,1),(u,1)))
         art.box(at(0,0,ht),(w+.49,dep+.49,.54),h,cream)
     for j,d in enumerate(range(-60,13270,43)):
-        if 12660<d<13100 or 2175<d<2515 or 238<d<340:continue
+        if 4360<d<4490 or 12660<d<13100 or 2175<d<2515 or 238<d<340:continue
         w=18+(j*5)%9;dep=15+j%5;ht=24+(j*23)%52
         tower(d,18+dep/2,w,dep,ht,j%4)
         if j%2==0:tower(d+17,65,20,18,55+j*11%71,(j+1)%4)
@@ -341,19 +484,8 @@ def scenery(k):
     q1(k, art)
     promenade(k, art)
     frontage(k, art, green)
-    base,h=site(k,6662,-10.8)
-    # Cavill Avenue meets the beachfront at an angle; its arch reads from the street.
-    def at(u,v,w=0):return base(.34*u-.94*v,.94*u+.34*v,w)
-    for post in (-1,1):
-        beam(art,at(post*5.4,-1,.14),at(post*6.8,0,6.5),.14,rail)
-        beam(art,at(post*5.4,1,.14),at(post*6.8,0,6.5),.108,rail)
-    for rise in (0,.71):
-        for j in range(18):
-            def pin(n):
-                x=-6.5+13*n/18;return at(x,0,5.02+rise+.60*(1-(x/6.5)**2))
-            beam(art,pin(j),pin(j+1),.106,rail)
-            if j%2==0:beam(art,pin(j),at(-6.5+13*j/18,0,pin(j)[2]-at(0,0)[2]+.71),.064,rail)
-    picture(arch,[at(x,.07,z) for x,z in ((-6.5,5.0),(6.5,5.0),(6.5,6.35),(-6.5,6.35))],((0,0),(1,0),(1,1),(0,1)))
+    surf_class(k, art)
+    cavill(k, art, arch)
     # The notice faces beachgoers from both the promenade and the crossing.
     notice,h=site(k,9064,-12)
     for v in (-.52,.52):art.box(notice(0,v,-.13),(.09,.09,1.90),h,rail)

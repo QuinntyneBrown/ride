@@ -1,4 +1,4 @@
-import { aimAtLandmark } from './road-view';
+import { aimAtLandmark, roadView } from './road-view';
 import {
   BoxGeometry,
   DoubleSide,
@@ -19,8 +19,8 @@ import type { Course, CoursePlace } from './course';
 const views = [
   [120, 166, -1, 2.24],
   [2230, 2480, -14, 49],
-  [4420, 4448, 76, -1],
-  [6630, 6662, 11, 4.6],
+  [4420, 4434, 50, 3.14],
+  [6630, 6635, 14, 3.5],
   [9050, 9068, 25, 2.2],
   [12880, 12904, -6.5, 2.8],
 ] as const;
@@ -103,11 +103,17 @@ export class GoldCoast {
     // The placard occupies the unit square. The spare UV range carries
     // solid enamel colours for backlit panels and Q1's white spandrels.
     let sign = texture(maps[8]!).rgb;
-    for (const [i, tint] of [0xff5534, 0xfff7de, 0x00b4cb, 0xffcf21].entries())
+    for (const [i, tint] of [0xff5534, 0xfff7de, 0x00b4cb, 0xffbd0e, 0x0072f8].entries())
       sign = mix(sign, color(tint), smoothstep(1.25 + i, 1.75 + i, uv().x));
     this.materials.PatrolNotice.colorNode = sign;
     const waveUV = uv().add(vec2(0, sin(this.time.add(uv().x.mul(0.43))).mul(0.033)));
-    this.materials.GoldWash.colorNode = texture(shore, waveUV).rgb;
+    const foam = texture(shore, waveUV).rgb;
+    // Bring the pale wash all the way to the dark edge of the wet sand.
+    this.materials.GoldWash.colorNode = mix(
+      foam,
+      color(0xfffdf4),
+      smoothstep(0.18, 0.57, foam.g).mul(0.97),
+    );
     this.materials.GoldBalconies.map = towers;
     this.materials.ForeshorePalms.map = palms;
     this.materials.PacificRim.map = sky;
@@ -126,14 +132,25 @@ export class GoldCoast {
       color(0xb6aaa0),
       smoothstep(1.2, 3.85, positionWorld.y.negate().add(2)).mul(0.48),
     );
-    const phase = uv()
-      .y.mul(3.34)
-      .add(sin(uv().x.mul(0.46)).mul(0.64))
-      .add(this.time);
-    const ripple = sin(phase),
-      edge = smoothstep(0.73, 0.97, ripple);
-    const sea = mix(color(0x378b9f), color(0x72b5b6), ripple.mul(0.5).add(0.5));
-    this.materials.PacificSwell.colorNode = mix(sea, color(0xe7f2e9), edge.mul(0.39));
+    // V decreases offshore in the glTF. Adding elapsed time to the
+    // seaward distance sends each crest towards the beach on the ride clock.
+    const distance = uv().y.oneMinus().mul(8);
+    const x = uv().x;
+    const phase = distance
+      .mul(0.47)
+      .add(this.time)
+      .add(sin(x.mul(1.43)).mul(1.95))
+      .add(sin(x.mul(5.76).add(this.time.mul(0.37))).mul(0.69));
+    const surge = sin(phase).mul(0.5).add(0.5);
+    const lace = sin(x.mul(28).add(phase.mul(4.1)))
+      .mul(0.23)
+      .add(sin(x.mul(7.21).sub(this.time)).mul(0.35));
+    const deep = smoothstep(97, 178, distance);
+    const face = mix(color(0x08b4c9), color(0x3af5e3), surge);
+    const crest = smoothstep(0.8, 0.97, surge.add(lace.mul(0.61)));
+    const current = texture(shore, vec2(x.mul(0.28), surge.mul(0.36))).rgb;
+    const shallow = mix(mix(face, current, 0.41), color(0xffffff), crest);
+    this.materials.PacificSwell.colorNode = mix(shallow, color(0x175788), deep.mul(0.96));
     for (const [j, d] of [4450, 9068, 9168].entries()) {
       const p = course.place(d, 25, this.point);
       for (let i = 0; i < 2; i++) {
@@ -148,14 +165,33 @@ export class GoldCoast {
     }
     for (let i = 0; i < 6; i++) {
       const person = new Group();
-      this.shape(person, 0, 0, 0, 0.33, 0.07, 1.32, i % 2 ? 0xe1af67 : 0xc95851);
-      this.shape(person, 0.08, 0.4, -0.29, 0.1, 0.32, 0.13, 0x3b4649);
-      this.shape(person, -0.09, 0.39, 0.23, 0.1, 0.31, 0.13, 0x3b4649);
-      this.shape(person, 0, 0.88, 0, 0.22, 0.33, 0.14, 0x426571);
-      this.shape(person, 0, 1.3, 0, 0.131, 0.16, 0.128, 0xc89976);
+      const paddling = i > 3;
+      this.shape(person, 0, 0, 0, 0.41, 0.09, 1.44, i % 2 ? 0xffc437 : 0xf05f40);
+      if (paddling) {
+        this.shape(person, 0, 0.23, 0, 0.19, 0.13, 0.94, 0x172839);
+        this.shape(person, 0, 0.46, -0.83, 0.14, 0.16, 0.13, 0xab7353);
+      } else {
+        for (const v of [-1, 1]) {
+          this.shape(person, v * 0.12, 0.34, v * 0.32, 0.095, 0.31, 0.1, 0x152638).rotation.x =
+            0.54 * v;
+          this.shape(person, v * 0.12, 0.71, v * 0.26, 0.12, 0.32, 0.13, 0x152638).rotation.x =
+            -0.78 * v;
+        }
+        this.shape(person, 0, 1.13, 0.02, 0.224, 0.38, 0.15, 0x008ffe).rotation.z = 0.23;
+        this.shape(person, -0.07, 1.58, 0, 0.137, 0.16, 0.132, 0xc78454);
+      }
       for (const v of [-1, 1]) {
-        const m = this.shape(person, v * 0.31, 1.01, 0.06, 0.26, 0.067, 0.074, 0xaf805f);
-        m.rotation.z = v * 0.18;
+        const m = this.shape(
+          person,
+          v * 0.4,
+          paddling ? 0.22 : 1.32,
+          paddling ? -0.46 : 0.04,
+          0.36,
+          0.077,
+          0.079,
+          0xc48b5c,
+        );
+        m.rotation.z = v * (paddling ? -0.48 : 0.21);
       }
       this.surfers.push(person);
       this.root.add(person);
@@ -213,11 +249,11 @@ export class GoldCoast {
       if (!p.visible) continue;
       const phase = t * 1.17 + i * 0.88,
         place = this.course.place(
-          4446 + i * 4.5,
-          72 + i * 2.7 - 1.48 * Math.sin(phase),
+          4416 + i * 6.6,
+          53 + i * 2.9 - 1.48 * Math.sin(phase),
           this.point,
         );
-      p.position.set(place.x, place.y - 3.65 + 0.39 * Math.sin(phase), place.z);
+      p.position.set(place.x, place.y - 3.63 + 0.22 * Math.sin(phase), place.z);
       p.rotation.set(0, place.heading + 0.92, 0.12 * Math.sin(phase));
     }
     this.poses.patrolFold = null;
@@ -249,7 +285,22 @@ export class GoldCoast {
         p = this.course.place(to + metres - at, lane, this.target);
       const u = 1 - gap / 68;
       const w = u * u * (3 - 2 * u);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
+      if (at === 4420) {
+        roadView(camera, ahead, r, p.x, p.z, w, 4.4, lift, 12.5, 'alongside');
+      } else {
+        aimAtLandmark(
+          camera,
+          ahead,
+          r,
+          p,
+          w,
+          lift,
+          2.35,
+          4.8,
+          18.8,
+          at === 6630 ? 'alongside' : 'forward',
+        );
+      }
     }
   }
   report() {

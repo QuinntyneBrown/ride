@@ -2567,8 +2567,8 @@ Extend the beachfront itinerary and its inland tram section to the 13.2 km class
 | --- | --- | --- |
 | The Esplanade, 0.12 km | Real 01, 04, 09 and 12. Games 01 and 03. | Curved banner lights and shaded shop windows line the apartment side of the Esplanade. A clear marked lane separates parked cars from a foreshore of timber loungers, silver rails and palms. |
 | Q1 above the foreshore, 2.23 km | Real 03, 05, 06 and 07. Games 01 and 03. | Q1 rises above low shop awnings. White bands wrap the blue glass, a dark observation deck sits beneath the open steel sail and an offset mast catches the sun. |
-| Breakers and surfers, 4.42 km | Real 07 and 09–12. Games 02 and 04. | Long Pacific breakers advance across bands of wet sand. A board and surfer lift over a swell, with swimmers and cumulus beyond. |
-| Cavill Avenue arch, 6.63 km | Real 01, 02 and 04. Games 01 and 05. | The curved steel Surfers Paradise arch spans the pedestrian entrance at Cavill Avenue. Its lettering reads above the path and the ocean shows through the opening. |
+| Breakers and surfers, 4.42 km | Real 07 and 09–12. Games 02 and 04. | Silver gulls and a row of blue surf-school boards lead down the sand to paddlers and surfers. Broken crests advance across turquoise swells into a bright line of foam over wet sand. |
+| Cavill Avenue arch, 6.63 km | Real 01, 02 and 04. Games 01 and 05. | Curved steel fins on dark plinths frame the Pacific beyond the Surfers Paradise lettering. Green-striped parasols shade white picnic tables beside a blue and gold wave pattern and a beach access ramp. |
 | Patrolled beach, 9.05 km | Real 05, 07, 09 and 13. Games 04 and 05. | Paired red-and-yellow flags mark the swimming area beside a raised lookout and warning signs. The cloth bends in the sea breeze above the reflective shore. |
 | Cavill Avenue station, 12.88 km | Real 08, 14 and 15. Games 01 and 03. | A yellow and blue G:link tram passes the station platform. Glazed doors, articulations, paved track and overhead wire distinguish the tram corridor from the beachfront road. |
 

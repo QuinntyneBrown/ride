@@ -1,6 +1,7 @@
 {
   "light": "dawn",
   "side": "both",
+  "skip": [[4380, 4460], [6585, 6668]],
   "models": [
     "palm",
     "boardwalk",
