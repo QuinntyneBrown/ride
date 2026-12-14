@@ -317,6 +317,7 @@ for (const [, map, , , offset, points] of effortCourses) {
           'hoover',
           'overseas',
           'palouse',
+          'sfhills',
           'victoria',
           'vienna',
           'westminster',

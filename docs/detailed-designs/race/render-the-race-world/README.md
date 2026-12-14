@@ -2345,6 +2345,8 @@ The earlier procedural world combines generic city props and a rolling road. Res
 | Lombard switchbacks, 6.72 km | Real 05 and 06. Games 03 and 04. | A local car steers through eight red-brick turns. Clipped hedges edge the raised hydrangea beds beneath a blue timbered house. |
 | Bay overlook, 8.36 km | Real 02, 07, 11 and 15. Games 01 and 05. | Beyond the foreground wires a red and white ferry trails a widening wake. Marine fog drifts between Alcatraz, the Bay Bridge and the distant hills. |
 
+Follow the grade beneath the cyclist as Filbert rises and levels off. Centre the rider on the tight turns of Lombard Street without cutting through the flower beds. Keep the rear tyre at least 12 px above the route panel and both shoulders clear of the side panels. Reduced motion keeps the approach distance and skips the turns toward landmarks.
+
 Model the bays, dentilled cornices, cable-car roof and Coit Tower’s top openings in silhouette. Borrow the stepped gables of Steiner Street for the fictional opening block. Batch the sloped sidewalks, utility lines and window frames with the scenery. Keep the parakeets in pairs with staggered wingbeats. Place the ferry in front of Alcatraz and taper its wake toward the bow. Keep Alcatraz, the bridge and Telegraph Hill fixed while a translucent layer of fog drifts across the bay. Measure submitted frames with the whole HUD and loaded meshes, and dispose textures, geometry and scene-local actors on exit. See the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Shibuya Crossing (#2209)
