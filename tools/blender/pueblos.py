@@ -46,13 +46,13 @@ def ground(d,v):
     z+=(LAKE-5-z)*bay
     if 5600<d<7040:
         z+=smooth(217,388,v)*smooth(5600,6030,d)*(1-smooth(6600,7040,d))*(47+16*math.sin(d/137+v/227))
-    axis=d-BRIDGE+.53*v+5*math.sin(v/39)
+    axis=d-BRIDGE-.53*v+5*math.sin(v/39)
     gorge=(1-smooth(27+4*math.sin(v/29),52+4*math.sin(v/41),abs(axis)))*smooth(14900,15150,d)*(1-smooth(16000,16260,d))
     # A second ravine meets the Tajo under the approach bend. A rider on its
     # stone rim can look across open air at the bridge piers before turning onto them.
     lookout=smooth(15350,15445,d)*(1-smooth(15513,15557,d))*smooth(4.1,12,-v)
     cut=max(gorge,lookout)
-    return z-cut*(77+7*math.cos(v/41))-.13
+    return z-cut*(112+7*math.cos(v/41))-.13
 
 
 def road(r,st,length,col,bc):
@@ -82,7 +82,7 @@ def land(r,col,theme,bc):
         cut=smooth(.023,.14,t)*(1-smooth(25,84,distance))
         # Drop the surfaces in the sightline to the river; keep the approach road on its rim.
         rim=smooth(3.7,6.4,abs(v)) if abs(d-BRIDGE)>50 else 1
-        return min(z,z+(548-z)*cut*rim)
+        return min(z,z+(520-z)*cut*rim)
     def pt(i,v):
         p=r.s[i];x,y,_=r.at(i,v);f=smooth(51,166,abs(v))
         x+=(p['x']-x)*f;y+=(p['y']+v-y)*f
@@ -94,8 +94,8 @@ def land(r,col,theme,bc):
         for u,v in zip(widths,widths[1:]):
             pts=[pt(n,w) for n,w in ((i,u),(j,u),(j,v),(i,v))]
             lateral=(u+v)*.5
-            gorge=abs(d-BRIDGE+.53*lateral+5*math.sin(lateral/39))<70 and 14900<d<16260
-            idx=1 if gorge or (15395<d<15550 and lateral<-4) else 2 if 9540<d<11480 and abs(lateral)>58 else 0
+            gorge=abs(d-BRIDGE-.53*lateral+5*math.sin(lateral/39))<70 and 14900<d<16260
+            idx=1 if (15340<d<15758 and lateral<-3.99) or gorge or (15395<d<15550 and lateral<-4) else 2 if 9540<d<11480 and abs(lateral)>58 else 0
             b=layers[idx];b.quad(*pts)
             # Patches of green cover alternate with dusty tracks. Leave
             # a strip of pale exposed earth along the water's edge.
@@ -359,21 +359,6 @@ def scenery(k):
             panel(at,front,side*(w/2+.04),0,z,b,t,math.pi/2,i,2,2)
         art.roof(at(0,0,z+t),w+.31,b+.26,1.69,h,tile)
         art.box(at(w*.27,0,z+t+.75),(.62,.60,1.53),h,pale)
-    def keep(d,v,t):
-        at,h,z=place(d,v)
-        art.box(at(0,0,z-.55),(11.3,9.2,t+.55),h,ochre)
-        for side in (-1,1):
-            panel(at,front,0,side*4.64,z,11.3,t,0,3,2,2)
-            panel(at,front,side*5.69,0,z,9.2,t,math.pi/2,3,2,2)
-            for x in range(-5,6,2):art.box(at(x,side*4.3,z+t),(1.02,.78,1.08),h,ochre)
-            for y in range(-3,4,2):art.box(at(side*5.27,y,z+t),(.81,1.04,1.08),h,ochre)
-        art.box(at(-5.74,0,z+t*.58),(.16,1.05,2.35),h,iron)
-    for centre in (21028,):
-        for j in range(38):
-            d=centre+(j%9-4)*10.1+3*(j//9)
-            v=24+(j//9)*15+(j%2)*2
-            house(d,v,7.7+j%4,7.3+j%3,5.5+j%4,j%3)
-        keep(centre+15,94,17)
     # Limestone spine of Zahara. The towers and ramparts sit clear
     # above the tiled roofline on a second, much narrower ledge.
     crag=pictured(k,'ZaharaRock')
@@ -607,7 +592,7 @@ def scenery(k):
         if d%2==1:tree(d,13,2,7.771+d%4)
 
     # Low, jointed parapet along the outside of winding mountain bends.
-    for a,b,side in ((70,320,-1),(3350,3520,-1),(6110,6380,1),(10480,10800,-1),(BRIDGE-55,BRIDGE+58,-1)):
+    for a,b,side in ((70,320,-1),(3350,3520,-1),(6110,6380,1),(10480,10800,-1),(BRIDGE+54,BRIDGE+95,-1)):
         last=None
         for d in range(a,b,4):
             pt=k.road.pos(d,side*4.08,.34)
@@ -636,7 +621,10 @@ def scenery(k):
     for side in (-1,1):
         v=side*6.14
         picture(elevation,(pt(0,0,v),pt(nx,0,v),pt(nx,ny,v),pt(0,ny,v)),((0,0),(1,0),(1,1),(0,1)))
+    # Keep the raised gallery relief on the outside elevations. Extending
+    # its skyline across the full width would put stone through the lane.
     for j in range(ny):
+        if (j+1)*78/ny>=74:continue
         for i in range(nx):
             if not filled(i,j):continue
             for di,dj,ia,ja,ib,jb in ((0,-1,i,j,i+1,j),(0,1,i,j+1,i+1,j+1),(-1,0,i,j,i,j+1),(1,0,i+1,j,i+1,j+1)):
@@ -644,15 +632,160 @@ def scenery(k):
                 pts=(pt(ia,ja,-6.1),pt(ib,jb,-6.1),pt(ib,jb,6.1),pt(ia,ja,6.1))
                 picture(ashlar,pts,((0,j/10),(1/nx*14,j/10),(1/nx*14,j/10+1.6),(0,j/10+1.6)))
     bpy.data.images.remove(image)
-    art.box(at(0,0,-.85),(98.6,11.95,.84),h,ochre)
-    # Visible ledges and the Guadalévin below the light sandstone piers.
+    # Match the shallow climb across the bridge. A level slab here would
+    # pierce the asphalt before the rider reaches the crown.
+    for d in range(15664,15760,4):
+        p,q=k.road.pos(d,0,-.51),k.road.pos(d+4,0,-.51)
+        beam(art,p,q,11.95,.81,ochre)
+    # The earlier relief covers the gallery, the upper central arch and
+    # both side spans. Carry both battered piers to the lower river arch.
+    for side in (-1,1):
+        art.box(at(side*26.21,0,-104.2),(23.26,12.27,30.47),h,ochre)
+        for face in (-1,1):
+            for z0,z1 in ((-103.76,-90.6),(-90.57,-73.87)):
+                picture(ashlar,tuple(at(side*xx,6.18*face,zz) for xx,zz in
+                               ((14.57,z0),(37.89,z0),(37.89,z1),(14.57,z1))),((0,0),(2.4,0),(2.4,1.51),(0,1.51)))
+        for z in (-92.72,-75.06):
+            art.box(at(side*26.21,0,z),(23.72,13.14,.809),h,ochre)
+    # Radial stones follow each soffit. Their individual returns make
+    # the thickness of the masonry visible as the camera swings around.
+    for i in range(25):
+        a=math.pi*i/25;b=math.pi*(i+1)/25
+        def vault(q,y,r):return at(r*math.cos(q),y,-96.7+r*math.sin(q))
+        picture(ashlar,(vault(a,-6.17,14.6),vault(a,6.17,14.6),vault(b,6.17,14.6),vault(b,-6.17,14.6)),((0,0),(1.56,0),(1.56,.31),(0,.31)))
+        for sign in (-1,1):
+            f=6.16*sign
+            q=(vault(a,f,14.6),vault(b,f,14.6),at(14.6*math.cos(b),f,-73.91),at(14.6*math.cos(a),f,-73.91))
+            picture(ashlar,q,((i/5,0),((i+1)/5,0),((i+1)/5,1.7),(i/5,1.7)))
+            col=cream if i%4 else ochre
+            art.face((vault(a,f*1.02,14.6),vault(b,f*1.02,14.6),vault(b,f*1.02,16.26),vault(a,f*1.02,16.26)),(col,)*4)
+
+    # The southwest shoulder drops away across a ravine. Keep its edge
+    # clear of the approaching road. Offset strata by the depth of each
+    # broken ledge to reveal parallax from the lookout.
+    def lip(side,j,t):
+        y=46-j*2.516
+        x=side*(40.79+2.153*math.sin(j*.982)+1.43*math.cos(j*.413+t))+.341*y
+        x+=side*(6+3.28*math.cos(j*.396))*math.sin(t*math.pi)
+        z=-102+98*t+math.sin(.39*j+.5*t)*t*2.04-16.3*smooth(15,55,-y)
+        return at(x,y,z)
+    for sign in (-1,1):
+        for j in range(39):
+            for level in range(5):
+                u=level/5;v=(level+1)/5
+                q=(lip(sign,j,u),lip(sign,j+1,u),lip(sign,j+1,v),lip(sign,j,v))
+                picture(crag,q,((j*.18,u*3.19),((j+1)*.18,u*3.19),((j+1)*.18,v*3.19),(j*.18,v*3.19)))
+                c=.71+.13*math.sin(j+sign*3)+.031*level
+                crag.colours[-4:]=[(c,c*.642,c*.371,1)]*4
+            if j%3==0:
+                bunch(lip(sign,j,.48+.32*math.sin(j*.72)),2.98,leaf,lin(0x486832),lin(0x92984C))
+            x,y,z=lip(sign,j,1)
+            x2,y2,z2=lip(sign,j+1,1)
+            rise=.61*math.sin(j*.251+sign)
+            s1=(x+sign*17,y,z+rise);s2=(x2+sign*17,y2,z2+rise)
+            art.face(((x,y,z),(x2,y2,z2),s2,s1),(bronze,ochre,ochre,bronze))
+            far1=s1[0],s1[1],s1[2]-99
+            far2=s2[0],s2[1],s2[2]-99
+            picture(crag,(s1,s2,far2,far1),((0,0),(.15,0),(.15,3.16),(0,3.16)))
+            if j==38:
+                picture(crag,((x2,y2,z2),s2,far2,(x2,y2,z2-99)),((0,0),(.83,0),(.83,4.12),(0,4.12)))
+            if j%3==0 and abs(46-(j+1)*2.516)>8:
+                bunch((s2[0]-8.73*sign,y2,z2-.871),2.067,leaf,lin(0x4F652D),lin(0x728034))
+    # Just upstream of the arches, expose the pale ravine and
+    # a dark belt of waterside vegetation through the central opening.
+    for j in range(16):
+        x=j*6.63-44.15
+        z=-22.72-9.62*math.sin(.5*j)
+        picture(crag,(at(x,33,-94),at(x+8,33,-94),at(x+8,33,z),at(x,33,z)),
+                ((j/5,0),((j+1)/5,0),((j+1)/5,4.31),(j/5,4.31)))
+        panel(at,trees,x,32,z-5.54,14.41,10.41,.441,j%2,3,2)
+    # Stagger a second terrace on both banks, away from the bridge
+    # axis, to break up the distant rim on the climb to the deck.
+    for j in range(6):
+        x=78.461+j*10.127;y=-43.014+j*4.311
+        art.box(at(x,y,-19.423),(10.841,9.762,23.892+j%4),h,cream)
+        panel(at,front,x,y-4.923,-2.961,10.771,7.318+j%4,0,j%3,2,2)
+        art.roof(at(x,y,4.462+j%4),10.924,9.987,1.848,h,tile)
+    # Guard stones, iron standards and paired lamps along the actual deck.
+    for side in (-1,1):
+        art.box(at(0,side*5.37,-.04),(98.07,.664,1.18),h,ochre)
+        art.box(at(0,side*5.37,1.127),(98.12,.834,.157),h,cream)
+        for j in range(-4,5):
+            x=11.32*j;y=side*5.36
+            art.box(at(x,y,.178),(.891,.931,1.442),h,pale)
+            if j%2:
+                art.tube(at(x,y,1.541),.137,.076,2.537,iron,shadow,8,iron)
+                for sign in (-1,1):
+                    beam(art,at(x,y,3.467),at(x+sign*.63,y,3.93),.072,.069,iron)
+                    lantern(at,h,x+sign*.63,y,3.91,1.04)
+    for i in range(7):
+        x=-45.1-i*5.043
+        y=-12.749-(i%2)*3.72
+        art.box(at(x,y,-41.6),(5.742,10.637,41.46),h,ochre)
+        art.box(at(x,y,-.221),(5.413,9.317,7.072+i%3),h,cream)
+        panel(at,front,x,y-4.716,-.127,5.347,7.093+i%3,0,i%3,2,2)
+        art.roof(at(x,y,6.82+i%3),5.934,9.625,1.338,h,tile)
+    # Parador and houses on the far shoulder, with three rows of stone
+    # arches looking back across the valley and shaded dining terraces.
+    for i in range(6):
+        x=47.251+i*12.16;y=-12.41-(i%3)*3.27
+        art.box(at(x,y,-48.271),(12.45,12.536,48.478),h,bronze)
+        art.box(at(x,y,.141),(12.03,11.688,12.43+1.93*(i%2)),h,pale)
+        art.roof(at(x,y,12.51+1.93*(i%2)),12.137,11.93,2.263,h,tile)
+        for level in range(3):
+            for j in (-1,0,1):
+                portal(at,h,x+3.816*j,y-5.901,.187+4.071*level,1.29,2.24,ochre,iron)
+            art.box(at(x,y-6.181,4.132+4.079*level),(12.06,.931,.311),h,cream)
+        art.box(at(x,y-8.471,-.51),(12.356,5.841,.589),h,pale)
+        for side in (-1,1):
+            art.tube(at(x+side*3.31,y-8.24,0),.062,.061,2.681,iron,bronze,8)
+            art.tube(at(x+side*3.31,y-8.24,2.521),1.986,.132,.711,cream,white,8,pale)
+    at,h=site(k,BRIDGE)
+    for i in range(7):
+        x=-45.1-i*5.043
+        y=-12.749-(i%2)*3.72
+        panel(at,front,x,y+4.722,-.116,5.29,7.119+i%3,0,(i+1)%3,2,2)
+        if i==6:panel(at,front,x-2.796,y,-.148,9.333,7.136+i%3,math.pi/2,1,2,2)
+    # Give the near lookout its own masonry juts, planted face and
+    # cypress silhouettes to frame the opening from above.
+    for d in range(15404,15593,6):
+        at,h,z=place(d,8.873)
+        if d%4==0:tree(d,18.362+d%4,0,8.672+d%3)
+        if 15452<d<15483:continue
+        ramble(at,h,.1,.1,z-.21,5.624,.55,1.481)
+        cypress(at,0,1.118,z,7.612+d%4)
+        if d>15503:
+            at,h,z=place(d,-7.8)
+            art.box(at(0,0,-51.94),(6.228,6.354,51.415),h,ochre)
+            for j in range(3):bunch(at(j*1.2-1,0,-1.4+j*.421),2.221,leaf,lin(0x627641),lin(0x9A9A52))
+            tree(d,6.25,1,6.91)
+    for d in range(15448,15512,5):
+        at,h=site(k,d,5.614)
+        ramble(at,h,0,0,-.462,4.882,.44,1.756)
+        if d%3==0:pot(at,-1.337,-.662,-.071,1.524)
+    for d in range(15444,15511,5):
+        at,h,z=place(d,-4.44)
+        art.box(at(0,0,-.47),(4.77,.716,.835),h,bronze)
+        art.box(at(0,0,.367),(4.871,.73,.097),h,cream)
+        if d%4==0:
+            pot(at,0,.11,.464,1.076)
+    # The Guadalévín drops in steps below the small arch. Split the
+    # cascade over dark wet rock and widen the water between falls.
+    at,h=site(k,BRIDGE)
     river=pictured(k,'ZaharaWater') if 'ZaharaWater' not in k.B else k.B['ZaharaWater']
-    for n in range(-132,131,4):
-        drift=2.8*math.sin(n/17)
-        a=at(drift-2.1,n,-79.1);b=at(drift+2.1,n,-79.1)
-        c=at(drift+2.4,n+4,-79.1);e=at(drift-1.8,n+4,-79.1)
-        picture(river,(a,b,c,e),((0,0),(1,0),(1,1),(0,1)))
-        river.colours[-4:]=[lin(0x599394)]*4
+    def channel(n,side,bank=0):
+        y=n*2
+        x=.495*y+1.721*math.sin(n/3.61)+side*(4.36+.73*math.sin(n/2)+bank)
+        z=-95.04-6.13*(1-smooth(-8,-5,n))-4.1*(1-smooth(-17,-15,n))
+        return at(x,y,z+bank*.184)
+    for n in range(-62,37):
+        q=(channel(n,-1),channel(n,1),channel(n+1,1),channel(n+1,-1))
+        picture(river,q,((0,0),(1,0),(1,1),(0,1)))
+        river.colours[-4:]=[lin(0xECF8EC if -9<n<-4 or -19<n<-14 else 0x2D7871)]*4
+        for sign in (-1,1):
+            q=(channel(n,sign),channel(n,sign,6),channel(n+1,sign,6),channel(n+1,sign))
+            art.face(q,(bronze,ochre,bronze,iron))
+            if n%3==0:bunch(channel(n,sign,3),1.813,bronze,leaf,lin(0x5F8647))
     for j in range(22):
         d=BRIDGE+58+(j%9)*9+(j//9)*4;v=15+j//9*15
         house(d,v,7.8,7.4,6.2+j%4,j%3)
@@ -767,22 +900,108 @@ def scenery(k):
 
     for d in range(3340,3510,13):
         tree(d,-13-d%19,0,4.8)
-    for d in range(20700,21140,13):
+    # Shade the steps and windows beside the square, leaving a
+    # view up the slope towards the broken walls of the castle.
+    for d in (20896,20905,20914,20923):
+        villa(d,11.28,8.854,7.609,6.78+d%3,d//9,.341,2.814)
+        at,h=site(k,d,6.61)
+        balcony(at,h,.16,.01,3.315,5.221)
+        for x in (-2.73,2.73):pot(at,x,-.163,.029,1.192)
+        if d==20923:citrus(at,3.811,.539,.056)
+    for d in (20913,20929):
+        villa(d,-13.17,11.27,7.28,6.281,d,.27,4.6)
+        at,h=site(k,d,-6.668)
+        ramble(at,h,0,0,-.24,12.549,.417,1.221)
+        citrus(at,-.917,-1.96,0)
+    # Olvera opens out into the church plaza below a second limestone
+    # spur. Keep the octagonal lanterns distinct from Zahara's single spire.
+    for d in range(20700,21140,12):
         for side in (-1,1):
-            if 20897<d<20980 and side>0:continue
-            house(d,side*(9.3+d%3),10.4,6.5,6.2+d%4,d%3)
-            if d%3:tree(d+4,side*5.6,4,2.2)
-    at,h,z=place(20944,13.3)
-    art.box(at(0,0,z),(7.6,7.3,14.6),h,pale)
-    for x in (-2.8,2.8):
-        for y in (-2.65,2.65):art.box(at(x,y,z+14.6),(1.54,1.41,5),h,ochre)
-    art.box(at(0,0,z+19.6),(8.1,7.75,.71),h,pale)
-    art.roof(at(0,0,z+20.3),8.02,7.63,3.5,h,tile)
-    art.tube(at(0,0,z+23.7),.13,.1,1.32,iron,iron,8,iron)
+            if 20889<d<20996 and side>0 or 20907<d<20935 and side<0:continue
+            house(d,side*(10.822+d%3),10.422,6.82,6.484+d%4,d%3)
+            at,h,z=place(d,side*6.898)
+            if side>0 and d%5:balcony(at,h,0,.029,z+3.214,5.778)
+            for i in (-1,1):
+                pot(at,i*3.64,.022,z,1.322)
+            if d%5==0:citrus(at,-2.23,0,z)
+    for i in range(3):
+        for j in range(11):
+            d=20874+j*11.272;v=40+11*i+.561*math.sin(j)
+            villa(d,v,10.23,8.172,6.12+(j+i)%4,j+i,3.172+4.17*i,14.9)
+    at,h,z=place(20960,84)
+    escarpment(at,0,0,z+36,40,35,48,7)
+    summit(at,h,z+35.9)
+    for x in (-11.331,13.44):
+        art.tube(at(x,-3,z+20),4.842,4.141,18.476,bronze,ochre,12,ochre)
+        for j in range(10):
+            a=j*math.tau/10
+            art.box(at(x+3.73*math.cos(a),-3+3.73*math.sin(a),z+38.472),(1.132,1.129,1.37),h+a,ochre)
+
+    at,h=site(k,20944,13.3)
+    art.box(at(6.57,5.487,-1.243),(43.62,28.742,1.42),h,lin(0xC5B499))
+    for j in range(5):
+        art.box(at(6.36,-6.63+j*.525,.159), (30.54-j*.853,1.359,.147*(j+1)),h,cream)
+    art.box(at(6.36,9.057,.173),(25.243,26.51,1.057),h,pale)
+    art.box(at(6.36,10.462,1.207),(20.94,24.832,12.251),h,cream)
+    art.roof(at(6.36,10.462,13.447),21.365,24.832,2.993,h,clay)
+    for j in range(5):
+        y=1.65+4.51*j
+        art.box(at(-4.382,y,1.217),(.65,.841,12.246),h,ochre)
+        art.box(at(-4.234,y+2.134,5.883),(.231,1.613,4.013),h,iron)
+        for k1 in (0,4.02):
+            art.box(at(-4.341,y+2.134,5.797+k1),(.346,1.958,.245),h,cream)
+        art.box(at(-4.241,y+2.13,1.611),(.27,2.311,2.784),h,ochre)
+    art.tube(at(6.36,10.394,14.282),7.61,7.61,4.152,white,cream,12,cream)
+    crown(at,6.36,10.394,18.42,7.411)
+    cross(at,h,6.36,10.394,29.47,1.475)
+    art.box(at(6.36,-2.747,1.198),(12.97,1.79,12.374),h,white)
+    portal(at,h,6.36,-3.669,1.218,1.684,3.322,ochre,lin(0x392920))
+    for x in (2.157,3.88,8.84,10.564):
+        art.box(at(x,-3.873,1.17),(.752,.742,11.956),h,pale)
+        for z in (1.207,2.331,12.522):
+            art.box(at(x,-3.847,z),(.933,.919,.37),h,ochre)
+    for z in (6.986,12.948):
+        art.box(at(6.36,-3.846,z),(11.494,1.048,.462),h,ochre)
+    portal(at,h,6.36,-3.68,8.183,1.134,1.69,cream,iron)
+    art.roof(at(6.36,-2.431,13.332),1.8,11.822,2.971,h+math.pi/2,tile)
+    cross(at,h,6.36,-3.671,16.251,1.668)
+    for x in (0,12.72):
+        art.box(at(x,0,.819),(6.271,6.284,13.86),h,white)
+        for sign in (-1,1):
+            art.box(at(x+sign*2.782,-3.227,1.181),(.593,.317,13.456),h,ochre)
+            art.box(at(x-3.197,sign*2.796,1.172),(.323,.603,13.488),h,ochre)
+        for z in (2.31,7.066,14.399):
+            art.box(at(x,0,z),(6.621,6.626,.268),h,ochre)
+        for z in (3.216,8.178):
+            portal(at,h,x,-3.197,z,1.042,1.971,cream,shadow)
+            art.box(at(x-3.175,0,z),(.153,1.753,2.521),h,shadow)
+        for j in range(8):
+            a=math.tau*(j+.5)/8
+            art.box(at(x+2.917*math.cos(a),2.917*math.sin(a),14.66),(.739,.693,5.063),h+a,cream)
+        for z in (14.636,19.627):
+            art.tube(at(x,0,z),3.163,3.292,.431,ochre,white,8,pale)
+        art.tube(at(x,0,20.058),3.17,1.391,2.137,tile,clay,8,clay)
+        art.tube(at(x,0,22.19),1.223,1.141,2.056,cream,white,8,ochre)
+        art.tube(at(x,0,24.209),1.391,.113,1.572,clay,tile,8,clay)
+        cross(at,h,x,0,25.782,1.859)
+    for j in range(4):
+        ramble(at,h,-11.74,1.291+6.128*j,.174,8.822,.529,1.541)
+        cypress(at,-8.79,2.722+6.128*j,.174,8.04+(j%3)*1.69)
+        pot(at,-10.17,.487+6.128*j,.174,2.13)
+    art.tube(at(12.72,0,16.232),1.154,.467,1.977,bronze,shadow,12,iron)
+    for side in (-1,1):
+        x=6.36+15.44*side
+        citrus(at,x,-4.428,.174)
+        for j in range(3):
+            pot(at,x-1.632+j*1.57,-6.883,.174,1.382)
+        art.tube(at(x,-7.168,.169),.119,.074,2.778,shadow,iron,8)
+        lantern(at,h,x,-7.168,2.897,1.268)
     for j in range(4):
         last=None
         for x in range(-2200,23400,76):
-            y=(1 if j%2 else -1)*(1000+550*(j//2))
+            # The Olvera climb crosses map y=1000 twice. Keep both
+            # far hill ribbons outside the entire riding corridor.
+            y=(1 if j%2 else -1)*(1420+550*(j//2))
             z=675+77*math.sin(x/590+j)+45*math.sin(x/248-j)+18*math.sin(x/87)+118*math.exp(-((x-10500)/1200)**2)
             pts=((x,y,466),(x,y,z));col=lin((0x918F83,0x8D9589,0xA7A69C,0xAFACA3)[j])
             if last:art.face((last[0],pts[0],pts[1],last[1]),(col,)*4)

@@ -1,6 +1,7 @@
 import { aimAtLandmark, landmarkView } from './road-view';
 import {
   BoxGeometry,
+  type Camera,
   BufferGeometry,
   CylinderGeometry,
   DoubleSide,
@@ -30,8 +31,8 @@ const views = [
   [3420, 3466, -72, 8.4],
   [6210, 6231, -32, -2.32],
   [10660, 10693, -43, 16.8],
-  [15470, 15710, 0, -17],
-  [20910, 20944, -13.3, 13.4],
+  [15470, 15710, 0, -37],
+  [20910, 20941, -15.82, 10.88],
 ] as const;
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const surface = () => new MeshBasicMaterial({ side: DoubleSide });
@@ -66,6 +67,8 @@ export class AndalusianRoad {
   private readonly q = point();
   private readonly readings = {
     pueblosStation: 0,
+    choughWing: null as number | null,
+    clapperAngle: null as number | null,
     bladeLevel: null as number | null,
     bellSwing: null as number | null,
     muzzleHeight: null as number | null,
@@ -181,6 +184,68 @@ export class AndalusianRoad {
     piece.position.addVectors(a, b).multiplyScalar(0.5);
     piece.scale.y = this.axis.subVectors(a, b).length() * 0.57;
     piece.quaternion.setFromUnitVectors(this.up, this.axis.normalize());
+  }
+
+  private readonly birds: { body: Group; wings: Group[] }[] = [];
+  private readonly clapper = new Group();
+
+  private circlingFlock() {
+    // A red-billed chough is roughly a quarter of the griffon's span.
+    // The primaries fan out from a broad elbow on a short black wing.
+    const black = 0x1e1b27;
+    for (let i = 0; i < 9; i++) {
+      const body = new Group(),
+        wings = [];
+      this.actors.add(body);
+      this.pose(body, black, 0, 0, 0, 0.057, 0.051, 0.147);
+      this.pose(body, black, 0, 0.021, 0.125, 0.045, 0.046, 0.051);
+      this.pose(body, 0xcf3827, 0, 0.016, 0.185, 0.011, 0.013, 0.039).rotation.x = 0.19;
+      this.pose(body, 0xb32624, 0, 0.002, 0.216, 0.006, 0.008, 0.016).rotation.x = 0.55;
+      this.pose(body, black, 0, 0.021, -0.152, 0.065, 0.009, 0.09, this.box).rotation.x = 0.088;
+      for (const sign of [-1, 1]) {
+        const wing = new Group();
+        body.add(wing);
+        wings.push(wing);
+        this.pose(wing, 0x262433, sign * 0.139, 0.012, 0.014, 0.178, 0.016, 0.074);
+        for (let j = 0; j < 5; j++) {
+          this.pose(
+            wing,
+            black,
+            sign * (0.289 - 0.009 * j),
+            0.011,
+            0.067 - 0.028 * j,
+            0.099,
+            0.008,
+            0.016,
+          ).rotation.y = sign * (j * 0.102 - 0.118);
+        }
+      }
+      this.birds.push({ body, wings });
+    }
+    this.bell.add(this.clapper);
+    this.clapper.position.y = -0.237;
+    this.part(this.clapper, this.canopy, 0x39332b, 0, -0.618, 0, 0.038, 1.232, 0.038);
+    this.part(this.clapper, this.oval, 0x403728, 0, -1.202, 0, 0.144, 0.207, 0.144);
+  }
+
+  private thermal(metres: number, time: number) {
+    for (const [i, { body, wings }] of this.birds.entries()) {
+      body.visible = Math.abs(metres - 15478) < 98;
+      if (!body.visible) continue;
+      const angle = 0.571 * time + i * 0.237;
+      const p = this.course.place(
+        15483 + 4.12 * Math.sin(angle) + i * 0.61,
+        10.8 + 3.32 * Math.cos(angle) + i * 0.872,
+        this.p,
+      );
+      body.position.set(p.x, p.y + 1.117 + 1.132 * Math.sin(angle * 1.83) + 0.153 * i, p.z);
+      body.rotation.y = p.heading + Math.atan2(-3.32 * Math.sin(angle), -4.12 * Math.cos(angle));
+      body.rotation.z = 0.38 * Math.sin(angle * 0.88);
+      const lift = 0.072 + 0.41 * Math.sin(time * 17.59 + i) * Math.max(0, Math.sin(angle * 3));
+      wings[0]!.rotation.z = -lift;
+      wings[1]!.rotation.z = lift;
+      if (i === 0) this.readings.choughWing = wings[0]!.rotation.z + body.rotation.z;
+    }
   }
 
   private tandem() {
@@ -552,14 +617,18 @@ export class AndalusianRoad {
     this.wingShape.setAttribute('position', new Float32BufferAttribute(wingPoints, 3));
     this.wingShape.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]);
     this.part(this.griffon, this.oval, 0x654d39, 0, 0, 0, 0.17, 0.13, 0.49);
-    this.part(this.griffon, this.oval, 0xc6ac85, 0, 0.09, 0.45, 0.095, 0.11, 0.15);
+    this.part(this.griffon, this.oval, 0xe5d4ad, 0, 0.069, 0.36, 0.169, 0.145, 0.137);
+    this.part(this.griffon, this.oval, 0xc6ac85, 0, 0.09, 0.451, 0.095, 0.11, 0.15);
+    this.part(this.griffon, this.oval, 0x393332, 0, 0.096, 0.592, 0.047, 0.051, 0.085).rotation.x =
+      0.34;
+    this.part(this.griffon, this.box, 0x40312b, 0, 0.023, -0.478, 0.286, 0.033, 0.239);
     for (const side of [-1, 1])
       this.wings.push(
         this.part(this.griffon, this.wingShape, 0x564438, side * 0.08, 0, 0.08, side, 1, 1),
       );
     this.part(this.bell, this.bellCrown, 0x716443, 0, -0.44, 0, 1, 1, 1);
     this.part(this.bell, this.bellRim, 0x756746, 0, -1.1, 0, 1, 1, 1);
-    this.part(this.bell, this.oval, 0x423e35, 0, -1.44, 0, 0.14, 0.28, 0.14);
+    this.circlingFlock();
     this.part(this.holder, this.box, 0x6e5541, 0, 0.12, 0, 3.6, 0.23, 0.22);
     this.holder.add(this.bell);
     const t = course.place(20944, -13.3, this.p);
@@ -591,20 +660,25 @@ export class AndalusianRoad {
     this.graze(time, metres);
     this.boat.visible = Math.abs(metres - 6232) < 187;
     if (this.boat.visible) this.paddle(time);
+    this.readings.choughWing = this.readings.clapperAngle = null;
+    this.thermal(metres, time);
     this.drawVisitors();
     this.griffon.visible = Math.abs(metres - 15540) < 180;
     if (this.griffon.visible) {
       const angle = time * 0.18;
-      const p = this.course.place(15497 + 9 * Math.sin(angle), 14 + 5 * Math.cos(angle), this.p);
-      this.griffon.position.set(p.x, p.y + 2.4 + 1.46 * Math.sin(angle * 0.85), p.z);
-      this.griffon.rotation.y = p.heading + angle;
+      const p = this.course.place(15488 + 5 * Math.sin(angle), 9 + 2 * Math.cos(angle), this.p);
+      this.griffon.position.set(p.x, p.y + 1.253 + 1.14 * Math.sin(angle * 0.85), p.z);
+      this.griffon.rotation.y = p.heading + Math.atan2(-2 * Math.sin(angle), -5 * Math.cos(angle));
+      this.griffon.rotation.z = 0.219 * Math.sin(angle);
       for (const [i, wing] of this.wings.entries())
-        wing.rotation.z = (i ? 1 : -1) * (0.12 + 0.17 * Math.sin(time * 2.3));
+        wing.rotation.z = (i ? 1 : -1) * (0.127 + 0.089 * Math.sin(time * 2.3));
       this.readings.griffonFlight = this.griffon.position.x;
     }
     this.holder.visible = Math.abs(metres - 20944) < 170;
     if (this.holder.visible) {
       this.bell.rotation.x = 0.47 * Math.sin(time * 2.07);
+      this.clapper.rotation.x = 0.36 * Math.sin(time * 2.07 - 0.924) - this.bell.rotation.x;
+      this.readings.clapperAngle = this.clapper.rotation.x;
       this.readings.bellAngle = this.bell.rotation.x;
     }
   }
@@ -630,6 +704,25 @@ export class AndalusianRoad {
       aimAtLandmark(camera, ahead, r, t, f, view[3], 2.3, 5, 18);
     }
   }
+  // Project the uppermost of the keep's four parapet corners. In
+  // pueblos.py, ground is 45.306 m above the route here, the outcrop
+  // adds 13.01 m, and the parapet ends 15.74 m above the outcrop.
+  zaharaRoofY(camera: Camera) {
+    const p = this.course.place(3496, -111, this.p);
+    const sinH = Math.sin(p.heading),
+      cosH = Math.cos(p.heading);
+    let top = Infinity;
+    for (let i = 0; i < 4; ++i) {
+      const along = (i & 1 ? 1 : -1) * 6.065;
+      const across = (i & 2 ? 1 : -1) * 6.285;
+      this.axis
+        .set(p.x - sinH * along + cosH * across, p.y + 74.056, p.z - cosH * along - sinH * across)
+        .project(camera);
+      top = Math.min(top, (1 - this.axis.y) / 2);
+    }
+    return top;
+  }
+
   report() {
     return this.readings;
   }
