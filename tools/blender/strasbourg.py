@@ -70,7 +70,7 @@ def scenery(k):
             if j%4==0:
                 art.tube(at(0,-side*(dep/2+1.6),.12),.071,.055,3.55,iron,iron,7)
                 art.tube(at(0,-side*(dep/2+1.6),3.65),.20,.27,.54,gold,gold,6,cap=iron)
-        if j%3==0 and not canal and square<4 and not (89<d<303 or 1782<d<2000):
+        if j%3==0 and not canal and square<4 and not (89<d<303 or 1782<d<2000 or 3535<d<3699 or 5295<d<5424):
             at,h=site(k,d)
             u=.5 if 5000<d<5610 else 0
             picture(garlands,[at(0,v,z) for v,z in ((-7,4.6),(7,4.6),(7,7.4),(-7,7.4))],((u,.05),(u+.499,.05),(u+.499,1),(u,1)))
@@ -85,6 +85,8 @@ def scenery(k):
                     pts.append(at(0,c+r*math.cos(a),5.63+r*math.sin(a)))
                 for a,b in zip(pts,pts[1:]+pts[:1]):beam(art,a,b,.055,blue if 5050<d<5550 else gold)
         if 1867<d<1937 or 3360<d<3860 or 7110<d<7360 or j%13==0 and d<9000 and not (100<d<151 or 1800<d<2020):
+            if 3566<d<3600 or 5310<d<5380:
+                continue
             side=1 if j%2==0 else -1;v=side*(5.55+square);at,h=site(k,d,v)
             if 1867<d<1937:
                 at,h=site(k,d,side*(8.15+square))

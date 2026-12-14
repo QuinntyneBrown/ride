@@ -92,4 +92,21 @@ test.describe('Strasbourg chase views', () => {
     expect.soft(square.cathedral, 'lit west front').toBeGreaterThan(245);
     expect.soft(square.ride, 'carousel on the right').toBeGreaterThan(524);
   });
+
+  test('a copper counter and striped gate lead to the blue angels', async ({
+    api,
+    bluetooth,
+    page,
+    worldRide,
+  }) => {
+    const race = await enterCourse(strasbourgCourseMap, 3570, { api, bluetooth, page, worldRide });
+    const market = await coverage(page, await race.chasePreview());
+    await worldRide.startAt(5320);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(5320, 0);
+    const lane = await coverage(page, await race.chasePreview());
+    expect.soft(market.chalet, 'bright stall on the left').toBeGreaterThan(410);
+    expect.soft(market.cane, 'striped arch').toBeGreaterThan(133);
+    expect.soft(lane.angel, 'ice blue trumpeters').toBeGreaterThan(280);
+    expect.soft(lane.gifts, 'red ribbons on projecting bays').toBeGreaterThan(74);
+  });
 });

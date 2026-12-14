@@ -274,6 +274,188 @@ def west_front(k, art):
     star(art,at,-30.15,10.62,92.12,.91,ivory,7)
 
 
+def chalet(k, lamps):
+    """The five hammered pots face the road in front of the open serving hatch."""
+    at,h=site(k,3582,5.73)
+    oak, pine, copper, copper_lip = map(lin, (0x723C31,0x244B2D,0xA43C19,0xFFBB5C))
+    def box(x,y,z,w,d,height,tint):
+        lamps.box(at(x,y,z),(w,d,height),h,tint)
+    box(0,.05,0,5.8,3.04,1.06,oak)
+    box(0,1.42,1,5.8,.28,1.89,dark)
+    for side in (-1,1):
+        box(2.73*side,.04,1,.31,3,1.79,oak)
+        box(2.73*side,-1.51,1,.31,.11,1.79,honey)
+        for row in range(4):
+            box(2.908*side,.04,.2+row*.25,.08,3,.04,copper_lip)
+    box(0,-1.44,1,5.95,.91,.12,dark)
+    box(0,-1.86,1.04,5.97,.11,.07,honey)
+    for i in range(-2,3):
+        x=.91*i
+        for z,r0,r1,d,lo,hi in ((1.12,.25,.385,.26,copper,copper_lip),
+                                 (1.38,.385,.361,.14,copper_lip,copper),
+                                 (1.52,.39,.39,.06,dark,dark)):
+            lamps.tube(at(x,-1.53,z),r0,r1,d,lo,hi,16,cap=wine)
+        for v in (-.41,.41):
+            beam(lamps,at(x+v,-1.53,1.56),at(x+v,-1.53,1.38),.065,dark)
+        box(x,-1.54,.16,.81,.13,.72,red if i%2 else green)
+        for zz in (.19,.83):
+            box(x,-1.64,zz,.84,.07,.042,honey)
+        # Star appliqués on checked red and green counter panels.
+        star(lamps,lambda _,v,z: at(x+v,-1.7,z),0,0,.52,.254,ivory,7)
+    for x in (-2.42,2.42):
+        lamps.tube(at(x,-1.67,1.12),.087,.14,.39,red,blush,8,cap=ivory)
+    lamps.roof(at(0,-.04,2.82),3.61,5.84,1.2,h+pi/2,wine)
+    for side in (-1,1):
+        beam(lamps,at(0,-2.26,4.03),at(side*3.25,-2.26,2.79),.19,amber)
+        for i in range(13):
+            globe(lamps,at(side*.251*i,-2.39,4.02-.095*i),.081,snow,sides=5)
+    # A second sign faces the approach at the gable end.
+    box(-2.97,-.05,1.56,.14,3.1,1.18,green)
+    sign=lambda x,y,z:at(x-3.03,y,z)
+    lettering(lamps,sign,'VIN',0,2.15,.363,ivory)
+    lettering(lamps,sign,'CHAUD',0,1.72,.293,ivory)
+    box(0,-2.14,2.59,6.13,.15,.31,pine)
+    for j in range(-15,16):
+        x=j*.2
+        globe(lamps,at(x,-2.27,2.59),.121,red if j%3==0 else pine,sides=5)
+        globe(lamps,at(x,-2.29,2.36),.066,snow,sides=4)
+        if j%8==0:
+            k.halo(at(x,-2.42,2.41),'bulb')
+    # Ceramic storks nesting on the chimney above the chalet.
+    box(-1.74,-.25,3.19,.61,.66,1.12,copper)
+    lamps.tube(at(-1.74,-.25,4.31),.43,.62,.22,oak,copper_lip,9)
+    for i in (-1,1):
+        x=-1.74+i*.21
+        globe(lamps,at(x,-.25,4.62),.19,snow,.83,1.27)
+        globe(lamps,at(x,-.11,4.63),.151,dark,.91,1.3)
+        beam(lamps,at(x,-.32,4.61),at(x,-.34,5.06),.095,ivory)
+        globe(lamps,at(x,-.34,5.06),.11,snow,sides=6)
+        beam(lamps,at(x,-.41,5.03),at(x+i*.24,-.72,4.97),.061,red)
+
+
+def broglie(k, art):
+    at,h=site(k,3594)
+    def cane(segment):
+        return snow if segment%4<2 else amber
+    for side in (-1,1):
+        # Striped uprights turn inwards, suspending a gold bauble in each crook.
+        y=side*5.62
+        art.box(at(0,y,.04),(1.01,1.01,.36),h,wine)
+        for i in range(23):
+            art.tube(at(0,y,.34+.29*i),.36,.36,.292,cane(i),cane(i+1),10)
+        for j in range(20):
+            arc=[at(0,side*(4.41+1.21*cos(i*pi/20)),7+1.21*sin(i*pi/20)) for i in (j,j+1)]
+            beam(art,*arc,.67,cane(j))
+        beam(art,at(0,side*3.2,7),at(0,side*3.2,6.48),.05,honey)
+        pendant(art,at,0,side*3.2,5.91,.57,honey)
+        for z in (2.1,6.19):
+            k.halo(at(-.41,y,z),'bulb')
+        k.halo(at(-.21,side*3.2,5.92),'bulb')
+    lettering(art,at,'CHRISTKINDELSMARIK',0,8.54,.482,snow)
+    for y in (-2.46,-2.63):
+        globe(art,at(-.1,y,9.26),.048,snow,sides=5)
+    stroke(art,[at(-.42,i*.52,8.28-.002*i*i) for i in range(-11,12)],.078,honey)
+    for d in range(3610,3681,14):
+        at,h=site(k,d)
+        stroke(art,[at(0,y,5.43+y*y*.037) for y in range(-8,9)],.046,honey)
+        for i in range(-2,3):
+            y=i*2.65
+            globe(art,at(0,y,5.13+y*y*.037),.216,red,1,1.6)
+            globe(art,at(-.21,y,5.13+y*y*.037),.097,ivory,sides=5)
+            k.halo(at(-.24,y,5.13+y*y*.037),'neon-pink')
+
+def angels(k, art):
+    """Five alternating trumpeters, with the high point of each swag on axis."""
+    sky, ice = lin(0x2B69FC), lin(0x90D8FF)
+    rng=Random(5320)
+    for j,d in enumerate((5332,5348,5366,5385,5405)):
+        at,h=site(k,d)
+        direction = -1 if j%2==0 else 1
+        beam(art,at(0,-8.15,8.71),at(0,8.15,8.71),.032,dark)
+        for side in (-1,1):
+            sway=[at(.45,side*i*.32,4.55+4.11*((i-17)/17)**2) for i in range(26)]
+            stroke(art,sway,.022,dark)
+            for x,y,z in sway:
+                panel(art,[(x,y-.071,z),(x,y,z+.071),(x,y+.071,z),(x,y,z-.071)],honey)
+        def pt(y,z,x=0):
+            return at(x,y*direction,z)
+        def bright(points,w,tint):
+            stroke(art,[pt(y,z) for y,z in points],w,tint)
+        # Cobalt robe over a flared gold hem. Boundary points go round the
+        # rounded wing and trace the curve down to the hem.
+        wing=[(2.97,7.64),(3.27,8.27),(3.51,8.49),(3.88,8.48),
+              (4.12,8.18),(4.13,7.63),(3.98,6.74),(3.52,7.04)]
+        robe=[(2.74,7.82),(3.12,7.66),(3.53,6.98),(4.8,6.13),
+              (5.15,5.92),(4.97,5.53),(4.33,5.12),(3.84,5.07),(3.17,6.58)]
+        hem=[(3.01,7.02),(4.19,5.96),(5.13,5.74),(4.92,5.37),(4.5,5.06),
+             (4.06,4.84),(3.76,4.76)]
+        for depth,outline,centre,tint in ((.18,hem,(4.05,5.61),amber),
+                                        (0,robe,(3.79,6.23),sky),(-.11,wing,(3.59,7.79),sky)):
+            for a,b in zip(outline,outline[1:]+outline[:1]):
+                panel(art,[pt(*a,depth),pt(*b,depth),pt(*centre,depth)],tint)
+                # Pin bulbs sparkle against the darker wirework behind them.
+                for _ in range(12):
+                    u,v=rng.random(),rng.random()
+                    y,z=(centre[i]+u*((1-v)*a[i]+v*b[i]-centre[i]) for i in (0,1))
+                    panel(art,[pt(y+dy,z+dz,depth-.023) for dy,dz in
+                               ((-.043,0),(0,.047),(.043,0),(0,-.047))],ivory if depth>0 else ice)
+            stroke(art,[pt(*p,depth-.04) for p in outline],.061,honey if depth>0 else ice)
+        globe(art,pt(2.76,8.07),.324,ice)
+        bright([(2.3,8.63),(3.12,8.39)],.064,snow)
+        bright([(2.9,7.56),(2.28,7.16),(2.01,7.38),(1.94,7.84)],.334,sky)
+        bright([(2.84,7.28),(2.26,6.99),(1.88,7.33),(1.80,7.79)],.071,ice)
+        globe(art,pt(1.94,7.94),.16,ice,sides=6)
+        bright([(2.48,7.98),(1.2,7.91)],.133,honey)
+        panel(art,[pt(1.53,7.91),pt(.63,8.27),pt(.63,7.55)],amber)
+        bright([(1.45,7.92),(.64,8.26),(.64,7.57),(1.45,7.92)],.076,ivory)
+        for i in (-1,0,1):
+            bright([(.56,7.91+.13*i),(.18,7.91+.29*i)],.052,ice)
+        k.halo(pt(3.47,7.38,-.25),'neon-cyan')
+        k.halo(pt(.73,7.95,-.12),'bulb')
+
+
+def oriels(k, art):
+    """Old timber bays project a metre and a half above the shop doors."""
+    oak, glass, plaster = map(lin, (0x47212D,0xFFAF47,0xF3B784))
+    for d,side in ((5330,1),(5334,-1),(5354,1),(5369,-1)):
+        at,h=site(k,d,side*7.05)
+        def p(x,y,z):
+            return at(x,-side*y,z)
+        art.box(p(0,0,2.56),(5.52,2.1,6.88),h,plaster)
+        art.roof(p(0,0,9.43),5.81,2.29,1.42,h,dark)
+        for z in (2.6,5.86,9.13):
+            art.box(p(0,0,z),(5.8,2.47,.255),h,oak)
+        for x in (-2.68,-.91,.91,2.68):
+            art.box(p(x,1.12,2.6),(.17,.18,6.75),h,oak)
+            beam(art,p(x,.97,2.62),p(x,-.98,1.89),.19,oak)
+        for z in (2.88,6.15):
+            for x in (-1.79,0,1.79):
+                for step in (-1,1):
+                    beam(art,p(x-.78*step,1.12,z),p(x+.78*step,1.12,z+.86),.141,oak)
+                art.box(p(x,1.16,z+.85),(1.53,.15,1.97),h,oak)
+                for col in (-1,1):
+                    for row in (0,1):
+                        art.box(p(x+.33*col,1.26,z+1.04+.827*row),(.573,.11,.74),h,glass)
+                k.halo(p(x,1.34,z+1.71),'glow-door')
+            for end in (-1,1):
+                art.box(p(end*2.8,0,z+.83),(.21,1.68,2),h,oak)
+                art.box(p(end*2.93,0,z+1),(.09,1.42,1.64),h,ivory)
+                art.box(p(end*2.99,0,z+.91),(.068,.09,1.89),h,oak)
+            art.box(p(0,1.39,z),(6.12,1.54,.21),h,oak)
+            for i in range(-15,16):
+                point=p(i*.198,2.23,z+.073*sin(.5*i))
+                globe(art,point,.18,red if not i%3 else green,sides=5)
+            for x in (-2.81,-.81,.68,2.7):
+                art.box(p(x,1.71,z+.2),(.79,.77,.77),h,honey)
+                art.box(p(x,1.71,z+.2),(.27,.82,.84),h,red)
+                art.box(p(x,1.71,z+.45),(.845,.85,.22),h,red)
+                for u in (-.12,.12):
+                    globe(art,p(x+u,1.77,z+1.07),.151,red,sides=5)
+            for x in (-1.72,1.71):
+                bear(art,lambda u,v,w: p(x+.78*v+.60*u,1.83+.60*v-.78*u,z+.19+w),
+                     .76, -1 if x<0 else 1, lin(0xD6945A),ivory)
+
+
 def displays(k):
     # Painted colours share the existing unlit, distance-chunked Glow material.
     k.B['market-lights'] = type(k.B['terrain'])('Christmas','glint')
@@ -282,3 +464,7 @@ def displays(k):
     curtains(k,lamps)
     carousel(k,lamps)
     west_front(k,lamps)
+    chalet(k,lamps)
+    broglie(k,lamps)
+    angels(k,lamps)
+    oriels(k,lamps)

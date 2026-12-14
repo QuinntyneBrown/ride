@@ -35,8 +35,8 @@ import type { Course, CoursePlace } from './course';
 const views = [
   [120, 134, 0, 4.86],
   [1830, 1994, -9, 31],
-  [3570, 3590, 5.4, 1.7],
-  [5320, 5348, 1, 5],
+  [3570, 3594, -2.9, 3.85],
+  [5320, 5337, -0.68, 4.85],
   [7210, 7276, 10.3, 12],
   [9870, 9935, -29, 3.7],
 ] as const;
@@ -66,7 +66,7 @@ export class GrandeIle {
   private readonly mist = new SpriteMaterial({
     color: 0xf2d9bf,
     transparent: true,
-    opacity: 0.33,
+    opacity: 0.49,
     depthWrite: false,
   });
   private readonly steam: Sprite[] = [];
@@ -183,7 +183,7 @@ export class GrandeIle {
       smoothstep(0.72, 1.09, waves).mul(0.82),
     );
     this.mist.map = mist;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 12; i++) {
       const s = new Sprite(this.mist);
       this.root.add(s);
       this.steam.push(s);
@@ -211,10 +211,10 @@ export class GrandeIle {
       s.visible = near;
       if (!near) continue;
       const part = (t * 0.41 + i * 0.27) % 1,
-        p = this.course.place(3582 + (i % 2) * 0.51, 4.1, this.point);
+        p = this.course.place(3582 + ((i % 3) - 1) * 0.91, -4.2, this.point);
       s.position.set(
-        p.x + 0.15 * Math.sin(t + i) + part * 0.41,
-        p.y + 1.42 + part * 1.34,
+        p.x + 0.15 * Math.sin(t + i) + part * 0.15,
+        p.y + 1.58 + part * 0.92,
         p.z + 0.16 * Math.cos(t + i),
       );
       s.scale.set(0.21 + part * 0.72, 0.28 + part * 0.78, 1);
