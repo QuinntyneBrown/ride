@@ -69,6 +69,23 @@ test('the Esplanade keeps local landmarks visible in the chase view', async ({
           ),
           paving: count(0, 137, 635, 296, (r, g, b) => b > 133 && b - r > 70 && b - g > 32),
           gold: count(0, 137, 635, 296, (r, g, b) => r > 201 && r - g > 19 && g - b > 61),
+          tower34: count(
+            75,
+            53,
+            586,
+            234,
+            (r, g, b) => r > 193 && g > 131 && g - b > 76 && r - b > 113,
+          ),
+          rescue: count(20, 67, 604, 252, (r, g, b) => r > 150 && r - g > 81 && r - b > 78),
+          roof: count(0, 54, 496, 218, (r, g, b) => r > 182 && r - g > 86 && g - b > 24),
+          tram: count(
+            34,
+            82,
+            586,
+            264,
+            (r, g, b) => r > 180 && g > 135 && g - b > 78 && r - b > 112,
+          ),
+          cab: count(67, 76, 515, 246, (r, g, b) => r < 42 && b > 49 && b - r > 24 && b - g > 8),
           banner: count(0, 16, 292, 200, (r, g, b) => r > 167 && r - g > 72 && r - b > 79),
           shop: count(0, 110, 231, 240, (r, g, b) => b > 66 && b - r > 31 && g - r > 18 && r < 53),
           tower: count(
@@ -94,4 +111,11 @@ test('the Esplanade keeps local landmarks visible in the chase view', async ({
   const plaza = await at(6630);
   expect.soft(plaza.paving, 'blue paving beneath the Cavill arch').toBeGreaterThan(440);
   expect.soft(plaza.gold, 'gold wave painted across the plaza').toBeGreaterThan(247);
+  const patrol = await at(9050);
+  expect.soft(patrol.tower34, 'yellow lifeguard cabin and rescue board').toBeGreaterThan(687);
+  expect.soft(patrol.rescue, 'red flags and rescue buggy at Tower 34').toBeGreaterThan(212);
+  const rail = await at(12880);
+  expect.soft(rail.roof, 'orange platform canopy').toBeGreaterThan(323);
+  expect.soft(rail.tram, 'yellow body of the passing tram').toBeGreaterThan(1680);
+  expect.soft(rail.cab, 'dark blue cab glass and lower trim').toBeGreaterThan(708);
 });

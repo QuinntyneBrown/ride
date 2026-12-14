@@ -225,16 +225,16 @@ def frontage(k, art, green):
         transit = 12630 < d < 13110
         square = 6505 < d < 6755
         q1_view = 2210 < d < 2480
-        if (i % 2 or d < 280 or q1_view or transit) and not 4350 < d < 4490:
+        if (i % 2 or d < 280 or q1_view or transit) and not 4350 < d < 4490 and not 9010 < d < 9095:
             arcade(k, art, d, 23 if transit else 12.5+(i%3)*2, i)
         at, h = site(k, d)
-        if not transit and not square and not 4350 < d < 4490 and (not q1_view or d > 2350) and (i % 2 or d < 280):
+        if not transit and not square and not 4350 < d < 4490 and not 9010 < d < 9095 and (not q1_view or d > 2350) and (i % 2 or d < 280):
             lamp(k, at, h, art, 7.28, (2, 4, 5)[(i+1) % 3])
-        if not transit and not square and not 4350 < d < 4490 and i % 2 and not 2200 < d < 2260:
+        if not transit and not square and not 4350 < d < 4490 and not 9010 < d < 9095 and i % 2 and not 2200 < d < 2260:
             parked(k, art, d+7, (lin(0xBBD1D8), lin(0xDB452D), IVORY, lin(0x218699))[i//2 % 4])
         for v, index, spot in ((-11.25, i%2, d), (-14, 2+i%2, d+4), (9.2, 1-i%2, d+11)):
             if (v < 0 and any(abs(spot-c) < 25 for c in (4425, 6636, 9057))) or (
-                    v > 0 and (transit or q1_view or 4350 < d < 4490 or 6590 < d < 6670)):
+                    v > 0 and (transit or q1_view or 4350 < d < 4490 or 6590 < d < 6670 or 9010 < d < 9095)):
                 continue
             a, _ = site(k, spot, v)
             u0, u1, width, height = trees[index]
@@ -270,12 +270,7 @@ def frontage(k, art, green):
                 art.box(at(x, -4.97, .15), (.44, .45, .57), h, SLATE)
                 art.box(at(x, -4.97, .5), (.49, .49, .088), h, IVORY)
         if 12630 < d < 13110:
-            for v in (5.78, 7.21):
-                art.box(at(0, v, .177), (15, .085, .021), h, ALLOY)
-            if i % 3 == 0:
-                art.tube(at(0, 9.3, .16), .093, .066, 5.92, ALLOY, ALLOY, 8)
-                beam(art, at(0, 9.3, 6.02), at(0, 6.5, 6.02), .044, SLATE)
-                beam(art, at(0, 6.5, 6.02), at(45, 6.5, 6.02), .02, SLATE)
+            tracks(at, h, art, i)
 
 
 def promenade(k, art):
@@ -324,6 +319,174 @@ def promenade(k, art):
 def beach_level(v):
     """Rise relative to the road. The high-water line begins at 31 metres."""
     return max(-3.86, min(-.13, (v + 16)*.114 - .13))
+
+
+def patrol_point(k, art, notice):
+    """The number faces the street. The deck and flag masts are separate."""
+    for d, v, z in ((4450, -25, 3.53), (9043.5, -11.6, 4.58), (9065, -11.6, 4.58)):
+        at, _ = site(k, d, v)
+        base = beach_level(v) - .17
+        art.tube(at(0, 0, base), .077, .054, z-base, ALLOY, IVORY, 8)
+    at, h = site(k, 9057, -11.8)
+    for x in (-1.92, 1.92):
+        for v in (-1.54, 1.54):
+            art.box(at(x,v,-.33), (.174,.174,2.49), h, ALLOY)
+        for s in (-1,1):
+            beam(art, at(x,-1.54*s,-.19), at(x,1.54*s,2.03), .096, ALLOY)
+    for s in (-1, 1):
+        beam(art, at(-1.92*s,1.54,-.1), at(1.92*s,1.54,2.04), .11, ALLOY)
+    art.box(at(0,0,2.03), (6.05,4.9,.26), h, SLATE)
+    art.box(at(0,0,2.29), (4.73,3.81,1.39), h, HONEY)
+    art.box(at(0,0,3.68), (4.65,3.73,1.31), h, SHADE)
+
+    def wall(at, x, y, z, width, height, chip):
+        enamel(k, [at(x+u, y, z+w) for u,w in
+                   ((0,0), (width,0), (width,height), (0,height))], chip)
+
+    # Bright enamel panels and dark block numerals, legible across the road.
+    for side in (-1, 1):
+        wall(at, -2.38, 1.93*side, 2.29, 4.76, 1.4, 9)
+        enamel(k, [at(side*2.39,v,z) for v,z in
+                   ((-1.93,2.29),(1.93,2.29),(1.93,3.69),(-1.93,3.69))], 9)
+        for ix in range(-12,13):
+            art.box(at(ix*.192, side*1.88, 3.69), (.068 if ix%6 == 0 else .021,.081,1.33),
+                    h, IVORY if ix%6 == 0 else ALLOY)
+        for v in (-1.89, 0, 1.89):
+            art.box(at(side*2.34, v, 3.67), (.12,.11,1.38), h, IVORY)
+        for z in (3.7, 4.14, 4.57, 4.97):
+            art.box(at(0, side*1.9, z), (4.72,.06,.037), h, ALLOY)
+        for z in (2.73, 3.23):
+            art.box(at(side*3,0,z), (.064,4.81,.071), h, ALLOY)
+        for v in (-2.39,-.8,.8,2.39):
+            art.box(at(side*3,v,2.29), (.061,.061,.98), h, ALLOY)
+    for z in (2.44,2.91,3.37):
+        wall(at, .16,1.978,z,.7,.162,8)
+    wall(at, .16,1.978,2.44,.16,1.09,8)
+    wall(at, -.82,1.978,2.44,.16,1.09,8)
+    wall(at, -.29,1.978,2.91,.16,.62,8)
+    wall(at, -.97,1.978,2.91,.84,.16,8)
+    for s in (-1, 1):
+        wall(at, 1.76*s-.38,1.977,3.06,.82,.092,8)
+    art.box(at(0,0,4.98), (5.72,4.68,.163), h, SLATE)
+    art.roof(at(0,0,5.13), 5.89,4.87,1.03,h,HONEY)
+    wall(at, -2.86,2.37,5.04,5.72,.17,9)
+    art.tube(at(0,0,6.05), .05,.028,1.41, ALLOY,IVORY,6)
+
+    for i in range(10):
+        art.box(at(3.17+i*.32, 0, 1.97-.218*i), (.34,1.14,.14), h, ALLOY)
+    for side in (-1,1):
+        for j in (0,4,9):
+            art.box(at(3.14+.32*j,side*.55,1.97-.218*j), (.06,.06,1.04), h, ALLOY)
+        beam(art, at(3.14,.55*side,3.01), at(6.1,.55*side,1.01), .077, ALLOY)
+
+    sign, h = site(k, 9045.55, -7.45)
+    for x in (-.55,.55):
+        art.box(sign(x,0,.15), (.105,.096,2.31), h, ALLOY)
+    picture(notice, [sign(x,.09,z) for x,z in ((.97,1),(-.97,1),(-.97,2.42),(.97,2.42))],
+            ((0,0),(1,0),(1,1),(0,1)))
+
+    # A red rescue buggy, open roll cage and yellow board on its roof rack.
+    at, h = site(k, 9049, -10.4)
+    art.box(at(0,0,.41), (4.04,1.85,.31), h, SLATE)
+    art.box(at(-.05,0,.69), (3.94,1.79,.55), h, CORAL)
+    for side in (-1,1):
+        for x in (-1.43,1.43):
+            wheel(at, art, x, 1.005*side, .37, .49, side)
+        enamel(k, [at(x,.915*side,z) for x,z in
+                   ((-1.97,.69),(1.92,.69),(1.92,1.22),(-1.97,1.22))], 10)
+        enamel(k, [at(x,.94*side,z) for x,z in
+                   ((-.87,1.05),(1.91,1.05),(1.91,1.21),(-.87,1.21))], 9)
+        for x in (-.84,.37,1.32):
+            beam(art, at(x,.86*side,1.22), at(.79*x,.77*side,2.24), .12, SLATE)
+        art.box(at(.48,.51*side,1.22), (.31,.62,.63), h, SLATE)
+        art.box(at(-1.94,.62*side,.88), (.24,.37,.24), h, IVORY)
+        art.box(at(.25,.69*side,2.35), (2.17,.09,.16), h, ALLOY)
+    art.box(at(.24,0,2.17), (2.43,1.95,.19), h, HONEY)
+    for x in (-1.43, 1.43):
+        for y in (-1, 1):
+            beam(art, at(x-.55,y,.85), at(x+.55,y,.85), .123, SLATE)
+    for x in (-.67, .46):
+        wall(at,x,.936,.731,.98,.185,9)
+    for x, sense in ((-1.86,-1), (2.42,1)):
+        for j in range(6):
+            def tip(n):
+                angle = math.pi*(n/6-.5)
+                return at(x+sense*.41*math.cos(angle), .48*math.sin(angle),2.702)
+            art.face((at(x,0,2.702),tip(j),tip(j+1))[::sense],(HONEY,)*3)
+    for s in (-1,1):
+        wall(at, -1.86, .48*s, 2.52, 4.28, .19, 9)
+        wall(at, -1.24, .51*s, 2.52, .34, .19, 10)
+        wall(at, 1.37, .51*s, 2.52, .34, .19, 10)
+    art.box(at(.28,0,2.52), (4.26,.93,.18), h, HONEY)
+    art.tube(at(-.65,0,2.72), .104,.098,.13, CORAL,CORAL,8,CORAL)
+
+
+def tracks(at, h, art, i):
+    art.box(at(0,9.25,.14), (15.05,7.67,.065), h, lin(0xBCAFA0))
+    for v in (7.31,11.36):
+        for offset in (-.718,.718):
+            art.box(at(0,v+offset,.204), (15,.17,.017), h, SLATE)
+            art.box(at(0,v+offset,.221), (15,.07,.022), h, ALLOY)
+        beam(art, at(-7.5,v,5.87), at(7.5,v,5.87), .033, SLATE)
+    if i%2:
+        art.tube(at(0,9.33,.21), .136,.086,6.48, ALLOY,SLATE,8)
+        for s in (-1,1):
+            beam(art, at(0,9.33,6.19), at(0,9.33+s*2.42,6.19), .083, SLATE)
+            beam(art, at(0,9.33+s*2.04,6.19), at(0,9.33+s*2.04,5.87), .062, SLATE)
+
+
+def station(k, art):
+    at, h = site(k, 12890, 15.71)
+    art.box(at(0,0,.11), (45,5.19,.51), h, ALLOY)
+    for i in range(15):
+        a = -22.5 + i*3
+        enamel(k, [at(x,y,.65) for x,y in ((a,-2.44),(a+2.94,-2.44),
+                                          (a+2.94,-2.13),(a,-2.13))], 9)
+    # Twin ramps, railings and ticket validators.
+    for side in (-1,1):
+        ramp = [(22.5,.62),(30,.15)]
+        art.face([at(x*side,y,z) for y,row in ((-2.6,ramp),(2.6,ramp[::-1]))
+                  for x,z in row][::side], (ALLOY,)*4)
+        for v in (-2.56,2.56):
+            for n in range(13):
+                art.box(at((22.5+n*.625)*side, v, .62-.47*n/12), (.055,.055,1.02), h, ALLOY)
+            for z in (.55,1.04):
+                beam(art,at(22.5*side,v,.62+z),at(30*side,v,.15+z),.064,IVORY)
+        for x in (19.5,21):
+            art.box(at(side*x, .34, .62), (.23,.35,.94), h, SLATE)
+            art.box(at(side*x, .34, 1.56), (.31,.4,.41), h, lin(0xC25294))
+            art.box(at(side*x, .12, 1.67), (.22,.05,.15), h, SHADE)
+    for n in range(10):
+        x = -18 + n*4
+        art.box(at(x,1.47,.62), (.26,.28,3.41), h, SLATE)
+        art.box(at(x,1.45,3.42), (4,.24,.63), h, SLATE)
+        art.box(at(x,1.25,3.68), (2,.11,.122), h, IVORY)
+        # Each shallow fold rises towards the street. The fascia and lit
+        # underside remain visible as the tram crosses the platform.
+        z = 5.01
+        for s in (-1,1):
+            enamel(k, [at(x+u*s,y,w) for u,y,w in
+                       ((0,-2.66,z-.45),(2,-2.66,z),(2,2.48,4.27),(0,2.48,3.89))], 7)
+            enamel(k, [at(x+u*s,-2.66,w) for u,w in
+                       ((0,z-.45),(2,z),(2,z+.18),(0,z-.27))], 7)
+            beam(art,at(x,-2.66,z-.27),at(x+2*s,-2.66,z+.18),.091,SLATE)
+        beam(art, at(x,1.47,4.07), at(x,-2.6,z-.45), .15, SLATE)
+        art.box(at(x,-1.94,.61), (.13,.16,4.03), h, SLATE)
+        beam(art,at(x,-1.94,3.61),at(x+1.8,-1.94,4.74),.104,SLATE)
+        art.box(at(x,-1.98,3.54), (3.96,.31,.35), h, SLATE)
+        art.box(at(x,-2.16,3.63), (1.96,.08,.11), h, IVORY)
+        art.box(at(x,.42,3.58), (.2,.2,.27), h, IVORY)
+        if n in (1,4,8):
+            art.box(at(x,.7,.61), (2.16,1.31,2.8), h, SLATE)
+            enamel(k, [at(x+u,0,w) for u,w in
+                       ((-.99,.71),(.99,.71),(.99,3.29),(-.99,3.29))], 5)
+            art.box(at(x, -.08,1.56), (1.69,.18,1.19), h, SHADE)
+            art.box(at(x, -.21,1.94), (1,.14,.62), h, SURF)
+        else:
+            art.box(at(x,.57,1.04), (2.72,.84,.12), h, ALLOY)
+            art.box(at(x,.96,1.13), (2.72,.11,.46), h, SLATE)
+            for offset in (-1,1):
+                art.box(at(x+offset,.57,.61), (.19,.64,.46), h, SLATE)
 
 
 def surf_class(k, art):
@@ -466,7 +629,7 @@ def cavill(k, art, lettering):
 
 def scenery(k):
     art=Painted(k);sides=pictured(k,'GoldBalconies');green=pictured(k,'ForeshorePalms');rim=pictured(k,'PacificRim');arch=pictured(k,'CavillArch');patrol=pictured(k,'PatrolNotice')
-    cream,concrete,rail,glass,slate,red,yellow,blue=map(lin,(0xE9E7D7,0xB4BAB5,0x8A999B,0x91B9C5,0x53666B,0xC24C43,0xE4B646,0x486D87))
+    cream, glass = IVORY, lin(0x91B9C5)
     def tower(d,v,w,dep,ht,i):
         at,h=site(k,d,v);art.box(at(0,0,.04),(w,dep,ht),h,glass);u=i/4
         for z0 in range(0,math.ceil(ht),16):
@@ -476,9 +639,9 @@ def scenery(k):
                     picture(sides,pts,((u,0),(u+.249,0),(u+.249,1),(u,1)))
         art.box(at(0,0,ht),(w+.49,dep+.49,.54),h,cream)
     for j,d in enumerate(range(-60,13270,43)):
-        if 4360<d<4490 or 12660<d<13100 or 2175<d<2515 or 238<d<340:continue
+        if 4360<d<4490 or 2175<d<2515 or 238<d<340:continue
         w=18+(j*5)%9;dep=15+j%5;ht=24+(j*23)%52
-        tower(d,18+dep/2,w,dep,ht,j%4)
+        tower(d,(32 if 12630 < d < 13110 else 18)+dep/2,w,dep,ht,j%4)
         if j%2==0:tower(d+17,65,20,18,55+j*11%71,(j+1)%4)
     jewel(k, art)
     q1(k, art)
@@ -486,24 +649,8 @@ def scenery(k):
     frontage(k, art, green)
     surf_class(k, art)
     cavill(k, art, arch)
-    # The notice faces beachgoers from both the promenade and the crossing.
-    notice,h=site(k,9064,-12)
-    for v in (-.52,.52):art.box(notice(0,v,-.13),(.09,.09,1.90),h,rail)
-    picture(patrol,[notice(0,v,z) for v,z in ((-.77,.9),(.77,.9),(.77,2.0),(-.77,2.0))],((0,0),(1,0),(1,1),(0,1)))
-    for d in (4450,9068,9168):
-        at,h=site(k,d,-25);art.tube(at(0,0,-.62),.077,.059,3.88,cream,cream,8)
-    at,h=site(k,9078,-18)
-    for x in (-1.45,1.45):
-        for v in (-1.21,1.21):art.box(at(x,v,-.4),(.16,.16,2),h,cream)
-    art.box(at(0,0,1.62),(3.5,3.0,1.63),h,yellow);art.box(at(0,0,2.54),(3.53,3.03,.67),h,glass);art.roof(at(0,0,3.25),4.1,3.55,.63,h,red)
-    for x in (-1.24,-.42,.42,1.24):
-        art.box(at(x,1.54,2.54),(.09,.08,.69),h,cream)
-    for x in (-1.35,1.35):
-        beam(art,at(x,-1.1,-.10),at(x,1.1,1.6),.055,cream);beam(art,at(x,1.1,-.10),at(x,-1.1,1.6),.055,cream)
-    for u in range(5):art.box(at(-1.82-u*.22,0,1.30-u*.25),(.25,.84,.14),h,cream)
-    at,h=site(k,12914,11.5);art.box(at(0,0,.12),(38,3.7,.45),h,concrete)
-    for x in range(-15,16,6):art.box(at(x,0,.57),(.16,.16,3.5),h,rail)
-    art.box(at(0,0,4.03),(37,4.2,.26),h,cream)
+    patrol_point(k, art, patrol)
+    station(k, art)
     for j in range(64):
         a=math.tau*j/64;b=math.tau*(j+1)/64;u=j%16/16;v=u+1/16
         if j//16%2:u,v=1-u,1-v
