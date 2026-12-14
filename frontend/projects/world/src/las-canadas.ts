@@ -4,7 +4,8 @@ import {
   Color,
   DoubleSide,
   Group,
-  Mesh,
+  InstancedMesh,
+  Matrix4,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MeshStandardMaterial,
@@ -38,6 +39,41 @@ const views = [
   [13190, 13244, 20, 7],
 ] as const;
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
+/** One instanced mesh keeps the carrier, saloon and window frames in one draw. */
+function cableCar() {
+  const enamel = 0x1247d0,
+    alloy = 0x9ea9b7,
+    rubber = 0x161b29;
+  const parts: [number, number, number, number, number, number, number][] = [
+    [0, -1.17, 0, 2.95, 0.24, 4.9, rubber],
+    [0, -0.82, 0, 3.02, 0.57, 5.09, enamel],
+    [0, -0.43, 0, 3.03, 0.23, 5.08, 0xf9faff],
+    [0, 0.4, 0, 2.95, 1.49, 4.96, 0x1b344f],
+    [0, 1.21, 0, 3.08, 0.26, 5.14, enamel],
+    [0, 1.42, 0, 2.89, 0.17, 4.87, alloy],
+    [0.17, 1.64, 0, 1.68, 0.29, 1.96, alloy],
+    [0.77, 2.68, 0, 0.31, 2.23, 0.56, alloy],
+    [0.36, 3.68, 0, 1.13, 0.24, 1.51, rubber],
+  ];
+  for (const side of [-1, 1]) {
+    parts.push([0, 0.4, side * 2.49, 0.1, 1.47, 0.1, alloy]);
+    for (const z of [-2.46, -0.84, 0.84, 2.46]) {
+      parts.push([side * 1.48, 0.35, z, 0.09, 1.91, 0.1, alloy]);
+    }
+  }
+  const car = new InstancedMesh(
+    new BoxGeometry(),
+    new MeshBasicMaterial({ toneMapped: false }),
+    parts.length,
+  );
+  const matrix = new Matrix4();
+  for (const [i, [x, y, z, w, h, d, paint]] of parts.entries()) {
+    car.setMatrixAt(i, matrix.makeScale(w, h, d).setPosition(x, y, z));
+    car.setColorAt(i, new Color(paint));
+  }
+  return car;
+}
+
 export class LasCanadas {
   readonly root = new Group();
   readonly materials = {
@@ -48,10 +84,15 @@ export class LasCanadas {
       transparent: true,
       depthWrite: false,
     }),
-    IzanaDrum: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.43 }),
+    IzanaDrum: new MeshBasicMaterial({ side: DoubleSide, vertexColors: true, toneMapped: false }),
     PicoTeide: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.35, fog: false }),
     CanaryPlants: new MeshBasicMaterial({ color: 0x81ac81, side: DoubleSide, alphaTest: 0.43 }),
-    Tajinaste: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.4 }),
+    Tajinaste: new MeshBasicMaterial({
+      side: DoubleSide,
+      alphaTest: 0.4,
+      vertexColors: true,
+      toneMapped: false,
+    }),
     CloudSea: new MeshBasicNodeMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
     RoqueTuff: new MeshBasicNodeMaterial({ side: DoubleSide, toneMapped: false }),
     CalderaRoad: new MeshBasicNodeMaterial({ side: DoubleSide }),
@@ -61,9 +102,7 @@ export class LasCanadas {
   private readonly time = uniform(0);
   private readonly point = scratch();
   private readonly target = scratch();
-  private readonly cabin = new Group();
-  private readonly box = new BoxGeometry();
-  private readonly paints = new Map<number, MeshBasicMaterial>();
+  private readonly cabin = cableCar();
   private readonly poses = {
     trainingCrank: null as number | null,
     tradeCloud: null as number | null,
@@ -81,7 +120,6 @@ export class LasCanadas {
         'teide-lava',
         'galibier-tarmac',
         'galibier-cloud',
-        'teide-observatory',
         'teide-inversion',
         'teide-tuff',
       ].map((n) => loader.loadAsync('courses/' + n + '.webp')),
@@ -122,18 +160,17 @@ export class LasCanadas {
     this.materials.Malpais.colorNode = vertexColor().rgb.mul(
       stone.r.mul(2.5).add(scree.mul(1.14)).add(0.54),
     );
-    this.materials.IzanaDrum.map = maps[5]!;
     this.materials.TradeHorizon.colorNode = texture(
-      maps[6]!,
+      maps[5]!,
       uv().add(vec2(sin(this.time.mul(0.085)).mul(0.006), 0)),
     ).rgb;
     // Feather all four edges, especially the blue strip above the trade cloud.
     this.materials.TradeHorizon.opacityNode = smoothstep(0.32, 0.49, uv().y)
       .mul(smoothstep(0, 0.16, uv().y.oneMinus()))
       .mul(smoothstep(0, 0.2, sin(uv().x.mul(Math.PI))));
-    this.materials.FrozenLava.colorNode = texture(maps[2]!, uv()).rgb.mul(0.67);
+    this.materials.FrozenLava.colorNode = texture(maps[2]!, uv()).rgb.mul(0.24);
     this.materials.RoqueTuff.colorNode = vertexColor().rgb.mul(
-      texture(maps[7]!, uv().mul(0.61)).r.mul(1.37).add(0.64),
+      texture(maps[6]!, uv().mul(0.61)).r.mul(1.37).add(0.64),
     );
     // Fade the pine shadows as the road clears the tree line.
     const needleShade = smoothstep(0.11, 0.48, texture(maps[4]!, xy.mul(0.032)).r)
@@ -158,28 +195,10 @@ export class LasCanadas {
       this.club.push(r);
       this.root.add(r.group);
     }
-    this.lower = course.place(10531, -24);
-    this.upper = course.place(10890, -93);
-    this.part(0, -0.43, 0, 2.59, 0.93, 3.9, 0xd69438);
-    this.part(0, 0.47, 0, 2.48, 1.03, 3.78, 0x526875);
-    this.part(0, 1.07, 0, 2.66, 0.17, 4, 0xf0e9d9);
-    for (const side of [-1, 1])
-      for (let j = -1; j <= 1; j++)
-        this.part(side * 1.26, 0.49, j * 1.5, 0.09, 0.99, 0.08, 0xe9dbbc);
-    this.part(0, 2.19, 0, 0.19, 2.11, 0.21, 0x4a4c4f);
+    this.lower = course.place(10511, -35);
+    this.upper = course.place(10685, -41);
     this.root.add(this.cabin);
     this.update(0, 0);
-  }
-  private part(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
-    let mat = this.paints.get(c);
-    if (!mat) {
-      mat = new MeshBasicMaterial({ color: c });
-      this.paints.set(c, mat);
-    }
-    const m = new Mesh(this.box, mat);
-    m.position.set(x, y, z);
-    m.scale.set(w, h, d);
-    this.cabin.add(m);
   }
   update(metres: number, t: number) {
     this.time.value = t;
@@ -204,10 +223,10 @@ export class LasCanadas {
     if (this.cabin.visible) {
       const a = this.lower,
         b = this.upper,
-        f = 0.09 + 0.083 * Math.sin(t * 0.13);
+        f = 0.135 + 0.086 * Math.sin(t * 0.13);
       this.cabin.position.set(
         a.x + (b.x - a.x) * f,
-        a.y + 11.13 + (b.y + 18 - a.y) * f,
+        a.y + 14.82 + (b.y + 24 - a.y) * f,
         a.z + (b.z - a.z) * f,
       );
       this.cabin.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
@@ -229,11 +248,12 @@ export class LasCanadas {
   }
   dispose() {
     this.root.clear();
+    this.cabin.dispose();
     this.kit.dispose();
     this.plain.dispose();
     for (const item of [
-      this.box,
-      ...this.paints.values(),
+      this.cabin.geometry,
+      this.cabin.material,
       ...Object.values(this.materials),
       ...this.maps,
     ])

@@ -83,4 +83,20 @@ test.describe('Mount Teide chase views', () => {
     expect.soft(cut.cream, 'sunlit La Tarta pumice').toBeGreaterThan(520);
     expect.soft(rocks.stucco, 'ochre chapel and lodge').toBeGreaterThan(290);
   });
+
+  test('the cable car passes the bloom below the white telescope ridge', async ({
+    api,
+    bluetooth,
+    page,
+    worldRide,
+  }) => {
+    const race = await enterCourse(teideCourseMap, 10480, { api, bluetooth, page, worldRide });
+    const plain = await coverage(page, await race.chasePreview());
+    await worldRide.startAt(13190);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(13190, 0);
+    const ridge = await coverage(page, await race.chasePreview());
+    expect.soft(plain.cobalt, 'blue tram above the lane').toBeGreaterThan(10);
+    expect.soft(plain.red, 'tajinaste spikes').toBeGreaterThan(45);
+    expect.soft(ridge.white, 'sunlit domes and VTT gallery').toBeGreaterThan(660);
+  });
 });

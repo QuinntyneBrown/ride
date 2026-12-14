@@ -54,7 +54,7 @@ def ground_tint(d, v):
     elif math.sin(.034 * d + v * .065 + math.cos(v * .19)) > .44:
         base = 0x66504A
     else:
-        base = 0xA88467 if d < 5900 else 0xB09072
+        base = 0x987358 if d < 5900 else 0xAD8E73
     return tuple(c * shade for c in lin(base)[:3]) + (1,)
 
 
@@ -165,7 +165,7 @@ def cloud_bank(k, art, tide, cloud):
                 (159, 315, -14), (-159, 315, -14))], ((0, 0), (1, 0), (1, 1), (0, 1)))
     # Corten park marker, reading from the pine approach. All strokes are
     # modelled on the slab and remain in the shared land mesh.
-    at, h = site(k, 2799, 5.82)
+    at, h = site(k, 2792, 6.6)
     rust, paint = lin(0x87412C), lin(0xFFF8E0)
     art.box(at(0, 0, -.52), (.29, 1.5, 3.82), h, rust)
     for index, glyph in enumerate("TEIDE"):
@@ -302,66 +302,281 @@ def canadas_lodge(k, art, stone):
         art.box(at(j, 5.06, 2.29), (1.38, .14, 2.61), h, dark)
 
 
-def scenery(k):
-    tide=pictured(k,'TradeHorizon');drum=pictured(k,'IzanaDrum');flow=pictured(k,'FrozenLava');art=Painted(k);plants=pictured(k,'CanaryPlants');rim=pictured(k,'PicoTeide');flowers=pictured(k,'Tajinaste');cloud=pictured(k,'CloudSea');roques=pictured(k,'RoqueTuff')
-    basalt,rust,pumice,ochre,white,steel,black,cream,green=map(lin,(0x514942,0xA65943,0xC5AE8B,0xA08160,0xECEAE1,0x7D8083,0x33363B,0xC5BAA1,0x7B775B))
-    def plant(x,y,z,w,h,idx,a):
-        u=idx*.25
-        for t in (a,a+1.52):
-            dx=w*.5*math.cos(t);dy=w*.5*math.sin(t)
-            picture(plants if idx<2 else flowers,[(x-dx,y-dy,z),(x+dx,y+dy,z),(x+dx,y+dy,z+h),(x-dx,y-dy,z+h)],((u+.002,0),(u+.248,0),(u+.248,1),(u+.002,1)))
-    pine_road(k, art, plant)
-    cloud_bank(k, art, tide, cloud)
-    for j,d in enumerate(range(-40,13560,9)):
-        at,h=site(k,d)
-        for v in (-4,-.02,4):
-            end=4.5 if abs(v)>1 else .34
-            pts=[k.road.pos(d+u,v+t,.062) for u,t in ((-4.5,-.068),(end,-.068),(end,.068),(-4.5,.068))]
-            art.face(pts,(white,)*4)
-        if (j%5<4 and 1800<d<2190 or j%9<4 and 6600<d<7200):
-            for n in range(4):
-                art.box(at(n*2.23-3.3,5.08,.02),(2.18,.62,.56+.12*(n%2)),h,basalt)
-        for side in (-1,1):
-            v=side*k.rng.uniform(7.2,36);x,y,_=at(0,v);z=ground(d,v)
-            if d >= 1700 and j%2==0:
-                ht=k.rng.uniform(.74,1.7);plant(x,y,z,ht*1.45,ht,3,j*.51)
-            if j%4==0 and d>3400:
-                v=side*k.rng.uniform(5.6,11);x,y,_=at(0,v);ht=k.rng.uniform(1.6,2.9);plant(x,y,ground(d,v),ht*.45,ht,2,j*.48)
-        if d>6000 and j%2==0:
-            v=k.rng.choice((-1,1))*k.rng.uniform(12,65);x,y,_=at(0,v);z=ground(d,v)
-            for n in range(3):
-                r=k.rng.uniform(1.2,3.5);cx=x+n*1.8;cy=y+math.sin(n*j)*1.4;last=None
-                for size,rise in ((.78,-.55),(1,.06),(.73,.43),(.29,.74),(.01,.87)):
-                    ring=[]
-                    for q in range(8):
-                        a=q*math.pi/4+j;scale=size*r*(1+.15*math.cos(q*3+j))
-                        ring.append((cx+scale*math.cos(a)*1.45,cy+scale*math.sin(a),z+r*(rise+.15*math.sin(q*2+j))))
-                    if last:
-                        for q in range(8):
-                            m=(q+1)%8;pts=(last[q],last[m],ring[m],ring[q]);picture(flow,pts,[(a*.37+b*.11,c*.31+b*.16) for a,b,c in pts])
-                    last=ring
-    la_tarta(k, roques)
-    roques_de_garcia(k, roques)
-    canadas_lodge(k, art, roques)
-    # Izaña telescopes have cylindrical bases with individual shutters following each white dome.
-    for j,(d,v,r) in enumerate(((13244,-20,6.1),(13272,-37,5.1),(13210,-43,4.4),(13324,-58,4.8))):
-        at,h=site(k,d,v);base=ground(d,v)-elevation(d);art.tube(at(0,0,base),r,r,r*1.45,cream,white,20,cap=steel)
-        last=None
-        for l in range(8):
-            a=l*math.pi/14;ring=[at(r*math.cos(a)*math.cos(n*math.tau/20),r*math.cos(a)*math.sin(n*math.tau/20),base+r*(1.45+math.sin(a))) for n in range(20)]
+def observatory(k):
+    # The three solar buildings have very different profiles. Paint the white
+    # cladding in place so the same highlights survive on the lowest tier.
+    drum = pictured(k, 'IzanaDrum')
+    art = Painted(k, 'IzanaDrum')
+    white, silver, side, shade, glass = map(lin, (0xFAFCFF, 0xCEDDE7, 0xA0B3C5, 0x677887, 0x243B51))
+
+    def dome(at, z, radius, crowned=False):
+        last = None
+        for j in range(10):
+            angle = j * math.pi / 18
+            r = radius * math.cos(angle)
+            ring = [at(r * math.cos(i * math.pi / 12), r * math.sin(i * math.pi / 12),
+                       z + radius * math.sin(angle)) for i in range(24)]
             if last:
-                for n in range(20):
-                    c=steel if n==11 else white;art.face((last[n],last[(n+1)%20],ring[(n+1)%20],ring[n]),(c,)*4)
-            last=ring
-    at,h=site(k,13244,-20);base=ground(13244,-20)-elevation(13244)
-    picture(drum,[at(-6.3,v,base+z) for v,z in ((-11,-.1),(11,-.1),(11,16),(-11,16))],((0,0),(1,0),(1,1),(0,1)))
-    at,h=site(k,13335,-29);base=ground(13335,-29)-elevation(13335)
-    art.box(at(0,0,base),(5.5,5.5,21),h,white);art.tube(at(0,0,base+21),3.7,3.1,3.1,white,white,14,cap=white)
-    a,_=site(k,10531,24);b,_=site(k,10890,93)
-    for at,ht in ((a,14),(b,32)):
-        for v in (-2,2):art.tube(at(0,v,0),.53,.31,ht,steel,steel,8)
-        art.box(at(0,0,ht),(2.3,6.6,.65),0,steel)
-    beam(art,a(0,0,14.4),b(0,0,32.4),.16,black)
+                for i in range(24):
+                    n = (i + 1) % 24
+                    light = .45 + .47 * math.cos((i - 10) * math.pi / 12) * math.cos(angle)
+                    colour = tuple(a + light * (b - a) for a, b in zip(side, white))
+                    if not crowned and i in (10, 13):
+                        colour = shade if j < 8 else side
+                    art.face((last[i], last[n], ring[n], ring[i]), (colour,) * 4)
+            last = ring
+
+    def deck(at, h, z, radius):
+        art.tube(at(0, 0, z - .33), radius, radius, .31, shade, side, 24, cap=white)
+        for i in range(12):
+            a = i * math.pi / 6
+            p = at(radius * math.cos(a), radius * math.sin(a), z)
+            art.box(p, (.09, .09, .71), h, side)
+            art.box(at(radius * math.cos(a), radius * math.sin(a), z + .71),
+                    (radius * .54, .09, .1), h + a + math.pi / 2, white)
+
+    # Close the low drums with a ribbed rotating shell. Include the broader
+    # GREGOR building with its smaller folding enclosure at the far end.
+    for d, v, r, rise in ((13230, -17, 3.9, 4.1), (13251, -28, 4.8, 6.4),
+                          (13267, -20, 3.5, 6.8), (13299, -30, 7.8, 16.4)):
+        at, h = site(k, d, v)
+        base = ground(d, v) - elevation(d)
+        z = base + rise
+        art.tube(at(0, 0, base - 4), r, r, rise + 4, side, white, 24, cap=white)
+        art.tube(at(0, 0, z - .31), r * 1.03, r * 1.03, .29, shade, silver, 24)
+        art.box(at(r, -r * .32, base - 2.8), (r * 1.9, r * 1.25, rise * .62 + 2.8), h, silver)
+        for i in range(6):
+            a = 1.35 + i * .41
+            art.box(at(r * math.cos(a), r * math.sin(a), z - 1.95),
+                    (.85, .18, .67), h + a + math.pi / 2, glass)
+        if r > 7:
+            deck(at, h, z, r * 1.04)
+            art.tube(at(0, 0, z), 4.7, 4.7, 1.3, side, white, 20)
+            dome(at, z + 1.3, 4.7)
+        else:
+            dome(at, z, r)
+
+    # VTT is the tallest. Its square tower steps up from the laboratory.
+    at, h = site(k, 13282, -57)
+    floor = ground(13282, -57) - elevation(13282)
+    for width, top in ((21, 5.1), (16, 7.8), (10, 28.8)):
+        art.box(at(0, 0, floor - 4), (width, width * .96, top + 4), h, silver)
+        art.box(at(-width / 2, 0, floor - 4), (.09, width * .94, top + 4), h, white)
+    art.box(at(-3, 3, floor), (7, 7.6, 18.7), h, white)
+    for i in range(9):
+        art.box(at(-5.1, -3.4, floor + 8.85 + i * 2.3), (.11, .82, 1.14), h, glass)
+    for y in (-8, -5, -2, 1, 4, 7):
+        art.box(at(-10.6, y, floor + 2.1), (.1, 1.08, .91), h, glass)
+    for step, width, tint in ((28.65, 11.3, shade), (29.07, 12.2, white), (29.51, 8.2, side)):
+        art.box(at(0, 0, floor + step), (width, width, .44), h, tint)
+    art.box(at(0, 0, floor + 29.94), (7, 6, 1.84), h, white)
+    art.box(at(0, 0, floor + 31), (.27, .27, 3.16), h, shade)
+    art.box(at(0, 0, floor + 33.7), (.27, 3.4, .18), h, white)
+
+    # The sealed THEMIS cap rotates at 45 degrees. Its access shaft is set
+    # behind the round tower and the gallery projects past the drum.
+    at, h = site(k, 13290, -91)
+    z = ground(13290, -91) - elevation(13290) + 22.5
+    art.tube(at(0, 0, z - 30), 5.2, 5.2, 30, side, white, 24, cap=white)
+    art.box(at(1, -5.6, z - 30), (5, 4, 29.2), h, silver)
+    for i in range(6):
+        art.box(at(-1.57, -6.2, z - 3.3 - i * 2.7), (.15, .92, 1.45), h, glass)
+    deck(at, h, z, 6)
+    art.tube(at(0, 0, z), 4.5, 4.5, 2, side, white, 24)
+    dome(at, z + 2, 4.5, True)
+    # Oblique joint between the revolving silver cover and its circular hatch.
+    ring = [at(-2.14 + 2.31 * math.cos(i * math.pi / 12), 3.27 * math.sin(i * math.pi / 12),
+               z + 4.14 + 2.31 * math.cos(i * math.pi / 12)) for i in range(24)]
+    for j in range(24):
+        beam(art, ring[j], ring[(j + 1) % 24], .12, shade)
+
+
+    # The course atlas exporter expects UVs on all location-specific materials.
+    drum.uvs = [(0, 0)] * len(drum.verts)
+
+
+def cableway(k, art):
+    # Match the carrier wire to the two endpoints read by LasCanadas.
+    plinth, iron, cable, light = map(lin, (0x8F523B, 0x5D6772, 0x23222B, 0xBAC7CF))
+    supports = ((10511, 35, 18.5), (10685, 41, 42.5))
+    for d, v, top in supports:
+        at, h = site(k, d, v + 3.4)
+        base = ground(d, v + 3.4) - elevation(d)
+        feet = max(base + 2.8, 2)
+        levels = [(feet + (top - feet - 1) * t / 5, 2.45 - .29 * t) for t in range(6)]
+        for sx, sy in ((-1, -1), (-1, 1), (1, 1), (1, -1)):
+            art.box(at(sx * 2.45, sy * 2.45, base - 4), (1.53, 1.53, feet - base + 4), h, plinth)
+            beam(art, at(sx * 2.45, sy * 2.45, feet), at(sx, sy, top - 1), .28, iron)
+            for (z, r), (z2, r2) in zip(levels, levels[1:]):
+                nx, ny = sy, -sx
+                a = at(sx * r, sy * r, z)
+                b = at(nx * r, ny * r, z)
+                beam(art, a, b, .15, iron)
+                beam(art, a, at(nx * r2, ny * r2, z2), .12, light)
+                beam(art, b, at(sx * r2, sy * r2, z2), .11, iron)
+        art.box(at(0, 0, top - 1), (2.88, 8.31, .53), h, iron)
+        for side in (-1, 1):
+            beam(art, at(0, 0, top - 3), at(0, side * 3.2, top - 1), .2, iron)
+            art.box(at(0, side * 3.4, top - .49), (4, .64, .6), h, cable)
+            art.box(at(0, side * 3.4, top + .12), (3, .72, .22), h, light)
+    for offset in (-.16, .16, 6.64, 6.96):
+        a, b = [k.road.pos(d, v + offset, z) for d, v, z in supports]
+        beam(art, a, b, .089, cable)
+
+
+def roadside(k, art):
+    for j, d in enumerate(range(-40, 13560, 9)):
+        at, h = site(k, d)
+        for v in (-4, -.02, 4):
+            end = 4.5 if abs(v) > 1 else .34
+            points = [k.road.pos(d + u, v + t, .062)
+                      for u, t in ((-4.5, -.068), (end, -.068), (end, .068), (-4.5, .068))]
+            art.face(points, (lin(0xECEAE1),) * 4)
+        if (j % 5 < 4 and 1800 < d < 2190) or (j % 9 < 4 and 6600 < d < 7200):
+            for i in range(4):
+                art.box(at(i * 2.23 - 3.3, 5.08, .02), (2.18, .62, .56 + .12 * (i % 2)),
+                        h, lin(0x514942))
+
+
+def retamar(k, plant):
+    rng = k.rng
+    # The shrub belt collects in hollows. Keep the youngest lava largely bare
+    # and let the broken masses of broom overlap on the older shoulders.
+    for d in range(1730, 13570, 8):
+        for side in (-1, 1):
+            if side < 0 and 4915 < d < 5540:
+                continue
+            bed = .62 + .35 * math.sin(d / 29 + side * 3)
+            if 2310 < d < 3250 and side > 0:
+                continue
+            if 9750 < d < 11270:
+                bed *= .78
+            for start, width in ((6.45, 5), (12, 19), (32, 42)):
+                if rng.random() > bed:
+                    continue
+                centre = start + width * rng.random()
+                colour = rng.choice((0xBBC3AF, 0x84967D, 0xE3DABA, 0x96A078, 0xB7B5AE, 0xFAD561))
+                scale = rng.uniform(.66, 1.76)
+                for _ in range(rng.randrange(2, 6)):
+                    m = d + rng.uniform(-2.6, 3)
+                    v = side * (centre + rng.uniform(-.72, 1.59))
+                    z = ground(m, v)
+                    x, y, _ = k.road.pos(m, v)
+                    h = rng.uniform(.69, 1.21) * scale
+                    plant(x, y, z - .14 - h * .14, h * 1.52, h * 1.16, 3, rng.random() * math.pi, colour)
+    # A few strong flower silhouettes stand close to the rider. The rest
+    # appear in small, uneven groups with gaps between them.
+    pairs = [(5322, 6.36), (5325, 7.4), (5333, -5.99), (7944, 6.12), (7954, -7.2),
+             (10489, 6.41), (10491, 7.36), (10495, -6.01), (10498, -7.12),
+             (10508, 8.35), (10531, -6.81), (13203, -6.25)]
+    for m in range(3530, 13110, 73):
+        side = 1 if 4900 < m < 5600 else rng.choice((-1, 1))
+        pairs.extend((m + j * 1.57, side * rng.uniform(6, 13)) for j in range(rng.randint(1, 3)))
+    for m, v in pairs:
+        x, y, _ = k.road.pos(m, v)
+        height = rng.uniform(2.15, 3.04)
+        plant(x, y, ground(m, v) - .15, 1.08, height, 2, m)
+
+
+def lava_fields(k, flow):
+    rng = k.rng
+
+    def clinker(d, v, scale, stretch):
+        x, y, _ = k.road.pos(d, v)
+        z = ground(d, v)
+        last = None
+        for size, rise in ((1, -.8), (.92, .12), (.58, .44), (0, .69)):
+            ring = []
+            for i in range(6):
+                a = i * math.pi / 3 + d
+                r = size * scale * (1 + .17 * math.cos(a * 2.7))
+                ring.append((x + r * math.cos(a) * stretch, y + r * math.sin(a),
+                             z + scale * (rise + size * .22 * math.cos(a * 3.5))))
+            if last:
+                for i in range(6):
+                    j = (i + 1) % 6
+                    pts = (last[i], last[j], ring[j], ring[i])
+                    picture(flow, pts, [(u * .27 + w * .13, h * .16 + w * .21) for u, w, h in pts])
+            last = ring
+
+    # Young lava in the foreground of the plain is markedly darker than its
+    # pale sediment floor. Break the front into low talus and high split ribs.
+    for start, side, offset in ((6900, 1, 26), (8980, -1, 19), (9510, 1, 28),
+                                (10330, 1, 27), (10412, -1, 34), (11440, -1, 21)):
+        for i in range(62):
+            d = start + i * 4
+            wave = math.sin(d / 38)
+            for j in range(3):
+                v = side * (offset + j * 11 + 9 * wave + rng.uniform(-1.4, 1.4))
+                r = rng.uniform(2.1, 4.75) + 1.15 * j
+                clinker(d, v, r, 1.51)
+
+    for d in range(1730, 13550, 29):
+        side = rng.choice((-1, 1))
+        if 2310 < d < 3250 and side > 0:
+            continue
+        offset = rng.uniform(7.4, 21)
+        for _ in range(3):
+            clinker(d + rng.uniform(-2, 2), side * (offset + rng.uniform(-.57, 1.2)),
+                    rng.uniform(.46, 1.73), 1.33)
+
+
+def caldera(k, stone):
+    # The Guajara wall has a sloping apron, a pale seam, then a vertical,
+    # broken basalt lip. One uneven crest sits behind the lodge and the plain.
+    for start, count in ((7530, 92), (9910, 129), (12160, 95)):
+        last = None
+        for i in range(count):
+            d = start + i * 11
+            ramp = min(1, i / 8, (count - i - 1) / 9)
+            top = 86 + 16 * math.sin(d / 73) + 10 * math.cos(d / 34) + 6 * math.sin(d / 15)
+            cap = .91 if math.cos(d / 8) < .26 else 1.02
+            row = []
+            for offset, level in ((88, -.25), (141, .34), (171, .57), (176, .61),
+                                  (186, .7), (189, .94 * cap), (202, cap), (262, 0)):
+                x, y, z = k.road.pos(d, -92)
+                row.append((x, y + 92 - offset - 6 * math.sin(d / 11), z + top * level * ramp - 8))
+            if last:
+                for j, tint in enumerate((0x8B705B, 0x957965, 0xCDA47B, 0x836859,
+                                          0x493A3A, 0x826354, 0x624F4B)):
+                    base = lin(tint)
+                    shade = .77 + .22 * math.cos(i * 4.76 + j * .42)
+                    c = tuple(v * shade for v in base[:3]) + (1,)
+                    tuff(stone, (last[j], row[j], row[j + 1], last[j + 1]), (c,) * 4)
+            last = row
+
+
+def scenery(k):
+    art = Painted(k)
+    plants = pictured(k, 'CanaryPlants')
+    flowers = pictured(k, 'Tajinaste')
+    stone = pictured(k, 'RoqueTuff')
+
+    def plant(x, y, z, width, height, idx, angle, colour=0xFFFFFF):
+        u = idx * .25
+        mesh = plants if idx < 2 else flowers
+        tint = lin(colour)
+        foot = tuple(c * .31 for c in tint[:3]) + (1,)
+        for a in (angle, angle + math.pi / 2):
+            dx, dy = width * .5 * math.cos(a), width * .5 * math.sin(a)
+            picture(mesh, [(x - dx, y - dy, z), (x + dx, y + dy, z),
+                           (x + dx, y + dy, z + height), (x - dx, y - dy, z + height)],
+                    ((u + .002, 0), (u + .248, 0), (u + .248, 1), (u + .002, 1)))
+            if idx >= 2:
+                mesh.colours[-4:] = (foot, foot, tint, tint)
+
+    roadside(k, art)
+    pine_road(k, art, plant)
+    cloud_bank(k, art, pictured(k, 'TradeHorizon'), pictured(k, 'CloudSea'))
+    la_tarta(k, stone)
+    roques_de_garcia(k, stone)
+    canadas_lodge(k, art, stone)
+    caldera(k, stone)
+    retamar(k, plant)
+    lava_fields(k, pictured(k, 'FrozenLava'))
+    cableway(k, art)
+    observatory(k)
+    rim = pictured(k, 'PicoTeide')
     # The cone is fixed beyond the route, so the changing foreground travels against one summit.
     # Lower the far edges of the summit into the surrounding caldera.
     for u, v in zip((0, .18, .86), (.18, .86, 1)):
