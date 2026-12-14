@@ -1,9 +1,6 @@
 {
   "light": "marine",
   "side": "both",
-  "models": [
-    "maple",
-    "bench",
-    "boardwalk"
-  ]
+  "models": ["bench", "boardwalk"],
+  "skip": [[92, 294], [2540, 2760], [4770, 5100], [6800, 7370], [9670, 10030], [12550, 13100]]
 }

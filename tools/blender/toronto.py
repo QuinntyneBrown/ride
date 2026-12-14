@@ -37,7 +37,7 @@ def ribbon(r,m,i,left,right,high):
 
 def road(r,st,length,col,bc):
     m=bc.Builder('TrailPaving','terrain');m.colours=[];m.uvs=[]
-    for i in range(len(r.s)-1):ribbon(r,m,i,lambda d:-2.8,lambda d:2.8,.06)
+    for i in range(len(r.s)-1):ribbon(r,m,i,lambda d:-2.8,lambda d:2.8,.006)
     m.build(col)
 
 def land(r,col,theme,bc):
@@ -54,11 +54,103 @@ def land(r,col,theme,bc):
     for m in meshes:m.build(col)
     return None,lambda x,y:r.s[r.tree.find((x,y,0))[1]]['z']
 
+def quay_towers(k,art):
+    """Rounded blue balconies and upswept roof fins facing the water."""
+    ivory,dark,sky,frame,aqua=map(lin,(0xEEECE5,0x2C5366,0x70A4BB,0xCBD9DD,0x448692))
+    for row,distance in enumerate((157,242,331,2637,2718,2814)):
+        at,h=site(k,distance,51+row%2*11)
+        floors=(14,27,24,12,22,18)[row]
+        art.box(at(0,0,-.13),(61,34,9.42),h,ivory)
+        for i in range(-14,15):
+            for top in (1,5.5):
+                art.box(at(i*2,-17.1,top),(1.78,.27,3.18),h,dark if i%4 else aqua)
+        art.box(at(0,-18.6,4.46),(61,4.2,.4),h,frame)
+        for i in range(-6,7):art.tube(at(i*4.79,-19.74),.24,.23,4.45,dark,ivory,7)
+        # Wrap floor bands and mullions around the convex southern bays.
+        for u,extra in ((-13,0),(13,4)):
+            height=9.3+3.18*(floors+extra)
+            def point(a,r,z):return at(u+r*math.cos(a),r*math.sin(a),z)
+            for level in range(floors+extra):
+                base=9.3+3.18*level
+                for j in range(16):
+                    a,b=j*math.pi/8,(j+1)*math.pi/8
+                    light=j%16 in (9,10,14)
+                    for lo,hi,r,tint in ((0,.32,12.9,ivory),(.32,1.48,12.81,sky if light else aqua),(1.48,3.18,12.1,aqua if light else dark)):
+                        pts=[point(q,r,base+z) for q,z in ((a,lo),(b,lo),(b,hi),(a,hi))]
+                        art.face(pts,(tint,)*4)
+            for j in range(8,17):
+                a=j*math.pi/8
+                beam(art,point(a,12.89,9.32),point(a,12.89,height),.25,frame)
+            art.tube(at(u,0,height),12.93,12.93,.78,frame,ivory,16,cap=ivory)
+            art.box(at(u,1,height),(13,12,5),h,frame)
+            for v in (-8.3,8.3):
+                for x in range(-9,10,6):
+                    beam(art,at(u+x,v,height),at(u+x,v,height+7+x*.24),.4,ivory)
+                beam(art,at(u-12,v,height+4.12),at(u+13,v,height+10.12),.65,ivory)
+            art.face([at(u+x,v,height+7+x*.24) for x,v in ((-12,-8.3),(13,-8.3),(13,8.3),(-12,8.3))],(ivory,)*4)
+
+
+def furnishings(k,art):
+    """Long ipe benches, cedar mast lights, bike rings and streetcar stop."""
+    slats=(0x683D27,0x915335,0x82462B,0x9F6141)
+    post,silver,ink,red,blue,ivory=map(lin,(0x965B3F,0xBDCCD1,0x233340,0xDC372C,0x296487,0xF5F0E3))
+    for d in (146,167,213,258,308,2621,2662,2697,4889,4982,7094,9872,12874):
+        at,h=site(k,d,-4.5)
+        art.box(at(.11,.026,.016),(4.37,.98,.013),h,lin(0x87736A))
+        for i in range(11):
+            a=math.pi*(i-5)/10
+            art.box(at(0,.39*math.sin(a),.29+.18*math.cos(a)),(4.31,.082,.068),h,lin(slats[i%4]))
+        for i in (-1.64,-.57,.57,1.64):
+            for s in (-1,1):
+                beam(art,at(i,.22*s,.37),at(i-.14,.32*s,.085),.094,red)
+                art.box(at(i-.14,.32*s,.042),(.34,.13,.055),h,red)
+            art.box(at(i,0,.24),(.174,.73,.17),h,red)
+    for d in (155,158,180,2647,2660,4939,4944,7060,9900,12832):
+        at,h=site(k,d,4.92)
+        for u in (-.7,.7):
+            art.tube(at(u,0),.042,.042,.94,ink,silver,7,cap=silver)
+            def pt(i):return at(u+.352*math.cos(i*math.pi/8),-.04,.57+.352*math.sin(i*math.pi/8))
+            for j in range(16):beam(art,pt(j),pt(j+1),.049,silver)
+    for d in range(126,13210,42):
+        at,h=site(k,d,7.46)
+        art.tube(at(0,0),.155,.077,9.12,post,post,7)
+        art.tube(at(0,0),.192,.163,1.26,ink,silver,7)
+        for s in (-1,1):
+            beam(art,at(0,0,8.6),at(0,s*1.08,9.29),.078,ink)
+            beam(art,at(0,s*1.08,9.29),at(0,s*2.24,9.49),.077,ink)
+            art.box(at(0,s*2.53,9.32),(.5,.98,.21),h,ink)
+            art.box(at(0,s*2.53,9.27),(.39,.84,.059),h,ivory)
+    at,h=site(k,151,-5)
+    for side in (-1,1):
+        beam(art,at(.05+side*.31,side*1.25,.06),at(.05+side*.31,side*1.25,2.57),.117,post)
+    # Raised accessible island. Keep the eastbound rails visible in front of the stop.
+    at,h=site(k,2683,10.46)
+    art.box(at(0,0,-.087),(36,3.4,.3),h,silver)
+    art.box(at(0,1.51,.216),(35.7,.32,.024),h,lin(0xFFBD15))
+    art.box(at(0,-1.32,.214),(35.7,.23,.023),h,blue)
+    for u in (-15,-11,-7,-3):
+        for v in (-.85,.85):
+            art.tube(at(u,v,.21),.087,.087,2.72,ink,silver,8)
+        art.box(at(u,-.9,2.98),(.094,.087,.55),h,ink)
+    for u in (-13,-9,-5):
+        art.box(at(u,-.85,.42),(3.78,.036,1.82),h,lin(0x7FABB6))
+        art.box(at(u,-.85,1.64),(3.79,.076,.139),h,ivory)
+        art.box(at(u,-.52,.67),(3.78,.55,.14),h,ink)
+    art.box(at(-9,0,2.89),(13.25,2.57,.124),h,blue)
+    art.box(at(-9,0,3.02),(13.39,2.67,.14),h,silver)
+    for v in (-.79,.79):
+        art.tube(at(-17,v,.21),.13,.118,1.36,lin(0xFFB800),lin(0xFFF161),8,cap=ink)
+        art.tube(at(-17,v,1.21),.128,.128,.17,ink,ink,8)
+
+
 def scenery(k):
     art=Painted(k);facades=pictured(k,'QuayCondos');trees=pictured(k,'MapleTrees')
     people=pictured(k,'TrailVisitors');sky=pictured(k,'IslandHorizon');planks=pictured(k,'WaveTimber')
     trail=pictured(k,'TrailMarkings');furniture=pictured(k,'BeachFurniture')
     gray,steel,glass,wood,white,rail,iron,red,buff=map(lin,(0xB9B9B1,0x8A9094,0x7098A7,0x9F8468,0xECE9DC,0x858684,0x51636B,0xB35A49,0xC2AB8C))
+    quay_towers(k,art)
+    furnishings(k,art)
+    lake,lawn=map(lin,(0x009CF9,0x80DD08))
     def panel(m,pts,idx=0,cols=1):
         u=idx/cols;v=(idx+1)/cols;picture(m,pts,((u+.002,0),(v-.002,0),(v-.002,1),(u+.002,1)))
     def card(m,at,w,h,i):
@@ -66,25 +158,45 @@ def scenery(k):
     for j,d in enumerate(range(-72,13280,12)):
         at,h=site(k,d)
         for v in (-2.94,2.94):art.box(at(0,v,.01),(11.98,.27,.16),h,gray)
-        if j%2==0:art.box(at(0,0,.076),(2.4,.088,.015),h,buff)
+        # Blue nearest the water. Follow the route samples so stripes meet on bends.
+        for v,tint in ((-.134,lake),(.134,lawn)):
+            points=[k.road.pos(d+x,v+y,.019) for x,y in ((-6,-.089),(6,-.089),(6,.089),(-6,.089))]
+            art.face(points,(tint,)*4)
+        if j%2==0:art.box(at(0,0,.021),(2.4,.056,.005),h,white)
+        if j%23==11:
+            for side in (-1,1):
+                for x in range(5):
+                    art.box(at(-2.8+x*1.4,side*2.47,.018),(.8,.49,.008),h,lake)
+
         for v in (13.1,14.54,17.1,18.54):
-            beam(art,k.road.pos(d-6,v,.03),k.road.pos(d+6,v,.03),.049,rail)
+            a,b=k.road.pos(d-6,v,.018),k.road.pos(d+6,v,.018)
+            beam(art,a,b,.081,iron)
+            beam(art,k.road.pos(d-6,v,.057),k.road.pos(d+6,v,.057),.036,gray)
         if j%3==0:
             art.tube(at(0,21,.0),.17,.11,6.6,steel,steel,8)
             beam(art,at(0,21,6.63),at(0,12.34,6.3),.055,iron)
             for v in (13.82,17.82):beam(art,at(-18,v,6.18),at(18,v,6.18),.026,iron)
-        if j%9==0:
-            panel(trail,[at(x,v,.085) for x,v in ((-1.4,-1.6),(1.4,-1.6),(1.4,-.6),(-1.4,-.6))])
-        if j%4==0:
+        if j%4==2:
+            panel(trail,[at(x+3.16,v,.027) for x,v in ((-1.4,-1.6),(1.4,-1.6),(1.4,-.6),(-1.4,-.6))])
+        if j%4==0 and not (86<d<380 or 2579<d<2868):
             ht=k.rng.uniform(19,69);w=k.rng.uniform(26,42)
             at,h=site(k,d,42+k.rng.uniform(0,14));art.box(at(0,9,-.07),(w,18,ht),h,gray)
             for v in (-.09,18.1):
                 panel(facades,[at(x,v,z) for x,z in ((-w/2,0),(w/2,0),(w/2,ht),(-w/2,ht))],j//4%4,4)
             for x in (-w/2-.06,w/2+.06):
                 panel(facades,[at(x,v,z) for v,z in ((0,0),(18,0),(18,ht),(0,ht))],j//4%4,4)
-        if j%2==0:
-            at,h=site(k,d+2,5.9);card(trees,at,k.rng.uniform(6.5,8.8),k.rng.uniform(6,10),j//2%4)
-        if j%5==0:
+        if not (2616<d<2682 or d==156):
+            at,h=site(k,d+2,5.9)
+            art.box(at(0,0,.019),(2.1,1.86,.084),h,lin(0x9E9079))
+            # The two middle trees overlap their atlas boundaries. Keep their
+            # broken fringe clear of the foreground and the CN Tower.
+            variant=0 if j%3 else 3
+            card(trees,at,k.rng.uniform(6.2,8.55),k.rng.uniform(7.4,10.5),variant)
+        if j%3==1 and beach(d)<.08 and not(4760<d<5090 or 9812<d<10017 or 2571<d<2746 or 131<d<168):
+            at,h=site(k,d-2,-7.5)
+            art.box(at(0,0,.016),(2.16,2.16,.101),h,lin(0x948875))
+            card(trees,at,9.56,10.38,0)
+        if j%5==0 and d!=168:
             at,h=site(k,d+6,-5.1);card(people,at,(1.32,2.23,3.42,2.32)[j//5%4],1.8,j//5%4)
         if beach(d)<.06 and not 4750<d<5120:
             at,h=site(k,d,shore(d)+.28)
@@ -99,7 +211,7 @@ def scenery(k):
                 for ang in (-.5,.5):
                     art.box(at(.65,ang,.38),(1.09,.5,.13),h,white)
                     beam(art,at(.09,ang,.38),at(-.27,ang,.93),.19,white)
-    for d in (152,2672,4918,7071,7098,9901,12832,12860):
+    for d in (4918,7071,7098,9901,12832,12860):
         at,h=site(k,d,-4.7)
         art.box(at(0,0,.48),(2.3,.55,.16),h,wood)
         art.box(at(0,-.34,.82),(2.32,.12,.46),h,wood)
@@ -119,7 +231,7 @@ def scenery(k):
     for j,d in enumerate((7012,7038,7066,7078,7096,7123,12789,12807,12831,12852,12871,12897)):
         at,h=site(k,d,-8.4-2*(j%3))
         card(furniture,at,5.3,3.2,0 if d<10000 else 1)
-    for j,d in enumerate((155,183,2616,2669,4932,4952,9868,9902,12841)):
+    for j,d in enumerate((197,229,4932,4952,9868,9902,12841)):
         at,h=site(k,d,4.5 if j%2 else -4.9)
         card(furniture,at,3.4 if j%2 else 2.4,1.42 if j%2 else 1.12,3 if j%2 else 2)
     for j in range(540):
@@ -144,6 +256,8 @@ def scenery(k):
         a=j*math.tau/80;b=(j+1)*math.tau/80;u=(j%20)/20;v=u+1/20
         if j//20%2:u,v=1-u,1-v
         def e(t,z):return 6300+16100*math.cos(t),13000*math.sin(t),z+76
-        picture(sky,(e(a,-2450),e(b,-2450),e(b,10900),e(a,10900)),((u,0),(v,0),(v,1),(u,1)))
+        picture(sky,(e(a,-1788),e(b,-1788),e(b,10900),e(a,10900)),((u,0),(v,0),(v,1),(u,1)))
+        # Extend the blue crown above the steepest upward camera pitch.
+        picture(sky,(e(a,10900),e(b,10900),e(b,26500),e(a,26500)),((u,1),(v,1),(v,1),(u,1)))
     return {'efforts':0}
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':2.8,'terrain':{'sea':False},'land':{'mid':0xABAC9C},'sky':[0xB6D3E3,0xACD0E8,0x81B9E1,0x5695CA,0x427EB7],'haze':0xBED5DF,'light':[0xFFF3DB,1.53],'fill':[0xBDD8EC,0x918D75],'sun_altitude':.86,'sun_azimuth':-.83}

@@ -2700,8 +2700,8 @@ Keep downtown on the north side of Queens Quay and open Lake Ontario to the sout
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Queens Quay trailhead, 0.14 km | Real 01–03, 10–11 and games 01–02 | A red cycleway, square granite curbs and pale maple-leaf markers lead past summer joggers and bike-share riders. |
-| The Queens Quay streetcar, 2.63 km | Real 01–03, 12 and games 01, 02 and 04 | An articulated red streetcar rolls under overhead wires on its own rails, with glazed condo balconies on the north side. |
+| Queens Quay trailhead, 0.14 km | Real 01–03, 10–11 and games 01–02 | Lake-blue and green stripes follow the red Martin Goodman Trail under the CN Tower. A jogger passes granite paving and long timber benches on red brackets. |
+| The Queens Quay streetcar, 2.63 km | Real 01–03, 12 and games 01, 02 and 04 | A five-section red and white 509 glides past glass balconies, its raised pantograph touching the overhead wire. A silver shelter marks the stop on Queens Quay. |
 | Simcoe WaveDeck, 4.91 km | Real 01, 03–04, 12, 15 and games 03 and 05 | Long curved timber ribs dip toward the harbour edge. The Rogers Centre dome and CN Tower rise behind the condo roofs. |
 | HTO Park, 7.05 km | Real 04, 08, 11 and 14 and games 03–05 | Canary-yellow parasols and Muskoka chairs stand in pale sand. Breezy water, railings and white sails separate the park from the islands. |
 | Jack Layton Ferry Terminal, 9.88 km | Real 05–06, 09, 12–13 and 15 and games 02–03 | A double-ended white island ferry glides away from the landing with a wake. Lake Ontario extends past the low island shore. |

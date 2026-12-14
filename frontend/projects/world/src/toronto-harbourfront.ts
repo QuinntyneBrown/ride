@@ -17,13 +17,15 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, positionWorld, sin, smoothstep, texture, uniform } from 'three/tsl';
+import { color, mix, positionWorld, sin, smoothstep, texture, uniform, uv } from 'three/tsl';
+import { canvasTexture } from './world-kit';
+import { streetcar, TrailRunner, lettering } from './quay-actors';
 import { cnTower } from './cn-tower';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
-  [140, 275, 0, 7],
-  [2630, 2664, -14, 2.1],
+  [140, 297, -8, 12],
+  [2630, 2668, -13, 2.91],
   [4910, 4952, 13, 1.2],
   [7050, 7093, 18, 2],
   [9880, 9942, 70, 4.2],
@@ -54,9 +56,10 @@ export class TorontoHarbourfront {
   private readonly paints: MeshBasicMaterial[] = [];
   private readonly clock = uniform(0);
   private readonly skyline = new Group();
-  private readonly tram = new Group();
+  private readonly tram = streetcar();
   private readonly ferry = new Group();
-  private readonly runner = new Group();
+  private readonly runner = new TrailRunner();
+  private readonly runnerShadow = new Group();
   private readonly sailboats: Group[] = [];
   private readonly point = place();
   private readonly target = place();
@@ -64,6 +67,7 @@ export class TorontoHarbourfront {
     streetcarPosition: null as number | null,
     ferryCrossing: null as number | null,
     runnerStride: null as number | null,
+    runnerKnee: null as number | null,
   };
   static async load(course: Course) {
     const loader = new TextureLoader();
@@ -73,7 +77,6 @@ export class TorontoHarbourfront {
         'lakesky',
         'shoretrees',
         'trail-users',
-        'streetcar',
         'ferry',
         'mark',
         'beach',
@@ -98,7 +101,7 @@ export class TorontoHarbourfront {
       map.colorSpace = SRGBColorSpace;
       map.anisotropy = 4;
     }
-    const [condos, sky, tree, people, streetcar, ferry, mark, furniture, slabs, sand] = maps;
+    const [condos, sky, tree, people, ferry, mark, furniture, slabs, sand] = maps;
     const grit = grains();
     maps.push(grit);
     const stone = texture(grit, positionWorld.xz.mul(0.5)).rgb;
@@ -111,12 +114,12 @@ export class TorontoHarbourfront {
     const x = positionWorld.x,
       z = positionWorld.z,
       t = this.clock;
-    const crest = sin(x.mul(0.21).add(z.mul(0.53)).add(t.mul(0.83)))
-      .add(sin(z.mul(0.28).sub(t.mul(0.62))))
-      .add(sin(x.mul(0.31).sub(z.mul(0.11)).add(t.mul(0.48))));
-    water.colorNode = mix(color(0x316a83), color(0x71a8be), crest.mul(0.15).add(0.53)).add(
+    const crest = sin(x.mul(0.74).add(z.mul(2.73)).add(t.mul(0.83)))
+      .add(sin(z.mul(1.43).sub(t.mul(0.62))))
+      .add(sin(x.mul(1.21).sub(z.mul(0.69)).add(t.mul(0.48))));
+    water.colorNode = mix(color(0x123d55), color(0x477d91), crest.mul(0.15).add(0.53)).add(
       color(0xe5edf0)
-        .mul(smoothstep(2.57, 2.95, crest))
+        .mul(smoothstep(2.61, 2.99, crest))
         .mul(0.73),
     );
     const tile = (map: Texture, scale: number) => {
@@ -125,19 +128,50 @@ export class TorontoHarbourfront {
       material.colorNode = texture(map, positionWorld.xz.mul(scale)).rgb;
       return material;
     };
+    // Light maple leaves in pale rose and grey granite setts. Mipmaps keep the small
+    // joints from shimmering as the long promenade recedes into the distance.
+    const setts = canvasTexture(512, 512, (g) => {
+      g.fillStyle = '#8f817b';
+      g.fillRect(0, 0, 512, 512);
+      const leaf = new Path2D(
+        'M 245 432 L 250 353 L 149 366 L 164 335 L 68 262 L 96 249 L 76 183 L 140 201 L 152 169 L 208 235 L 176 111 L 220 134 L 256 61 L 292 134 L 336 111 L 304 235 L 360 169 L 372 201 L 436 183 L 416 249 L 444 262 L 348 335 L 363 366 L 262 353 L 267 432 Z',
+      );
+      for (let y = 0; y < 512; y += 12)
+        for (let col = -1; col <= 22; col++) {
+          const x = col * 24 + (y % 24);
+          const i = Math.floor(4 * Math.abs(Math.sin(17 * x + 83 * y))) % 4;
+          g.fillStyle = g.isPointInPath(leaf, x + 12, y + 6)
+            ? '#dfd9cc'
+            : ['#c4b4a9', '#bda49a', '#d1baab', '#c6a897'][i]!;
+          g.fillRect(x + 0.42, y + 0.38, 23.2, 11.2);
+        }
+    });
+    maps.push(setts);
+    const granite = new MeshBasicNodeMaterial({ side: DoubleSide });
+    setts.wrapS = setts.wrapT = RepeatWrapping;
+    slabs!.wrapS = slabs!.wrapT = RepeatWrapping;
+    granite.colorNode = texture(setts, positionWorld.xz.mul(1 / 6)).rgb.mul(
+      texture(slabs!, positionWorld.xz.mul(0.07)).rgb.mul(0.45).add(0.65),
+    );
+    const heaven = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
+    heaven.colorNode = mix(
+      texture(sky!, uv()).rgb,
+      color(0x144abe),
+      smoothstep(0.8, 1, uv().y.oneMinus()),
+    );
     const timber = paving(0xb29372);
     this.materials = {
-      TrailPaving: paving(0xb86b60),
-      QuayGranite: tile(slabs!, 0.25),
+      TrailPaving: paving(0xab594e),
+      QuayGranite: granite,
       QuayRoad: paving(0x79777a),
       BeachSand: tile(sand!, 0.35),
       WaveTimber: timber,
       BeachFurniture: new MeshBasicMaterial({ map: furniture, side: DoubleSide, alphaTest: 0.47 }),
       HarbourWater: water,
       QuayCondos: new MeshBasicMaterial({ map: condos, side: DoubleSide }),
-      IslandHorizon: new MeshBasicMaterial({ map: sky, side: DoubleSide, fog: false }),
+      IslandHorizon: heaven,
       TrailVisitors: new MeshBasicMaterial({ map: people, side: DoubleSide, alphaTest: 0.46 }),
-      MapleTrees: new MeshBasicMaterial({ map: tree, side: DoubleSide, alphaTest: 0.66 }),
+      MapleTrees: new MeshBasicMaterial({ map: tree, side: DoubleSide, alphaTest: 0.49 }),
       TrailMarkings: new MeshBasicMaterial({ map: mark, side: DoubleSide, alphaTest: 0.42 }),
     };
     const paint = (hex: number) => {
@@ -145,13 +179,14 @@ export class TorontoHarbourfront {
       this.paints.push(m);
       return m;
     };
-    const concrete = paint(0xbab8b0),
+    const concrete = paint(0xc4bdb1),
       grey = paint(0xe0dcd0),
-      glass = paint(0x536878);
+      glass = paint(0x18354b);
     const tower = cnTower(concrete, grey, glass);
     tower.position.set(0, 0, 0);
     tower.scale.y = 553 / 539;
     this.skyline.add(tower);
+    for (const material of [concrete, grey, glass]) material.fog = false;
     this.root.add(this.skyline);
     tower.traverse((node) => {
       if (node instanceof Mesh) this.geometries.add(node.geometry);
@@ -160,13 +195,13 @@ export class TorontoHarbourfront {
     const roof = new Mesh(dome, grey);
 
     roof.scale.set(128, 55, 101);
-    roof.position.set(60, 24, 176);
+    roof.position.set(-121, 24, -177);
     this.skyline.add(roof);
     this.geometries.add(dome);
     const base = new CylinderGeometry(1, 1, 1, 48);
     const drum = new Mesh(base, concrete);
     drum.scale.set(130, 24, 104);
-    drum.position.set(60, 12, 176);
+    drum.position.set(-121, 12, -177);
     this.skyline.add(drum);
     this.geometries.add(base);
     const unit = new BoxGeometry();
@@ -189,21 +224,20 @@ export class TorontoHarbourfront {
     };
     const skylineGlass = paint(0x96aab4);
     const skylineShade = paint(0x80919d);
-    for (let i = 0; i < 28; i++) {
-      const x = -450 + i * 34;
-      if (x > -75 && x < 185) continue;
+    for (let i = 0; i < 11; i++) {
+      const x = -617 + i * 42;
       const h = 41 + Math.abs(Math.sin(i * 3.31)) * 106;
       box(
         this.skyline,
-        x,
+        124 + Math.sin(i * 38) * 72,
         h / 2,
-        -122 + Math.sin(i * 38) * 72,
+        x,
         21 + (i % 4) * 6,
         h,
         26 + (i % 5) * 5,
         skylineGlass,
       );
-      box(this.skyline, x - 8, h / 2, -122 + Math.sin(i * 38) * 72 + 12, 5, h, 5, skylineShade);
+      box(this.skyline, 112 + Math.sin(i * 38) * 72, h / 2, x - 8, 5, h, 5, skylineShade);
     }
     const skin = (
       parent: Group,
@@ -226,25 +260,47 @@ export class TorontoHarbourfront {
         parent.add(m);
       }
     };
-    const dark = paint(0x323f46),
-      shell = paint(0xc4483f),
+    const shell = paint(0xc4483f),
       cream = paint(0xe8e3d7);
-    for (let j = 0; j < 5; j++) box(this.tram, 0, 1.51, (j - 2) * 5.78, 2.39, 2.5, 5.54, shell);
-    for (const end of [-1, 1]) box(this.tram, 0, 1.97, end * 14.33, 2.16, 1.21, 0.12, dark);
-    skin(this.tram, streetcar!, 29.1, 4.24, 2.54, 0.07);
     box(this.ferry, 0, 0.34, 0, 8.1, 0.95, 38.5, paint(0x324e4b));
     box(this.ferry, 0, 2.4, 0, 7.21, 3.3, 34.8, cream);
     box(this.ferry, 0, 4.5, 0, 5.8, 1.0, 27.7, cream);
     skin(this.ferry, ferry!, 42, 8.7, 8.42, 0.05);
     this.root.add(this.tram, this.ferry);
-    const run = new PlaneGeometry(1.22, 1.84);
-    this.geometries.add(run);
-    const uv = run.getAttribute('uv');
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (0.005 + 0.99 * uv.getX(i)) / 4, 1 - uv.getY(i));
-    const runner = new Mesh(run, this.materials['TrailVisitors']);
-    runner.position.y = 0.92;
-    this.runner.add(runner);
-    this.root.add(this.runner);
+    this.root.add(this.runner.root, this.runnerShadow);
+    const shade = canvasTexture(64, 64, (g) => {
+      const fade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      fade.addColorStop(0, '#21141acc');
+      fade.addColorStop(1, '#21141a00');
+      g.fillStyle = fade;
+      g.fillRect(0, 0, 64, 64);
+    });
+    const footfall = new Mesh(
+      new PlaneGeometry(0.83, 1.15),
+      new MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false }),
+    );
+    footfall.rotation.x = -Math.PI / 2;
+    this.runnerShadow.add(footfall);
+    const trail = lettering('QUEENS QUAY', 2.86, 0.64, '#16415e', '#f6eecc');
+    const stop = lettering('509  Harbourfront', 3.95, 0.72, '#1e334c', '#fbf9ed');
+    for (const [sign, d, lane, lift, angle] of [
+      [trail, 151, 5, 2.11, -0.25],
+      [stop, 2668, -10.51, 3.25, 0.42],
+    ] as const) {
+      const p = course.place(d, lane);
+      sign.position.set(p.x, p.y + lift, p.z);
+      sign.rotation.y = p.heading + angle;
+      this.root.add(sign);
+    }
+    // Each actor owns geometry and colour resources. Register every joint once,
+    // including the LED displays, with the course's common teardown.
+    for (const item of [this.runner.root, this.runnerShadow, this.tram, trail, stop])
+      item.traverse((node) => {
+        if (!(node instanceof Mesh)) return;
+        this.geometries.add(node.geometry);
+        this.paints.push(node.material);
+        if (node.material.map) this.maps.push(node.material.map);
+      });
     const sail = new BufferGeometry();
     sail.setAttribute(
       'position',
@@ -266,19 +322,24 @@ export class TorontoHarbourfront {
     // The skyline uses the same distant layer as Caribana. Its bearing stays fixed
     // in the world as the trail bends, while nearby condos and the rails pass freely.
     const eye = this.course.place(metres, 0, this.point);
-    const skylineDistance = 1900 + 260 * Math.cos(metres / 4800);
+    const skylineDistance = 1230 + 132 * Math.cos(metres / 4800);
     this.skyline.position.set(
       eye.x + skylineDistance,
       eye.y - 12,
-      eye.z - 196 + 105 * Math.sin(metres / 3600),
+      eye.z - 99 + 14 * Math.sin(metres / 3600),
     );
 
     this.tram.visible = Math.abs(metres - 2630) < 600;
     if (this.tram.visible) {
-      const d = 2662 + 12 * Math.sin(t * 0.16);
+      // Reuse one car on the visible section of track. Cars always move
+      // eastbound, with a constant interval between services.
+      const omega = (2 * Math.PI) / 15;
+      // Slow at the platform, then accelerate back to line speed.
+      const service = 2647 + 6 * t - (5.5 * Math.sin(omega * t)) / omega;
+      const d = service + 90 * Math.ceil((metres - 23 - service) / 90);
       const p = this.course.place(d, -13.82, this.point);
-      this.tram.position.set(p.x, p.y + 0.05, p.z);
-      this.tram.rotation.y = p.heading;
+      this.tram.position.set(p.x, p.y + 0.069, p.z);
+      this.tram.rotation.set(p.pitch, p.heading, 0, 'YXZ');
       this.poses.streetcarPosition = this.tram.position.x;
     }
     this.ferry.visible = Math.abs(metres - 9880) < 920;
@@ -292,12 +353,22 @@ export class TorontoHarbourfront {
       this.ferry.rotation.set(0, q.heading + 0.96, 0.01 * Math.sin(t * 0.7));
       this.poses.ferryCrossing = this.ferry.position.z;
     }
-    this.runner.visible = metres < 480;
-    if (this.runner.visible) {
-      const p = this.course.place(165 + 15 * Math.sin(t * 0.1), 1.95, this.point);
-      this.runner.position.set(p.x, p.y + 0.055 + 0.086 * Math.abs(Math.sin(t * 3.1)), p.z);
-      this.runner.rotation.y = p.heading;
-      this.poses.runnerStride = this.runner.position.y;
+    this.runnerShadow.visible = this.runner.root.visible = metres < 480;
+    if (this.runner.root.visible) {
+      const travel = 3 * t,
+        first = 150 + travel;
+      const p = this.course.place(
+        first + 90 * Math.ceil((metres - 16 - first) / 90),
+        2.06,
+        this.point,
+      );
+      this.poses.runnerKnee = this.runner.update(travel * 2.98);
+      const runner = this.runner.root;
+      runner.position.set(p.x, p.y + 0.012 + runner.position.y, p.z);
+      runner.rotation.y = p.heading;
+      this.runnerShadow.position.set(p.x, p.y + 0.018, p.z);
+      this.runnerShadow.rotation.y = p.heading;
+      this.poses.runnerStride = runner.position.y;
     }
     for (const [i, b] of this.sailboats.entries()) {
       const d = 325 + i * 1474;
