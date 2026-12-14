@@ -2323,14 +2323,14 @@ The previous world used rolling road defaults. Restore the historical GCN class 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Coastguard Cottages, 0.10 km | Real 03, 08, 13 and 15. Games 02 and 04. | White cottages with dark pitched roofs and paired chimneys overlook the haven. Their foreground roofs sit below a receding sequence of chalk headlands. |
-| Cuckmere valley, 0.93 km | Real 05, 07 and 10. Games 01 and 03. | The road looks down across a looping tidal river, grazing sheep and a timber field gate. Flint walls flank the chalk lane. |
-| Chalk brows, 2.55 km | Real 03, 09, 12, 13 and 15. Games 02 and 04. | Deep green-swarded saddles separate the white cliff brows. A gull banks above a cliff edge and the grey-blue Channel extends beyond it. |
-| Birling Gap, 5.45 km | Real 09, 11 and 12. Games 01 and 04. | The road rises above a grey flint beach. A low line of whitewater reaches the shingle and recedes beneath the worn chalk faces. |
-| Belle Tout, 6.29 km | Real 02, 04, 06 and 14. Games 02 and 05. | The squat white tower, black-glazed lantern and attached keeper’s house mark the eastward turn. The chalk track curves up to the lighthouse. |
-| Return over the downs, 9.61 km | Real 01, 05, 06 and 07. Games 01 and 03. | The white-edged road pitches over open sheep-grazed downs. Flowering gorse, a National Trust waymarker and split timber fences frame the next crest. |
+| Coastguard Cottages, 0.10 km | Real 03, 08, 13 and 15. Games 02 and 04. | A five-bar gate frames staggered white cottages with clustered chimney pots. The turf ends in fluted chalk beyond the roofs. |
+| Cuckmere valley, 0.93 km | Real 05, 07 and 10. Games 01 and 03. | Kayaks paddle along the Cuckmere meanders below the road. Pale rails open a view across the water to the sheep pasture. |
+| Chalk brows, 2.55 km | Real 03, 09, 12, 13 and 15. Games 02 and 04. | A kittiwake banks across the green saddles. Flint seams cross the chalk above a milky fringe of surf. |
+| Birling Gap, 5.45 km | Real 09, 11 and 12. Games 01 and 04. | The steel stair descends to a grey flint beach. Four cottages stand beside the landing and a blue open-top bus waits inland. |
+| Belle Tout, 6.29 km | Real 02, 04, 06 and 14. Games 02 and 05. | A round glass lantern and gallery stand above a flat-roofed lodge. A striped lighthouse marks the water beyond the headland. |
+| Return over the downs, 9.61 km | Real 01, 05, 06 and 07. Games 01 and 03. | Wind-shaped trees and chalk tracks lead past the village green and flint houses. The Litlington horse appears above the valley on the descent. |
 
-Cut flutes into the chalk, tint flint bands in the surface and round the turf over the lip. A stepped shingle beach takes the tide beneath the brows. Use foreground gates and hedges for parallax and draw the distant profile as a continuous silhouette on Low. The lighthouse is the squat clifftop Belle Tout shown in real-04, 06 and 14. Cuckmere is a river with cut-off oxbows in a flat floodplain. Drive near sheep necks, gull wings and breakers from ride time. Dispose geometry, textures and buffers on exit. Measure the two busiest moving sections as in the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
+Cut flutes into the chalk, tint flint bands in the surface and round the turf over the lip. A stepped shingle beach takes the tide beneath the brows. Use foreground gates and hedges for parallax and draw the distant profile as a continuous silhouette on Low. The lighthouse is the squat clifftop Belle Tout shown in real-04, 06 and 14. Cuckmere is a river with cut-off oxbows in a flat floodplain. Use the [coastal study](../../../worlds/sevensisters/README.md#following-the-south-downs) to stage the loop. Keep the bike clear as the view opens over the water. Drive paddle strokes, sheep necks, gull wings and breakers from ride time. Dispose geometry, textures and buffers on exit. Measure the two busiest moving sections as in the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## San Francisco Hills (#2208)
 
