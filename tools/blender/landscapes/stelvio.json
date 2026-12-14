@@ -1,9 +1,7 @@
 {
   "light": "alpine",
   "side": "both",
-  "models": [
-    "granite",
-    "chevron",
-    "snowrock"
-  ]
+  "models": ["granite", "snowrock"],
+  "widths": [8.2, 8.2],
+  "skip": [[0, 5320], [5625, 5980], [8040, 8175]]
 }
