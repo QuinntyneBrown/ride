@@ -52,6 +52,28 @@ test('the Dublin parade keeps local landmarks visible in the chase view', async 
           return result;
         };
         return {
+          stone: count(
+            95,
+            45,
+            556,
+            181,
+            (r, g, b) => r > 185 && g > 165 && r - b > 13 && r - b < 59,
+          ),
+          roof: count(211, 2, 422, 108, (r, g, b) => r > 176 && r - g > 54 && r - b > 84),
+          tartan: count(
+            34,
+            140,
+            610,
+            277,
+            (r, g, b) => b > 105 && b - r > 47 && g - r > 16 && b - g > 14,
+          ),
+          drum: count(
+            81,
+            104,
+            596,
+            256,
+            (r, g, b) => r > 154 && r - g > 68 && r - b > 62 && g < 91,
+          ),
           shamrock: count(6, 40, 284, 199, (r, g, b) => g > 121 && g - r > 51 && g - b > 36),
           tricolour: count(380, 40, 639, 209, (r, g, b) => r > 178 && r - g > 50 && r - b > 85),
           steel: count(
@@ -71,4 +93,10 @@ test('the Dublin parade keeps local landmarks visible in the chase view', async 
   expect.soft(street.shamrock, 'shamrock fabric on the left').toBeGreaterThan(390);
   expect.soft(street.tricolour, 'orange fly edges on the right').toBeGreaterThan(127);
   expect.soft((await at(2180)).steel, 'sunlit Spire above roof level').toBeGreaterThan(555);
+  const gpo = await at(4290);
+  expect.soft(gpo.stone, 'light limestone of the GPO').toBeGreaterThan(3440);
+  expect.soft(gpo.roof, 'tricolour above the portico').toBeGreaterThan(109);
+  const band = await at(6580);
+  expect.soft(band.tartan, 'blue tartan below the tunics').toBeGreaterThan(251);
+  expect.soft(band.drum, 'scarlet drum shells and sash').toBeGreaterThan(152);
 });

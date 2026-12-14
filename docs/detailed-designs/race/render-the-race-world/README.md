@@ -2507,8 +2507,8 @@ Stretch the parade itinerary to the original class distance. Keep the Spire in w
 | --- | --- | --- |
 | Luas median, 0.12 km | Real 06, 07 and 09. Games 01 and 04. | Large green shamrock flags and tricolours rise above packed barriers beside the Luas tracks. A granite island, open-branched trees and saucer lamps break up the wet boulevard. |
 | The Spire, 2.18 km | Real 07, 09 and 15. Games 02 and 05. | The lower ten metres of the Spire pick up fragments of street colour above a bronze spiral. Pale steel tapers out of the frame between the avenue’s lamps. |
-| General Post Office, 4.29 km | Real 06, 08 and 10. Games 03 and 05. | Six Ionic columns cast shadows beneath the GPO pediment. Across the street, a projecting clock and recessed shop windows mark Clerys. |
-| Pipe band, 6.58 km | Real 01, 02, 04 and 05. Games 01 and 03. | Pipers in dark tunics, patterned kilts and tall caps march in ranks. Drones, upright bass drums and moving drumsticks stand above rows of spectators in green behind steel barriers. |
+| General Post Office, 4.29 km | Real 06, 08 and 10. Games 03 and 05. | The camera turns towards the six pale Ionic columns, their decorated frieze, gable and roof figures. Across the tracks a gold clock projects from Clerys’ iron windows. |
+| Pipe band, 6.58 km | Real 01, 02, 04 and 05. Games 01 and 03. | A scarlet sash, red drums and blue tartan pick out a moving line of pipers and drummers. Black drones with pale mounts rise above the shoulders beside a packed grandstand. |
 | Parade puppet, 8.71 km | Real 03, 11, 12 and 14. Games 01 and 04. | An oversized puppet nods above a rolling float. Spectators wave Irish flags beside a camera platform and a temporary grandstand. |
 | O’Connell Bridge, 11.79 km | Real 09, 10, 13 and 15. Games 02 and 05. | The bronze O’Connell Monument marks the bridge approach. Stone balusters and lanterns open onto the Liffey; the shopfronts drop away until the opposite quay. |
 

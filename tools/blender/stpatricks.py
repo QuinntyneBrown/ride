@@ -40,7 +40,7 @@ def land(r,col,theme,bc):
 
 # The order matches the ink swatches in LiffeyParade. Keep every cloth
 # double-sided and batch its faces with the portico atlas.
-EMERALD, WHITE, ORANGE, INK, GOLD, MINT, SILVER, CHROME, SHADE, COPPER, RUBY, AZURE = range(2, 14)
+EMERALD, WHITE, ORANGE, INK, GOLD, MINT, SILVER, CHROME, SHADE, COPPER, RUBY, AZURE, PORTLAND, SUN = range(2, 16)
 GRANITE, EDGE, IRON, DARK, STEEL, PALE = map(lin, (
     0xA9A9A8, 0xDBD4C9, 0x3A4448, 0x202E37, 0xADBCC0, 0xF6EBD8))
 STATIONS = (120, 2180, 4290, 6580, 8710, 11790)
@@ -249,16 +249,206 @@ def paving(k, art):
             strip(-1.89, -1.73, .065, lin(0xE0DBCA))
 
 
+def vertical_circle(k, at, x, y, z, r, colour, sideways=False, count=18):
+    def edge(i):
+        theta = math.tau*i/count
+        a, b = r*math.cos(theta), r*math.sin(theta)
+        return at(x if sideways else x+a, y+a if sideways else y, z+b)
+    for i in range(0, count, 2):
+        ink(k, (at(x, y, z), edge(i), edge(i+1), edge(i+2)), colour)
+
+
+def general_post_office(k, art):
+    """Five shaded bays under the portico and five ashlar bays per wing."""
+    at, h = site(k, 4306, -23.8)
+    stone = lin(0xE8D5B8)
+    shade = lin(0x91816E)
+    relief = lin(0xB9A28C)
+
+    def slab(x, y, z, w, deep, height, tint):
+        art.box(at(x, y, z), (w, deep, height), h, tint, .87)
+
+    slab(0, -7.5, -.22, 65, 15, 14.14, stone)
+    slab(0, 3.13, -.18, 66, 8.3, .34, GRANITE)
+    slab(0, 6.43, .126, 65, .185, .074, PALE)
+    for x in (-40, 40):
+        slab(x, -11, -.18, 22.1, 8, 14, shade)
+        picture(k.B['DublinShops'], [at(u, -6.97, z) for u, z in
+                ((x-11, .1), (x+11, .1), (x+11, 13.87), (x-11, 13.87))],
+                ((.25, 0), (.5, 0), (.5, 1), (.25, 1)))
+
+    # Reuse the portico stone photograph in single-bay cuts. A narrow
+    # shadow line and projecting sill separate the two upper floors.
+    for n in range(-7, 8):
+        x = n*4.29
+        centre = abs(n) <= 2
+        u = (3+n) if centre else (0 if n % 2 else 1)
+        for z, top, lo, high in ((.18, 9.78, .012, .92), (9.8, 13.48, .54, .94)):
+            # The two outer portico bays need arched openings as well.
+            tile = 3 if centre and abs(n) == 2 and z < 1 else u
+            picture(k.B['PostOffice'], [at(dx, .03, y) for dx, y in
+                    ((x-2.145, z), (x+2.145, z), (x+2.145, top), (x-2.145, top))],
+                    ((tile/7, lo), ((tile+1)/7, lo), ((tile+1)/7, high), (tile/7, high)))
+        if centre:
+            vertical_circle(k, at, x, .13, 10.06, .76, INK)
+            slab(x-2.13, .12, .46, .64, .45, 10.63, stone)
+        else:
+            slab(x, .18, 9.67, 4.31, .38, .19, relief)
+            slab(x, .18, 5.4, 4.31, .5, .24, PALE)
+        for a in range(5):
+            art.tube(at(x-1.73+a*.86, .18, 13.92), .135, .112, .96, shade, PALE, 6)
+        if n % 2:
+            slab(x-1.94, .12, 13.77, .55, .76, 1.23, PALE)
+    for z, w, depth, thick, tint in (
+        (13.21, 65.6, .96, .27, shade), (13.5, 65.8, 1.38, .44, stone),
+        (14.87, 65.4, .84, .22, PALE)):
+        slab(0, .05, z, w, depth, thick, tint)
+    for n in range(3):
+        slab(0, 3.79-.19*n, .15+n*.21, 25.3-.72*n, 7.74-.38*n, .222, stone)
+
+    for n in range(6):
+        x = (n-2.5)*4.29
+        slab(x, 5.62, .76, 1.96, 1.96, .31, shade)
+        for z, radius, top, height, tint in (
+            (1.07, .98, .92, .21, PALE), (1.28, .85, .78, .23, relief),
+            (1.51, .742, .623, 8.82, stone), (10.33, .68, .86, .29, PALE)):
+            art.tube(at(x, 5.62, z), radius, top, height, relief, tint, 28, cap=tint)
+        for j in range(14):
+            def flute(edge, top):
+                a = math.pi*edge/14
+                r = .763-.115*top
+                return at(x+r*math.cos(a), 5.62+r*math.sin(a), 1.51+8.82*top)
+            ink(k, (flute(j, 0), flute(j+1, 0), flute(j+1, 1), flute(j, 1)),
+                (PORTLAND, SUN, PORTLAND)[j//5])
+        # Recessed fluting along the road-facing half of the taper.
+        for groove in range(13):
+            a = math.pi*groove/12
+            def ridge(r, z):
+                return at(x+r*math.cos(a), 5.62+r*math.sin(a), z)
+            beam(art, ridge(.776, 1.6), ridge(.661, 10.32), .043, shade)
+        slab(x, 5.62, 10.57, 1.9, 1.81, .51, PALE)
+        for side in (-1, 1):
+            for r, depth, colour in ((.329, 6.594, WHITE), (.185, 6.621, COPPER),
+                                     (.078, 6.648, WHITE)):
+                vertical_circle(k, at, x+side*.709, depth, 10.81, r, colour, count=12)
+
+    for z, width, depth, height, tint in (
+        (11, 24.1, 6.9, .48, stone), (11.48, 24.35, 7.04, .16, PALE),
+        (11.64, 24.1, 6.9, .86, shade), (12.5, 24.47, 7.11, .18, PALE),
+        (12.68, 24.37, 7, .38, relief), (13.05, 25.01, 7.39, .31, PALE)):
+        slab(0, depth/2, z, width, depth, height, tint)
+    for i in range(-30, 31):
+        slab(i*.394, 7.02, 12.67, .217, .43, .36, PALE)
+        if i % 2 == 0:
+            vertical_circle(k, at, i*.394, 6.95, 12.07, .26, COPPER, count=8)
+            vertical_circle(k, at, i*.394, 6.99, 12.07, .139, WHITE, count=8)
+    art.face((at(12.38, 7.27, 13.32), at(-12.38, 7.27, 13.32), at(0, 7.27, 16.71)),
+             (stone, stone, shade))
+    for side in (-1, 1):
+        for y, z, w, tint in ((7.32, 16.77, .43, PALE), (7.34, 16.31, .17, relief)):
+            beam(art, at(0, y, z), at(side*12.38, y, z-3.38), w, tint)
+        x = side*12.38
+        art.face((at(x, 7.32, 13.35), at(0, 7.32, 16.81),
+                  at(0, -.68, 16.81), at(x, -.68, 13.35)), (shade,)*4)
+
+    for j in range(2):
+        half = (11.69, 6.02, .24)
+        z = (13.51, 15.04, 16.57)
+        ink(k, (at(-half[j], 7.295, z[j]), at(half[j], 7.295, z[j]),
+                at(half[j+1], 7.295, z[j+1]), at(-half[j+1], 7.295, z[j+1])), PORTLAND)
+    # Three small draped silhouettes above the triangular pediment.
+    for x in (-11.54, 0, 11.54):
+        z = 16.71 if x == 0 else 13.53
+        slab(x, 6.56, z, 1.15, 1.11, .72, PALE)
+        art.tube(at(x, 6.56, z+.72), .391, .22, 1.17, shade, relief, 8)
+        art.tube(at(x, 6.56, z+1.89), .21, .334, .67, relief, shade, 8, cap=relief)
+        art.tube(at(x, 6.56, z+2.56), .197, .213, .42, shade, stone, 8, cap=stone)
+        beam(art, at(x+.21, 6.56, z+2.44), at(x+.62, 6.64, z+1.74), .21, relief)
+        beam(art, at(x-.23, 6.56, z+2.39), at(x-.52, 6.56, z+2.87), .19, relief)
+    beam(art, at(0, 6.07, 14), at(0, 6.07, 23.14), .093, IRON)
+    for i in range(9):
+        def edge(n, drop):
+            return at(-n*.72, 6.07-.28*math.sin(n), 22.99-.071*n+.16*math.sin(n)-drop)
+        ink(k, (edge(i, 0), edge(i+1, 0), edge(i+1, 3.24), edge(i, 3.24)),
+            (EMERALD, WHITE, ORANGE)[i//3])
+
+
+def clerys(k, art):
+    """A gilt two-sided clock projects beyond eleven double-height bays."""
+    at, h = site(k, 4293, 17.48)
+    art.box(at(0, 4.38, 0), (57.33, 8.76, 17.68), h, EDGE)
+    for n in range(-5, 6):
+        u = n*5.17
+        for z, height in ((.21, 4.66), (5.27, 8.96), (15.09, 1.96)):
+            art.box(at(u, -.19, z), (4.16, .41, height), h, DARK)
+            for dx in (-1.22, 0, 1.22):
+                art.box(at(u+dx, -.39, z+.14), (1.13, .08, height-.31), h, lin(0x567082))
+        art.box(at(u, -.56, 9.32), (4.22, .46, .95), h, IRON)
+        art.tube(at(u-2.58, -.36, 5.19), .46, .42, 8.91, GRANITE, PALE, 14)
+        art.box(at(u-2.58, -.36, 14.09), (1.36, 1.3, .42), h, EDGE)
+    for z in (4.87, 14.51, 17.19):
+        art.box(at(0, -.41, z), (57.4, 1.51, .43), h, PALE)
+    art.box(at(0, -2, 8.8), (1.05, 2.99, .26), h, DARK)
+    art.box(at(0, -2.23, 7.81), (.68, 2.27, 2.32), h, DARK)
+    art.tube(at(0, -2.23, 10.12), 1.08, .09, .72, IRON, DARK, 8)
+    for side in (-1, 1):
+        for x, r, colour in ((.35, 1.059, GOLD), (.38, .99, INK)):
+            vertical_circle(k, at, x*side, -2.23, 8.93, r, colour, True, 24)
+        def pointer(a, r):
+            return at(side*.41, -2.23+math.sin(a)*r, 8.93+math.cos(a)*r)
+        for i in range(12):
+            a = i*math.pi/6
+            beam(art, pointer(a, .79), pointer(a, .953), .087, lin(0xFACA50))
+        for a, r in ((-.99*side, .53), (.98*side, .73)):
+            beam(art, pointer(0, 0), pointer(a, r), .084, lin(0xFFCF5B))
+
+
+def grandstand(k, art, d):
+    at, h = site(k, d, 10.36)
+    for j in range(4):
+        top = .74+j*.67
+        art.box(at(0, j*1.09, .12), (19.1, 1.1, top-.12), h, IRON)
+        for side in (-1, 1):
+            a = side*4.7
+            v = j*1.09
+            picture(k.B['LiffeySpectators'], [at(x, v, z) for x, z in (
+                    (a-4.72, top), (a+4.72, top), (a+4.72, top+1.89), (a-4.72, top+1.89))],
+                    ((0, 0), (1, 0), (1, 1), (0, 1)))
+        ink(k, [at(x, j*1.09-.58, z) for x, z in
+                ((-9.5, top-.29), (9.5, top-.29), (9.5, top), (-9.5, top))], EMERALD)
+    for x in (-9.46, -4.73, 0, 4.73, 9.46):
+        for y in (-.77, 4.05):
+            beam(art, at(x, y, .17), at(x, y, 5.93), .094, STEEL)
+        beam(art, at(x, -.77, 5.93), at(x, 4.05, 5.93), .108, STEEL)
+        beam(art, at(x, -.77, 4.73), at(x, 1.14, 5.93), .093, STEEL)
+    art.box(at(0, 1.63, 5.85), (19.78, 5.6, .28), h, IRON)
+    for i in range(8):
+        u = (i-4)*2.45
+        ink(k, (at(u, -1.22, 5.41), at(u+2.45, -1.22, 5.41),
+                at(u+2.45, -1.22, 6.18), at(u, -1.22, 6.18)),
+            (EMERALD, EMERALD, WHITE, ORANGE)[i%4])
+    # TV platform with tripod, lens shade and a small red tally lamp.
+    art.box(at(11.64, .24, .15), (3.51, 3.16, 2.59), h, DARK)
+    for x, y in ((-.6, -.33), (.6, -.33), (0, .5)):
+        beam(art, at(11.64+x, y, 2.72), at(11.64, 0, 4.14), .084, STEEL)
+    art.box(at(11.64, -.41, 4.06), (.83, 1.38, .67), h, IRON)
+    art.box(at(11.64, -1.22, 4.17), (.61, .52, .47), h, DARK)
+    art.box(at(11.64, -.1, 4.74), (.16, .19, .138), h, lin(0xF12616))
+
+
 def scenery(k):
     art = Painted(k)
     facades = pictured(k, 'DublinShops')
     crowd = pictured(k, 'LiffeySpectators')
-    post = pictured(k, 'PostOffice')
+    pictured(k, 'PostOffice')
     statue = pictured(k, 'ConnellBronze')
-    pale, granite, iron, bronze, chrome, dark = map(lin, (
-        0xC8BFAE, 0x989B99, 0x44494A, 0x415349, 0xB7C1C2, 0x41464A))
+    pale, granite, bronze = PALE, GRANITE, lin(0x415349)
     paving(k, art)
     spire(k, art)
+    general_post_office(k, art)
+    clerys(k, art)
+    grandstand(k, art, 6584)
+    grandstand(k, art, 8716)
 
     for j, d in enumerate(range(-45, 12070, 19)):
         at, h = site(k, d)
@@ -279,7 +469,9 @@ def scenery(k):
                 for u in range(0, 19, 2):
                     art.tube(at(u, side*13.1, .18), .285, .21, .97, pale, granite, 6)
                 continue
-            if not (side == 1 and 4265 < d < 4380):
+            plaza = (4257 < d < 4355 and side == -1) or (4257 < d < 4334 and side == 1)
+            tv = side == 1 and (6564 < d < 6607 or 8690 < d < 8744)
+            if not plaza:
                 dep = 7+j%4
                 height = 13+(j*7)%6
                 art.box(at(0, side*(17.3+dep/2), -.13), (19.1, dep, height), h, granite)
@@ -296,12 +488,12 @@ def scenery(k):
                         (INK, RUBY, EMERALD, AZURE)[col])
                 if j % 4 < 2:
                     for dx in (-6, 6):
-                        art.box(at(dx, side*19.5, height-.24), (1.47, 1.3, 1.76), h, iron)
+                        art.box(at(dx, side*19.5, height-.24), (1.47, 1.3, 1.76), h, IRON)
                         art.box(at(dx, side*19.5, height+1.5), (1.76, 1.5, .2), h, EDGE)
 
-            if j % 2 == 0:
+            if j % 2 == 0 and not (plaza or tv):
                 lamp(art, at, 0, side*10.78)
-            if j % 3 == 0 and abs(d-2198) > 16:
+            if j % 3 == 0 and abs(d-2198) > 16 and not (plaza or tv):
                 march_plane(art, at, side, j)
             if parade or j % 3 == 0:
                 for n in range(2 + int(parade)):
@@ -315,15 +507,15 @@ def scenery(k):
                             ((tile[0], 0), (tile[1], 0), (tile[1], 1), (tile[0], 1)))
             if parade:
                 rails(k, art, at, side, j+side)
-            if j % 4 == 0:
+            if j % 4 == 0 and not (tv or plaza):
                 art.tube(at(0, side*10.45, .21), .104, .076, 8.48, DARK, DARK, 7)
             if (j % 4 == 1 and not parade) or d == 126:
                 colours(k, art, at, 1, side, 5.84, 3.48, side == 1)
         if bridge:
             continue
-        if j % 4 == 0 and abs(d-2198) > 26:
+        if j % 4 == 0 and abs(d-2198) > 26 and not (4257 < d < 4355):
             bunting(k, art, at)
-        if j % 4 == 0:
+        if j % 4 == 0 and not (4240 < d < 4354):
             beam(art, at(0, -5.47, 6.6), at(76, -5.47, 6.6), .025, IRON)
             beam(art, at(0, -5.47, 6.6), at(0, -10.45, 6.6), .051, IRON)
         if abs(d-120) < 95 or abs(d-2198) < 110:
@@ -337,22 +529,6 @@ def scenery(k):
         at, _ = site(k, x)
         for side in (-1, 1):
             colours(k, art, at, 0, side, 5.84, 3.28, side == 1 and x%3 != 0)
-    at,h=site(k,4321,22)
-    art.box(at(0,3,0),(84,13,14),h,pale)
-    for u in (-21,21):
-        picture(post,[at(x,-3.59,z) for x,z in ((u-21,.13),(u+21,.13),(u+21,14),(u-21,14))],((0,0),(1,0),(1,1),(0,1)))
-    for v,z,dep in ((-9,.16,3.8),(-8.6,.43,3.5),(-8.2,.69,3.1)):
-        art.box(at(0,v,z),(33,dep,.27),h,pale)
-    for i in range(6):
-        u=-13.5+i*5.4
-        art.tube(at(u,-8.65,.92),.78,.66,7.9,pale,granite,16)
-        art.box(at(u,-8.65,8.76),(1.86,1.86,.45),h,pale)
-        for dx in (-.73,.73):art.tube(at(u+dx,-8.65,8.65),.26,.26,.58,granite,pale,8)
-    art.box(at(0,-7.15,9.18),(34,6.15,1.27),h,pale)
-    art.face((at(-17,-10.25,10.44),at(17,-10.25,10.44),at(0,-10.25,14.3)),(granite,pale,pale))
-    for u in (-15,0,15):art.tube(at(u,-8,12.25),.055,.04,5.8,iron,iron,6)
-    at,h=site(k,4320,-16.3);art.box(at(0,0,4.23),(1.2,1.1,.22),h,iron)
-    art.tube(at(0,.5,4.46),.48,.44,.91,iron,iron,10)
     # Freestanding bronze figure on a stepped drum above the bridge approach.
     at,h=site(k,11813,4.6)
     for z,rad,ht,tint in ((.14,2.65,.38,granite),(.52,2.24,.86,pale),(1.38,1.59,3.12,granite),(4.5,1.83,.43,pale)):
@@ -364,12 +540,6 @@ def scenery(k):
         a=math.tau*j/4+.5;x=1.61*math.cos(a);y=1.61*math.sin(a)
         art.tube(at(x,y,1.15),.38,.24,1.24,bronze,bronze,8)
         art.tube(at(x,y,2.36),.16,.15,.29,bronze,bronze,9,cap=bronze)
-    for d in (6525,8731):
-        at,h=site(k,d,-13.2)
-        for j in range(4):art.box(at(0,-j*.89,.2),(22,.9,(j+1)*.52),h,lin(0x627879))
-        art.box(at(11,0,.22),(3.7,3.1,2.5),h,iron)
-        for dx in (-.6,.6):beam(art,at(11+dx,-.3,2.74),at(11,0,4.02),.072,iron)
-        art.box(at(11,0,3.99),(.61,.94,.43),h,dark)
     return {'efforts':0}
 
 THEME={'lay':route,'road_builder':road,'land_builder':land,'road_half_width':9,'terrain':{'sea':False},'land':{'mid':0x969899},'sky':[0xCAD1D1,0xB9C7CC,0xB4C5D2,0xABC1D1,0x91ACBF],'haze':0xBAC4C7,'light':[0xF2DFC4,1.34],'fill':[0xBFCFD7,0xA39E92],'sun_altitude':.57,'sun_azimuth':-.92}
