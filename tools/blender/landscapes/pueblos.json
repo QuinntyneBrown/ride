@@ -1,5 +1,6 @@
 {
-  "light": "desert",
+  "light": "alpine",
+  "skip": [[0, 323], [3320, 3590]],
   "side": "both",
   "models": [
     "olive",
