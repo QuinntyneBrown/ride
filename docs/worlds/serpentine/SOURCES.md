@@ -25,3 +25,15 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“The Greenway” Route Details (New York)](https://zwiftinsider.com/route/the-greenway/) (g0160) | © Zwift |
 | game-04.jpg | Zwift: [“The Double Borough” Route Details (New York)](https://zwiftinsider.com/route/the-double-borough/) (g0159) | © Zwift |
 | game-05.jpg | MyWhoosh: [Belgium_CDN_03](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2026/07/Belgium_CDN_03.jpg) (g0308) | © MyWhoosh |
+
+## Serpentine photo study
+
+The ride combines a late-summer afternoon with views from different years. It is a closed game course. Only [designated paths](https://www.royalparks.org.uk/visit/parks/hyde-park/faqs) allow cycling in the real park. The additions use original models and the game’s existing materials. No photographs or logos were added to the game.
+
+### North bank and deckchairs
+
+- [Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1000814) distinguishes the two boat stores and the hire centre. Compress the sequence to a jetty in front of one gable. Compare real 13, [Oxyman’s boathouse](https://www.geograph.org.uk/photo/1022555) and [Londonist](https://londonist.com/2016/09/hyde-park) for the black timbers, light panels, brick infill and steep roof.
+- Real 05 and [the hire centre](https://sportsandleisure.royalparks.org.uk/hyde-park/boating) show bright blue seats and hulls. [The dock](https://www.royalparks.org.uk/visit/parks/hyde-park/sport-leisure) and the [evening fleet](https://www.geograph.org.uk/photo/8419358) set the proportions and spacing.
+- For the [deckchairs](https://www.royalparks.org.uk/visit/parks/hyde-park/park-deck-chairs), use real 03 and 15 for the sag between wooden rails and real 07, 11 and 12 for loose groups on the slope. Separate the runners from the cyclist as at [Hyde Park](https://www.geograph.org.uk/photo/1019807). [Club photographs](https://www.serpentine.org.uk/news_44043/) suggest red and yellow running vests. The [side views](https://sifuentescoaching.com/resources/speedwork-and-your-form) show the bent heel and alternating arms at an easy pace.
+- [Serpentine Road’s listed lamps](https://historicengland.org.uk/listing/the-list/list-entry/1231383) have octagonal feet and crowned globes. Compare [the lakeside](https://www.geograph.org.uk/photo/8419336) and real 10.
+- [The Hyde Park management plan](https://www.royalparks.org.uk/sites/default/files/2023-06/220707_Hyde-Park-Mg-Plan-22-23_Final-WEB.pdf#page=56) describes the green slats and scrolling cast-iron supports used on many seats in the park. Place the benches under a broad crown as in real 03.
