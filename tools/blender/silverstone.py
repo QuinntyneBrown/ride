@@ -604,8 +604,7 @@ def scenery(k):
             for z in (1.24,2.15,3.05):beam(art,at(0,0,z),at(14,0,z+.015),.025,metal)
             if 3090<d<3660 or 4580<d<4930:
                 panel(at,[(0,0,-.05),(14,0,-.05),(14,0,1.05),(0,0,1.05)],3)
-            elif d%42==0:
-                art.box(at(0,side*64,-1),(35,3.25,2.35),h,lin(0x687D4F))
+    # Only outfield() places hedges. Fixed offsets cut across the returning straights.
     outfield(k,art)
     return {'efforts':0}
 

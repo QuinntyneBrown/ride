@@ -2364,7 +2364,7 @@ Bake window and shop lighting into shared facade atlases. Draw the near wet-asph
 
 ## Silverstone Track Day (#2210)
 
-Late afternoon sun warms the pit walls below a bank of soft cloud. A narrower grain on the damp asphalt keeps the grid marks legible at cycling speed. The race catalogue loads a fixed native course through the course registry. Compress the circuit to two equal 5.544 km laps to retain the 11.0875 km class progression. Orient the projecting roof, garage apron and stands beside the racing surface, with painted kerbs following the actual apex and gravel outside each turn. The original photographs and game references are present with their credits in docs/worlds/silverstone on the default branch.
+Late afternoon sun warms the pit walls below a bank of soft cloud. A narrower grain on the damp asphalt keeps the grid marks legible at cycling speed. The race catalogue loads a fixed native course through the course registry. Compress the circuit to two equal 5.544 km laps to retain the 11.0875 km class progression. Orient the projecting roof, garage apron and stands beside the racing surface, with painted kerbs following the actual apex and gravel outside each turn. Check hedge placement against the entire circuit so the way back through the infield stays clear. The original photographs and game references are present with their credits in docs/worlds/silverstone on the default branch.
 
 | Rider view | References | Design |
 | --- | --- | --- |
