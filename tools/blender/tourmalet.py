@@ -3,6 +3,7 @@ import math
 from arenberg import beam
 from iten_landmarks import site,pictured,picture
 from worldkit import Painted,lin,smooth
+from tourmalet_landmarks import approach, estive, la_mongie, summit_house, tile, visitors
 
 PROFILE=[[0, 1463.08], [1200.0, 1520.2], [2000.0, 1587.88], [2400.0, 1627.64], [3200.0, 1647.96], [3600.0, 1672.92], [4000.0, 1706.76], [4400.0, 1731.72], [4800.0, 1765.56], [5600.0, 1779.96], [6000.0, 1822.68], [6400.0, 1856.52], [6800.0, 1899.24], [7200.0, 1933.08], [8000.0, 1947.48], [8400.0, 1978.36], [8800.0, 2012.2], [9200.0, 2051.96], [9600.0, 2100.6], [10400.0, 2115.0]]
 
@@ -129,11 +130,22 @@ def pic_du_midi(k, art, enamel):
             pts = (lo[i-1], lo[i], hi[i], hi[i-1])
             picture(bed, pts, [(x*.13 + z*.07, y*.11 - z*.09) for x, y, z in pts])
 
+    # Striations on the south face follow the rock rings. Their upper edges
+    # step rather than running parallel to the rim of the terrace.
+    for i in range(24, 44):
+        a, b = rings[2][i], rings[3][i]
+        c, d = rings[2][i-1], rings[3][i-1]
+        tip = tuple(.42*x+.58*y for x,y in zip(b,d))
+        tip = (tip[0],tip[1],tip[2]+3.1+3*math.cos(i*2.3))
+        art.face((a,b,tip), [lin(0x444851),lin(0x68655d),lin(0xa6a198)])
+        art.face((a,tip,c), [lin(0x424752),lin(0x969996),lin(0x6f6b64)])
+        art.face((c,tip,d), [lin(0x55565a),lin(0xada89f),lin(0x888689)])
+
     concrete, windows, white, zinc, shadow = map(lin, (0x999C98, 0x253D4C, 0xFFFFFF, 0xBDD0D9, 0x4B555A))
     # Recesses below the base, dark ribbon glazing, cable terminal, terrace.
     for u, v, level, w in ((-31, 0, 6, 19), (-14, -3, 13, 16), (3, 0, 10, 18),
                              (21, 1, 6, 22), (38, 3, 3, 15)):
-        art.box(on(u, v, -15), (w+2, 24, 15), h, concrete)
+        art.box(on(u, v, -14), (w+2, 25, 14), h, concrete)
         enamel.box(on(u, v, 0), (w, 17, level), h, zinc, .51)
         enamel.box(on(u, v, level-2.5), (w+.16, 17.4, 1.6), h, windows)
         enamel.box(on(u, v, level-.71), (w+.8, 18, .71), h, white)
@@ -159,88 +171,114 @@ def pic_du_midi(k, art, enamel):
         telescope(*dome)
 
     # The needle is shortened for the compressed chase view.
-    enamel.tube(on(-14, 0, 13), 1.5, .46, 49, windows, zinc, 10)
+    enamel.tube(on(-14, 0, 13), 1.55, .67, 49, windows, shadow, 10)
+    for side in (-1,1):
+        beam(enamel, on(-14+side*2.4,0,13), on(-14+side*.7,0,50),.45,windows)
+    for z in range(27,46,5):
+        enamel.tube(on(-14,0,z),1.52,1.52,1.8,lin(0xde431c),lin(0xdb3729),10)
     for z, r in ((18, 2.9), (21, 2.3), (40, 1.5), (44, 1.6), (53, 1.1)):
         enamel.tube(on(-14, 0, z), r, r, 1.8, windows, white, 10, cap=zinc)
     enamel.tube(on(-14, 0, 62), .34, .21, 7, shadow, lin(0xe4452c), 8)
 
 
+def memorial(k, art, enamel, markers):
+    """A fixed silver figure, spokes, cranks and open frame over the pass plaque."""
+    stone, white, dark, metal, silver = map(lin, (0x948b83, 0xf1eeea, 0x394450, 0x97aab4, 0xc6d2dd))
+    at, h = site(k,10234,-7.55)
+    art.box(at(0,0,-.52),(3.38,6.62,2.13),h,stone)
+    for i in range(8):
+        art.box(at(-1.68,-2.9+i*.83,-.24),(.19,.75,1.87),h,metal)
+    enamel.box(at(0,0,1.61),(3.61,6.89,.19),h,white)
+    approach(markers,at,-1.81,2.76,.19,1.35,10)
+
+    def p(x, depth, height):
+        return at(-1.4*depth + .17*x, 1.27*x + .18*depth, 1.81+1.27*height)
+
+    def round_form(cx,cy,cz,rx,ry,rz):
+        def point(i, j):
+            turn = i*math.tau/12
+            angle = j*math.pi/6 - math.pi/2
+            return p(cx + rx*math.cos(angle)*math.cos(turn),
+                     cy + ry*math.cos(angle)*math.sin(turn),cz + rz*math.sin(angle))
+        for j in range(6):
+            for i in range(12):
+                pts = [point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)]
+                enamel.face(pts,[metal,metal,silver,silver])
+
+    for cx in (-1.35,1.35):
+        def rim(i):
+            t = i * math.tau/32
+            return p(cx+.91*math.cos(t), 0, .94+.91*math.sin(t))
+        for i in range(32):
+            beam(enamel,rim(i),rim(i+1),.103,silver)
+            if i%2==0:
+                beam(enamel,p(cx,0,.94),rim(i),.029,dark)
+        beam(enamel,p(cx,-.09,.94),p(cx,.09,.94),.14,dark)
+    crank, seat, fork = p(-.07,0,.94), p(-.7,0,2.17), p(.93,0,2.18)
+    for a,b in ((p(-1.35,0,.94),seat),(seat,crank),(crank,p(-1.35,0,.94)),(seat,fork),
+                (fork,crank),(fork,p(1.35,0,.94)),(fork,p(.95,0,2.5))):
+        beam(enamel,a,b,.121,metal)
+    beam(enamel,p(.95,-.4,2.48),p(.95,.4,2.48),.097,silver)
+    beam(enamel,p(-.97,0,2.23),p(-.49,0,2.23),.12,dark)
+    hip,shoulder = p(-.71,0,2.47),p(.26,0,3.31)
+    beam(enamel,hip,shoulder,.52,silver)
+    beam(enamel,shoulder,p(.46,0,3.55),.24,metal)
+    round_form(-.71,0,2.45,.27,.26,.23)
+    round_form(.23,0,3.25,.33,.34,.25)
+    round_form(.52,0,3.69,.28,.22,.33)
+    for side in (-1,1):
+        knee = p(.08 if side>0 else -.78,side*.27,1.86 if side>0 else 1.44)
+        pedal = p(-.06+side*.32,side*.27,1.06+.18*side)
+        beam(enamel,hip,knee,.27,silver)
+        beam(enamel,knee,pedal,.18,silver)
+        beam(enamel,crank,pedal,.091,metal)
+        elbow = p(.49,side*.35,2.86)
+        beam(enamel,shoulder,elbow,.18,silver)
+        beam(enamel,elbow,p(.96,side*.35,2.49),.17,silver)
+
+
 def scenery(k):
     art=Painted(k);homes=pictured(k,'SkiApartments');fans=pictured(k,'PassSupporters');herd=pictured(k,'PassLivestock')
     chalk=pictured(k,'PaintedNames');markers=pictured(k,'PassBornes');peaks=pictured(k,'PyreneanPeaks')
-    stone,slate,white,iron,steel,glass,gray,ochre,yellow,grass=map(lin,(0xA7A49D,0x535965,0xE5E4D9,0x576167,0xB7BABC,0x7E919C,0x898983,0xA59B80,0xF4BF44,0x818451))
+    stone, white, gray, yellow = map(lin, (0xb4aba0, 0xf2f0e7, 0x86878a, 0xffcf08))
     k.B['PassEnamel'] = type(k.B['terrain'])('PassEnamel', 'terrain')
     enamel = Painted(k, 'PassEnamel')
     pic_du_midi(k, art, enamel)
-    def panel(m,pts,idx=0,cols=1):
-        u=idx/cols;v=(idx+1)/cols;picture(m,pts,((u+.004,0),(v-.004,0),(v-.004,1),(u+.004,1)))
-    def card(m,at,w,h,i):
-        panel(m,[at(0,v,z) for v,z in ((-w/2,0),(w/2,0),(w/2,h),(-w/2,h))],i,4)
+    la_mongie(k, art, enamel, homes, markers)
+    visitors(k, art, enamel, fans, markers, ground)
+    estive(k, art, enamel, herd, ground)
+    summit_house(k, art, enamel)
+
     for j,d in enumerate(range(-45,10465,9)):
-        at,h=site(k,d)
         for v in (-3.67,0,3.67):
-            n=4.5 if v else 1.65
-            pts=[k.road.pos(d+u,v+w,.022) for u,w in ((-n,-.064),(n,-.064),(n,.064),(-n,.064))];art.face(pts,(white,)*4)
-        if d>1850 and j%3==0:
-            idx=j//3%4;lane=(-1 if j%2 else 1)*1.6
-            pts=[k.road.pos(d+x,lane+v,.032) for x,v in ((-1.9,1.45),(-1.9,-1.45),(1.9,-1.45),(1.9,1.45))]
-            panel(chalk,pts,idx,4)
-        if j%11==0 and d>730:
-            v=-k.rng.uniform(5.9,12);x,y,_=k.road.pos(d,v);r=k.rng.uniform(.32,1.25)
+            n = 4.5 if v else 1.65
+            pts = [k.road.pos(d+u,v+w,.022) for u,w in
+                   ((-n,-.064),(n,-.064),(n,.064),(-n,.064))]
+            art.face(pts,(white,)*4)
+        festival = 2080<d<2280 or 8550<d<8820 or 10080<d<10380
+        if festival or (d>1850 and j%4==0):
+            for sign in (-1,1) if festival else ((-1)**(j//4),):
+                idx = (j+2*sign)%8 if festival else (j//4)%8
+                lane = 1.65*sign
+                lean = .28*math.sin(j*2.2)
+                origin = d + sign*1.38
+                pts = [k.road.pos(origin+x+v*lean,lane+v,.038) for x,v in
+                       ((-1.13,1.4),(-1.13,-1.4),(1.13,-1.4),(1.13,1.4))]
+                tile(chalk,pts,idx,8)
+        if j%11==0 and 730<d<9770 and not festival:
+            v = -k.rng.uniform(7.2,14)
+            x,y,_ = k.road.pos(d,v)
+            r = k.rng.uniform(.32,1.25)
             art.tube((x,y,ground(d,v)-.13),r,r*.54,r*.84,gray,stone,7,cap=stone)
-        if 1800<d<2680 and j%5==0 or 7850<d and j%2==0:
-            for side in (-1,1):
-                v=side*k.rng.uniform(4.3,5.3);at,h=site(k,d,v)
-                card(fans,at,3.65,1.9,(j+side)%4)
-        if 3680<d<4800 and j%3==0:
-            v=k.rng.uniform(5.4,12);x,y,_=k.road.pos(d,v);base=ground(d,v)
-            at,h=site(k,d,v);raised=lambda u,n,z:(at(u,n,z)[0],at(u,n,z)[1],base+z)
-            card(herd,raised,(2.8,2.45,2.53,2.75)[j%4],(1.15,1.62,1.65,1.13)[j%4],j%4)
-        if (d<700 or d>9300) and j%4==0:
-            at,h=site(k,d,4.5);art.box(at(0,0,-.18),(1.28,.56,.73),h,stone)
-    for j,(d,v) in enumerate(((4334,6.1),(4338,6.4),(4340,8.9),(4342,7.4),(4355,7.4),(4362,9))):
-        at,h=site(k,d,v);card(herd,at,(2.4,2.7,2.6,2.5)[j%4],(1.25,1.65,1.78,1.17)[j%4],j%4)
-    for j,d in enumerate(range(-40,670,44)):
-        for side in (-1,1):
-            v=side*(17+j%4);at,h=site(k,d,v);high=6+(j%4)*3.1
-            art.box(at(0,side*4,-1.3),(36,8,high+1.3),h,gray)
-            panel(homes,[at(x,-side*.09,z) for x,z in ((-18,-.4),(18,-.4),(18,high),(-18,high))],j%4,4)
-    for d in range(115,570,96):
-        at,h=site(k,d,-11)
-        art.tube(at(0,0,-.4),.46,.28,9,iron,steel,10)
-        beam(art,at(0,-2.7,8.4),at(0,2.7,8.4),.22,steel)
-        for v in (-2.1,2.1):beam(art,at(0,v,8.55),k.road.pos(d+96,-11+v,8.55),.047,iron)
-    for j,d in enumerate((260,2270,4370,6720,8660,10260)):
-        at,h=site(k,d,-4.55);art.box(at(0,0,-.13),(.4,.63,1.05),h,white);art.box(at(0,0,.91),(.42,.65,.17),h,yellow)
-        idx=0 if j<2 else 1 if j<4 else j-2
-        panel(markers,[at(-.216,v,z) for v,z in ((.305,.08),(-.305,.08),(-.305,1.08),(.305,1.08))],idx,4)
-    def ellipsoid(at,rx,ry,rz,c):
-        for j in range(7):
-            a=-math.pi/2+j*math.pi/7;b=a+math.pi/7
-            for i in range(16):
-                u=i*math.tau/16;v=u+math.tau/16
-                point=lambda t,f:at(rx*math.cos(f)*math.cos(t),ry*math.cos(f)*math.sin(t),rz*math.sin(f))
-                art.face((point(u,a),point(v,a),point(v,b),point(u,b)),(c,)*4)
-    # The summit memorial faces across the pass, with open wheels, spokes and bent limbs.
-    at,h=site(k,10244,-7.1);art.box(at(0,0,-.28),(3.1,6.2,1.28),h,stone)
-    U=lambda u,v,z:at(-v,u,z+1.03)
-    panel(markers,[at(-1.56,v,z) for v,z in ((.99,.07),(-.99,.07),(-.99,1.02),(.99,1.02))],3,4)
-    for cx in (-1.35,1.35):
-        for i in range(30):
-            a=i*math.tau/30;b=(i+1)*math.tau/30
-            A=U(cx+.91*math.cos(a),0,.94+.91*math.sin(a));B=U(cx+.91*math.cos(b),0,.94+.91*math.sin(b))
-            beam(art,A,B,.077,steel)
-            if i%2==0:beam(art,U(cx,0,.94),A,.026,iron)
-    crank=U(-.07,0,.94);seat=U(-.7,0,2.17);head=U(.93,0,2.18)
-    for a,b in ((U(-1.35,0,.94),seat),(seat,crank),(crank,U(-1.35,0,.94)),(seat,head),(head,crank),(head,U(1.35,0,.94)),(head,U(.95,0,2.5))):beam(art,a,b,.092,steel)
-    beam(art,U(.95,-.4,2.48),U(.95,.4,2.48),.097,steel)
-    hip=U(-.71,0,2.47);shoulder=U(.30,0,3.35)
-    beam(art,hip,shoulder,.36,steel)
-    ellipsoid(lambda x,y,z:U(.40+x,y,3.76+z),.28,.25,.33,steel)
-    for side in (-1,1):
-        knee=U(.08 if side>0 else -.73,side*.26,1.86 if side>0 else 1.44)
-        beam(art,hip,knee,.18,steel);beam(art,knee,U(-.06+side*.30,side*.26,1.09),.14,steel)
-        elbow=U(.49,side*.35,2.86);beam(art,shoulder,elbow,.14,steel);beam(art,elbow,U(.96,side*.35,2.49),.12,steel)
+
+    for j,d in [*enumerate(range(400,10400,1000)), (12,4330)]:
+        at,h = site(k,d,-4.72)
+        enamel.box(at(0,0,-.34),(.5,.91,1.75),h,white)
+        enamel.box(at(0,0,1.41),(.53,.93,.26),h,yellow)
+        approach(markers,at,-.273,.45,.16,1.5,j)
+
+    memorial(k, art, enamel, markers)
+
     # One continuous sweep. Blend the ends over the south-facing valley.
     def rim(t, z):
         return 4200 + 11600 * math.cos(t), 400 + 11600 * math.sin(t), z + 1800

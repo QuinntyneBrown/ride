@@ -28,7 +28,10 @@ async function picture(page: Page, frame: Buffer) {
     const pixels = ctx.getImageData(0, 0, 640, 360).data;
     let grass = 0,
       sky = 0,
-      dome = 0;
+      dome = 0,
+      cableCar = 0,
+      fans = 0,
+      gold = 0;
     for (let y = 0; y < 355; y++) {
       for (let x = 0; x < 640; x++) {
         const i = 4 * (640 * y + x);
@@ -37,6 +40,18 @@ async function picture(page: Page, frame: Buffer) {
           b = pixels[i + 2]!;
         if (y > 130 && g > r + 10 && g > b + 18) grass++;
         if (x > 435 && y < 58 && b > r + 31) sky++;
+        if (y < 143 && x > 102 && x < 505 && b > 151 && r < 65 && b > g + 70) cableCar++;
+        if (y < 212 && r > 158 && r > g + 83 && r > b + 95) fans++;
+        if (
+          y > 99 &&
+          y < 276 &&
+          Math.abs(x - 320) > 84 &&
+          r > 175 &&
+          g > 106 &&
+          b + 76 < g &&
+          r > g + 10
+        )
+          gold++;
         // Neutral white over the ridge. The high clouds are blue-tinted.
         if (
           x > 156 &&
@@ -51,7 +66,7 @@ async function picture(page: Page, frame: Buffer) {
           dome++;
       }
     }
-    return { grass, sky, dome };
+    return { grass, sky, dome, cableCar, fans, gold };
   }, frame.toString('base64'));
 }
 
@@ -72,4 +87,23 @@ test('Tourmalet scenery clears the sky and shows summer pasture below Pic du Mid
   await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(8640, 0);
   const turn = await picture(page, await race.chasePreview());
   expect.soft(turn.sky, 'blue sky above the right bank').toBeGreaterThan(3100);
+});
+
+test('Tourmalet roadside scenes show the blue cabin and fans behind yellow barriers', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  const race = await enterCourse(tourmaletCourseMap, 140, { api, bluetooth, page, worldRide });
+  const square = await picture(page, await race.chasePreview());
+  expect.soft(square.cableCar, 'blue cabin above the village').toBeGreaterThan(79);
+  for (const metres of [2170, 8640, 10220]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    const crowd = await picture(page, await race.chasePreview());
+    expect.soft(crowd.fans, 'warm colours in the crowd at ' + metres).toBeGreaterThan(114);
+    if (metres !== 2170)
+      expect.soft(crowd.gold, 'yellow rails beside the lane at ' + metres).toBeGreaterThan(150);
+  }
 });
