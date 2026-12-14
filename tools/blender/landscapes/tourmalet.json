@@ -3,7 +3,6 @@
   "side": "both",
   "models": [
     "meadow",
-    "granite",
-    "chevron"
+    "granite"
   ]
 }

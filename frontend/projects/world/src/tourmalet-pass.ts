@@ -14,14 +14,25 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, normalWorld, positionWorld, smoothstep, texture } from 'three/tsl';
+import {
+  color,
+  mix,
+  normalWorld,
+  positionWorld,
+  smoothstep,
+  texture,
+  uv,
+  vec2,
+  vec3,
+  vertexColor,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 201, 13, 7],
   [2170, 2184, 2.7, 1.6],
   [4320, 4338, -6.8, 1],
-  [6650, 6750, -141, 46],
+  [6650, 6750, -141, 34],
   [8640, 8673, 4.5, 2.4],
   [10220, 10244, 7.1, 2.8],
 ] as const;
@@ -117,19 +128,42 @@ export class TourmaletPass {
     this.devilMap.repeat.x = 0.25;
     const xz = positionWorld.xz;
     const land = new MeshBasicNodeMaterial({ side: DoubleSide });
-    const tuft = texture(grass!, xz.mul(0.127)).rgb;
-    land.colorNode = tuft.mul(normalWorld.y.abs().mul(0.34).add(0.69));
+    // Broad variations break up the repeated grass. Shade steep folds as bare scree.
+    const tuft = texture(grass!, xz.mul(0.123)).rgb;
+    const patches = smoothstep(0.1, 0.43, texture(grass!, xz.mul(0.009)).g);
+    const field = tuft.mul(mix(vec3(0.26, 0.72, 0.4), vec3(0.65, 1.32, 0.65), patches));
+    const slope = normalWorld.y.abs();
+    const rock = tuft.g.mul(vec3(0.79, 0.83, 0.89));
+    land.colorNode = mix(rock, field, smoothstep(0.66, 0.93, slope)).mul(slope.mul(0.63).add(0.4));
+
+    const sky = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
+    const u = uv().x.mul(0.91);
+    const skyline = mix(
+      texture(peaks!, vec2(u.add(0.09), uv().y)).rgb,
+      texture(peaks!, vec2(u.sub(0.82), uv().y)).rgb,
+      smoothstep(0.82, 0.91, u),
+    );
+    sky.colorNode = mix(color(0x2469b5), skyline, smoothstep(0.03, 0.445, uv().y));
+    // Retain the sunlit white of the enameled telescope shells against the clouds.
+    const enamel = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
+    const paint = vertexColor().rgb;
+    const glint = smoothstep(0.57, 0.93, paint.r).mul(normalWorld.x.mul(0.28).add(1.35));
+    enamel.colorNode = paint.mul(glint.add(1));
+    const bedrock = new MeshBasicNodeMaterial({ side: DoubleSide });
+    const ledge = texture(grass!).g.mul(normalWorld.y.abs().mul(0.56).add(0.31));
+    bedrock.colorNode = mix(color(0x1a2431), color(0xb4afa1), smoothstep(0.054, 0.38, ledge));
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
     road.colorNode = mix(
-      color(0x505257),
-      color(0x848487),
-      smoothstep(0.03, 0.48, texture(grass!, xz.mul(0.84)).g),
+      color(0x55595d),
+      color(0x88898b),
+      smoothstep(0.04, 0.54, texture(grass!, xz.mul(0.69)).g),
     );
     this.materials = {
       PassTarmac: road,
       TourmaletPasture: land,
-      PicBedrock: new MeshBasicMaterial({ map: grass, side: DoubleSide, color: 0xa4a3a8 }),
-      PyreneanPeaks: new MeshBasicMaterial({ map: peaks, side: DoubleSide, fog: false }),
+      PicBedrock: bedrock,
+      PassEnamel: enamel,
+      PyreneanPeaks: sky,
       SkiApartments: new MeshBasicMaterial({ map: homes, side: DoubleSide }),
       PassSupporters: new MeshBasicMaterial({ map: fans, side: DoubleSide, alphaTest: 0.48 }),
       PassLivestock: new MeshBasicMaterial({ map: herd, side: DoubleSide, alphaTest: 0.48 }),
@@ -137,8 +171,8 @@ export class TourmaletPass {
       PassBornes: new MeshBasicMaterial({ map: bornes, side: DoubleSide }),
     };
     const runnerGeo = new PlaneGeometry(1.9, 2.48);
-    const uv = runnerGeo.getAttribute('uv');
-    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+    const runnerUv = runnerGeo.getAttribute('uv');
+    for (let i = 0; i < runnerUv.count; i++) runnerUv.setY(i, 1 - runnerUv.getY(i));
     const red = new MeshBasicMaterial({ map: devil, side: DoubleSide, alphaTest: 0.77 });
     const runner = new Mesh(runnerGeo, red);
     runner.position.y = 1.24;
@@ -261,7 +295,7 @@ export class TourmaletPass {
       m.visible = Math.abs(d - metres) < 1500;
       if (m.visible) {
         const p = this.course.place(d, -86 - 12 * i + 22 * Math.sin(t * 0.04 + i), this.point);
-        m.position.set(p.x, p.y - 18 - 2 * i, p.z);
+        m.position.set(p.x, p.y - 7 - 0.85 * i, p.z);
         m.rotation.y = p.heading + 0.65;
       }
     }
