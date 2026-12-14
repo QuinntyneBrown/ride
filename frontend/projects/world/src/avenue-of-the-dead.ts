@@ -1,3 +1,4 @@
+import { valleyAtlas, verges } from './teotihuacan-paint';
 import { aimAtLandmark } from './road-view';
 import type { BufferGeometry, Texture, Vector3 } from 'three/webgpu';
 import {
@@ -21,12 +22,12 @@ import type { Course, CoursePlace } from './course';
 
 // A camera turn eases through each plaza and returns to the ceremonial axis.
 const views = [
-  [140, 169, 17, 2.4],
+  [140, 159, 19, 3.9],
   [4200, 4350, 0, 4],
-  [8480, 8620, 304, 29],
+  [8480, 8542, 151, 16],
   [12780, 12890, -28, 24],
   [17450, 17472, 9, 1.5],
-  [22050, 22275, 0, 18],
+  [22050, 22275, 0, 6],
 ] as const;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
@@ -74,23 +75,33 @@ export class AvenueOfTheDead {
     const [stone, sky, serpent, plants, people, dust, grass] = maps;
     stone!.wrapS = stone!.wrapT = RepeatWrapping;
     dust!.wrapS = dust!.wrapT = grass!.wrapS = grass!.wrapT = RepeatWrapping;
-    const rock = new MeshStandardMaterial({
+    const rock = new MeshBasicMaterial({
       map: stone,
-      emissiveMap: stone,
-      emissive: 0xbbada4,
-      emissiveIntensity: 0.63,
+      vertexColors: true,
       side: DoubleSide,
-      roughness: 1,
     });
+    const symbols = valleyAtlas(serpent!.image as HTMLImageElement);
+    const pads = verges(plants!.image as HTMLImageElement);
+    this.maps.push(symbols, pads);
     this.materials = {
       VolcanicStone: rock,
+      QuetzalFaces: new MeshBasicMaterial({
+        map: symbols,
+        side: DoubleSide,
+        transparent: true,
+        depthWrite: false,
+      }),
       SunPyramid: rock,
       MoonPyramid: rock,
-      AvenueDust: new MeshBasicMaterial({ map: dust, side: DoubleSide }),
-      HighlandGrass: new MeshBasicMaterial({ map: grass, side: DoubleSide }),
-      QuetzalFaces: new MeshBasicMaterial({ map: serpent, side: DoubleSide }),
+      AvenueDust: new MeshBasicMaterial({ map: dust, vertexColors: true, side: DoubleSide }),
+      HighlandGrass: new MeshBasicMaterial({
+        map: grass,
+        color: 0xd5ffe0,
+        vertexColors: true,
+        side: DoubleSide,
+      }),
       AnahuacSky: new MeshBasicMaterial({ map: sky, side: DoubleSide, fog: false }),
-      HighlandPlants: new MeshBasicMaterial({ map: plants, side: DoubleSide, alphaTest: 0.44 }),
+      HighlandPlants: new MeshBasicMaterial({ map: pads, side: DoubleSide, alphaTest: 0.44 }),
       ValleyVisitors: new MeshBasicMaterial({ map: people, side: DoubleSide, alphaTest: 0.44 }),
     };
     const profile = [
@@ -195,10 +206,10 @@ export class AvenueOfTheDead {
     this.climber.visible = Math.abs(metres - 8480) < 400;
     if (this.climber.visible) {
       const step = 9 + 6 * Math.sin(time * 0.1);
-      const p = this.course.place(8620, 191 + step * 0.5, this.point);
+      const p = this.course.place(8542, 28 + step * 0.375, this.point);
       this.climber.position.set(
         p.x,
-        p.y + step * 0.348 + 0.06 * Math.abs(Math.sin(time * 3.1)),
+        p.y + step * (12.6 / 37) + 0.06 * Math.abs(Math.sin(time * 3.1)),
         p.z,
       );
       this.climber.rotation.y = p.heading + 0.88;
