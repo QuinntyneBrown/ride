@@ -6,6 +6,7 @@ import { DoubleSide, Mesh, Raycaster, Texture, TextureLoader, Vector3 } from 'th
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { Course } from './course';
 import { ManxMountain } from './manx-mountain';
+import { mountainCar } from './manx-tram';
 
 const path = 'projects/ride/public/courses/isleofman';
 const course = new Course(JSON.parse(readFileSync(path + '.course.json', 'utf8')));
@@ -163,3 +164,51 @@ it('returns to the lane without a snap as each landmark passes the rider', () =>
       expect.soft((maxTurn * 180) / Math.PI).toBeLessThan(0.72);
     }
   }));
+
+it('places the collector shoes above the clerestory, in contact with the wire', () => {
+  const car = mountainCar();
+  try {
+    const p = car.geometry.getAttribute('position');
+    expect(p.array.every(Number.isFinite)).toBe(true);
+    car.geometry.computeBoundingBox();
+    const bounds = car.geometry.boundingBox!;
+    // The rail head is 6 cm above road level. The 5.45 m contact is 57 mm thick.
+    expect(bounds.min.y).toBeCloseTo(0, 3);
+    expect(Math.abs(bounds.max.y + 0.058 - 5.45)).toBeLessThan(0.029);
+    for (const end of [-1, 1]) {
+      expect(
+        Array.from({ length: p.count }, (_, i) => i).some(
+          (i) => p.getX(i) * end > 3 && p.getY(i) > 4.7 && p.getY(i) < 5.2,
+        ),
+      ).toBe(true);
+    }
+  } finally {
+    car.geometry.dispose();
+    car.material.dispose();
+  }
+});
+
+it('keeps the Victory Café and the shelter off the approach to each platform', () => {
+  const at = course.place(3592);
+  const u = new Vector3(-Math.sin(at.heading), 0.024, -Math.cos(at.heading));
+  const v = new Vector3(-Math.cos(at.heading), 0, Math.sin(at.heading));
+  const direction = v.clone().addScaledVector(u, 0.47).normalize();
+  for (const side of [-1, 1]) {
+    for (const track of [0, 3.6]) {
+      for (const shift of [-1.1, 0, 1.1]) {
+        const start = new Vector3()
+          .copy(at)
+          .addScaledVector(u, (track + shift) * Math.hypot(1, 0.47) + side * 6 * 0.47)
+          .addScaledVector(v, side * 6);
+        start.y += 2.2;
+        const view = new Raycaster(start, direction.clone().multiplyScalar(side), 0, 39);
+        expect
+          .soft(
+            view.intersectObjects(sceneMeshes, false).length,
+            `side ${side}, line ${track} at ${shift}`,
+          )
+          .toBe(0);
+      }
+    }
+  }
+});
