@@ -1321,6 +1321,10 @@ Restore the historical 35-minute GCN workout and its ordinary unlock behaviour i
 Caribana’s fixed skyline and detailed moving foreground guide the distribution of GPU work. The river and near leaves share bounded materials owned by the scene. Keep the summit lettering legible on Low without changing the HUD. Verify six positions through the simulated bike. Compare the opening and busiest summit approach on Low/WebGL2 with nine seconds of warm-up and a moving one-minute sample per section.
 
 The tree atlas and distant Sawatch range use original generated artwork. The native geometry places the trees, boulders, log cabins, guardrail, summit board and two lake surfaces. The summit board has a separately drawn face so its elevation lettering survives tablet scaling. At the overlook the chase camera swings around the cyclist toward the lakes and eases back onto Highway 82.
+#### Aspen shade and the Roaring Fork
+
+Alternate cool shade, scarred white bark and pockets of direct light on the lower road. Place forked trunks and leaf litter between the edge stripe and the taller crowns. Leave the centre open for the rider. The channel on the right needs a break in its tree line so the rider can see stepped rock, downstream foam, a timber crossing and a dark spruce bank. Use a bounded set of drifting leaves and foam patches in the Independence Pass scene, driven by elapsed ride time. Report the height and stream position of actual rendered instances to the existing Low WebGL2 test fixture. Keep all other courses outside this update.
+
 ### Isle of Man Mountain Course · #2141
 
 Trace the existing Isle of Man registry entry into the race catalogue and its lazy native course (ADRs 0021, 0023, 0030, 0034 and 0035). Restore *Full Gas Sprints*, including the three-second video offset. The condensed A18 covers 8.133 km with its stage distances proportional to target cadence and time. The lower lanes climb toward the Bungalow before the descent to Creg-ny-Baa.

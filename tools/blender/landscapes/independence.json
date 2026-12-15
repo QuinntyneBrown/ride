@@ -1,11 +1,12 @@
 {
-  "light": "harvest",
+  "light": "alpine",
   "side": "both",
   "models": [
     "aspen",
     "granite",
     "meadow"
   ],
+  "skip": [[2020, 2440], [5180, 5310]],
   "until": {
     "aspen": 5620
   }

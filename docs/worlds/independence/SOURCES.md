@@ -25,3 +25,7 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Two Village Loop” Route Details (Makuri Islands)](https://zwiftinsider.com/route/two-village-loop/) (g0178) | © Zwift |
 | game-04.jpg | Zwift: [“Elevation Evaluation” Route Details (Watopia)](https://zwiftinsider.com/route/elevation-evaluation/) (g0041) | © Zwift |
 | game-05.jpg | Zwift: [“Zwift Games 2024 Epic” Route Details (Watopia)](https://zwiftinsider.com/route/zwift-games-2024-epic/) (g0193) | © Zwift |
+
+## Aspen shade and the Roaring Fork
+
+[Independence Pass Foundation, Weller and the Yellow Brick Road](https://www.independencepass.org/fall-foliage-2018) informed the openings in the yellow canopy and changes in trunk colour. [US Forest Service, p. 17](https://www.fs.usda.gov/rm/pubs/rmrs_gtr084.pdf#page=17) informed the leaf silhouette. [Leaf motion photographs and trajectories, p. 67](https://dspace02.jaist.ac.jp/dspace/bitstream/10119/10472/10/paper.pdf#page=67) informed the sideways drift. [Lincoln Creek and Ruby Mine report, p. 124](https://pitkincounty.com/DocumentCenter/View/32150/EPA-Lincoln-Creek-Ruby-Mine-Final-Report#page=124) shows the dark footbridge and bank stones. The ride brings details from this valley together in one view. The artwork is original.

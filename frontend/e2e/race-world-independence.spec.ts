@@ -1,5 +1,5 @@
 // L2-2140. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { independenceCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 
@@ -38,3 +38,11 @@ for (const [actor, metres, part] of [
     await expect.poll(() => worldRide.passDetail(part)).not.toBe(held);
   });
 }
+
+test(
+  'Independence Pass Grove follows the ride clock',
+  movingLandmarks(independenceCourseMap, [
+    ['falling aspen leaves', 80, 'leafDrift'],
+    ['foam below the bridge', 2180, 'foamDrift'],
+  ]),
+);
