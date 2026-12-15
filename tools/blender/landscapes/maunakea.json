@@ -1,9 +1,29 @@
 {
-  "light": "dawn",
+  "light": "alpine",
   "side": "both",
   "models": [
-    "basalt",
-    "chevron",
-    "snowrock"
+    "basalt"
+  ],
+  "widths": [
+    16,
+    19
+  ],
+  "skip": [
+    [
+      0,
+      400
+    ],
+    [
+      2020,
+      10970
+    ],
+    [
+      14420,
+      15100
+    ],
+    [
+      21100,
+      26000
+    ]
   ]
 }
