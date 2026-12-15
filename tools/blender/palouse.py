@@ -31,7 +31,11 @@ def road(r,st,length,col,bc):
     b=bc.Builder('PalouseLanes','terrain');b.colours=[]
     for i,p in enumerate(r.s[:-1]):
         d=p['d'];gravel=4910<d<6030
-        stripes=((-4.47,4.47,.01,0xA48D66),(-3.67,3.67,.038,0xAD9A7F),(-2.15,-1.65,.057,0x9F8E79),(1.65,2.15,.057,0x9F8E79)) if gravel else ((-4.44,4.44,.012,0x9A8E72),(-3.65,3.65,.041,0x55575B),(-.16,-.055,.061,0xD9B150),(.055,.16,.061,0xD9B150),(-3.26,-3.15,.061,0xDFDCD0),(3.15,3.26,.061,0xDFDCD0))
+        stripes=((-4.47,4.47,.01,0x896349),(-3.67,3.67,.038,0xAB8156),(-2.15,-1.65,.057,0x906F56),(1.65,2.15,.057,0x906F56)) if gravel else ((-4.44,4.44,.012,0x9A8E72),(-3.65,3.65,.041,0x3F414A),(-.16,-.055,.061,0xF2BE32),(.055,.16,.061,0xF2BE32),(-3.26,-3.15,.061,0xDFDCD0),(3.15,3.26,.061,0xDFDCD0))
+        if gravel:
+            stripes += ((-.39,.39,.06,0xBC945A),(-3.43,-3.22,.059,0x926641),(3.22,3.43,.059,0x926641))
+        else:
+            stripes += ((-3.72,-3.63,.046,0x4B423A),(3.63,3.72,.046,0x4B423A))
         for a,e,z,c in stripes:
             b.quad(r.at(i,a,z),r.at(i+1,a,z),r.at(i+1,e,z),r.at(i,e,z));b.colours.extend([lin(c)]*4)
     b.build(col)
@@ -42,36 +46,516 @@ def swells(d,v):
     return (29*math.sin(d/205+v/128)+22*math.sin(d/356-v/108)+15*math.cos(d/99+v/158)+7*math.sin(d/64-v/88))
 
 
-def height(r,i,v):
-    p=r.s[i];d=p['d'];spread=smooth(3.8,128,abs(v))
-    overlook=smooth(16100,17360,d)*(1-smooth(17790,18400,d))*smooth(4,110,v)
-    return p['z']-.14-97*overlook+(swells(d,v)-swells(d,0)*.52)*spread-16*smooth(10,96,abs(v))+9*smooth(110,510,abs(v))
+def height(r, i, v):
+    d = r.s[i]['d']
+    # Leave a level cross section close to the road and through the farmyards.
+    apron = max(1 - smooth(56, 104, abs(d - yard)) for yard in (2796, 5510, 8290))
+    edge = 18 + 44 * apron
+    spread = smooth(edge, edge + 85, abs(v))
+    overlook = smooth(16100, 17360, d) * (1 - smooth(17790, 18400, d)) * smooth(5, 135, v)
+    relief = swells(d, v) - swells(d, 0) * .42 - 5 + 9 * smooth(110, 510, abs(v))
+    return r.s[i]['z'] - .14 - 92 * overlook + spread * relief
 
 
-def land(r,col,theme,bc):
-    b=bc.Builder('LoessFields','terrain');b.colours=[]
-    offsets=[-2320,-1830,-1430,-1170,-940,-773,-625,-512,-417,-341,-277,-226,-181,-143,-109,-81,-59,-42,-29,-18,-10,-4,0,4,10,18,29,42,59,81,109,143,181,226,277,341,417,512,625,773,940,1170,1430,1830,2320]
-    palette=(0x82943B,0xCDB557,0x9DA23D,0xC89949,0x889A45,0xCBD174,0xA98350,0xDCC076,0x798C4E)
-    def pt(i,v):
-        s=r.s[i];x,y,_=r.at(i,v);f=smooth(12,104,abs(v))
-        return x+(s['x']-x)*f,y+(s['y']+v-y)*f,height(r,i,v)
-    def tint(i,v,c):
-        d=r.s[i]['d'];slope=(swells(d+4,v)-swells(d-4,v))/8;side=(swells(d,v+4)-swells(d,v-4))/8
-        shade=.85+.31*slope-.26*side+.044*math.sin(d/225-v/173)
-        return tuple(min(1,k*shade) for k in lin(c)[:3])+(1,)
-    for i in range(0,len(r.s)-4,4):
-        j=i+4;d=r.s[i]['d']
-        for l,e in zip(offsets,offsets[1:]):
-            loc=((i,l),(j,l),(j,e),(i,e));b.quad(*(pt(n,v) for n,v in loc));# Sample crop colour at shared physical vertices so contour boundaries cross section seams.
-            for n,v in loc:
-                along=r.s[n]['d'];band=(along+87*math.sin(v/117))/260+1.6*math.sin(v/220+along/970)
-                seed=math.floor(band);fraction=band-seed;blend=smooth(.42,.63,fraction)
-                ca=tint(n,v,palette[seed%len(palette)]);cb=tint(n,v,palette[(seed+1)%len(palette)])
-                b.colours.append(tuple(ca[k]+(cb[k]-ca[k])*blend for k in range(3))+(1,))
+def land(r, col, theme, bc):
+    b = bc.Builder('LoessFields', 'terrain')
+    b.colours = []
+    section = (4, 7, 11, 18, 29, 42, 59, 81, 109, 143, 181, 226, 277, 341, 417,
+               512, 625, 773, 940, 1170, 1430, 1830, 2320)
+    offsets = [-v for v in reversed(section)] + [0, *section]
+    palette = (0xCD8028, 0xF9CA61, 0x81A43D, 0xD88C33, 0x557C38, 0xEFB043,
+               0xBE772F, 0xF8D17E, 0x8F9D37)
+    violet = lin(0x514568)
+    gold = lin(0xEDAB3A)
+
+    def point(i, v):
+        s = r.s[i]
+        x, y, _ = r.at(i, v)
+        f = smooth(30, 145, abs(v))
+        return x + (s['x'] - x)*f, y + (s['y'] + v - y)*f, height(r, i, v)
+
+    def colour(i, v):
+        d = r.s[i]['d']
+        if abs(v) <= 7:
+            return lin(0x916232 if abs(v) < 7 else 0xA87929)
+        slope = (swells(d+4, v) - swells(d-4, v))/8
+        side = (swells(d, v+4) - swells(d, v-4))/8
+        shade = smooth(-.38, .43, .7*slope - side + .15*math.sin(d/110 - v/52))
+        # Use the same samples on adjacent quads so boundaries follow long, curved swaths.
+        band = (d + 125*math.sin(v/89))/203 + 1.52*math.sin(v/129 + d/413) + .36
+        seed = math.floor(band)
+        blend = smooth(.33, .51, band - seed)
+        a = lin(palette[seed % len(palette)])
+        b = lin(palette[(seed + 1) % len(palette)])
+        edge = smooth(9, 72, abs(v))
+        return tuple((1-edge)*gold[j] + edge*((a[j] + blend*(b[j]-a[j]))*(.26+.8*shade)
+                      + violet[j]*(1-shade)*.95) for j in range(3)) + (1,)
+
+    def row(i):
+        return [(point(i, v), colour(i, v)) for v in offsets]
+
+    prev = row(0)
+    for i in range(4, len(r.s), 4):
+        current = row(i)
+        for j in range(len(offsets)-1):
+            vertices = prev[j], current[j], current[j+1], prev[j+1]
+            b.quad(*(v[0] for v in vertices))
+            b.colours.extend(v[1] for v in vertices)
+        prev = current
     b.build(col)
-    def sample(x,y):
-        _,i,_=r.tree.find((x,y,0));s=r.s[i];v=(y-s['y'])*math.cos(s['h'])-(x-s['x'])*math.sin(s['h']);return height(r,i,v)
-    return None,sample
+
+    def sample(x, y):
+        _, i, _ = r.tree.find((x,y,0))
+        s = r.s[i]
+        v = (y-s['y'])*math.cos(s['h']) - (x-s['x'])*math.sin(s['h'])
+        return height(r, i, v)
+
+    return None, sample
+
+
+def lettering(art, at, x, y, z, text, size, colour):
+    """Raised signwriter's capitals, left to right on the approach face."""
+    paths = {
+        'A': ['072', '35'], 'C': ['8763012'], 'E': ['8763012', '34'],
+        'F': ['87630', '34'], 'L': ['63012'], 'O': ['678521036'], 'P': ['03678543'],
+        'S': ['876345210'], 'U': ['6301258'], 'X': ['08', '62'],
+    }
+    for i, char in enumerate(text):
+        def pt(index):
+            j = int(index)
+            u = (i-(len(text)-1)*.5)*2.8 + (j%3-1)*.87
+            return at(x, y - size*u, z + (j//3-1)*size*1.55)
+        for path in paths[char]:
+            for a, b in zip(path, path[1:]):
+                beam(art, pt(a), pt(b), size*.39, size*.34, lin(colour))
+
+
+def shade(art,road,d,y,length,width,col,skew=0,level=-.019):
+    """Low light rakes the yard. Follow its grade with a tapered patch."""
+    def edge(j):
+        a = math.tau*j/20
+        t = math.cos(a)*length
+        return road.pos(d+t, y+skew*t+width*math.sin(a),level)
+    center = road.pos(d,y,level)
+    for j in range(20):
+        art.face((center,edge(j),edge(j+1)),(lin(col),)*3)
+
+
+def field_edges(k,art):
+    # Blades rise from the coarse margin near the wheel fence. Keep the bare
+    # gravel apron continuous wherever a road or drive enters a field.
+    sites = ((-14,64), (66,151), (2710,2761), (2794,2840), (5483,5566),
+             (6124,6160), (7690,7745), (10800,10886), (12259,12412), (17539,17670))
+    for a,b in sites:
+        for side in (-1,1):
+            if a==5483 and side<0:
+                continue
+            for d in range(a,b):
+                for clump in range(3):
+                    y = (4.54+clump*.36+k.rng.uniform(.03,.21))*side
+                    at,h = site(k,d+k.rng.random(),y)
+                    tint = k.rng.choice((0xA79036,0xA8852E,0xC29231,0xB79024,0x82712A))
+                    for j in range(4):
+                        u = k.rng.uniform(-.29,.29)
+                        v = k.rng.uniform(-.16,.16)
+                        c = k.rng.uniform(-.22,.08)
+                        height = (.25+.12*clump)*k.rng.uniform(.45,1.17)
+                        art.face((at(u-.036,v,-.22),at(u+.062,v+.04,-.22),at(u+c,v-.05,height)),
+                                 (lin(0x6B5027),lin(tint),lin(0xEAC257)))
+
+    # In the middle distance dark stands grow at field boundaries. Keep the
+    # foreground open at the wheel fence and frame the cut slopes behind it.
+    for start,side,count in ((127,-25,6),(242,36,12),(492,-34,9),(2738,-37,5),(2834,36,15),
+                             (5682,-36,9),(12556,39,9),(17181,-33,6)):
+        for j in range(count):
+            d = start + j*5.6
+            at,h = site(k,d,side+3.8*math.sin(.61*j))
+            tall = k.rng.uniform(3.2,8.8)
+            art.tube(at(0,0,-4.2),.38,.19,tall+3.34,lin(0x39282B),lin(0x665143),7)
+            for l in range(4):
+                x = 2.19*math.sin(2*l+.19*j)
+                y = 1.9*math.cos(l)
+                z = tall - k.rng.uniform(0,2.45)
+                r = k.rng.uniform(1.98,3.55)
+                beam(art,at(0,0,tall-3.64),at(x,y,z-.78),.22,.23,lin(0x524332))
+                art.tube(at(x,y,z-2.42),.68,r,2.42,lin(0x202636),lin(0x3D5528),7)
+                art.tube(at(x,y,z),r,.98,1.55,lin(0x3D5528),lin(0x798338),7,lin(0x96A139))
+
+
+def wheel_fence(k, art):
+    at, h = site(k, 94, 7.6)
+    for side in (-1, 1):
+        y = side*2.12
+        art.box(at(0,y,-.29), (.72,.71,2.94), h, lin(0x82664B))
+        for j in range(8):
+            for b in (-1,1):
+                art.box(at(-.03,y+b*.187,j*.32), (.74,.35,.297), h,
+                        lin((0xC79F6A,0x99775E,0xE5BE88)[(j+b)%3]))
+        art.box(at(0,y,2.64), (.9,.86,.16), h, lin(0xE6CC98))
+    art.box(at(0,0,.56), (.21,3.91,1.99), h, lin(0xF5DEA1))
+    art.box(at(-.12,0,.62), (.12,3.74,1.86), h, lin(0x124369))
+    lettering(art, at, -.235, 0, 1.5, 'PALOUSE', .169, 0xFFF8DC)
+    for j in range(12):
+        a = j*math.tau/12
+        b = (j+1)*math.tau/12
+        for y in (-.8,.8):
+            beam(art, at(-.23,y+.44*math.cos(a),2.08+.135*math.sin(a)),
+                 at(-.23,y+.44*math.cos(b),2.08+.135*math.sin(b)), .034,.039,lin(0xEFB648))
+    for z in (.86,1.91):
+        art.box(at(-.198,0,z), (.04,3.31,.036), h, lin(0xEFB648))
+
+    # One stretch of welded farm wheels, each rim resting on the bottom timber.
+    for d in (74,79,84,89,94,99,104,109):
+        at,h = site(k,d,-4.9)
+        art.box(at(0,0,-.22), (.2,.22,1.74), h, lin(0x744431))
+        art.box(at(0,0,1.52), (.232,.236,.08), h, lin(0xCB9766))
+        if d == 109:
+            continue
+        for z in (.12,1.15):
+            beam(art, at(0,0,z), k.road.pos(d+5,-4.9,z), .13,.115,lin(0x825539))
+        for n in range(3):
+            axle, _ = site(k, d+.87+1.65*n, -4.8)
+            r = (.61,.74,.66,.55)[(d+n)%4]
+            col = lin((0xA24323,0x693726,0x4D3735)[(d+n)%3])
+            def spoke(a):
+                return axle(r*math.cos(a),0,r+.17+r*math.sin(a))
+            parts = 2*(9+n)
+            for j in range(parts):
+                a = j*math.tau/parts
+                beam(art, spoke(a), spoke(a+math.tau/parts), .06,.068,col)
+                if j%2 == 0:
+                    beam(art, axle(0,0,r+.17), spoke(a), .034,.033,col)
+            beam(art,axle(0,-.14,r+.17),axle(0,.14,r+.17),.19,.18,lin(0xCB723F))
+
+
+def wires(k, art, start, end, side):
+    last = []
+    for d in range(start, end, 62):
+        at,h = site(k,d,side*7.5)
+        art.tube(at(0,0,-.37),.133,.085,9,lin(0x422918),lin(0x97683E),8)
+        art.box(at(0,0,8.04),(.12,2.45,.16),h,lin(0x67442D))
+        row = []
+        for i,y in enumerate((-1, 0, 1)):
+            art.tube(at(0,y,8.2),.082,.075,.24,lin(0x234F49),lin(0x519989),7)
+            tip = at(0,y,8.39)
+            if last:
+                old = last[i]
+                prev = old
+                for j in range(1, 9):
+                    t = j/8
+                    p = tuple(old[n]+(tip[n]-old[n])*t - (3.4*t*(1-t) if n==2 else 0)
+                              for n in range(3))
+                    beam(art,prev,p,.023,.023,lin(0x47353A))
+                    prev = p
+            row.append(tip)
+        last = row
+
+
+def granary(art, at, x, y, z, r, ht, steel):
+    """Drum with alternating narrow glints, anchor rings and a folded conical cap."""
+    def ring(j, height, radius=r):
+        a = j*math.tau/24
+        return at(x+radius*math.cos(a), y+radius*math.sin(a), z+height)
+    for j in range(24):
+        angle = j*math.tau/24
+        s = math.sin(angle-1.43)
+        shade = .67+.3*s+.08*(j%2)
+        c = tuple(q*shade for q in lin(0xBFCCD3 if steel else 0xF5E2BC)[:3])+(1,)
+        art.face((ring(j,0),ring(j+1,0),ring(j+1,ht),ring(j,ht)),(c,)*4)
+        top = (0x84949F, 0xAFBBC0, 0x738591)[j%3]
+        art.face((ring(j,ht,r+.18),ring(j+1,ht,r+.18),at(x,y,z+ht+r*.51)),(lin(top),)*3)
+    for i in range(1,int(ht)):
+        if not steel and i % 4:
+            continue
+        art.tube(at(x,y,z+i), r+.033,r+.033,.063,lin(0x434D60),lin(0x8193A2),24)
+    art.tube(at(x,y,z+ht+r*.44),.38,.38,.45,lin(0x637282),lin(0x889CA1),12,lin(0x9FADB2))
+    for side in (-1,1):
+        beam(art,at(x-r-.23,y+side*.29,z+.35),at(x-r-.23,y+side*.29,z+ht+.57),
+             .067,.06,lin(0x4D4450))
+    for j in range(int(ht/.4)):
+        beam(art,at(x-r-.23,y-.29,z+.42+j*.4),at(x-r-.23,y+.29,z+.42+j*.4),
+             .064,.05,lin(0x5B5562))
+
+
+def truck(art, anchor, yaw, colour, slope=0, cross=0):
+    """Open grain bed with a steel frame, hardwood slats and rounded wheel guards."""
+    cs, sn = math.cos(yaw), math.sin(yaw)
+    def at(u,v,w):
+        return (anchor[0]+u*cs-v*sn,anchor[1]+u*sn+v*cs,anchor[2]+w)
+    def box(x,y,z,a,b,c,t):
+        art.box(at(x,y,z), (a,b,c), yaw,lin(t))
+    def disk(x,y,z,r,width,c):
+        def p(t,v):
+            return at(x+r*math.cos(t),y+v,z+r*math.sin(t))
+        for i in range(16):
+            a = i*math.pi/8
+            b = a+math.pi/8
+            art.face((p(a,-width),p(a,width),p(b,width),p(b,-width)),(lin(c),)*4)
+            for j in (-width,width):
+                art.face((p(a,j),p(b,j),at(x,y+j,z)),(lin(c),)*3)
+    box(.08,0,.56,7.16,1.42,.49,0x36313A)
+    box(-1.72,0,.99,1.69,2.34,1.04,colour)
+    box(-1.72,0,1.96,1.53,2.17,.7,0x223D50)
+    box(-1.72,0,2.64,1.81,2.42,.16,colour)
+    box(-2.55,0,1.94,.13,.08,.72,0xD17C37)
+    box(-2.96,0,1.04,1.31,1.55,.85,colour)
+    box(-3.63,0,1.07,.09,1.27,.72,0x282D38)
+    for i in range(6):
+        box(-3.694,0,1.13+.108*i,.066,1.17,.043,0xD4C3A1)
+    box(-3.79,0,.76,.21,2.49,.25,0xB6B3A6)
+    box(1.53,0,1.31,4.85,2.55,.27,0x5A3924)
+    for side in (-1,1):
+        for x in (-2.53,-.92):
+            box(x,side*1.06,2,.13,.13,.71,colour)
+        box(-1.74,side*1.18,1.74,.29,.055,.065,0xDFCEB4)
+        box(-1.58,side*1.14,.82,1.2,.43,.18,0x635753)
+        box(-3.4,side*.99,1.01,.51,.45,.46,colour)
+        box(-3.69,side*.99,1.12,.083,.29,.27,0xFFF2BD)
+        for x in (-2.71,1.65,2.96):
+            y = side*1.11
+            foot = .586+x*slope+y*cross
+            disk(x,y,foot,.59,.21,0x262230)
+            disk(x,y+side*.22,foot,.326,.04,0xBD5028)
+            disk(x,y+side*.275,foot,.144,.03,0xD4A365)
+            if x < 0:
+                for j in range(8):
+                    def guard(a):
+                        return at(x+.74*math.cos(a),y,foot+.74*math.sin(a))
+                    beam(art,guard(j*math.pi/8),guard((j+1)*math.pi/8),.53,.135,lin(colour))
+        for i in range(6):
+            shade = (0xB36636,0xCD874B,0x935232)[i%3]
+            box(1.54,side*1.24,1.57+.209*i,4.84,.09,.191,shade)
+            box(1.54+side*2.38,0,1.57+.209*i,.093,2.39,.191,shade)
+        for i in range(6):
+            box(-.82+i*.95,side*1.335,1.35,.099,.126,1.55,0x65504C)
+
+
+def wind_pump(k, art):
+    # The 18-blade wheel, crank and sliding rod are fixed to this head in PalouseHarvest.
+    at, h = site(k, 2788, 8.1)
+    iron = lin(0x495367)
+    for a in (-1,1):
+        for b in (-1,1):
+            def post(j, side=1):
+                span = 1.08-.147*j
+                return at(span*a, span*b*side, -.32+j*1.32)
+            beam(art, post(0), post(6), .12,.12,iron)
+            for j in range(6):
+                beam(art, post(j), post(j+1,-1), .064,.063,iron)
+                if b > 0:
+                    beam(art, post(j), post(j,-1), .075,.082,iron)
+                if a > 0:
+                    width = 2.16-.294*j
+                    start = post(j)
+                    end = (start[0]-width*math.cos(h), start[1]-width*math.sin(h), start[2])
+                    beam(art, start, end, .08,.08,iron)
+                    top = post(j+1)
+                    tip = (top[0]-(width-.294)*math.cos(h),top[1]-(width-.294)*math.sin(h),top[2])
+                    beam(art, start, tip, .056,.057,iron)
+    art.box(at(0,0,7.18), (1.35,1.35,.1),h,lin(0x70544B))
+    art.box(at(0,0,7.59), (.43,.45,.94),h,lin(0x59677B))
+    beam(art,at(-.71,0,8.34),at(.59,0,8.34),.21,.21,iron)
+    beam(art,at(.17,0,8.34),at(2.9,-1.85,8.67),.094,.091,iron)
+    art.face((at(1.81,-1.1,8.12),at(3.35,-2.07,7.95),at(3.35,-2.07,9.43),at(1.81,-1.1,8.75)),
+             (lin(0xB74525),)*4)
+    art.tube(at(-.863,0,-.39),.21,.21,1.61,iron,iron,9,iron)
+    beam(art,at(-.86,0,.73),at(-1.91,0,.73),.13,.13,lin(0x69788A))
+    art.tube(at(-2.49,0,-.46),1.31,1.31,1.04,iron,lin(0xCFDADE),18,lin(0x3F7280))
+    art.tube(at(-2.49,0,.54),1.34,1.34,.075,iron,lin(0x667282),18)
+
+
+def dairy(k, art):
+    # Yard and drive are continuous with the shoulder on this 5.5% ascent.
+    road = k.road
+    for d in range(2756, 2828, 4):
+        width = 4.42 if 2772 <= d < 2780 else 6.1
+        for a, b, c in ((width,12.8,0xBF9563),(12.8,28.7,0xBD8953),(28.7,39,0x927740)):
+            art.face((road.pos(d,a,-.055),road.pos(d+4,a,-.055),road.pos(d+4,b,-.055),
+                      road.pos(d,b,-.055)),(lin(c),)*4)
+    for d, side in ((2771,-1),(2779,1)):
+        for i in range(4):
+            at, h = site(k,d+side*i*3.1,6.36)
+            art.box(at(0,0,-.28),(.18,.16,1.56),h,lin(0x5A3825))
+            if i == 3:
+                continue
+            for z in (.34,.99):
+                beam(art,at(0,0,z),road.pos(d+side*(i+1)*3.1,6.36,z),.11,.11,lin(0xBB8247))
+
+    at, h = site(k,2792,20.8)
+    def box(x,y,z,a,b,c,t):
+        art.box(at(x,y,z),(a,b,c),h,lin(t))
+    cream, claret, red = 0xFFF2CC,0x76222C,0xD42A22
+    box(0,0,-1.2,19.2,13.6,1.82,0x695550)
+    box(0,0,-.56,19,13.5,5.63,red)
+    # A high round-arched roof. Curved ribs overhang the gable on either side.
+    profile = [(-7.05,4.53),(-6.51,6.52),(-5.62,8.37),(-4.2,9.84),(-2.34,11.18),(0,12)]
+    profile.extend([(-y,z) for y,z in reversed(profile[:-1])])
+    for j, ((a,z),(b,w)) in enumerate(zip(profile,profile[1:])):
+        c = lin((0x384353,0x3B4759,0x475366,0x546577,0x68788C,
+                 0x8F9DAB,0xBEC6C0,0xABBABB,0x9DA8B0,0x8D98A2)[j])
+        art.face((at(-10,a,z),at(10,a,z),at(10,b,w),at(-10,b,w)),(c,)*4)
+        for x in (-9.53,9.53):
+            art.face((at(x,a,4.37),at(x,a,z),at(x,b,w),at(x,b,4.37)),(lin(red),)*4)
+            beam(art,at(x*1.05,a,z),at(x*1.05,b,w),.22,.255,lin(cream))
+        for i in range(-8,9,2):
+            beam(art,at(i,a,z+.045),at(i,b,w+.045),.055,.077,lin(0x354757))
+    for y in (-6.65,6.65):
+        box(0,y,4.23,19.65,.34,.23,cream)
+        for i in range(-9,10):
+            box(i,y*1.02,-.33,.089,.14,4.67,0x9C2627)
+            if i%3 == 0:
+                box(i,y*1.035,1.62,1.28,.105,1.52,cream)
+                box(i,y*1.045,1.73,1.07,.076,1.28,0x223445)
+                box(i,y*1.055,1.72,.082,.085,1.32,cream)
+    for x in (-5.85,5.85):
+        box(x,0,11.43,1.68,1.58,1.72,cream)
+        box(x,0,12.07,1.71,1.61,.85,0x334151)
+        for i in range(3):
+            box(x,0,12.13+i*.27,1.79,1.69,.063,cream)
+        art.roof(at(x,0,13.13),1.62,1.56,.76,h,lin(0x4B5865))
+    for i in range(-10,11):
+        y = i*.622
+        top = max(4.7,min(w for b,w in profile if abs(b) <= abs(y)+.92))
+        box(-9.586,y,4.46,.15,.064,top-4.5,0xBD2F29)
+    for y in (-6.58,6.58):
+        box(-9.59,y,-.52,.19,.22,5,cream)
+    box(-9.76,0,5.43,.21,13.37,.22,cream)
+    box(-9.63,0,-.5,.23,6.52,5.92,claret)
+    for side in (-1,1):
+        y = side*1.62
+        box(-9.78,y,-.52,.17,3.11,5.7,0xA61F21)
+        for end in (-1,1):
+            box(-9.91,y+end*1.54,-.5,.114,.143,5.78,cream)
+            beam(art,at(-9.92,y-1.48*end,-.29),at(-9.92,y+1.48*end,5.13),.13,.16,lin(cream))
+        box(-9.94,y,5.12,.12,3.16,.16,cream)
+    for y,z in ((-4.87,1.67),(4.87,1.67),(0,7.16)):
+        box(-9.71,y,z,.18,1.79,2.1,cream)
+        box(-9.83,y,z+.13,.15,1.53,1.82,0x1E3544)
+        box(-9.94,y,z+.1,.09,.112,1.89,cream)
+        box(-9.94,y,z+1.01,.09,1.59,.1,cream)
+    granary(art, at, -7.4,12.03,-1.36,3.24,15.3,True)
+    shade(art,road,2790,25,13.8,12.5,0x755243,.084)
+    shade(art,road,2788,9.24,4.1,2.36,0x74503A,.21)
+    shade(art,road,2775.5,22.47,4.78,2.56,0x523936,-.426,.009)
+    truck(art,road.pos(2776,22.05,-.042),h-.652,0xDB5519,.042,-.024)
+    wind_pump(k,art)
+
+    at,h = site(k,2809,-21)
+    box(0,0,-.8,12,8,6.91,0xFBDEAE)
+    art.roof(at(0,0,6.08),12.7,8.45,3.71,h,lin(0x3E4659))
+    box(0,0,3.09,12.17,8.19,.18,0x8C7848)
+    for x in range(-5,6,2):
+        for z in (1,4):
+            box(x,4.07,z,1.21,.24,1.44,0x2D4A59)
+    for y in (-2.59,0,2.59):
+        box(-6.13,y,3.83,.23,1.16,1.62,0x2D4A59)
+        box(-6.94,y,-.33,.14,.14,3.28,0xFBEDCB)
+    box(-7.11,0,2.87,2.7,8.52,.29,0x626275)
+    box(-6.09,0,-.09,.23,1.5,2.59,0x735437)
+    box(3,2.27,7.16,.81,.81,2.98,0x74443A)
+    # The porch faces the drive. The roadside elevation catches the setting sun.
+    for j in range(24):
+        z = j*.232
+        box(0,4.031,z,12,.06,.033,0xD1B696)
+        box(-6.028,0,z,.054,8,.035,0xD1B696)
+    for x in range(-5,6,2):
+        for z in (1,4):
+            box(x,4.218,z,.064,.051,1.43,0xF9E4B7)
+            box(x,4.221,z+.81,1.25,.067,.069,0xF4CB9B)
+            box(x,4.227,z,1.42,.31,.115,0xE2CBAC)
+            for side in (-1,1):
+                box(x+side*.75,4.17,z+.12,.23,.12,1.32,0x527063)
+    box(-7.33,0,-.63,2.72,8.28,1.17,0xC5A677)
+    for j in range(4):
+        box(-8.79-j*.28,0,-.72,.381,2.49,1.21-j*.16,0xB79979)
+    for side in (-1,1):
+        box(-6.19,side*2.51,.92,.21,1.43,1.54,0x2B3F4F)
+        for y in (1.1,2.13,3.77):
+            box(-8.46,side*y,.51,.143,.146,2.44,0xEFF0D3)
+        box(-8.41,side*2.52,1.42,.18,2.92,.13,0xF5E9C1)
+        for j in range(8):
+            box(-8.39,side*(1.18+j*.37),.49,.066,.064,.93,0xEFDCC2)
+    shade(art,road,2808,-22,10.2,9.24,0x795539,.28)
+    for side in (-1,1):
+        y = -13+side
+        for j in range(9):
+            d = 2794+j*2.63
+            art.tube(road.pos(d,y,-.35),.071,.068,1.46,lin(0x957247),lin(0xF5DFAF),6)
+            if j:
+                for z in (.41,.84):
+                    beam(art,road.pos(d-2.63,y,z),road.pos(d,y,z),.1,.12,lin(0xDFCAA2))
+        for j in range(13):
+            p = road.pos(2795+j*1.62,y+.37*math.sin(1.45*j),-.38)
+            art.tube(p,.91,.77,1+.45*math.sin(j*.32),lin(0x534B21),lin(0x6A823D),7,lin(0x829341))
+    at,h = site(k,2771,-5.48)
+    box(0,0,-.25,.13,.135,1.32,0x574233)
+    box(0,0,1.07,.42,.64,.29,0x537788)
+    box(0,0,1.36,.291,.64,.084,0x8FA7AF)
+    box(-.24,0,1.26,.046,.036,.36,0xD43D29)
+    box(-.24,-.073,1.57,.052,.165,.11,0xFA4121)
+
+
+
+def country(k, art, flora, clouds):
+    field_edges(k,art)
+    wheel_fence(k,art)
+    dairy(k,art)
+    for a,b,side in ((-65,410,1),(858,1520,-1),(2365,3010,-1),(3700,4150,1),
+                     (4890,5840,1),(6430,7230,1),(8819,9510,-1),(10300,11110,1),
+                     (12170,12620,-1),(13490,14740,1),(15500,16420,-1)):
+        wires(k,art,a,b,side)
+
+    def crop(at, yaw, index, width, tall):
+        x = width*.5*math.cos(yaw)
+        y = width*.5*math.sin(yaw)
+        a = index/3+.001
+        b = (index+1)/3-.001
+        picture(flora,(at(-x,-y),at(x,y),at(x,y,tall),at(-x,-y,tall)),
+                ((a,0),(b,0),(b,1),(a,1)))
+
+    def patch(d, side, start, end, count, height, variant):
+        for j in range(count):
+            y = side*k.rng.uniform(start,end)
+            at,h = site(k,d+k.rng.uniform(-3.2,3.2),y)
+            top = height*k.rng.uniform(.75,1.32)
+            crop(lambda a,b,c=0: at(a,b,c-.26),h+k.rng.uniform(.45,2.61),variant,top*1.58,top)
+
+    # Repeating windrows keep the close verge continuous. Different field edges emerge at the bends.
+    for d in range(-62,18250,8):
+        if 2742 < d < 2820 or 5435 < d < 5569 or 8070 < d < 8440 or 17570 < d < 17713:
+            continue
+        for side in (-1,1):
+            if 64 <= d <= 252 or 12245 <= d <= 12440:
+                patch(d,side,6.64,15,44,1.18,0)
+                patch(d,side,5.39,8,12,.94,0)
+            else:
+                grain = int((d+side*183)/422)%2
+                patch(d,side,5.8,10.7,5,1.13 if grain else 1.36,grain)
+    for d in range(2726,2832,4):
+        patch(d,-1,5.43,12.25,24,1.01,1)
+        if d < 2764 or d > 2798:
+            patch(d,1,5.45,6.25,4,.91,0)
+
+    # Poplar windbreaks mark changes of parcel and give the houses a scale.
+    for start,side,count in ((225,-16,6),(1322,17,5),(2769,40,11),(2791,-29,8),
+                             (3810,-17,3),(5972,17,6),(6950,-16,7),(8281,48,13),
+                             (9421,17,6),(11750,-17,8),(12972,-17,9),(14798,17,6),(15702,-16,3)):
+        for j in range(count):
+            d = start+j*5.7
+            at,h = site(k,d,side+k.rng.uniform(-.5,.5))
+            tall = k.rng.uniform(11.9,18.2)
+            for angle in (.33,1.8):
+                crop(lambda a,b,c=0: at(a,b,c-.42),h+angle,2,tall*.41,tall)
+            art.tube(at(0,0,-.56),.31,.17,4.82,lin(0x332625),lin(0x654F31),6)
+
+    # Broken banks of cumulus catch the low sun. Their bases stay above the nearby crests.
+    for d in range(307, 18219, 421):
+        y = k.rng.choice((-1,1))*k.rng.uniform(22,275)
+        at,h = site(k,d,y)
+        z = k.rng.uniform(59,109)
+        w = k.rng.uniform(142,294)
+        picture(clouds,(at(0,w*.5,z),at(0,-w*.5,z),at(0,-w*.5,z+w*.29),
+                        at(0,w*.5,z+w*.29)),UV)
 
 
 def scenery(k):
@@ -104,10 +588,10 @@ def scenery(k):
         at,h=grounded(d+21,v+9);cylinder(at,h,3.4,11.4,0xAAA69A)
         for i in range(7):
             tree,_=grounded(d-17+i*7,v+19);stripe(flora,tree,.58,2,3,4.1,12+i%3);stripe(flora,tree,2.1,2,3,4.1,12+i%3)
-    for d,v in ((2810,26),(6980,-76),(14830,52)):barn(d,v)
-    for d in range(-60,18280,13):
-        for side in (-1,1):
-            at,_=grounded(d+k.rng.uniform(-4,4),side*k.rng.uniform(4.9,12.9));j=int(d/442+(side+1))%2;stripe(flora,at,.62 if side>0 else 2.27,j,3,2.8+k.rng.random(),.75+k.rng.random()*.38)
+    country(k,art,flora,clouds)
+    for d,v in ((525,-31),(1692,33),(3350,31),(4108,-33),(6371,26),(6980,-41),
+                (9746,-31),(11832,-33),(14280,34),(14830,32),(16133,-35)):
+        barn(d,v)
     at,h=grounded(5519,-13.4);stripe(machines,at,.66,0,2,8.4,3.76)
     at,h=grounded(5533,-16.7);stripe(machines,at,.85,1,2,6.8,2.95)
     # Steel grain bins share a concrete headhouse and covered transfer gallery at the rail siding.
@@ -142,8 +626,6 @@ def scenery(k):
             for j in range(5):
                 a=i/36;b=j/5;uv=((a,b),(a+1/36,b),(a+1/36,b+.2),(a,b+.2))
                 picture(mesh,tuple(pt(u,q) for u,q in uv),uv)
-    for d,v,w in ((420,855,365),(3210,-901,515),(7900,1300,630),(11432,-985,554),(16400,990,601)):
-        at,h=site(k,d,v);picture(clouds,(at(-w*.5,-85,132),at(w*.5,85,132),at(w*.5,85,261),at(-w*.5,-85,261)),UV)
     return {'efforts':0}
 
-THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':3.65,'land':{'mid':0xA6A45D},'sky':[0xF1DFB7,0xDDDCCB,0xA9C9D8,0x89B4D1,0x649CC5],'haze':0xD2C6A8,'light':[0xFFDEA4,2.25],'fill':[0xD3E1EA,0xC3A876],'sun_radius':9,'sun_altitude':.28,'sun_azimuth':-1.12}
+THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':3.65,'land':{'mid':0xA6A45D},'sky':[0xFBD7A0,0xFAC694,0x9AC7D9,0x649ED1,0x3D74B5],'haze':0xEFCFAB,'light':[0xFFF0CC,2.17],'fill':[0xD3DDFF,0xF3C891],'sun_radius':9,'sun_altitude':.28,'sun_azimuth':-1.12}

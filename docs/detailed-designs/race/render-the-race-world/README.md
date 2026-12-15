@@ -1991,14 +1991,20 @@ Map Select and Race Setup load the historical class into the authored-course ren
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Wheat-hill road, 0.08 km | Real 01, 07 and 13. Games 02 and 04. | A narrow striped country road crests between fresh barley and ripe wheat. The next two folds overlap against a broad afternoon sky. |
-| Red barn hollow, 2.76 km | Real 02, 05 and 10. Games 01 and 04. | A red gambrel barn with white doors sits below the road with a farm silo, gravel apron and a line of tall poplars. |
+| Wheat-hill road, 0.08 km | Real 01, 03, 07 and 13. Games 02 and 04. | Wheat heads bend above the gravel verge near a blue Palouse sign. A meadowlark perches by the wheel fence. Gold and green fields sweep into long violet shadows beyond the crest. |
+| Red barn hollow, 2.76 km | Real 02, 05, 10 and 13. Games 01 and 04. | A red barn with a curved roof and white cross doors faces the gravel drive. A silver wind pump turns beside the stock tank. Across the yard, a grain truck waits by the silo and a poplar windbreak. |
 | Harvest turn, 5.48 km | Real 03, 09 and 12. Games 01–03. | The gravel section runs beside a weathered hillside combine with a cutting reel. An old grain truck waits at the edge of the stubble. |
 | Colfax grain siding, 8.25 km | Real 02, 07, 12 and 13. Games 03 and 04. | White grain elevators tower over the low country buildings. A rail siding, loading spout and grain hoppers distinguish the elevator from the farm silo. |
 | Steptoe Butte, 12.32 km | Real 01, 06 and 15. Games 02 and 05. | A single steep rounded butte rises above the softer loess ridges. The road skirts its base between contour-ploughed fields. |
 | Golden-hour overlook, 17.62 km | Real 03–04, 06, 11 and 14. Games 01, 03 and 05. | The last crest reveals green lentils, yellow barley and brown stubble in curved strips across the folds. Sunlit shoulders alternate with long blue-brown shadows. |
 
 Give farmstead and railroad buildings separate silhouettes. Alternate crop colours across broad plots and run the finer harvest lines along their contours. Bake relief and long field shadows into vertex colours. Use the ride clock for near-field wheat, the reel and grain hoppers. Bound the active actors by distance and release their shared geometry and textures on exit. Compare submitted frames at the opening and grain siding with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/palouse/SOURCES.md.
+
+### Wheat and wind
+
+At the first crest, leave the middle of the view open between a small blue roadside sign and a fence of iron wheels. The nearby post carries a yellow-breasted meadowlark with a dark chevron. Its singing motion is visible in the lifted head and bill. Keep crop roots in the soil as a gust travels along the verge. The hills have separate bands of cut straw and standing grain. Warm light picks out the shoulders of each fold and cooler shade follows the troughs.
+
+Frame the drive from the road with the barn gable on one side and the pump tower on the other. Show the curved roofline, sliding doors, twin vents and the ribs on the adjacent silo in relief. The pump turns as one assembly on the tower head. A crank drives the vertical rod toward the water tank. Both the bird and pump follow the ride clock, including pause, resume and reduced motion. Keep the chase view close enough to see them and ease the turn back toward the road before passing them.
 
 ## San Fermín, Pamplona (#2186)
 
