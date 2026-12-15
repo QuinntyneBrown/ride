@@ -5376,9 +5376,10 @@ export class CourseRenderer implements WorldRenderer {
         Math.exp(-Math.pow((metres - centre) / width, 4));
       shoulder = 4.1 * glance(5650, 100) - 4.3 * glance(9320, 110) + 2.2 * glance(17905, 54);
     }
+    // Ease back before the steep return turns the lake behind the camera.
     const overlook =
-      this.divide && !reducedMotion && metres > 11780 && metres < 12380
-        ? Math.sin(((metres - 11780) * Math.PI) / 600) ** 2
+      this.divide && !reducedMotion && metres > 11972 && metres < 12132
+        ? Math.sin(((metres - 11972) * Math.PI) / 160) ** 2
         : 0;
     const summit =
       this.divide && metres > 15020 && metres < 15279
