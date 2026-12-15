@@ -1475,14 +1475,18 @@ Map Select opens the class-backed solo race. GCN Training’s Cobbled Mayhem has
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Kluisbergen approach, 0.08 km | Real 09, 14–15 and games 03–05 | Furrows and clipped hedges mark gently sloping fields around a brick farm gateway. Bare trees line the next bend. |
-| Foot of the Kwaremont, 12.84 km | Real 03–05, 11–12, 15 and games 01 and 05 | The lane changes from tarmac to crowned, damp setts. The smooth strips narrow beside the muddy verges. |
-| Village square, 13.56 km | Real 01–02, 10, 14 and games 01 and 03 | Two-storey brick and rendered cafés face the narrow riding line. Rider names cross the cobbles below a kilometre banner. |
-| Beer tents, 14.12 km | Real 06–08, 13 and games 01–02 | White VIP marquees rise in tiers above temporary boardwalks, with speaker stacks, serving counters and spectators several rows deep. |
-| Upper drag, 14.65 km | Real 03–06, 11–13 and games 02, 04–05 | Yellow lion flags mix with club banners above the metal rails. Fans lean over the edge of the wet cobbles. |
-| Melden and Kluisbergen fields, 15.28 km | Real 07–09, 14–15 and games 03–05 | The crowds thin at the end of the cobbles, revealing muddy field edges, clipped hedges and the village roofs under low April cloud. |
+| Kluisbergen approach, 0.08 km | Real 09, 14–15 and games 03–05 | A tractor sits outside a low brick farm gateway. Pollarded willows, furrows and clipped hedges divide the pastures. |
+| Foot of the Kwaremont, 12.84 km | Real 03–05, 11–12, 15 and games 01 and 05 | Damp, crowned setts climb past a cut bank. Smooth gutters, puddles and muddy verges follow the bend. |
+| Village square, 13.56 km | Real 01–02, 10, 14 and games 01 and 03 | Painted rider names lead between cafés to the white church, stone tower and pollarded lindens of Kwaremontplein. |
+| Beer tents, 14.12 km | Real 06–08, 13 and games 01–02 | White and glazed marquees step up the slope. Fans watch from decks above the bars and speaker stacks beside a course screen. |
+| Upper drag, 14.65 km | Real 03–06, 11–13 and games 02, 04–05 | Fans lift handmade signs and wave yellow lion flags behind the rails. Club colours hang above the damp stones. |
+| Melden and Kluisbergen fields, 15.28 km | Real 07–09, 14–15 and games 03–05 | Past the barriers, a roadside café and the cycling panels frame a view over spring fields, farm roofs and muddy hedges. |
 
 The reference photographs distinguish the deep temporary VIP structures in real 07–08 from the permanent village façades in real 02 and 10. The gate in real 14 belongs to a Kluisbergen farm. Use original lettering and race banners. Adapt Caribana’s close animated participants, middle-distance structures and stable far skyline to the fans, village and fields. Instance animated figures and flags, batch buildings and barriers, and release course-owned textures and geometry at race exit. Rider feedback search found only #2151.
+
+Follow the bend by aiming down the road from the moving rider. A fixed target can pull the camera across the rail once the rider passes it. Ease the sideways look in and out and account for the steep pitch around the square. Leave the chase view straight in reduced motion.
+
+Shape the gutters and damp verges along the existing centre line. Group farm wings around a gateway. Open a gap in the village to show the bell tower and lindens. Step the hospitality decks up the climb and keep the profile display clear of the road. Use the [rider view study](../../../worlds/kwaremont/SOURCES.md#rider-view-study) to distinguish the village from the temporary structures and from the roadside panels beyond the crest.
 
 ## Kyoto Hanami (#2152)
 
