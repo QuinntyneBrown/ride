@@ -40,7 +40,7 @@ for (const [actor, metres, part] of [
 }
 
 test(
-  'Independence Pass Grove follows the ride clock',
+  'Independence Pass grove follows the ride clock',
   movingLandmarks(independenceCourseMap, [
     ['falling aspen leaves', 80, 'leafDrift'],
     ['foam below the bridge', 2180, 'foamDrift'],
@@ -48,9 +48,17 @@ test(
 );
 
 test(
-  'Independence Pass Town follows the ride clock',
+  'Independence Pass ghost town follows the ride clock',
   movingLandmarks(independenceCourseMap, [
     ['raven over the mining meadow', 5210, 'ravenWing'],
     ['windblown grass at the rail', 8730, 'bentGrass'],
+  ]),
+);
+
+test(
+  'Independence Pass summit follows the ride clock',
+  movingLandmarks(independenceCourseMap, [
+    ['sunlit Twin Lakes', 12080, 'lakeGlint'],
+    ['reeds at the summit tarn', 15140, 'tarnReed'],
   ]),
 );

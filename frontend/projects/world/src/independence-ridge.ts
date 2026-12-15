@@ -123,7 +123,7 @@ function raven() {
 }
 
 /** One clump of curved blades. Its tips bend more than its roots. */
-function tussocks(course: Course) {
+function tussocks(course: Course, shoreline = false) {
   const points: number[] = [];
   const tones: number[] = [];
   const colour = new Color();
@@ -175,16 +175,21 @@ function tussocks(course: Course) {
   const grass = new InstancedMesh(
     geometry,
     new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }),
-    204,
+    shoreline ? 108 : 204,
   );
   const at = new Object3D();
   for (let i = 0; i < grass.count; i++) {
-    const site = course.place(
-      8680 + 0.78 * i + 0.12 * Math.sin(i),
-      (i % 3 === 1 ? -1 : 1) * (4.46 + 0.28 * Math.sin(i * 1.6)),
-    );
+    const site = shoreline
+      ? course.place(
+          15142 + 0.47 * i + 0.23 * Math.sin(i),
+          i % 5 === 1 ? -4.61 : 5.17 + 0.48 * Math.sin(i * 2.38),
+        )
+      : course.place(
+          8680 + 0.78 * i + 0.12 * Math.sin(i),
+          (i % 3 === 1 ? -1 : 1) * (4.46 + 0.28 * Math.sin(i * 1.6)),
+        );
     at.position.set(site.x, site.y - 0.153, site.z);
-    at.rotation.y = i * 1.715;
+    at.rotation.y = 0.51 * Math.sin(i * 1.715);
     at.scale.setScalar(1.06 + 0.39 * Math.cos(i * 0.88));
     at.updateMatrix();
     grass.setMatrixAt(i, at.matrix);
@@ -209,18 +214,22 @@ function tussocks(course: Course) {
 export function ridgeMotion(course: Course, root: Group) {
   const { bird, flap } = raven();
   const { grass, bend } = tussocks(course);
+  const shore = tussocks(course, true);
   const site = course.place(0);
   let ravenWing: number | null = null;
   let bentGrass: number | null = null;
-  root.add(bird, grass);
+  let tarnReed: number | null = null;
+  root.add(bird, grass, shore.grass);
   return {
     update(seconds: number, metres: number) {
       bird.visible = metres > 4960 && metres < 5250;
+      shore.grass.visible = metres > 14870;
+      tarnReed = shore.grass.visible ? shore.bend(seconds * 0.77) : null;
       grass.visible = metres > 8410 && metres < 8860;
       if (bird.visible) {
         const angle = (seconds * Math.PI) / 3.75;
         const turn = angle + 0.41;
-        const p = course.place(5220 + 5.3 * Math.sin(turn), 4.5 - 6.7 * Math.cos(turn), site);
+        const p = course.place(5220 + 5.3 * Math.sin(turn), 5.46 - 6.7 * Math.cos(turn), site);
         bird.position.set(p.x, p.y + 4.82 + 0.49 * Math.sin(angle + 0.4), p.z);
         bird.rotation.set(
           0.056 * Math.sin(angle),
@@ -233,14 +242,15 @@ export function ridgeMotion(course: Course, root: Group) {
       bentGrass = grass.visible ? bend(seconds) : null;
     },
     report() {
-      return { ravenWing, bentGrass };
+      return { ravenWing, bentGrass, tarnReed };
     },
     dispose() {
-      for (const item of [bird, grass]) {
+      for (const item of [bird, grass, shore.grass]) {
         item.geometry.dispose();
         item.material.dispose();
       }
       grass.dispose();
+      shore.grass.dispose();
     },
   };
 }

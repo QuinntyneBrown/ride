@@ -106,16 +106,18 @@ def land(r, col, theme, bc):
             # The right-hand cut lies inside the bend. Keep the uphill return visible over it.
             turn = smooth(8560, 8700, p["d"]) * (1 - smooth(8900, 9050, p["d"]))
             z -= turn * smooth(4.73, 24, dist) * (min(30, 5 + dist * 0.34))
+        if p["d"] > 15020 and side < -5:
+            z -= smooth(5, 9, dist) * smooth(15020, 15068, p["d"]) * max(0, z - 3682)
         # The headwall below the eastern overlook opens to both lakes. Keep the other traverses on their beds.
         dx, dy = x - lookout[0], y - lookout[1]
         along = dx * east[0] + dy * east[1]
         across = dx * north[0] + dy * north[1]
         if -120 < along < 2400:
             # A broad glacial bowl joins the shoulders gradually, including the outside of the bend.
-            width = 170 + max(0, along) * 0.67
+            width = 260 + max(0, along) * 1.07
             basin = 1 - smooth(width * 0.60, width * 1.45, abs(across - along * 0.21))
             taper = smooth(-120, 50, along) * (1 - smooth(1900, 2400, along))
-            level = lookout[2] - 4.5 - min(143, max(0, along) * 0.39)
+            level = lookout[2] - 8.5 - min(94, max(0, along) * 0.61)
             z += basin * taper * smooth(5, 44, dist) * (min(z, level) - z)
         return z
 

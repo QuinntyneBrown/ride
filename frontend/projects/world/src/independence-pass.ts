@@ -30,31 +30,60 @@ function summitSign(): CanvasTexture {
   canvas.width = 960;
   canvas.height = 630;
   const g = canvas.getContext('2d')!;
-  g.fillStyle = '#533927';
+  const enamel = g.createLinearGradient(40, 0, 820, 490);
+  enamel.addColorStop(0, '#674631');
+  enamel.addColorStop(0.41, '#432719');
+  enamel.addColorStop(1, '#281c13');
+  // The historical board widens into two raised wings above a shallow notch.
   g.beginPath();
-  g.moveTo(16, 36);
-  g.quadraticCurveTo(420, 106, 939, 8);
-  g.lineTo(878, 425);
-  g.quadraticCurveTo(453, 374, 72, 431);
+  g.moveTo(10, 54);
+  g.quadraticCurveTo(1, 13, 43, 23);
+  g.lineTo(480, 108);
+  g.lineTo(917, 23);
+  g.quadraticCurveTo(959, 13, 950, 54);
+  g.lineTo(800, 595);
+  g.quadraticCurveTo(797, 613, 777, 609);
+  g.lineTo(480, 552);
+  g.lineTo(183, 609);
+  g.quadraticCurveTo(163, 613, 160, 595);
   g.closePath();
+  g.fillStyle = enamel;
   g.fill();
-  g.fillStyle = '#ddd9c3';
-  g.beginPath();
-  g.moveTo(73, 431);
-  g.quadraticCurveTo(480, 381, 878, 426);
-  g.lineTo(843, 598);
-  g.quadraticCurveTo(445, 538, 98, 600);
-  g.closePath();
-  g.fill();
+  g.lineWidth = 8;
+  g.strokeStyle = '#261e17';
+  g.stroke();
+  g.clip();
+  const ivory = g.createLinearGradient(110, 360, 963, 571);
+  ivory.addColorStop(0, '#e4dccc');
+  ivory.addColorStop(0.54, '#fff8dc');
+  ivory.addColorStop(1, '#c6bd9c');
+  g.fillStyle = ivory;
+  g.fillRect(0, 358, 960, 270);
   g.textAlign = 'center';
-  g.fillStyle = '#f3ecd2';
-  g.font = 'bold 67px sans-serif';
-  g.fillText('INDEPENDENCE PASS', 480, 234, 825);
-  g.font = '52px sans-serif';
-  g.fillText('Elevation 12,095 feet', 480, 333, 730);
-  g.fillStyle = '#352e28';
-  g.font = 'bold 50px sans-serif';
-  g.fillText('CONTINENTAL DIVIDE', 473, 513, 705);
+  // Tall lettering and a fine shadow stay legible across both graphics tiers.
+  g.save();
+  g.scale(1, 1.21);
+  g.fillStyle = '#fff9df';
+  g.font = 'bold 77px sans-serif';
+  g.fillText('INDEPENDENCE  PASS', 480, 183, 792);
+  g.font = 'bold 51px sans-serif';
+  g.fillText('Elevation  12,095  feet', 480, 265, 647);
+  g.fillStyle = '#2a1d15';
+  g.font = 'bold 68px sans-serif';
+  g.fillText('CONTINENTAL DIVIDE', 480, 393, 659);
+  g.restore();
+  for (const x of [255, 705]) {
+    for (const y of [105, 382, 539]) {
+      g.fillStyle = '#38261c';
+      g.beginPath();
+      g.arc(x, y, 8.2, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#bcada1';
+      g.beginPath();
+      g.arc(x - 1, y - 2, 4.5, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
   map.flipY = false;
@@ -137,7 +166,15 @@ export async function independencePass(course: Course) {
   const snow = new MeshBasicNodeMaterial({ side: DoubleSide });
   snow.colorNode = mix(vertexColor().rgb, vec3(0.7, 0.8, 0.87), grain.mul(0.045).add(0.09));
   const lake = new MeshBasicNodeMaterial({ side: DoubleSide });
-  lake.colorNode = vertexColor().rgb.mul(waves.mul(0.04).add(1));
+  const glint = uniform(0);
+  // Broad ripples across the distant basins and a finer glint on the shallow tarn.
+  const ripple = sin(
+    positionWorld.x.mul(0.089).add(positionWorld.z.mul(0.028)).sub(clock.mul(0.57)),
+  );
+  const flicker = waves.mul(eddy).add(glint.mul(0.17)).max(0).pow(6);
+  lake.colorNode = vertexColor()
+    .rgb.mul(ripple.mul(0.16).add(1))
+    .add(vec3(0.73, 0.91, 0.98).mul(flicker.mul(0.52)));
   return {
     root,
     materials: {
@@ -156,6 +193,7 @@ export async function independencePass(course: Course) {
       station = metres;
       valley.update(seconds, metres);
       ridge.update(seconds, metres);
+      glint.value = Math.sin(seconds * 2.1);
       clock.value = seconds;
       wind.value = Math.sin(seconds * 1.11);
     },
@@ -163,6 +201,7 @@ export async function independencePass(course: Course) {
       return {
         ...valley.report(station),
         ...ridge.report(),
+        lakeGlint: groups['TwinLakes'] && station > 11600 && station < 12260 ? glint.value : null,
         leafSway: groups['AspenGrove'] ? wind.value : null,
         riverPhase: groups['RoaringFork'] ? clock.value : null,
       };

@@ -62,7 +62,9 @@ def forest(k, trees):
                     continue
                 z = k.height_at(x, y) - 0.35
                 h = rng.uniform(10, 21) if spruce else rng.uniform(8.4, 15)
-                w = min(h * (0.32 if spruce else 0.36), k.road.tree.find((x, y, 0))[2] - 2.3)
+                # Keep even the transparent edge of each crossed plate outside both white lines
+                # at full wind deflection, including inside a returning arm of the hairpin.
+                w = min(h * (0.32 if spruce else 0.36), k.road.tree.find((x, y, 0))[2] - 4.16)
                 u = 0.5 if spruce else 0
                 a = k.s[i]["h"] + rng.uniform(-0.42, 0.42)
                 for angle in (a + 0.4, a + 1.93):
@@ -737,6 +739,287 @@ def road_cut(k, logs, trees, art):
             spray(trees, (x, y, z - 0.22), rng.uniform(0.38, 0.86), rng.uniform(0.39, 0.84), 0x916744)
 
 
+def twin_lakes(k, lake, stone):
+    # Coordinates in the fixed tangent frame of the lookout. Each waterline is planar,
+    # with separate shore faces outside it so the upper basin reads past the nearer spit.
+    origin = Vector(k.road.pos(12080))
+    theta = k.s[k.road.index(12080)]["h"]
+    ahead = Vector((math.cos(theta), math.sin(theta), 0))
+    left = Vector((-ahead.y, ahead.x, 0))
+    up = Vector((0, 0, 1))
+    rng = random.Random(12080)
+
+    def pine(c, h):
+        for i in range(4):
+
+            def corner(j, c=c, h=h):
+                a = j * math.pi * 0.5
+                return c + (ahead * math.cos(a) + left * math.sin(a)) * 0.241 * h
+
+            stone.face((corner(i), corner(i + 1), c + up * h), [0x24443A, 0x2F5643, 0x486046, 0x16352F][i])
+
+    for advance, side, long, wide, depth in ((339, 211, 127, 120, 59), (734, 184, 222, 202, 49)):
+        centre = origin + ahead * advance + left * side - up * depth
+        rows = []
+        for j in range(69):
+            a = j * math.tau / 68
+            r = 1 + 0.071 * math.sin(3 * a) + 0.11 * math.cos(5 * a)
+            arm = (ahead * math.cos(a) * long + left * math.sin(a) * wide) * r
+            hill = (0.54 + 0.47 * math.sin(a * 4.0)) * 6
+            rim = [
+                centre + arm * factor + up * height
+                for factor, height in (
+                    (0.55, 0),
+                    (0.943, 0),
+                    (1, 0),
+                    (1.038, 1),
+                    (1.063, 2),
+                    (1.14, 2 + hill),
+                    (1.39, -85),
+                )
+            ]
+            rows.append(rim)
+            if j % 5 != 1:
+                for _ in range(3):
+                    base = rim[4] + ahead * rng.uniform(-2, 2) + left * rng.uniform(-2, 2) - up * 0.51
+                    pine(base, rng.uniform(4.6, 12.2))
+        for a, b in pairwise(rows):
+            lake.face((centre, a[0], b[0]), 0x0B4D85 if side < 200 else 0x125C84)
+            for j, tone in enumerate((0x176894, 0x298A9E, 0xB99155, 0xB7A34A, 0x425333, 0x344B35)):
+                part = lake if j < 2 else stone
+                part.face((a[j], a[j + 1], b[j + 1], b[j]), tone)
+    # Cold, dark isthmus between the two bodies of water.
+    last = None
+    for q in range(-80, 430, 7):
+        p = origin + ahead * (495 + 14 * math.sin(q * 0.028)) + left * q - up * (52 + 5 * math.sin(0.051 * q))
+        row = [p - ahead * 31 - up * 67, p - ahead * 14, p + ahead * 12 + up * 2, p + ahead * 31 - up * 67]
+        if last:
+            for i, tone in enumerate((0x37482A, 0x8B763A, 0x364333)):
+                stone.face((last[i], row[i], row[i + 1], last[i + 1]), tone)
+        last = row
+        pine(p + ahead * 7, rng.uniform(5, 14))
+        if q % 5:
+            pine(p - ahead * 6 + left * rng.uniform(-4, 4), rng.uniform(4, 11))
+    # Lichen and sun-bleached seed heads below the rock outcrop at the turn.
+    for n in range(64):
+        s = 12080 + n * 0.67
+        x, y, z = k.road.pos(s, -rng.uniform(5.7, 8.1))
+        if n % 2:
+            size = rng.uniform(0.65, 1.33)
+            boulder(stone, (x, y, z - 0.82), size, size * 1.16, rng.choice((0x766862, 0x7C6F62, 0xA39980)), n)
+        x, y, z = k.road.pos(s, -rng.uniform(4.19, 5.3))
+        for _ in range(7):
+            w = rng.uniform(-0.21, 0.21)
+            stem = Vector((x + w * 0.37, y + w, z - 0.217))
+            head = stem + up * rng.uniform(0.28, 0.77) + left * w + ahead * 0.1
+            stone.face(
+                (stem - left * 0.024, head, stem + left * 0.024),
+                rng.choice((0xA48C43, 0x9B7435, 0xD39A47, 0x654632)),
+            )
+
+
+def touring_bike(k, logs):
+    # A touring bike leans towards the lower timber rail. Dimensions are in metres.
+    origin = Vector(k.road.pos(15149.1, -4.88, -0.063))
+    grade = (k.road.pos(15151)[2] - k.road.pos(15147)[2]) * 0.25
+    yaw = k.s[k.road.index(15149)]["h"] + 0.57
+    forward = Vector((math.cos(yaw), math.sin(yaw), 0))
+    normal = Vector((-forward.y, forward.x, 0))
+    up = Vector((0, 0, 1)) - normal * 0.12
+
+    def pt(a, h, side=0):
+        return origin + forward * a + up * h + normal * side + Vector((0, 0, grade * a * math.cos(0.57)))
+
+    def tube(a, b, r=0.044, c=0x187B7E):
+        beam(logs, pt(*a), pt(*b), r, c, 6)
+
+    for x in (-0.531, 0.531):
+        hub = pt(x, 0.334)
+        last = None
+        for q in range(29):
+            angle = q * math.tau / 28
+            outer = pt(x + 0.334 * math.cos(angle), 0.334 + 0.334 * math.sin(angle))
+            if last is not None:
+                beam(logs, last, outer, 0.041, 0x211E1F, 5)
+            if q % 2 == 0:
+                beam(logs, hub, outer, 0.006, 0xDDD9D1, 3)
+            last = outer
+        tube((x, 0.334, -0.068), (x, 0.334, 0.068), 0.047, 0x4A4F4E)
+    bb = (-0.054, 0.292)
+    seat = (-0.238, 0.833)
+    front = (0.357, 0.839)
+    for a, b in (
+        (bb, seat),
+        (bb, front),
+        (seat, front),
+        (front, (0.531, 0.334)),
+        ((-0.531, 0.334), bb),
+        ((-0.531, 0.334), seat),
+    ):
+        tube(a, b, 0.042, 0x1EC4B6)
+    tube((-0.23, 0.812), (-0.273, 0.949), 0.034, 0x15222A)
+    tube((-0.387, 0.949), (-0.142, 0.962), 0.075, 0x25211E)
+    tube((0.348, 0.807), (0.317, 0.959), 0.035, 0x233235)
+    tube((0.317, 0.959), (0.461, 0.958), 0.032, 0x233235)
+    tube((0.461, 0.958, -0.209), (0.461, 0.958, 0.209), 0.038, 0x21211F)
+    for side in (-1, 1):
+        tube((0.461, 0.958, side * 0.201), (0.505, 0.907, side * 0.201), 0.036, 0x25211E)
+        tube((0.505, 0.907, side * 0.201), (0.432, 0.82, side * 0.201), 0.035, 0x25211E)
+        tube((-0.737, 0.689, side * 0.059), (-0.341, 0.689, side * 0.059), 0.033, 0x23272B)
+        tube((-0.737, 0.689, side * 0.059), (-0.531, 0.334, side * 0.059), 0.024, 0x23272B)
+        # Paired burnt-orange panniers with folded lids and contrasting webbing.
+        for x, z, w, h, tone in (
+            (-0.541, 0.512, 0.302, 0.30, 0xB34519),
+            (-0.541, 0.641, 0.338, 0.078, 0xF19523),
+            (-0.57, 0.509, 0.043, 0.313, 0x3C291D),
+        ):
+            offset = side * (0.205 if w < 0.05 else 0.20 if z > 0.6 else 0.18)
+            logs.face(
+                (
+                    pt(x - w * 0.5, z - h * 0.5, offset),
+                    pt(x + w * 0.5, z - h * 0.5, offset),
+                    pt(x + w * 0.5, z + h * 0.5, offset),
+                    pt(x - w * 0.5, z + h * 0.5, offset),
+                ),
+                tone,
+            )
+    tube((-0.09, 0.326, -0.11), (0, 0.225, 0.11), 0.025, 0x252727)
+
+
+def summit(k, logs, sign, lake, snow, art):
+    rng = random.Random(15140)
+    d = 15153.4
+    yaw = k.s[k.road.index(d)]["h"]
+    # The gravel turnout continues to the crest and slopes towards the tarn.
+    floor = k.road.pos(15140)[2] - 1.1
+    last = None
+
+    def shore(s):
+        size = 1.6 * math.sin(s * 0.32) + 0.9 * math.cos(s * 0.49)
+        bank = 2.8 * math.cos(s * 0.117) + 2.1 * math.sin(s * 0.19)
+        return size + 11.5, bank + 51.2
+
+    for s in range(15066, 15270, 3):
+        near, far = shore(s)
+        h = 4.9 + 1.07 * math.sin(s * 0.112) + 0.51 * math.cos(s * 0.245)
+        crest = far + 26.5 + 7.5 * math.sin(s * 0.105)
+        edge = max(0, min(1, max(15125 - s, s - 15246) / 20))
+        rise = k.road.pos(s)[2] - floor
+        brim = edge * (rise - 0.45)
+        specs = (
+            (3.61, rise - 0.078),
+            (5.6, rise - 0.078),
+            (7.4, rise - 0.078),
+            (near, brim),
+            (near + 4, brim),
+            (far - 5, brim),
+            (far, brim),
+            (far + 1.65, brim + 0.49),
+            (far + 9, brim + 0.81 + h * 0.092),
+            (crest, brim + h),
+            (crest + 22, brim - 2),
+            (crest + 45, brim - 41),
+        )
+        row = [(*k.road.pos(s, -lane)[:2], floor + height) for lane, height in specs]
+        if last:
+            for j, tone in enumerate(
+                (
+                    0x89745B,
+                    0x918166,
+                    0x9C792B,
+                    0x517779,
+                    0x2E6679,
+                    0x366675,
+                    0xBD9461,
+                    0x856629,
+                    0x776247,
+                    0x634E2D,
+                    0x50432D,
+                )
+            ):
+                part = lake if 3 <= j <= 5 and 15129 <= s <= 15246 else logs
+                if 3 <= j <= 5 and part is logs:
+                    tone = 0x897638
+                bank_tone = shade(tone, rng.uniform(0.9, 1.09))
+                part.face((last[j], row[j], row[j + 1], last[j + 1]), tone if part is lake else bank_tone)
+        last = row
+    for s in range(15129, 15243, 2):
+        near, far = shore(s)
+        for off in (near + 0.36, far + 0.35):
+            x, y, _ = k.road.pos(s, -off)
+            size = rng.uniform(0.23, 1.63 if off > 30 else 0.71)
+            boulder(logs, (x, y, floor), size, size * 0.71, rng.choice((0x908072, 0x6D625A, 0x635345)), s)
+    # Small remnants in hollows above the north shoulder.
+    for start in (15083, 15128, 15152, 15187):
+        last = None
+        for n in range(13):
+            s = start + n * 1.67
+            t = math.sin(math.pi * n / 12)
+            h = 0.64 + t * (0.95 + rng.random() * 0.4)
+            q = 8.6 + rng.uniform(-0.42, 0.57) - 1.2 * t
+            row = [
+                k.road.pos(s, off, z)
+                for off, z in (
+                    (q - 2.4, -2.3),
+                    (q - 1.11, h * 0.48 - 1.13),
+                    (q, h * 0.72 - 0.84),
+                    (q + 2, h - 0.81),
+                    (q + 4.9, h - 0.98),
+                    (q + 8, -2.34),
+                )
+            ]
+            if last:
+                for j, tone in enumerate((0x726859, 0x747570, 0xABC2C8, 0xE5E5DD, 0xCFDADE)):
+                    snow.face((last[j], row[j], row[j + 1], last[j + 1]), shade(tone, rng.uniform(0.91, 1.05)))
+            last = row
+    for n in range(62):
+        s = 15085 + n * 2.2 + rng.uniform(-0.41, 0.47)
+        off = rng.uniform(5.5, 9.5)
+        x, y, z = k.road.pos(s, off)
+        size = min(off - 4.53, rng.uniform(0.26, 1.95))
+        boulder(logs, (x, y, z - 0.58), size, size * 0.77, rng.choice((0x908072, 0x6D645A, 0x57493D)), n)
+    # The bicycle and the foot of the board darken the gravel underneath.
+    for st, half, centre, w in ((15149.1, 1.1, 4.88, 0.24), (d, 0.56, 5.48, 1.48)):
+        for n in range(14):
+
+            def patch(m, st=st, half=half, centre=centre, w=w):
+                a = math.tau * m / 14
+                return k.road.pos(
+                    st + half * math.cos(a),
+                    -centre + (half * 0.56 if half > 1 else 0) * math.cos(a) + w * math.sin(a),
+                    -0.058,
+                )
+
+            logs.face((k.road.pos(st, -centre, -0.058), patch(n), patch(n + 1)), 0x69533C)
+    # Rough split rails at the viewing point. The opening between them frames the sign.
+    for start, count in ((15140, 5), (15159, 11)):
+        for n in range(count):
+            station = start + n * 2.44
+            art.box(k.road.pos(station, -5.64, -0.37), (0.17, 0.19, 1.55), yaw, lin(0x734A32))
+            if n:
+                for h in (0.38, 0.84):
+                    beam(
+                        logs,
+                        k.road.pos(station - 2.53, -5.64, h),
+                        k.road.pos(station + 0.11, -5.64, h),
+                        0.114,
+                        0x704329,
+                        5,
+                    )
+    for offset in (-5.29, -7.63):
+        art.box(k.road.pos(d, offset, -0.36), (0.208, 0.225, 3.92), yaw, lin(0x835631))
+    for j in range(11):
+        stone = k.road.pos(d + rng.uniform(-0.46, 0.46), -4.48 - 0.391 * j, -0.14)
+        boulder(
+            logs, stone, 0.44, 0.47 + rng.uniform(0.03, 0.33), rng.choice((0x625141, 0x73685D, 0x8E8570)), j
+        )
+    points = [
+        k.road.pos(d - 0.151, off, h) for off, h in ((-4.05, 1.02), (-8.87, 1.02), (-8.87, 4.32), (-4.05, 4.32))
+    ]
+    sign.face(points, 0xFFFFFF, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    touring_bike(k, logs)
+
+
 def alpine(k, stone, snow, lake, art):
     rng = random.Random(12095)
     for j in range(180):
@@ -767,20 +1050,7 @@ def alpine(k, stone, snow, lake, art):
                 for q, c in enumerate((0xC7D1D0, 0xE8ECE4, 0xDFE6E0, 0xDCE3DC)):
                     snow.face((last[q], profile[q], profile[q + 1], last[q + 1]), c)
             last = profile
-    # Only the water and low shore sit below the eastern overlook. Both lake basins have a fixed elevation.
-    origin = k.road.pos(12080)
-    angle = k.s[k.road.index(12080)]["h"]
-    for advance, side, length, width in ((460, 94, 150, 100), (985, 338, 225, 130)):
-        cx = origin[0] + advance * math.cos(angle) - side * math.sin(angle)
-        cy = origin[1] + advance * math.sin(angle) + side * math.cos(angle)
-        z = origin[2] - 116
-        points = []
-        for j in range(57):
-            a = j * math.tau / 56
-            r = 1 + 0.13 * math.sin(3 * a) + 0.09 * math.cos(5 * a)
-            points.append((cx + r * length * math.cos(a), cy + r * width * math.sin(a), z))
-        for l, r in pairwise(points):
-            lake.face(((cx, cy, z), l, r), 0x416E89)
+    twin_lakes(k, lake, stone)
     # A fixed ring of original mountain relief stays outside all six road traverses.
     skyline = Batch(k, "SawatchSkyline")
     cx = (max(p["x"] for p in k.s) + min(p["x"] for p in k.s)) / 2
@@ -821,12 +1091,4 @@ def landmarks(k, art):
     bend_sign(k, logs, art)
     road_cut(k, logs, trees, art)
     alpine(k, stone, snow, lakes, art)
-    # The sign faces the approach, upright on two timber posts at the geographic crest.
-    d = 15169
-    for offset in (-3.9, -6.85):
-        x, y, z = k.road.pos(d, offset)
-        art.box((x, y, z - 0.32), (0.22, 0.25, 3.25), k.s[k.road.index(d)]["h"], lin(0x75634D))
-    points = [
-        k.road.pos(d - 0.19, off, h) for off, h in ((-3.40, 1.06), (-7.34, 1.06), (-7.34, 3.65), (-3.40, 3.65))
-    ]
-    sign.face(points, 0xFFFFFF, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    summit(k, logs, sign, lakes, snow, art)
