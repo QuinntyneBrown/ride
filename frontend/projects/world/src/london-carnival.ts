@@ -3,6 +3,12 @@ import {
   BoxGeometry,
   BufferAttribute,
   CircleGeometry,
+  Color,
+  DataTexture,
+  DynamicDrawUsage,
+  InstancedMesh,
+  LinearFilter,
+  Object3D,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -27,8 +33,8 @@ const stops = [
   [1040, -3.69, 1.95, 0.165],
   [2130, -5.57, 2.61, 0.41],
   [3090, 1.27, 1.67, 1.18],
-  [4370, -2.9, 2.79, 0.42],
-  [5610, -5.56, 2.03, 0.28],
+  [4370, -1.8, 2.44, 0.27],
+  [5610, -6.37, 1.89, 0.29],
 ] as const;
 
 function joint(parent: Group, x: number, y: number, z: number) {
@@ -53,6 +59,29 @@ function plume() {
   geometry.computeVertexNormals();
   return geometry;
 }
+
+// A soft, ragged edge lets the layers thin out in the rising column without
+// adding an image request or a render pass.
+function smokeTexture() {
+  const size = 64;
+  const pixels = new Uint8Array(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const x = (((i % size) + 0.5) * 2) / size - 1;
+    const y = ((Math.floor(i / size) + 0.5) * 2) / size - 1;
+    const angle = Math.atan2(y, x);
+    const wave = 0.068 * Math.sin(5 * angle) + 0.041 * Math.cos(9 * angle);
+    const alpha = Math.max(0, 1 - Math.hypot(x, y) / (0.872 + wave));
+    const gaps =
+      0.732 + 0.17 * Math.sin(15 * y + Math.sin(x * 11)) + 0.09 * Math.cos(9 * x - 7 * y);
+    pixels[i * 4] = pixels[i * 4 + 1] = pixels[i * 4 + 2] = 255;
+    pixels[i * 4 + 3] = Math.floor(255 * alpha * gaps);
+  }
+  const map = new DataTexture(pixels, size, size);
+  map.magFilter = map.minFilter = LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
 export class LondonCarnival {
   readonly root = new Group();
   readonly materials = {
@@ -100,13 +129,27 @@ export class LondonCarnival {
   private readonly lowerLegs: Group[] = [];
   private readonly sleeves: Group[] = [];
 
+  private readonly paper = new PlaneGeometry(0.096, 0.148);
+  private readonly paperDye = new MeshBasicMaterial({ side: DoubleSide });
+  private readonly confetti = new InstancedMesh(this.paper, this.paperDye, 294);
+  private readonly scrap = new Object3D();
+  private readonly paperFall = new Group();
+  private readonly kitchen = new Group();
+  private readonly cookArm = joint(this.kitchen, -1.024, 1.169, 0.154);
+  private readonly tongs = joint(this.cookArm, 0.322, -0.012, 0);
+  private readonly steam = smokeTexture();
+  private readonly wisp = new PlaneGeometry(1, 1);
   private readonly vapour = new MeshBasicMaterial({
-    color: 0xc3b9a7,
+    color: 0xfff6e2,
+    map: this.steam,
+    side: DoubleSide,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.53,
     depthWrite: false,
   });
   private readonly shown = {
+    confettiFall: null as number | null,
+    tongLift: null as number | null,
     selectorCue: null as number | null,
     flagFold: null as number | null,
     plumeTilt: null as number | null,
@@ -627,6 +670,108 @@ export class LondonCarnival {
     this.panPlayer(-0.323, -1.599, -0.648, 0x5c2c23, true);
     this.batch(body);
   }
+  private streetKitchens() {
+    const grill = this.kitchen,
+      skin = 0x804630,
+      navy = 0x242339,
+      ivory = 0xfff5d7,
+      red = 0xd83727,
+      steel = 0xdee8ef;
+    this.stand(grill, 5613.8, -5.09);
+    grill.rotateY(Math.PI / 2 - 1.07);
+    const cook = joint(grill, -1.248, 0, 0.024);
+    cook.rotation.y = 0.832;
+    this.shadow(cook, 0, 0, 0.378, 0.263);
+    this.shadow(grill, 0, 0, 0.97, 0.473);
+    for (const s of [-1, 1]) {
+      this.part(cook, this.sphere, navy, s * 0.133, 0.52, 0, 0.118, 0.497, 0.113);
+      this.part(cook, this.sphere, navy, s * 0.133, 0.084, 0.043, 0.097, 0.083, 0.158);
+    }
+    this.part(cook, this.sphere, ivory, 0, 1.143, 0, 0.257, 0.41, 0.182);
+    this.part(cook, this.cube, navy, 0, 0.882, 0.144, 0.428, 0.047, 0.086);
+    this.part(cook, this.cube, navy, 0, 0.861, 0.169, 0.413, 0.503, 0.04);
+    this.part(cook, this.cube, navy, 0, 1.246, 0.181, 0.285, 0.388, 0.031);
+    this.part(cook, this.cube, red, 0, 1.269, 0.207, 0.271, 0.063, 0.018);
+    this.part(cook, this.wheel, red, 0, 1.47, 0, 0.16, 0.081, 0.148);
+    this.face(cook, 1.681, skin);
+    this.part(cook, this.wheel, navy, 0, 1.799, -0.022, 0.178, 0.13, 0.171);
+    this.part(cook, this.sphere, navy, 0, 1.754, 0.144, 0.148, 0.014, 0.172);
+    this.part(cook, this.sphere, ivory, -0.207, 1.321, 0.039, 0.106, 0.155, 0.114);
+    this.part(cook, this.sphere, skin, -0.244, 1.148, 0.082, 0.073, 0.179, 0.071).rotation.x =
+      -0.22;
+    this.part(cook, this.sphere, skin, -0.179, 1.085, 0.173, 0.074, 0.138, 0.068).rotation.z =
+      -0.75;
+    this.part(cook, this.sphere, skin, -0.081, 1.147, 0.208, 0.075, 0.066, 0.075);
+    this.part(grill, this.sphere, ivory, -1.073, 1.351, 0.043, 0.115, 0.143, 0.13);
+    this.part(grill, this.sphere, skin, -1.059, 1.255, 0.119, 0.085, 0.149, 0.083).rotation.x =
+      -0.336;
+    this.part(this.cookArm, this.sphere, skin, 0.123, 0, 0, 0.186, 0.071, 0.078);
+    this.part(this.cookArm, this.sphere, navy, 0.287, 0, 0, 0.117, 0.078, 0.073);
+    for (const handle of [this.cookArm, this.tongs]) {
+      const x = handle === this.cookArm ? 0.322 : 0;
+      this.part(handle, this.cube, steel, x + 0.171, 0, 0, 0.359, 0.022, 0.026);
+      this.part(handle, this.sphere, steel, x + 0.373, 0, 0, 0.062, 0.025, 0.031);
+    }
+    this.batch(grill);
+    grill.add(this.smoke);
+    for (let i = 0; i < 15; i++) this.smoke.add(new Mesh(this.wisp, this.vapour));
+  }
+
+  private rigConfetti() {
+    const tones = [0xf13871, 0xffc21e, 0x15979a, 0xff6848, 0x9637ec, 0xfffbce];
+    this.stand(this.paperFall, 4375.4, 0);
+    this.paperFall.add(this.confetti);
+    this.confetti.instanceMatrix.setUsage(DynamicDrawUsage);
+    this.confetti.frustumCulled = false;
+    const dye = new Color();
+    for (let j = 0; j < this.confetti.count; j++)
+      this.confetti.setColorAt(j, dye.setHex(tones[(j + Math.floor(j / 7)) % tones.length]!));
+  }
+
+  private flutter(time: number) {
+    // Stagger release, tumble and drift. Leave the central lane clear at
+    // eye level. Shrink each piece at release and on landing.
+    const paper = this.scrap;
+    for (let i = 0; i < this.confetti.count; i++) {
+      const seed = i * 0.618033989;
+      const p = (seed + time * (0.214 + 0.012 * (i % 9))) % 1;
+      const gust = 6.283 * p + 13 * seed;
+      const side = i % 2 === 0 ? -1 : 1;
+      const offset = 2.79 + ((i * 7) % 41) * 0.086 + 0.632 * Math.sin(gust);
+      paper.position.set(
+        side * offset,
+        5.94 - 5.833 * p * (0.83 + 0.17 * p),
+        -0.1 + Math.cos(gust) * 0.424 + (((i * 13) % 37) - 18) * 0.187,
+      );
+      paper.rotation.set(p * 12 + seed, gust * 0.73, p * 11 - i);
+      paper.scale.setScalar((0.67 + 0.09 * (i % 7)) * Math.min(1, 13 * p, 24 * (1 - p)));
+      paper.updateMatrix();
+      this.confetti.setMatrixAt(i, paper.matrix);
+    }
+    this.confetti.instanceMatrix.needsUpdate = true;
+    this.confetti.getMatrixAt(0, this.scrap.matrix);
+    this.shown.confettiFall = this.scrap.matrix.elements[13]!;
+  }
+
+  private cooking(time: number) {
+    const lift = 0.5 - 0.5 * Math.cos(time * 2.41);
+    this.cookArm.rotation.z = -0.177 + 0.645 * lift;
+    this.tongs.rotation.z = 0.034 + 0.19 * Math.pow(lift, 2);
+    this.shown.tongLift = this.cookArm.rotation.z;
+    for (const [i, puff] of this.smoke.children.entries()) {
+      const p = (time * 0.235 + i / this.smoke.children.length) % 1;
+      const wave = p * 7 + 0.86 * i;
+      const size = (0.41 + 1.21 * p) * Math.min(1, p * 11, (1 - p) * 6);
+      puff.position.set(
+        -0.157 + 0.204 * Math.sin(wave) + p * p * 0.931,
+        1.075 + p * 2.684,
+        0.075 + 0.164 * Math.cos(wave) - p * 0.231,
+      );
+      puff.scale.set(size, size * (1.17 + 0.083 * Math.sin(wave)), 1);
+      puff.rotation.z = p * 4 + i;
+    }
+    this.shown.smokeRise = this.smoke.children[0]!.position.y;
+  }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
@@ -644,14 +789,14 @@ export class LondonCarnival {
     this.materials.PlaneTrees.map = tree!;
     this.materials.CaribbeanFlags.map = flags!;
     this.materials.BassBins.map = amps!;
-    this.root.add(this.float, this.smoke, this.dancers, this.flag);
+    this.root.add(this.float, this.dancers, this.flag, this.kitchen, this.paperFall);
     this.colours();
     this.masBand();
     this.root.add(this.selector);
     this.booth();
     this.lorry();
-    for (let i = 0; i < 6; i++) this.smoke.add(new Mesh(this.sphere, this.vapour));
-    this.stand(this.smoke, 5630, -6.4);
+    this.streetKitchens();
+    this.rigConfetti();
   }
   update(metres: number, time: number) {
     this.flag.visible = Math.abs(metres - 89) < 155;
@@ -714,20 +859,14 @@ export class LondonCarnival {
       }
       this.shown.panStrike = this.arms[0]!.pivot.rotation.x;
     }
-    this.smoke.visible = Math.abs(metres - 5630) < 145;
+    this.paperFall.visible = Math.abs(metres - 4375.4) < 122;
+    this.shown.confettiFall = null;
+    if (this.paperFall.visible) this.flutter(time);
+
+    this.kitchen.visible = Math.abs(metres - 5613.8) < 145;
     this.shown.smokeRise = null;
-    if (this.smoke.visible) {
-      for (const [i, puff] of this.smoke.children.entries()) {
-        const p = (time * 0.28 + i / 6) % 1;
-        puff.position.set(
-          0.17 * Math.sin(p * 6 + i) + p * 0.73,
-          1.11 + p * 2.32,
-          0.13 * Math.cos(i) + p * 0.34,
-        );
-        puff.scale.set(0.18 + p * 0.37, 0.12 + p * 0.25, 0.17 + p * 0.29);
-      }
-      this.shown.smokeRise = this.smoke.children[0]!.position.y;
-    }
+    this.shown.tongLift = null;
+    if (this.kitchen.visible) this.cooking(time);
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     // Slide the target with the rider. A fixed point can swing through the
@@ -756,6 +895,11 @@ export class LondonCarnival {
       this.rim,
       this.drum,
       this.vapour,
+      this.steam,
+      this.wisp,
+      this.confetti,
+      this.paper,
+      this.paperDye,
       this.cloth,
       this.costume,
       this.feather,

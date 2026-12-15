@@ -22,9 +22,18 @@ def route(course,theme,bc):
 
 def road(r,st,length,col,bc):
     b=bc.Builder('GroveTarmac','terrain');b.colours=[];b.uvs=[]
+    # Diffuse blue light reaches the pavement under the concrete deck.
+    def shade(distance, raw):
+        fade=max(0,min(1,(distance-4379)/3,(4408-distance)/4))
+        return tuple(raw[j]*(1-fade*amount) for j,amount in enumerate((.739,.721,.596)))+(1.,)
+
+    strips=[(-17,17,.004,lin(0x9B9996)),(-8.85,8.85,.055,lin(0xC4B7A9)),
+            (-6.82,6.82,.072,lin(0xA6B3C0))]
     for i,p in enumerate(r.s[:-1]):
-        for a,e,z,c in ((-17,17,.004,0x9B9996),(-8.85,8.85,.055,0xC4B7A9),(-6.82,6.82,.072,0xA6B3C0),):
-            b.quad(r.at(i,a,z),r.at(i+1,a,z),r.at(i+1,e,z),r.at(i,e,z));b.colours.extend([lin(c)]*4)
+        for a,e,z,c in strips:
+            b.quad(r.at(i,a,z),r.at(i+1,a,z),r.at(i+1,e,z),r.at(i,e,z))
+            low,high=shade(p['d'],c),shade(r.s[i+1]['d'],c)
+            b.colours.extend((low,high,high,low))
             # Put the seams off the chase axis and stagger the confetti from one slab to the next.
             for lateral,d in ((a,p['d']),(a,r.s[i+1]['d']),(e,r.s[i+1]['d']),(e,p['d'])):
                 b.uvs.append((lateral/5.6+.43+.04*math.sin(d/8),d/5.2+.09*lateral))
@@ -80,28 +89,38 @@ def tilted(a, angle):
     return lambda u,v,z: a(u*cs-v*sn, u*sn+v*cs, z)
 
 
-def onlooker(art, a, x, y, z, i, steward=False):
+def onlooker(art, a, x, y, z, i, steward=False, shopping=False):
     skin = lin([0x8C503A,0x75432E,0xCE8A62,0xAC6446,0x592F29][i%5])
     coat = lin(0xD8F439 if steward else [0xF35165,0x32A6C4,0xF6A41C,0x0F9074][i%4])
     denim,black = lin(0x26354D),lin(0x29212B)
     for s in [-1,1]:
         beam(art,a(x+s*.12,y,z+.82),a(x+s*.16,y-.06,z+.05),.145,.16,denim)
         art.tube(a(x+s*.16,y-.09,z),.117,.09,.12,black,black,7,black)
-        arm = .24 if steward else .344+.047*math.cos(i*3+s)
-        hand = z + (1.04 if steward else 1.51+.375*(s==1 or i%3==0)+.092*math.sin(i*3.5+s))
-        elbow = a(x+s*arm,y-.11,z+(1.02 if steward else 1.264+.126*math.sin(i)))
-        beam(art,a(x+s*.18,y,z+1.32),elbow,.125,.136,skin)
-        beam(art,elbow,a(x+s*arm,y-.32,hand),.10,.11,skin)
-        art.tube(a(x+s*arm,y-.32,hand-.045),.066,.056,.128,skin,skin,6,skin)
-        if not steward and i%3==2 and s==1:
-            beam(art,a(x+s*arm,y-.34,hand),a(x+s*arm,y-.35,hand+.202),.099,.04,black)
+        up = not steward and not shopping and (s==1 or i%3==0)
+        arm = .239 if steward else .361+.047*math.cos(i*3+s)
+        hand = z+(1.862 if up else 1.134)+.053*math.sin(i*3.5+s)
+        elbow_z = z+(1.584 if up else 1.061)
+        elbow = a(x+s*arm,y-.11,elbow_z)
+        wrist = a(x+s*arm,y-.216 if up else y-.375,hand)
+        cuff = a(x+s*(.18+arm)*.5,y-.056,(z+1.342+elbow_z)*.5)
+        beam(art,a(x+s*.183,y,z+1.342),cuff,.147,.152,coat)
+        beam(art,cuff,elbow,.114,.119,skin)
+        art.tube(a(x+s*arm,y-.111,elbow_z-.049),.067,.063,.111,skin,skin,7,skin)
+        beam(art,elbow,wrist,.091,.088,skin)
+        art.tube((wrist[0],wrist[1],hand-.034),.058,.05,.106,skin,skin,6,skin)
+        if up and i%3==2:
+            beam(art,wrist,(wrist[0],wrist[1],hand+.182),.085,.039,black)
     art.tube(a(x,y,z+.75),.193,.227,.64,coat,coat,8,coat)
     art.tube(a(x,y-.03,z+1.35),.084,.09,.138,skin,skin,7)
     if steward:
         for rise in [.9,1.13]:
             art.tube(a(x,y,z+rise),.251,.258,.061,lin(0xFAFEDE),lin(0xECEDE3),8)
-    art.tube(a(x,y-.04,z+1.409),.11,.144,.269,skin,skin,8,skin)
-    art.tube(a(x,y-.04,z+1.614),.147,.161,.087 if steward else .076+i%3*.031,black,black,8,black)
+    art.tube(a(x,y-.04,z+1.407),.086,.134,.095,skin,skin,8)
+    art.tube(a(x,y-.04,z+1.502),.134,.139,.145,skin,skin,8,skin)
+    art.tube(a(x,y-.181,z+1.491),.031,.024,.059,skin,skin,6,skin)
+    art.tube(a(x,y-.04,z+1.614),.147,.128,.087 if steward else .076+i%3*.023,black,black,8,black)
+    if not steward and i%3==0:
+        art.tube(a(x,y+.053,z+1.698),.079,.091,.097,black,black,7,black)
     if steward:
         art.tube(a(x,y-.14,z+1.612),.126,.126,.032,black,black,8,black)
     beam(art,a(x-.121,y-.169,z+1.556),a(x+.121,y-.169,z+1.556),.031,.043,black)
@@ -264,16 +283,260 @@ def sound_system(k, art):
         onlooker(art,tilted(at,1.96+i*.09),0,0,.081,i)
 
 
+
+def festoon(art,a,x0,x1,y,z,count=14):
+    """A run of small pearl lights, dipped between its anchor points."""
+    for j in range(count):
+        def lamp(i):
+            t=i/count
+            return a((1-t)*x0+t*x1,y,z-.924*t*(1-t))
+        beam(art,lamp(j),lamp(j+1),.022,.029,lin(0x292332))
+        x,y1,level=lamp(j)
+        art.tube((x,y1,level-.154),.065,.036,.154,lin(0xFFE562),lin(0xFFFFEB),6,lin(0xFFE597))
+
+
+def market_bay(k,art,d,side,index):
+    at,h=site(k,d,side*12.88)
+    angle=-.34 if side>0 else .31-math.pi
+    a=tilted(at,angle)
+    colour=[0xEA3A62,0x199E9F,0xE57326,0x72369E][index%4]
+    navy=0x202035
+    def box(x,y,z,w,depth,t,c):
+        art.box(a(x,y,z),(w,depth,t),h+angle,lin(c))
+    box(0,1.22,-.32,5.32,2.26,4.66,navy)
+    for x in [-2.29,2.29]:
+        box(x,-.77,0,.122,.13,3.088,0xEEEEBC)
+        box(x,-.1,0,.404,.422,3.928,colour)
+    for j in range(13):
+        x=(j-6)*.346
+        box(x,.038,.112,.333,.159,3.318,0x313049)
+    for j in range(8):
+        x=(j-3.5)*.601
+        beam(art,a(x,.48,3.272),a(x,-1.41,2.873),.603,.074,lin(0xFFE5AD if j%2 else colour))
+        box(x,-1.401,2.671,.6,.062,.207,0xFFCF72 if j%2 else colour)
+    box(0,-.212,3.47,5.136,.349,.698,colour)
+    enamel(art,a,["VINYL","GROVE","VINTAGE","SHIRTS"][index%4],-.443,3.607,.375,0xFFF4CA)
+    # Record sleeves hang on one stall, printed shirts on the next.
+    box(0,-.583,2.29,4.14,.083,.079,0xDAD8CD)
+    for j in range(6):
+        x=(j-2.5)*.653
+        c=[0xF49629,0x3BBDC5,0xF44750,0xEBD6C4,0x525BDD][(j+index)%5]
+        box(x,-.571,2.165,.029,.046,.127,0xDED8CE)
+        if index==0:
+            box(x,-.589,1.62,.571,.09,.571,c)
+            for r,v,paint in [(.229,-.641,0x1B1827),(.064,-.655,0xFFBB39)]:
+                for m in range(12):
+                    def point(n):
+                        return a(x+r*math.cos(math.tau*n/12),v,1.906+r*math.sin(math.tau*n/12))
+                    art.face((a(x,v,1.906),point(m),point(m+1)),(lin(paint),)*3)
+        else:
+            box(x,-.589,1.549,.41,.136,.652,c)
+            box(x,-.597,1.97,.613,.128,.207,c)
+            box(x,-.665,1.783,.19,.022,.116,0xFFC254 if j%2 else 0xFAE8B6)
+    box(0,-.973,.081,4.204,.681,.774,colour)
+    box(0,-.978,.852,4.378,.71,.116,0xF0D3AB)
+    for j in range(5):
+        for i in range(j%3+2):
+            box(.68*(j-2),-.976,.967+.064*i,.5,.45,.064,[navy,0xEB593C,0xEEA93E,0x3E5D85][(i+j)%4])
+    festoon(art,a,-2.295,2.295,-1.42,2.672,11)
+
+
+def westway(k, art):
+    """Road viaduct. Leave the long reveal beneath the deck visible over the market."""
+    a,h=site(k,4389)
+    ash,slate,ink=0xA39D99,0x5B5C62,0x333442
+    def box(x,y,z,w,depth,t,c):
+        art.box(a(x,y,z),(w,depth,t),h,lin(c))
+    box(0,0,6.556,21.8,102,1.12,ash)
+    art.face((a(-10.9,-51,6.551),a(-10.9,51,6.551),a(10.9,51,6.551),a(10.9,-51,6.551)),(lin(ink),)*4)
+    for x in range(-9,10,2):
+        beam(art,a(x,-49,6.312),a(x,49,6.312),.64,.651,lin(0x585360))
+    for x in [-10.74,10.74]:
+        box(x,0,6.496,.533,102,.18,0x625B5A)
+        box(x,0,7.576,.536,102,.63,0xCDC6BD)
+        box(x,0,7.453,.683,102,.109,0xD7BA99)
+        for v in range(-50,51,4):
+            box(x,v,8.145,.073,.088,.649,slate)
+            box(x,v,6.709,.551,.054,.732,0x675D5E)
+        for level in [8.484,8.747]:
+            box(x,0,level,.07,102,.057,slate)
+    for v in [-20,-9.479,9.479,20]:
+        beam(art,a(-10.09,v,5.878),a(10.09,v,5.878),1.866,.874,lin(0x777373))
+        for u in (-7.5,7.5):
+            # Piers widen into the headstock rather than ending at the soffit.
+            box(u,v,-.409,1.416,1.337,4.311,ash)
+            corners=[(-1,-1),(1,-1),(1,1),(-1,1)]
+            for j,(s,r) in enumerate(corners):
+                t,q=corners[(j+1)%4]
+                art.face((a(u+s*.708,v+r*.669,3.899),a(u+t*.708,v+q*.669,3.899),
+                          a(u+t*2.286,v+q*.87,5.507),a(u+s*2.286,v+r*.87,5.507)),
+                         (lin(ash),lin(ash),lin(slate),lin(slate)))
+            for z,c in [(0,0x0D806E),(.517,0xE43661),(.828,0xE5AA38)]:
+                box(u,v,z+.05,1.468,1.393,.506 if z==0 else .309,c)
+            if abs(v)>10: continue
+            for j in range(4):
+                z=1.332+j*.623
+                c=lin([0x228F93,0xEF3857,0x282E55,0xF89738][j])
+                beam(art,a(u-.737,v-.648,z),a(u-.737,v,z+.403),.055,.247,c)
+                beam(art,a(u-.737,v,z+.403),a(u-.737,v+.648,z),.055,.247,c)
+    # Span the entrance with lights. Avoid signs or rolling stock from the station bridge.
+    across=lambda x,y,z:a(y,-x,z)
+    for u in [-8.15,3.44,8.15]:
+        festoon(art,across,-9.495,9.495,u,5.259,34)
+    for side in [-1,1]:
+        for j,d in enumerate((4377,4386,4392,4401)):
+            market_bay(k,art,d,side,(j+(side==1)*3)%4)
+        for d in (4386,4391,4397):
+            anchor,_=site(k,d,side*9.73)
+            onlooker(art,tilted(anchor,-.54 if side==1 else .25-math.pi),0,0,.101,d%8,shopping=True)
+        # Independent fascia panels angled towards the approaching riders.
+        pos,angle=site(k,4379.8,side*9.49)
+        yaw=-1.246 if side==1 else 1.241-math.pi
+        front=tilted(pos,yaw)
+        art.box(front(0,0,3.217),(4.819,.144,.998),angle+yaw,lin(0x143D52))
+        art.box(front(0,-.044,3.226),(4.841,.141,.075),angle+yaw,lin(0xE04B55))
+        enamel(art,front,"WESTWAY" if side==1 else "MARKET",-.159,3.483,.488,0xFDECC8)
+        for x in [-2.123,2.123]:
+            art.box(front(x,.033,-.057),(.069,.075,3.344),angle+yaw,lin(ink))
+
+
+def jerk_pan(k,art):
+    at,h=site(k,5613.8,5.09)
+    angle=-1.07
+    a=tilted(at,angle)
+    ink,rust,chrome=0x211F2B,0x5B3634,0xD5D3C5
+    def box(x,y,z,w,d,t,c):
+        art.box(a(x,y,z),(w,d,t),h+angle,lin(c))
+    # The drum is cut along its axis. Pivot the rear rim of the lid up past vertical.
+    def panel(cover,theta,x,radius):
+        y=radius*math.cos(theta)
+        z=radius*math.sin(theta)
+        if not cover:
+            return a(x,y,1.021-z)
+        turn=-1.839
+        return a(x,.442+(y-.442)*math.cos(turn)-z*math.sin(turn),
+                 1.021+(y-.442)*math.sin(turn)+z*math.cos(turn))
+    for cover in (False,True):
+        for j in range(16):
+            q=math.pi*j/16
+            r=q+math.pi/16
+            colour=lin([ink,0x34333B,0x28272D,rust][(j//4)%4])
+            # Give both shells some thickness so their inner faces survive welding.
+            for layer,radius in enumerate([.442,.423]):
+                rim=(panel(cover,q,-.81,radius),panel(cover,r,-.81,radius),
+                     panel(cover,r,.81,radius),panel(cover,q,.81,radius))
+                art.face(rim if cover!=layer else rim[::-1],(colour,)*4)
+            for s in [-1,1]:
+                centre=a(.81*s,.56,1.45) if cover else a(.81*s,0,1.021)
+                face=(centre,panel(cover,q,.81*s,.442),panel(cover,r,.81*s,.442))
+                art.face(face if cover==(s==1) else face[::-1],(lin(ink),)*3)
+                beam(art,panel(cover,q,.816*s,.441),panel(cover,r,.816*s,.441),
+                     .031,.035,lin(0xB5B3A9 if j%3 else 0x685957))
+    box(0,-.429,1.025,1.724,.071,.043,chrome)
+    box(0,-.316,.759,1.724,.071,.043,ink)
+    box(0,.671,1.866,1.699,.047,.041,chrome)
+    for x in [-.638,.638]:
+        for s in [-1,1]:
+            beam(art,a(x,s*.339,.074),a(x,s*.19,.69),.067,.069,lin(ink))
+        box(x,0,.209,.083,.727,.063,ink)
+    box(0,0,.201,1.505,.58,.054,ink)
+    for z,c in [(.816,0x248556),(.875,0xFFCB31),(.929,0xDC3140)]:
+        box(0,-.419,z,1.532,.049,.048,c)
+    for s in [-1,1]:
+        box(.196*s,.731,1.875,.041,.064,.119,chrome)
+    box(0,.727,1.978,.497,.067,.071,ink)
+    for j in range(19):
+        box(.085*(j-9),0,1.029,.018,.886,.023,chrome if j%3==0 else ink)
+    for j in range(8):
+        x=(j%4-1.5)*.373
+        y=-(j//4)*.349+.166
+        colour=lin([0xB3481D,0xDD6220,0x843321][j%3])
+        art.tube(a(x,y,1.049),.129,.108,.073,lin(0x502326),colour,7,colour)
+        beam(art,a(x+.064,y,1.089),a(x+.161,y+.094,1.093),.108,.066,colour)
+        box(x+.163,y+.096,1.073,.053,.034,.035,0xF3C893)
+        for n in [-1,0,1]:
+            beam(art,a(x-.08,y+n*.046,1.126),a(x+.065,y+.031+n*.046,1.126),.015,.01,lin(0x672416))
+
+
+def kitchen(k,art,d,side,juice):
+    at,h=site(k,d,side*9.62)
+    angle=-.654 if side==1 else .612-math.pi
+    a=tilted(at,angle)
+    ink,chrome,cream=0x302735,0xE0E2D7,0xFFF2B9
+    primary=0x103E65 if juice else (0x0C7955 if side==1 else 0x872654)
+    edge=0xF2AD29 if juice else 0xC22F3F
+    def box(x,y,z,w,depth,t,c):
+        art.box(a(x,y,z),(w,depth,t),h+angle,lin(c))
+    def bottle(x,y,z,c):
+        art.tube(a(x,y,z),.053,.059,.235,lin(c),lin(c),9,lin(c))
+        art.tube(a(x,y,z+.232),.057,.025,.066,lin(c),lin(c),9,lin(c))
+        art.tube(a(x,y,z+.299),.028,.028,.061,lin(cream),lin(cream),8,lin(cream))
+        art.tube(a(x,y,z+.079),.061,.061,.087,lin(cream),lin(cream),8)
+    for s in [-1,1]:
+        for v in [-1,1]:
+            box(2.422*s,v*1.414,0,.083,.083,2.895,ink)
+    box(0,1.447,-.201,4.936,.077,3.01,primary)
+    for i in range(15):
+        colour=primary if i%2==0 else 0xFFE291
+        for v in [-1,1]:
+            beam(art,a(.344*(i-7),v*1.673,2.851),a(.344*(i-7),0,3.717),.346,.086,lin(colour))
+        box(.344*(i-7),-1.642,2.653,.344,.063,.212,colour)
+    box(0,-1.695,2.348,3.142,.098,.681,primary)
+    box(0,-1.747,2.329,3.184,.083,.091,edge)
+    label=("JUICE" if juice else "JERK") if side==1 else ("FRUIT" if juice else "ROTI")
+    enamel(art,a,label,-1.781,2.512,.379,cream)
+    box(0,-.855,.055,4.477,.774,.917,edge)
+    box(0,-.876,.94,4.622,.866,.128,chrome)
+    for s in [-1,1]:
+        box(0,-1.259,.429+s*.11,4.43,.063,.083,primary if s<0 else cream)
+    for j in range(8):
+        bottle(-1.976+.177*j,-1.13,1.068,[0xD54527,0xEDAB1E,0x659443,0x82C5D7][j%4])
+    for j in range(4):
+        if juice:
+            x=.598*j-.057
+            for n in range(6):
+                colour=lin([0xF5941E,0x8BBD28,0xE6533B,0xF9C52D][j])
+                art.tube(a(x+.167*(n%3),-.913-.17*(n//3),1.065),.068,.107,.171,colour,colour,7,colour)
+        else:
+            x=.615*j-.037
+            box(x,-.99,1.062,.586,.494,.117,0xAFB0A9)
+            box(x,-.99,1.178,.529,.445,.043,[0xB98442,0x71322E,0x884021,0xDC942A][j])
+            for u in [-1,1]:
+                box(x+.26*u,-.99,1.215,.037,.489,.067,0xF8F7F3)
+    # Hang bunches from the canopy crossbar.
+    if juice:
+        for u in [-1.886,1.886]:
+            box(u,-1.461,2.17,.043,.049,.593,ink)
+            for j in range(7):
+                p=u+(j%3-1)*.151
+                z=2.25-j//3*.133
+                beam(art,a(u,-1.454,z+.06),a(p,-1.493,z-.132),.072,.084,lin(0xF8B928))
+                beam(art,a(p,-1.491,z-.13),a(p+.082,-1.546,z-.185),.072,.059,lin(0xFFDA43))
+    onlooker(art,a,.606,-.182,.106,3 if juice else 0,shopping=True)
+    festoon(art,a,-2.385,2.385,-1.567,2.639,15)
+
+
+def food_stalls(k,art):
+    jerk_pan(k,art)
+    kitchen(k,art,5617,1,False)
+    kitchen(k,art,5625,1,True)
+    kitchen(k,art,5619,-1,True)
+    kitchen(k,art,5628,-1,False)
+    for i,(d,v) in enumerate([(5615.7,-6.14),(5614.3,-5.99),(5622,6.633),(5619,5.93),(5621,5.756),(5625,-6.144)]):
+        at,_=site(k,d,v)
+        onlooker(art,tilted(at,.17 if v<0 else 2.74),0,0,.082,i+2,shopping=True)
+
+
 def scenery(k):
     art=Painted(k);homes=pictured(k,'GroveTerraces');spectators=pictured(k,'CarnivalPavements');mas=pictured(k,'LondonMas');trees=pictured(k,'PlaneTrees');flags=pictured(k,'CaribbeanFlags');amps=pictured(k,'BassBins')
     grove(k,art)
     sound_system(k,art)
-    cream=lin(0xDDD4C0);stone=lin(0xA29B8D);steel=lin(0x9A9C93);dark=lin(0x353731);black=lin(0x282A28)
+    cream=lin(0xDDD4C0);steel=lin(0x9A9C93);dark=lin(0x353731);black=lin(0x282A28)
     def strip(mesh,vertices,i,count):
         u=i/count;picture(mesh,vertices,((u+.001,0),(u+1/count-.001,0),(u+1/count-.001,1),(u+.001,1)))
     for side in (-1,1):
         for n,d in enumerate(range(-70,6070,8)):
-            if (side==1 and 87<=d<=99) or 4373<d<4430 or abs((d%580)-420)<13 and not 2090<d<2200:continue
+            if (side==1 and 87<=d<=99) or 4370<d<4410 or (abs((d%580)-420)<13 and not (2090<d<2200 or 5600<d<5670)):continue
             a,h=site(k,d,side*16.5);height=10.8+(n//7%3)*.65;face=-side*3.57
             art.box(a(0,0,-.52),(8.05,7.1,height+.53),h,lin((0xE0DCCC,0xDABDA7,0xD9C6BF,0xC5C4B1)[n//4%4]))
             strip(homes,(a(-4.01,face,-.06),a(4.01,face,-.06),a(4.01,face,height),a(-4.01,face,height)),int(n//4%3==1),2)
@@ -284,19 +547,19 @@ def scenery(k):
             if n%5==0 and not (side==1 and d==82):
                 y=face-side*1.29
                 strip(flags,(a(-1.28,y,3.5),a(1.28,y,3.5),a(1.28,y,4.43),a(-1.28,y,4.43)),n//5%3,3)
-            if n%4==0 and not (side==1 and (76<=d<=110 or 1031<=d<=1050 or 2125<=d<=2149)):
+            if n%4==0 and not (4360<d<4417 or 5603<d<5638) and not (side==1 and (76<=d<=110 or 1031<=d<=1050 or 2125<=d<=2149)):
                 p,_=site(k,d+3,side*11.8);w=k.rng.uniform(3.4,5.05);ht=k.rng.uniform(9.3,13.8)
                 for angle in (.66,2.08):
                     x=w*math.cos(angle);y=w*math.sin(angle)
                     picture(trees,(p(-x,-y,0),p(x,y,0),p(x,y,ht),p(-x,-y,ht)),UV)
         for d in range(-55,6050,4):
-            if (side==1 and 2132<d<2145) or (abs((d%580)-420)<12 and not 2090<d<2200):continue
+            if 4373<d<4406 or 5609<d<5634 or (side==1 and 2132<d<2145) or (abs((d%580)-420)<12 and not (2090<d<2200 or 5600<d<5670)):continue
             a,h=site(k,d,side*7.26);e,_=site(k,d+4,side*7.26)
             for z in (.25,1.12):beam(art,a(0,0,z),e(0,0,z),.048,.065,steel)
             for j in range(5):art.box(a(j*.78,0,.13),(.045,.053,.97),h,steel)
             strip(spectators,(a(-2.06,side*.6,.09),a(2.06,side*.6,.09),a(2.06,side*.6,2.08),a(-2.06,side*.6,2.08)),k.rng.randrange(4),4)
     # Streetside flags hang across the band, with the lowest point over the middle lanes.
-    for n,d in enumerate((91,101,122,1047,1056,1069,1086,2160,3143,5634)):
+    for n,d in enumerate((91,101,122,1047,1056,1069,1086,2151,2160,3109,3143,4414,5634)):
         a,h=site(k,d)
         for side in (-1,1):
             art.box(a(0,side*9.48,0),(.095,.095,7.87),h,steel)
@@ -318,26 +581,8 @@ def scenery(k):
                 picture(amps,(a(u-.59,y,.16+j*1.36),a(u+.59,y,.16+j*1.36),a(u+.59,y,1.44+j*1.36),a(u-.59,y,1.44+j*1.36)),UV)
                 stripFront=(a(u-.614,side*.56,.16+j*1.36),a(u-.614,-side*.56,.16+j*1.36),a(u-.614,-side*.56,1.44+j*1.36),a(u-.614,side*.56,1.44+j*1.36))
                 picture(amps,stripFront,UV)
-    a,h=site(k,4402)
-    art.box(a(0,0,6.08),(22,103,1.57),h,lin(0x928D84))
-    soffit=(a(-11,-51.5,6.075),a(-11,51.5,6.075),a(11,51.5,6.075),a(11,-51.5,6.075))
-    art.face(soffit,(lin(0x66665D),)*4);art.face(soffit[::-1],(lin(0x66665D),)*4)
-    for u in (-10.1,10.1):art.box(a(u,0,7.64),(.51,104,1.02),h,lin(0xB9B4A6))
-    for v in (-18,-9.8,10.2,18):
-        for u in (-7.6,7.6):art.box(a(u,v,-.4),(1.85,1.04,6.52),h,stone)
-        art.box(a(0,v,5.63),(20,2.16,.76),h,stone)
-    for u in range(-9,11,3):art.box(a(u,0,5.9),(.62,99,.45),h,lin(0x77776D))
-    for d,side in ((5650,-1),(5626,1),(5680,1)):
-        a,h=site(k,d,side*9.1)
-        for x in (-2.4,2.4):
-            for y in (-1.5,1.5):art.box(a(x,y,0),(.09,.09,2.55),h,steel)
-        art.roof(a(0,0,2.58),5,3.3,.85,h,lin(0x3A6881))
-        art.box(a(0,-side*1.12,.84),(4.48,.95,.13),h,cream)
-        a,h=site(k,d+4,side*6.4);art.tube(a(0,0,.32),.58,.59,.74,dark,dark,12,dark)
-        for n in range(8):
-            x=-.36+(n%4)*.23;y=-.16+n//4*.32
-            art.box(a(x,y,1.095),(.18,.18,.08),h+.2*n,lin(0x975530 if n%3 else 0x764024))
-        for u in (-.32,0,.32):art.box(a(u,0,1.07),(.036,.92,.036),h,steel)
+    westway(k,art)
+    food_stalls(k,art)
     return {'efforts':0}
 
 THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':6.82,'land':{'mid':0xA1A090},'sky':[0xFFE7C9,0xCCE2EB,0x8AD1F1,0x68ACDA,0x3F84C5],'haze':0xD1DDE5,'light':[0xFFF3D4,2.86],'fill':[0xF5F8FF,0xDAD1BD],'sun_radius':11,'sun_altitude':.62,'sun_azimuth':-2.26}
