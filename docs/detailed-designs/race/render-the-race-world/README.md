@@ -1422,6 +1422,10 @@ The route compresses Crater Rim Drive, the vent fields and Nāhuku into the orig
 | Halemaʻumaʻu, 5.68 km | Real 03–04, 10 and 15 and games 01–03 | A near rim drops through broken benches around a broad recessed basin. A glowing, crusted lake sits on the floor and a drifting plume catches light beneath. |
 | Dusk, 7.24 km | Real 03–05, 11 and 15 and games 01–03 | The low orange reflection concentrates under the crater cloud. The shield and violet dusk remain visible around it. |
 
+At the vents and Nāhuku let the camera turn a little toward the right while moving its target with the bike. Open up a wider, higher view toward the left at both overlooks. Ease the camera into and out of each turn. Avoid locking on a point as it passes behind the rider. Check the submitted shoulder span against the approach, including just past the landmarks where a fixed target can pull the view backwards. Reduced motion keeps the ordinary chase camera.
+
+Use the [rider view study](../../../worlds/kilauea/SOURCES.md#rider-view-study) to distinguish each approach. Light the edges of the folded flows and the cut faces of clinker. Keep small ʻōhiʻa on the open flow and tall tree ferns in the forest. Clear the dry trail, cedar walk and lit entrance of scattered landscape props. Build the caldera walls as successive steps down to one level lake with dark outcrops. Tint the inward faces with reflected light and fade the distant shield into the existing sky.
+
 Keep near rock, ferns and fissures anchored to the grade; draw the distant shield once. Adapt Caribana’s bounded foreground batches to steam, tree ferns and clinker. Across the street references, Real 01, 02, 07 and 11 show neighbouring Chain of Craters Road and inform surface and vegetation. Real 12 supplies Crater Rim Drive itself. Use the game images for light contrast and approaching silhouettes. Keep the source photographs in their credited reference directory. Release all textures and instance buffers on exit.
 
 ## Knicks Championship Parade (#2148)
