@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(mulhollandCourseMap, [
+    ['convertible wheels', 80, 'wheelRoll'],
+    ['coyote', 2630, 'coyoteLift'],
     ['ridge roadster', 80, 'carTravel'],
     ['canyon sage', 5190, 'sageSway'],
     ['overlook visitor', 16420, 'viewerTurn'],

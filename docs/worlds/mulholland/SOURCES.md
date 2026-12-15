@@ -25,3 +25,12 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [mywhoosh-world](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2024/08/mywhoosh-world-1.jpg) (g0682) | © MyWhoosh |
 | game-04.jpg | MyWhoosh: [FREE RIDE](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2023/03/FREE-RIDE.png) (g0861) | © MyWhoosh |
 | game-05.jpg | Zwift: [“1 x 3 Min Lightning Lap” Route Details (Watopia)](https://zwiftinsider.com/route/1-x-3-min-lightning-lap/) (g0001) | © Zwift |
+
+## The ridge and the basin
+
+This is an interpretation of the [Mulholland Scenic Parkway](https://mrca.ca.gov/parks/park-listing/mulholland-scenic-parkway-and-corridor/). The views use the geometry of the original workout and compress the distances across the canyons. The six existing texture files stay local to the course. The studies below guide the new geometry and motion.
+
+- [Ridge pullouts](https://oliver.drobnik.com/2006/11/mulholland-drive/), [street signs](https://www.mentalfloss.com/geography/22-things-you-might-not-know-about-mulholland-drive) and [layered rock near the pass](https://laist.com/news/kpcc-archive/the-405-a-freeway-tour-through-eons-of-geology) guided the first bend. Place [coastal sage](https://home.nps.gov/samo/learn/nature/coastalsagescrub.htm) on the broken sandstone and [flowering yucca](https://www.americansouthwest.net/california/santa-monica-mountains/sandstone-peak-chaparral-yucca_l.html) against the darker slopes.
+- [Los Angeles convertibles](https://classicexperiences.com/tour/sunset-convertible-drive-los-angeles/) and [period photographs](https://www.hagerty.com/media/opinion/klockau-classics/1970-cadillac-de-ville-convertible-sumptuous-success/) informed the long red deck, pale seating and bright wheel rims. The model carries no badge.
+- [The Santa Monica Mountains](https://www.nps.gov/samo/learn/nature/coyotes.htm) and [urban wildlife photographs](https://nhm.org/stories/coyotes-las-urban-core-using-science-separate-fact-fiction) show the coyote’s long legs, upright ears, slim muzzle and low tail. Give it a clear outline above the brush.
+- [The Jerome C. Daniel view](https://www.pixeoapp.com/photo-spots/north-america/united-states-of-america/california/jerome-c-overlook/) shows the freeway crossing the folds below the city. Use that descending line at the basin stop and keep the [rounded crown](https://www.laconservancy.org/learn/historic-places/u-s-bank-tower/) and [needle](https://standardvision.com/wilshire-grand-tower) distinct against the haze.

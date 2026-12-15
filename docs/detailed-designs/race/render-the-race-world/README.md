@@ -1794,14 +1794,16 @@ The original class supplies the resistance and cadence intervals and its rolling
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Ridge road and chaparral, 0.08 km | Real 01–04 and 10. Games 01, 03 and 05. | Double yellow lines turn around a dry chaparral bank, past chevrons, a timber power pole and the first open view of the ridge. |
-| Los Angeles basin, 2.63 km | Real 03, 05, 07 and 13. Games 02–04. | A pull-out opens over the folded Hollywood Hills to the distant downtown towers. Sage and a galvanized rail frame the near edge. |
+| Ridge road and chaparral, 0.08 km | Real 01–04 and 10. Games 01, 03 and 05. | A red convertible follows the double yellow lines past a blue street sign. Sunlit yucca and low sage grow between the layers of the road cut. |
+| Los Angeles basin, 2.63 km | Real 03, 05, 07 and 13. Games 02–04. | A coyote lifts its muzzle from the brush beside the pullout. A ribbon of concrete snakes through the hills below the downtown towers. |
 | Modernist hillside houses, 5.19 km | Real 08–10 and 14. Games 02–04. | White modernist volumes, shaded glass and decks on stilts step down the hillside above gated driveways. Eucalyptus and palms stand on the bends. |
 | Hollywood Sign on Mount Lee, 8.27 km | Real 01, 06, 12 and 15. Games 01, 03 and 05. | Separate white letters read HOLLYWOOD across the brush-covered flank of Mount Lee. A slender broadcast mast rises above the sign. |
 | San Fernando Valley, 12.06 km | Real 03–05, 07 and 11. Games 02–05. | The northern shoulder opens onto the valley’s straight street grid below the foothills. Golden grass gives way to distant blue-grey mountains. |
 | Scenic overlook, 16.42 km | Real 05–07, 10 and 12–14. Games 01–04. | Visitors use a viewing scope beside curved rails on a paved turnout. Palms and poles silhouette against sunset haze over Los Angeles. |
 
 Align the yellow lines, driveways, guardrails and viewing platforms with the changing grade. The Hollywood letters stand separately on Mount Lee below the mast. Use low sun, pale haze and distinct oak, palm and eucalyptus silhouettes. Give a passing roadster, an overlook visitor and a small group of wind-blown plants bounded motion on race time. Share roadside meshes, section the terrain and release loaded art on exit. Compare the ridge opening and the scenic overlook to Caribana. Credits are in docs/worlds/mulholland/SOURCES.md. The title search returned #2172.
+
+Run the asphalt through alternating cuts and spurs. Bring the double yellow lines down to the level of the tyres. Shape warm bands of stone under the sage and pale yucca stalks and place a blue street blade near the first timber pole. Give the red convertible chrome trim, a driver, cream upholstery and four independently seated wheels. Let the wheels turn with distance along the bend. A second spur frames the downtown view. The coyote stands clear of the road there, sniffing and raising its muzzle above the rocks. Model the winding freeway below the pullout and carry the hills behind the existing skyline to hide the sides and base of the image. Turn the camera by easing a heading relative to the rider’s tangent. Use the ordinary forward view with the clock at zero for secondary motion under reduced motion.
 
 ## Mur de Huy (#2173)
 
