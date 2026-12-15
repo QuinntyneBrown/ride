@@ -2,7 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { DoubleSide, Mesh, Raycaster, Texture, TextureLoader, Vector3 } from 'three/webgpu';
+import {
+  DoubleSide,
+  Matrix3,
+  Mesh,
+  Raycaster,
+  Texture,
+  TextureLoader,
+  Vector3,
+} from 'three/webgpu';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { Course } from './course';
 import { LoireRiver } from './loire-river';
@@ -10,6 +18,7 @@ import { RiderBody } from './rider-body';
 
 const path = 'projects/ride/public/courses/loire';
 const course = new Course(JSON.parse(readFileSync(path + '.course.json', 'utf8')));
+const sceneMeshes: Mesh[] = [];
 const stone: Mesh[] = [];
 const water: Mesh[] = [];
 const fields: Mesh[] = [];
@@ -21,6 +30,7 @@ beforeAll(async () => {
   scene.updateMatrixWorld();
   scene.traverse((mesh) => {
     if (!(mesh instanceof Mesh)) return;
+    sceneMeshes.push(mesh);
     for (const material of [mesh.material].flat()) material.side = DoubleSide;
     if (mesh.name.startsWith('LoireMasonry')) stone.push(mesh);
     if (mesh.name.startsWith('Sea')) water.push(mesh);
@@ -29,7 +39,7 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  for (const mesh of [...stone, ...water, ...fields]) {
+  for (const mesh of sceneMeshes) {
     mesh.geometry.dispose();
     for (const material of [mesh.material].flat()) material.dispose();
   }
@@ -62,6 +72,25 @@ it('separates the keep of Chambord from the wings, the moat and the gardens', ()
     expect.soft(height(side * 32, 20, water)).toBeGreaterThan(-1);
     expect.soft(height(side * 32, 20, water)).toBeGreaterThan(height(side * 32, 20, fields));
   }
+});
+
+it('shows the slate pitch of the Vouvray hut from the vineyard approach', () => {
+  // A floating chimney is easy to miss when the back faces are visible in the editor.
+  const eye = course.place(4320, 0);
+  const target = course.place(4337, 13);
+  const origin = new Vector3(eye.x, eye.y + 2.79, eye.z);
+  const h = target.heading + 0.38;
+  const aim = new Vector3(target.x - Math.cos(h), target.y + 5.22, target.z + Math.sin(h))
+    .sub(origin)
+    .normalize();
+  const hits = new Raycaster(origin, aim, 0, 25).intersectObjects(sceneMeshes, false);
+  const roof = hits.find((hit) => hit.point.y > target.y + 4.27 && hit.point.y < target.y + 6.2);
+  expect(roof?.face).toBeTruthy();
+  const normal = roof!
+    .face!.normal.clone()
+    .applyNormalMatrix(new Matrix3().getNormalMatrix(roof!.object.matrixWorld));
+  expect(normal.y).toBeGreaterThan(0.2);
+  expect(normal.dot(aim)).toBeLessThan(-0.2);
 });
 
 it('crosses the Cher on five spans with daylight between the piers', () => {
