@@ -82,3 +82,11 @@ test(
     ['second pan mallet', 3670, 'tenorStrike'],
   ]),
 );
+
+test(
+  'Daybreak moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(jouvertCourseMap, [
+    ['Trinidad and Tobago flag', 4820, 'parliamentTip'],
+    ['birds above the promenade', 5930, 'dawnWing'],
+  ]),
+);

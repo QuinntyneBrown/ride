@@ -1374,8 +1374,8 @@ Keep the existing J’Ouvert soundtrack, Frederick Street identity and GCN sprin
 | Blue devils, 1.43 km | Real 02 and 06, Trinidad traditional mas photographs, games 01 and 05 | A blue figure leans into the crowd and swings a loose chain below curved horns. A nearby musician beats a tin drum. Bright pigment rises above the dancers while the centre stays clear. |
 | Soca truck, 2.68 km | Real 04–06, Trinidad sound truck views, games 02 and 05 | Tyres turn beneath a pale cab and an open stage. Twin speaker cones sit behind protective grilles and a diagonal truss carries pools of coloured light. |
 | Pan side, 3.67 km | Real 03 and 08, local pan yard photographs and instrument diagrams, games 03 and 04 | Under a fringed canopy, musicians in matching shirts play shallow silver pans on a wheeled rack. Rubber-tipped sticks rebound from separate notes above the deeper skirts. |
-| Red House, 4.82 km | Real 09–12 and 14, games 03 and 04 | Model the long red wings, white pilasters and central projecting pavilion beside the square’s fence. Reserve a sightline across the grass between the trees. |
-| Dawn, 5.93 km | Real 01, 07, 09–11 and 13–15, games 01 and 03 | Lift the eastern sky to blue while lit signs and lamps remain visible. Royal palms, almond and flamboyant crowns frame flags and splashed plaster above cups, rags and dirty asphalt. |
+| Red House, 4.82 km | Real 09–12 and 14, Parliament photographs and Woodford Square study, games 03 and 04 | A red flag with a white-edged black diagonal flies above the square. Light picks out the Red House arches and pediments below a high cupola across the railings. |
+| Dawn, 5.93 km | Real 01, 07, 09–11 and 13–15, skyline and cathedral photographs, games 01 and 03 | Birds cross a pale band of dawn above the promenade. Tall palms and spreading almond branches frame a rose window between two light bell towers. |
 
 Use the local Port of Spain photos for buildings and geography. Real 04–06 depict celebrations in Aruba and Jamaica and inform only crowd density, light and paint. Real 03 informs band spacing; the Trinidad pans in real 08 supply the instrument details. Caribana’s speaker silhouettes, bounded crowd batches and fixed skyline provide comparisons for the original models. Keep the truck, dancers, pan players and powder on race time. Reuse the world music player and its volume control. Release shared geometry, textures and materials on exit. Record six matched rider views and report actual submissions, p95, worst interval, draw calls and advancing distance for both tablet runs.
 
@@ -1390,6 +1390,12 @@ The sound truck and the pan side
 Give the truck distinct cab, chassis and trailer sections. Keep a clear gap between the dancers and the axle ends. Drive the tyre rotation from the same travel as the cab. Show the rings on the rear bass array, a braced stage rail and a band of light along the upper deck.
 
 Set the lower-pitched instruments beside the short-skirt pans. The shallow instruments have a bright rim and a sunken face with individual note patches. Each player reaches for two different notes. The shorter stick strokes follow the head of the mallet and rebound above the note after the strike. Keep the players, pans and canopy on the same rolling frame.
+
+The square and the morning skyline
+
+Keep the view of Parliament open between the tree crowns. A dark iron fence stands in front of the light arches and the central roof steps back to a columned lantern. The red flag carries a diagonal from the upper hoist to the lower free corner, edged in white. Attach the short edge to the staff throughout its motion.
+
+The final opening suggests a turn towards the eastern end of the promenade. Keep the paired clock and bell towers lighter than the lower stonework, with a circular window between them. Vary the height of the palm crowns and spread the lower almond branches into horizontal tiers. A small flock crosses the lighter sky with alternating flaps and glides. The six moving details use the course clock, with a fixed pose for reduced motion. The following camera eases back to the route after each landmark.
 
 ## Joshua Tree (#2144)
 
