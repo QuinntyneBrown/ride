@@ -123,6 +123,11 @@ test.describe('Hoover Dam chase camera', () => {
           expect
             .soft((await worldRide.courseBike()).rearTyreY * 768, String(at))
             .toBeLessThan(panel!.y - 12);
+          // Keep the jersey in the middle third as the lens pans from the bridge to the towers.
+          expect
+            .soft(await worldRide.coursePose('leftShoulderX'), String(at))
+            .toBeGreaterThan(1 / 3);
+          expect.soft(await worldRide.coursePose('rightShoulderX'), String(at)).toBeLessThan(2 / 3);
           if (reduced)
             expect
               .soft(await worldRide.coursePose('chaseDistance'), String(at))
