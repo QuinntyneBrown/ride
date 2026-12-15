@@ -868,7 +868,8 @@ def lookout(k, art):
     def ridge(i,j):
         u = i/96
         q = j/16
-        angle = .39+2.44*u
+        # Stop short of the return road, bearing 2.81 radians at km 16.95.
+        angle = .39+2.17*u
         r = 95+742*q+13*math.sin(8*u+q)
         edge = .96+.047*math.sin(19*u)+.016*math.sin(35*u)
         return origin(r*math.cos(angle),r*math.sin(angle),
