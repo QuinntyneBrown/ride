@@ -3,7 +3,17 @@
   "side": "both",
   "models": [
     "festival",
-    "maple",
+    "oak",
     "lantern"
+  ],
+  "skip": [
+    [
+      43,
+      155
+    ],
+    [
+      1690,
+      1855
+    ]
   ]
 }

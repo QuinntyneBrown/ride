@@ -1,4 +1,4 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
 import { positionWorld, sin, uniform, vec3, vertexColor } from 'three/tsl';
 import {
   CylinderGeometry,
@@ -6,36 +6,352 @@ import {
   Group,
   InstancedMesh,
   Matrix4,
-  Mesh,
-  PlaneGeometry,
+  SphereGeometry,
+  Quaternion,
+  Color,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MeshLambertMaterial,
   SRGBColorSpace,
   TextureLoader,
   type Texture,
-  type Vector3,
+  Vector3,
 } from 'three/webgpu';
 import type { Course, CoursePlace } from './course';
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Distance in metres, look angle relative to the rider (+left), eye lift,
+// height at the 14 m sightline and camera setback in metres.
 const stops = [
-  [80, 113, -9.4, 2.65],
-  [1760, 1809, 18.4, 3.55],
-  [3310, 3355, 23, 3.35],
-  [4890, 4927, 0, 3.82],
-  [6770, 6794, -9.4, 2.55],
-  [9120, 9190, -160, 4.0],
+  [80, 39, 0.13, 1.14, 5.04],
+  [1760, -43, 1.27, 1.12, 6.2],
+  [3310, -28, 0.5, 1.64, 5.88],
+  [4890, 0, 0.1, 1.62, 5.91],
+  [6770, 25, 0.37, 1.48, 5.77],
+  [9120, 57, 0.36, 1.68, 5.99],
 ] as const;
+
+// Only the nearby band is drawn. Keep each instrument's fixed parts at the
+// beginning of the instance buffer and rewrite just the moving tail on a beat.
+class Players {
+  readonly root = new Group();
+  private readonly rods = new InstancedMesh(
+    new CylinderGeometry(1, 1, 1, 9),
+    new MeshLambertMaterial({ emissive: 0x362432 }),
+    420,
+  );
+  private readonly joints = new InstancedMesh(
+    new SphereGeometry(1, 10, 7),
+    new MeshLambertMaterial({ emissive: 0x362432 }),
+    190,
+  );
+  private readonly direction = new Vector3();
+  private readonly up = new Vector3(0, 1, 0);
+  private readonly scale = new Vector3();
+  private readonly rotation = new Quaternion();
+  private readonly pos = new Vector3();
+  private readonly matrix = new Matrix4();
+  private readonly tint = new Color();
+  private fixedRods = 0;
+  private fixedJoints = 0;
+  constructor() {
+    for (const batch of [this.rods, this.joints]) {
+      batch.count = 0;
+      // The group is distance-culled, and gestures can leave the initial pose's box.
+      batch.frustumCulled = false;
+      this.root.add(batch);
+    }
+  }
+  private add(batch: InstancedMesh, colour: number) {
+    batch.setMatrixAt(batch.count, this.matrix.compose(this.pos, this.rotation, this.scale));
+    batch.setColorAt(batch.count, this.tint.setHex(colour));
+    batch.count++;
+  }
+  rod(
+    x: number,
+    y: number,
+    z: number,
+    endX: number,
+    endY: number,
+    endZ: number,
+    r: number,
+    colour: number,
+  ) {
+    this.direction.set(endX - x, endY - y, endZ - z);
+    this.pos.set((x + endX) / 2, (y + endY) / 2, (z + endZ) / 2);
+    this.scale.set(r, this.direction.length(), r);
+    this.rotation.setFromUnitVectors(this.up, this.direction.normalize());
+    this.add(this.rods, colour);
+  }
+  oval(x: number, y: number, z: number, rx: number, ry: number, rz: number, colour: number) {
+    this.pos.set(x, y, z);
+    this.scale.set(rx, ry, rz);
+    this.rotation.identity();
+    this.add(this.joints, colour);
+  }
+  player(x: number, z: number, skin: number, shirt: number, hat: number) {
+    // The soles stay planted under the hips, one foot slightly forward.
+    for (let side = -1; side <= 1; side += 2) {
+      const foot = x + side * 0.155;
+      this.oval(foot, 0.067, z + 0.057 + side * 0.068, 0.088, 0.066, 0.15, 0x212032);
+      this.rod(foot, 0.109, z + side * 0.068, x + 0.104 * side, 0.87, z, 0.089, 0x302942);
+      this.oval(x + 0.212 * side, 1.365, z, 0.105, 0.115, 0.114, shirt);
+    }
+    this.oval(x, 0.866, z, 0.23, 0.16, 0.148, 0x302942);
+    this.rod(x, 0.88, z, x, 1.29, z, 0.211, shirt);
+    this.oval(x, 1.28, z, 0.259, 0.204, 0.145, shirt);
+    this.rod(x, 1.33, z, x, 1.56, z, 0.08, skin);
+    this.oval(x, 1.625, z + 0.024, 0.128, 0.169, 0.127, skin);
+    this.oval(x, 1.692, z - 0.039, 0.147, 0.148, 0.129, 0x28192e);
+    this.oval(x, 1.608, z + 0.143, 0.032, 0.043, 0.04, skin);
+    if (hat) {
+      this.rod(x, 1.725, z, x, 1.751, z, 0.205, hat);
+      this.rod(x, 1.75, z, x, 1.848, z, 0.139, hat);
+    }
+    for (let side = -1; side <= 1; side += 2) {
+      this.oval(x + 0.057 * side, 1.669, z + 0.143, 0.041, 0.031, 0.018, 0x201933);
+      this.oval(x + 0.123 * side, 1.63, z, 0.027, 0.041, 0.028, skin);
+    }
+  }
+  arm(
+    x: number,
+    z: number,
+    skin: number,
+    shirt: number,
+    side: number,
+    elbowX: number,
+    elbowY: number,
+    elbowZ: number,
+    handX: number,
+    handY: number,
+    handZ: number,
+  ) {
+    this.rod(x + 0.206 * side, 1.37, z, x + elbowX, elbowY, z + elbowZ, 0.077, shirt);
+    this.rod(x + elbowX, elbowY, z + elbowZ, x + handX, handY, z + handZ, 0.056, skin);
+    this.oval(x + handX, handY, z + handZ, 0.063, 0.068, 0.068, skin);
+  }
+  bell(x: number, y: number, z: number, r: number) {
+    for (let j = 1; j <= 7; j++) {
+      this.rod(
+        x,
+        y,
+        z + j * r * 0.17,
+        x,
+        y,
+        z + (j + 1) * r * 0.17,
+        r * (0.226 + 0.0158 * j * j),
+        j % 3 === 0 ? 0xe4a642 : brass,
+      );
+    }
+    this.rod(x, y, z + 1.35 * r, x, y, z + 1.39 * r, 0.897 * r, 0x8d4c23);
+    this.rod(x, y, z + 1.39 * r, x, y, z + 1.41 * r, 0.547 * r, 0x482539);
+  }
+  freeze() {
+    this.fixedJoints = this.joints.count;
+    this.fixedRods = this.rods.count;
+  }
+  start() {
+    this.joints.count = this.fixedJoints;
+    this.rods.count = this.fixedRods;
+  }
+  submit() {
+    for (const batch of [this.rods, this.joints]) {
+      batch.instanceMatrix.needsUpdate = true;
+      if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+    }
+  }
+  dispose() {
+    for (const batch of [this.rods, this.joints]) {
+      batch.geometry.dispose();
+      batch.material.dispose();
+      batch.dispose();
+    }
+  }
+}
+
+const brass = 0xffda53;
+const white = 0xffefd9;
+const cocoa = 0x955139;
+const honey = 0xe5a070;
+const red = 0xe73159;
+const blue = 0x2489b5;
+
+function streetPlayers() {
+  const players = new Players();
+  players.player(0.69, 0, honey, blue, white);
+  // Sousaphone hoop, inflected neck, three pistons and a broad flared bell.
+  for (let i = 0; i < 24; i++) {
+    const a = (i * Math.PI) / 12,
+      b = ((i + 1) * Math.PI) / 12;
+    players.rod(
+      0.69 + 0.49 * Math.sin(a),
+      1.38 + 0.59 * Math.cos(a),
+      0.13 * Math.sin(a),
+      0.69 + 0.49 * Math.sin(b),
+      1.38 + 0.59 * Math.cos(b),
+      0.13 * Math.sin(b),
+      0.056,
+      brass,
+    );
+  }
+  players.rod(0.967, 1.869, 0, 1.12, 2.265, 0, 0.107, brass);
+  players.bell(1.12, 2.265, -0.058, 0.365);
+  players.rod(0.74, 1.59, 0.151, 0.96, 1.35, 0.304, 0.024, brass);
+  for (let i = 0; i < 3; i++)
+    players.rod(0.68 + 0.069 * i, 1.067, 0.352, 0.68 + 0.069 * i, 1.43, 0.352, 0.021, brass);
+  players.arm(0.69, 0, honey, blue, -1, -0.3, 1.18, 0.13, -0.07, 1.32, 0.34);
+  players.arm(0.69, 0, honey, blue, 1, 0.36, 1.12, 0.15, 0.13, 1.34, 0.36);
+  // The trombone's bell and inner tubes stay against the player's shoulder.
+  players.player(-0.65, 0, cocoa, red, 0x26253e);
+  players.arm(-0.65, 0, cocoa, red, 1, 0.295, 1.19, 0.12, 0.068, 1.51, 0.246);
+  players.rod(-0.64, 1.587, 0.147, -0.46, 1.61, 0.54, 0.033, brass);
+  players.bell(-0.46, 1.61, 0.516, 0.145);
+  for (let j = 0; j < 2; j++)
+    players.rod(-0.645, 1.58 - 0.132 * j, 0.161, -0.645, 1.58 - 0.132 * j, 0.67, 0.013, brass);
+  players.rod(-0.645, 1.58, 0.226, -0.645, 1.445, 0.226, 0.018, brass);
+  players.freeze();
+  return players;
+}
+
+function playSlide(players: Players, time: number) {
+  players.start();
+  const stroke = 0.463 + 0.167 * Math.sin(time * 3.31);
+  for (let j = 0; j < 2; j++)
+    players.rod(
+      -0.645,
+      1.58 - 0.132 * j,
+      stroke,
+      -0.645,
+      1.58 - 0.132 * j,
+      stroke + 0.69,
+      0.019,
+      brass,
+    );
+  for (let j = 0; j < 2; j++)
+    players.rod(-0.645, 1.58, stroke + j * 0.69, -0.645, 1.448, stroke + j * 0.69, 0.023, brass);
+  // Two equal half-arms meet below the line from shoulder to brace.
+  const drop = Math.sqrt(0.364 ** 2 - (stroke ** 2 + 0.201 ** 2 + 0.143 ** 2) / 4);
+  players.arm(-0.65, 0, cocoa, red, -1, -0.12, 1.441 - drop, stroke / 2, 0.005, 1.513, stroke);
+  players.submit();
+  return stroke;
+}
+
+function stagePlayers() {
+  const group = new Players();
+  group.player(-3.6, -1, honey, red, 0x412444);
+  // Double bass. Neck, bridge, top nut, strings and tuning heads.
+  group.oval(-3.01, 0.668, -0.71, 0.348, 0.437, 0.177, 0xa54925);
+  group.oval(-3.01, 1.16, -0.71, 0.285, 0.314, 0.154, 0xd77839);
+  group.rod(-3.01, 0, -0.71, -3.01, 0.48, -0.71, 0.025, white);
+  group.rod(-3.01, 0.63, -0.54, -3.01, 2.09, -0.54, 0.056, 0x351b31);
+  group.rod(-3.14, 0.69, -0.505, -2.9, 0.69, -0.505, 0.031, white);
+  for (let i = 0; i < 4; i++) {
+    const x = -3.04 + i * 0.022;
+    group.rod(x, 0.437, -0.476, x, 2, -0.476, 0.005, white);
+    group.oval(i % 2 ? -3.12 : -2.9, 1.84 + i * 0.067, -0.54, 0.044, 0.024, 0.023, brass);
+  }
+  group.arm(-3.6, -1, honey, red, 1, 0.41, 1.49, 0.17, 0.56, 1.676, 0.423);
+  group.arm(-3.6, -1, honey, red, -1, -0.01, 1.08, 0.31, 0.337, 0.954, 0.472);
+  group.player(0, -1.96, cocoa, 0x708ced, 0x501e54);
+  // Kick, snare, toms and ride cymbals, with bright rims that read against the backdrop.
+  group.rod(0, 0.43, -1.48, 0, 0.43, -0.99, 0.415, red);
+  group.rod(0, 0.43, -1.01, 0, 0.43, -0.951, 0.431, white);
+  group.rod(0, 0.43, -0.95, 0, 0.43, -0.939, 0.345, 0x35294e);
+  for (let side = -1; side <= 1; side += 2) {
+    group.rod(0.35 * side, 0.86, -1.44, 0.35 * side, 1.03, -1.44, 0.255, red);
+    group.rod(0.35 * side, 1.03, -1.44, 0.35 * side, 1.06, -1.44, 0.268, white);
+    group.rod(0.827 * side, 0, -1.58, 0.827 * side, 1.66, -1.58, 0.025, white);
+    group.oval(0.827 * side, 1.61, -1.58, 0.348, 0.034, 0.348, brass);
+    group.oval(0.827 * side, 1.655, -1.58, 0.081, 0.031, 0.081, brass);
+  }
+  group.player(3.14, -1.02, cocoa, 0x119794, brass);
+  group.rod(2.83, 0, -0.355, 2.83, 1.524, -0.355, 0.038, 0x382653);
+  group.rod(2.83, 1.524, -0.355, 3.14, 1.57, -0.847, 0.034, white);
+  group.oval(3.14, 1.57, -0.847, 0.079, 0.079, 0.079, 0x29122c);
+  group.arm(3.14, -1.02, cocoa, 0x119794, -1, -0.353, 1.13, 0.23, -0.053, 1.537, 0.197);
+  group.freeze();
+  return group;
+}
+
+interface Beat {
+  stickLift: number | null;
+  bandBeat: number | null;
+  crowdBeat: number | null;
+}
+
+function playStage(group: Players, audience: Players, time: number, pose: Beat) {
+  audience.start();
+  group.start();
+  const lift = 0.407 + 0.34 * Math.sin(time * 9.7);
+  for (let side = -1; side <= 1; side += 2) {
+    const phase = side > 0 ? lift : 0.814 - lift;
+    const grip = 1.071 + 0.15 * phase;
+    group.arm(0, -1.96, cocoa, 0x708ced, side, 0.39 * side, 1.11, 0.05, 0.351 * side, grip, 0.333);
+    group.rod(
+      0.351 * side,
+      grip,
+      -1.627,
+      0.35 * side,
+      grip + 0.368 * Math.sin(phase - 0.12),
+      -1.627 + 0.368 * Math.cos(phase - 0.12),
+      0.019,
+      white,
+    );
+  }
+  const beat = Math.sin(time * 3.01);
+  group.arm(
+    3.14,
+    -1.02,
+    cocoa,
+    0x119794,
+    1,
+    0.496,
+    1.42 + 0.18 * beat,
+    0.1,
+    0.68,
+    1.689 + 0.2 * beat,
+    0.173,
+  );
+  const cheer = Math.sin(time * 2.11);
+  for (let i = 0; i < 5; i++) {
+    const swing = i % 2 ? cheer : -cheer;
+    for (let side = -1; side <= 1; side += 2) {
+      audience.arm(
+        (i - 2) * 0.68,
+        5.61,
+        i % 2 ? cocoa : honey,
+        i % 2 ? blue : red,
+        side,
+        0.214 * side + swing * 0.11,
+        1.66,
+        0.044,
+        0.303 * side + swing * 0.151,
+        1.919,
+        0.1,
+      );
+    }
+  }
+  group.submit();
+  audience.submit();
+  pose.stickLift = lift;
+  pose.bandBeat = beat;
+  pose.crowdBeat = cheer;
+}
+
 export class MontrealFestival {
   readonly root = new Group();
   private p = point();
-  private t = point();
-  private readonly bandPanel = new PlaneGeometry(11.6, 3.05);
-  private readonly frontRow = new PlaneGeometry(8.5, 2.16);
-  private readonly bandRoot = new Group();
-  private readonly crowdRoot = new Group();
+  private readonly duo = streetPlayers();
+  private readonly band = stagePlayers();
+  private readonly audience = new Players();
+  // Eight translucent pools of light with their narrow ends at the lighting bar.
+  private readonly washes = new InstancedMesh(
+    new CylinderGeometry(0.06, 0.91, 10, 12, 1, true),
+    new MeshBasicMaterial({ transparent: true, opacity: 0.107, depthWrite: false }),
+    8,
+  );
   private readonly late = uniform(0);
   readonly materials = {
+    FestivalBulbs: new MeshBasicNodeMaterial({ side: DoubleSide }),
     RoyalRidge: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.36, fog: false }),
     MontrealFront: new MeshBasicNodeMaterial({ side: DoubleSide }),
     JazzPrint: new MeshBasicMaterial({ side: DoubleSide }),
@@ -49,6 +365,8 @@ export class MontrealFestival {
   private readonly jets = new InstancedMesh(this.jetShape, this.water, 30);
   private readonly transform = new Matrix4();
   private readonly shown = {
+    slideStroke: null as number | null,
+    stickLift: null as number | null,
     bandBeat: null as number | null,
     crowdBeat: null as number | null,
     jetHeight: null as number | null,
@@ -89,18 +407,17 @@ export class MontrealFestival {
     this.materials.FestAudience.map = crowd;
     this.materials.JazzBand.map = band;
     this.materials.SummerTrees.map = tree;
-    const performers = new Mesh(this.bandPanel, this.materials.JazzBand);
-    performers.position.y = 1.51;
-    this.bandRoot.add(performers);
-    const audience = new Mesh(this.frontRow, this.materials.FestAudience);
-    audience.position.y = 1.07;
-    this.crowdRoot.add(audience);
-    // Blender's UVs use a different vertical origin from the runtime planes.
-    for (const plane of [this.bandPanel, this.frontRow]) {
-      const uv = plane.attributes['uv']!;
-      for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
-    }
-    this.root.add(this.crowdRoot, this.bandRoot);
+    const f = this.course.place(85, -9.36, this.p);
+    this.duo.root.position.set(f.x, f.y + 0.48, f.z);
+    this.duo.root.rotation.y = f.heading + Math.PI / 2 - 0.05;
+    this.duo.root.scale.setScalar(1.18);
+    for (let i = 0; i < 5; i++)
+      this.audience.player((i - 2) * 0.68, 5.61, i % 2 ? cocoa : honey, i % 2 ? blue : red, 0);
+    this.audience.freeze();
+    this.washes.frustumCulled = false;
+    for (let i = 0; i < 8; i++) this.washes.setColorAt(i, new Color(i % 2 ? 0xf06fff : 0x6cd5ff));
+    this.root.add(this.duo.root, this.band.root, this.audience.root, this.washes);
+    this.materials.FestivalBulbs.colorNode = vertexColor().rgb.mul(this.late.mul(0.72).add(1.38));
     const grain = sin(positionWorld.x.mul(71).add(positionWorld.z.mul(86)))
       .mul(0.037)
       .add(0.96);
@@ -115,24 +432,39 @@ export class MontrealFestival {
   }
   update(metres: number, time: number) {
     this.late.value = metres / 9695;
-    const onStage = Math.abs(metres - 1809) < 200 || Math.abs(metres - 6832) < 200;
-    this.bandRoot.visible = this.crowdRoot.visible = onStage;
-    this.shown.bandBeat = this.shown.crowdBeat = null;
+    this.duo.root.visible = Math.abs(metres - 85) < 150;
+    this.shown.slideStroke = this.duo.root.visible ? playSlide(this.duo, time) : null;
+    const main = metres < 4000;
+    const station = main ? 1776 : 6832;
+    const onStage = Math.abs(metres - station) < 200;
+    const band = this.band.root;
+    const audience = this.audience.root;
+    band.visible = audience.visible = onStage;
+    this.washes.visible = main && onStage;
+    this.shown.stickLift = this.shown.bandBeat = this.shown.crowdBeat = null;
     if (onStage) {
-      const station = metres < 4000 ? 1809 : 6832;
-      let p = this.course.place(station, 20, this.p);
-      this.bandRoot.position.set(p.x, p.y + 1.45, p.z);
-      this.bandRoot.rotation.set(0, p.heading + Math.PI * 0.68, 0.016 * Math.sin(time * 3), 'YXZ');
-      this.shown.bandBeat = this.bandRoot.rotation.z;
-      p = this.course.place(station - 6, 8.05, this.p);
-      this.crowdRoot.position.set(p.x, p.y + 0.02, p.z);
-      this.crowdRoot.rotation.set(
-        0,
-        p.heading + Math.PI * 0.65,
-        0.018 * Math.sin(time * 2.1),
-        'YXZ',
-      );
-      this.shown.crowdBeat = this.crowdRoot.rotation.z;
+      // Axes and elevations match the baked aprons in tools/blender/montreal.py.
+      const stage = this.course.place(station, main ? 22 : 18.4, this.p);
+      const angle = stage.heading + (main ? Math.PI / 2 - 2.46 : -Math.PI / 2);
+      band.position.set(stage.x, stage.y + (main ? 1.74 : 1.4), stage.z);
+      band.rotation.y = angle;
+      band.scale.setScalar(main ? 1.55 : 1.17);
+      audience.position.set(stage.x, stage.y + 0.065, stage.z);
+      audience.rotation.y = angle;
+      playStage(this.band, this.audience, time, this.shown);
+      if (main) {
+        this.washes.position.copy(band.position);
+        this.washes.rotation.y = angle;
+        for (let i = 0; i < 8; i++) {
+          const x = (i - 3.5) * 1.96;
+          const swing = 0.312 * Math.sin(i * 0.932 + time * 1.67) + x * 0.043;
+          this.transform
+            .makeRotationZ(swing)
+            .setPosition(x + 5 * Math.sin(swing), 8.31 - 5 * Math.cos(swing), -4.31);
+          this.washes.setMatrixAt(i, this.transform);
+        }
+        this.washes.instanceMatrix.needsUpdate = true;
+      }
     }
     this.jets.visible = Math.abs(metres - 3341) < 210;
     this.shown.jetHeight = null;
@@ -149,21 +481,41 @@ export class MontrealFestival {
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const stop = stops.find((s) => Math.abs(metres - s[0]) < 88);
+    // A fixed point directly over the street reverses its bearing as we pass
+    // underneath. Follow the rider's heading instead and ease the angle back.
+    const stop = stops.find(([at]) => Math.abs(at - metres) < 78);
     if (!stop) return;
-    const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 88) * 1.7),
-      p = this.course.place(metres, 0, this.p),
-      t = this.course.place(stop[1], stop[2], this.t);
-    landmarkView(camera, ahead, p, t, blend, stop[3], 0.34);
+    const [at, turn, lift, rise, back] = stop;
+    const blend = 1 - Math.abs(at - metres) / 78;
+    const rider = this.course.place(metres, 0, this.p);
+    const angle = (turn * Math.PI) / 180;
+    const h = rider.heading + angle;
+    const grade = Math.tan(rider.pitch) * Math.cos(angle);
+    roadView(
+      camera,
+      ahead,
+      rider,
+      rider.x - 16 * Math.sin(h),
+      rider.z - 16 * Math.cos(h),
+      blend * blend * (3 - 2 * blend),
+      lift - back * grade,
+      rise + 14 * grade,
+      back,
+    );
   }
   report() {
     return this.shown;
   }
   dispose() {
     this.root.clear();
+    this.duo.dispose();
+    this.band.dispose();
+    this.audience.dispose();
+    this.washes.geometry.dispose();
+    this.washes.material.dispose();
+    this.washes.dispose();
+
     for (const item of [
-      this.bandPanel,
-      this.frontRow,
       this.jetShape,
       this.water,
       this.jets,

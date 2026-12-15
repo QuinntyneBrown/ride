@@ -25,3 +25,11 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [Explained MyWhoosh LIVE and VOD Workouts](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2025/02/Explained-MyWhoosh-LIVE-and-VOD-Workouts-1.jpg) (g0610) | © MyWhoosh |
 | game-04.jpg | Zwift: [“Bon Voyage” Route Details (France)](https://zwiftinsider.com/route/bon-voyage/) (g0007) | © Zwift |
 | game-05.jpg | Zwift: [“Hudson Hustle” Route Details (New York)](https://zwiftinsider.com/route/hudson-hustle/) (g0065) | © Zwift |
+
+## Street players and the main stage
+
+These photographs and drawings informed the modelling. All performers and screen designs are fictional.
+
+- [Quartier des spectacles](https://www.quartierdesspectacles.com/fr/lieu/rue-sainte-catherine-ouest-entre-la-rue-de-bleury-et-le-boulevard-saint-laurent), [Sainte-Catherine Ouest](https://montreal.ca/lieux/rue-sainte-catherine-ouest) and [Lemay’s Maestria](https://lemay.com/projects/maestria/) informed the pedestrian scale, red planters and linked towers. [The lighting plan](https://www.designboom.com/design/quartier-des-spectacles-lighting-plan/) and [the district’s report, p. 29](https://cms.quartierdesspectacles.com/files/documents/Rapports-dactivit%C3%A9s/pqds_rapport_dactivites_2014.pdf#page=29) place red light dots on the paving.
+- [Street performance](https://www.perceptivetravel.com/issues/0519/montreal.html), [trombone slide anatomy](https://www.yamaha.com/en/musical_instrument_guide/trombone/mechanism/mechanism002.html) and the [sousaphone](https://snl.no/sousafon) informed the playing positions and the contrast between a long, narrow slide and a large circular horn.
+- [Meyer Sound’s festival photographs and equipment list](https://meyersound.com/news/montreal-jazz-2022/), [Solotech’s stage photographs](https://solotech.com/work/montreal-international-jazz-festival/) and [festival lighting](https://montrealjazzfest.com/en/relive-2024) guided the nine-cabinet arrays, apron, trusses and portrait screens. [Concert photography](https://www.afropop.org/articles/festival-international-de-jazz-de-montreal-2024-an-overwhelming-musical-feast) informed the depth of the audience. [Yamaha’s drum guide](https://www.yamaha.com/en/musical_instrument_guide/drums/play/) informed the stick motion.
