@@ -1556,14 +1556,16 @@ GCN Training’s 15 Minute Strength Workout supplies sixteen stages and a three-
 | Sé Cathedral, 1.04 km | Real 04, 07 and 10, games 01 and 04 and the cathedral survey | The tram lane opens into the cathedral forecourt. A bronze bell swings over the steps, opposite the clock. Twelve spokes surround the centre of the rose window above the recessed portal. |
 | Alfama beco, 2.18 km | Real 05, 07–11 and games 03–05, plus the guitar survey | At a flight of narrow steps a seated player plucks a Lisbon guitar with a curled head. Iron balcony rails, painted tiles, potted plants and washing frame the alley. |
 | Santa Luzia, 3.36 km | Real 03, 08, 11 and 13, games 01–02 and the municipal gallery | Bougainvillea stirs under dark rafters. A tiled seat lines the terrace, with red roofs, white chimneys and the Tagus beyond the columns. |
-| Portas do Sol, 4.70 km | Real 05, 09 and 13–14 and games 02 and 04 | Low roofs descend from the terrace toward the river. São Vicente’s paired white towers rise above them. |
-| Castelo de São Jorge, 6.02 km | Real 13–15 and games 01–02 | Crenellated stone walls climb to a square keep beyond the final bend. A shaded arch opens beneath the battlements. |
+| Portas do Sol, 4.70 km | Real 05, 09 and 13–14 and games 02 and 04, plus the maritime museum | A painted varino with a cream mainsail and triangular staysail crosses the river. Above the roofs the white towers of São Vicente stand apart from the dome. |
+| Castelo de São Jorge, 6.02 km | Real 13–15, games 01–02 and the castle wildlife collection | Below the square keep a dressed arch stands out against rough walls. A blue peacock lifts its crested head and fans its train by the steps. |
 
 Use the real streets and municipal tram photographs for proportions and materials. The reference folder has no direct cathedral portrait. The Sé’s twin fortress towers and rose window and São Vicente’s paired white towers follow the issue brief. Keep these silhouettes fixed above the roofs as in Caribana’s skyline. Batch repeated balconies and roof tiles into the street sections, animate tram travel, laundry and pedestrians on race time, and release course-owned resources on exit.
 
 Keep the cyclist between the tracks. Space the two rail pairs apart so the Remodelado leaves a clear lane on a bend. Keep the 90 cm gauge on each pair. Set wheel rotation from distance and wrap the trim around the front and rear lights. Hang the Sé bell from a yoke inside the left opening. Swing the clapper about a separate pivot. Use ride time for both. Ease the view along the bend and let the angle settle before the cyclist draws level with the façade. Keep the normal follow view for reduced motion.
 
 Face the beco down the street so riders can see the steps between the clothes and flowerpots. Put the guitarist’s forearm pivot at the elbow and the fingertips over the soundboard. At Santa Luzia, give the first opening a low seat faced with patterned tiles. Let the rider see the skyline through the second opening. Sway the hanging flowers about the edge of the rafter. Leave the dark beams, posts and climbing stems fixed in place.
+
+At Portas do Sol put the two church towers and the Pantheon on separate terraces. Leave a strip of water clear for the painted hull and sails. At the castle, frame the lower threshold with pale dressed stone. Set the peacock on a low ledge where it reads against the light wall, with a separate pivot for the head and a spread of eye spots across the raised train. Cull each actor outside its approach.
 
 ## Loire Châteaux (#2157)
 

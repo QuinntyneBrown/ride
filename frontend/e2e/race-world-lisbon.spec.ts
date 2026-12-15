@@ -28,3 +28,12 @@ test(
     ['Santa Luzia bougainvillea', 3360, 'flowerSway'],
   ]),
 );
+
+test(
+  'River and castle moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(lisbonCourseMap, [
+    ['Portas do Sol varino', 4700, 'varinoCrossing'],
+    ['Castelo peacock display', 6020, 'fanSpread'],
+    ['Castelo peacock head', 6020, 'crestLift'],
+  ]),
+);

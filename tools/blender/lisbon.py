@@ -51,6 +51,8 @@ def paving(r, st, length, col, theme):
             (-5.3, -3.83, 0.09, 0xE6DBC1, b),
             (3.83, 5.3, 0.09, 0xE4D9BE, b),
         ]
+        if 5992 <= p["d"] < 6156:
+            ribbons.append((5.3, 15.21, 0.088, 0xE2D1B0, b))
         if 1004 <= p["d"] < 1120:
             ribbons.append((-36.0, -5.3, 0.088, 0xE7DDC2, b))
         for left in (-2.38, 2.38):
@@ -392,13 +394,269 @@ def sao_vicente(k, art, carved):
 
         for j in (-0.9, 0.9):
             arch(art, face, side + j, base + tower_height - 4, 1.22, 2.8, dark)
-        front(carved, at, -0.67, side, 5.72, base + 0.03, base + tower_height - 0.31, (0.5, 0.5))
+        front(carved, at, -0.67, side, 5.72, base + 0.03, base + 15.91, (0.5, 0.5))
         art.tube(at(2.5, side, base + tower_height + 0.36), 3.0, 0.77, 3.35, lin(0x75938A), lin(0x889A90), 8)
         art.tube(at(2.5, side, base + tower_height + 3.65), 0.21, 0.10, 1.38, stone, stone, 7)
 
     arch(art, at, 0, base + 0.1, 4.55, 5.18, dark)
     for j in (-4.3, 0, 4.3):
         art.box(at(-0.08, j, base + 6.2), (0.15, 0.45, 6.2), h, lin(0xC4C1AD))
+
+
+def north_monastery(k, art):
+    """Bell towers read separately from the pale monastic wings around the cloister."""
+    at, h = site(k, 4806, 73)
+    stone, shade, ash = lin(0xF5EACE), lin(0xDBCFB3), lin(0xA29785)
+    glass, terracotta = lin(0x454C4C), lin(0xBC5D38)
+    for side in (-8, 8):
+        for z, thick in ((7.048, 0.73), (10.74, 0.48), (15.491, 0.613), (20.928, 0.6)):
+            art.box(at(2.5, side, z), (6.493, 6.148, thick), h, shade)
+            art.box(at(2.5, side, z - 0.135), (6.241, 5.991, 0.135), h, ash)
+        for location in (-2.312, 2.312):
+            art.box(at(-0.591, side + location, -8.66), (0.343, 0.598, 29.429), h, stone)
+            art.box(at(2.456 + location, side - 2.764, -8.66), (0.406, 0.383, 29.424), h, stone)
+            for v in (-2.476, 2.476):
+                art.tube(at(2.55 + location, side + v, 21.398), 0.345, 0.107, 1.322, stone, shade, 8, stone)
+        for j in (-1, 1):
+            art.box(at(2.5 + 1.09 * j, side - 2.899, 16.38), (0.996, 0.162, 3.88), h, glass)
+            art.box(at(2.5 + 1.09 * j, side - 2.904, 11.992), (0.337, 0.161, 2.019), h, glass)
+        for z in (2.761, 7.927, 12.19):
+            art.box(at(-0.651, side, z), (0.139, 1.28, 1.921), h, glass)
+        art.tube(at(2.5, side, 24.283), 0.693, 0.414, 1.318, stone, shade, 8, stone)
+        art.tube(at(2.5, side, 25.573), 0.519, 0.068, 0.857, lin(0x72948E), shade, 8)
+    # Convent windows below the pediment and a long return down the slope.
+    for u, v, w, d in ((11, 17, 22, 12), (19, -3, 8, 28), (9.1, -14.4, 16.4, 7)):
+        art.box(at(u, v, -21), (w, d, 24.398), h, shade)
+        art.box(at(u, v, 2.983), (w + 0.515, d + 0.583, 0.601), h, stone)
+        art.roof(at(u, v, 3.562), w + 0.737, d + 0.68, 2.392, h, terracotta)
+        for j in range(round(w / 2.47)):
+            for z in (-7.673, -4.051, -0.482):
+                art.box(
+                    at(u - w / 2 + 1.111 + j * 2.467, v - d / 2 - 0.052, z), (0.891, 0.143, 1.938), h, glass
+                )
+        for j in range(round(d / 2.56)):
+            for z in (-7.762, -4.339, -0.396):
+                art.box(
+                    at(u - w / 2 - 0.091, v - d / 2 + 1.216 + j * 2.616, z), (0.195, 1.018, 2.071), h, glass
+                )
+    art.box(at(0, 0, 5.04), (1.279, 10.713, 0.586), h, stone)
+    art.face((at(-0.628, 5.247, 5.614), at(-0.628, -5.247, 5.614), at(-0.628, 0, 9.069)), (stone,) * 3)
+    for v in (-5.55, 5.55):
+        beam(art, at(-0.694, v, 5.549), at(-0.694, 0, 9.113), 0.583, 0.509, shade)
+    roundel(art, at, -0.675, 0, 6.826, 0.684, 0x675D4A)
+    art.box(at(-0.731, 0, 9.04), (0.187, 0.197, 1.905), h, ash)
+    art.box(at(-0.731, 0, 10.238), (0.187, 1.161, 0.241), h, ash)
+
+
+def engracia(k, art):
+    # A distant faceted lantern, copper-grey ribs over a raised drum.
+    at, h = site(k, 4810, 37)
+    light, shade, smoke = lin(0xF6E9CD), lin(0xD8CDAF), lin(0x5A6058)
+    metal, patina, seam = lin(0x768F8B), lin(0xABB7AC), lin(0xA5A994)
+    art.box(at(0, 0, -47), (19, 20, 48), h, shade)
+    for side in (-1, 1):
+        art.box(at(0, side * 9.746, -28), (12.236, 5.596, 28.726), h, light)
+        art.box(at(0, side * 9.746, 0.71), (12.577, 6.202, 0.56), h, shade)
+        for j in range(5):
+            art.box(at(-6.174, side * 9.746 - 1.879 + j * 0.92, -5), (0.348, 0.579, 3.449), h, smoke)
+    for base, top, foot, width in (
+        (0.964, 2.284, 9.326, 8.264),
+        (2.263, 2.782, 8.446, 8.565),
+        (2.775, 8.791, 7.492, 7.491),
+        (8.777, 9.454, 7.957, 8.302),
+    ):
+        art.tube(at(0, 0, base), foot, width, top - base, shade, light, 24, light)
+
+    def polar(a, r, z):
+        return at(r * math.cos(a), r * math.sin(a), z)
+
+    for i in range(16):
+        a = i * math.tau / 16
+        art.box(polar(a, 7.446, 3.276), (0.246, 1.272, 4.791), h + a, smoke)
+        art.tube(polar(a + math.pi / 16, 7.433, 2.693), 0.344, 0.317, 6.151, light, light, 8)
+        last = None
+        for j in range(8):
+            angle = j * 0.188
+            p = polar(a, 7.559 * math.cos(angle), 9.417 + 8.697 * math.sin(angle))
+            if last:
+                beam(art, last, p, 0.192, 0.184, seam)
+            last = p
+    for i in range(7):
+        a, b = i * 0.188, (i + 1) * 0.188
+        art.tube(
+            at(0, 0, 9.398 + 8.657 * math.sin(a)),
+            7.514 * math.cos(a),
+            7.514 * math.cos(b),
+            8.657 * (math.sin(b) - math.sin(a)),
+            metal,
+            patina,
+            32,
+        )
+    art.tube(at(0, 0, 17.631), 2.03, 1.681, 0.519, shade, light, 12, light)
+    art.tube(at(0, 0, 18.136), 1.375, 1.37, 2.029, smoke, smoke, 12, smoke)
+    for j in range(8):
+        art.tube(polar(j * math.pi / 4, 1.352, 18.129), 0.162, 0.162, 2.113, light, light, 7)
+    art.tube(at(0, 0, 20.192), 1.718, 0.48, 1.425, metal, patina, 14, light)
+    art.box(at(0, 0, 21.567), (0.22, 0.22, 1.632), h, smoke)
+    art.box(at(0, 0, 22.57), (0.176, 1.127, 0.167), h, smoke)
+
+
+def entrance(k, art, walls):
+    """Set the visitor gate into the stone terrace in front of the medieval keep."""
+    sandstone = lin(0xCBB494)
+    limestone = lin(0xF7ECD4)
+    shade = lin(0xC4B397)
+    brown = lin(0x422F22)
+    deep = lin(0x23201C)
+    ash = lin(0x726A59)
+    at, h = site(k, 6042, 13.186)
+    # A narrow street behind the parapet. Cut each level into the bank as the steps rise.
+    art.box(at(-7.475, 0, -8.84), (15.655, 9.688, 8.783), h, shade)
+    for j in range(12):
+        along = -6.096 + j * 0.415
+        top = 0.161 + j * 0.154
+        art.box(at(along, 0, -0.41), (0.418, 5.485, top + 0.405), h, sandstone)
+        art.box(at(along, 0, top - 0.011), (0.46, 5.494, 0.069), h, limestone)
+        for side in (-1, 1):
+            art.box(at(along, side * 2.952, -0.35), (0.449, 0.514, top + 1.064), h, shade)
+    for side in (-1, 1):
+        beam(art, at(-6.304, side * 2.946, 0.886), at(-1.262, side * 2.946, 2.703), 0.605, 0.124, limestone)
+        art.tube(at(-6.132, side * 2.954, 0.882), 0.269, 0.183, 0.746, limestone, shade, 9, limestone)
+    art.box(at(-0.564, 0, -0.69), (1.618, 6.45, 2.601), h, limestone)
+    art.box(at(1.337, 0, -4.773), (2.674, 15.994, 11.545), h, sandstone)
+    for j in range(9):
+        art.box(at(1.354, -8.019, 0.038 + j * 0.739), (2.824, 0.16, 0.086), h, shade)
+    for side in (-1, 1):
+        for j in range(9):
+            art.box(
+                at(-0.118, side * 7.73, 0.063 + j * 0.738),
+                (0.321, 0.634, 0.701),
+                h,
+                limestone if j % 2 else shade,
+            )
+        x = 4.404 * side
+        art.box(at(-0.486, x, 0.31), (0.749, 3.971, 0.934), h, sandstone)
+        for j in range(5):
+            leaf = lin(0x6C813D if j % 2 else 0x4C692F)
+            art.tube(
+                at(-0.553, x - 1.479 + j * 0.721, 1.242),
+                0.451,
+                0.33,
+                0.719 + 0.328 * math.sin(4.252 * j),
+                leaf,
+                leaf,
+                7,
+                leaf,
+            )
+
+    art.box(at(0.586, 0, 6.751), (1.953, 15.975, 0.267), h, shade)
+    for j in range(14):
+        for side in (-1, 1):
+            v = side * (2.442 + (j * 1.831) % 4.519)
+            z = 0.629 + (j * 1.342) % 5.727
+            art.box(at(-0.029, v, z), (0.068, 1.075, 0.398), h, shade if j % 3 else limestone)
+    # Recess, boarded gate and a raised arch in white lioz.
+    arch(art, at, 0, 1.864, 3.43, 4.16, deep)
+
+    def timber(u, v, z):
+        return at(u - 0.031, v, z)
+
+    arch(art, timber, 0, 1.905, 2.72, 3.574, brown)
+    for i in range(13):
+        v = (i - 6) * 0.208
+        z = 2.227 + math.sqrt(1.359**2 - v**2)
+        art.box(at(-0.077, v, 1.913), (0.028, 0.02, z), h, lin(0x6E5036))
+    for side in (-1, 1):
+        for j in range(6):
+            art.box(
+                at(-0.183, side * 1.944, 1.831 + j * 0.432),
+                (0.47, 0.572, 0.424),
+                h,
+                limestone if j % 2 else lin(0xEBDCC5),
+            )
+        art.box(at(-0.284, side * 1.974, 1.679), (0.728, 0.792, 0.584), h, shade)
+        art.box(at(-0.31, side * 1.922, 4.236), (0.812, 0.787, 0.21), h, limestone)
+        for z in (2.453, 3.686):
+            art.box(at(-0.115, side * 0.7, z), (0.06, 1.204, 0.098), h, deep)
+            for j in range(4):
+                roundel(art, at, -0.159, side * (0.275 + j * 0.321), z + 0.049, 0.026, 0xC19C52, 8)
+        art.box(at(-0.193, side * 2.716, 1.612), (0.448, 0.428, 5.311), h, limestone)
+        art.box(at(-0.461, side * 2.716, 6.29), (1.076, 0.855, 0.344), h, shade)
+        art.tube(at(-0.082, side * 2.732, 6.995), 0.231, 0.058, 1.17, limestone, limestone, 7, limestone)
+    voussoirs(art, at, -0.336, 0, 4.316, 1.667, 0.565, limestone, shade)
+    art.box(at(-0.298, 0, 6.495), (1.126, 6.392, 0.323), h, limestone)
+    art.box(at(-0.283, 0, 6.776), (1.04, 5.773, 0.231), h, shade)
+    for side in (-1, 1):
+        beam(art, at(-0.296, side * 3.264, 6.951), at(-0.296, 0, 8.395), 0.816, 0.258, limestone)
+    art.face((at(-0.268, 3.004, 6.954), at(-0.268, -3.004, 6.954), at(-0.268, 0, 8.367)), (shade,) * 3)
+    roundel(art, at, -0.351, 0, 7.436, 0.589, 0xF7ECD4, 16)
+    crest = [(-0.37, 7.752), (0.37, 7.752), (0.344, 7.301), (0, 7.049), (-0.347, 7.301)]
+    art.face(tuple(at(-0.385, v, z) for v, z in crest), (lin(0x9F3F32),) * 5)
+    for v, z in ((-0.164, 7.448), (0, 7.623), (0.164, 7.448), (0, 7.267)):
+        roundel(art, at, -0.409, v, z, 0.063, 0xDFB164, 8)
+    # Pale retaining wall and red pitched roofs on the approach, set back behind the bird.
+    at, h = site(k, 6028, 0)
+    art.box(at(-2.478, 11.538, -4.816), (18.752, 7.835, 4.863), h, limestone)
+    art.box(at(2.623, 9.914, -1.28), (11.574, 0.778, 3.732), h, lin(0xF1E9D4))
+    art.box(at(2.623, 9.915, 2.421), (11.661, 0.928, 0.261), h, lin(0xB66143))
+    perch, rail = site(k, 6026.43, 0)
+    art.box(perch(0.001, 6.437, -1.007), (4.395, 1.561, 1.609), rail, sandstone)
+    art.box(perch(0.001, 6.437, 0.602), (4.512, 1.649, 0.201), rail, limestone)
+    art.tube(perch(0.009, 6.336, 0.804), 0.317, 0.317, 0.006, ash, ash, 12, ash)
+    for j in (-1, 1):
+        flowerpot(art, perch, j * 1.819, 6.614, 0.812, j, 1.372)
+    for j in range(10):
+        v = 5.731 + 0.418 * j
+        z = 0.069 + j * 0.243
+        art.box(at(-6.458, v, -0.443), (4.97, 0.422, z + 0.447), h, sandstone)
+        art.box(at(-6.458, v, z), (4.98, 0.462, 0.069), h, limestone)
+    for side in (-1, 1):
+        u = -6.458 + side * 2.239
+        beam(art, at(u, 5.711, 1.033), at(u, 9.634, 3.235), 0.081, 0.075, lin(0x2F4144))
+        for j in range(0, 10, 2):
+            art.tube(at(u, 5.754 + j * 0.418, 0.115 + j * 0.243), 0.039, 0.039, 0.957, ash, ash, 8)
+    art.box(at(-6.429, 10.073, -0.349), (5.219, 1.019, 2.672), h, limestone)
+    art.box(at(-7.875, 14.192, -2.615), (8.126, 7.691, 10.552), h, lin(0xFAE8BC))
+    art.roof(at(-7.875, 14.192, 7.92), 8.325, 7.85, 1.463, h, lin(0xB76241))
+    picture(
+        walls,
+        (
+            at(-11.911, 10.311, 1.714),
+            at(-3.821, 10.311, 1.714),
+            at(-3.821, 10.311, 7.914),
+            at(-11.911, 10.311, 7.914),
+        ),
+        ((0.504, 0.502), (0.992, 0.502), (0.992, 0.993), (0.504, 0.993)),
+    )
+
+
+def pine(art, at, u, v, z, size, phase):
+    bark = lin(0x715138)
+
+    def loc(x, y, high):
+        return at(u + x * size, v + y * size, z + high * size)
+
+    art.tube(loc(0, 0, 0), 0.412 * size, 0.216 * size, 6.441 * size, bark, lin(0x986C41), 8)
+    for i in range(7):
+        a = phase + math.tau * i / 7
+        x = 2.219 * math.cos(a)
+        y = 2.344 * math.sin(a)
+        high = 6.972 + 0.616 * math.sin(i * 4.643 + phase)
+        beam(art, loc(0, 0, 4.65 + 0.181 * i), loc(x, y, high), 0.265 * size, 0.214 * size, bark)
+        base = lin((0x234732, 0x35543A, 0x475E32)[i % 3])
+        leaf = lin((0x527242, 0x6E813E, 0x496E37)[i % 3])
+        art.tube(loc(x, y, high - 0.451), 0.67 * size, 2.141 * size, 1.134 * size, base, leaf, 9)
+        art.tube(loc(x, y, high + 0.658), 2.156 * size, 1.011 * size, 1.207 * size, leaf, leaf, 9, leaf)
+    art.tube(
+        loc(0, 0, 7.067),
+        2.719 * size,
+        1.437 * size,
+        2.253 * size,
+        lin(0x455C2A),
+        lin(0x687F39),
+        9,
+        lin(0x85994D),
+    )
 
 
 def castle(k, carved):
@@ -414,7 +672,7 @@ def castle(k, carved):
         art.box(at(u, v, -5), (L, 3.8, 13.4), h, wall)
         for j in range(round(L / 2.4)):
             art.box(at(u - L / 2 + 1 + j * 2.4, v, 8.36), (1.34, 3.7, 1.42), h, wall)
-    for u, v, size, hi in ((-26, -8, 7.2, 14), (14, -8, 8.3, 16), (36, 4, 10, 19), (56, 5, 7.7, 15)):
+    for u, v, size, hi in ((-26, -8, 7.2, 18.4), (14, -8, 8.3, 16), (36, 4, 10, 19), (56, 5, 7.7, 15)):
         art.box(at(u, v, -6), (size, size, hi + 6), h, wall)
         art.box(at(u, v, hi - 0.65), (size + 0.38, size + 0.38, 0.7), h, lin(0xCFBD96))
         for j in range(4):
@@ -429,6 +687,8 @@ def castle(k, carved):
 
     arch(art, gate, 0, 0, 3.15, 4.85, lin(0x554F44))
     front(carved, at, -29.73, -8, 6.93, -0.05, 12.90, (0.5, 0))
+    for v in (-10.103, -5.897):
+        art.box(at(-29.653, v, 14.291), (0.128, 0.383, 1.615), h, lin(0x493E35))
     for u, v, span, hi in ((14, -8, 8.3, 16), (36, 4, 10, 19)):
         for j in (-1, 1):
             art.box(
@@ -622,6 +882,8 @@ def roofs(k, art, centre):
         for i in range(13):
             if centre == 3360 and 3 <= i <= 4 and j <= 2:
                 continue
+            if centre == 4700 and (i < 5 or (j >= 2 and (i <= 6 or i >= 9)) or (j == 1 and i in (5, 10, 11))):
+                continue
             d = centre - 37 + i * 13 + j * 5
             u = off + 2.88 * math.sin(i * 1.29)
             at, h = site(k, d, u)
@@ -634,6 +896,9 @@ def roofs(k, art, centre):
             art.box((x, y, base), (width, 9.614, high - base), h, wall)
             art.roof((x, y, high), width + 0.289, 9.931, 2.329, h, roof)
             for side in (-1, 1):
+                for loc in (-2.36, 0.058, 2.44):
+                    a, b, _ = at(side * (width / 2 + 0.024), loc)
+                    art.box((a, b, high - 3.014), (0.093, 1.073, 2.019), h, lin(0x425C54))
                 tone = lin(0xE1DDD0)
                 a, b, _ = at(2.818 * side, 0.949 * side)
                 art.box((a, b, high + 0.767), (0.691, 0.792, 2.499), h, tone)
@@ -671,7 +936,24 @@ def scenery(k):
     south_bank(background)
     cathedral(k, art, carved)
     sao_vicente(k, art, carved)
+    north_monastery(k, art)
+    engracia(k, art)
+    roofs(k, background, 4700)
+    entrance(k, art, walls)
     castle(k, carved)
+    ridge, _ = site(k, 6043, 0)
+    for j, (u, v, base, scale) in enumerate(
+        (
+            (-17, 16.726, -4.2, 1.451),
+            (-9.143, 23.89, -6.388, 1.807),
+            (5.125, 10.484, -2.158, 0.867),
+            (9.215, 18.077, -5.88, 1.517),
+            (10.768, 19.674, -3.11, 1.102),
+            (24.146, 20.083, -5.821, 2.031),
+        )
+    ):
+        pine(art, ridge, u, v, base, scale, j * 0.592)
+
     river.face(
         ((-1100, 450, 0), (9000, 450, 0), (9000, 11000, 0), (-1100, 11000, 0)),
         tuple(lin(t) for t in (0x5FABB7, 0x5FABB7, 0x83B6C0, 0x86B9C5)),
@@ -698,7 +980,7 @@ def scenery(k):
                 (opening(d) > 0.15 and side > 0)
                 or (1010 < d < 1112 and side < 0)
                 or (2168 < d < 2220 and side < 0)
-                or (abs(d - 6096) < 60 and side > 0)
+                or (5984 < d < 6160 and side > 0)
                 or (d // 13 + side) % 12 in (3, 4)
             ):
                 continue
@@ -745,7 +1027,9 @@ def scenery(k):
                     )
                 art.box(at(0, y - side * 0.65, 4.69), (width * 0.67, 0.06, 0.05), h, lin(0x404B4C))
         if d % 39 == 18:
-            at, h = site(k, d, 0)
+            # Set back the poles by one wire span to open the two approaches.
+            pole = d - 13 if d in (4698, 6024) else d
+            at, h = site(k, pole, 0)
             beam(art, at(0, -5.158, 6.11), at(0, 5.158, 6.11), 0.027, 0.027, lin(0x505859))
             for v in (-5.158, 5.158):
                 art.tube(at(0, v, -0.30), 0.079, 0.062, 6.57, lin(0x4F5C52), lin(0x3A4D4A), 7)
@@ -777,24 +1061,7 @@ def scenery(k):
                 (x, y, base - 3), (w, depth, high + 3), h, lin(k.rng.choice((0xE4CCA7, 0xD9C6B1, 0xDDBEAA)))
             )
             background.roof((x, y, base + high), w, depth, k.rng.uniform(1.7, 3), h, lin(k.rng.choice(tiles)))
-    for centre in (4700,):
-        for d in range(centre - 150, centre + 194, 16):
-            for j, off in enumerate((26, 49, 72, 95)):
-                at, h = site(k, d + j % 2 * 6, off)
-                x, y, _ = at(0, 0)
-                base = k.height_at(x, y)
-                w = k.rng.uniform(10, 15)
-                depth = k.rng.uniform(6, 10)
-                high = k.rng.uniform(5, 9)
-                background.box(
-                    (x, y, base - 2),
-                    (w, depth, high + 2),
-                    h,
-                    lin(k.rng.choice((0xE8C5AC, 0xE5D4B4, 0xCFB5A5, 0xDDD2BD))),
-                )
-                background.roof((x, y, base + high), w + 0.2, depth + 0.2, 2.10, h, lin(k.rng.choice(tiles)))
-                background.box((x + 2, y, base + high + 1.6), (0.7, 0.62, 1.02), h, lin(0xDDD0B2))
-    for d in (120, 3360, 4705):
+    for d in (120, 3360, 4754):
         at, h = site(k, d, 0)
         for j in range(4):
             u = -4.8 + j * 3.3
@@ -804,11 +1071,31 @@ def scenery(k):
             for side in (-1, 1):
                 art.box(at(u + side * 0.86, v, 0.36), (0.45, 0.45, 0.09), h, lin(0x6B6D53))
                 art.box(at(u + side * 1.06, v, 0.45), (0.065, 0.45, 0.46), h, lin(0x6B6D53))
+    # Roofs step down to the quays through a strip of greenery along the slope.
+    for i in range(7):
+        d = 4688 - i * 3
+        at, h = site(k, d, 18 + i * 3.457)
+        x, y, z = at(0, 0)
+        root = min(-20, k.height_at(x, y) - z - 2)
+        art.tube(at(0, 0, root), 0.62, 0.488, -13.664 - i * 0.584 - root, lin(0x715138), lin(0x715138), 8)
+        pine(art, at, 0, 0, -13.668 - i * 0.584, 1.247 + i * 0.023, i * 1.563)
+    for d in range(4672, 4740, 9):
+        at, h = site(k, d, 6.4)
+        art.box(at(0, 0, -5.373), (9.396, 2.616, 5.451), h, lin(0xDDD3BA))
+        if d in (4681, 4690, 4717, 4726):
+            flowerpot(art, at, 0, -0.651, 0.079, d, 1.56)
     for d in (*range(3260, 3450, 8), *range(4610, 4810, 8)):
         if 3362 <= d <= 3378:
             continue
         at, h = site(k, d, 6.7)
-        art.box(at(0, 0, -0.17), (8.18, 0.56, 1.1), h, lin(0xE3DDC8))
+        if 4680 < d < 4731:
+            art.box(at(0, 0, -1.033), (8.194, 0.61, 1.357), h, lin(0xF5E9D4))
+            for section in range(14):
+                art.tube(
+                    at(-3.806 + 0.573 * section, 0, 0.319), 0.111, 0.07, 0.627, lin(0xB9A686), lin(0xDDD1BA), 8
+                )
+        else:
+            art.box(at(0, 0, -0.17), (8.18, 0.56, 1.1), h, lin(0xE3DDC8))
         art.box(at(0, 0, 0.93), (8.20, 0.65, 0.10), h, lin(0x6B8794))
     return {"efforts": 0}
 

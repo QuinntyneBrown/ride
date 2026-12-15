@@ -21,6 +21,8 @@ import {
 import type { Course, CoursePlace } from './course';
 import { LisbonAlfama } from './lisbon-alfama';
 import { LisbonBelfry } from './lisbon-belfry';
+import { LisbonPeacock } from './lisbon-peacock';
+import { LisbonVarino } from './lisbon-varino';
 import { LisbonTram } from './lisbon-tram';
 
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
@@ -30,8 +32,8 @@ const stops = [
   [1040, 0.082, 2.38, 6.42, 3.31],
   [2180, 0.144, 1.021, 5.34, 2.78],
   [3360, -0.838, 0.355, 5.92, 0],
-  [4700, -0.813, 1.49, 6.13, 0],
-  [6020, -0.235, 2.16, 6.22, 0],
+  [4700, -0.845, -1.631, 6.17, 0],
+  [6020, -0.194, 1.44, 5.34, 0.649],
 ] as const;
 const fabrics = [0xe7dfcd, 0x96b2b8, 0xc5a18c, 0xd7c7a7, 0xaeb9a2, 0xdbc1be].map(
   (value) => new Color(value),
@@ -84,6 +86,8 @@ export class LisbonHills {
   private readonly trams: LisbonTram;
   private readonly belfry: LisbonBelfry;
   private readonly alfama: LisbonAlfama;
+  private readonly bird: LisbonPeacock;
+  private readonly boat: LisbonVarino;
   private readonly pegInk = new MeshBasicMaterial({ side: DoubleSide });
   private readonly wireInk = new MeshBasicMaterial({ color: 0x5d6057 });
   private readonly pegged = new InstancedMesh(shirt(), this.pegInk, 30);
@@ -99,6 +103,9 @@ export class LisbonHills {
     tramWheel: null as number | null,
     bellSwing: null as number | null,
     clapperSwing: null as number | null,
+    varinoCrossing: null as number | null,
+    crestLift: null as number | null,
+    fanSpread: null as number | null,
     guitarPick: null as number | null,
     flowerSway: null as number | null,
     laundryLift: null as number | null,
@@ -181,6 +188,9 @@ export class LisbonHills {
     this.trams = new LisbonTram(tram, course);
     this.belfry = new LisbonBelfry(course);
     this.alfama = new LisbonAlfama(course);
+    this.bird = new LisbonPeacock(course);
+    this.boat = new LisbonVarino(course);
+    this.root.add(this.boat.root, this.bird.root);
     this.root.add(this.trams.car, this.belfry.root, this.alfama.root, this.pegged, this.lines);
     this.pegged.frustumCulled = this.lines.frustumCulled = false;
     for (let v = 0; v < 8; v++) {
@@ -203,6 +213,11 @@ export class LisbonHills {
     this.alfama.update(metres, time);
     this.drawn.guitarPick = this.alfama.pick;
     this.drawn.flowerSway = this.alfama.sway;
+    this.bird.update(metres, time);
+    this.boat.update(metres, time);
+    this.drawn.varinoCrossing = this.boat.crossing;
+    this.drawn.crestLift = this.bird.lift;
+    this.drawn.fanSpread = this.bird.spread;
     this.belfry.update(metres, time);
     this.drawn.bellSwing = this.belfry.swing;
     this.drawn.clapperSwing = this.belfry.striker;
@@ -283,7 +298,7 @@ export class LisbonHills {
         p.x - 14 * Math.sin(h),
         p.z - 14 * Math.cos(h),
         ease,
-        0.23 - reach * grade,
+        (at === 4700 ? 1.717 : 0.23) - reach * grade,
         14 * grade + rise,
         reach,
         'panorama',
@@ -305,6 +320,8 @@ export class LisbonHills {
   dispose() {
     this.root.clear();
     this.trams.dispose();
+    this.bird.dispose();
+    this.boat.dispose();
     this.belfry.dispose();
     this.alfama.dispose();
     for (const b of this.crowd) {
