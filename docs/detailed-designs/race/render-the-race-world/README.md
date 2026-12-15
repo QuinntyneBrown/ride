@@ -1335,6 +1335,16 @@ Use the fixed skyline and batched crowd approach from Caribana. Keep the rails, 
 
 The native scene models the slate courses, low hawthorn and ash, sheep, Snaefell summit masts, catenary, railway buildings, stair treads, Creg-ny-Baa windows and spectator stand. The train, marshal flag and illumination follow the ride clock. The changing cloud light uses an original generated Manx panorama. Crossing poles stand clear of the carriageway. White dashes share a continuous surface with the asphalt so depth precision on Low preserves the paint.
 
+#### From the low hedges to the Irish Sea
+
+Use the [Mountain Course photo study](../../../worlds/isleofman/README.md#the-road-over-snaefell) for scale and aspect. This is a closed-road cycling event on a compressed A18. Preserve the course profile, cadence, sprint timing and three-second video offset. Show gorse above leaning walls, rushes in wet pockets, grassy cuttings, gaps for gates and reflective posts. Let the two masts and rail cut pick out Snaefell against the sky. Shift cloud shadows through world space so separate slopes catch the light in turn.
+
+Place the mountain line on a diagonal. Two pairs of rails sit flush with the tarmac. Continue the brake rails outside the crossing. Both wires follow their tracks. Give the car a raised vented roof, two braced collectors, divided timber windows, steps and inset bogies. Use a repeatable approach, platform stop and departure driven by ride time. Keep the ends of the carriage away from the race even at the nearest point. The railing and footbridge stairs must stay legible against the hill.
+
+Keep Kate’s Cottage tight to the approach with white gable, green shelter and orange marshals. Let the twin gables, broad balcony and side windows of Creg-ny-Baa Hotel read on entry and exit. Leave a gap between the road and the stepped crowd. Set the flag in the marshal’s raised hand. Make the stakes, kerb and wrapped bales follow the grade through the corner. Let hedges and fields step down to the sea beyond the low shoulder.
+
+Ease each camera turn out before the rider reaches the subject. Keep the tyre clear of the profile strip at both detail levels and leave the chase view alone with reduced motion. Restore the same poses on seeking back, hide the moving groups out of sight and release their geometry and textures on leaving the race.
+
 ### Iten, Kenya · #2142
 
 The existing world registry entry describes the red-dirt training road. Map Select also needs the original GCN workout published in the API catalogue. Its 14 stages of *40 Minute HIIT* cover 17.86 km in 40:00 with a two-second video offset. The Race journey enters a lazy native course through the course registry (ADRs 0021, 0023, 0030, 0034 and 0035). The rider and HUD share the sampled elevation. The off-network world uses local geometry and artwork.
