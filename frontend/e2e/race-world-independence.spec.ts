@@ -46,3 +46,11 @@ test(
     ['foam below the bridge', 2180, 'foamDrift'],
   ]),
 );
+
+test(
+  'Independence Pass Town follows the ride clock',
+  movingLandmarks(independenceCourseMap, [
+    ['raven over the mining meadow', 5210, 'ravenWing'],
+    ['windblown grass at the rail', 8730, 'bentGrass'],
+  ]),
+);

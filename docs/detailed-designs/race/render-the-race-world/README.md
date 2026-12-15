@@ -1325,6 +1325,10 @@ The tree atlas and distant Sawatch range use original generated artwork. The nat
 
 Alternate cool shade, scarred white bark and pockets of direct light on the lower road. Place forked trunks and leaf litter between the edge stripe and the taller crowns. Leave the centre open for the rider. The channel on the right needs a break in its tree line so the rider can see stepped rock, downstream foam, a timber crossing and a dark spruce bank. Use a bounded set of drifting leaves and foam patches in the Independence Pass scene, driven by elapsed ride time. Report the height and stream position of actual rendered instances to the existing Low WebGL2 test fixture. Keep all other courses outside this update.
 
+#### The ghost town and the first exposed bends
+
+Set the log buildings above the cut bank with daylight between them. Keep their hillside dark enough to see the corrugated tin roof edges. A ruined wall, timber bracing, interpretive panel and mill remains follow the creek. Near the upper bend, use warmer scree below the conifers and a gravel shoulder. Join the metal rail across successive posts on the drop side. Check both roads against the tyre, the jersey and the chase camera. Use one bird with a heavy bill, tapered tail and articulated primaries and small clusters of flexible grass at the verge.
+
 ### Isle of Man Mountain Course · #2141
 
 Trace the existing Isle of Man registry entry into the race catalogue and its lazy native course (ADRs 0021, 0023, 0030, 0034 and 0035). Restore *Full Gas Sprints*, including the three-second video offset. The condensed A18 covers 8.133 km with its stage distances proportional to target cadence and time. The lower lanes climb toward the Bungalow before the descent to Creg-ny-Baa.

@@ -21,6 +21,7 @@ import {
   TextureLoader,
 } from 'three/webgpu';
 import type { Course } from './course';
+import { ridgeMotion } from './independence-ridge';
 import { valleyMotion } from './independence-wind';
 
 /** The brown elevation board and the pale Continental Divide strip share a single texture. */
@@ -63,6 +64,7 @@ function summitSign(): CanvasTexture {
 export async function independencePass(course: Course) {
   const root = new Group();
   const valley = valleyMotion(course, root);
+  const ridge = ridgeMotion(course, root);
   let station = 0;
   const loader = new TextureLoader();
   const [atlas, range] = await Promise.all([
@@ -78,7 +80,7 @@ export async function independencePass(course: Course) {
     fog: false,
   });
   const backdrop = texture(range, uv());
-  skyline.colorNode = mix(backdrop.rgb, vec3(0.46, 0.53, 0.57), 0.19);
+  skyline.colorNode = mix(backdrop.rgb, vec3(0.34, 0.46, 0.62), 0.09);
   skyline.opacityNode = backdrop.a;
   atlas.flipY = false;
   atlas.colorSpace = SRGBColorSpace;
@@ -153,12 +155,14 @@ export async function independencePass(course: Course) {
       root.visible = metres >= 0 && metres <= course.length;
       station = metres;
       valley.update(seconds, metres);
+      ridge.update(seconds, metres);
       clock.value = seconds;
       wind.value = Math.sin(seconds * 1.11);
     },
     report(groups: Record<string, number>) {
       return {
         ...valley.report(station),
+        ...ridge.report(),
         leafSway: groups['AspenGrove'] ? wind.value : null,
         riverPhase: groups['RoaringFork'] ? clock.value : null,
       };
@@ -166,6 +170,7 @@ export async function independencePass(course: Course) {
     dispose() {
       root.removeFromParent();
       valley.dispose();
+      ridge.dispose();
       atlas.dispose();
       range.dispose();
       skyline.dispose();

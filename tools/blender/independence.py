@@ -102,6 +102,10 @@ def land(r, col, theme, bc):
             )
             channel = 1 - smooth(3, 12, abs(side - bed))
             z -= channel * 4.8 * smooth(5, 11, dist)
+        if 8560 < p["d"] < 9050 and side < 0:
+            # The right-hand cut lies inside the bend. Keep the uphill return visible over it.
+            turn = smooth(8560, 8700, p["d"]) * (1 - smooth(8900, 9050, p["d"]))
+            z -= turn * smooth(4.73, 24, dist) * (min(30, 5 + dist * 0.34))
         # The headwall below the eastern overlook opens to both lakes. Keep the other traverses on their beds.
         dx, dy = x - lookout[0], y - lookout[1]
         along = dx * east[0] + dy * east[1]
@@ -174,15 +178,6 @@ def land(r, col, theme, bc):
 
 def scenery(k):
     art = Painted(k)
-    for d in range(7112, LENGTH, 4):
-        i = k.road.index(d)
-        p = k.road.s[i]
-        side = -1 if math.cos(p["h"]) > 0 else 1
-        if abs(p["k"]) < 0.009 and (d // 180) % 3:
-            continue
-        off = side * 4.06
-        art.box(k.road.at(i, off, -0.28), (0.14, 0.15, 0.91), p["h"], lin(0x8A837B))
-        art.box(k.road.at(i, off, 0.47), (4.18, 0.11, 0.25), p["h"], lin(0xB5B1A2))
     from independence_landmarks import landmarks
 
     landmarks(k, art)

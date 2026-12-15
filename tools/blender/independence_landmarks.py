@@ -52,6 +52,8 @@ def forest(k, trees):
                 off = side * (rng.uniform(6.3, 14.0) if row == 0 else rng.uniform(18, 64))
                 if side < 0 and d < 4800 and (12 < abs(off) < 31 or 1900 < d < 2580):
                     continue
+                if 8610 < d < 8960 and (side < 0 or d < 8813):
+                    continue
                 if 5050 < d < 5460 and side < 0:
                     continue
                 i = k.road.index(d + rng.uniform(-3, 3))
@@ -344,18 +346,122 @@ def river(k, water, logs, trees):
             )
 
 
-def cabins(k, logs, art):
-    for i, (d, off, length, width, roof) in enumerate(
+def meadow(k, logs, trees):
+    rng = random.Random(5210)
+    last = None
+    for station in range(5100, 5451, 4):
+        fade = min(1, (station - 5100) / 39, (5450 - station) / 36)
+        row = []
+        for distance, height in (
+            (3.62, -0.12),
+            (5.15, -0.08),
+            (7, -0.005),
+            (17, -0.09),
+            (31, -0.54),
+            (46, 2.8),
+            (69, 13),
+            (124, 32),
+            (145, -24),
+        ):
+            x, y, z = k.road.pos(station, -distance)
+            row.append((x, y, z + height * fade - 10 * (1 - fade)))
+        if last:
+            for j, tone in enumerate(
+                (0x887157, 0x847635, 0x8B7E3B, 0x746A32, 0x525C28, 0x354633, 0x293E39, 0x415440)
+            ):
+                logs.face((last[j], row[j], row[j + 1], last[j + 1]), shade(tone, rng.uniform(0.93, 1.05)))
+        last = row
+        for distance, hill in ((38, 0.32), (46, 1.5), (55, 4.8), (78, 11.3), (90, 17), (106, 22)):
+            x, y, z = k.road.pos(station + rng.uniform(-2.1, 2.1), -distance + rng.uniform(-2, 2))
+            z += hill * fade - 2
+            h = rng.uniform(10, 23)
+            w = h * 0.35
+            u = 0.5 if distance > 42 or rng.random() < 0.67 else 0
+            trees.face(
+                ((x - w, y - w, z), (x + w, y + w, z), (x + w, y + w, z + h), (x - w, y - w, z + h)),
+                0xBECFC8 if distance > 40 else 0xE4E6D6,
+                [(u + 0.002, 0), (u + 0.498, 0), (u + 0.498, 1), (u + 0.002, 1)],
+            )
+        if 5190 <= station <= 5350:
+            for q in (3, 9, 16):
+                side = -q - 12.8
+                pos = k.road.pos(station + 0.9, side, -0.33)
+                spray(trees, pos, 1.94, 1.46, 0xEF8226 if q == 9 else 0xBD9332)
+            if station % 8 == 0:
+                for side in (-5.4, -7.7):
+                    spray(trees, k.road.pos(station - 1.6, side, -0.13), 0.59, 0.57, 0xC98336)
+            # Low bronze seed heads sit outside the old cabin walls, alongside the foot trail.
+            for _ in range(4):
+                x, y, z = k.road.pos(station + rng.uniform(-2, 2), -rng.uniform(4.62, 7.5), -0.09)
+                for j in range(7):
+                    side = 0.1 * math.sin(j * 2.4)
+                    logs.face(
+                        (
+                            (x, y + side - 0.022, z),
+                            (x, y + side + 0.022, z),
+                            (x + side, y + side * 2, z + rng.uniform(0.18, 0.54)),
+                        ),
+                        rng.choice((0xEEC666, 0xB18A2C, 0x8D621E, 0x756022)),
+                    )
+
+
+def wheel(k, logs, art):
+    centre = Vector(k.road.pos(5221.6, -6.44, 0.94))
+    # The iron rim and its radial arms are all that remain of the drive.
+    yaw = 0.73
+    along = Vector((math.cos(yaw), math.sin(yaw), 0))
+    axis = Vector((-along.y, along.x, 0))
+    up = Vector((0, 0, 1))
+
+    def rim(j, width=0):
+        a = j * math.tau / 32
+        return centre + axis * width + (along * math.cos(a) + up * math.sin(a)) * 1.04
+
+    beam(logs, centre - axis * 0.47, centre + axis * 0.32, 0.24, 0x693421, 10)
+    for j in range(32):
+        beam(logs, rim(j), rim(j + 1), 0.12, 0x8C4B24 if j % 3 else 0x6A3622, 5)
+        if j % 4 == 0:
+            beam(logs, centre, rim(j), 0.082, 0x814128, 4)
+    for i in (-0.27, 0.27):
+        art.box(centre + axis * i - up * 1.31, (0.22, 0.16, 1.33), yaw, lin(0x514131))
+    for i in range(2):
+        beam(
+            logs,
+            k.road.pos(5216 + i * 0.57, -5.5, -0.08),
+            k.road.pos(5221, -7.2 + i * 0.17, 0.23),
+            0.26,
+            0x6B5842,
+        )
+    # A dark interpretive board, etched map and short rows of print at the edge of the trail.
+    board = Vector(k.road.pos(5226.9, -4.69, 1.48))
+    for t in (-0.49, 0.49):
+        art.box(board + along * t - up * 1.91, (0.093, 0.077, 1.93), yaw, lin(0x423528))
+
+    def panel(x, z, w, h, front, tone):
+        art.box(board + along * x + up * z + axis * front, (w, 0.022, h), yaw, lin(tone))
+
+    panel(0, -0.66, 1.21, 0.72, 0, 0x362B21)
+    panel(0, -0.58, 1.11, 0.58, 0.019, 0xD4B683)
+    panel(-0.021, -0.131, 0.98, 0.051, 0.031, 0x57381C)
+    panel(-0.261, -0.49, 0.45, 0.28, 0.031, 0x604A30)
+    for j in range(6):
+        panel(0.25, -0.232 - j * 0.049, 0.42 - 0.02 * (j % 2), 0.019, 0.036, 0x735438)
+
+
+def cabins(k, logs, trees, art):
+    meadow(k, logs, trees)
+    wheel(k, logs, art)
+    for i, (d, off, length, width, roof, yaw) in enumerate(
         (
-            (5250, -12, 8, 4.8, True),
-            (5277, -24, 6.5, 4.5, False),
-            (5310, -16, 9.3, 4.8, True),
-            (5355, -33, 5.5, 4, False),
+            (5228.1, -10.45, 8.6, 4.94, True, 0.32),
+            (5242, -15.9, 7.9, 4.6, False, -0.02),
+            (5254, -9.94, 7.7, 4.62, True, -0.13),
+            (5279, -18, 7.4, 4.8, True, 0.19),
+            (5308, -8.4, 6, 4.2, False, -0.29),
         )
     ):
-        x, y, z = k.road.pos(d, off)
-        z = k.height_at(x, y)
-        angle = k.s[k.road.index(d)]["h"] + (0.2 if i % 2 else -0.36)
+        x, y, z = k.road.pos(d, off, 0.24)
+        angle = k.s[k.road.index(d)]["h"] + yaw
 
         def local(a, b, h, x=x, y=y, z=z, angle=angle):
             return (
@@ -364,40 +470,271 @@ def cabins(k, logs, art):
                 z + h,
             )
 
+        def box(a, b, h, length, width, rise, tone, angle=angle, local=local):
+            art.box(local(a, b, h), (length, width, rise), angle, lin(tone))
+
+        box(0, 0, -1.35, length + 0.09, width + 0.19, 1.41, 0x4B4337)
         for j in range(12 if roof else 5):
-            colour = (0x8B715A, 0x796551, 0x776450, 0x9A8167)[j % 4]
+            colour = (0x814926, 0x64381D, 0x795236, 0x935D34)[j % 4]
+            elevation = j * 0.225 + 0.128
             for side in (-1, 1):
                 sections = [(-length / 2, length / 2)]
-                if side == 1 and j < 8:
-                    sections = [(-length / 2, -1.82), (-0.62, length / 2)]
+                if side == 1 and j < 9:
+                    sections = [(-length / 2, -2.12), (-0.82, length / 2)]
                 for a, b in sections:
                     beam(
                         logs,
-                        local(a - 0.17, side * width / 2, j * 0.225 + 0.13),
-                        local(b + 0.17, side * width / 2, j * 0.225 + 0.13),
+                        local(a - 0.17, side * width / 2, elevation),
+                        local(b + 0.17, side * width / 2, elevation),
                         0.28,
                         colour,
+                        6,
                     )
                 beam(
                     logs,
-                    local(side * length / 2, -width / 2 - 0.21, j * 0.225 + 0.19),
-                    local(side * length / 2, width / 2 + 0.21, j * 0.225 + 0.19),
+                    local(side * length / 2, -width / 2 - 0.21, elevation + 0.062),
+                    local(side * length / 2, width / 2 + 0.21, elevation + 0.062),
                     0.25,
                     colour,
+                    6,
                 )
-        if roof:
-            art.roof(
-                local(0, 0, 2.7), length + 0.74, width + 0.87, 1.63, angle, lin(0x777B78 if i else 0x8F7568)
+        for a in (-length * 0.45, length * 0.45):
+            box(a, width / 2 + 0.19, -0.08, 0.14, 0.15, 2.83 if roof else 1.26, 0x593624)
+        for a in (-length * 0.5 - 0.062, length * 0.5 + 0.062):
+            for j in range(7):
+                b = width * (j / 6 - 0.48)
+                box(a, b, -0.53, 0.21, width / 6 - 0.02, 0.54, 0x635646 if j % 2 else 0x796C5D)
+        if not roof:
+            beam(
+                logs,
+                local(-length * 0.52, width * 0.52, 1.24),
+                local(0.43, -width * 0.73, -0.3),
+                0.247,
+                0x7A6650,
             )
-            for side in (-1, 1):
-                logs.face(
-                    (
-                        local(side * length / 2, -width / 2, 2.72),
-                        local(side * length / 2, width / 2, 2.72),
-                        local(side * length / 2, 0, 4.30),
-                    ),
-                    0x8B7059,
+            beam(
+                logs,
+                local(0.43, -width * 0.73, -0.3),
+                local(length * 0.41, -width * 0.26, 1.24),
+                0.257,
+                0x66533E,
+            )
+            continue
+        for j in range(4):
+            a = -length / 2 - 0.89
+            b = -width * 0.33 + 0.26 * j
+            for n in range(5 - j):
+                beam(
+                    logs,
+                    local(a - 0.45, b + 0.217 * n, -0.4 + 0.205 * j),
+                    local(a + 0.37, b + 0.217 * n, -0.4 + 0.205 * j),
+                    0.22,
+                    0x72491C,
+                    6,
                 )
+        # Recess the doorway. The nearest gable has dark window glass with crossed muntins.
+        box(-1.47, width / 2 - 0.17, 0.04, 1.36, 0.05, 2.16, 0x191B19)
+        for edge in (-2.06, -0.88):
+            box(edge, width / 2 + 0.15, 0, 0.12, 0.18, 2.14, 0xB6804A)
+        box(-1.47, width / 2 + 0.15, 2.06, 1.49, 0.18, 0.18, 0xC0955C)
+        box(-1.47, width / 2 + 0.42, -0.31, 1.41, 0.81, 0.38, 0x90764E)
+        box(1.31, width / 2 + 0.17, 0.96, 1.41, 0.059, 1.27, 0x1E2C2C)
+        box(-length / 2 - 0.16, 0.23, 0.89, 0.05, 1.18, 1.32, 0x192733)
+        for t in (-1, 0, 1):
+            box(1.31 + 0.68 * t, width / 2 + 0.22, 0.92, 0.087, 0.07, 1.36, 0xB0864D)
+            box(1.31, width / 2 + 0.23, 1.55 + 0.63 * t, 1.46, 0.09, 0.086, 0xD2AC71)
+            box(-length / 2 - 0.22, 0.23 + 0.57 * t, 0.83, 0.077, 0.085, 1.41, 0xC59361)
+            box(-length / 2 - 0.235, 0.23, 1.52 + 0.64 * t, 0.1, 1.33, 0.08, 0xCFB886)
+        for side in (-1, 1):
+            for n in range(6):
+                span = width * (6 - n) / 6
+                beam(
+                    logs,
+                    local(side * length * 0.5, -span * 0.5, 2.8 + n * 0.245),
+                    local(side * length * 0.5, span * 0.5, 2.8 + n * 0.245),
+                    0.24,
+                    0x754327 if n % 2 else 0x955B2F,
+                    6,
+                )
+            end = side * length / 2
+            logs.face(
+                (local(end, -width / 2, 2.72), local(end, width / 2, 2.72), local(end, 0, 4.31)), 0x995E2F
+            )
+            if side == 1:
+                beam(
+                    logs,
+                    local(-length * 0.5 - 0.22, 0.0, 4.3),
+                    local(length * 0.5 + 0.22, 0, 4.3),
+                    0.22,
+                    0x815735,
+                )
+            box(0, side * (width / 2 + 0.415), 2.57, length + 1.11, 0.13, 0.17, 0x482619)
+            # Corrugated tin catches the light in alternating ribs.
+            half = width * 0.5 + 0.51
+            for j in range(36):
+                x0 = (j / 36 - 0.5) * (length + 1.15)
+                x1 = x0 + (length + 1.15) / 36
+                colour = (0xB9CAD0, 0x899DA8, 0x9CAFB8, 0x738E9D)[j % 4]
+                for a, b, tone in ((x0, x0 + 0.027, 0x4B6571), (x0 + 0.027, x1, colour)):
+                    logs.face(
+                        (
+                            local(a, 0, 4.41),
+                            local(a, side * half, 2.69),
+                            local(b, side * half, 2.69),
+                            local(b, 0, 4.41),
+                        ),
+                        shade(tone, 1 if side == 1 else 0.75),
+                    )
+            beam(
+                logs,
+                local(-length * 0.5 - 0.53, side * half, 2.66),
+                local(-length * 0.5 - 0.53, 0, 4.407),
+                0.14,
+                0xE3D3A6,
+                4,
+            )
+        box(0, 0, 4.369, length + 1.2, 0.19, 0.097, 0xE4E0D5)
+        box(1.91, -0.61, 3.68, 0.43, 0.43, 1.6, 0x5C5049)
+        box(1.91, -0.61, 5.24, 0.51, 0.51, 0.13, 0x2E302F)
+
+
+def safety_rail(k, logs, art):
+    # Continuous runs of galvanized steel. On a right bend the metal follows the outside edge.
+    # Both ends of a span share the flanges at the same post, including changes of grade.
+    for start, stop, side in (
+        (7348, 7672, -1),
+        (7712, 8076, 1),
+        (8276, 8536, 1),
+        (8632, 8932, 1),
+        (9160, 9396, -1),
+        (9680, 9860, -1),
+        (10220, 10588, -1),
+        (10708, 10816, 1),
+        (11264, 11452, 1),
+        (11828, 12180, 1),
+        (12432, 12628, -1),
+        (13288, 13476, -1),
+        (13772, 14056, -1),
+        (14424, 14732, 1),
+        (14908, 15040, -1),
+    ):
+        previous = None
+        offset = side * 4.03
+        for d in range(start, stop + 1, 4):
+            heading = k.s[k.road.index(d)]["h"]
+            art.box(k.road.pos(d, offset, -0.36), (0.15, 0.14, 1.11), heading, lin(0x715844))
+            rib = [
+                k.road.pos(d, offset - side * inset, h)
+                for inset, h in (
+                    (0.076, 0.43),
+                    (0.15, 0.51),
+                    (0.085, 0.58),
+                    (0.15, 0.68),
+                    (0.099, 0.754),
+                    (0.05, 0.75),
+                )
+            ]
+            if previous:
+                for j, colour in enumerate((0x635D58, 0xB3B7B6, 0x807F7D, 0xCECFCA, 0xE2E0D4)):
+                    logs.face((previous[j], rib[j], rib[j + 1], previous[j + 1]), colour)
+            previous = rib
+            if (d - start) % 24 == 0:
+                art.box(k.road.pos(d, offset, 0.70), (0.052, 0.13, 0.17), heading, lin(0x413B35))
+                art.box(k.road.pos(d - 0.031, offset, 0.75), (0.016, 0.113, 0.094), heading, lin(0xFFBC32))
+            if d in (start, stop):
+                art.box(k.road.pos(d, offset - side * 0.113, 0.415), (0.13, 0.17, 0.35), heading, lin(0x928F84))
+
+
+def bend_sign(k, logs, art):
+    # Narrow right switchback marker followed by the advisory speed panel.
+    d = 8740
+    offset = -4.74
+    heading = k.s[k.road.index(d)]["h"]
+    origin = Vector(k.road.pos(d, offset))
+    right = Vector((math.sin(heading), -math.cos(heading), 0))
+    behind = Vector((math.cos(heading), math.sin(heading), 0))
+    up = Vector((0, 0, 1))
+
+    def plate(x, z, w, h, delta, colour):
+        art.box(origin + right * x + up * z - behind * delta, (0.019, w, h), heading, lin(colour))
+
+    plate(0, -0.54, 0.104, 3.61, 0, 0x767971)
+
+    def emblem(coords, tone, depth):
+        logs.face([origin + right * x + up * h - behind * depth for x, h in coords], tone)
+
+    for a, tone, depth in (
+        (0.84, 0x292421, 0.02),
+        (0.782, 0xFCB316, 0.031),
+        (0.735, 0x312926, 0.043),
+        (0.703, 0xFFB516, 0.057),
+    ):
+        emblem(((0, 2.7 + a), (-a, 2.7), (0, 2.7 - a), (a, 2.7)), tone, depth)
+    # Turning arrow, black on yellow.
+    ink = 0x141410
+    plate(-0.202, 2.34, 0.107, 0.543, 0.082, ink)
+    plate(0.202, 2.574, 0.107, 0.31, 0.082, ink)
+    for j in range(9):
+        a = j * math.pi / 9
+        b = (j + 1) * math.pi / 9
+        emblem(
+            [
+                (r * math.cos(t), 2.882 + r * math.sin(t))
+                for r, t in ((0.15, a), (0.26, a), (0.26, b), (0.15, b))
+            ],
+            ink,
+            0.082,
+        )
+    emblem(((0.067, 2.64), (0.336, 2.64), (0.202, 2.426)), ink, 0.092)
+    plate(0, 1.23, 0.82, 0.646, 0.038, ink)
+    plate(0, 1.272, 0.75, 0.563, 0.065, 0xFEB921)
+    for x in (-0.16, 0.16):
+        for z in (1.37, 1.555, 1.737):
+            plate(x, z, 0.219, 0.056, 0.092, ink)
+        step = 0.085 if x < 0 else -0.085
+        plate(x + step, 1.578, 0.058, 0.173, 0.092, ink)
+        plate(x - step, 1.397, 0.058, 0.171, 0.092, ink)
+
+
+def road_cut(k, logs, trees, art):
+    # Keep open sightlines to the returning ribbon of pavement and its retaining wall.
+    rng = random.Random(8820)
+    last = None
+    # Following the outside rail, each chevron faces the approaching tangent.
+    for d in (8788, 8800, 8812, 8824, 8836, 8848):
+        bearing = k.s[k.road.index(d - 17)]["h"]
+        centre = Vector(k.road.pos(d, 4.69, 1.94))
+        left = Vector((-math.sin(bearing), math.cos(bearing), 0))
+        forward = Vector((math.cos(bearing), math.sin(bearing), 0))
+        up = Vector((0, 0, 1))
+        art.box(centre - up * 2.22, (0.11, 0.11, 2.23), bearing, lin(0x71614B))
+        art.box(centre - up * 0.55, (0.052, 0.80, 1.1), bearing, lin(0xEDAC19))
+        for h in (1, -1):
+            logs.face(
+                [
+                    centre + up * (h * z) + left * off - forward * 0.032
+                    for off, z in ((0.33, 0.51), (0.006, 0.51), (-0.35, 0), (-0.025, 0))
+                ],
+                0x171819,
+            )
+    for d in range(8772, 8966, 4):
+        row = []
+        for off, h in ((4.77, -0.15), (5.5, -0.36), (6.12, -1.97), (9.5, -4.62), (11.5, -7)):
+            row.append(k.road.pos(d, -off, h))
+        if last:
+            for j, tone in enumerate((0xB49259, 0x746251, 0x5F4637, 0x3A3C2E)):
+                logs.face((last[j], row[j], row[j + 1], last[j + 1]), shade(tone, rng.uniform(0.87, 1.094)))
+        last = row
+    for d in range(8660, 8910, 2):
+        a = d + rng.uniform(-1.05, 1.05)
+        side = 1 if d > 8755 else -1
+        offset = rng.uniform(5.83, 10.8) * side
+        x, y, z = k.road.pos(a, offset)
+        r = min(abs(offset) - 4.47, rng.uniform(0.46, 1.71))
+        high = r * (1.2 if d > 8780 else 0.72)
+        boulder(logs, (x, y, z - 0.53), r, high + 0.26, rng.choice((0x998473, 0x797978, 0x826E5F, 0x656159)), d)
+        if d % 8 == 0:
+            spray(trees, (x, y, z - 0.22), rng.uniform(0.38, 0.86), rng.uniform(0.39, 0.84), 0x916744)
 
 
 def alpine(k, stone, snow, lake, art):
@@ -456,10 +793,14 @@ def alpine(k, stone, snow, lake, art):
             u, v = 1 - u, 1 - v
 
         def pt(angle, z):
+            angle += 0.76
+            # The eastern rim is nearest at the finish. Lower the crest there to keep sky above the rock.
+            if z > 5000:
+                z -= 1480 * math.exp(-(((math.cos(angle - 0.32) - 1) / 0.14) ** 2))
             return cx + 6900 * math.cos(angle), cy + 6900 * math.sin(angle), z
 
         skyline.face(
-            (pt(a, 2160), pt(b, 2160), pt(b, 4750), pt(a, 4750)), 0xFFFFFF, ((u, 0), (v, 0), (v, 1), (u, 1))
+            (pt(a, 2350), pt(b, 2350), pt(b, 6690), pt(a, 6690)), 0xFFFFFF, ((u, 0), (v, 0), (v, 1), (u, 1))
         )
 
 
@@ -475,7 +816,10 @@ def landmarks(k, art):
     aspens(k, logs, trees)
     crossing(k, logs, art)
     river(k, water, logs, trees)
-    cabins(k, logs, art)
+    cabins(k, logs, trees, art)
+    safety_rail(k, logs, art)
+    bend_sign(k, logs, art)
+    road_cut(k, logs, trees, art)
     alpine(k, stone, snow, lakes, art)
     # The sign faces the approach, upright on two timber posts at the geographic crest.
     d = 15169
