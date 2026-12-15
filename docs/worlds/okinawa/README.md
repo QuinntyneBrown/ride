@@ -1,6 +1,8 @@
 # Okinawa Coast Road
 The coast road. A warm, breezy island ride hugging coral shores, racing over long sea bridges above turquoise shallows.
 
+[Review the six riding views and the local photo references](scenery/README.md). The course joins separate stretches of coast into a continuous workout.
+
 ## 10 critical details
 1. **Turquoise shallows** — clear lagoon water shading from pale aqua over sand to deep blue over the reef.
 2. **Kouri Bridge** — the long, low sea bridge to Kouri Island, riding straight across the lagoon.
