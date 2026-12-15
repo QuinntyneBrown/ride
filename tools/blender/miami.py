@@ -171,7 +171,13 @@ def car(art, a, h, colour):
                         lo, hi = hi, lo
                     p = a(u + r * math.cos(lo), side * v, 0.407 + r * math.sin(lo))
                     q = a(u + r * math.cos(hi), side * v, 0.407 + r * math.sin(hi))
-                    art.face((a(u, side * v, 0.407), p, q), (tint,) * 3)
+                    colours = (tint,) * 3
+                    if tint == chrome:
+                        # A narrow chrome glint, dark enamel recess
+                        # and raised centre catch distinct bands of light.
+                        edge = lin(0x6494B6 if j % 3 == 0 else 0x313949)
+                        colours = (lin(0xE2E1D7), edge, edge)
+                    art.face((a(u, side * v, 0.407), p, q), colours)
                     if tint == dark:
                         art.face(
                             (
@@ -340,6 +346,18 @@ def colony(art, tubes, facades, k):
     # mounted on a deep marquee rather than painted onto a window.
     a, h = frontage(k, 100, 14.2, 0.17)
     corner(art, tubes, facades, a, h, False)
+
+    # The side of the building is in view across a narrow alley.
+    def side_room(x, y, z):
+        return a(11.425 - y, x, z)
+
+    for x in (4.99, 8.41):
+        for z in (4.5, 7.68):
+            glazing(facades, side_room, x, 0, z, 2.34, 1.83, (0.344, 0.68, 0.459, 0.746))
+            art.box(a(11.487, x, z - 0.18), (0.246, 2.73, 0.186), h, lin(0x3264A2))
+    for z in (3.39, 6.64, 9.95):
+        tubes.box(a(11.489, 6.67, z), (0.067, 6.76, 0.066), h, lin(0x377FE6))
+
     for span, z in ((3.8, 11.82), (2.87, 12.21), (1.93, 12.56)):
         art.box(a(0, 0.04, z), (2 * span, 2.25, 0.46), h, lin(0x3C77CD))
         tubes.box(a(0, -1.12, z + 0.33), (2 * span, 0.056, 0.055), h, lin(0x4FCAFF))
@@ -1049,7 +1067,7 @@ def scenery(k):
             colour = 0xEE5691 if d == 1447 else 0x23B994 if d == 1473 else 0x34A7D2
         else:
             colour = street_block(art, tubes, facades, blades, foliage, k, d, i)
-            if i % 3 and not (2723 < d < 3178 or 4333 <= d < 4425 or 7894 < d < 8272):
+            if d != 69 and i % 3 and not (2723 < d < 3178 or 4333 <= d < 4425 or 7894 < d < 8272):
                 ca, ch = site(k, d + 6, -4.57)
                 car(art, ca, ch, lin((0xE87561, 0x579BAF, 0xB04F85)[i % 3]))
         if d == 69:
