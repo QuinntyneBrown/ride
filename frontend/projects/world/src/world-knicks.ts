@@ -75,10 +75,11 @@ const AXLES = [-7.52, -4.78, 3.42, 4.65] as const;
 const DECK = 1.6;
 const CREW = 5;
 /** Ticker tape and streamers fill the canyon for TAPE_SPAN metres ahead, falling from TAPE_TOP. */
-const TAPE = 1480;
-const STREAMERS = 120;
-const TAPE_SPAN = 125;
-const TAPE_TOP = 29;
+// Keep the 900-piece budget in the near canyon where individual scraps read.
+const TAPE = 808;
+const STREAMERS = 92;
+const TAPE_SPAN = 86;
+const TAPE_TOP = 24;
 const SPIN_PRESETS = 16;
 /** The Woolworth Building closes the canyon ahead, hazed by hand. */
 const WOOLWORTH_AHEAD = 600;
@@ -760,7 +761,6 @@ export class KnicksStreet implements SceneStreet {
     const r = roadHalf;
     const asphalt = this.material({ map: this.repeat(asphaltTexture(), 4, 4), roughness: 0.9 });
     const concrete = this.material({ map: this.repeat(concreteTexture(), 3, 3), roughness: 0.9 });
-    const granite = this.material({ color: 0x8e8c88, roughness: 0.8 });
     this.ribbons.add(points, asphalt, [
       [-r, 0.004],
       [-LANE, 0.004],
@@ -769,16 +769,19 @@ export class KnicksStreet implements SceneStreet {
       [LANE, 0.004],
       [r, 0.004],
     ]);
-    this.ribbons.add(points, granite, [
+    // Both kerbs share the fleet’s solid material. Tint the merged strip once,
+    // after both profiles have allocated their vertices.
+    this.ribbons.add(points, this.solidMat, [
       [-LANE, 0.004],
       [-LANE - 0.05, KERB],
       [-LANE - 0.35, KERB],
     ]);
-    this.ribbons.add(points, granite, [
+    const kerbs = this.ribbons.add(points, this.solidMat, [
       [LANE + 0.35, KERB],
       [LANE + 0.05, KERB],
       [LANE, 0.004],
     ]);
+    tintGeometry(kerbs.geometry, 0x8e8c88);
     this.ribbons.add(points, concrete, [
       [-LANE - 0.35, KERB],
       [-FRONTAGE - 3, KERB],
@@ -810,14 +813,14 @@ export class KnicksStreet implements SceneStreet {
       polygonOffset: true,
       polygonOffsetFactor: -3,
     });
+    const pieces = this.material({
+      map: this.repeat(litterTexture(), 1.62, 2.4),
+      alphaTest: 0.5,
+      roughness: 0.9,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    });
     for (const side of [-1, 1]) {
-      const pieces = this.material({
-        map: this.repeat(litterTexture(), 1.62, 2.4),
-        alphaTest: 0.5,
-        roughness: 0.9,
-        polygonOffset: true,
-        polygonOffsetFactor: -4,
-      });
       const edge = side * (LANE - 0.58);
       this.ribbons.add(points, pieces, [
         [edge + 0.57, 0.016],
