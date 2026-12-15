@@ -1773,6 +1773,12 @@ The class supplies the original workout, 45-degree bends and resistance-driven c
 
 Anchor the Presidential Range behind a steep Great Gulf. Keep the road free of guardrails, weather the shoulder, step from deciduous canopies to spruce to krummholz and end with low talus. Align the cog locomotive, coach and trestle to the same inclined track. Shape the Sherman Adams building, instrument tower and Tip-Top House separately. Bound steam, cloud and spectator motion by visibility and drive it with race time. Section static detail and release course resources on exit. Compare the forest and summit to Caribana. Credits are in docs/worlds/mountwashington/SOURCES.md. The title search returned #2170.
 
+Use the [photo study and six HUD views](../../../worlds/mountwashington/scenery/README.md) to stage an early autumn climb. The toll cottage and the radiator stop sit on short level cuts into the slope. A narrow yellow stripe and white edges pick out the road above treeline. Keep the gravel on the verges and in the turnouts. The photograph of the Presidential Range must meet a continuous mountainside across the whole Great Gulf view.
+
+On the approach, look towards a point ahead of the rider that advances along the bend. Hold a constant horizontal following distance in reduced motion. Follow the grade with the bike right of centre, and seat both wheels on the 25 mm pavement. Keep an opening above the route panel for the back wheel.
+
+Build the trestle and align the train using the same position, pitch and bearing. Put the engine on the downhill side of the coach and turn the tender wheels by distance along the rack. Separate the cab steam and the stack exhaust. Combine rigid parts into single meshes around the moving pivots. Start the wind sensor at the tip of the mast, above the tilted solar panel. Drive the pennants, water, raven and propeller from the same ride clock as the train, cloud and bell. Hold all eight in reduced motion. Hide each group outside its stretch of road.
+
 ## Día de Muertos Parade (#2171)
 
 The class supplies the original plan and a straight, gently rolling boulevard. Its shared scene lacks the landmark and parade. Place a fixed winged Ángel, Reforma’s towers and layered trees behind the moving foreground. Preserve the original four-degree bends over 300 metres, keeping an open racing lane between the floats and the crowd.
