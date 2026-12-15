@@ -4088,7 +4088,7 @@ export class CourseRenderer implements WorldRenderer {
     this.coastline?.update(frame.reducedMotion ? 0 : frame.time);
     this.summit?.update(frame.reducedMotion ? 0 : frame.time);
     this.river?.update(frame.reducedMotion ? 0 : frame.time, this.camera);
-    this.fells?.update(frame.reducedMotion ? 0 : frame.time);
+    this.fells?.update(frame.time, metres, frame.reducedMotion === true);
     this.malecon?.update(frame.reducedMotion ? 0 : frame.time, this.camera, metres);
     this.dam?.update(frame.reducedMotion ? 0 : frame.time);
     this.strip?.update(frame.reducedMotion ? 0 : frame.time);
@@ -4402,6 +4402,7 @@ export class CourseRenderer implements WorldRenderer {
       this.evening = eveningUniform();
     const clearValley = [
       'engadin',
+      'hardknott',
       'tempelhof',
       'teotihuacan',
       'timessquare',
@@ -5449,6 +5450,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.zoncolan) ahead.y -= 0.85;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.fells?.frameView(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {
       this.mountain?.frameView(metres, this.camera.position, ahead);
       this.rush?.sightline(metres, this.camera.position, ahead);
