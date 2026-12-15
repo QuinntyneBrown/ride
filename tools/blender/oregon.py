@@ -38,7 +38,10 @@ def road(r,st,length,col,bc):
 
 
 def beach_width(d):
-    return 74+18*math.cos(d/395)+71*math.exp(-((d-3250)/390)**2)
+    width=74+18*math.cos(d/395)+71*math.exp(-((d-3250)/390)**2)
+    for station in (6815,14396,18904):
+        width+=(33.6-width)*math.exp(-((d-station)/162)**4)
+    return width
 
 
 def land(r,col,theme,bc):
@@ -64,7 +67,7 @@ def land(r,col,theme,bc):
                 for x,y,_ in pts:coast.colours.append(lin(c+int(3*math.sin(x*.035+y*.08))*0x010101))
         for side in ((-1,1) if bridge else (-1,)):
             a=0 if bridge else beach_width(d);b=0 if bridge else beach_width(r.s[j]['d'])
-            for near,far,c in ((0,19,0xD9FAED),(19,45,0x8FD5CA),(45,110,0x65B2AC),(110,280,0x518FA2),(280,1100,0x386E83)):
+            for near,far,c in ((0,19,0xD9FAED),(19,45,0x8FD5CA),(45,110,0x65B2AC),(110,280,0x518FA2),(280,1260,0x40768A)):
                 pts=tuple((*point(row,side*offset)[:2],.035) for row,offset in ((i,a+near),(j,b+near),(j,b+far),(i,a+far)))
                 if side<0:pts=pts[::-1]
                 water.quad(*pts);water.colours.extend([lin(c)]*4);water.uvs.extend([(x/77,y/49) for x,y,z in pts])
@@ -573,11 +576,263 @@ def bay(k,art):
                 art.tube(pt(side*(91+j*7)+27*i,73+j*17,-1.5),.35,.23,5.94,concrete,dark,9,ivory)
 
 
+def shore_rock(art,p,rock,x,y,w,z,t):
+    def rim(i,n):
+        r,h=((1.2,-1.88),(1,.31*z),(.763,.652*z),(.44,z))[n]
+        angle=math.tau*i/9
+        k=r*w*(1+.151*math.sin(i*2.3+t)+.172*math.cos(i*4.683+t))
+        u=.073*n*w*math.sin(t)
+        return p(x+u+k*math.cos(angle),y+.84*k*math.sin(angle),h+.136*w*math.sin(i*1.862+t))
+    crown=p(x,y,z+.052*w)
+    for i in range(9):
+        j=(i+1)%9
+        for n in range(3):
+            rock((rim(i,n),rim(j,n),rim(j,n+1),rim(i,n+1)))
+        art.face((rim(i,3),rim(j,3),crown),(lin(0x675E49),lin(0x6F7652),lin(0x605446)))
+
+
+def grasses(k,art,d):
+    # Ochre dune grass at the edge of the two headlands.
+    for j in range(153):
+        a,h=site(k,d-56+j*.51,7.67+1.25*(1+math.cos(j*3.79)))
+        r=.581+.356*math.sin(j*1.16)
+        c=lin((0x779444,0xB7A653,0xAAA159)[j%3])
+        for i in range(9):
+            t=i*2.4
+            size=r*(.511+.236*math.cos(i))
+            x=size*math.cos(t)
+            y=size*math.sin(t)
+            art.face((a(x-.072,y,-.21),a(x+.06,y+.12,-.21),
+                      a(x*.829,y+size,.104+size)),(lin(0x547428),lin(0x6B823B),c))
+        if j%4==0:
+            art.tube(a(0,0,-.21),.52,.128,.67,lin(0x315A27),lin(0x62843D),6,c)
+            for i in range(3):
+                c=lin((0xEAAB31,0xF3E6AB,0x964B83)[j%3])
+                art.tube(a(.139*math.cos(i*2),.133*math.sin(i*2),.319),.097,.128,.131,c,c,5,c)
+
+
+def spruce(art,p,x,y,z,height,t,lean=.16):
+    # A swept bole and overlapping, uneven fans of boughs. The open trunk
+    # between roots and crown keeps glimpses of the sky along a ridge.
+    trunk=lin(0x443C32)
+    shadow=lin(0x163332)
+    tint=lin((0x325744,0x49734F,0x416453,0x637D56)[t%4])
+    def axis(u):
+        return p(x+u*height*.059*math.sin(t),y+lean*height*u*u,z+height*u)
+    for j in range(3):
+        thick=height*(.044-.009*j)
+        beam(art,axis(j/3-.16),axis(min(.837,(j+1)/3)),thick,thick,trunk)
+    for tier in range(4):
+        h=.174+.164*tier+.041*math.cos(t)
+        radius=height*(.211-.027*tier)
+        def tip(i):
+            angle=math.tau*i/8+.43*tier
+            length=radius*(1+.316*math.sin(3*i+t))
+            return p(x+length*math.cos(angle),y+lean*height*h*h+length*math.sin(angle),
+                     z+(h+.063*math.sin(5*i+t))*height)
+        for j in range(8):
+            art.face((tip(j),tip(j+1),axis(h+.34)),(shadow,shadow,tint))
+            art.face((tip(j),axis(h-.01),tip(j+1)),(shadow,)*3)
+
+
+def terrace(art,p,rock,x,y,rx,ry,z,seed,forest=False):
+    # Five contour bands of fractured stone slope inwards under a turf cap.
+    n=41
+    def edge(i,r):
+        factor,rise=((1.54,-.049),(1.39,.314),(1.235,.674),(1.107,.914),(1,1))[r]
+        t=math.tau*i/n
+        v=factor*(1+.092*math.cos(4*t+seed)+.042*math.sin(13*t))
+        shift=5*math.sin(7*t+r*.53) if 0<r<4 else 0
+        return p(x+rx*v*math.cos(t),y+ry*v*math.sin(t),z*rise+shift)
+    grass=lin(0x49713C if forest else 0x86A550)
+    for i in range(n):
+        for r in range(4):
+            side=(edge(i,r),edge(i+1,r),edge(i+1,r+1),edge(i,r+1))
+            if r<3:
+                rock(side)
+            else:
+                art.face(side,(lin(0x4F4B36),lin(0x635B3B),grass,grass))
+        art.face((edge(i,4),edge(i+1,4),p(x,y,z)),(grass,lin(0x78923E),grass))
+    if forest:
+        for i in range(82):
+            t=2.4*i
+            radius=math.sqrt((i+1)/82)*.932
+            spruce(art,p,x+rx*radius*math.cos(t),y+ry*radius*math.sin(t),
+                   z-.51,10+4.85*(1+math.cos(5*t)),i+seed,.104)
+
+
+def heceta(k,art,rock):
+    grasses(k,art,14340)
+    grasses(k,art,18860)
+    a,h=site(k,14404,-70)
+    level=-k.road.pos(14404)[2]
+    def p(x,y,z):return a(x,y,level+z)
+    red=lin(0xC44128)
+    white=lin(0xFFFCF1)
+    sage=lin(0xABC1AB)
+    navy=lin(0x243945)
+    trail=lin(0xD9C29B)
+    terrace(art,p,rock,3,0,29,18,42,5)
+    terrace(art,p,rock,63,16,33,16,34,2)
+    terrace(art,p,rock,106,-7,56,31,44,11,True)
+    terrace(art,p,rock,168,3,42,29,49,2,True)
+    beacon(art,a,h,level+42,17,red,False)
+    # Lantern oil was kept in a pair of small, detached buildings.
+    for x in (13.22,20.39):
+        art.box(p(x,.83,41.41),(4.83,4.38,4.53),h,white)
+        art.roof(p(x,.83,45.91),4.84,4.38,1.94,h,red)
+        art.box(p(x,3.1,42.05),(1.68,.31,2.73),h,sage)
+        art.box(p(x,3.24,42.05),(1.27,.16,2.51),h,navy)
+        art.box(p(x,4.56,42.049),(1.71,2.74,.127),h,trail)
+    art.box(p(9,7,42.03),(32,2.76,.106),h,trail)
+    art.box(p(-1,4.2,42.028),(1.99,5.37,.115),h,trail)
+    # Route the path downhill to the keeper's lawn.
+    beam(art,p(24.82,7,42),p(44,18,34),2.73,.27,trail)
+    for i in range(26):
+        x=-10+i*1.54
+        y=9.741-.0081*(x-2)**2
+        art.box(p(x,y,41.74),(.135,.158,1.21),h,white)
+        if i:
+            for z in (42.37,42.856):
+                beam(art,p(x-1.54,9.741-.0081*(x-3.54)**2,z),p(x,y,z),.088,.124,white)
+    # Mirrored halves of the keeper's duplex, joined by a long gallery.
+    art.box(p(60,16,33.54),(24.85,9.6,1.56),h,navy)
+    art.box(p(60,16,35.04),(24.75,9.55,7.12),h,white)
+    art.roof(p(60,16,42.07),25,9.59,3.8,h,red)
+    art.box(p(60,22.31,34.72),(25.3,3.27,.41),h,sage)
+    art.roof(p(60,22.31,38.07),25.83,3.51,.826,h,red)
+    for i in range(14):
+        art.box(p(47.56+i*1.9,23.72,35),(.158,.217,3.124),h,white)
+    for side in (-1,1):
+        house=60+5.774*side
+        art.box(p(house-2.92*side,15.34,43),(.864,.993,3.79),h,white)
+        art.box(p(house,21.11,38.884),(4.92,2.4,3.356),h,white)
+        art.roof(p(house,21.11,42.16),3.83,5.08,2.931,h+math.pi/2,red)
+        for window in (-3.67,0,3.67):
+            x=house+window
+            for z in (35.46,39.46):
+                y=22.418 if z>39 and not window else 20.871
+                art.box(p(x,y,z),(1.48,.176,1.954),h,navy)
+                art.box(p(x,y+.117,z+.863),(1.5,.091,.129),h,white)
+        for i in range(5):
+            art.box(p(house,24.027+i*.355,33.976),(2.13,.41,1.178-.211*i),h,white)
+        art.box(p(house,26.95,34.031),(2.74,3.43,.063),h,trail)
+    for side in (-1,1):
+        for z in (36.09,39.48):
+            for j in range(3):
+                x=60+12.419*side
+                y=16+(j-1)*2.727
+                art.box(p(x,y,z),(.192,1.614,2.11),h,sage)
+                art.box(p(x+side*.19,y,z+.101),(.213,1.35,1.924),h,navy)
+                art.box(p(x+side*.337,y,z+.99),(.092,1.386,.118),h,white)
+    for i in range(39):
+        t=math.pi+.084*i
+        x=3+23*math.cos(t)
+        spruce(art,p,x,15.24*math.sin(t),41.42,4.7+9*math.sin(.74*i)**2,i,.136)
+    for i in range(70):
+        t=2.4*i
+        x=4+38*math.cos(t)
+        y=25*math.sin(t)
+        w=1.92+2.7*(1+math.cos(7*t))
+        shore_rock(art,p,rock,x,y,w,7+9*math.sqrt(w),i)
+
+
+def natural_bridges(k,art,rock):
+    a,h=site(k,18927,-124)
+    level=-k.road.pos(18927)[2]
+    def p(x,y,z):return a(x,y,level+z)
+    # Irregular abutments, staggered spans and a battered inner lip.
+    # Each pair is (station, soffit, roof) along the axis of the outcrop.
+    profiles=((-62,-2,14),(-54,-2,22),(-45,-2,27),(-39,-2,25),(-35,6,24),
+              (-31,12,22),(-25,13,20),(-18,15,22),(-10,12,23),(-6,7,22),
+              (-5,-2,21),(2,-2,22),(7,-2,26),(11,6,27),(15,14,26),
+              (20,17,25),(27,18,25),(32,15,28),(37,11,32),(40,-2,31),
+              (47,-2,34),(54,-2,31),(61,-2,28))
+    def curve(x):return .211*x+3.4*math.sin(x*.182)
+    def vertex(i,side,n):
+        x,lo,hi=profiles[i]
+        t=(0,.18,.51,.85,1)[n]
+        width=(12,10,9,8,6.7)[n] if lo<0 else (6.44,7.11,6.87,6.13,5.29)[n]
+        u=x+2.8*t-1.64+1.71*math.sin(i+n*.695)
+        v=curve(x)+side*(width+1.59*math.sin(i*2+n*.55))
+        z=lo+(hi-lo)*t-.915*math.cos(x*.53+side*(1.37+t))
+        return p(u,v,z)
+    for i in range(len(profiles)-1):
+        x,lo,hi=profiles[i]
+        end,_,_=profiles[i+1]
+        for side in (-1,1):
+            for n in range(4):
+                q=(vertex(i,side,n),vertex(i+1,side,n),vertex(i+1,side,n+1),vertex(i,side,n+1))
+                rock(q if side<0 else q[::-1])
+            if i%3 or lo<2:
+                for n,c in ((1,0x51473D),(2,0x79644C),(3,0x473F37)):
+                    beam(art,vertex(i,side,n),vertex(i+1,side,n),.384,.296,lin(c))
+            if lo<0:
+                for j in range(4):
+                    u=x+.77*j
+                    y=curve(x)+side*(9.531+2.936*math.sin(i+j))
+                    w=1.311+.642*(1+math.cos(u))
+                    height=3+w*2.132
+                    art.tube(p(u,y,-1.6),w,.56*w,height,lin(0x1F2C2A),
+                             lin(0x4F453C),6,lin(0x796D55))
+        for n,col in ((4,0x598042),(0,0x5C6562)):
+            q=(vertex(i,-1,n),vertex(i+1,-1,n),vertex(i+1,1,n),vertex(i,1,n))
+            art.face(q if n else q[::-1],(lin(col),)*4)
+        # Pair older trees with low wind-battered crowns at the lip.
+        for j in range(6):
+            u=x+(end-x)*j/6
+            z=hi+(profiles[i+1][2]-hi)*j/6
+            y=curve(u)+3.5*math.cos(j*4.9+i)
+            spread=2.72+1.14*math.sin(i+j)
+            art.tube(p(u,y,z-4),spread,spread*.51,5+.507*math.cos(i+j),
+                     lin(0x38382A),lin(0x6A893B),8,lin(0x6D934D))
+            if (j==0 or j==3) and (lo<=8 or i%3==0):
+                spruce(art,p,u,y,z-1.47,(13 if lo<=2 else 8)+4.72*math.sin(i+j),i*11+j,.25)
+    # Close off the ends above the outer stacks instead of leaving
+    # two open half-shells along the return view.
+    for i in (0,len(profiles)-1):
+        for n in range(4):
+            rock((vertex(i,-1,n),vertex(i,1,n),vertex(i,1,n+1),vertex(i,-1,n+1)))
+    terrace(art,p,rock,87,35,32,29,40,9,True)
+    terrace(art,p,rock,154,9,49,29,46,7,True)
+
+    # Give the shoreline three scales of texture below the openings.
+    for x,y,r,z in ((-89,-94,14,18),(-69,-105,7,14),(-42,-103,24,37),
+                    (-38,-114,14,43),(9,-158,21,21),(128,-135,31,39)):
+        for j in range(9):
+            w=r*(.35+.22*math.sin(2*j))
+            top=z*(1-.044*j)
+            u=x+math.cos(j*2.4)*r*.6
+            v=y+math.sin(j*2.4)*r*.63
+            shore_rock(art,p,rock,u,v,w*1.4,top,j)
+            if j%4==0:spruce(art,p,u,v,top-2.01,6.4+math.cos(j),j,.286)
+    # White water spreads across the near shelf from an opening in the rock.
+    cleft,yaw=site(k,18853,-96)
+    water=-k.road.pos(18853)[2]
+    for side in (-1,1):
+        for j in range(36):
+            x=side*(6.174+3.435*math.sin(.767*j)+7.7*math.sin(1.774*j)**2)
+            y=11.74*math.cos(j*1.834)
+            w=1.47+.936*(1+math.cos(j*.294))
+            top=1.92+2.307*math.cos(j/5)**2+3.36*math.exp(-abs(x)/7)
+            shore_rock(art,lambda x,y,z:cleft(x,y,water+z),rock,x,y,w*1.29,top,j)
+        for j in range(87):
+            t=math.tau*j/87
+            x=side*8.4+(11.4+.84*math.cos(j*3.4))*math.cos(t)
+            y=(15.381+.731*math.sin(j))*math.sin(t)
+            c=lin((0xDEE7DC,0xA1D5C7,0x93C7BE)[j%3])
+            art.tube(cleft(x,y,water-.773),1.233,.618+.54*math.cos(j),1.064+.166*math.cos(6*t),c,c,5,c)
+
+
 def scenery(k):
     art=Painted(k);trees=pictured(k,'SitkaSpruce');village=pictured(k,'ShingleTown');signs=pictured(k,'BywaySigns');basalt=pictured(k,'CoastBasalt')
-    steel=lin(0x719184);metal=lin(0xA9A9A0);concrete=lin(0xABA89B);dark=lin(0x454943);white=lin(0xE1DED2);red=lin(0x935144)
+    concrete=lin(0xABA89B)
     def textured_face(pts):
-        uv=tuple(((p[0]+.53*p[1])/49,p[2]/59) for p in pts);picture(basalt,pts,uv)
+        def stone_uv(x,y,z):
+            if x<13500:return (x+.53*y)/49,z/59
+            warp=.062*math.sin(x*.263+z*.227)+.061*math.cos(.211*y-z*.517)
+            return (x+.516*y+z*.214)/38+warp,(z+x*.216-y*.043)/49-warp*.243
+        picture(basalt,pts,tuple(stone_uv(*p) for p in pts))
     def stack(d,offset,rx,ry,high,seed):
         at,h=site(k,d,offset);base=-k.road.pos(d)[2];n=19
         def profile(j,scale,z):
@@ -592,21 +847,20 @@ def scenery(k):
             pts=(profile(j,.032,1),profile(j+1,.032,1),at(rx*.16,0,base+high*1.035));art.face(pts,(lin(0x727A62),)*3)
     needles(k,art,textured_face)
     for j,(d,off,rx,ry,h) in enumerate(((3368,-180,12,13,34),(3401,-188,15,12,27),(3420,-224,10,7,15),(14418,-125,22,14,22),(18980,-158,20,16,30),(19050,-206,29,20,37))):stack(d,off,rx,ry,h,j+2)
-    a,h=site(k,18927,-124);base=-k.road.pos(18927)[2]
-    sections=[(-30,.0,18),(-21,0,23),(-12,.0,25),(-8,7,25),(0,13,23),(7,13.5,22),(14,9,19),(17,0,16),(24,0,11)]
-    for (x,lo,hi),(xx,low,high) in zip(sections,sections[1:]):
-        for side in (-1,1):
-            pts=(a(x,side*6,base+lo),a(xx,side*6,base+low),a(xx,side*6,base+high),a(x,side*6,base+hi))
-            textured_face(pts if side<0 else pts[::-1])
-        for (l,r,c) in ((hi,high,0x71806A),(lo,low,0x645F57)):
-            pts=(a(x,-6,base+l),a(xx,-6,base+r),a(xx,6,base+r),a(x,6,base+l));art.face(pts,(lin(c),)*4)
+    natural_bridges(k,art,textured_face)
+    heceta(k,art,textured_face)
     for n,d in enumerate(range(-60,19605,9)):
         if 9720<d<10305:continue
         for side in (1,-1):
-            if side>0 and (6750<d<6881 or 72<d<250 or abs(d-6900)<16 or abs(d-10325)<15 or abs(d-11750)<58):continue
+            if side>0 and (6750<d<6881 or 14245<d<14386 or 18727<d<18959 or 72<d<250 or abs(d-6900)<16 or abs(d-10325)<15 or abs(d-11750)<58):continue
             if side<0 and (n%3 or d<144 or any(abs(d-v)<150 for v in (3180,6830,14340,18860))):continue
             for lane in ([9.4,23] if side>0 else [9.3]):
-                off=side*(lane+k.rng.uniform(0,4));a,h=site(k,d,off);tree=n%2;u=tree*.5;high=k.rng.uniform(12.2,26.3)
+                offset=lane+k.rng.uniform(0,4)
+                high=k.rng.uniform(12.2,26.3)
+                # Even the transparent parts of the crossed cards must
+                # clear the paved shoulder all the way around a bend.
+                a,h=site(k,d,side*max(7.16+.28*high,offset))
+                u=(n%2)*.5
                 for angle in (.26,1.51):
                     dx=.28*high*math.cos(angle);dy=.28*high*math.sin(angle)
                     picture(trees,(a(-dx,-dy,-.54),a(dx,dy,-.54),a(dx,dy,high),a(-dx,-dy,high)),((u+.001,0),(u+.499,0),(u+.499,1),(u+.001,1)))
@@ -617,26 +871,29 @@ def scenery(k):
             off=24.8+9*row+2*math.sin(n*1.41)
             a,h=site(k,d,off)
             length=17+2.4*row+5.5*math.cos(n*1.92)
-            r=length*(.17+.02*math.sin(n))
-            base=-2.5+1.55*row
-            art.tube(a(0,0,base-5),.32,.15,length*.76+5,lin(0x483729),lin(0x6A5840),6)
-            for j in range(4):
-                v=base+length*(.185+j*.138)
-                rad=r*(1-.17*j)
-                art.tube(a(0,0,v),rad,.08,length*.367,lin(0x122E28),
-                         lin(0x325744 if j<2 else 0x447360),7)
+            base=(61+18*math.sin(d/241)+9*math.cos(d/102))*smooth(9,120,off)
+            spruce(art,a,0,0,base-.79,length*.916,n*17+row,.103)
     for n in range(57):
         a,h=site(k,52+n*1.54,8.88+2.6*math.sin(n*2.38)**2)
         if 94<=52+n*1.54<111:continue
-        art.tube(a(0,0,-.62),1.6,.4,1.496+.432*math.sin(n),lin(0x2B3D27),lin(0x678339),7,lin(0x688C35))
-        for j in range(5):
-            x=.5*math.cos(j*2)
-            v=-1.28+.25*math.sin(j)
-            if v+8.88<7:continue
-            height=.42+.22*math.sin(n+j)
-            art.tube(a(x,v,-.21),.038,.027,height+.24,lin(0x2F561A),lin(0x73992F),4)
-            c=lin((0xD5625C,0xF6BB38,0xF9EDB4)[n%3])
-            art.tube(a(x,v,height),.101,.159,.18,c,c,5,c)
+        for j in range(9):
+            x=.531*math.cos(j*2.4)
+            v=-.641+.712*math.sin(j*2.4)
+            h=.12+.114*math.sin(j+n)
+            c=lin((0x486632,0x789342,0x8F9E45)[j%3])
+            art.tube(a(x,v,-.163),.442,.244,h+.326,lin(0x24441E),c,5,c)
+            if j>=5:continue
+            height=.475+h+.174*math.sin(n+j)
+            art.tube(a(x,v,-.21),.03,.016,height+.24,lin(0x2F561A),lin(0x73992F),5)
+            c=lin((0xE07F71,0xF2A733,0xF9EDB4)[n%3])
+            for tip in range(5):
+                pt=tip*math.tau/5
+                dx=.096*math.cos(pt)
+                dy=.096*math.sin(pt)
+                art.face((a(x,v,height-.072),a(x+dx-dy*.634,v+dy+dx*.634,height+.045),
+                          a(x+1.48*dx,v+1.49*dy,height+.067),
+                          a(x+dx+dy*.634,v+dy-dx*.634,height+.058)),(c,)*4)
+            art.tube(a(x,v,height-.046),.037,.042,.087,lin(0xDC9026),lin(0xF8BC16),6,lin(0xFFD468))
     beach_town(k,art,village)
     route_markers(k,art)
     roadside(k,art)
@@ -647,31 +904,6 @@ def scenery(k):
         picture(signs,(a(-.1,1.23,1.47),a(-.1,-1.23,1.47),a(-.1,-1.23,3.14),a(-.1,1.23,3.14)),((u,v),(u+1/3,v),(u+1/3,v+.5),(u,v+.5)))
     yaquina_head(k,art,textured_face)
     bay(k,art)
-    for d,off,scale in ((14404,-70,.93),):
-        a,h=site(k,d,off);z=-k.road.pos(d)[2]
-        bench=42 if d==14404 else 18
-        # A sloping, wooded promontory under the station, from the surf to the lantern terrace.
-        for t in range(22):
-            def pt(n,r,top):
-                angle=n*math.tau/22;return a(math.cos(angle)*54*r,math.sin(angle)*25*r,z+top)
-            pts=(pt(t,1.35,-.1),pt(t+1,1.35,-.1),pt(t+1,.72,bench*.80),pt(t,.72,bench*.80));textured_face(pts)
-            pts=(pt(t,.72,bench*.80),pt(t+1,.72,bench*.80),pt(t+1,.42,bench),pt(t,.42,bench));art.face(pts,(lin(0x708161),)*4)
-            pts=(pt(t,.42,bench),pt(t+1,.42,bench),a(0,0,z+bench));art.face(pts,(lin(0x879177),)*3)
-        b=z+bench;w=scale
-        for j in range(16):
-            angle=j*math.tau/16
-            if math.cos(angle)<-.12 and math.sin(angle)>.0:continue
-            u=math.cos(angle)*26;v=math.sin(angle)*11;high=3.2+2.8*(1+math.cos(7*angle))
-            picture(trees,(a(u-2.3,v,b-1.8),a(u+2.3,v,b-1.8),a(u+2.3,v,b+high),a(u-2.3,v,b+high)),((0,0),(.497,0),(.497,1),(0,1)))
-        art.tube(a(0,0,b),3.1*w,1.83*w,16.3*w,white,white,18)
-        for sub,r,c in ((16.2,2.2,concrete),(16.7,2.55,dark),(18.9,1.99,dark)):
-            art.tube(a(0,0,b+sub*w),r*w,r*w,.43*w,c,c,18,c)
-        art.tube(a(0,0,b+17*w),1.56*w,1.56*w,1.9*w,lin(0x87A5AA),lin(0xCDCFAB),14)
-        art.tube(a(0,0,b+19.3*w),2.14*w,.14*w,1.53*w,red,red,16)
-        for j in range(12):
-            t=j*math.tau/12;art.box(a(1.62*w*math.cos(t),1.62*w*math.sin(t),b+17*w),(.11,.11,2*w),h,dark)
-        for j in (1,2):
-            art.box(a(8*j,3,b-.2),(6.4,5.23,3.39),h,white);art.roof(a(8*j,3,b+3.1),6.74,5.64,2.1,h,red)
     return {'efforts':0}
 
 THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':5.92,'land':{'mid':0x74846B},'sky':[0xF9D1A7,0xF3EAD9,0xA4CADA,0x669DBC,0x3977AA],'haze':0xB7D3D9,'light':[0xFFE9CA,2.05],'fill':[0xC8E3F8,0xBDC7B7],'sun_radius':9,'sun_altitude':.43,'sun_azimuth':.72}

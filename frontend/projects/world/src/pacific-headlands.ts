@@ -26,8 +26,8 @@ const views = [
   [3180, 3298, 197, 20],
   [6830, 6872, 69, 24],
   [9960, 10070, 21, -3],
-  [14340, 14404, 70, 50],
-  [18860, 18927, 124, 10],
+  [14340, 14384, 79, 28],
+  [18860, 18911, 122, 11],
 ] as const;
 function crestGeometry() {
   const vertices: number[] = [],
@@ -71,14 +71,14 @@ export class PacificHeadlands {
     color: 0xffefba,
     side: DoubleSide,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.18,
     depthWrite: false,
   });
   private readonly white = new MeshBasicMaterial({
     color: 0xf0f3e7,
     side: DoubleSide,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.61,
     depthWrite: false,
   });
   private readonly veil = new PlaneGeometry(190, 17, 1, 1);
@@ -90,6 +90,8 @@ export class PacificHeadlands {
     depthWrite: false,
   });
   private readonly shown = {
+    whalePitch: null as number | null,
+    sprayRise: null as number | null,
     sealLook: null as number | null,
     yaquinaLens: null as number | null,
     boatHeave: null as number | null,
@@ -149,7 +151,9 @@ export class PacificHeadlands {
     const geometry = mergeGeometries(sections);
     for (const g of sections) g.dispose();
     this.solid.add(geometry);
-    group.add(new Mesh(geometry, this.ornament));
+    const mesh = new Mesh(geometry, this.ornament);
+    group.add(mesh);
+    return mesh;
   }
 
   private decorateNorth() {
@@ -457,6 +461,198 @@ export class PacificHeadlands {
     }
   }
 
+  private readonly offshore = new Group();
+  private readonly whale = new Group();
+  private readonly flukes = new Group();
+  private readonly breath = new Group();
+  private readonly wash = new Group();
+  private readonly cleft = new Group();
+  private readonly spray = new Group();
+  private readonly fineMist = new MeshBasicMaterial({
+    transparent: true,
+    vertexColors: true,
+    depthWrite: false,
+    opacity: 0.45,
+  });
+  private readonly brine = new MeshBasicMaterial({
+    transparent: true,
+    vertexColors: true,
+    depthWrite: false,
+    opacity: 0.41,
+  });
+
+  private southernCoves() {
+    const water = this.course.place(14340, 131, this.p);
+    this.offshore.position.set(water.x, 0, water.z);
+    this.offshore.rotation.y = water.heading + Math.PI / 2;
+    const slate = 0x414c53,
+      scar = 0xadada2,
+      pattern = 0x737e84,
+      seaspray = 0xf3faf9;
+    // Grey whale with a tapered jaw, low hump, knuckles and a notched tail.
+    const body = this.whale;
+    this.part(body, slate, 0, 0, 0, 12.3, 3.91, 3.57);
+    this.part(body, slate, 4.75, 0.021, 0, 5.52, 2.18, 2.54, -0.117);
+    this.part(body, pattern, 4.76, -0.55, 0, 5.65, 1.29, 2.59, -0.062);
+    this.part(body, slate, -4.04, 0.134, 0, 6.86, 1.8, 1.72, 0.125);
+    this.part(body, slate, -2.944, 1.599, 0, 1.51, 0.761, 0.951, 0.236);
+    for (let i = 0; i < 10; i++) {
+      const u = i / 9;
+      this.part(
+        body,
+        slate,
+        -3.685 - i * 0.383,
+        1.45 - u * 1.191,
+        0,
+        0.532,
+        0.561 - 0.33 * u,
+        0.651 - 0.351 * u,
+        0.306,
+      );
+    }
+    for (let i = 0; i < 118; i++) {
+      const t = i * 2.398;
+      const x = 5.768 * Math.sin(i * 1.729);
+      const r = Math.sqrt(1 - (x / 6.15) ** 2);
+      const size = 0.159 + 0.113 * Math.cos(i * 0.458);
+      this.part(
+        body,
+        i % 4 ? pattern : scar,
+        x,
+        1.928 * r * Math.cos(t),
+        1.748 * r * Math.sin(t),
+        size * 1.74,
+        size,
+        size,
+      );
+    }
+    for (const side of [-1, 1]) {
+      this.part(body, 0x172f39, 5.196, 0.163, 1.22 * side, 0.128, 0.087, 0.106);
+      this.part(body, slate, 2.74, -1.18, side * 1.952, 2.57, 0.418, 1.34, 0.266, side * -0.596);
+      this.part(body, 0x203037, 4.17, 1.34, side * 0.155, 0.356, 0.153, 0.181);
+      // Stagger the outer edge to produce a crescent with a pale rim.
+      for (let j = 0; j < 11; j++) {
+        const u = j / 10;
+        const x = 0.087 - 0.66 * u - 0.36 * Math.sin(u * 4.947);
+        const z = side * (0.224 + j * 0.233);
+        const extent = 1.926 - 1.51 * u * u;
+        this.part(this.flukes, scar, x - extent * 0.441, -0.035, z, 0.351, 0.117, 0.433);
+        this.part(this.flukes, slate, x, 0, z, extent, 0.386 - 0.241 * u, 0.599);
+      }
+      for (let j = 0; j < 10; j++) {
+        this.part(
+          this.wash,
+          seaspray,
+          6.43 - j * 1.294,
+          0,
+          side * (1.02 + Math.sin(j * 0.331)),
+          1.438,
+          0.226,
+          0.639,
+          0.072 * Math.sin(j * 3.21),
+        );
+      }
+      // The two short plumes diverge just above the nostrils.
+      for (let i = 0; i < 37; i++) {
+        const u = i / 36;
+        const w = 0.119 + u * 0.672;
+        this.part(
+          this.breath,
+          seaspray,
+          0.567 * u * Math.cos(i * 2.453) - 0.532 * u * u,
+          4.69 * u,
+          side * (0.116 + u * (1.297 + 0.371 * Math.sin(i * 2.14))),
+          w,
+          0.485 + w,
+          w,
+        );
+      }
+    }
+    this.finish(body);
+    this.finish(this.flukes);
+    this.finish(this.breath).material = this.fineMist;
+    this.finish(this.wash).material = this.brine;
+    this.flukes.position.set(-7.031, -0.083, 0);
+    this.breath.position.set(4.17, 1.34, 0);
+    body.add(this.flukes, this.breath);
+    body.scale.setScalar(1.357);
+    this.offshore.add(body, this.wash);
+
+    // Spray rises from the opening between two rocky lips, then disperses
+    // onshore. Two scales of droplets give it a dense base and a ragged rim.
+    const site = this.course.place(18853, 96, this.p);
+    this.cleft.position.set(site.x, 0, site.z);
+    this.cleft.rotation.y = site.heading + Math.PI / 2;
+    for (let i = 0; i < 131; i++) {
+      const t = i * 2.397;
+      const u = (i % 31) / 30;
+      const fine = i % 3 === 0;
+      const r = (fine ? 2.65 : 1) * (0.371 + u * u * 3.148);
+      const w = fine ? 0.136 + 0.221 * u : 1.631 - 0.438 * u;
+      this.part(
+        this.spray,
+        i % 3 ? seaspray : 0xc2e6e5,
+        Math.cos(t) * r,
+        u * (12.148 + 2.42 * Math.cos(3.7 * i)),
+        Math.sin(t) * r - 3.29 * u * u,
+        w,
+        2 * w,
+        w,
+        0.31 * Math.sin(t),
+        0.122,
+      );
+    }
+    this.finish(this.spray).material = this.brine;
+    this.cleft.add(this.spray);
+    this.root.add(this.offshore, this.cleft);
+  }
+
+  private swell(time: number, i: number) {
+    const t = (time + 6) / 8 + i * 0.179;
+    return t - Math.floor(t);
+  }
+
+  private southernTide(metres: number, time: number) {
+    this.shown.whalePitch = this.shown.sprayRise = null;
+    this.offshore.visible = Math.abs(metres - 14340) < 251;
+    if (this.offshore.visible) {
+      // The back rises and arches as the flukes lift. Complete the return
+      // underwater so the next surfacing continues along the same heading.
+      const phase = ((time - 30) * Math.PI) / 10;
+      const u = Math.cos(phase),
+        v = Math.sin(phase);
+      const x = 12.2 * v,
+        z = 5.9 * u;
+      this.whale.position.set(x, -0.892 - 4.374 * (1 - u), z);
+      this.whale.rotation.order = 'YXZ';
+      this.whale.rotation.y = Math.atan2(5.9 * v, 12.2 * u);
+      this.whale.rotation.z = -0.294 * v;
+      this.flukes.rotation.z = -0.317 * Math.sin(phase - 0.43) + 0.14 * Math.sin(time * 1.67);
+      this.shown.whalePitch = this.whale.rotation.z;
+      const surface = Math.max(0, Math.min(1, (u - 0.536) * 2.942));
+      this.wash.visible = surface > 0;
+      this.wash.position.set(x, 0.193, z);
+      this.wash.rotation.y = this.whale.rotation.y;
+      this.wash.scale.set(1.414 * surface, 1.59 * surface, (1.47 + 0.191 * v) * surface);
+      const blow = Math.exp(21 * (Math.cos(phase + 0.035) - 1));
+      this.breath.visible = blow > 0.026;
+      this.breath.scale.set(0.81 + 0.58 * v, 1.12 * blow, 1.06 + 0.339 * v);
+      this.fineMist.opacity = 0.42 * blow;
+    }
+    this.cleft.visible = Math.abs(metres - 18860) < 245;
+    if (this.cleft.visible) {
+      const t = this.swell(time, 0);
+      const strength = Math.exp(-59 * (t - 0.51) ** 2);
+      this.spray.scale.set(
+        0.92 + 0.202 * Math.sin(2 * Math.PI * t),
+        0.099 + strength + 0.019 * Math.cos(time * 1.418),
+        1.181 + 0.216 * Math.cos(2 * Math.PI * t),
+      );
+      this.spray.rotation.z = -0.187 * Math.cos(t * Math.PI * 2);
+      this.shown.sprayRise = this.spray.scale.y;
+    }
+  }
+
   static async load(course: Course) {
     const res = await Promise.allSettled(
       ['spruce', 'shingles', 'signs', 'basalt', 'surf'].map((key) =>
@@ -507,16 +703,15 @@ export class PacificHeadlands {
     const treeAt = course.place(118, 9.66, this.p);
     this.spruce.position.set(treeAt.x, treeAt.y, treeAt.z);
     const tower = course.place(14404, 70, this.p);
-    this.lamp.position.set(tower.x, 42 + 17.9 * 0.93, tower.z);
+    this.lamp.position.set(tower.x, 42 + 17 - 0.45 - 5.63 + 2.21, tower.z);
+    // A single warm glint sweeps past each window of the lantern.
     this.glow.setAttribute(
       'position',
-      new Float32BufferAttribute([0, 0, 0, 42, -1.3, -2.3, 42, 0.7, 2.3], 3),
+      new Float32BufferAttribute([1.58, 0, 0, 18, -1.26, -1.37, 18, 0.951, 1.41], 3),
     );
-    for (const yaw of [0, Math.PI]) {
-      const m = new Mesh(this.glow, this.rays);
-      m.rotation.y = yaw;
-      this.lamp.add(m);
-    }
+    this.part(this.lamp, 0xfff2c1, 1.785, 0, 0, 0.259, 1.985, 0.721);
+    this.finish(this.lamp);
+    this.lamp.add(new Mesh(this.glow, this.rays));
     for (let i = 0; i < 11; i++) {
       const m = new Mesh(this.froth, this.white);
       m.rotation.y = 0.31 * Math.sin(i * 2.7);
@@ -529,11 +724,13 @@ export class PacificHeadlands {
     }
     this.decorateNorth();
     this.newportHarbour();
+    this.southernCoves();
     this.root.add(this.spruce, this.lamp, this.breakers, this.mist);
   }
   update(metres: number, time: number) {
     this.north(metres, time);
     this.tides(metres, time);
+    this.southernTide(metres, time);
     this.spruce.visible = Math.abs(metres - 110) < 190;
     this.shown.spruceLean = null;
     if (this.spruce.visible) {
@@ -543,7 +740,7 @@ export class PacificHeadlands {
     this.lamp.visible = Math.abs(metres - 14404) < 270;
     this.shown.lanternSweep = null;
     if (this.lamp.visible) {
-      this.lamp.rotation.y = time * 0.67;
+      this.lamp.rotation.y = (time * Math.PI) / 5;
       this.shown.lanternSweep = this.lamp.rotation.y;
     }
     const d =
@@ -557,18 +754,23 @@ export class PacificHeadlands {
     this.breakers.visible = this.mist.visible = d !== null;
     this.shown.surfTravel = null;
     if (d !== null) {
-      const site = this.course.place(d, d === 3276 ? 190 : d === 14404 ? 118 : 129, this.p);
+      const site =
+        d === 18927
+          ? this.course.place(18853, 96, this.p)
+          : this.course.place(d, d === 3276 ? 190 : 118, this.p);
       this.breakers.position.set(site.x, 0.2, site.z);
       this.breakers.rotation.y = site.heading + Math.PI / 2;
       this.mist.position.set(site.x, 4, site.z);
       for (const [i, m] of this.breakers.children.entries()) {
-        const phase = time * 0.68 + i * 0.72;
+        const phase = this.swell(time, i);
+        const strength = Math.sin(phase * Math.PI);
+        const base = d === 18927 ? 0 : -1.5;
         m.position.set(
-          ((i % 4) - 1.5) * 23 + 1.6 * Math.cos(phase),
-          0.12 * Math.sin(phase),
-          (Math.floor(i / 4) - 1) * 12 + 2.8 * Math.sin(phase),
+          ((i % 4) + base) * 23 + 1.88 * Math.sin(phase * 2 * Math.PI),
+          0.32 * strength - 0.175,
+          (Math.floor(i / 4) - (d === 18927 ? 0 : 1)) * 12 + 34 * (0.5 - phase),
         );
-        m.scale.set(1 + 0.16 * Math.cos(phase), 1, 1 + 0.36 * Math.sin(phase));
+        m.scale.set(0.305 + strength, 0.04 + 1.6 * strength, 0.025 + 2.174 * strength);
       }
       for (const [i, m] of this.mist.children.entries())
         m.position.set(60 + i * 70 + 3.5 * Math.sin(time * 0.14 + i), i * 2.4, -107 - i * 22);
@@ -596,7 +798,17 @@ export class PacificHeadlands {
         target,
         weight,
         rise,
-        station === 6830 ? 10.44 : station === 9960 ? 5.61 : follow ? 2.48 : 2.78,
+        station === 6830
+          ? 10.44
+          : station === 9960
+            ? 5.61
+            : station === 14340
+              ? 13.573
+              : station === 18860
+                ? 7.72
+                : follow
+                  ? 2.48
+                  : 2.78,
         6.9,
         12,
       );
@@ -612,6 +824,8 @@ export class PacificHeadlands {
       ...this.solid,
       this.ornament,
       this.flash,
+      this.fineMist,
+      this.brine,
       this.tree,
       this.froth,
       this.glow,
