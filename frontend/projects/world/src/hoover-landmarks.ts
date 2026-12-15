@@ -492,10 +492,10 @@ export class CanyonLife {
       this.group.add(part);
     };
     place(this.creosoteBend, 94, 6.7, -0.271);
-    place(this.ram, 2328, 7.4, 1.735, 1.756);
+    place(this.ram, 2328, 7.4, 3.48, 1.756);
     this.ram.scale.setScalar(1.12);
     place(this.flight, 4365, -8.18, 4.54);
-    place(this.plazaFold, 5154, -15.5, 16.42, -Math.PI / 2);
+    place(this.plazaFold, 5146, -15.5, 16.42, -Math.PI / 2);
     this.paint.color.setScalar(1.37);
     this.plazaFold.material.color.setScalar(1.36);
     this.walk = new CrestWalk(course, this.paint);
@@ -509,7 +509,7 @@ export class CanyonLife {
     this.ram.visible = Math.abs(metres - 2328) < 222;
     this.flight.visible = Math.abs(metres - 4365) < 198;
     this.visitor.visible = Math.abs(metres - 4921) < 259;
-    this.plazaFold.visible = Math.abs(metres - 5154) < 466;
+    this.plazaFold.visible = Math.abs(metres - 5146) < 466;
     this.vessel.visible = Math.abs(metres - 10850) < 1300;
     if (this.creosoteBend.visible) {
       this.creosoteBend.rotation.x = 0.102 * Math.sin(2.52 * time) + 0.038 * Math.sin(5.4 * time);

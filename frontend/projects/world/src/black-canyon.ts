@@ -7,7 +7,6 @@ import {
   texture,
   uniform,
   uv,
-  vec2,
   vec3,
   vertexColor,
 } from 'three/tsl';
@@ -34,18 +33,19 @@ export function blackCanyon(course: Course) {
   rock.colorSpace = SRGBColorSpace;
   rock.anisotropy = 4;
   const cliff = new MeshBasicNodeMaterial({ side: DoubleSide });
-  // Sloping and vertical road cuts keep their four-metre grain.
-  const grain = texture(
-    rock,
-    positionWorld.xz.mul(0.15).add(vec2(positionWorld.y.mul(0.095), positionWorld.y.mul(0.2))),
-  ).rgb;
-  const strata = texture(rock, positionWorld.xz.mul(0.009)).r;
-  // Local colour variation survives the texture minification on a tablet.
-  const stoneColour = grain.mul(vertexColor().rgb.mul(2.2).add(0.8)).mul(strata.mul(1.1).add(0.81));
-  cliff.colorNode = mix(
-    stoneColour.add(vertexColor().rgb.mul(0.17)),
-    vertexColor().rgb,
-    vertexColor().g.sub(0.34).mul(3.5).clamp(0, 1),
+  // Blend three projections in proportion to the slope of the cut. A
+  // horizontal sampler alone pulls the stone into streaks on a vertical face.
+  const axis = positionWorld.dFdx().cross(positionWorld.dFdy()).normalize().abs().pow(2);
+  const grain = texture(rock, positionWorld.zy.mul(0.187))
+    .rgb.mul(axis.x)
+    .add(texture(rock, positionWorld.xz.mul(0.187)).rgb.mul(axis.y))
+    .add(texture(rock, positionWorld.xy.mul(0.187)).rgb.mul(axis.z));
+  const strata = texture(rock, positionWorld.xz.mul(0.013)).r;
+  const mineral = vertexColor().rgb;
+  const shade = grain.mul(2.26).add(strata.mul(1.56)).add(0.188);
+  // Pale shoreline deposits use the same relief at a lower contrast.
+  cliff.colorNode = mineral.mul(
+    mix(shade, shade.mul(0.34).add(0.68), mineral.g.sub(0.34).mul(3.5).clamp(0, 1)),
   );
   const landscape = new TextureLoader().load('courses/hoover-boulder-basin.webp');
   landscape.flipY = false;
@@ -60,8 +60,8 @@ export function blackCanyon(course: Course) {
   distant.colorNode = mix(skyline.rgb, vec3(0.48, 0.53, 0.57), 0.26);
   distant.opacityNode = skyline.a;
   const clearSky = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
-  const height = positionLocal.normalize().y.max(0).pow(0.52);
-  clearSky.colorNode = mix(vec3(0.62, 0.74, 0.82), vec3(0.063, 0.29, 0.6), height);
+  const height = positionLocal.normalize().y.max(0).pow(0.366);
+  clearSky.colorNode = mix(vec3(0.47, 0.702, 0.901), vec3(0.018, 0.153, 0.546), height);
   const clock = uniform(0);
   const water = new MeshBasicNodeMaterial({ side: DoubleSide });
   const waves = sin(
@@ -70,7 +70,12 @@ export function blackCanyon(course: Course) {
       .add(clock.mul(0.49))
       .add(sin(positionWorld.z.mul(0.14))),
   );
-  const reflection = cos(positionWorld.z.mul(0.37).sub(clock.mul(0.68)))
+  const reflection = cos(
+    positionWorld.z
+      .mul(0.404)
+      .sub(clock.mul(0.68))
+      .add(cos(positionWorld.x.mul(0.53))),
+  )
     .mul(waves)
     .max(0)
     .pow(7);
