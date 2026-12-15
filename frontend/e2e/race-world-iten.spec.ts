@@ -103,7 +103,7 @@ test.describe('Iten chase camera', () => {
         const reference = await worldRide.coursePose('chaseDistance');
         expect(reference).not.toBeNull();
         for (const at of [
-          80, 142, 2840, 2880, 5610, 5650, 8720, 8790, 12810, 12860, 16940, 16994,
+          80, 142, 2840, 2880, 5610, 5650, 5717, 5722.75, 8720, 8790, 12810, 12860, 16940, 16994,
         ]) {
           await worldRide.startAt(at);
           await expect.poll(() => worldRide.courseMetres(), { intervals: [16] }).toBeCloseTo(at, 0);
