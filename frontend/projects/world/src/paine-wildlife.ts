@@ -59,7 +59,7 @@ class Paint {
   // Rings from tail to head. Their lower halves tuck into the belly
   // and the painted guard hairs stay continuous across adjacent rings.
   body(
-    profile: ReadonlyArray<readonly [number, number, number, number]>,
+    profile: readonly (readonly [number, number, number, number])[],
     back: number,
     chest: number,
     belly: number,
