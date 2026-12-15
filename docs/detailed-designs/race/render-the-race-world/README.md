@@ -1358,7 +1358,7 @@ The legacy race follows the sprint class through the shared road renderer. Prese
 | Sanganeri Gate, 0.08 km | Real 01, 05, 11 and game 01 | Recess the arched opening and keep daylight visible through it. Place the first pavement stains and low shop roofs ahead. |
 | Johari Bazaar, 1.36 km | Real 03, 10, 12–14 and game 05 | A repeating pink arcade follows the bend. Broken white linework, fabric awnings and goods distinguish shops while their undersides stay in shadow. |
 | Hawa Mahal, 2.92 km | Real 06, 12–13 and game 04 | Five narrowing tiers of projecting windows read across the street. Deeper oriels and domes break the silhouette above the roofline. |
-| Festival crowd, 4.58 km | Real 02, 04, 07–09, 15 and games 02–03 | Give revellers staggered throws and visible arm movement. Overlapping translucent powder grows above the throw, drifts and clears, leaving the centre line visible. |
+| Festival crowd, 4.58 km | Real 02, 04, 07–09, 15 and games 02–03 | Stagger the dancers’ throws. Follow the raised hand above the head through release and back to chest height. Overlapping translucent powder grows above the throw, drifts and clears, leaving the centre line visible. |
 | Market traffic, 6.21 km | Real 03, 07, 10, 14 and game 01 | An auto-rickshaw has a small front wheel, open sides and canopy. Keep moving traffic, parked scooters and resting cattle at distinct depths. |
 | Chandpole, 8.12 km | Real 01, 05, 11–13 and games 04–05 | Chhatris stand clear of the shop parapets. Behind the second city gate the fort follows a fixed ridge in the spring haze. |
 
