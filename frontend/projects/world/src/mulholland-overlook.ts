@@ -29,7 +29,7 @@ const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const stops = [
   [80, -3.2, 0.31, 0.64, 5.34],
   [2630, 41.5, 1.34, -0.46, 5.95],
-  [5190, -23, 0.59, 1.46, 5.61],
+  [5190, -28, 0.54, 1.91, 5.61],
   [8270, 35, 0.28, 1.95, 5.7],
   [12060, -41, 1.16, -0.57, 5.9],
   [16420, 41, 1.19, -0.5, 5.91],
@@ -68,6 +68,22 @@ function roadsterBody() {
   geo.computeVertexNormals();
   return geo;
 }
+function fanLeaf() {
+  const v: number[] = [0, 0, 0];
+  const f: number[] = [];
+  for (let i = 0; i <= 38; i++) {
+    const a = (i - 19) * 0.058;
+    const length = (i % 2 ? 1.57 : 1.094) * (1 + 0.14 * Math.cos(2 * a));
+    v.push(length * Math.sin(a), 0.063 * (i % 2) - 0.37 * length * length, -length * Math.cos(a));
+    if (i) f.push(0, i, i + 1);
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new Float32BufferAttribute(v, 3));
+  geo.setIndex(f);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export class MulhollandOverlook {
   readonly root = new Group();
   readonly materials = {
@@ -87,6 +103,13 @@ export class MulhollandOverlook {
   private readonly t = point();
   private readonly car = new Group();
   private readonly sage = new Group();
+  private readonly palm = new Group();
+  private readonly fans: Group[] = [];
+  private readonly frond = fanLeaf();
+  private readonly quail = new Group();
+  private readonly plume = new Group();
+  private readonly beak = new Group();
+  private readonly freeway = new Group();
   private readonly visitor = new Group();
   private readonly shoulders = new Group();
   private readonly body = roadsterBody();
@@ -110,6 +133,9 @@ export class MulhollandOverlook {
     depthWrite: false,
   });
   private readonly shown = {
+    freewayTravel: null as number | null,
+    palmBend: null as number | null,
+    quailCall: null as number | null,
     wheelRoll: null as number | null,
     coyoteLift: null as number | null,
     carTravel: null as number | null,
@@ -184,13 +210,16 @@ export class MulhollandOverlook {
     );
     this.convertible();
     this.coyoteAtTurnout();
+    this.fanPalm();
+    this.quailAtLee();
+    this.freewayTraffic();
     this.foliage.map = plant;
     const uv = this.blade.attributes['uv']!;
     for (let i = 0; i < uv.count; i++) {
       uv.setXY(i, 2 / 3 + uv.getX(i) / 3, 1 - uv.getY(i));
     }
     const sage = course.place(5220, 5.95, this.p);
-    this.sage.position.set(sage.x, sage.y + 0.03, sage.z);
+    this.sage.position.set(sage.x, sage.y - 0.17, sage.z);
     for (let i = 0; i < 4; i++) {
       const m = new Mesh(this.blade, this.foliage);
       m.position.set(i * 0.58, 0.78, -i * 0.67);
@@ -436,7 +465,247 @@ export class MulhollandOverlook {
     this.shown.coyoteLift = this.muzzle.rotation.x;
   }
 
+  private freewayTraffic() {
+    const p = this.course.place(2630, 0, this.p);
+    this.freeway.position.set(p.x, p.y, p.z);
+    this.freeway.rotation.y = p.heading - 0.302;
+    this.root.add(this.freeway);
+    const colours = [0xc34331, 0x98adb4, 0x393744, 0xf4e4c2, 0xcc873b, 0x668696, 0xede9da];
+    for (let i = 0; i < 14; i++) {
+      const car = new Group();
+      const enamel = colours[i % colours.length]!;
+      const glass = 0x19303d;
+      this.part(car, this.cube, glass, 0, 0.125, 0, 1.35, 0.29, 3.25);
+      this.part(car, this.cube, enamel, 0, 0.492, 0, 1.52, 0.63, 3.76);
+      this.part(car, this.cube, glass, 0, 1, 0.17, 1.37, 0.5, 2.1);
+      this.part(car, this.cube, enamel, 0, 1.25, 0.17, 1.33, 0.12, 2);
+      for (const s of [-1, 1]) {
+        this.part(car, this.cube, 0xe03a1c, s * 0.54, 0.586, 1.9, 0.3, 0.16, 0.092);
+        this.part(car, this.cube, 0xffedb8, s * 0.54, 0.586, -1.9, 0.3, 0.16, 0.092);
+      }
+      this.batch(car);
+      this.freeway.add(car);
+    }
+  }
+
+  private flow(metres: number, time: number) {
+    this.freeway.visible = Math.abs(metres - 2630) < 180;
+    this.shown.freewayTravel = null;
+    if (!this.freeway.visible) return;
+    for (let i = 0; i < this.freeway.children.length; i++) {
+      const car = this.freeway.children[i]!;
+      const direction = i % 2 ? 1 : -1;
+      const x = direction * (((i * 10.14 + time * (12 + direction)) % 142) - 71) - 6;
+      // Follow the same four-metre spans as the concrete deck in Blender.
+      const n = (x + 64) / 4;
+      const j = Math.floor(n),
+        f = n - j;
+      const y0 = 16 * Math.sin(j * 0.212),
+        y1 = 16 * Math.sin((j + 1) * 0.212);
+      const z0 = 1.38 * Math.sin(j * 0.14),
+        z1 = 1.38 * Math.sin((j + 1) * 0.14);
+      car.position.set(
+        -(65 + y0 + f * (y1 - y0) - direction * 3.45),
+        -10.515 + z0 + f * (z1 - z0),
+        -x,
+      );
+      car.rotation.set(
+        direction * Math.atan2(z1 - z0, Math.hypot(4, y1 - y0)),
+        Math.atan2(y1 - y0, 4) + (direction < 0 ? Math.PI : 0),
+        0,
+        'YXZ',
+      );
+    }
+    this.shown.freewayTravel = this.freeway.children[0]!.position.z;
+  }
+
+  private fanPalm() {
+    const p = this.course.place(5216, 8.62, this.p);
+    const palm = this.palm;
+    palm.position.set(p.x, p.y - 1.47, p.z);
+    palm.rotation.y = p.heading;
+    this.root.add(palm);
+    const height = 10.47;
+    for (let i = 0; i < 34; i++) {
+      const y = (i * height) / 34;
+      const r = 0.294 - i * 0.00374;
+      const grain = i % 4 === 0 ? 0x99623b : 0xaf8459;
+      const x = 0.41 * (y / height) ** 2;
+      this.part(palm, this.wheel, grain, x, y, 0, r, 0.347, r).rotation.z = -x * 0.124;
+      this.part(
+        palm,
+        this.wheel,
+        0x765238,
+        x,
+        y - 0.119,
+        0,
+        r + 0.023,
+        0.078,
+        r + 0.023,
+      ).rotation.z = -x * 0.124;
+    }
+    this.part(palm, this.ball, 0x77512f, 0.406, 9.88, 0, 0.517, 1.03, 0.508);
+    // Folded dry leaves hang close to the trunk beneath the fresh fans.
+    for (let i = 0; i < 25; i++) {
+      const t = i * 2.4;
+      const colour = i % 3 ? 0x88603b : 0xae844b;
+      this.part(
+        palm,
+        this.ear,
+        colour,
+        0.41 + 0.43 * Math.cos(t),
+        9.35 + 0.36 * Math.cos(i * 1.3),
+        0.43 * Math.sin(t),
+        0.24,
+        1.62,
+        0.25,
+      ).rotation.set(0.247 * Math.sin(t), 0, -0.267 * Math.cos(t));
+    }
+    for (let i = 0; i < 29; i++) {
+      const fan = new Group();
+      const t = i * 2.4;
+      const length = 1 - 0.007 * i;
+      const angle = -0.53 + i * 0.072;
+      fan.position.set(0.38, 10.14 + i * 0.029, 0);
+      fan.rotation.set(angle, t, 0, 'YXZ');
+      this.part(fan, this.cube, 0x888343, 0, 0, -0.491 * length, 0.087, 0.075, length);
+      this.part(
+        fan,
+        this.frond,
+        [0x4f7331, 0x92a044, 0x747c33, 0x658539][i % 4]!,
+        0,
+        0,
+        -0.94 * length,
+        length,
+        length,
+        length,
+      );
+      this.fans.push(fan);
+      palm.add(fan);
+    }
+    this.batch(palm);
+  }
+
+  private wind(metres: number, time: number) {
+    this.palm.visible = Math.abs(metres - 5216) < 190;
+    this.shown.palmBend = null;
+    if (!this.palm.visible) return;
+    const breeze = 0.11 * Math.sin(time * 1.54) + 0.034 * Math.sin(time * 3.74);
+    for (let i = 0; i < this.fans.length; i++) {
+      const fan = this.fans[i]!;
+      const t = i * 2.4;
+      fan.rotation.x = -0.53 + i * 0.072 + breeze * Math.cos(t) + 0.049 * Math.sin(t + 0.57 * time);
+      fan.rotation.z = 0.09 * Math.cos(i + 0.97 * time);
+    }
+    this.shown.palmBend = this.fans[0]!.rotation.x;
+  }
+
+  private quailAtLee() {
+    const p = this.course.place(8275, -6.947, this.p);
+    const body = this.quail;
+    const head = this.plume;
+    const mantle = 0x756b65,
+      chin = 0x211f24,
+      white = 0xffedd5,
+      slate = 0x7593a4,
+      rust = 0xbc6934;
+    body.position.set(p.x, p.y + 0.96, p.z);
+    body.rotation.y = p.heading - 0.12;
+    body.scale.setScalar(2.11);
+    body.add(head);
+    head.position.set(0, 0.272, -0.083);
+    this.root.add(body);
+    this.part(body, this.ball, slate, 0, 0.171, 0.004, 0.095, 0.106, 0.162).rotation.x = 0.294;
+    this.part(body, this.ball, mantle, 0, 0.214, 0.036, 0.09, 0.072, 0.148).rotation.x = 0.265;
+    this.part(body, this.ball, 0xffdda6, 0, 0.126, -0.039, 0.083, 0.074, 0.112);
+    this.part(body, this.ball, rust, 0, 0.118, -0.077, 0.069, 0.05, 0.078);
+    for (const s of [-1, 1]) {
+      const x = s * 0.032;
+      this.part(body, this.wheel, 0x64482e, x, 0.052, -x * 0.57, 0.008, 0.107, 0.008).rotation.x =
+        -0.137;
+      for (const m of [-1, 0, 1])
+        this.part(
+          body,
+          this.ball,
+          0x866247,
+          x + m * 0.006,
+          0.007,
+          -0.027 - x * 0.57,
+          0.005,
+          0.004,
+          0.028,
+        ).rotation.y = -m * 0.395;
+      this.part(
+        body,
+        this.ball,
+        0x635751,
+        s * 0.063,
+        0.188,
+        0.059,
+        0.047,
+        0.069,
+        0.145,
+      ).rotation.x = 0.394;
+      for (let k = 0; k < 6; k++) {
+        const z = k * 0.033 - 0.037;
+        this.part(
+          body,
+          this.ball,
+          0xdcb27c,
+          s * (0.104 - 0.002 * k),
+          0.174 - 0.012 * k,
+          z,
+          0.008,
+          0.023,
+          0.011,
+        ).rotation.x = -0.45;
+      }
+      this.part(body, this.ball, mantle, x, 0.158, 0.204, 0.035, 0.017, 0.108).rotation.x = 0.08;
+      this.part(body, this.ball, 0xaf8b6a, x, 0.172, 0.237, 0.008, 0.006, 0.059).rotation.x = 0.08;
+    }
+    this.part(head, this.ball, slate, 0, -0.006, -0.009, 0.078, 0.075, 0.074);
+    this.part(head, this.ball, white, 0, 0.003, -0.036, 0.068, 0.073, 0.07);
+    this.part(head, this.ball, chin, 0, 0.004, -0.047, 0.065, 0.064, 0.067);
+    this.part(head, this.ball, white, 0, 0.051, -0.02, 0.07, 0.033, 0.077);
+    this.part(head, this.ball, rust, 0, 0.067, -0.018, 0.066, 0.035, 0.074);
+    for (const s of [-1, 1]) {
+      this.part(head, this.ball, white, s * 0.055, 0.023, -0.076, 0.012, 0.013, 0.013);
+      this.part(head, this.ball, 0x1a1416, s * 0.057, 0.024, -0.077, 0.012, 0.012, 0.012);
+    }
+    this.part(head, this.ear, 0x382c28, 0, 0.012, -0.12, 0.027, 0.066, 0.022).rotation.x =
+      -Math.PI / 2;
+    head.add(this.beak);
+    this.beak.position.set(0, 0.005, -0.091);
+    this.part(this.beak, this.ear, 0x64442a, 0, -0.009, -0.027, 0.023, 0.059, 0.012).rotation.x =
+      -Math.PI / 2;
+    // The dark crest rises before hooking down in front of the head.
+    this.part(head, this.ball, chin, 0, 0.121, -0.056, 0.008, 0.039, 0.007).rotation.x = -0.243;
+    this.part(head, this.ball, chin, 0, 0.155, -0.077, 0.012, 0.013, 0.034).rotation.x = -0.14;
+    this.part(head, this.ball, chin, 0, 0.137, -0.113, 0.015, 0.034, 0.018).rotation.x = 0.394;
+    this.shadow(body, 0, 0.003, 0.019, 0.088, 0.136);
+    this.batch(body);
+  }
+
+  private call(metres: number, time: number) {
+    this.quail.visible = Math.abs(metres - 8275) < 84;
+    this.shown.quailCall = null;
+    if (!this.quail.visible) return;
+    const beat = (time * 1.42) % 5;
+    const phase = beat < 2 ? Math.sin(beat * Math.PI) ** 2 : 0;
+    this.beak.rotation.x = -0.545 * phase;
+    this.plume.rotation.set(
+      0.118 + 0.22 * phase + 0.068 * Math.sin(time * 2.62),
+      -0.48 + 0.32 * Math.sin(time * 1.52),
+      -0.048,
+      'YXZ',
+    );
+    this.shown.quailCall = this.plume.rotation.x;
+  }
+
   update(metres: number, time: number) {
+    this.wind(metres, time);
+    this.call(metres, time);
+    this.flow(metres, time);
     this.drive(metres, time);
     this.sniff(metres, time);
     this.sage.visible = Math.abs(metres - 5220) < 175;
@@ -483,6 +752,13 @@ export class MulhollandOverlook {
     for (const g of [
       this.car,
       this.coyote,
+      this.quail,
+      this.plume,
+      this.beak,
+      this.palm,
+      ...this.fans,
+      ...this.freeway.children,
+      this.freeway,
       this.muzzle,
       ...this.tyres,
       this.sage,
@@ -492,6 +768,7 @@ export class MulhollandOverlook {
       g.clear();
     for (const item of [
       this.ear,
+      this.frond,
       this.disc,
       this.shade,
       this.finish,
