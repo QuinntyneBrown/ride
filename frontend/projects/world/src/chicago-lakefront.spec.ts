@@ -7,6 +7,7 @@ import {
   InstancedMesh,
   Matrix4,
   Mesh,
+  MeshLambertMaterial,
   Raycaster,
   Texture,
   TextureLoader,
@@ -240,3 +241,25 @@ it('clears the volleyball net going both ways and lands in reach of the receivin
     }
     expect(crossings).toBe(2);
   }));
+
+it('initialises the trail users’ instance colours before the renderer warms its shaders', () =>
+  ride((shore) => {
+    const actors: InstancedMesh[] = [];
+    shore.root.traverse((mesh) => {
+      if (
+        mesh instanceof InstancedMesh &&
+        mesh.material instanceof MeshLambertMaterial &&
+        !mesh.material.vertexColors
+      )
+        actors.push(mesh);
+    });
+    expect(actors.length).toBeGreaterThan(0);
+    for (const batch of actors) expect(batch.instanceColor).not.toBeNull();
+  }));
+
+it('leaves the trail extension visible beyond the finish clear of the pier', () => {
+  for (let m = 10525; m < 10725; m += 5) {
+    const ground = course.place(m).y;
+    for (const off of [-2, 0, 2, 5]) expect(surfaceAt(m, off)).toBeLessThan(ground + 0.09);
+  }
+});
