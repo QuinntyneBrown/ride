@@ -4,6 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import {
   DoubleSide,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshLambertMaterial,
   Raycaster,
@@ -15,6 +17,7 @@ import { beforeAll, expect, it, vi } from 'vitest';
 import { Course } from './course';
 import { perleyThomas } from './perley-thomas';
 import { StCharlesParade } from './st-charles-parade';
+import { StCharlesPlayers } from './st-charles-players';
 
 const path = 'projects/ride/public/courses/mardigras';
 const course = new Course(JSON.parse(readFileSync(path + '.course.json', 'utf8')));
@@ -94,6 +97,41 @@ it('keeps every fixture clear of the streetcar and parade lanes', () => {
   }
   expect(sites).toBeGreaterThan(0);
   expect(bad).toBe(0);
+});
+
+it('prepares the uniform colours before shader compilation and keeps the performers beside the rider', () => {
+  const players = new StCharlesPlayers();
+  const matrix = new Matrix4();
+  const part = new Vector3();
+  try {
+    const batches = players.children.filter((m): m is InstancedMesh => m instanceof InstancedMesh);
+    expect(batches.length).toBeGreaterThan(0);
+    for (const batch of batches) expect(batch.instanceColor).not.toBeNull();
+    for (const metres of [3180, 6240]) {
+      const rider = course.place(metres);
+      let closest = Infinity;
+      let farthest = -Infinity;
+      for (const time of [0, 4.6, 13.9, 30]) {
+        players.update(course, metres, time);
+        for (const batch of batches) {
+          expect(batch.count).toBeLessThanOrEqual(batch.instanceMatrix.count);
+          for (let i = 0; i < batch.count; i++) {
+            batch.getMatrixAt(i, matrix);
+            part.setFromMatrixPosition(matrix);
+            const left =
+              (rider.x - part.x) * Math.cos(rider.heading) -
+              (rider.z - part.z) * Math.sin(rider.heading);
+            closest = Math.min(closest, left);
+            farthest = Math.max(farthest, left);
+          }
+        }
+      }
+      expect(closest).toBeGreaterThan(3.75);
+      expect(farthest).toBeLessThan(7.7);
+    }
+  } finally {
+    players.release();
+  }
 });
 
 it('replays the visible poses after a seek and retires the car before the procession', async () => {
