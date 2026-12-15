@@ -1942,16 +1942,18 @@ Use merged native meshes for the rock, truss, roadway and keeper buildings. Vary
 
 ## Outback Highway (#2182)
 
+Use the [Lasseter Highway references](../../../worlds/outback/README.md#from-erldunda-to-the-sunset-viewpoint) for the two station yards, animal signs, wheel groups, red dunes, vegetation and rock profiles. Animate the emu, wheel rotation, trailer motion, dust, fan and eagle from the ride clock. Hold secondary motion when paused or reduced. Preserve the class, centreline, elevation and left lane. Keep every moving vehicle clear of the rider.
+
 Condense the Lasseter Highway into the historical Running on Empty stages. Use the driving side of the Australian highway for the rider and keep the road train in the opposite lane. Use separate silhouettes and distances for the long flat table of Mount Conner, rounded Kata Tjuta domes and the grooved west face of Uluru.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Erldunda turnoff, 0.08 km | Real 01, 06–08 and 15. Games 02 and 03. | Green direction boards lead onto straight bitumen. White edge lines separate the riding surface from red wheel ruts and golden spinifex. |
-| Road train, 1.71 km | Real 01, 05 and 15. Games 02, 03 and 05. | A long-bonneted prime mover and three articulated trailers pass in the opposing lane. Dust trails off the outer wheels and the apparent wind shifts as the vehicle passes. |
-| Curtin Springs, 3.62 km | Real 07, 08, 11 and 14. Games 02 and 03. | Fuel bowsers stand on a red-sand apron below the corrugated roadhouse veranda. The next-fuel sign, desert oaks and timber fencing stand apart from its frontage. |
-| Mount Conner lookout, 5.41 km | Real 06, 10, 13 and 14. Games 02 and 05. | The distant mesa has a long level summit and sloping shoulders. A wedge-tailed eagle circles above roadside scrub and the yellow wildlife-warning signs. |
-| Kata Tjuta, 7.88 km | Real 03, 04, 09 and 15. Games 02–04. | A cluster of rounded rock domes rises beyond the desert oaks. Sunset begins to catch the shoulders of the domes. |
-| Uluru at dusk, 10.21 km | Real 02, 09 and 12. Games 01, 03 and 04. | Uluru rises as a broad single monolith, warm orange-red across a dark spinifex plain. Erosion channels mark its face under a pink and purple sky. |
+| Erldunda turnoff, 0.08 km | Real 01, 06–08 and 15. Games 02 and 03. | A yellow and red canopy shelters the Erldunda fuel pumps. A sculpted kangaroo tops the timber sign. An emu looks up inside the fence. A brown B4 distance board and red wheel ruts lead towards the open highway. |
+| Road train, 1.71 km | Real 01, 05 and 15. Games 02, 03 and 05. | A long bonnet, chrome grille guard and amber warning plates announce a road train approaching in the opposite lane. Wheels turn beneath three articulated stock trailers. Dust rolls off the outer tyres and a brief gust reaches the rider. |
+| Curtin Springs, 3.62 km | Real 07, 08, 11 and 14. Games 02 and 03. | An open metal arch spans the Curtin Springs entrance. Low stone walls, painted tyre planters, blue fingerposts and twin red phone hoods distinguish the forecourt from Erldunda. A ceiling fan turns under the Bough Shed roof. |
+| Mount Conner lookout, 5.41 km | Real 06, 10, 13 and 14. Games 02 and 05. | Mount Conner has a long flat top, a steep band of orange cliff and a fluted apron. The turnout has a shelter and water tank. A wedge-tailed eagle banks over the shoulder with its outer feathers spread. A pale salt pan lies across the road. |
+| Kata Tjuta, 7.88 km | Real 03, 04, 09 and 15. Games 02–04. | Low dunes and groves of slender desert oaks frame the distant Kata Tjuta skyline. The cluster has two high points separated by smaller rounded domes and deep notches. Late light turns the group violet. |
+| Uluru at dusk, 10.21 km | Real 02, 09 and 12. Games 01, 03 and 04. | A brown direction board and a low post and wire fence mark the final approach. Warm light picks out Uluru’s fluted west face. Dark scrub and seed heads frame the ridged silhouette beneath a pink and violet sky. |
 
 Grade the red verge down from the seal and stretch the wheel ruts along the road. Build the three trailers, couplings and wheels at their own physical lengths. Dust and eagle flight follow the ride clock. Use a bounded set of native scrub clusters and warm the rock faces as the sky cools near the finish. Compare the busiest passing sequence with the Caribana tablet evidence. Credits are in docs/worlds/outback/SOURCES.md.
 
