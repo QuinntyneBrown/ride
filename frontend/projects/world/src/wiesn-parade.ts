@@ -1,38 +1,67 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
+import { Workshop } from './wiesn-workshop';
+import { Dray } from './wiesn-dray';
+import { stein, Trombonist, Balloons, AlmondKettles } from './wiesn-details';
+import { carousel, BigWheel } from './wiesn-rides';
 import {
-  BoxGeometry,
   DoubleSide,
   Group,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
   MeshBasicMaterial,
-  Object3D,
-  PlaneGeometry,
+  MeshBasicNodeMaterial,
   SRGBColorSpace,
   TextureLoader,
-  TorusGeometry,
-  type BufferGeometry,
   type Texture,
   type Vector3,
 } from 'three/webgpu';
+import { cos, mix, positionWorld, sin, uniform, vec3, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const picture = (cut = false) =>
   new MeshBasicMaterial({ side: DoubleSide, alphaTest: cut ? 0.38 : 0 });
+
+// Aim across the rider at the street-side figures, parallel to the train
+// of horses and up at the two taller silhouettes. Close subjects follow
+// the rider before easing out to avoid turning back down the street.
 const views = [
-  [80, 120, 26, 7],
-  [1860, 1888, -2, 2],
-  [3410, 3432, 3.8, 2.2],
-  [5790, 5840, -51, 24],
-  [7710, 7744, 10.5, 2.5],
-  [10190, 10268, -29, 20],
+  { at: 80, aim: 106, lane: 3.16, follow: 0.84, span: 79, eye: 1.61, pitch: 4.29, back: 6.95 },
+  {
+    at: 1860,
+    aim: 1862.31,
+    lane: -3.48,
+    follow: 0.96,
+    span: 86,
+    eye: 1.62,
+    pitch: 2.09,
+    back: 4.81,
+  },
+  { at: 3410, aim: 3410.57, lane: 4.2, follow: 1, span: 121, eye: 2.22, pitch: 2.91, back: 6.34 },
+  { at: 5790, aim: 5812, lane: -48, follow: 0.52, span: 142, eye: 1.96, pitch: 5.36, back: 8.52 },
+  {
+    at: 7710,
+    aim: 7714.98,
+    lane: 5.74,
+    follow: 0.98,
+    span: 89,
+    eye: 1.76,
+    pitch: 2.2,
+    back: 4.97,
+  },
+  {
+    at: 10190,
+    aim: 10263,
+    lane: -4.86,
+    follow: 0.56,
+    span: 139,
+    eye: 1.63,
+    pitch: 4.92,
+    back: 8.08,
+  },
 ] as const;
 export class WiesnParade {
   readonly root = new Group();
   readonly materials = {
-    WiesnStreet: new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }),
+    WiesnStreet: new MeshBasicNodeMaterial({ side: DoubleSide }),
     WiesnHalls: picture(),
     WiesnStalls: picture(),
     WiesnGuests: picture(true),
@@ -43,20 +72,26 @@ export class WiesnParade {
   };
   private readonly p = point();
   private readonly t = point();
-  private readonly band = new Group();
-  private readonly dray = new Group();
-  private readonly wheel = new Group();
-  private readonly rotor = new Group();
-  private readonly cabins: Group[] = [];
-  private readonly horses: Group[] = [];
-  private readonly wagonWheels: Mesh[] = [];
-  private readonly geometries = new Set<BufferGeometry>();
-  private readonly paints = new Map<number, MeshBasicMaterial>();
-  private readonly instances: InstancedMesh[] = [];
-  private readonly box = new BoxGeometry();
+
+  private readonly night = uniform(0);
+  private readonly shop = new Workshop();
+  private readonly mug = stein(this.shop);
+  private readonly solo = new Trombonist(this.shop);
+  private readonly wagon = new Dray(this.shop);
+  private readonly balloons = new Balloons(this.shop);
+  private readonly almonds = new AlmondKettles(this.shop);
+  private readonly counter = new Group();
+  private readonly wheel = new BigWheel(this.shop);
+  private readonly rides = carousel(this.shop);
   private readonly pose = {
+    steinTurn: null as number | null,
     brassBeat: null as number | null,
+    slideReach: null as number | null,
+    horseStep: null as number | null,
     drayTravel: null as number | null,
+    balloonRise: null as number | null,
+    almondTurn: null as number | null,
+    roundaboutTurn: null as number | null,
     wheelTurn: null as number | null,
   };
   static async load(course: Course) {
@@ -75,65 +110,16 @@ export class WiesnParade {
     }
     return new WiesnParade(course, textures);
   }
-  private paint(colour: number) {
-    let paint = this.paints.get(colour);
-    if (!paint) {
-      paint = new MeshBasicMaterial({ color: colour });
-      this.paints.set(colour, paint);
-    }
-    return paint;
-  }
-  private block(
-    parent: Group,
-    colour: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    depth: number,
-  ) {
-    const mesh = new Mesh(this.box, this.paint(colour));
-    mesh.position.set(x, y, z);
-    mesh.scale.set(w, h, depth);
-    parent.add(mesh);
-    return mesh;
-  }
-  private portrait(cell: number, width: number, height: number) {
-    const geo = new PlaneGeometry(width, height);
-    this.geometries.add(geo);
-    const uv = geo.attributes['uv']!;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (cell + uv.getX(i)) / 3, 1 - uv.getY(i));
-    const m = new Mesh(geo, this.materials.Blaskapelle);
-    m.position.y = height / 2;
-    return m;
-  }
-  private ring(
-    parent: Group,
-    colour: number,
-    radius: number,
-    thick: number,
-    x: number,
-    y: number,
-    z: number,
-  ) {
-    const g = new TorusGeometry(radius, thick, 6, 48);
-    this.geometries.add(g);
-    const mesh = new Mesh(g, this.paint(colour));
-    mesh.position.set(x, y, z);
-    parent.add(mesh);
-    return mesh;
-  }
-  private locate(group: Group, metres: number, lane: number) {
-    const p = this.course.place(metres, lane, this.p);
-    group.position.set(p.x, p.y, p.z);
-    group.rotation.y = p.heading;
+
+  private place(group: Group, m: number, lane: number, turn = 0, rise = 0) {
+    const p = this.course.pavedPlace(m, lane, this.p);
+    group.position.set(p.x, p.y + rise, p.z);
+    group.rotation.y = p.heading + Math.PI / 2 + turn;
   }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
   ) {
-    this.geometries.add(this.box);
     const mats = [
       this.materials.WiesnHalls,
       this.materials.WiesnStalls,
@@ -148,123 +134,103 @@ export class WiesnParade {
       texture.flipY = false;
       mats[i]!.map = texture;
     }
-    this.locate(this.band, 1884, -2.5);
-    this.band.add(this.portrait(0, 2.8, 2.25));
-    this.root.add(this.band);
-    for (const side of [-1, 1]) {
-      const horse = new Group();
-      const m = this.portrait(2, 3.8, 2.46);
-      m.rotation.y = -Math.PI / 2;
-      horse.position.set(0.85 * side, 0, -3.65);
-      horse.add(m);
-      this.horses.push(horse);
-      this.dray.add(horse);
-      this.block(this.dray, 0x87623f, 0.85 * side, 0.88, -1.39, 0.08, 0.09, 3.4);
-      for (const z of [-0.54, 1.65]) {
-        const w = this.ring(this.dray, 0x54402c, 0.59, 0.08, side * 1.12, 0.61, z);
-        w.rotation.y = Math.PI / 2;
-        this.wagonWheels.push(w);
-        for (let i = 0; i < 4; i++)
-          this.block(this.dray, 0xb4955b, side * 1.11, 0.61, z, 0.075, 0.065, 1.08).rotation.x =
-            (i * Math.PI) / 4;
-      }
-    }
-    this.block(this.dray, 0x425c43, 0, 1.01, 0.63, 2.35, 0.52, 3.8);
-    for (let n = 0; n < 6; n++) {
-      const x = (n % 2) - 0.5,
-        z = Math.floor(n / 2) * 0.96 - 0.47;
-      this.block(this.dray, 0x977341, x, 1.7, z, 0.86, 1.03, 0.84);
-      for (const y of [1.35, 2.03]) this.block(this.dray, 0x524b44, x, y, z, 0.89, 0.09, 0.87);
-    }
-    this.root.add(this.dray);
-    this.locate(this.wheel, 10268, -29);
-    this.wheel.rotation.y += 0.32;
-    for (const z of [-2.25, 2.25])
-      for (const side of [-1, 1]) {
-        const leg = this.block(this.wheel, 0x687581, side * 4.3, 10.5, z, 0.63, 22.6, 0.72);
-        leg.rotation.z = side * 0.39;
-      }
-    this.rotor.position.y = 20.7;
-    this.wheel.add(this.rotor);
-    for (const z of [-1.22, 1.22]) this.ring(this.rotor, 0xe9d4ae, 18.3, 0.26, 0, 0, z);
-    this.ring(this.rotor, 0xe3a054, 13.1, 0.18, 0, 0, 0);
-    const spokes = new InstancedMesh(this.box, this.paint(0xf2c685), 40);
-    const pose = new Object3D();
-    const matrix = new Matrix4();
-    for (let i = 0; i < 20; i++) {
-      const a = (i * Math.PI) / 10,
-        x = 18.3 * Math.cos(a),
-        y = 18.3 * Math.sin(a);
-      for (const [j, z] of [-1.22, 1.22].entries()) {
-        pose.position.set(x / 2, y / 2, z);
-        pose.rotation.z = a;
-        pose.scale.set(18.3, 0.12, 0.12);
-        pose.updateMatrix();
-        matrix.copy(pose.matrix);
-        spokes.setMatrixAt(i * 2 + j, matrix);
-      }
-      const cab = new Group();
-      cab.position.set(x, y, 0);
-      this.rotor.add(cab);
-      this.cabins.push(cab);
-      const c = [0xf8b44e, 0xb74842, 0x5c91a4, 0x759457][i % 4]!;
-      this.block(cab, c, 0, -1.42, 0, 1.96, 1.1, 2.69);
-      this.block(cab, 0xfce4a3, 0, -0.65, 0, 1.79, 0.52, 2.52);
-      this.block(cab, c, 0, -0.29, 0, 2.12, 0.18, 2.82);
-    }
-    this.rotor.add(spokes);
-    this.instances.push(spokes);
-    this.root.add(this.wheel);
+
+    // Follow the road's 150 m heading curve. Integrating the first-order
+    // sine gives the lateral axis to within 15 cm at the six approaches.
+    // Only the near-grey asphalt receives the pools of warm lamplight.
+    const ink = vertexColor().rgb;
+    const along = positionWorld.x.mul(1.0049).sub(80);
+    const lane = positionWorld.z.sub(cos(along.div(150)).sub(0.8611).mul(20.87));
+    const bitumen = ink.r
+      .sub(0.174)
+      .abs()
+      .add(ink.g.sub(0.165).abs())
+      .add(ink.b.sub(0.174).abs())
+      .smoothstep(0.038, 0.091)
+      .oneMinus();
+    const grain = sin(positionWorld.x.mul(48.387).add(positionWorld.z.mul(71.437)))
+      .mul(172.12)
+      .fract()
+      .sub(0.5);
+    const wear = sin(lane.mul(3.03).add(sin(along.mul(0.19)).mul(0.67)));
+    const kerb = lane.abs().smoothstep(4.2, 8);
+    // The tent shadow falls diagonally across the avenue. A second band
+    // follows the wires across the lane, then fades out in the evening.
+    const diagonal = along.add(lane.mul(0.96));
+    const shade = sin(diagonal.mul(0.129))
+      .add(sin(diagonal.mul(0.3)).mul(0.31))
+      .smoothstep(0.52, 0.92);
+    const wire = sin(diagonal.mul(0.737)).abs().smoothstep(0.003, 0.072).oneMinus();
+    const light = sin(along.mul(0.479).add(lane.mul(0.195)))
+      .mul(0.5)
+      .add(0.5);
+    const pool = light.mul(light).mul(kerb.mul(0.49).add(0.51));
+    const texture = grain.mul(0.126).add(wear.mul(0.053)).add(0.98).sub(kerb.mul(0.21));
+    const day = shade.mul(0.34).add(wire.mul(0.061)).oneMinus().mul(texture);
+    const dusk = vec3(0.19, 0.228, 0.36)
+      .add(pool.mul(vec3(0.72, 0.34, 0.086)))
+      .mul(texture);
+    const paving = ink.mul(mix(vec3(day), dusk, this.night));
+    const amber = ink.r.smoothstep(0.47, 0.9);
+    const tint = mix(vec3(1), vec3(0.34, 0.423, 0.65), this.night.mul(amber.oneMinus()));
+    this.materials.WiesnStreet.colorNode = mix(ink.mul(tint), paving, bitumen);
+
+    this.counter.add(this.almonds.root);
+    this.place(this.mug, 116, 20, -Math.PI / 2 + 0.47, 22.25);
+    this.place(this.solo.root, 1859.29, -2.89, -0.68);
+    this.place(this.balloons.root, 5811, -50, -0.31);
+    this.place(this.counter, 7713, 6.93, -Math.PI + 0.36);
+    this.place(this.wheel.root, 10271, -26, -Math.PI / 2 - 0.296);
+    this.place(this.rides, 10207, -20.7);
+    this.root.add(
+      this.mug,
+      this.solo.root,
+      this.wagon.root,
+      this.balloons.root,
+      this.counter,
+      this.wheel.root,
+      this.rides,
+    );
   }
+
   update(metres: number, time: number) {
-    this.band.visible = Math.abs(metres - 1884) < 170;
-    this.dray.visible = Math.abs(metres - 3430) < 200;
-    this.wheel.visible = Math.abs(metres - 10268) < 410;
-    this.pose.brassBeat = this.pose.drayTravel = this.pose.wheelTurn = null;
-    if (this.band.visible) {
-      this.band.rotation.z = 0.074 * Math.sin(time * 3.4);
-      this.pose.brassBeat = this.band.rotation.z;
-    }
-    if (this.dray.visible) {
-      const distance = 3432 + 9 * Math.sin(time * 0.165);
-      this.locate(this.dray, distance, 3.7);
-      this.pose.drayTravel = distance;
-      for (const [i, h] of this.horses.entries()) {
-        h.position.y = 0.055 * (1 + Math.sin(time * 5.2 + i * 2));
-        h.rotation.x = 0.035 * Math.sin(time * 5.2 + i * 2);
-      }
-      for (const w of this.wagonWheels) w.rotation.x = distance / 0.59;
-    }
-    if (this.wheel.visible) {
-      this.rotor.rotation.z = time * 0.055;
-      this.pose.wheelTurn = this.rotor.rotation.z;
-      for (const cabin of this.cabins) cabin.rotation.z = -this.rotor.rotation.z;
-    }
+    const fade = Math.max(0, Math.min(1, (metres - 3900) / 5900));
+    this.night.value = fade * fade * (3 - 2 * fade);
+    this.mug.visible = Math.abs(metres - 116) < 234;
+    this.mug.rotation.y = 0.52 + time * 0.371;
+    this.pose.steinTurn = this.mug.visible ? this.mug.rotation.y : null;
+    this.solo.root.visible = Math.abs(metres - 1863) < 129;
+    this.pose.slideReach = this.solo.root.visible ? this.solo.update(time) : null;
+    this.pose.brassBeat = this.solo.root.visible ? this.solo.beat : null;
+    const m = this.wagon.update(metres, time);
+    this.pose.drayTravel = m;
+    this.pose.horseStep = m !== null ? this.wagon.step : null;
+    if (m !== null) this.place(this.wagon.root, m, 4.15);
+    this.balloons.root.visible = Math.abs(metres - 5811) < 231;
+    this.pose.balloonRise = this.balloons.root.visible ? this.balloons.update(time) : null;
+    this.counter.visible = Math.abs(metres - 7713) < 109;
+    this.pose.almondTurn = this.counter.visible ? this.almonds.update(time) : null;
+    this.wheel.root.visible = Math.abs(metres - 10271) < 497;
+    this.pose.wheelTurn = this.wheel.root.visible ? this.wheel.update(time) : null;
+    this.rides.visible = Math.abs(metres - 10207) < 231;
+    this.rides.rotation.y = -0.257 * time;
+    this.pose.roundaboutTurn = this.rides.visible ? this.rides.rotation.y : null;
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const stop = views.find((s) => Math.abs(s[0] - metres) < 85);
-    if (!stop) return;
-    const k = Math.min(1, (1 - Math.abs(stop[0] - metres) / 85) * 1.6),
-      p = this.course.place(metres, 0, this.p),
-      t = this.course.place(stop[1], stop[2], this.t),
-      dx = t.x - p.x,
-      dz = t.z - p.z,
-      len = Math.hypot(dx, dz);
-    const pitch = 2.28 + (19 * (t.y + stop[3] - p.y - 2.28)) / (len + 5);
-    landmarkView(camera, ahead, p, t, k, pitch, 0.48, false);
+    const s = views.find((v) => Math.abs(metres - v.at) < v.span);
+    if (!s) return;
+    const offset = metres - s.at;
+    const f = Math.min(1, (1 - Math.abs(offset) / s.span) * 1.19);
+    const r = this.course.place(metres, 0, this.p);
+    const t = this.course.place(s.aim + s.follow * offset, s.lane, this.t);
+    roadView(camera, ahead, r, t.x, t.z, f, s.eye - 1.8, s.pitch, s.back, 'panorama');
   }
   report() {
     return this.pose;
   }
   dispose() {
     this.root.clear();
-    for (const item of [
-      ...this.instances,
-      ...this.geometries,
-      ...this.paints.values(),
-      ...Object.values(this.materials),
-      ...this.textures,
-    ])
-      item.dispose();
+    this.shop.dispose();
+    for (const item of [...Object.values(this.materials), ...this.textures]) item.dispose();
   }
 }
