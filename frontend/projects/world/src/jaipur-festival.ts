@@ -8,6 +8,7 @@ import {
   Group,
   InstancedMesh,
   MeshBasicMaterial,
+  MeshLambertMaterial,
   Object3D,
   PlaneGeometry,
   SphereGeometry,
@@ -34,12 +35,12 @@ export class JaipurFestival {
   private readonly point = place();
   readonly tarmac = new MeshBasicNodeMaterial({ side: DoubleSide });
 
-  private readonly form = new SphereGeometry(1, 10, 7);
+  private readonly form = new SphereGeometry(1, 8, 6);
   private readonly block = new BoxGeometry();
-  private readonly cloth = new MeshBasicMaterial();
+  private readonly cloth = new MeshLambertMaterial();
   private readonly people = new InstancedMesh(this.form, this.cloth, DANCERS * 10);
-  private readonly street = new InstancedMesh(this.block, this.cloth, 200);
-  private readonly wheels = new InstancedMesh(this.form, this.cloth, 150);
+  private readonly street = new InstancedMesh(this.block, this.cloth, 324);
+  private readonly wheels = new InstancedMesh(this.form, this.cloth, 384);
   private readonly plane = new PlaneGeometry();
   private readonly dustMap = canvasTexture(128, 128, (g) => {
     let seed = 2143;
@@ -64,6 +65,22 @@ export class JaipurFestival {
     side: DoubleSide,
   });
   private readonly wisps = new InstancedMesh(this.plane, this.powderMaterial, 24);
+  private readonly floor = new PlaneGeometry().rotateX(-Math.PI / 2);
+  private readonly shadeMap = canvasTexture(64, 64, (g) => {
+    const shade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    shade.addColorStop(0, 'rgba(29,16,27,.82)');
+    shade.addColorStop(0.49, 'rgba(38,21,31,.55)');
+    shade.addColorStop(1, 'rgba(42,25,34,0)');
+    g.fillStyle = shade;
+    g.fillRect(0, 0, 64, 64);
+  });
+  private readonly shade = new MeshBasicMaterial({
+    map: this.shadeMap,
+    transparent: true,
+    depthWrite: false,
+  });
+  private readonly footprints = new InstancedMesh(this.floor, this.shade, DANCERS + 24);
+  private floorSlot = 0;
   private readonly signs: InstancedMesh;
   private readonly signMaterial: MeshBasicMaterial;
   private readonly colour = new Color();
@@ -95,11 +112,18 @@ export class JaipurFestival {
     asphalt.colorSpace = SRGBColorSpace;
     asphalt.wrapS = asphalt.wrapT = MirroredRepeatWrapping;
     this.tarmac.colorNode = texture(asphalt, positionWorld.xz.mul(0.115)).rgb;
-    for (const batch of [this.people, this.street, this.wheels, this.wisps])
+    for (const batch of [this.people, this.street, this.wheels, this.footprints, this.wisps])
       batch.setColorAt(0, this.colour);
-    this.signMaterial = new MeshBasicMaterial({ map: atlas, side: DoubleSide });
+    this.signMaterial = new MeshBasicMaterial({ map: atlas, side: DoubleSide, color: 0xc1b2aa });
     this.signs = new InstancedMesh(this.plane, this.signMaterial, 22);
-    for (const p of [this.people, this.street, this.wheels, this.wisps, this.signs]) {
+    for (const p of [
+      this.people,
+      this.street,
+      this.wheels,
+      this.footprints,
+      this.wisps,
+      this.signs,
+    ]) {
       p.frustumCulled = false;
       this.group.add(p);
     }
@@ -122,14 +146,159 @@ export class JaipurFestival {
     const a = p.heading + Math.PI / 2;
     this.joint.position.set(
       p.x + x * Math.cos(a) + z * Math.sin(a),
-      p.y + y,
+      p.y + y + x * Math.sin(p.pitch),
       p.z - x * Math.sin(a) + z * Math.cos(a),
     );
-    this.joint.rotation.set(0, a + yaw, roll, 'YXZ');
+    this.joint.rotation.set(0, a + yaw, roll + p.pitch, 'YXZ');
     this.joint.scale.set(w, h, d);
     this.joint.updateMatrix();
     batch.setMatrixAt(slot, this.joint.matrix);
     batch.setColorAt(slot, this.colour.setHex(tint));
+  }
+
+  private shadow(p: CoursePlace, length: number, width: number) {
+    this.part(this.footprints, this.floorSlot++, p, 0, 0.037, 0, length, 1, width, 0xffffff);
+  }
+
+  /** Forward is local +X. Reflect the whole vehicle, including its driver, in the oncoming lane. */
+  private traffic(p: CoursePlace, direction: number, auto: boolean, paint: number, parked = false) {
+    const box = (
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      r = 0,
+    ) => this.part(this.street, this.boxSlot++, p, x * direction, y, z, w, h, d, c, r * direction);
+    const oval = (
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      r = 0,
+    ) =>
+      this.part(this.wheels, this.wheelSlot++, p, x * direction, y, z, w, h, d, c, r * direction);
+    const tyre = 0x231d28,
+      steel = 0xb3b4aa,
+      seat = 0x322328,
+      cream = 0xffdf84,
+      sun = 0xffb010;
+    const cover = paint === 0x087253 ? sun : 0xe0d1b3;
+    this.shadow(p, auto ? 4.12 : 2.45, auto ? 2.4 : 1.08);
+    const wheel = (x: number, z: number, r: number) => {
+      oval(x, r, z, r, r, 0.095, tyre);
+      oval(x, r, z, r * 0.58, r * 0.58, 0.101, steel);
+      oval(x, r, z, r * 0.28, r * 0.28, 0.115, seat);
+    };
+    if (auto) {
+      for (const s of [-1, 1]) wheel(-0.86, s * 0.58, 0.292);
+      wheel(1.02, 0, 0.286);
+      // Front forks run down from the headlamp, around the mudguard and to the axle.
+      for (const s of [-1, 1]) {
+        box(1.005, 0.536, s * 0.123, 0.061, 0.528, 0.047, steel, 0.13);
+      }
+      oval(1.025, 0.61, 0, 0.338, 0.103, 0.17, paint);
+      box(-0.24, 0.45, 0, 2.02, 0.18, 1.26, tyre);
+      box(-0.36, 0.68, 0, 1.84, 0.4, 1.32, paint);
+      box(-1.18, 0.93, 0, 0.2, 0.72, 1.35, paint);
+      box(-0.97, 1.17, 0, 0.3, 0.52, 1.16, seat);
+      box(-0.85, 0.93, 0, 0.51, 0.18, 1.18, seat);
+      box(-1.23, 1.49, 0, 0.11, 0.48, 1.31, 0x263735);
+      box(-1.25, 1.35, 0, 0.17, 0.11, 1.34, cover);
+      box(-1.31, 0.516, 0, 0.11, 0.075, 1.39, steel);
+      box(-1.31, 0.735, 0, 0.04, 0.135, 0.38, sun);
+      for (const s of [-1, 1]) {
+        // Open rear bench, canvas roof posts and a step below the opening.
+        box(-0.52, 0.48, s * 0.7, 1.03, 0.09, 0.18, steel);
+        box(-0.28, 0.83, s * 0.67, 1.92, 0.053, 0.04, sun);
+        box(-1.12, 1.35, s * 0.637, 0.145, 1.12, 0.085, cover);
+        box(0.034, 1.39, s * 0.62, 0.064, 1.08, 0.07, seat);
+        box(0.98, 1.416, s * 0.56, 0.082, 0.86, 0.071, cover, 0.19);
+        box(-1.29, 0.87, s * 0.556, 0.068, 0.18, 0.12, 0xef3823);
+        box(-1.293, 1.01, s * 0.556, 0.071, 0.1, 0.12, 0xffb211);
+        oval(1.09, 1.35, s * 0.71, 0.063, 0.102, 0.071, tyre);
+        box(1.02, 1.28, s * 0.639, 0.055, 0.041, 0.19, steel);
+      }
+      box(0.89, 0.96, 0, 0.5, 0.49, 1.15, paint);
+      box(1.098, 1.14, 0, 0.18, 0.19, 1.14, cover);
+      box(1.015, 1.48, 0, 0.066, 0.49, 1.07, 0x244454, 0.19);
+      box(1.075, 1.32, 0, 0.08, 0.066, 1.06, 0x70a0a0, 0.19);
+      box(1.034, 1.552, -0.15, 0.065, 0.112, 0.68, 0x52818a, 0.19);
+      box(1.151, 0.91, 0, 0.024, 0.034, 1.14, cover);
+      box(1.165, 1.066, 0, 0.032, 0.115, 0.49, sun);
+      box(0.675, 1.19, 0, 0.117, 0.072, 0.63, tyre);
+      oval(1.168, 0.865, 0, 0.082, 0.158, 0.159, tyre);
+      oval(1.21, 0.865, 0, 0.078, 0.124, 0.125, cream);
+      box(0.19, 0.99, 0, 0.38, 0.24, 0.78, seat);
+      box(-0.14, 1.8, 0, 2.36, 0.21, 1.48, cover);
+      oval(-0.17, 1.91, 0, 1.18, 0.168, 0.74, cover);
+      box(-0.12, 1.69, 0, 2.34, 0.045, 1.48, seat);
+    } else {
+      wheel(-0.61, 0, 0.239);
+      wheel(0.68, 0, 0.239);
+      box(-0.1, 0.32, 0, 1.35, 0.103, 0.364, tyre);
+      if (parked) {
+        for (const s of [-1, 1]) box(-0.14, 0.14, s * 0.184, 0.056, 0.288, 0.045, tyre, 0.25);
+      }
+      oval(0.68, 0.484, 0, 0.296, 0.073, 0.147, paint);
+      oval(-0.41, 0.55, 0, 0.55, 0.289, 0.284, paint);
+      box(-0.38, 0.818, 0, 0.98, 0.111, 0.478, seat);
+      box(0.516, 0.665, 0, 0.225, 0.837, 0.431, paint, 0.14);
+      box(0.476, 1.096, 0, 0.108, 0.075, 0.789, tyre);
+      box(-0.871, 0.683, 0, 0.074, 0.088, 0.381, 0xe53528);
+      oval(0.584, 1.054, 0, 0.089, 0.115, 0.148, cream);
+      for (const s of [-1, 1]) {
+        box(0.48, 1.19, s * 0.31, 0.03, 0.25, 0.03, steel);
+        oval(0.48, 1.31, s * 0.33, 0.038, 0.052, 0.091, 0x15191f);
+      }
+    }
+    if (parked) return;
+    const x = auto ? 0.35 : -0.185,
+      y = auto ? 1.299 : 1.148;
+    oval(x, y, 0, 0.215, 0.301, 0.216, auto ? 0xe5dbbf : 0x397294, -0.14);
+    oval(x + 0.058, y + 0.351, 0, 0.139, 0.162, 0.141, 0x985137);
+    oval(x + 0.035, y + 0.444, 0, 0.163, 0.113, 0.166, auto ? tyre : paint);
+    for (const s of [-1, 1]) {
+      oval(x + 0.22, y + 0.06, s * 0.212, 0.237, 0.074, 0.058, 0x985137, -0.43);
+      oval(x + 0.125, y - 0.237, s * 0.115, 0.204, 0.098, 0.082, 0x32394c);
+    }
+  }
+
+  private cattle(p: CoursePlace, hide: number) {
+    const cow = (
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      r = 0,
+    ) => this.part(this.wheels, this.wheelSlot++, p, -x, y, z, w, h, d, c, -r);
+    this.shadow(p, 3.22, 1.59);
+    const dark = 0x43322b;
+    cow(-0.06, 0.98, 0, 0.83, 0.405, 0.33, hide);
+    cow(0.34, 1.243, 0, 0.28, 0.26, 0.25, hide);
+    cow(0.62, 1.18, 0, 0.31, 0.286, 0.204, hide, 0.22);
+    cow(0.863, 1.19, 0, 0.32, 0.2, 0.16, hide, -0.48);
+    cow(1.077, 1.051, 0, 0.157, 0.122, 0.164, dark);
+    cow(-0.871, 0.86, 0.043, 0.041, 0.393, 0.043, hide);
+    cow(-0.896, 0.52, 0.051, 0.066, 0.16, 0.067, dark);
+    for (const s of [-1, 1]) {
+      cow(0.793, 1.296, s * 0.17, 0.072, 0.062, 0.146, hide);
+      cow(0.76, 1.47, s * 0.135, 0.041, 0.16, 0.042, dark, 0.385);
+      cow(0.927, 1.288, s * 0.137, 0.035, 0.037, 0.022, dark);
+      cow(1.204, 1.086, s * 0.053, 0.035, 0.026, 0.03, 0x1d1517);
+      for (const x of [-0.576, 0.428]) {
+        cow(x, 0.475, s * 0.18, 0.077, 0.402, 0.079, hide);
+        cow(x + 0.027, 0.08, s * 0.18, 0.088, 0.08, 0.085, dark);
+      }
+    }
   }
 
   update(metres: number, time: number) {
@@ -140,24 +309,32 @@ export class JaipurFestival {
       for (let i = -1; i <= 9; i++)
         for (const side of [-1, 1]) {
           const station = (cell + i) * 24;
-          if (side < 0 && Math.abs(station - 2992) < 89) continue;
+          if (
+            (side < 0 && station > 2900 && station < 3020) ||
+            Math.abs(station - 151) < 14 ||
+            Math.abs(station - 8184) < 14
+          )
+            continue;
           const p = this.course.place(station, side * 13.75, this.point);
           this.joint.position.set(p.x, p.y + 1.72, p.z);
           this.joint.rotation.set(0, p.heading + (side < 0 ? Math.PI / 2 : -Math.PI / 2), 0);
-          this.joint.scale.set(22, 3.3, 1);
+          this.joint.scale.set(22.75, 2.92, 1);
           this.joint.updateMatrix();
           this.signs.setMatrixAt(slot++, this.joint.matrix);
         }
       this.signs.count = slot;
       this.signs.instanceMatrix.needsUpdate = true;
     }
-    this.skinSlot = this.boxSlot = this.wheelSlot = 0;
+    this.skinSlot = this.boxSlot = this.wheelSlot = this.floorSlot = 0;
     const festival = metres > 4230 && metres < 4900;
 
     for (let i = 0; i < DANCERS; i++) {
       const side = i % 2 ? 1 : -1;
       const d = visibleStation(metres, (i * 41) % 155, 155);
-      const p = this.course.place(d, side * ((festival ? 4.9 : 8.1) + (i % 4) * 0.57), this.point);
+      if (Math.abs(d - 151) < 3 || Math.abs(d - 8184) < 3) continue;
+      const p = this.course.place(d, side * ((festival ? 5.3 : 8.1) + (i % 4) * 0.57), this.point);
+      if (!festival) p.y += 0.125;
+      this.shadow(p, 1.35, 0.78);
       const phase = time * (festival ? 3.8 : 1.6) + i * 1.87;
       const lift = Math.sin(phase),
         bounce = festival ? 0.07 * Math.abs(lift) : 0;
@@ -223,60 +400,60 @@ export class JaipurFestival {
         if (!i) this.powderRise = y;
       }
     }
-    for (let i = 0; i < 5; i++) {
-      const d = visibleStation(metres, i * 48 - time * 2.1, 240);
-      const p = this.course.place(d, i % 2 ? 5.8 : -5.5, this.point);
-      const box = (x: number, y: number, z: number, w: number, h: number, l: number, c: number) =>
-        this.part(this.street, this.boxSlot++, p, x, y, z, w, h, l, c);
-      const oval = (x: number, y: number, z: number, w: number, h: number, l: number, c: number) =>
-        this.part(this.wheels, this.wheelSlot++, p, x, y, z, w, h, l, c);
-      if (i === 1) this.rickshawPosition = p.x;
-      const rickshaw = i % 3 !== 2;
-      for (const s of rickshaw ? [-1, 1] : [0])
-        oval(-0.74, 0.32, s * 0.53, 0.31, 0.33, 0.13, 0x353635);
-      oval(0.86, 0.29, 0, 0.26, 0.28, 0.12, 0x383736);
-      box(-0.24, 0.58, 0, 1.75, 0.4, rickshaw ? 1.25 : 0.4, rickshaw ? 0x368753 : 0x526c9b);
-      if (rickshaw) {
-        box(-0.9, 1.04, 0, 0.21, 0.83, 1.25, 0x558650);
-        for (const s of [-1, 1]) box(0.43, 1.35, s * 0.55, 0.08, 0.86, 0.08, 0x384749);
-        box(-0.18, 1.83, 0, 1.85, 0.19, 1.33, 0xe4b93d);
-        box(0.72, 0.94, 0, 0.38, 0.65, 0.91, 0xe8bb42);
-        box(0.91, 0.86, 0, 0.07, 0.16, 0.33, 0xffde96);
-      }
-      oval(0.1, 1.12, 0, 0.16, 0.3, 0.2, 0x6f88a2);
-      oval(0.1, 1.55, 0, 0.12, 0.15, 0.13, 0x9c704f);
-    }
-    for (let i = 0; i < 3; i++) {
-      const p = this.course.place(
-        visibleStation(metres, 31 + i * 79, 238),
-        6.65 + 0.45 * i,
-        this.point,
+    // Separate oncoming and overtaking lanes. A constant headway prevents one auto
+    // catching another while a stationary rider watches from the market.
+    for (let i = 0; i < 4; i++) {
+      const direction = i % 2 ? 1 : -1;
+      const d = visibleStation(
+        metres,
+        6210 + (direction === 1 ? 14 : 31) + (i > 1 ? 116 : 0) + time * 2.56 * direction,
+        232,
       );
-      const cow = (x: number, y: number, z: number, w: number, h: number, l: number, c: number) =>
-        this.part(this.wheels, this.wheelSlot++, p, x, y, z, w, h, l, c);
-      const hide = i % 2 ? 0xb9906e : 0xc7b89f;
-      cow(0, 0.88, 0, 0.84, 0.43, 0.34, hide);
-      cow(0.47, 1.14, 0, 0.31, 0.33, 0.26, hide);
-      cow(0.79, 1.03, 0, 0.3, 0.22, 0.21, hide);
-      for (const s of [-1, 1]) {
-        cow(0.7, 1.31, s * 0.15, 0.047, 0.16, 0.047, 0x7f6b55);
-        for (const x of [-0.49, 0.43]) cow(x, 0.38, s * 0.18, 0.073, 0.37, 0.075, hide);
-      }
+      const nearCrowd = Math.max(0, Math.min(1, (d - 4070) / 90, (5090 - d) / 90));
+      const p = this.course.place(d, -direction * (4.98 - nearCrowd * 1.5), this.point);
+      if (i === 1) this.rickshawPosition = p.x;
+      this.traffic(p, direction, i !== 3, i === 0 ? 0x196499 : 0x087253);
+    }
+    for (let i = 0; i < 6; i++) {
+      const side = i % 2 ? 1 : -1;
+      const d = visibleStation(metres, 6210 + 9 + (i % 3) * 2.32 + (side === 1 ? 23 : 0), 139);
+      if ((d > 4190 && d < 4980) || Math.abs(d - 151) < 5 || Math.abs(d - 8184) < 5) continue;
+      // Parked scooters sit on the shoulder below the raised footway.
+      const p = this.course.place(d, side * 6.61, this.point);
+      this.traffic(p, -side, false, [0xb63726, 0x21506d, 0xddddcb][i % 3]!, true);
+    }
+    for (let i = 0; i < 2; i++) {
+      const d = visibleStation(metres, 6210 + 11 + i * 94, 188);
+      if ((d > 4190 && d < 4980) || Math.abs(d - 151) < 6 || Math.abs(d - 8184) < 6) continue;
+      // Leave a full vehicle length at both ends of each parking bay.
+      const bay = (((d - 6242) % 139) + 139) % 139;
+      if (bay < 8 || bay > 136) continue;
+      const p = this.course.place(d, 6.38, this.point);
+      this.cattle(p, i % 2 ? 0xb9825d : 0xe2cdaa);
     }
     this.people.count = this.skinSlot;
     this.street.count = this.boxSlot;
     this.wheels.count = this.wheelSlot;
-    for (const b of [this.people, this.street, this.wheels, this.wisps]) {
+    this.footprints.count = this.floorSlot;
+    for (const b of [this.people, this.street, this.wheels, this.footprints, this.wisps]) {
       b.instanceMatrix.needsUpdate = true;
       if (b.instanceColor) b.instanceColor.needsUpdate = true;
     }
   }
   dispose() {
-    for (const batch of [this.people, this.street, this.wheels, this.wisps, this.signs])
+    for (const batch of [
+      this.people,
+      this.street,
+      this.wheels,
+      this.footprints,
+      this.wisps,
+      this.signs,
+    ])
       batch.dispose();
-    for (const geom of [this.form, this.block, this.plane]) geom.dispose();
-    for (const m of [this.cloth, this.signMaterial, this.powderMaterial]) m.dispose();
+    for (const geom of [this.form, this.block, this.plane, this.floor]) geom.dispose();
+    for (const m of [this.cloth, this.signMaterial, this.powderMaterial, this.shade]) m.dispose();
     this.dustMap.dispose();
+    this.shadeMap.dispose();
     this.atlas.dispose();
     this.asphalt.dispose();
     this.tarmac.dispose();
