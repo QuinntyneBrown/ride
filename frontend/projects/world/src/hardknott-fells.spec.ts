@@ -143,3 +143,19 @@ it('walks the ewe to the far bank and keeps the whole fleece clear of passing bi
     vi.unstubAllGlobals();
   }
 });
+
+it('keeps both tyre contact points over the paved crest at the 30% hairpin', () => {
+  const road = sceneMeshes.filter((mesh) => mesh.name.startsWith('Ground_'));
+  for (const m of [7418, 7419, 7420, 7421, 7422]) {
+    const rider = course.pavedPlace(m, 0, course.place(m));
+    for (const axle of [-0.5, 0.5]) {
+      const wheel = new Vector3(
+        rider.x - axle * Math.sin(rider.heading) * Math.cos(rider.pitch),
+        rider.y + axle * Math.sin(rider.pitch),
+        rider.z - axle * Math.cos(rider.heading) * Math.cos(rider.pitch),
+      );
+      const roadY = top(road, wheel);
+      expect.soft(Math.abs(wheel.y - roadY), 'contact at ' + m + ', ' + axle).toBeLessThan(0.025);
+    }
+  }
+});
