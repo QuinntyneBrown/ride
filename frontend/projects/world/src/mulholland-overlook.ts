@@ -31,8 +31,8 @@ const stops = [
   [2630, 41.5, 1.34, -0.46, 5.95],
   [5190, -28, 0.54, 1.91, 5.61],
   [8270, 35, 0.28, 1.95, 5.7],
-  [12060, -41, 1.16, -0.57, 5.9],
-  [16420, 41, 1.19, -0.5, 5.91],
+  [12060, -50.5, 2.29, -1.38, 6.19],
+  [16420, 49, 2.93, -2.02, 6.56],
 ] as const;
 function roadsterBody() {
   const vertices: number[] = [],
@@ -84,6 +84,42 @@ function fanLeaf() {
   return geo;
 }
 
+function sweptWing() {
+  const geo = new BufferGeometry();
+  const v: number[] = [],
+    f: number[] = [];
+  for (const side of [-1, 1]) {
+    const start = v.length / 3;
+    for (const [x, y, z] of [
+      [0, 0, -2.29],
+      [5.26, 0.51, 0.385],
+      [9.34, 1.01, 2.78],
+      [9.64, 1.89, 3.19],
+    ] as const) {
+      const span = x === 0 ? 4.03 : x < 8 ? 2.17 : x < 9.5 ? 0.78 : 0.44;
+      for (const [lift, a] of [
+        [0, 0],
+        [0.16, 0.34],
+        [0, 1],
+        [-0.105, 0.38],
+      ] as const) {
+        v.push(x * side, y + lift, z + span * a);
+      }
+      const j = v.length / 3 - 4;
+      if (j > start)
+        for (let k = 0; k < 4; k++) {
+          const i = j + k,
+            b = j + ((k + 1) % 4);
+          f.push(i, b, b - 4, i, b - 4, i - 4);
+        }
+    }
+  }
+  geo.setAttribute('position', new Float32BufferAttribute(v, 3));
+  geo.setIndex(f);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export class MulhollandOverlook {
   readonly root = new Group();
   readonly materials = {
@@ -112,6 +148,9 @@ export class MulhollandOverlook {
   private readonly freeway = new Group();
   private readonly visitor = new Group();
   private readonly shoulders = new Group();
+  private readonly scope = new Group();
+  private readonly plane = new Group();
+  private readonly wing = sweptWing();
   private readonly body = roadsterBody();
   private readonly cube = new BoxGeometry(1, 1, 1);
   private readonly ball = new SphereGeometry(1, 12, 8);
@@ -136,6 +175,8 @@ export class MulhollandOverlook {
     freewayTravel: null as number | null,
     palmBend: null as number | null,
     quailCall: null as number | null,
+    planeBank: null as number | null,
+    scopePan: null as number | null,
     wheelRoll: null as number | null,
     coyoteLift: null as number | null,
     carTravel: null as number | null,
@@ -226,31 +267,8 @@ export class MulhollandOverlook {
       m.rotation.y = 0.55 * i;
       this.sage.add(m);
     }
-    const v = course.place(16462, -12.8, this.p);
-    this.visitor.position.set(v.x, v.y + 0.09, v.z);
-    this.visitor.rotation.y = v.heading + 1.15;
-    this.visitor.add(this.shoulders);
-    for (const s of [-1, 1])
-      this.part(this.visitor, this.cube, 0x565652, s * 0.115, 0.46, 0, 0.15, 0.9, 0.19);
-    this.shoulders.position.y = 0.91;
-    this.part(this.shoulders, this.ball, 0x668985, 0, 0.26, 0, 0.235, 0.34, 0.16);
-    this.part(this.shoulders, this.ball, 0xbf9575, 0, 0.72, 0, 0.145, 0.17, 0.14);
-    this.part(this.shoulders, this.ball, 0x78604d, 0, 0.84, 0, 0.172, 0.08, 0.15);
-    for (const s of [-1, 1]) {
-      this.part(
-        this.shoulders,
-        this.ball,
-        0xb88b6f,
-        s * 0.21,
-        0.43,
-        -0.1,
-        0.076,
-        0.16,
-        0.083,
-      ).rotation.x = 0.6;
-      this.part(this.shoulders, this.ball, 0xb88b6f, s * 0.15, 0.49, -0.23, 0.12, 0.067, 0.096);
-    }
-    this.part(this.shoulders, this.cube, 0x363937, 0, 0.59, -0.27, 0.23, 0.13, 0.12);
+    this.lookout();
+    this.flyover();
     this.root.add(this.car, this.coyote, this.sage, this.visitor);
   }
   // Rigid details share one vertex-coloured mesh per joint. Keep the wheels
@@ -468,7 +486,10 @@ export class MulhollandOverlook {
   private freewayTraffic() {
     const p = this.course.place(2630, 0, this.p);
     this.freeway.position.set(p.x, p.y, p.z);
-    this.freeway.rotation.y = p.heading - 0.302;
+    // The deck spans use the tangent of the closest four-metre survey
+    // point while their origin is halfway between samples.
+    const survey = this.course.place(2632, 0, this.t);
+    this.freeway.rotation.y = survey.heading - Math.atan2(0.297, 0.955);
     this.root.add(this.freeway);
     const colours = [0xc34331, 0x98adb4, 0x393744, 0xf4e4c2, 0xcc873b, 0x668696, 0xede9da];
     for (let i = 0; i < 14; i++) {
@@ -702,7 +723,136 @@ export class MulhollandOverlook {
     this.shown.quailCall = this.plume.rotation.x;
   }
 
+  private flyover() {
+    const p = this.course.place(12060, 0, this.p);
+    const frame = new Group(),
+      plane = this.plane;
+    frame.position.set(p.x, p.y, p.z);
+    frame.rotation.y = p.heading - 1.045;
+    frame.add(plane);
+    this.root.add(frame);
+    const white = 0xffefd6,
+      blue = 0x306886,
+      grey = 0xaab7bf,
+      dark = 0x303c4c;
+    this.part(plane, this.ball, white, 0, 0, 0, 1.19, 1.24, 11);
+    this.part(plane, this.ball, grey, 0, -0.33, 0.37, 1.11, 0.991, 9.85);
+    this.part(plane, this.ball, dark, 0, 0.507, -8.78, 0.73, 0.34, 1.016);
+    this.part(plane, this.wing, white, 0, -0.232, -0.36, 1, 1, 1);
+    this.part(plane, this.wing, blue, 0, 0.658, 8.44, 0.416, 0.361, 0.47);
+    this.part(plane, this.ear, blue, 0, 2.14, 8.95, 0.268, 4.52, 1.72).rotation.x = 0.515;
+    this.part(plane, this.ball, 0xff9d36, 0, 2.96, 9.41, 0.201, 0.457, 0.71);
+    for (const s of [-1, 1]) {
+      this.part(plane, this.ball, blue, s * 4.12, -0.36, -0.59, 0.666, 0.65, 1.51);
+      this.part(plane, this.wheel, grey, s * 4.12, -0.36, -1.68, 0.571, 0.73, 0.58).rotation.x =
+        Math.PI / 2;
+      this.part(plane, this.wheel, dark, s * 4.12, -0.36, -2.06, 0.458, 0.12, 0.435).rotation.x =
+        Math.PI / 2;
+      for (let i = 0; i < 13; i++) {
+        const z = -6.9 + 1.06 * i;
+        const x = 1.16 * Math.sqrt(1 - (z * z) / 121);
+        this.part(plane, this.ball, dark, s * x, 0.286, z, 0.096, 0.156, 0.177);
+      }
+    }
+    this.batch(plane);
+  }
+
+  private bank(metres: number, time: number) {
+    this.plane.visible = Math.abs(metres - 12060) < 163;
+    this.shown.planeBank = null;
+    if (!this.plane.visible) return;
+    const x = 311 - ((time * 19.1 + 334) % 622);
+    const roll = 0.217 * Math.sin(time * 0.36) + 0.134;
+    this.plane.position.set(x, 24.1 + x * 0.017 + 1.57 * Math.cos(time * 0.361), -178 + 0.084 * x);
+    this.plane.rotation.set(-0.014, 1.487, roll, 'YXZ');
+    this.shown.planeBank = this.plane.rotation.z;
+  }
+
+  private lookout() {
+    const p = this.course.place(16422, -8.46, this.p);
+    const base = this.visitor,
+      person = this.shoulders,
+      scope = this.scope;
+    base.position.set(p.x, p.y + 0.023, p.z);
+    base.rotation.y = p.heading + 1.86;
+    base.add(person, scope);
+    person.position.y = 0.91;
+    const navy = 0x273346,
+      steel = 0x58626b,
+      skin = 0xbe754b,
+      hair = 0x321f24,
+      blue = 0x1477b5,
+      light = 0x6dbee0,
+      cream = 0xf6d5a7;
+    this.part(base, this.wheel, steel, 0, 0.049, 0, 0.248, 0.097, 0.248);
+    this.part(base, this.wheel, blue, 0, 0.65, 0, 0.089, 1.15, 0.089);
+    this.part(base, this.wheel, light, 0, 1.151, 0, 0.133, 0.092, 0.133);
+    this.part(scope, this.wheel, blue, 0, 1.237, 0, 0.149, 0.108, 0.149);
+    this.part(scope, this.cube, blue, 0, 1.317, 0, 0.481, 0.116, 0.217);
+    for (const s of [-1, 1]) {
+      this.part(scope, this.cube, blue, s * 0.211, 1.46, 0, 0.078, 0.37, 0.143);
+      this.part(scope, this.wheel, steel, s * 0.243, 1.568, 0, 0.087, 0.056, 0.087).rotation.z =
+        Math.PI / 2;
+      this.part(scope, this.wheel, blue, s * 0.081, 1.585, -0.075, 0.114, 0.446, 0.124).rotation.x =
+        Math.PI / 2;
+      this.part(
+        scope,
+        this.wheel,
+        light,
+        s * 0.081,
+        1.585,
+        -0.309,
+        0.119,
+        0.069,
+        0.127,
+      ).rotation.x = Math.PI / 2;
+      this.part(scope, this.wheel, navy, s * 0.081, 1.585, -0.344, 0.098, 0.029, 0.096).rotation.x =
+        Math.PI / 2;
+      this.part(scope, this.wheel, steel, s * 0.037, 1.585, 0.17, 0.054, 0.082, 0.053).rotation.x =
+        Math.PI / 2;
+      this.part(scope, this.wheel, navy, s * 0.037, 1.585, 0.219, 0.047, 0.046, 0.045).rotation.x =
+        Math.PI / 2;
+      this.part(scope, this.wheel, steel, s * 0.237, 1.424, 0.106, 0.035, 0.265, 0.035).rotation.x =
+        -0.157;
+    }
+    for (const s of [-1, 1]) {
+      const z = 0.535 + s * 0.093;
+      this.part(base, this.ball, navy, s * 0.119, 0.506, z, 0.098, 0.482, 0.113).rotation.x =
+        s * 0.135;
+      this.part(base, this.ball, 0xba5c2f, s * 0.111, 0.066, z - 0.037, 0.092, 0.074, 0.173);
+      this.part(base, this.ball, cream, s * 0.111, 0.031, z - 0.051, 0.096, 0.039, 0.181);
+      this.shadow(base, s * 0.11, 0.004, z, 0.144, 0.268);
+      this.part(
+        person,
+        this.ball,
+        0xd9582f,
+        s * 0.203,
+        0.334,
+        0.423,
+        0.097,
+        0.188,
+        0.104,
+      ).rotation.x = 0.723;
+      this.part(person, this.ball, skin, s * 0.235, 0.339, 0.326, 0.079, 0.115, 0.081).rotation.x =
+        0.98;
+      this.part(person, this.ball, skin, s * 0.238, 0.437, 0.207, 0.063, 0.174, 0.071).rotation.x =
+        -0.795;
+      this.part(person, this.ball, skin, s * 0.241, 0.538, 0.094, 0.067, 0.076, 0.061);
+    }
+    this.part(base, this.ball, navy, 0, 0.926, 0.548, 0.195, 0.181, 0.147);
+    this.part(person, this.ball, 0xe77237, 0, 0.237, 0.49, 0.226, 0.313, 0.16).rotation.x = -0.21;
+    this.part(person, this.ball, cream, 0, 0.462, 0.46, 0.187, 0.063, 0.137);
+    this.part(person, this.wheel, skin, 0, 0.521, 0.437, 0.083, 0.137, 0.078);
+    this.part(person, this.ball, skin, 0, 0.663, 0.389, 0.131, 0.157, 0.132);
+    this.part(person, this.ball, hair, 0, 0.717, 0.439, 0.145, 0.116, 0.135);
+    this.part(person, this.ball, hair, 0, 0.773, 0.555, 0.098, 0.092, 0.097);
+    this.part(person, this.ball, navy, 0, 0.775, 0.364, 0.158, 0.068, 0.162);
+    this.part(person, this.ball, navy, 0, 0.767, 0.246, 0.129, 0.018, 0.111);
+    this.batch(base);
+  }
+
   update(metres: number, time: number) {
+    this.bank(metres, time);
     this.wind(metres, time);
     this.call(metres, time);
     this.flow(metres, time);
@@ -714,10 +864,14 @@ export class MulhollandOverlook {
       this.sage.rotation.z = 0.058 * Math.sin(time * 1.77);
       this.shown.sageSway = this.sage.rotation.z;
     }
-    this.visitor.visible = Math.abs(metres - 16462) < 190;
+    this.visitor.visible = Math.abs(metres - 16422) < 190;
     this.shown.viewerTurn = null;
+    this.shown.scopePan = null;
     if (this.visitor.visible) {
-      this.shoulders.rotation.y = 0.4 * Math.sin(time * 0.68);
+      const pan = 0.139 * Math.sin(time * 0.634) + 0.045 * Math.sin(time * 0.94);
+      this.scope.rotation.y = pan;
+      this.shoulders.rotation.y = pan;
+      this.shown.scopePan = this.scope.rotation.y;
       this.shown.viewerTurn = this.shoulders.rotation.y;
     }
   }
@@ -727,7 +881,10 @@ export class MulhollandOverlook {
     const stop = stops.find(([at]) => Math.abs(metres - at) < 84);
     if (!stop) return;
     const [at, turn, lift, rise, distance] = stop;
-    const weight = 1 - Math.abs(at - metres) / 84;
+    // Ease into the ridge view from the start line. The regular approach
+    // starts at 4 m and crowds the tyre against the route panel on this grade.
+    const lead = stop === stops[0] && metres < at ? 160 : 84;
+    const weight = 1 - Math.abs(at - metres) / lead;
     const rider = this.course.place(metres, 0, this.p);
     const angle = (turn * Math.PI) / 180;
     const heading = rider.heading + angle;
@@ -749,6 +906,7 @@ export class MulhollandOverlook {
   }
   dispose() {
     this.root.clear();
+    this.plane.removeFromParent();
     for (const g of [
       this.car,
       this.coyote,
@@ -764,11 +922,14 @@ export class MulhollandOverlook {
       this.sage,
       this.visitor,
       this.shoulders,
+      this.scope,
+      this.plane,
     ])
       g.clear();
     for (const item of [
       this.ear,
       this.frond,
+      this.wing,
       this.disc,
       this.shade,
       this.finish,
