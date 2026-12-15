@@ -1401,12 +1401,13 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'independence') {
         const { independencePass } = await import('./independence-pass');
         if (this.disposed) return false;
-        const divide = await independencePass();
+        const divide = await independencePass(this.course);
         if (this.disposed) {
           divide.dispose();
           return false;
         }
         this.divide = divide;
+        this.scene.add(divide.root);
         this.disposables.push(divide);
       }
       if (this.course.file.id === 'isleofman') {
@@ -4093,7 +4094,7 @@ export class CourseRenderer implements WorldRenderer {
     this.dam?.update(frame.reducedMotion ? 0 : frame.time);
     this.strip?.update(frame.reducedMotion ? 0 : frame.time);
     this.icelandCoast?.update(frame.reducedMotion ? 0 : frame.time);
-    this.divide?.update(frame.reducedMotion ? 0 : frame.time);
+    this.divide?.update(frame.reducedMotion ? 0 : frame.time, metres);
     if (!frame.reducedMotion) this.animate(frame.time);
     this.render();
     this.judge();

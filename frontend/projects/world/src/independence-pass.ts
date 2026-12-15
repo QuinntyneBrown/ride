@@ -14,11 +14,13 @@ import {
 import {
   CanvasTexture,
   DoubleSide,
+  Group,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
+import type { Course } from './course';
 
 /** The brown elevation board and the pale Continental Divide strip share a single texture. */
 function summitSign(): CanvasTexture {
@@ -57,7 +59,8 @@ function summitSign(): CanvasTexture {
   return map;
 }
 
-export async function independencePass() {
+export async function independencePass(course: Course) {
+  const root = new Group();
   const loader = new TextureLoader();
   const [atlas, range] = await Promise.all([
     loader.loadAsync('courses/independence-trees.webp'),
@@ -124,6 +127,7 @@ export async function independencePass() {
   const lake = new MeshBasicNodeMaterial({ side: DoubleSide });
   lake.colorNode = vertexColor().rgb.mul(waves.mul(0.04).add(1));
   return {
+    root,
     materials: {
       SawatchSkyline: skyline,
       AspenGrove: trees,
@@ -135,7 +139,8 @@ export async function independencePass() {
       CabinLogs: stone,
       TwinLakes: lake,
     },
-    update(seconds: number) {
+    update(seconds: number, metres: number) {
+      root.visible = metres >= 0 && metres <= course.length;
       clock.value = seconds;
       wind.value = Math.sin(seconds * 1.11);
     },
@@ -146,6 +151,7 @@ export async function independencePass() {
       };
     },
     dispose() {
+      root.removeFromParent();
       atlas.dispose();
       range.dispose();
       skyline.dispose();
