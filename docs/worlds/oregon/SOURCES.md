@@ -27,3 +27,12 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-05.jpg | Zwift: [“Accelerate to Elevate” Route Details (Watopia)](https://zwiftinsider.com/route/accelerate-to-elevate/) (g0003) | © Zwift |
 
 The Sitka spruce, weathered cedar-shingle frontages, Pacific surf and wet basalt are original course artwork. The Highway 101 shield and state scenic viewpoint signs are original drawings. Real 06–07 and 13–14 guided Haystack Rock, its satellite stacks and the high-tide driftwood. Real 08–11 and 15 guided the different lighthouse profiles and the through arch of Yaquina Bay Bridge. The six paired rider views identify their game references.
+
+## From the cycle route to the tide pools
+
+References for original models, colours and movement. The ride uses local art. The linked photographs are for study only.
+
+- The [Oregon Coast Bike Route](https://www.oregon.gov/odot/Programs/Pages/OCBR.aspx) and [a touring cyclist’s photographs](https://andrewmichaelsmith.com/2022/07/cycling-vancouver-to-tijuana-along-the-pacific-coast/) give the small green sign its white wheels and wave. [Highway 101 approaching Newport](https://www.aaroads.com/guides/us-101-south-newport-or) shows the larger destination signs.
+- [Cannon Beach shops](https://www.portraitmagazine.com/three-days-in-cannon-beach) and [painted cottages](https://www.innathaystackrock.com/guestrooms) inform the porch, shingle gables, colourful doors and hanging flowers. The windsock is an invented fish for a roadside shop inspired by [the local kite trade](https://oregon.com/attractions/once-upon-breeze).
+- Compare the [Library of Congress landscape](https://www.loc.gov/resource/highsm.50555/) with [Haystack Rock at Cannon Beach](https://www.friendsofhaystackrock.org/haystack-rock) for the crown, grey lower half and size of the Needles. The [tide pools](https://www.cannonbeach.org/things-to-do/outdoors-and-wildlife/tide-pools-and-tide-charts/) and [drift line](https://theoutershores.com/wrack-line-2025/) guide the sand, sea stars and bleached logs.
+- [Friends of Haystack Rock](https://www.friendsofhaystackrock.org/protect-our-puffins), [Oregon State University](https://blogs.oregonstate.edu/seabirdoceanographylab/category/tufted-puffins/) and [Cornell Lab of Ornithology](https://www.allaboutbirds.org/guide/Tufted_Puffin/id) show the tufted puffin’s compact shape, short wingbeats and summer markings.

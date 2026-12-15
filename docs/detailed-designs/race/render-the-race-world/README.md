@@ -1931,14 +1931,20 @@ Condense the north-to-south Highway 101 landmarks into the historical FTP Builde
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Highway 101, 0.08 km | Real 01–05 and 13. Games 01 and 03. | A rain-darkened two-lane highway curves between wind-shaped Sitka spruce, a silver guardrail and weathered shingle buildings. |
-| Cannon Beach, 3.18 km | Real 06, 07, 13 and 14. Games 01 and 05. | The broad basalt base and blunt, sloping crown of Haystack Rock rise above the Needles. Bleached logs lie across the grey beach. |
+| Highway 101, 0.08 km | Real 01–05 and 13. Games 01 and 03. | A bright fish windsock lifts over a shingled coastal shop. A green cycle marker, baskets of flowers and wet timber-backed guardrails frame the bend through the spruce. |
+| Cannon Beach, 3.18 km | Real 06, 07, 13 and 14. Games 01 and 05. | A tufted puffin returns with a fish across Haystack Rock and the Needles. The retreating tide leaves pools and broken reflections among driftwood and sea stars. |
 | Yaquina Head, 6.83 km | Real 05, 11 and 15. Games 01 and 04. | The tall white tower and dark lantern stand clear of a low spruce headland. A brown pullout sign and low coastal fog sit nearer the road. |
 | Yaquina Bay Bridge, 9.96 km | Real 03, 10 and 11. Games 02 and 04. | Green through-arch ribs, diagonal trusses and slender vertical hangers frame the rider above a tidal channel. |
 | Heceta Head, 14.34 km | Real 08, 09, 12 and 15. Games 03 and 04. | A short white lighthouse and red-roofed service buildings overlook surf that wraps around the steep wooded point. |
 | Boardman headlands, 18.86 km | Real 02, 05, 12–14. Games 01, 03 and 05. | Water shows through a dark basalt arch. White breakers curl in front of it and wind-shaped spruce bracket the distant stacks. |
 
 Use merged native meshes for the rock, truss, roadway and keeper buildings. Vary the silhouette and spacing of spruce clumps. Place beach logs, pale breakers and distant headlands at different depths. Sample wind, beacon and breaker movement from the ride clock. Compare the submitted frames on the forest and lighthouse stretches to Caribana. Credits are in docs/worlds/oregon/SOURCES.md.
+
+### The north coast
+
+Model one change in the weather along a continuous southbound route. Keep a pearly band above the horizon and push the dark spruce closer together on the inland side. The damp highway has a double yellow centreline, broad shoulders, steel rails with timber blocks, green bike markers and brown turnoff signs. Light from one side picks out roof ridges, porch posts, gable trim and planters against shingle siding. The bicycle on the route sign and the bright fish over the shop should read before the text on the signs. Hinge the windsock at the mouth and let the wave travel into the fins.
+
+At Cannon Beach show a broad blunt stack with fissures, grassy ledges and dark wet feet, then two separate spires to the south. Break the waterline into foam, shallow pools and wet sand. Scatter logs on the grey upper strand. A puffin carries a silvery fish above the driftwood. Use dark underwings, gold head plumes, white cheeks and a strong orange bill. Rotate each wing at its shoulder and bend the tips with a short delay. Keep the flight loop clear of the road. Shift the view gradually with distance so the rider remains in view on the way in and out. Reduced motion keeps the forward camera, and a paused clock stops every moving part.
 
 ## Outback Highway (#2182)
 

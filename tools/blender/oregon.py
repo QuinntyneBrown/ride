@@ -1,6 +1,6 @@
 """Highway 101 southbound past Cannon Beach, Newport and the Boardman sea arches."""
 import math
-from bondi import beam
+from bondi import beam, words
 from worldkit import Painted,lin,smooth
 from iten_landmarks import picture,pictured,site
 
@@ -27,7 +27,12 @@ def route(course,theme,bc):
 def road(r,st,length,col,bc):
     b=bc.Builder('BywayPavement','terrain');b.colours=[]
     for i,p in enumerate(r.s[:-1]):
-        for a,e,z,c in ((-6.85,6.85,.007,0x777976),(-5.92,5.92,.029,0x525957),(-.19,-.07,.044,0xE3B659),(.07,.19,.044,0xE3B659),(-3.82,-3.69,.045,0xDEDFD6),(3.69,3.82,.045,0xDEDFD6)):
+        # Leave the existing rider path on asphalt in the southbound lane.
+        # The broad ocean-side cycle shoulder has a continuous white edge.
+        for a,e,z,c in ((-6.85,6.85,-.017,0x797A70),(-5.92,5.92,0,0x454C50),
+                        (1.4,1.53,.013,0xF0BB41),(1.65,1.78,.013,0xF0BB41),
+                        (-2.46,-2.31,.014,0xF4EED5),(5.48,5.63,.014,0xF4EED5),
+                        (-5.8,-3.06,.007,0x515F66)):
             b.quad(r.at(i,a,z),r.at(i+1,a,z),r.at(i+1,e,z),r.at(i,e,z));b.colours.extend([lin(c)]*4)
     b.build(col)
 
@@ -43,18 +48,23 @@ def land(r,col,theme,bc):
         p=r.s[i];x,y,z=r.at(i,v);f=smooth(17,115,abs(v));return x+(p['x']-x)*f,y+(p['y']+v-y)*f,z
     def ground(i,v):
         x,y,z=point(i,v);d=r.s[i]['d']
-        if v<0:z+=(.39-z)*smooth(7,32,-v);z-=.35*smooth(33,beach_width(d),-v)
+        if v<0:
+            z+=(.39-z)*smooth(7,32,-v)
+            # Dunes screen the road where the historic training profile dips
+            # below sea level. The far edge rolls down into the surf.
+            z+=12*smooth(1250,1680,d)*(1-smooth(2830,3070,d))*smooth(7,24,-v)*(1-smooth(29,53,-v))
+            z-=.35*smooth(33,beach_width(d),-v)
         else:z+=(61+18*math.sin(d/241)+9*math.cos(d/102))*smooth(9,120,v)
         return x,y,z-.13
     for i in range(0,len(r.s)-3,3):
         j=i+3;d=r.s[i]['d'];bridge=9740<=d<10280
         if not bridge:
-            for l,e,c in ((None,-32,0xAAA89C),(-32,-20,0x8B9080),(-20,-8,0x738061),(-8,7,0x8B8C74),(7,22,0x768367),(22,74,0x547056),(74,180,0x536A56),(180,640,0x606F62)):
+            for l,e,c in ((None,-32,0xC7B597),(-32,-20,0x8B9080),(-20,-8,0x758641),(-8,7,0x8B8C74),(7,22,0x768367),(22,74,0x547056),(74,180,0x3F644F),(180,640,0x606F62)):
                 pts=(ground(i,-beach_width(d) if l is None else l),ground(j,-beach_width(r.s[j]['d']) if l is None else l),ground(j,e),ground(i,e));coast.quad(*pts)
                 for x,y,_ in pts:coast.colours.append(lin(c+int(3*math.sin(x*.035+y*.08))*0x010101))
         for side in ((-1,1) if bridge else (-1,)):
             a=0 if bridge else beach_width(d);b=0 if bridge else beach_width(r.s[j]['d'])
-            for near,far,c in ((0,19,0xDFE4DD),(19,45,0xADC3BE),(45,110,0x8EA9AA),(110,280,0x77949A),(280,1100,0x6D8C95)):
+            for near,far,c in ((0,19,0xD9FAED),(19,45,0x8FD5CA),(45,110,0x65B2AC),(110,280,0x518FA2),(280,1100,0x386E83)):
                 pts=tuple((*point(row,side*offset)[:2],.035) for row,offset in ((i,a+near),(j,b+near),(j,b+far),(i,a+far)))
                 if side<0:pts=pts[::-1]
                 water.quad(*pts);water.colours.extend([lin(c)]*4);water.uvs.extend([(x/77,y/49) for x,y,z in pts])
@@ -62,6 +72,205 @@ def land(r,col,theme,bc):
     def sample(x,y):
         _,i,_=r.tree.find((x,y,0));return r.s[i]['z']-.16
     return None,sample
+
+
+# Facades use the local cedar atlas. The depth, porch, posts and trim carry
+# round the side so that the gable is visible well before the storefront.
+def beach_town(k,art,village):
+    ivory=lin(0xFAEBCF)
+    cedar=lin(0x8C5940)
+    glass=lin(0x324A4B)
+    porch=lin(0xCBC1A9)
+    for j,(d,width,tone) in enumerate(((102,15.4,0x3B9897),(136,12.8,0xB4583E),(175,13.2,0x738999),
+            (221,11.1,0xCCA755),(6900,10,0x537575),(10325,13,0x7A94A4),
+            (11720,11.7,0xA6513B),(11753,15.6,0x507977),(11782,12.3,0x865544))):
+        a,h=site(k,d,14.0)
+        colour=lin(tone)
+        eave=5.7 if j%2==0 else 4.9
+        art.box(a(0,0,-1.42),(width,8,1.94),h,cedar)
+        art.box(a(0,0,.5),(width,8,eave-.5),h,colour)
+        art.roof(a(0,0,eave),width,8,2.88,h,lin(0x4A514B))
+        art.box(a(width*.33,.65,eave+.6),(.94,.88,3.6),h,cedar)
+        art.box(a(width*.33,.65,eave+4.2),(1.17,1.16,.19),h,ivory)
+        for side in (-1,1):
+            x=(width/2+.03)*side
+            art.face((a(x,-4,eave),a(x,4,eave),a(x,0,eave+2.69)),(colour,)*3)
+            for off in (-1,1):
+                beam(art,a(x,4.36*off,eave),a(x,0,eave+2.95),.23,.2,ivory)
+            art.box(a(x,0,eave+.24),(.16,1.16,1.05),h,ivory)
+            art.box(a(x+.09*side,0,eave+.35),(.1,.87,.79),h,glass)
+            for v in (-2.68,-.13,2.42):
+                art.box(a(x,v,1.52),(.11,1.58,2),h,ivory)
+                art.box(a(x+.072*side,v,1.67),(.09,1.36,1.75),h,glass)
+                art.box(a(x+.16*side,v,1.6),(.06,.061,1.83),h,porch)
+                art.box(a(x+.16*side,v,2.87),(.06,1.46,.072),h,porch)
+            for n in range(15):
+                art.box(a(x,0,3.63+n*.257),(.062,7.96,.037),h,colour)
+        end=width*.5
+        if j<3:
+            art.box(a(-end-0.21,0,3.88),(.19,7.28,1.58),h,ivory)
+            art.box(a(-end-0.33,0,3.96),(.11,7.05,1.41),h,lin(0xC44E32))
+            words(art,('KITES & SURF','INN','TIDES')[j],a(-end-.41,0,4.25),
+                  (math.sin(h),-math.cos(h),0),(0,0,1),1.11,6.32,0xFFF0CE)
+        u=j%2*.5
+        picture(village,(a(-end,-4.07,.46),a(end,-4.07,.46),a(end,-4.07,eave+.35),
+                         a(-end,-4.07,eave+.35)),((u+.01,.01),(u+.49,.01),(u+.49,.68),(u+.01,.68)))
+        art.box(a(0,-4.08,eave),(width+.26,.26,.22),h,ivory)
+        art.box(a(0,-5.18,-.75),(width+.72,3.11,1.25),h,cedar)
+        art.box(a(0,-5.18,.48),(width+.92,3.27,.14),h,porch)
+        for t in range(3):
+            art.box(a(0,-6.94-t*.34,-.77),(3,.36,1.26-.184*t),h,porch)
+        for i in range(-3,4):
+            if not i: continue
+            x=width*i/6
+            art.box(a(x,-6.26,.58),(.19,.21,3.59),h,ivory)
+            art.box(a(x,-6.26,.58),(.34,.34,.78),h,colour)
+            beam(art,a(x,-6.26,3.24),a(x-.69*(1 if x>0 else -1),-6.26,3.97),.14,.14,ivory)
+        for side in (-1,1):
+            art.box(a(side*(width+3)/4,-6.48,1.43),((width-3)/2,.14,.15),h,ivory)
+            for i in range(14):
+                art.box(a(side*(1.5+(width-3)*i/28),-6.48,.55),(.086,.086,.91),h,ivory)
+            for i in range(2):
+                x=side*(width*(1.5+i)/6)
+                for s in (-1,1):
+                    beam(art,a(x,-6.26,3.94),a(x+s*.33,-6.32,2.8),.025,.025,cedar)
+                art.tube(a(x,-6.32,2.43),.19,.46,.4,cedar,cedar,9)
+                for n in range(13):
+                    angle=n*2.4
+                    c=lin((0xD4383B,0x487434,0xF55857,0xF5C333)[n%4])
+                    art.tube(a(x+.401*math.sin(angle),-6.35+.415*math.cos(angle),2.48+.17*math.sin(n)),
+                             .11,.15,.49,c,c,5,c)
+        art.box(a(0,-5.33,3.95),(width+.61,3.18,.237),h,lin(0x517475))
+        art.box(a(0,-6.88,3.78),(width+.62,.16,.28),h,colour)
+        if j in (0,1,5,6):
+            art.box(a(0,-6.98,3.65),(7.31,.24,1.34),h,ivory)
+            art.box(a(0,-7.13,3.77),(7.06,.11,1.1),h,lin(0x11565C))
+            words(art,{0:'KITES & SURF',1:'SEA BREEZE',5:'MARINA',6:'CHOWDER'}[j],
+                  a(0,-7.22,3.96),(math.cos(h),math.sin(h),0),(0,0,1),.99,6.62,0xFFF3CF)
+    # The ring of the windsock turns on a short yard above the footpath.
+    a,h=site(k,94,7.53)
+    art.tube(a(0,0,-.51),.116,.069,6.77,cedar,cedar,9,ivory)
+    beam(art,a(0,.14,6.13),a(0,-1.51,6.13),.092,.091,ivory)
+    beam(art,a(0,0,5.45),a(0,-.66,6.1),.075,.075,ivory)
+    beam(art,a(0,-1.41,6.13),a(0,-1.41,5.46),.045,.045,cedar)
+
+
+def route_markers(k,art):
+    white=lin(0xFFF8DE)
+    for d in (102,1390,4366,7702,10950,13322,17502):
+        a,h=site(k,d,-5.83)
+        art.box(a(0,0,-.3),(.15,.15,3.77),h,lin(0x886E51))
+        art.box(a(-.114,0,1.24),(.136,1.64,2.52),h,white)
+        art.box(a(-.192,0,1.29),(.061,1.54,2.42),h,lin(0x107252))
+        def mark(p,q,w=.035):
+            beam(art,a(-.254,*p),a(-.254,*q),w,w,white)
+        for v in (-.356,.356):
+            def rim(n):
+                t=math.tau*n/14
+                return (v+.22*math.cos(t),2.97+.22*math.sin(t))
+            for n in range(14):
+                mark(rim(n),rim(n+1))
+        for p,q in (((.356,2.97),(.18,3.24)),((.356,2.97),(0,2.97)),
+                     ((0,2.97),(.22,3.35)),((.11,3.35),(.29,3.35)),
+                     ((-.356,2.97),(-.17,3.42)),((-.18,3.42),(-.32,3.42)),
+                     ((-.239,3.24),(0,2.97)),((-.24,3.24),(.16,3.24))):
+            mark(p,q,.043)
+        for n in range(22):
+            def wave(j):return (-.673+.061*j,2.56+.047*math.sin(j*.832))
+            mark(wave(n),wave(n+1),.056)
+        for i,line in enumerate(('OREGON','COAST','BIKE ROUTE')):
+            words(art,line,a(-.244,0,2.194-i*.337),(math.sin(h),-math.cos(h),0),(0,0,1),
+                  .318,1.382,0xFFF8DE)
+
+
+def foreshore(k,art):
+    # Distinct pools, boulders, kelp, logs and stumps along the upper strand.
+    at,h=site(k,3252)
+    base=-k.road.pos(3252)[2]
+    for j in range(31):
+        d=3065+12.14*j
+        a,yaw=site(k,d,-beach_width(d)+17+10*math.cos(j))
+        level=-k.road.pos(d)[2]
+        c=lin(0x608889 if j%2 else 0x719C9A)
+        def rim(i):
+            t=math.tau*i/17
+            return a((9+4*math.sin(j))*math.cos(t),6*math.sin(t)*(1+.16*math.cos(5*t)),level+.192)
+        for i in range(17):
+            art.face((rim(i),rim(i+1),a(0,0,level+.192)),(c,c,lin(0x485F60)))
+        for i in range(9):
+            x,y=6*math.cos(i+j),5*math.sin(i+j)
+            r=.49+.82*(1+math.sin(3*i+j))
+            art.tube(a(x,y,level-.24),r,r*.65,.34+.52*r,lin(0x202A28),lin(0x424741),7,lin(0x505648))
+            if (j+i)%3:continue
+            colour=lin((0xD0631C,0xAB6A34,0x7B4259)[i%3])
+            for n in range(5):
+                t=math.tau*n/5
+                beam(art,a(x,y,level+.126+.52*r),a(x+.37*math.cos(t),y+.37*math.sin(t),level+.13+.52*r),
+                     .128,.09,colour)
+    for i in range(61):
+        d=3082+i*5
+        a,h=site(k,d,-48-29*(1+math.sin(i*1.68)))
+        w=-k.road.pos(d)[2]+.36
+        c=lin((0xD3B792,0xE8D6B4,0x947C64,0xB89172)[i%4])
+        x=3+2*math.cos(i*.975)
+        y=2*math.sin(i)
+        beam(art,a(-x,-y,w),a(x,y,w+.2),.61,.61,c)
+        for j in range(i%5):
+            beam(art,a(-x*.69,-y*.66,w),a(-x*1.07,1.85*math.cos(j*2.3)-y,w+.94+.57*math.sin(j)),.29,.31,c)
+
+
+def needles(k,art,texture):
+    # North flank, battered south wall and grassy saddle of Haystack Rock.
+    a,_=site(k,3276,-202)
+    level=-k.road.pos(3276)[2]
+    around=42
+    rings=((1.0,-2),(.99,5),(.86,12),(.78,25),(.63,43),(.47,52),(.38,62),(.204,68),(.124,70))
+    def edge(i,n):
+        angle=math.tau*i/around
+        scale,height=rings[n]
+        f=scale*(1+.075*math.sin(angle*5+n*.39)+.049*math.cos(12*angle)+.036*math.cos(16*angle))
+        x=70*f*math.cos(angle)-.12*height
+        y=42*f*math.sin(angle)
+        z=height+(3.1*math.sin(2*angle)+1.9*math.cos(5*angle))*(1 if n>1 else .25)
+        z+=4.5*math.sin(3*angle-1)*math.sin(math.pi*scale)
+        return a(x,y,level+z)
+    for n in range(len(rings)-1):
+        for i in range(around):
+            coords=(edge(i,n),edge(i+1,n),edge(i+1,n+1),edge(i,n+1))
+            if n>5 or (n>3 and math.sin(i*.94+n*.72)>.77):
+                v=lin(0x696A39 if n<6 else 0x869342)
+                art.face(coords,(lin(0x424B32),lin(0x566337),v,v))
+            else:
+                texture(coords)
+    for i in range(around):
+        art.face((edge(i,8),edge(i+1,8),a(-10,0,level+71.5)),(lin(0x879846),)*3)
+    # Vertical fractures, barnacled rock at the splash line and three spurs.
+    for j in range(44):
+        t=j*2.4
+        x=65*math.sin(t)
+        y=41*math.cos(t)
+        radius=4+5*(1+math.sin(j))
+        art.tube(a(x,y,level-2),radius,.36*radius,4+radius*.63,lin(0x171E24),lin(0x403F38),7,lin(0x5B5D4C))
+
+
+def roadside(k,art):
+    # Galvanized double flange on stained timber, with amber reflectors.
+    steel=lin(0x95A59D)
+    silver=lin(0xC9D0C8)
+    timber=lin(0x836443)
+    for i,d in enumerate(range(-60,19599,9)):
+        if 9720<=d<10301:
+            continue
+        a,h=site(k,d,-6.22)
+        b,_=site(k,d+9,-6.22)
+        art.box(a(0,0,-.45),(.24,.23,1.37),h,timber)
+        beam(art,a(0,.15,.66),b(0,.15,.66),.102,.251,steel)
+        if any(abs(d-c)<220 for c in (80,3180,6830,14340,18860)):
+            art.box(a(4.5,0,-.44),(.22,.239,1.31),h,timber)
+            for z in (.515,.806):
+                beam(art,a(0,.203,z),b(0,.203,z),.14,.068,silver)
+            if i%3==0:
+                art.box(a(-.15,.06,.754),(.069,.16,.136),h,lin(0xE9B52E))
 
 
 def scenery(k):
@@ -81,8 +290,8 @@ def scenery(k):
                 pts=(profile(j,aa,z),profile(j+1,aa,z),profile(j+1,bb,w),profile(j,bb,w))
                 textured_face(pts)
             pts=(profile(j,.032,1),profile(j+1,.032,1),at(rx*.16,0,base+high*1.035));art.face(pts,(lin(0x727A62),)*3)
-    stack(3276,-215,61,41,69,1)
-    for j,(d,off,rx,ry,h) in enumerate(((3196,-178,8,7,16),(3356,-192,12,10,24),(3420,-240,16,12,14),(14418,-125,22,14,22),(18980,-158,20,16,30),(19050,-206,29,20,37))):stack(d,off,rx,ry,h,j+2)
+    needles(k,art,textured_face)
+    for j,(d,off,rx,ry,h) in enumerate(((3368,-180,12,13,34),(3401,-188,15,12,27),(3420,-224,10,7,15),(14418,-125,22,14,22),(18980,-158,20,16,30),(19050,-206,29,20,37))):stack(d,off,rx,ry,h,j+2)
     a,h=site(k,18927,-124);base=-k.road.pos(18927)[2]
     sections=[(-30,.0,18),(-21,0,23),(-12,.0,25),(-8,7,25),(0,13,23),(7,13.5,22),(14,9,19),(17,0,16),(24,0,11)]
     for (x,lo,hi),(xx,low,high) in zip(sections,sections[1:]):
@@ -94,25 +303,48 @@ def scenery(k):
     for n,d in enumerate(range(-60,19605,9)):
         if 9720<d<10305:continue
         for side in (1,-1):
-            if side<0 and (n%3 or any(abs(d-v)<150 for v in (3180,6830,14340,18860))):continue
+            if side>0 and (72<d<250 or abs(d-6900)<16 or abs(d-10325)<15 or abs(d-11750)<58):continue
+            if side<0 and (n%3 or d<144 or any(abs(d-v)<150 for v in (3180,6830,14340,18860))):continue
             for lane in ([9.4,23] if side>0 else [9.3]):
-                off=side*(lane+k.rng.uniform(0,4));a,h=site(k,d,off);tree=n%2;u=tree*.5;high=k.rng.uniform(10.2,22)
+                off=side*(lane+k.rng.uniform(0,4));a,h=site(k,d,off);tree=n%2;u=tree*.5;high=k.rng.uniform(12.2,26.3)
                 for angle in (.26,1.51):
                     dx=.28*high*math.cos(angle);dy=.28*high*math.sin(angle)
                     picture(trees,(a(-dx,-dy,-.54),a(dx,dy,-.54),a(dx,dy,high),a(-dx,-dy,high)),((u+.001,0),(u+.499,0),(u+.499,1),(u+.001,1)))
-        a,h=site(k,d,-6.15);e,_=site(k,d+9,-6.15)
-        art.box(a(0,0,-.09),(.21,.2,.96),h,metal)
-        beam(art,a(0,0,.7),e(0,0,.7),.12,.23,metal)
-    for j,d in enumerate((105,145,221,6900,10325,11720,11759,11791,14380)):
-        a,h=site(k,d,14);art.box(a(0,0,-.15),(14,7.46,4.0),h,lin(0x93978C));art.roof(a(0,0,3.85),14.4,7.75,2.4,h,dark)
-        u=(j%2)*.5;picture(village,(a(-7,-3.76,.02),a(7,-3.76,.02),a(7,-3.76,4.1),a(-7,-3.76,4.1)),((u,0),(u+.5,0),(u+.5,1),(u,1)))
-    for j,d in enumerate((111,3215,6861,9912,14371,18894)):
+    # Dark stands up the hill and broken timber behind each porch.
+    for row in range(3):
+        for n in range(57):
+            d=10+6.47*n+1.7*row
+            off=24.8+9*row+2*math.sin(n*1.41)
+            a,h=site(k,d,off)
+            length=17+2.4*row+5.5*math.cos(n*1.92)
+            r=length*(.17+.02*math.sin(n))
+            base=-2.5+1.55*row
+            art.tube(a(0,0,base-5),.32,.15,length*.76+5,lin(0x483729),lin(0x6A5840),6)
+            for j in range(4):
+                v=base+length*(.185+j*.138)
+                rad=r*(1-.17*j)
+                art.tube(a(0,0,v),rad,.08,length*.367,lin(0x122E28),
+                         lin(0x325744 if j<2 else 0x447360),7)
+    for n in range(57):
+        a,h=site(k,52+n*1.54,8.88+2.6*math.sin(n*2.38)**2)
+        if 94<=52+n*1.54<111:continue
+        art.tube(a(0,0,-.62),1.6,.4,1.496+.432*math.sin(n),lin(0x2B3D27),lin(0x678339),7,lin(0x688C35))
+        for j in range(5):
+            x=.5*math.cos(j*2)
+            v=-1.28+.25*math.sin(j)
+            if v+8.88<7:continue
+            height=.42+.22*math.sin(n+j)
+            art.tube(a(x,v,-.21),.038,.027,height+.24,lin(0x2F561A),lin(0x73992F),4)
+            c=lin((0xD5625C,0xF6BB38,0xF9EDB4)[n%3])
+            art.tube(a(x,v,height),.101,.159,.18,c,c,5,c)
+    beach_town(k,art,village)
+    route_markers(k,art)
+    roadside(k,art)
+    foreshore(k,art)
+    for j,d in enumerate((139,3215,6861,9912,14371,18894)):
         a,h=site(k,d,-5.77);art.box(a(0,0,0),(.16,.14,3.18),h,concrete)
         u=(j%3)/3;v=(1-j//3)*.5
         picture(signs,(a(-.1,1.23,1.47),a(-.1,-1.23,1.47),a(-.1,-1.23,3.14),a(-.1,1.23,3.14)),((u,v),(u+1/3,v),(u+1/3,v+.5),(u,v+.5)))
-    for j in range(34):
-        d=3110+j*8.4;a,h=site(k,d,-(60+j%5*10));z=-k.road.pos(d)[2]+.57
-        beam(art,a(-3,0,z),a(3+j%5,1.3+.57*(j%3),z+.15),.48,.48,lin(0xB9AB91))
     # A through arch over the central channel, concrete approaches at either end.
     for d in range(9740,10280,10):
         for side in (-1,1):
@@ -156,4 +388,4 @@ def scenery(k):
             art.box(a(8*j,3,b-.2),(6.4,5.23,3.39),h,white);art.roof(a(8*j,3,b+3.1),6.74,5.64,2.1,h,red)
     return {'efforts':0}
 
-THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':5.92,'land':{'mid':0x74846B},'sky':[0xDDE2DC,0xD1D8D7,0xB7C6CB,0xA1B1BA,0x92A4B0],'haze':0xB6C4C4,'light':[0xF0E8D5,1.78],'fill':[0xDBE4E0,0xAAB6AD],'sun_radius':9,'sun_altitude':.43,'sun_azimuth':.72}
+THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':5.92,'land':{'mid':0x74846B},'sky':[0xF9D1A7,0xF3EAD9,0xA4CADA,0x669DBC,0x3977AA],'haze':0xB7D3D9,'light':[0xFFE9CA,2.05],'fill':[0xC8E3F8,0xBDC7B7],'sun_radius':9,'sun_altitude':.43,'sun_azimuth':.72}
