@@ -29,3 +29,18 @@ The 55-minute class links [Park Boulevard](https://www.nps.gov/jotr/planyourvisi
 | Mountain outlook | Gaps between the dark foreground hills reveal pink alluvial fans and blue ridges. A raven alternates short bursts of flapping with long glides. | [Basin view](https://commons.wikimedia.org/wiki/File%3AA_view_into_the_Pinto_Basin_%2853438245311%29.jpg) · [Road at sunset](https://commons.wikimedia.org/wiki/File%3APinto_Basin_Road_at_sunset_%2851144210967%29.jpg) · [Raven in flight](https://commons.wikimedia.org/wiki/File%3ARaven_flying_%28Corvus_corax%29_%2851192501139%29.jpg) · [Cornell’s silhouette guide](https://www.allaboutbirds.org/guide/Common_raven/id) |
 
 These images informed the modelling. The game uses the local course and texture assets without fetching the photographs.
+
+## Riding the rebuilt course
+
+The six pairs below show the previous PR build (`369585228`) and the rebuilt course. Both use the WebGL 2 chase camera on High at 1600 × 900, with the same 30 km/h rider, 30-second clock and crank angle. The last column follows the rider a little further along the road. The course list uses two Low views at 91 and 9,796 m.
+
+| Viewpoint | Previous | Rebuilt | A closer look |
+| --- | --- | --- | --- |
+| West entrance | [80 m](scenery/before-80.jpg) | [80 m](scenery/after-80.jpg) | [96 m](scenery/detail-96.jpg) |
+| Hidden Valley | [4,250 m](scenery/before-4250.jpg) | [4,250 m](scenery/after-4250.jpg) | [4,260 m](scenery/detail-4260.jpg) |
+| Skull Rock | [9,780 m](scenery/before-9780.jpg) | [9,780 m](scenery/after-9780.jpg) | [9,800 m](scenery/detail-9800.jpg) |
+| Jumbo Rocks | [12,370 m](scenery/before-12370.jpg) | [12,370 m](scenery/after-12370.jpg) | [12,384 m](scenery/detail-12384.jpg) |
+| Cholla Cactus Garden | [17,630 m](scenery/before-17630.jpg) | [17,630 m](scenery/after-17630.jpg) | [17,642 m](scenery/detail-17642.jpg) |
+| Pinto Basin | [22,310 m](scenery/before-22310.jpg) | [22,310 m](scenery/after-22310.jpg) | [22,336 m](scenery/detail-22336.jpg) |
+
+For the earlier 90 rpm study with the dashboard visible, see [Joshua Tree from the saddle](../../screenshots/joshua-tree/README.md).
