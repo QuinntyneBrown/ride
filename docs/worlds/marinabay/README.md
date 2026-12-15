@@ -1,5 +1,5 @@
 # Marina Bay Night
-The bayfront. A fast, glittering night loop where the skyline and Supertrees light every straight like a stage.
+Follow the lights across Marina Bay, from the promenade below the SkyPark to the Singapore Flyer. See the [six rider views](../../screenshots/marina-bay-night/README.md#waterfront-views) and [photo study](SOURCES.md#rider-view-study).
 
 ## 10 critical details
 1. **Marina Bay Sands** — the three towers and SkyPark ship across the bay, always on the skyline.

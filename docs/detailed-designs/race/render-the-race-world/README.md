@@ -1599,14 +1599,18 @@ Rider feedback #913 praises the original night world. Its class street module al
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Bayfront promenade, 0.08 km | Real 01, 06, 10 and 14. Games 01 and 02. | Three inclined towers support the cantilevered SkyPark across open water. Lamps and palm trunks pass the rider while the hotel stays fixed on the skyline. |
-| Merlion Park, 1.84 km | Real 06, 07 and 11. Games 02 and 05. | The white lion and scaled tail rise on a wave plinth. Its water jet curves into the bay in front of the reflected CBD towers. |
-| Esplanade shore, 3.62 km | Real 03, 06, 07 and 12. Games 01 and 04. | Twin spiked theatre domes catch gold light behind the promenade. Strollers and joggers pass the rail by the dark water. The spherical Apple pavilion in real 12 is a separate south-bank landmark. |
-| Helix Bridge and lotus, 5.36 km | Real 02, 04, 05 and 14. Games 03–05. | Two illuminated spirals twist over the bridge deck. The ArtScience lotus petals open beyond the structure. |
-| Supertree Grove, 7.58 km | Real 08–09. Games 03–05. | Violet and cyan branches spread above a narrow suspended OCBC Skyway. The crowns change colour on the ride clock. |
-| Flyer and light show, 10.12 km | Real 01, 03, 10, 13 and 15. Games 01–02 and 04. | Upright white capsules follow the illuminated Singapore Flyer rim. Narrow beams cross the bay above the reflections. |
+| Bayfront promenade, 0.08 km | Real 01, 06, 10 and 14. Games 01 and 02. | Warm windows run up three curved towers to the cantilevered SkyPark. A low river boat passes through the hotel reflections. The lamp posts, runners and palms leave the opening view clear. |
+| Merlion Park, 1.84 km | Real 06, 07 and 11. Games 02 and 05. | Water spills from the mouth of the white Merlion into the bay. Follow the droplets to the splash beyond the wave plinth and the lit steps, with the downtown reflections behind. |
+| Esplanade shore, 3.62 km | Real 03, 06, 07 and 12. Games 01 and 04. | Two roofs of golden triangular sunshades rise over a glass lobby. The lights of the outdoor stage sweep under a separate white canopy. The glass sphere in real 12 sits across the water. |
+| Helix Bridge and lotus, 5.36 km | Real 02, 04, 05 and 14. Games 03–05. | Two steel spirals wind in opposite directions around an open deck. Moving blue lights lead past the lookout on the water side towards the ten petals of the ArtScience Museum. |
+| Supertree Grove, 7.58 km | Real 08–09. Games 03–05. | The planted trunks broaden into two layers of branches and luminous crowns. The OCBC Skyway curves between them on fine suspension cables. The lighting shifts with the ride clock. |
+| Flyer and light show, 10.12 km | Real 01, 03, 10, 13 and 15. Games 01–02 and 04. | Twenty-eight level glass capsules circle the Flyer. Light catches the paired rims, the spokes and the hub. A lit platform anchors the supports to the ground, with beams over the bay. |
 
-Use Caribana’s fixed skyline and merged window strips for the CBD, and tint their broken reflections on the water plane. Keep the Helix Bridge spirals and lotus geometry separate from the skyline. Batch railings, palm crowns and garden branches along the route. Animate the wheel, tree light and joggers directly from race time. Release course textures and draw buffers when leaving the route. Image credits are in docs/worlds/marinabay/SOURCES.md.
+Use Caribana’s fixed skyline and merged window strips for the CBD, and tint their broken reflections on the water plane. Keep the Helix Bridge spirals and lotus geometry separate from the skyline. [Photographs and structure studies](../../../worlds/marinabay/SOURCES.md#rider-view-study) give the scale of the six views.
+
+Keep the original centreline, grades, paving height, stage boundaries and sky. Frame each stop with a moving sightline that follows the bend. The approach and departure ease back into the ordinary chase. Keep both sides of the camera path free of large fixtures. Place both Helix spirals outside the rideable width where they cross deck height. Step the platforms down to the water.
+
+Batch the fixed architecture, railings, garden branches and light strips in the course model. Keep the existing five textures. Crop each pedestrian group to a single cell of the visitor atlas. Use the same race time for a runner’s legs, the river boat, spray, the stage lighting, the bridge lights and the rotating wheel. Keep capsules level as the wheel turns. Reuse the meshes each frame, and release the geometry, instance buffers, materials and textures on exit.
 
 ## Marrakech Medina (#2161)
 
