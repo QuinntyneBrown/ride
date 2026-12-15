@@ -86,7 +86,7 @@ test('La Mercè keeps all six scenes still with reduced motion', async ({
 test.describe('La Mercè chase view', () => {
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
 
-  test('keeps the bicycle clear of the route panel and eases past the turning giants', async ({
+  test('keeps the bicycle clear of the route panel and eases past the giants and sparks', async ({
     api,
     page,
     bluetooth,
@@ -95,8 +95,11 @@ test.describe('La Mercè chase view', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const race = await enterCourse(merceCourseMap, 80, { api, page, bluetooth, worldRide });
     const panel = await race.routePanel.boundingBox();
-    let previous = 0;
-    for (const m of [80, 2240, 2272, 2273, 2274, 2275, 2276, 4580, 6760, 9320, 12260]) {
+    let previousDistance = 0;
+    let previousMetres = -10;
+    for (const m of [
+      80, 2240, 2272, 2273, 2274, 2275, 2276, 4580, 4608, 4609, 4610, 4611, 4612, 6760, 9320, 12260,
+    ]) {
       await worldRide.startAt(m);
       await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(m, 0);
       expect
@@ -104,9 +107,10 @@ test.describe('La Mercè chase view', () => {
         .toBeLessThan(panel!.y - 12);
       const distance = await worldRide.coursePose('chaseDistance');
       expect(distance).not.toBeNull();
-      if (m > 2272 && m <= 2276)
-        expect.soft(Math.abs(distance! - previous), 'chase step at ' + m).toBeLessThan(0.4);
-      previous = distance!;
+      if (m === previousMetres + 1)
+        expect.soft(Math.abs(distance! - previousDistance), 'chase step at ' + m).toBeLessThan(0.4);
+      previousDistance = distance!;
+      previousMetres = m;
     }
   });
 });
