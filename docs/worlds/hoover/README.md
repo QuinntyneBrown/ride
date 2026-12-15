@@ -1,5 +1,8 @@
 # Hoover Dam
+
 The dam road. A fast desert descent through switchbacks to the dam crest, then a hot, exposed grind along Lake Mead.
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 
 ## 10 critical details
 1. **Hoover Dam crest** — the curved concrete arch-gravity wall with the road running along its top.
