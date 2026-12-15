@@ -1362,6 +1362,8 @@ The legacy race follows the sprint class through the shared road renderer. Prese
 | Market traffic, 6.21 km | Real 03, 07, 10, 14 and game 01 | An auto-rickshaw has a small front wheel, open sides and canopy. Keep moving traffic, parked scooters and resting cattle at distinct depths. |
 | Chandpole, 8.12 km | Real 01, 05, 11–13 and games 04–05 | Chhatris stand clear of the shop parapets. Behind the second city gate the fort follows a fixed ridge in the spring haze. |
 
+Reserve the middle of the street for the rider. Model the auto on the left with a single front wheel leading two rear wheels. It travels in the same direction as the bike. Leave the shopping aisle behind the piers in shade, with the shopfronts recessed below the jharokhas. Widen the gate openings past the road edges. A pair of domed pavilions stands above the painted flower panels at Sanganeri. Two levels of arches rise over Chandpole. Compare the silhouette and the clear lane at each approach with the [rider view study](../../../worlds/jaipur/SOURCES.md#rider-view-study).
+
 Batch the arcades and road wear by distance and bake shadow into recesses. Use shared actor geometry, a bounded pool of powder puffs and a single race clock. Release the pool, its materials and any generated textures on exit. Match Caribana’s fixed skyline and animate only where the rider can see the result. Compare six HUD-visible views at matched distances. Measure submitted frames, p95, worst interval, peak calls and advancing distance on the opening and the busiest market stretch after nine seconds of warm-up.
 
 ## Trinidad J’Ouvert (#2145)
