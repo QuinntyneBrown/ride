@@ -12,6 +12,41 @@ test(
   ]),
 );
 
+test(
+  'Kwaremont supporters lift their signs on the race clock and hold them during pause',
+  movingLandmarks(kwaremontCourseMap, [
+    ['sign at Kwaremontplein', 13560, 'signLift'],
+    ['sign beside the marquees', 14120, 'signLift'],
+    ['sign on the upper drag', 14650, 'signLift'],
+  ]),
+);
+
+test('Kwaremont holds the signs, cheering fans and both flags in reduced motion', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(kwaremontCourseMap, 13560, { api, bluetooth, page, worldRide });
+  for (const metres of [13560, 14120, 14650]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    for (const part of ['signLift', 'marqueeFan', 'clubBanner', 'kwaremontLion']) {
+      const pose = () => worldRide.coursePose(part);
+      await expect.poll(pose).not.toBeNull();
+      const held = await pose();
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => done()));
+          }),
+      );
+      expect(await pose(), part).toBe(held);
+    }
+  }
+});
+
 test.describe('Kwaremont chase view', () => {
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
   test('follows the bike past the farm, cafés and marquees without turning across the rail', async ({

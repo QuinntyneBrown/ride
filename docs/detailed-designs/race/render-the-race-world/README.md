@@ -1488,6 +1488,8 @@ Follow the bend by aiming down the road from the moving rider. A fixed target ca
 
 Shape the gutters and damp verges along the existing centre line. Group farm wings around a gateway. Open a gap in the village to show the bell tower and lindens. Step the hospitality decks up the climb and keep the profile display clear of the road. Use the [rider view study](../../../worlds/kwaremont/SOURCES.md#rider-view-study) to distinguish the village from the temporary structures and from the roadside panels beyond the crest.
 
+Keep signs above the front row at the square, the marquees and the last rails. Move each supporter’s hands with the board, bend the elbows and vary the lift along the road. Draw only the nearby groups. Use the same race clock as the flags, including its held pose during pause and reduced motion.
+
 ## Kyoto Hanami (#2152)
 
 Use the normal catalogue and solo race entry. The eleven original stages of GCN Training’s Cadence Training to Improve Pedalling run for 25:00 from the beginning of the video. Extend the distinct sections of the Philosopher’s Path to the class-derived 10.400 km course. Keep the canal alongside the path, place bridge abutments on opposite walls and sample the physical grade for the map and HUD.
