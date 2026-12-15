@@ -1469,6 +1469,10 @@ Load the native course from Map Select and Race Setup. Preserve the ten original
 
 Real 01–03 are Koppenberg race views. Real 04–10 show the neighbouring Paterberg and inform barrier scale, cobble patterns and temporary race infrastructure. Real 12–13 establish Melden’s church and the surrounding sightline. Adapt Caribana’s fixed landmark and depth layers to the church, trees and foreground banks. Keep flag deformation, spectator gestures and drifting mist on race time. Batch the crowd and flags, bake stone wear and release all course resources on exit.
 
+Use the [Steengat photographs and rider views](../../../worlds/koppenberg/scenery/README.md) to distinguish the gutters, steep banks and woodland from the concrete approaches. Keep the crown under the tyres through the 22% ramp. Put the plaque flush with the setts at the approach and leave the riding line free of angled barrier feet. Spread the crowd vertically as the cut deepens. Place bluebells in the patches of light behind the first trees.
+
+Turn the cow’s neck toward the grass, the marshal’s arm toward the road and the photographer’s camera toward the rider. Keep both clapping hands in front of the railing and the woodpecker above the road. Spin one of the café’s display wheels above the terrace. Use elapsed ride time for these movements and steady poses in reduced motion. Follow the changing grade through the crest and aim along the lane as the church emerges from the mist.
+
 ## Oude Kwaremont (#2151)
 
 Map Select opens the class-backed solo race. GCN Training’s Cobbled Mayhem has eleven stages over 40:00 with a three-second video offset. The final series of hard intervals carries the 2.2 km cobbled drag from 12.80 to 15.00 km. The village is the steepest part. Use the same physical centre line for the race, camera, gutter stones, crowd rails and elevation profile.
