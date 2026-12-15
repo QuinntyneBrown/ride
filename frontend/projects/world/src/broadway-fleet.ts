@@ -106,7 +106,21 @@ export class StreetFlag {
   });
   private readonly fabric = new MeshLambertMaterial({ map: this.pattern, side: DoubleSide });
   readonly mesh = new Mesh(this.cloth, this.fabric);
-  constructor() {
+  constructor(private readonly pennant = false) {
+    if (pennant) {
+      const g = (this.pattern.image as HTMLCanvasElement).getContext('2d');
+      if (g) {
+        g.fillStyle = '#194886';
+        g.fillRect(0, 0, 384, 224);
+        g.fillStyle = '#f98428';
+        g.fillRect(0, 0, 384, 46);
+        g.fillRect(0, 178, 384, 46);
+        g.fillStyle = '#fff1d1';
+        g.textAlign = 'center';
+        g.font = 'bold 88px sans-serif';
+        g.fillText('NY', 110, 143);
+      }
+    }
     this.cloth.translate(1.55, 0, 0);
     this.mesh.frustumCulled = false;
   }
@@ -116,8 +130,9 @@ export class StreetFlag {
       const u = i / 18;
       const bend = u * (0.33 * Math.sin(7 * u - time * 3.7) + 0.07 * Math.sin(16 * u - 5.6 * time));
       const fall = u * (0.13 * Math.cos(6 * u - 3 * time) - 0.23);
-      p.setY(i, 0.935 + fall);
-      p.setY(i + 19, -0.935 + fall);
+      const halfHeight = this.pennant ? 0.935 - 0.81 * u : 0.935;
+      p.setY(i, halfHeight + fall);
+      p.setY(i + 19, -halfHeight + fall);
       p.setZ(i, bend);
       p.setZ(i + 19, bend * 0.84);
     }

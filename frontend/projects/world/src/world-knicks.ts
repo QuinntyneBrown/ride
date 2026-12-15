@@ -413,13 +413,28 @@ export class KnicksStreet implements SceneStreet {
   /** Lays the outer lanes, kerbs, pavements and barricades over the road's points. */
   lay(points: readonly StreetPoint[], s: number): void {
     this.ribbons.lay(points, s);
-    // Keep the granite in front of the bronze and the church steps accessible.
+
+    // Anchor each section to the road rather than the rider. End the two
+    // strips vertically at the gates, leaving the stone walkways accessible.
+    const spacing = points[1]!.metres - points[0]!.metres;
+    const phase = Math.floor(s / spacing) * spacing - s;
     for (let i = 0; i < points.length; i++) {
-      const point = points[i]!;
-      const item = (this.railProfile[i] ??= { metres: point.metres, height: point.height });
-      const at = s + point.metres;
-      const gap = Math.min(Math.abs(at - 94) - 12, Math.abs(at - 2687) - 17);
-      item.height = point.height - (gap < 0 ? 1.47 : 0);
+      const first = points[i]!;
+      const before = points[Math.max(i - 1, 0)]!;
+      const next = points[Math.min(i + 1, points.length - 1)]!;
+      const left = (this.railProfile[2 * i] ??= { metres: 0, height: 0 });
+      const right = (this.railProfile[2 * i + 1] ??= { metres: 0, height: 0 });
+      left.metres = first.metres + phase;
+      right.metres = left.metres + spacing - 0.01;
+      const mid = s + left.metres + spacing * 0.5;
+      const gap =
+        Math.abs(mid - 94) < 12 ||
+        Math.abs(mid - 2687) < 17 ||
+        Math.abs(mid - 5300) < 16 ||
+        Math.abs(mid - 6710) < 14;
+      const floor = first.height - (gap ? 1.47 : 0);
+      left.height = floor + ((first.height - before.height) * phase) / spacing;
+      right.height = floor + (next.height - first.height) * (1 + phase / spacing);
     }
     this.rails.lay(this.railProfile, s);
   }
@@ -479,13 +494,18 @@ export class KnicksStreet implements SceneStreet {
     const publicPavement = (offset: number, every: number) => {
       const ahead = along(offset, every);
       const at = s + ahead;
-      return Math.abs(at - 96) < 20 || Math.abs(at - 2687) < 26 ? LOOP : ahead;
+      return Math.abs(at - 96) < 20 ||
+        Math.abs(at - 2687) < 26 ||
+        Math.abs(at - 5300) < 27 ||
+        Math.abs(at - 6710) < 26
+        ? LOOP
+        : ahead;
     };
     this.crowd.place(this.time, heightAt, publicPavement, KERB);
     this.placeLampsAndBunting(heightAt, publicPavement);
     const far = heightAt(1e6);
     this.woolworth.position.set(
-      0,
+      -5.5,
       (crownAhead === undefined ? far : heightAt(crownAhead)) - 4,
       -(crownAhead ?? WOOLWORTH_AHEAD),
     );
@@ -617,8 +637,9 @@ export class KnicksStreet implements SceneStreet {
       const entry = this.floats[i]!;
       const float = entry.group;
       // Stagger the lanes so the rear of one trailer clears the next approach.
-      const offset = i % 2 ? 40 : -8;
-      const metres = along(offset + i * (LOOP / FLOATS) + this.time * PARADE_SPEED, LOOP);
+      const interval = i % 2 ? 176 : 160;
+      const start = Math.floor(i / 2) * interval + BEHIND - 38;
+      const metres = along(start + this.time * PARADE_SPEED, (interval * FLOATS) / 2);
       const x = i % 2 ? FLOAT_X : -FLOAT_X;
       onAxles(float, heightAt, metres, x, AXLES[0], AXLES[3]);
       const visible = metres > PROP_BEHIND_CULL && metres <= PROP_HORIZON_CULL;
@@ -801,11 +822,11 @@ export class KnicksStreet implements SceneStreet {
       texture.repeat.set(-1, -side / 24);
       const banner = this.material({ map: texture, alphaTest: 0.5, roughness: 0.5 });
       const x = side * BARRIER;
-      this.rails.add(points, banner, [
+      this.rails.add(points * 2, banner, [
         [x, KERB + 0.08],
         [x, KERB + 1.05],
       ]);
-      this.rails.add(points, rail, [
+      this.rails.add(points * 2, rail, [
         [x, KERB + 1.05],
         [x + 0.05, KERB + 1.12],
         [x - 0.05, KERB + 1.12],
@@ -1480,7 +1501,26 @@ export class KnicksStreet implements SceneStreet {
       emissiveIntensity: 0.35,
     });
     const w = this.woolworth;
-    const stage = (width: number, height: number, depth: number, y: number) => {
+    const ledge = (
+      x: number,
+      y: number,
+      z: number,
+      width: number,
+      height: number,
+      depth: number,
+    ) => {
+      const trim = new Mesh(this.unit, plain);
+      trim.scale.set(width, height, depth);
+      trim.position.set(x, y, z);
+      w.add(trim);
+    };
+    const stage = (
+      width: number,
+      height: number,
+      depth: number,
+      y: number,
+      bays: readonly number[],
+    ) => {
       const geometry = new BoxGeometry(width, height, depth);
       for (const face of [0, 1]) scaleFaceUv(geometry, face, depth / 8, height / 8);
       for (const face of [4, 5]) scaleFaceUv(geometry, face, width / 8, height / 8);
@@ -1488,6 +1528,35 @@ export class KnicksStreet implements SceneStreet {
       const mesh = new Mesh(geometry, [cream, cream, plain, plain, cream, cream]);
       mesh.position.set(0, y + height / 2, 0);
       w.add(mesh);
+      // The front groups 2–3–2 bays between wider pairs of piers,
+      // stepping to 1–3–1 below the crown. Project the piers beyond the glazing.
+      const count = bays.reduce((a, b) => a + b);
+      let start = 0;
+      for (const size of bays) {
+        for (let i = 0; i < size; i++) {
+          const column = start + i;
+          const x = width * (column / count - 0.5);
+          ledge(
+            x,
+            y + height * 0.5,
+            depth * 0.5,
+            i === 0 ? 1.24 : 0.53,
+            height + 0.67,
+            i === 0 ? 2.2 : 1.1,
+          );
+        }
+        start += size;
+      }
+      ledge(width * 0.5, y + height * 0.5, depth * 0.5, 1.24, height + 0.67, 2.2);
+      for (let j = 0; j < 3; j++)
+        ledge(
+          0,
+          y + height - 2.9 + j * 1.19,
+          0,
+          width + 0.85 + j * 0.62,
+          0.54 + j * 0.15,
+          depth + 1.61 + j * 0.54,
+        );
     };
     const pinnacle = new CylinderGeometry(0.9, 1.1, 7, 8);
     pinnacle.translate(0, 3.5, 0);
@@ -1511,23 +1580,36 @@ export class KnicksStreet implements SceneStreet {
         w.add(p, q);
       }
     };
-    stage(64, 100, 40, 0);
+    stage(64, 100, 40, 0, [3, 2, 3, 2, 3]);
     for (const x of [-29, 29]) {
       const cap = new Mesh(pyramid, copper);
       cap.scale.set(7, 9, 7);
       cap.position.set(x, 100, 16);
       w.add(cap);
     }
-    stage(30, 60, 30, 100);
+    stage(30, 60, 30, 100, [2, 3, 2]);
     corners(15, 160);
-    stage(26, 22, 26, 160);
+    stage(26, 22, 26, 160, [2, 3, 2]);
     corners(13, 182);
-    stage(21, 16, 21, 182);
+    stage(21, 16, 21, 182, [1, 3, 1]);
     corners(10.5, 198);
     const crown = new Mesh(pyramid, copper);
     crown.scale.set(21, 26, 21);
     crown.position.y = 198;
     w.add(crown);
+    // Two rows of paired dormers break the silhouette of the copper roof.
+    for (let row = 0; row < 2; row++) {
+      const width = 7.78 - row * 2.57;
+      for (let i = -1; i <= 1; i++) {
+        const x = i * width * 0.77;
+        const y = 204 + row * 7;
+        ledge(x, y, width, 2.15, 3.36, 2.61);
+        const tip = new Mesh(pyramid, copper);
+        tip.scale.set(2.79, 3.47, 3.17);
+        tip.position.set(x, y + 1.49, width);
+        w.add(tip);
+      }
+    }
     const lantern = new Mesh(this.unit, plain);
     lantern.scale.set(5, 7, 5);
     lantern.position.y = 225.5;
@@ -1537,7 +1619,7 @@ export class KnicksStreet implements SceneStreet {
     w.add(lantern, spire);
     mergeStaticGroup(w, this.disposables, undefined, this.hazedSolidMat);
     plain.dispose();
-    w.scale.setScalar(1.25);
+    w.scale.setScalar(0.85);
     this.group.add(w);
   }
 

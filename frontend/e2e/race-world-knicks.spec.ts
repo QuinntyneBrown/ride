@@ -81,3 +81,11 @@ test(
     ['upper-deck fan', 3880, 'busWave'],
   ]),
 );
+
+test(
+  'City Hall moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(knicksCourseMap, [
+    ['Fulton Street pennant', 5270, 'fultonPennant'],
+    ['park fountain', 6690, 'parkSpray'],
+  ]),
+);

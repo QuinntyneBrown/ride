@@ -1,4 +1,4 @@
-import { ChurchClock, StreetBlade } from './broadway-city';
+import { ChurchClock, StreetBlade, ParkFountain } from './broadway-city';
 import { StreetFlag } from './broadway-fleet';
 import { roadView } from './road-view';
 import {
@@ -18,7 +18,10 @@ import { KnicksStreet } from './world-knicks';
 
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const courtyard = (station: number) =>
-  Math.abs(station - 98) < 61 || Math.abs(station - 2687) < 86 || Math.abs(station - 5340) < 85;
+  Math.abs(station - 98) < 61 ||
+  Math.abs(station - 2687) < 86 ||
+  Math.abs(station - 5300) < 86 ||
+  station > 6618;
 
 // Each approach eases onto a constant bearing and back. A moving vehicle
 // can pass the camera without pulling the view around behind the rider.
@@ -27,13 +30,18 @@ const BROADWAY_VIEWS = [
   { station: 1420, before: 39, after: 31, lateral: 2.2, lift: 0.24, rise: 1.67, distance: 5.4 },
   { station: 2650, before: 64, after: 52, lateral: -4.7, lift: 0.1, rise: 3.8, distance: 6.76 },
   { station: 3880, before: 54, after: 32, lateral: -2.85, lift: 0.28, rise: 1.97, distance: 5.43 },
-  { station: 5270, before: 66, after: 50, lateral: 4.96, lift: 0.29, rise: 3.64, distance: 6.65 },
-  { station: 6690, before: 108, after: 70, lateral: 0, lift: 0.39, rise: 4.18, distance: 7.37 },
+  { station: 5270, before: 66, after: 50, lateral: 5.28, lift: 0.77, rise: 3.51, distance: 7.56 },
+  { station: 6690, before: 108, after: 70, lateral: -1.12, lift: 0.77, rise: 3.62, distance: 7.63 },
 ];
 
 export class BroadwayRace {
   readonly root = new Group();
   private readonly cityFlag = new StreetFlag();
+  private readonly chapelClock = new ChurchClock();
+  private readonly fulton = new StreetBlade('Fulton St');
+  private readonly champions = new StreetBlade('Champions Way', true);
+  private readonly pennant = new StreetFlag(true);
+  private readonly fountain = new ParkFountain();
   private readonly clock = new ChurchClock();
   private readonly wallStreet = new StreetBlade('Wall St');
   private readonly bus = new BroadwayBus();
@@ -59,6 +67,8 @@ export class BroadwayRace {
     tickerHeight: null as number | null,
     paradeBusStation: null as number | null,
     paradeTime: 0,
+    parkSpray: null as number | null,
+    fultonPennant: null as number | null,
     trinityClockHand: null as number | null,
     busWave: null as number | null,
     floatWheelAngle: null as number | null,
@@ -106,7 +116,20 @@ export class BroadwayRace {
       this.cityFlag.mesh,
       this.clock.root,
       this.wallStreet.mesh,
+      this.chapelClock.root,
+      this.fulton.mesh,
+      this.champions.mesh,
+      this.pennant.mesh,
+      this.fountain.mesh,
     );
+    this.chapelClock.root.rotation.y = 0.94 - Math.PI / 2;
+    this.chapelClock.root.scale.setScalar(0.68);
+    this.pennant.mesh.scale.setScalar(0.84);
+    this.pennant.mesh.rotation.y = 0.12;
+    this.bus.root.traverse((object) => {
+      const mesh = object as InstancedMesh;
+      if (mesh.isInstancedMesh) this.owned.add(mesh);
+    });
     this.street.group.traverse((object) => {
       const mesh = object as InstancedMesh;
       if (mesh.isInstancedMesh) this.owned.add(mesh);
@@ -128,7 +151,7 @@ export class BroadwayRace {
     }
     this.street.lay(this.points, metres);
     this.street.setTime(time);
-    this.street.place(metres, this.heightAt, 7150 - metres, courtyard);
+    this.street.place(metres, this.heightAt, 7094 - metres, courtyard);
     this.bus.update(metres, time, this.heightAt);
     this.drawn.paradeBusStation = this.bus.station;
     this.drawn.busWave = this.bus.wave;
@@ -150,7 +173,38 @@ export class BroadwayRace {
         metres - 2659.83,
       );
     }
+    this.placePark(metres, time);
     this.drawn.paradeTime = time;
+  }
+  private placePark(metres: number, time: number) {
+    this.drawn.fultonPennant = null;
+    const chapelVisible = Math.abs(5300 - metres) < 245;
+    this.pennant.mesh.visible =
+      this.fulton.mesh.visible =
+      this.champions.mesh.visible =
+      this.chapelClock.root.visible =
+        chapelVisible;
+    if (chapelVisible) {
+      const height = this.heightAt(5289 - metres);
+      this.fulton.mesh.position.set(7.07, height + 4, metres - 5288.83);
+      this.champions.mesh.position.set(7.07, height + 4.82, metres - 5288.83);
+      this.pennant.mesh.position.set(8.51, height + 6.03, metres - 5289);
+      this.drawn.fultonPennant = this.pennant.wave(time);
+      const d = 5300 + Math.sin(0.94) * 11.98;
+      this.chapelClock.root.position.set(
+        23 + Math.cos(0.94) * 11.98,
+        this.heightAt(d - metres) + 21.22,
+        metres - d,
+      );
+      this.chapelClock.move(time);
+    }
+    this.drawn.parkSpray = null;
+    const fountain = this.fountain.mesh;
+    fountain.visible = metres > 6550 && metres < 6745;
+    if (fountain.visible) {
+      fountain.position.set(-15.45, this.heightAt(6710 - metres), metres - 6710);
+      this.drawn.parkSpray = this.fountain.step(time);
+    }
   }
   report() {
     this.street.paradePose(this.metres, this.drawn);
@@ -183,6 +237,11 @@ export class BroadwayRace {
     this.cityFlag.dispose();
     for (const item of this.owned) item.dispose();
     this.owned.clear();
+    this.fountain.dispose();
+    this.chapelClock.dispose();
+    this.fulton.dispose();
+    this.champions.dispose();
+    this.pennant.dispose();
     this.bus.dispose();
     this.clock.dispose();
     this.wallStreet.dispose();

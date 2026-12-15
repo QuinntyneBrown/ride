@@ -1,15 +1,24 @@
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three/webgpu';
+import {
+  BoxGeometry,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  SphereGeometry,
+  MeshBasicMaterial,
+  PlaneGeometry,
+} from 'three/webgpu';
 import { canvasTexture } from './world-kit';
 
 export class StreetBlade {
   readonly mesh: Mesh;
   private readonly plane = new PlaneGeometry(3.06, 0.69);
   private readonly material: MeshBasicMaterial;
-  constructor(text: string) {
+  constructor(text: string, honorary = false) {
     const map = canvasTexture(512, 112, (g) => {
-      g.fillStyle = '#191e25';
+      g.fillStyle = honorary ? '#12458b' : '#191e25';
       g.fillRect(0, 0, 512, 112);
-      g.strokeStyle = '#eee5d8';
+      g.strokeStyle = honorary ? '#ef7e26' : '#eee5d8';
       g.lineWidth = 4;
       g.strokeRect(5, 5, 502, 102);
       g.fillStyle = '#f2ece2';
@@ -77,5 +86,57 @@ export class ChurchClock {
     this.gold.dispose();
     this.pigment.map?.dispose();
     this.pigment.dispose();
+  }
+}
+
+const JETS = 16;
+const DROPS = 19;
+
+/** Two rings of parabolic jets, landing inside the lower basin in a single draw. */
+export class ParkFountain {
+  private readonly matrix = new Matrix4();
+  private readonly geometry = new SphereGeometry(0.052, 5, 4);
+  private readonly water = new MeshBasicMaterial({ color: 0xc5f8ff });
+  readonly mesh = new InstancedMesh(this.geometry, this.water, JETS * DROPS);
+  private readonly streams = Array.from({ length: JETS }, (_, j) => {
+    const bearing = (j * Math.PI * 2) / JETS;
+    const height = j % 2 ? 3.22 : 5.11;
+    const speed = j % 2 ? 3.47 : 3.91;
+    const seconds = (speed + Math.sqrt(speed * speed + 19.62 * (height - 1.19))) / 9.81;
+    return {
+      height,
+      speed,
+      seconds,
+      radius: j % 2 ? 2.34 : 1.06,
+      dx: Math.sin(bearing),
+      dz: Math.cos(bearing),
+    };
+  });
+  constructor() {
+    // All droplets remain within the fixed footprint of the basin. Visibility is
+    // gated by the approach instead of recalculating the bounding sphere per frame.
+    this.mesh.frustumCulled = false;
+  }
+  step(time: number) {
+    for (let j = 0; j < JETS; j++) {
+      const { height, speed, seconds, radius, dx, dz } = this.streams[j]!;
+      for (let k = 0; k < DROPS; k++) {
+        const u = (time / seconds + k / DROPS + j * 0.231) % 1;
+        const t = u * seconds;
+        const distance = radius + (4.38 - radius) * u;
+        const y = height + t * (speed - 4.905 * t);
+        const size = 0.93 + 0.42 * u;
+        this.matrix.makeScale(size, 1.69 * size, size);
+        this.matrix.setPosition(dx * distance, y, dz * distance);
+        this.mesh.setMatrixAt(j * DROPS + k, this.matrix);
+      }
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+    return this.mesh.instanceMatrix.array[13]!;
+  }
+  dispose() {
+    this.geometry.dispose();
+    this.water.dispose();
+    this.mesh.dispose();
   }
 }

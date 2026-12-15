@@ -324,12 +324,253 @@ def trinity(art, road):
                 art.box(road.pos(q, depth, 0.48), (0.67, 0.29, 0.82 + j % 3 * 0.231), 0, lin(0xB2A899))
         for j in range(3):
             linden(art, road, d + sign * (22.1 + j * 9.1), 16.12, 7.5 + j)
+    commercial(art, road, 2643, 52, 0, 18, 11)
+    commercial(art, road, 2733, 57, 0, 19, 13)
     commercial(art, road, 2625, 18, 0, 10, 14)
     commercial(art, road, 2749, 19, 0, 10, 10)
     commercial(art, road, 2650, -15.4, 0, 12, 16)
     commercial(art, road, 2729, -15.4, 0, 14, 19)
     # Stop's black blade faces the approaching cyclist.
     art.tube(road.pos(2660, 8.21, 0.14), 0.13, 0.092, 5.4, lin(0x242928), lin(0x404947), 8)
+
+
+def chapel(art, road, churches):
+    # A diagonal forecourt opens onto the Fulton Street portico. In contrast to Trinity
+    # the belfry is on the far end of the nave, set back from the pediment.
+    d, lane, angle = 5300, -23, 0.94
+    cs, sn = math.cos(angle), math.sin(angle)
+    ash, trim, stone, dark, copper = 0x88746C, 0xFFF0D5, 0xD4BB9D, 0x47423F, 0x7B837B
+
+    def at(x, y, z):
+        return road.pos(d + cs * x + sn * y, lane + sn * x - cs * y, z)
+
+    def block(x, y, z, w, b, h, c):
+        art.box(at(x, y, z), (w, b, h), angle, lin(c))
+
+    def cornice(y, z, w, b, c):
+        block(0, y, z, w, b, 0.17, c)
+        block(0, y, z + 0.17, w + 0.27, b + 0.27, 0.19, trim)
+
+    def column(x, y, z, r, h, c):
+        art.tube(at(x, y, z), r, r * 0.82, h, lin(c), lin(trim), 14)
+        for t, scale in ((0, 1.4), (0.22, 1.2), (h - 0.32, 1.05), (h - 0.16, 1.48)):
+            art.tube(at(x, y, z + t), r * scale, r * scale, 0.18, lin(c), lin(trim), 14, lin(c))
+
+    # We keep the cast-iron enclosure and marker stones on raised plots clear of the path.
+    art.box(road.pos(d, -25, 0.05), (72, 30, 0.32), 0, lin(0x738355))
+    for sign in (-1, 1):
+        centre = d + sign * 20
+        ironwork(art, road, centre, -11.67, 24, base=0.13)
+        for j in range(7):
+            q = d + sign * (11 + j * 3.38)
+            for depth in (-13.2, -15.5):
+                art.box(road.pos(q, depth, 0.36), (0.73, 0.24, 0.72 + (j % 3) * 0.18), 0, lin(0xABA799))
+        for j in range(3):
+            linden(art, road, d + sign * (19.1 + 7.6 * j), -20.91, 8.1 + 0.9 * j)
+    block(0, 8, 0.29, 19.18, 29.1, 0.74, stone)
+    block(0, 10, 0.96, 18.35, 20.01, 9.45, ash)
+    # Reuse the longitudinal stained glass study on the street-facing flank.
+    width = 19.45
+    vertices = [at(9.21, y, z) for y, z in ((0.23, 1.11), (width, 1.11), (width, 10.02), (0.23, 10.02))]
+    churches.faces.append(tuple(churches.v(v) for v in vertices))
+    churches.colours.extend([(1, 1, 1, 1)] * 4)
+    churches.uvs.extend(((0.5, 0), (1, 0), (1, 1), (0.5, 1)))
+    for x in (-9.26, 9.26):
+        for j in range(6):
+            block(x, 4 * j, 0.91, 0.38, 0.61, 9.34, stone)
+    for x in (-6.86, 6.86, -3.56, 3.56, 0):
+        door = x == 0
+        w = 3.32 if door else 1.94
+        h = 1.32 if door else 3.84
+        block(x, -0.18, h, w + 0.46, 0.47, 8.42 - h, stone)
+        block(x, -0.44, h + 0.11, w, 0.12, 8.11 - h, 0x483731 if door else 0x414446)
+        for j in (-1, 1):
+            block(x + j * w * 0.24, -0.53, h + 0.18, w * 0.433, 0.11, 7.87 - h, 0x73553E if door else 0x586E79)
+        for j in range(3):
+            block(x, -0.604, h + 1.09 + j * (8 - h) / 3, w, 0.08, 0.104, stone)
+    for i in range(5):
+        block(0, -6.3 + 0.39 * i, 0.31, 14.24, 0.44, 0.23 + i * 0.18, stone)
+    block(0, -2.56, 0.32, 14.42, 4.12, 1.02, stone)
+    for x in (-5.94, -1.96, 1.96, 5.94):
+        block(x, -4.02, 1.34, 1.51, 1.59, 0.37, stone)
+        column(x, -4.02, 1.69, 0.552, 7.86, 0xEDDDC0)
+        block(x, -4.02, 9.36, 1.65, 1.59, 0.22, trim)
+    block(0, -2.33, 9.54, 14.77, 5.22, 1.13, stone)
+    cornice(10, 10.2, 18.8, 20.64, stone)
+    cornice(-2.33, 10.39, 15.23, 5.82, stone)
+    art.roof(at(0, 10, 10.57), 20.99, 19.21, 3.31, angle + math.pi / 2, lin(0x474342))
+    art.roof(at(0, -2.45, 10.73), 6.08, 15.65, 3.25, angle + math.pi / 2, lin(trim))
+    art.face([at(x, -5.57, z) for x, z in ((-6.43, 10.95), (0, 13.68), (6.43, 10.95))], (lin(0xCBB69A),) * 3)
+    # Memorial on a plinth in front of the pediment.
+    block(0, -6.34, 1.2, 1.9, 1.03, 1.24, 0xD9C7AE)
+    block(0, -6.34, 2.4, 1.41, 0.87, 2.11, trim)
+    art.tube(at(0, -6.34, 4.47), 0.8, 0.08, 1.96, lin(stone), lin(trim), 4)
+    # Pale clock drum, open colonnade, finial and the weather vane's wing.
+    block(0, 15, 12.47, 5.74, 5.74, 10.89, trim)
+    for z in (13.04, 18.89, 23.25):
+        cornice(15, z, 6, 6, stone)
+    for j in range(8):
+        a = math.tau * j / 8
+        column(math.cos(a) * 2.38, 15 + math.sin(a) * 2.38, 23.61, 0.217, 5.37, stone)
+    art.tube(at(0, 15, 23.58), 1.93, 1.93, 5.32, lin(0x62544B), lin(0x946959), 8)
+    for z, r, h, c in ((28.80, 2.97, 0.45, trim), (29.25, 2.69, 1.37, stone), (30.62, 2.34, 0.42, trim)):
+        art.tube(at(0, 15, z), r, r - 0.15, h, lin(stone), lin(c), 8, lin(c))
+    art.tube(at(0, 15, 31.00), 2.31, 0.061, 8.89, lin(copper), lin(0xC9BDA5), 8)
+    block(0, 15, 39.80, 0.095, 0.1, 1.45, 0xBD9251)
+    block(0, 15, 40.86, 1.2, 0.1, 0.37, 0xDFA54D)
+    # Fulton Street and the blue honorary Champions Way blade share a mast.
+    art.tube(road.pos(5289, -8.51, 0.16), 0.12, 0.084, 6.93, lin(dark), lin(0xA8A39C), 9)
+    for z in (4, 4.82):
+        art.box(road.pos(5289, -7.07, z), (0.21, 3.19, 0.72), 0, lin(dark))
+    for j in range(8):
+        q = 5274 + j * 3.39
+        art.box(road.pos(q, -9.23, 0.151), (0.46, 2.33, 0.062), 0, lin(0x99714A))
+        art.box(road.pos(q, -9.23, 0.216), (0.096, 1.93, 0.017), 0, lin(0xD5B06F))
+    commercial(art, road, 5307, 14.91, 0, 18, 10)
+    commercial(art, road, 5267, -42, 0, 10, 13)
+    commercial(art, road, 5313, -60, 0, 12, 9)
+    commercial(art, road, 5352, -43, 0, 9, 15)
+    for centre in (5242, 5361):
+        commercial(art, road, centre, -15.7, 0, 9, 14)
+
+
+def civic_park(art, road, ell):
+    # The off-axis park between City Hall and the skyline. Black candelabra carry
+    # four globes each above the contrasting bands of the granite fountain.
+    dark, gold, milk = 0x24302F, 0xC59C5A, 0xF1E5C5
+    d, lane = 6710, 15.45
+
+    def slab(q, l, z, w, r, h, c):
+        art.box(road.pos(q, l, z), (w, r, h), 0, lin(c))
+
+    def drum(z, base, top, h, c, cap):
+        art.tube(road.pos(d, lane, z), base, top, h, lin(c), lin(cap), 40, lin(cap))
+
+    for sign in (-1, 1):
+        slab(d, sign * 28, 0.096, 94, 34, 0.107, 0x78924E)
+        for i in range(3):
+            slab(d, sign * (11.5 + i * 1.16), 0.16, 37, 1.12, 0.042, 0xB7977C)
+        for i in (-1, 1):
+            for j in range(5):
+                linden(art, road, d + i * (15 + j * 7.6), sign * (14 + j % 2 * 4), 7.4 + j * 0.54)
+            ironwork(art, road, d + i * 27.38, sign * 11.78, 28.55)
+        for j in range(7):
+            k = j - 3
+            if sign < 0 and abs(k) < 2:
+                continue
+            linden(art, road, d + k * 7.45, sign * (26.3 + 3 * (j % 3)), 11 + (j % 3))
+    drum(0.09, 7.34, 7.31, 0.16, 0xAE9F8F, 0xCCBEAD)
+    drum(0.242, 6.92, 6.83, 0.133, 0x927160, 0xBEB4A6)
+    drum(0.38, 5.78, 5.56, 0.18, 0xBEA489, 0xCA9E83)
+    drum(0.56, 5.42, 5.46, 0.38, 0x705452, 0xC2916A)
+    drum(0.93, 5.58, 5.61, 0.17, 0xB68C74, 0xE4C4A2)
+    drum(1.09, 5.27, 5.26, 0.1, 0x94CEDE, 0x669DAB)
+    drum(1.18, 1.91, 1.77, 0.37, 0x60474A, 0xBE8760)
+    drum(1.55, 1.17, 0.73, 1.04, 0x3B554A, 0x627565)
+    drum(2.54, 0.91, 2.37, 0.57, 0x37413D, 0x5E7B6D)
+    drum(3.1, 2.44, 2.44, 0.14, 0xA58758, 0x86B7B9)
+    drum(3.21, 0.52, 0.23, 1.53, 0x30463F, 0x658575)
+    drum(4.71, 0.36, 1.11, 0.32, 0x32483B, 0x729282)
+    drum(5.02, 1.17, 1.17, 0.09, gold, 0xA2D6D9)
+    drum(5.11, 0.23, 0.15, 0.43, 0x354139, gold)
+    for j in range(4):
+        a = j * math.pi / 2 + 0.14
+        q = d + 6.22 * math.cos(a)
+        l = lane + 6.22 * math.sin(a)
+        for z, r0, r1, h, c in (
+            (0.18, 0.66, 0.5, 0.52, dark),
+            (0.7, 0.43, 0.37, 0.79, dark),
+            (1.49, 0.39, 0.37, 0.13, gold),
+            (1.61, 0.21, 0.13, 2.77, dark),
+            (4.35, 0.26, 0.23, 0.18, gold),
+            (4.5, 0.14, 0.1, 1.37, dark),
+        ):
+            art.tube(road.pos(q, l, z), r0, r1, h, lin(dark), lin(c), 12, lin(c))
+        for k in range(4):
+            t = k * math.tau / 3
+            z = 4.61 if k < 3 else 5.87
+            radius = 0.64 if k < 3 else 0
+            x = q + radius * math.cos(t)
+            y = l + radius * math.sin(t)
+            if k < 3:
+                art.box(road.pos((x + q) / 2, (y + l) / 2, z - 0.19), (0.74, 0.11, 0.13), t, lin(dark))
+            art.tube(road.pos(x, y, z - 0.17), 0.105, 0.26, 0.29, lin(dark), lin(gold), 8)
+            ell(x, y, z + 0.32, 0.211, 0.211, 0.269, milk)
+    for s in (-1, 1):
+        for i in (-1, 1):
+            q = d + (17.91 if i > 0 else -24.62)
+            lane = s * 9.12
+            art.tube(road.pos(q, lane, 0.15), 0.1, 0.07, 6.74, lin(dark), lin(gold), 10)
+            slab(q + 0.04, lane, 4.11, 0.1, 1.82, 2.52, 0xE17123)
+            slab(q - 0.035, lane + 0.32, 4.11, 0.08, 1.14, 2.52, 0x104895)
+            for k in (-1, 1):
+                slab(q - 0.098, lane, 5.22 + k * 0.92, 0.035, 1.82, 0.11, milk)
+    commercial(art, road, d + 8, 51, 0, 17, 9)
+    city_hall(art, road, d + 35, -35)
+    commercial(art, road, d + 74, 19.63, 0, 11, 10)
+    commercial(art, road, d + 86, -18.36, 0, 8, 9)
+    # A low run of shopfronts allows the Woolworth Building to clear
+    # the roofline. Narrower blocks recede toward the finish.
+    for j in range(5):
+        q = d + 129.25 + 52.1 * j
+        for side in (-1, 1):
+            commercial(art, road, q, (14.76 + j % 3 * 1.71) * side, 0, 10, 5 + (j * 3 + side) % 6, False, 5.19)
+        for k in (-1, 1):
+            linden(art, road, q + 21.68, k * 12.45, 7.1 + j % 3)
+    commercial(art, road, d - 61, 22, 0, 9, 14)
+    commercial(art, road, d - 61, -17, 0, 10, 17, True)
+
+
+def city_hall(art, road, d, lane):
+    # Low paired wings and a compact lantern, separate from the tall green
+    # Woolworth roof at the far end of the view.
+    angle = 0.72
+    cs, sn = math.cos(angle), math.sin(angle)
+    ash, cream, window, trim = 0xDAD0BB, 0xF8EBCE, 0x495C61, 0xB49D82
+
+    def point(x, y, z):
+        return road.pos(d + cs * x + sn * y, lane + sn * x - cs * y, z)
+
+    def wall(x, y, z, w, b, h, c):
+        art.box(point(x, y, z), (w, b, h), angle, lin(c))
+
+    for centre, width, front, bays in ((-23, 14, 0, 4), (23, 14, 0, 4), (0, 32, 4, 9)):
+        wall(centre, front + 6.1, -0.13, width, 12.24, 13.68, ash)
+        for z in (1.6, 6.35, 12.62, 13.54):
+            wall(centre, front - 0.28, z, width + 0.38, 0.64, 0.28, cream)
+        for j in range(bays):
+            x = centre + width * ((j + 0.5) / bays - 0.5)
+            for z in (2.51, 7.43):
+                wall(x, front - 0.09, z, 1.55, 0.31, 3.31, window)
+                wall(x, front - 0.29, z - 0.16, 1.91, 0.44, 0.15, trim)
+                wall(x, front - 0.32, z + 2.47, 1.49, 0.09, 0.12, cream)
+                wall(x, front - 0.32, z, 0.095, 0.1, 3.4, cream)
+                wall(x, front - 0.31, z + 3.32, 2.01, 0.48, 0.22, cream)
+            wall(x, front, 13.54, 0.58, 0.61, 1.41, trim)
+        wall(centre, front, 14.77, width + 0.24, 0.65, 0.21, cream)
+    for i in range(7):
+        wall(0, -3.61 + i * 0.63, 0.16, 14.21, 0.71, 0.21 + i * 0.221, ash)
+    for x in (-6.33, -3.91, -1.28, 1.28, 3.91, 6.33):
+        wall(x, 0.84, 1.52, 1.35, 1.35, 0.65, cream)
+        art.tube(point(x, 0.84, 2.15), 0.52, 0.4, 10.65, lin(ash), lin(cream), 12)
+        wall(x, 0.84, 12.74, 1.27, 1.31, 0.37, cream)
+    wall(0, 2.28, 13, 15.38, 5.33, 1.44, cream)
+    art.roof(point(0, 2.27, 14.43), 5.75, 15.58, 2.27, angle + math.pi / 2, lin(ash))
+    for z, r, b, h, c in (
+        (13.16, 3.56, 3.52, 4.69, trim),
+        (17.84, 3.79, 3.84, 0.33, ash),
+        (18.18, 2.36, 2.29, 3.64, window),
+        (21.82, 3.33, 3.31, 0.34, cream),
+        (22.14, 3.42, 2.68, 1.74, 0x577164),
+        (23.86, 2.71, 0.43, 1.45, 0x648878),
+        (25.25, 0.41, 0.13, 1.92, trim),
+    ):
+        art.tube(point(0, 7, z), r, b, h, lin(c), lin(c), 12, lin(c))
+    for j in range(12):
+        a = j * math.tau / 12
+        art.tube(
+            point(2.78 * math.cos(a), 7 + 2.78 * math.sin(a), 18.16), 0.21, 0.19, 3.72, lin(ash), lin(cream), 8
+        )
 
 
 def scenery(k):
@@ -359,7 +600,7 @@ def scenery(k):
 
     for d in range(-30, 7070, 13):
         for side in (-1, 1):
-            if min(abs(d - 94), abs(d - 2687), abs(d - 5340)) < 38:
+            if min(abs(d - 94), abs(d - 2687), abs(d - 5300), abs(d - 6710)) < 38:
                 continue
             # Correct the mirrored signs and preserve the atlas's 3:1 aspect ratio.
             offset = (d % 5) * 1.17
@@ -410,30 +651,8 @@ def scenery(k):
 
     bowling_green(art, road, ell)
     trinity(art, road)
-    # St Paul's Chapel.
-    d, side, l = 5340, -1, -22
-    stone = 0x977C70
-    box(d, l, -0.32, 66, 28, 0.76, 0x71835F)
-    box(d, l, 0.42, 31, 12, 10, stone)
-    art.roof(road.pos(d, l, 10.4), 31, 12.4, 5, 0, lin(0x5E646A))
-    facade(churches, d - 15.5, d + 15.5, l - side * 6.22, 0.47, 9.91, 0.5, 1)
-    box(d, l - side * 8, 0.35, 14, 5, 0.44, 0xDAD1BA)
-    for along in (-5, -1.65, 1.65, 5):
-        art.tube(
-            road.pos(d + along, l - side * 9.55, 0.78),
-            0.39,
-            0.30,
-            7.95,
-            lin(0xC8BEAC),
-            lin(0xF3EBDC),
-            10,
-        )
-    art.roof(road.pos(d, l - side * 7.5, 8.74), 14.8, 5.7, 2.2, math.pi / 2, lin(0xEEE4CD))
-    box(d + 8, l, 10.42, 4.1, 4.1, 7.7, 0xBFAD93)
-    art.tube(road.pos(d + 8, l, 18.1), 2.2, 1.6, 4.5, lin(0xB7A991), lin(0xD4C8AD), 8)
-    art.tube(road.pos(d + 8, l, 22.55), 1.68, 0.075, 8.8, lin(0x948C7C), lin(0xB7AE99), 8)
-    for j in range(-7, 8):
-        box(d + j * 3.5, l - side * 9.9, 0.39, 0.56, 0.29, 0.94 + (j % 3) * 0.16, 0x858983)
+    chapel(art, road, churches)
+    civic_park(art, road, ell)
     # Curbside bronze plaques sunk into the granite and pedestrian signals.
     for i, d in enumerate(range(40, 7010, 27)):
         side = 1 if i % 2 else -1
