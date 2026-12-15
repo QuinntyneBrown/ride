@@ -3136,6 +3136,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'hoover') {
         const { blackCanyon } = await import('./black-canyon');
         if (this.disposed) return false;
+        landmarkLens(this.camera, 61, 0.167);
         this.dam = blackCanyon(this.course);
         this.disposables.push(this.dam);
       }
@@ -5271,7 +5272,7 @@ export class CourseRenderer implements WorldRenderer {
     );
     const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
-    const distance = this.malecon ? 5.5 : this.dam ? 4.9 : CAMERA_BACK;
+    const distance = this.malecon ? 5.5 : this.dam ? 5.85 : CAMERA_BACK;
     const eye = this.marinaBoats
       ? 2.55
       : this.street
@@ -5297,7 +5298,7 @@ export class CourseRenderer implements WorldRenderer {
                           : this.malecon
                             ? 2.1
                             : this.dam
-                              ? 2.0
+                              ? 2.48
                               : CAMERA_UP;
     // Leave the tyre and its contact patch above the route panel, including
     // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
@@ -5447,6 +5448,7 @@ export class CourseRenderer implements WorldRenderer {
     this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
     if (this.zoncolan) ahead.y -= 0.85;
+    if (this.dam) ahead.y -= 0.23;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {

@@ -138,9 +138,9 @@ export function blackCanyon(course: Course) {
       const view = (centre: number, width: number) => Math.exp(-(((metres - centre) / width) ** 2));
       return (
         -2.1 * view(4340, 145) +
-        5.0 * view(4910, 100) -
-        4.2 * view(5090, 62) +
-        2.7 * view(10630, 167)
+        3.95 * view(4910, 100) -
+        3.55 * view(5090, 62) +
+        3.8 * view(10630, 167)
       );
     },
     landmark(name: string, mesh: Mesh) {
