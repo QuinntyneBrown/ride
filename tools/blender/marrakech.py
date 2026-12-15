@@ -433,7 +433,7 @@ def gathering(k, art, glow):
                     )
             for j in range(8):
                 terrace(k, art, glow, focus - 32 + j * 17, side, 23.7 + 2.31 * math.cos(j + focus), 5, j)
-                if j % 2 == 1 and not (focus == 80 and side < 0 and j in [3,5]):
+                if j % 2 == 1 and not (focus == 80 and side < 0 and j in [3, 5]):
                     palm_crown(k, art, focus + j * 17 - 28, side * (16 + j * 0.41), 11 + j * 0.71)
         for j in range(-6, 15):
             d = focus - 7 + j * 10.4
@@ -535,6 +535,265 @@ def market_square(k, art, stalls, crowd, lanterns, glow):
                     )
 
 
+def fruit(art, at, x, y, z, c, r):
+    # Two rings plus a small crown make the individual fruit readable at speed.
+    tint = lin(c)
+    art.tube(at(x, y, z - r * 0.9), r * 0.52, r, r * 0.88, tint, tint, 7)
+    art.tube(at(x, y, z - r * 0.02), r, r * 0.51, r * 0.94, tint, tint, 7, lin(0xB99439))
+
+
+def juice(k, art, glow, d, lane, turn, number):
+    at, h = frame(k, d, lane, turn)
+    shade(art, at, 0, 0.12, 1.92, 1.21)
+    green = lin(0x0B6749)
+    mint = lin(0x33C385)
+    cream = lin(0xFFEAAC)
+    brass = lin(0xEBB94E)
+    # Enamel body, hand-painted trim, spokes and sun canopy.
+    art.box(at(0, 0, 0.304), (1.455, 3.31, 0.448), h, green)
+    for s in [-1, 1]:
+        for y in [-0.666, 0.666]:
+            art.box(at(1.56 * s, y, 0.635), (0.096, 0.087, 1.99), h, green)
+        prev = None
+        for i in range(21):
+            a = math.tau * i / 20
+            p = at(s * 1.146 + 0.468 * math.cos(a), 0.817, 0.328 + 0.468 * math.sin(a))
+            if prev:
+                beam(art, prev, p, 0.095, 0.072, green)
+            if i and not i % 2:
+                beam(art, at(s * 1.146, 0.833, 0.328), p, 0.034, 0.042, brass)
+            prev = p
+        art.box(at(s * 1.146, 0.867, 0.248), (0.064, 0.146, 0.139), h, brass)
+        for q in range(4):
+            # Fruit ropes frame a window onto the merchant, with a rind of leaves.
+            fruit(art, at, s * 1.49, 0.76, 2.013 - q * 0.229, 0xFF8026, 0.124)
+            art.tube(at(s * 1.49, 0.761, 2.088 - q * 0.229), 0.074, 0.036, 0.094, mint, mint, 6, mint)
+    art.box(at(0, 0.061, 0.735), (1.779, 3.589, 0.131), h, cream)
+    art.box(at(0, -0.248, 2.625), (1.82, 3.797, 0.129), h, green)
+    for j in range(18):
+        x = (j - 8.5) * 0.209
+        tint = green if j % 2 == 0 else lin(0xE59F3C)
+        beam(art, at(x, -0.09, 2.791), at(x, 1.039, 2.436), 0.208, 0.078, tint)
+        art.box(at(x, 1.066, 2.292), (0.074, 0.207, 0.171), h, tint)
+        if j % 3 == 1:
+            bulb(glow, at(x, 0.965, 2.204), 0.079)
+    plaque(art, glow, at, 0, 1.089, 2.82, number, 0.424)
+    # Incline each row towards the road. The fruit sits on wooden slats, never in midair.
+    for j in range(4):
+        y = 0.851 - j * 0.145
+        z = 0.965 + j * 0.148
+        art.box(at(0, y, z - 0.124), (0.195, 2.921, 0.116), h, green)
+        for i in range(16):
+            c = (
+                (0xFFC64A, 0xFFA320, 0xFF7321, 0xF18214)[(i + 2 * j) % 4]
+                if i < 11
+                else (0xBC2330 if j % 2 else 0xF33231)
+            )
+            fruit(art, at, (i - 7.5) * 0.181, y, z, c, 0.096)
+    shopper(art, at, 0.28, -0.552, 0, 0xFFF1CC, 1.12)
+    for x in [-1.08, -0.82, -0.56, 1.014]:
+        for z, r, hue in [(1.39, 0.089, 0xB44522), (1.614, 0.051, 0xFFD873)]:
+            art.tube(at(x, 0.354, z), r, r, 0.217 if r > 0.06 else 0.144, lin(hue), lin(hue), 7, brass)
+
+
+def spice_tray(k, art, glow, d, lane, turn, seed):
+    at, h = frame(k, d, lane, turn)
+    shade(art, at, 0, 0.22, 2.297, 0.818)
+    metal = lin(0xD8A155)
+    green = lin(0x246762)
+    art.box(at(0, 0, -0.16), (1.971, 4.55, 0.583), h, green)
+    art.box(at(0, -0.562, 0.428), (0.915, 4.55, 0.323), h, lin(0x682F2A))
+    colours = [0xBE3F1C, 0xFFBC18, 0xAD441E, 0xDD8528, 0xD4291C, 0xF3CF68, 0x74782F]
+    for row in [1, 0]:
+        for i in range(6):
+            x, y, z = (i - 2.5) * 0.743, -0.441 if row else 0.523, 0.743 if row else 0.416
+            tone = lin(colours[(seed + i + row * 4) % len(colours)])
+            rise = 0.931 + 0.119 * math.cos(seed + i * 2.97) + row * 0.39
+            art.tube(at(x, y, z), 0.287, 0.362, 0.287, lin(0x6C4130), metal, 12, metal)
+            art.tube(at(x, y, z + 0.253), 0.329, 0.015, rise, tone, tone, 13)
+            for j in [0, 1]:
+                art.tube(
+                    at(x, y, z + 0.044 + j * 0.163),
+                    0.338 + j * 0.018,
+                    0.338 + j * 0.018,
+                    0.037,
+                    metal,
+                    metal,
+                    12,
+                )
+            if (i + seed) % 2 and row == 0:
+                art.box(at(x, y + 0.347, z + 0.218), (0.045, 0.224, 0.15), h, lin(0x2C2431))
+                glow.box(at(x, y + 0.38, z + 0.292), (0.023, 0.142, 0.017), h, lin(0xFFF1CC))
+    for x in [-2.279, 2.279]:
+        art.box(at(x, -1.072, -0.231), (0.081, 0.131, 3.071), h, lin(0x402A30))
+    for n in range(12):
+        x = (n - 5.5) * 0.401
+        tint = lin(0x9B2326 if n % 2 else 0xFFD395)
+        beam(art, at(x, -1.17, 2.872), at(x, 0.996, 2.447), 0.398, 0.076, tint)
+        art.box(at(x, 0.987, 2.244), (0.055, 0.398, 0.231), h, tint)
+        if n % 2:
+            bulb(glow, at(x, 0.98, 2.157), 0.074)
+
+
+def fruit_market(k, art, glow):
+    juice(k, art, glow, 4323.3, 5.676, -0.93, 9)
+    juice(k, art, glow, 4346.6, 5.871, -1.19, 17)
+    juice(k, art, glow, 4392.0, -7.544, 1.126, 7)
+    for i, d in enumerate([4286, 4304, 4316, 4332, 4338, 4356, 4379, 4403]):
+        spice_tray(k, art, glow, d, 5.735, -1.11, i)
+    for i, d in enumerate([4292, 4315, 4325, 4336, 4343, 4367, 4378, 4409]):
+        spice_tray(k, art, glow, d, -7.495, 0.994, i + 3)
+    for side in [-1, 1]:
+        for j in range(8):
+            d = 4288 + j * 16
+            terrace(k, art, glow, d, side, 10.92 if side < 0 else 9.88, 5, j)
+            if j % 2:
+                palm_crown(k, art, d + 4, side * 10.702, 14.53)
+            at, _ = frame(k, d + 2.765, side * (5.747 if side < 0 else 4.15))
+            if side < 0 or j not in [1, 2, 3]:
+                shopper(art, at, 0, 0.50, side * 0.97, [0x1D6A73, 0x922333, 0xF0B343, 0xEFF4EB][j % 4])
+    # Fabric shade sails tethered above the stalls.
+    for j in range(8):
+        at, _ = frame(k, 4295 + j * 14, 0)
+        for side in [-1, 1]:
+            a = at(side * 8, -4, 5.417)
+            b = at(side * 8, 3.218, 5.713)
+            c = at(-side * 1.1, side * 3.72, 4.93 + 0.42 * side)
+            t = lin(0xC97937 if j % 2 else 0x984742)
+            art.face((a, b, c) if side > 0 else (b, a, c), (t, lin(0xF4B672), t))
+            beam(art, c, at(-side * 8, side * 4.99, 6.068 + 0.42 * side), 0.061, 0.038, lin(0x3A2737))
+
+
+def rug(art, glow, at, h, x, bottom, y, red, motif, hgt=2.71):
+    # Folded fringe and coloured bands border a woven field of lozenges.
+    top = bottom + hgt
+    art.box(at(x, y, bottom), (0.042, 1.577, hgt), h, lin(red))
+    for side in [-1, 1]:
+        art.box(at(x + side * 0.701, y + 0.027, bottom + 0.067), (0.018, 0.061, hgt - 0.134), h, lin(0xFBC255))
+        art.box(at(x + side * 0.635, y + 0.029, bottom + 0.101), (0.018, 0.026, hgt - 0.202), h, lin(motif))
+    for z in (bottom + 0.071, top - 0.131):
+        art.box(at(x, y + 0.027, z), (0.018, 1.441, 0.054), h, lin(0xF6D484))
+    for i in range(14):
+        art.box(
+            at(x + (i - 6.5) * 0.108, y, bottom - 0.105 - 0.022 * (i % 2)),
+            (0.05, 0.039, 0.159),
+            h,
+            lin(0xEBC687),
+        )
+
+    def diamond(u, z, r, palette):
+        for j, c in enumerate(palette):
+            dx = r * (1 - j / len(palette))
+            dz = dx * 0.451 * hgt
+            v = y + 0.054 + j * 0.005
+            glow.face((at(u - dx, v, z), at(u, v, z + dz), at(u + dx, v, z), at(u, v, z - dz)), (lin(c),) * 4)
+
+    diamond(x, bottom + 0.5 * hgt, 0.539, (0xFFC778, 0x692333, motif, 0xF8D58B))
+    for i in [-1, 1]:
+        diamond(x, bottom + (0.5 + i * 0.345) * hgt, 0.184, (0xFFE1A7, 0x3F574C))
+        for j in [-1, 1]:
+            diamond(x + j * 0.413, bottom + (0.5 + i * 0.239) * hgt, 0.118, (motif, 0xF3CC87))
+
+
+def leather(art, at, h, x, y, z, tint):
+    # Paired soles taper towards the raised toes of a pair of babouches.
+    for s in [-1, 1]:
+        a = x + 0.084 * s
+
+        def toe(v, a=a, s=s):
+            return at(a + 0.041 * s, y + v, z + 0.337)
+
+        dark = lin(0x5A2B35)
+        beam(art, at(a, y, z), toe(0), 0.138, 0.041, dark)
+        beam(art, at(a, y + 0.052, z + 0.083), at(a + s * 0.027, y + 0.045, z + 0.247), 0.146, 0.085, lin(tint))
+        beam(art, at(a + s * 0.027, y + 0.045, z + 0.221), toe(0.019), 0.09, 0.072, lin(tint))
+        art.box(at(a + s * 0.022, y + 0.087, z + 0.139), (0.063, 0.132, 0.034), h, lin(0xEFC867))
+
+
+def market_lamp(art, glow, at, x, y, z):
+    metal = lin(0x673426)
+    light = lin(0xFFA936)
+    honey = lin(0xFFDB78)
+    beam(art, at(x, y, 4.107), at(x, y, z + 0.331), 0.023, 0.023, metal)
+    glow.tube(at(x, y, z - 0.312), 0.02, 0.152, 0.199, metal, light, 8)
+    glow.tube(at(x, y, z - 0.113), 0.152, 0.139, 0.262, light, honey, 8)
+    glow.tube(at(x, y, z + 0.149), 0.139, 0.025, 0.189, honey, metal, 8)
+    for i in range(6):
+        a = i * math.tau / 6
+        u = x + 0.151 * math.cos(a)
+        v = y + 0.151 * math.sin(a)
+        beam(art, at(u, v, z - 0.126), at(u, v, z + 0.176), 0.028, 0.022, metal)
+    for dz in [-0.127, 0.127]:
+        art.tube(at(x, y, z + dz), 0.166, 0.16, 0.042, metal, metal, 8)
+
+
+def passage(k, art, glow):
+    spices = (0xD72429, 0xFCAD28, 0x139983, 0xBC7422, 0xF9DF81)
+    for row in range(-5, 12):
+        d = 6680 + row * 7.18
+        for side in [-1, 1]:
+            at, h = frame(k, d, side * 5.537, -side * 1.323)
+            shade(art, at, 0, 0.413, 3.311, 1.14)
+            wood = lin(0x4C2631)
+            brass = lin(0xD6A44A)
+            art.box(at(0, -0.87, -0.274), (1.886, 6.839, 3.456), h, wood)
+            art.box(at(0, 0, -0.188), (1.541, 6.741, 0.653), h, brass)
+            for j in [-1, 1]:
+                art.box(at(j * 3.316, 1.078, -0.179), (0.23, 0.17, 4.306), h, wood)
+            for z in [2.894, 3.829]:
+                art.box(at(0, 0.576, z), (1.461, 6.857, 0.167), h, wood)
+            for j in [-1, 0, 1]:
+                tone = spices[(row + j + side) % 5]
+                if (j + row + side) % 3 or abs(row) > 2:
+                    rug(
+                        art,
+                        glow,
+                        at,
+                        h,
+                        j * 1.987,
+                        0.31,
+                        0.417,
+                        tone,
+                        0x047073 if j else 0xA32328,
+                        2.317 + (j % 2) * 0.38,
+                    )
+                else:
+                    # A vertical display of leather slippers, grouped by colour.
+                    x = j * 1.975
+                    art.box(at(x, 0.26, 0.462), (0.206, 1.804, 2.347), h, lin(0x6B3428))
+                    for m in range(5):
+                        z = 0.562 + m * 0.43
+                        art.box(at(x, 0.51, z - 0.026), (0.431, 1.774, 0.059), h, brass)
+                        for n in range(5):
+                            leather(
+                                art, at, h, x + (n - 2) * 0.338, 0.508, z, spices[(m + n // 2) % len(spices)]
+                            )
+                bulb(glow, at(j * 2.365, 1.245, 2.807), 0.126)
+            if abs(row) < 5 and (row + side) % 3 != 2:
+                # Two projecting rugs stand proud of the wall nearest the rider.
+                front, angle = frame(k, d + 2.379, side * 4.191, -0.382 * side)
+                rug(
+                    art, glow, front, angle, 0, 0.543, 0.23, 0x95132E if side < 0 else 0x0C7864, 0xDB8632, 2.449
+                )
+                beam(art, front(-0.93, 0.23, 3.001), front(0.93, 0.23, 3.001), 0.057, 0.074, wood)
+                for s in [-1, 1]:
+                    beam(art, front(s * 0.72, 0.23, 3.001), front(s * 0.72, 0.23, 4.107), 0.033, 0.034, wood)
+            if row != 0 or side < 0:
+                for i in range(4 if abs(row) <= 3 else 1):
+                    origin, _ = frame(k, d - 0.91, side * 3.35)
+                    market_lamp(
+                        art,
+                        glow,
+                        origin,
+                        0.327 * i * side,
+                        0.32 * math.sin(i * 2.3),
+                        3.21 + 0.291 * math.sin(d + i),
+                    )
+    # A pair of beams tie the prominent swinging cluster to the roof.
+    at, _ = frame(k, 6682.33, 0)
+    beam(art, at(-5, 0, 4.115), at(5, 0, 4.115), 0.11, 0.173, lin(0x543634))
+
+
 def scenery(k):
     art = Painted(k)
     ridge = Painted(k, "peaks")
@@ -548,6 +807,8 @@ def scenery(k):
     k.B["MedinaBulbs"] = glow.b
     minaret(k, art, glow)
     gathering(k, art, glow)
+    fruit_market(k, art, glow)
+    passage(k, art, glow)
     gateway(k, art)
     market_square(k, art, stalls, crowd, light, glow)
     bulbs = lin(0xFFE1A2)
@@ -569,6 +830,14 @@ def scenery(k):
         plaza = square(d)
         for side in (-1, 1):
             margin = 7 + plaza * (30 + 11 * math.cos(d / 204)) + 1.5 * math.sin(d / 98 + side)
+            souk = 6633 < d < 6769
+            market = 4264 < d < 4431
+            if souk:
+                margin = 7.46
+            if market:
+                margin = 14.773
+            elif 4135 < d < 4514 and side > 0:
+                margin = 9.683
             at, h = site(k, d, side * margin)
             w = k.rng.uniform(13.2, 18.4)
             hi = k.rng.uniform(5.1, 9.7)
@@ -597,9 +866,11 @@ def scenery(k):
                     2,
                 )
                 art.box(at(0, side * 2.4, hi + 2.77), (w, 5, 0.18), h, lin(0x836A59))
-            if d > 11100 or any(-49 < d - stop < 111 for stop in (80, 2160, 9240)):
+            if market or souk or d > 11100 or any(-49 < d - stop < 111 for stop in (80, 2160, 9240)):
                 continue
             off = 4.55 + plaza * (3.8 if side > 0 else 5.5)
+            if 4134 < d < 4511 and side > 0:
+                off = 7.24
             if plaza > 0.5 and (d // 17 + side) % 4 == 0:
                 continue
             p, h = site(k, d + 2, side * off)
@@ -643,8 +914,8 @@ def scenery(k):
                     light,
                     (
                         p(-0.68, -side * 1.14, 2.45),
-                        p(0.68, -side * 2.14, 2.45),
-                        p(0.68, -side * 2.14, 3.95),
+                        p(0.68, -side * 1.69, 2.45),
+                        p(0.68, -side * 1.69, 3.95),
                         p(-0.68, -side * 1.14, 3.95),
                     ),
                     3,
@@ -662,37 +933,39 @@ def scenery(k):
                 )
         if 5540 < d < 7940:
             p, h = site(k, d, 0)
-            for side in (-1, 1):
-                # Lantern clusters hang from a cross-beam and face the approaching rider.
-                v = side * 2.82
-                tile(
-                    light,
-                    (p(0, v - 0.82, 2.74), p(0, v + 0.82, 2.74), p(0, v + 0.82, 4.07), p(0, v - 0.82, 4.07)),
-                    3,
-                )
-                for t in (-0.39, 0.12, 0.49):
-                    glow.tube(p(0, v + t, 3.05 + 0.2 * abs(t)), 0.083, 0.105, 0.17, bulbs, bulbs, 7, bulbs)
-            for n in range(16):
-                u = -8 + n * 1.06
-                beam(art, p(u, -6.2, 4.16), p(u, 6.2, 4.26), 0.32, 0.12, lin(0x947758 if n % 4 else 0xAF9270))
+            if not 6633 < d < 6769:
+                for side in [-1, 1]:
+                    # Keep the low hanging panels above the display counters.
+                    v = side * 3.69
+                    tile(
+                        light,
+                        (
+                            p(0, v - 0.82, 2.74),
+                            p(0, v + 0.82, 2.74),
+                            p(0, v + 0.82, 4.07),
+                            p(0, v - 0.82, 4.07),
+                        ),
+                        3,
+                    )
+                    for t in (-0.39, 0.12, 0.49):
+                        glow.tube(p(0, v + t, 3.05 + 0.2 * abs(t)), 0.083, 0.105, 0.17, bulbs, bulbs, 7, bulbs)
+            # The heavier joists support offset cedar battens and bands of woven reed.
+            for n in range(17):
+                u = -8 + n
+                beam(art, p(u, -6.7, 4.18), p(u, 6.7, 4.22), 0.36, 0.113, lin(0x6D4231 if n % 4 else 0x896048))
+                if 6628 < d < 6780:
+                    for j in range(4):
+                        v = u + 0.29 + j * 0.147
+                        beam(
+                            art,
+                            p(v, -7.47, 4.241),
+                            p(v + 0.028, 7.47, 4.293),
+                            0.093,
+                            0.047,
+                            lin(0x9D743F if j % 3 else 0xB88655),
+                        )
             for v in (-4.7, 4.7):
-                beam(art, p(-8.6, v, 4.03), p(8.6, v, 4.03), 0.17, 0.18, lin(0x695544))
-    for d in (4334, 4352, 4370):
-        p, h = site(k, d, -4.65)
-        tile(stalls, (p(-2, -1.25, 0.22), p(-2, 1.25, 0.22), p(-2, 1.25, 2.40), p(-2, -1.25, 2.40)), 0)
-        art.box(p(-1.9, 0, 0.78), (0.77, 2.73, 0.18), h, lin(0x6E7352))
-        for j in range(6):
-            for n in range(5 - j // 2):
-                art.tube(
-                    p(-2.13 + 0.11 * (j % 2), -1 + n * 0.36 + 0.092 * j, 0.93 + j * 0.10),
-                    0.135,
-                    0.11,
-                    0.14,
-                    lin(0xE3A53D),
-                    lin(0xF3AD36),
-                    7,
-                    lin(0xE9AD43),
-                )
+                beam(art, p(-8.6, v, 4.03), p(8.6, v, 4.03), 0.17, 0.18, lin(0x57312A))
     return {"efforts": 0}
 
 

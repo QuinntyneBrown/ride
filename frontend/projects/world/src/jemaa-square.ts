@@ -1,3 +1,5 @@
+import { buildCart, cartSpeed, hitchCart } from './jemaa-square-cart';
+import { medinaLamps } from './jemaa-square-lamps';
 import { roadView } from './road-view';
 import { positionWorld, vertexColor } from 'three/tsl';
 import {
@@ -27,8 +29,8 @@ const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [80, 14, 0.38, 2.15, 7.0],
   [2160, 36, 0.18, 1.25, 5.22],
-  [4320, -19, 0.17, 1.05, 5.75],
-  [6680, 0, 0.08, 0.74, 5.4],
+  [4320, -2.45, 0.126, 1.52, 5.65],
+  [6680, -3, 0.053, 1.48, 5.98],
   [9240, 27, 0.2, 1.06, 5.75],
   [12240, -1.7, 0.27, 1.78, 6.4],
 ] as const;
@@ -98,12 +100,16 @@ export class JemaaSquare {
   private readonly tea = medinaCounter(this.vehiclePaint, true);
   private readonly grill = medinaCounter(this.vehiclePaint, false);
   private readonly scooter = medinaScooter(this.vehiclePaint);
+  private readonly scooters = [this.scooter, this.scooter.clone(), this.scooter.clone()];
+  private readonly parts = buildCart();
+  private readonly cart = hitchCart(this.parts, this.vehiclePaint);
+  private readonly procession = [this.cart, hitchCart(this.parts, this.vehiclePaint)];
+  private readonly lamps = medinaLamps(this.bulbs);
   private readonly figures = [0, 1, 2, 3].map(figureGeometry);
   private readonly players = [
     new Mesh(this.figures[0]!, this.people),
     new Mesh(this.figures[1]!, this.people),
   ];
-  private readonly cart = new Mesh(this.figures[2]!, this.people);
   private readonly audience = new InstancedMesh(this.figures[3]!, this.people, 7);
   private readonly p = place();
   private readonly origin = place();
@@ -112,6 +118,9 @@ export class JemaaSquare {
     teaLift: null as number | null,
     fanSweep: null as number | null,
     smokeHeight: null as number | null,
+    donkeyStride: null as number | null,
+    cartWheel: null as number | null,
+    lampSwing: null as number | null,
     scooterStation: null as number | null,
     musicianTilt: null as number | null,
   };
@@ -154,8 +163,21 @@ export class JemaaSquare {
     const block = positionWorld.x.mul(1.86).add(row.floor().mul(0.5));
     const tint = block.floor().mul(16.49).add(row.floor().mul(35.22)).sin().mul(918.2).fract();
     const joint = block.fract().smoothstep(0.004, 0.032).mul(row.fract().smoothstep(0.003, 0.051));
+    // Filtered light between the reed slats fades at each end of the covered lane.
+    // This course advances east, so X remains monotone through the bends.
+    const start = course.place(5540, 0, this.p).x;
+    const end = course.place(7940, 0, this.p).x;
+    const lane = positionWorld.x;
+    const roof = lane.smoothstep(start, start + 4).sub(lane.smoothstep(end - 4, end));
+    const gap = lane.add(positionWorld.z.mul(0.081)).fract().sub(0.47).abs();
+    const reed = gap.smoothstep(0.164, 0.237).mul(0.31).add(0.782);
     this.paving.colorNode = vertexColor().rgb.mul(
-      joint.mul(0.205).add(tint.mul(0.14)).add(grain.mul(0.067)).add(0.4),
+      joint
+        .mul(0.205)
+        .add(tint.mul(0.14))
+        .add(grain.mul(0.067))
+        .add(0.4)
+        .mul(roof.mul(reed.sub(1)).add(1)),
     );
     this.plaza.colorNode = vertexColor().rgb.mul(
       joint.mul(0.19).add(tint.mul(0.11)).add(grain.mul(0.051)).add(0.42),
@@ -179,7 +201,11 @@ export class JemaaSquare {
       stall.root.rotation.y = p.heading + turn;
       this.root.add(stall.root);
     }
-    this.root.add(...this.plumes, this.scooter, this.cart, ...this.players, this.audience);
+    const hook = course.place(6682.33, 3.393, this.p);
+    this.lamps.position.set(hook.x, hook.y + 4.132, hook.z);
+    this.lamps.rotation.y = hook.heading - 0.29;
+    for (const rig of this.procession) this.root.add(rig.root);
+    this.root.add(...this.plumes, ...this.scooters, this.lamps, ...this.players, this.audience);
   }
   update(metres: number, time: number) {
     this.tea.root.visible = Math.abs(metres - 86.25) < 175;
@@ -211,21 +237,42 @@ export class JemaaSquare {
       if (this.drawn.smokeHeight === null && d >= metres)
         this.drawn.smokeHeight = sprite.position.y;
     }
-    const offset = 23 - time * 3.17,
-      station = Math.ceil((metres + 7 - offset) / 80) * 80 + offset;
-    this.scooter.visible = station > 5250 && station < 8210;
-    this.drawn.scooterStation = this.scooter.visible ? station : null;
-    if (this.scooter.visible) {
-      const p = this.course.place(station, -1.12, this.p);
-      this.scooter.position.set(p.x, p.y + 0.03, p.z);
-      this.scooter.rotation.set(-p.pitch, p.heading + Math.PI, 0.014 * Math.sin(time * 0.6), 'YXZ');
+    this.lamps.visible = Math.abs(metres - 6682.33) < 132;
+    this.lamps.rotation.z = 0.146 * Math.sin(2.03 * time);
+    this.drawn.lampSwing = this.lamps.visible ? this.lamps.rotation.z : null;
+    // Recycle a vehicle only after it passes behind the chase camera.
+    // The next one is already on its way. Travel and pose share one clock.
+    this.drawn.scooterStation = null;
+    const offset = 6778 - time * 3.17;
+    const first = Math.ceil((metres - 13 - offset) / 88) * 88 + offset;
+    for (let i = 0; i < this.scooters.length; i++) {
+      const bike = this.scooters[i]!;
+      const station = first + i * 88;
+      bike.visible = station > 5250 && station < 8210;
+      if (!bike.visible) continue;
+      const p = this.course.place(station, -2.79, this.p);
+      bike.position.set(p.x, p.y + 0.005, p.z);
+      bike.rotation.set(-p.pitch, p.heading + Math.PI, 0.013 * Math.sin(time * 0.6), 'YXZ');
+      if (station >= metres && this.drawn.scooterStation === null)
+        this.drawn.scooterStation = station;
     }
-    this.cart.visible = Math.abs(metres - 4320) < 175;
-    if (this.cart.visible) {
-      const p = this.course.place(4348 + 13 * Math.sin(time * 0.086), -2.48, this.p);
-      this.cart.position.set(p.x, p.y + 0.03 + 0.019 * Math.sin(time * 4.1), p.z);
-      this.cart.rotation.y = p.heading + 0.85;
-      this.cart.scale.set(3.47, 1.72, 1);
+    this.drawn.donkeyStride = this.drawn.cartWheel = null;
+    const travel = cartSpeed * time;
+    const lead = 4356 - travel;
+    const next = Math.ceil((metres - 15 - lead) / 136) * 136 + lead;
+    for (let i = 0; i < this.procession.length; i++) {
+      const cart = this.procession[i]!;
+      const station = next + 136 * i;
+      cart.root.visible = station >= 4150 && station <= 4490;
+      if (!cart.root.visible) continue;
+      const p = this.course.place(station, -4.27, this.p);
+      cart.root.position.set(p.x, p.y - 0.16, p.z);
+      cart.root.rotation.set(p.pitch, p.heading, 0, 'YXZ');
+      const stride = cart.roll(travel);
+      if (station >= metres && this.drawn.donkeyStride === null) {
+        this.drawn.donkeyStride = stride;
+        this.drawn.cartWheel = cart.axle.rotation.x;
+      }
     }
     this.drawn.musicianTilt = null;
     this.audience.visible = Math.abs(metres - 9240) < 190;
@@ -280,6 +327,8 @@ export class JemaaSquare {
       this.grill.hand.geometry,
       this.vehiclePaint,
       this.scooter.geometry,
+      this.lamps.geometry,
+      ...Object.values(this.parts),
       this.vapour,
       this.smokeInk,
     ])
