@@ -12,6 +12,7 @@ import {
   MirroredRepeatWrapping,
   PlaneGeometry,
   SphereGeometry,
+  TorusGeometry,
   SRGBColorSpace,
   TextureLoader,
   type BufferGeometry,
@@ -24,8 +25,8 @@ const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const stops = [
   [80, -11.1, 3.13, 0.41],
   [1040, -3.69, 1.95, 0.165],
-  [2130, -4.85, 2.39, 0.38],
-  [3090, 1.27, 2.25, 0.36],
+  [2130, -5.57, 2.61, 0.41],
+  [3090, 1.27, 1.67, 1.18],
   [4370, -2.9, 2.79, 0.42],
   [5610, -5.56, 2.03, 0.28],
 ] as const;
@@ -66,9 +67,14 @@ export class LondonCarnival {
   private readonly p = point();
   private readonly t = point();
   private readonly float = new Group();
+  private readonly selector = new Group();
+  private readonly cue = joint(this.selector, -0.237, 2.575, 0.27);
   private readonly dancers = new Group();
   private readonly smoke = new Group();
-  private readonly arms: Group[] = [];
+  private readonly drum = new CylinderGeometry(1, 1, 1, 21, 1, true);
+  private readonly rim = new TorusGeometry(1, 0.031, 5, 20).rotateX(Math.PI / 2);
+  private readonly tyres: Group[] = [];
+  private readonly arms: { pivot: Group; strike: number }[] = [];
   private readonly cube = new BoxGeometry(1, 1, 1);
   private readonly sphere = new SphereGeometry(1, 12, 8);
   private readonly wheel = new CylinderGeometry(1, 1, 1, 16);
@@ -101,9 +107,11 @@ export class LondonCarnival {
     depthWrite: false,
   });
   private readonly shown = {
+    selectorCue: null as number | null,
     flagFold: null as number | null,
     plumeTilt: null as number | null,
     masStep: null as number | null,
+    panStrike: null as number | null,
     panTravel: null as number | null,
     smokeRise: null as number | null,
   };
@@ -376,6 +384,249 @@ export class LondonCarnival {
       this.sleeves[i]!.rotation.set(0.12, 0.42 * Math.cos(beat), s * 0.27 + 0.31 * Math.sin(beat));
     }
   }
+  private booth() {
+    const selector = this.selector,
+      mint = 0x60ebcf,
+      black = 0x21202a,
+      gold = 0xffb41f,
+      skin = 0x7d4234;
+    this.stand(selector, 2138.25, -7.68);
+    // Same 1.04 rad corner as the two banks of bass bins.
+    selector.rotateY(Math.PI / 2 - 1.04);
+    for (const s of [-1, 1]) {
+      this.part(selector, this.cube, 0x2b2630, 0.144 * s, 1.55, 0.314, 0.177, 0.96, 0.192);
+      this.part(selector, this.cube, black, 0.604 * s, 2.166, 0.81, 0.638, 0.064, 0.472);
+      this.part(selector, this.wheel, 0x11121a, 0.602 * s, 2.213, 0.83, 0.213, 0.03, 0.213);
+      this.part(selector, this.wheel, gold, 0.602 * s, 2.233, 0.83, 0.058, 0.015, 0.058);
+      this.part(
+        selector,
+        this.cube,
+        0xe7ded3,
+        0.823 * s,
+        2.258,
+        0.819,
+        0.018,
+        0.014,
+        0.253,
+      ).rotation.y = s * 0.31;
+    }
+    this.part(selector, this.cube, black, 0, 2.164, 0.835, 0.526, 0.072, 0.48);
+    for (let j = -2; j <= 2; j++) {
+      this.part(selector, this.cube, mint, j * 0.092, 2.214, 0.821, 0.038, 0.03, 0.064);
+      this.part(selector, this.wheel, 0xee6837, j * 0.092, 2.223, 0.695, 0.023, 0.027, 0.023);
+    }
+    this.part(selector, this.sphere, 0xf94947, 0, 2.354, 0.27, 0.286, 0.453, 0.198);
+    this.face(joint(selector, 0, 0, 0.27), 2.881, skin);
+    for (const s of [-1, 1]) {
+      this.part(
+        selector,
+        this.wheel,
+        black,
+        s * 0.176,
+        2.873,
+        0.271,
+        0.092,
+        0.063,
+        0.09,
+      ).rotation.z = Math.PI / 2;
+      this.part(
+        selector,
+        this.wheel,
+        gold,
+        s * 0.207,
+        2.873,
+        0.271,
+        0.063,
+        0.016,
+        0.062,
+      ).rotation.z = Math.PI / 2;
+      this.part(
+        selector,
+        this.cube,
+        black,
+        s * 0.159,
+        2.982,
+        0.253,
+        0.035,
+        0.149,
+        0.055,
+      ).rotation.z = s * 0.2;
+    }
+    this.part(selector, this.sphere, black, 0, 3.054, 0.27, 0.186, 0.037, 0.111);
+    this.part(selector, this.sphere, skin, 0.263, 2.441, 0.41, 0.086, 0.225, 0.105).rotation.x =
+      -0.372;
+    this.part(selector, this.sphere, skin, 0.209, 2.313, 0.628, 0.07, 0.078, 0.214).rotation.y =
+      -0.26;
+    this.part(selector, this.sphere, skin, 0.157, 2.255, 0.79, 0.093, 0.061, 0.1);
+    const arm = this.cue;
+    this.part(arm, this.sphere, skin, -0.133, 0.056, 0.059, 0.185, 0.084, 0.094).rotation.z = -0.42;
+    this.part(arm, this.sphere, skin, -0.166, 0.204, 0.049, 0.07, 0.165, 0.073).rotation.z = -0.64;
+    this.part(arm, this.sphere, skin, -0.091, 0.311, 0.027, 0.075, 0.1, 0.062);
+    this.batch(selector);
+  }
+
+  private panPlayer(x: number, z: number, heading: number, skin: number, bass = false) {
+    const group = joint(this.float, x, 1.175, z);
+    group.rotation.y = heading;
+    const pink = 0xfe3e75,
+      amber = 0xffb82e,
+      plum = 0x352853;
+    this.part(group, this.sphere, pink, 0, 1.167, 0, 0.239, 0.376, 0.172);
+    this.part(group, this.wheel, amber, 0, 1.384, 0.015, 0.212, 0.049, 0.158);
+    this.face(group, 1.627, skin);
+    this.part(group, this.wheel, pink, 0, 1.715, -0.008, 0.163, 0.062, 0.156);
+    for (const side of [-1, 1]) {
+      this.part(group, this.sphere, plum, side * 0.11, 0.529, 0, 0.098, 0.48, 0.101);
+      this.part(group, this.sphere, 0x262835, side * 0.116, 0.077, 0.066, 0.098, 0.077, 0.158);
+      this.part(
+        group,
+        this.sphere,
+        skin,
+        side * 0.234,
+        1.247,
+        0.079,
+        0.065,
+        0.185,
+        0.067,
+      ).rotation.x = -0.56;
+      this.part(group, this.sphere, pink, side * 0.216, 1.345, 0.04, 0.102, 0.118, 0.092);
+      // The rubber tip just meets the inner note on each pan. The longer
+      // bass sticks need a shallower stroke at the same elbow height.
+      const arm = joint(group, side * 0.233, 1.185, 0.161);
+      const stick = bass ? 0.269 : 0.152;
+      const reach = 0.205 + stick;
+      this.arms.push({ pivot: arm, strike: Math.asin((1.185 - 1.085) / reach) });
+      this.part(arm, this.sphere, skin, -side * 0.044, 0, 0.102, 0.059, 0.056, 0.124).rotation.y =
+        -side * 0.421;
+      this.part(arm, this.sphere, skin, -side * 0.097, 0, 0.202, 0.063, 0.067, 0.071);
+      this.part(arm, this.wheel, pink, -side * 0.05, 0, 0.145, 0.068, 0.041, 0.061).rotation.x =
+        Math.PI / 2;
+
+      this.part(arm, this.cube, 0xd5a570, -side * 0.101, 0, 0.205 + stick / 2, 0.027, 0.027, stick);
+      this.part(arm, this.sphere, plum, -side * 0.101, 0, 0.205 + stick, 0.029, 0.029, 0.033);
+      this.pan(group, 0.315 * side, bass ? 0.627 : 0.505, bass);
+    }
+  }
+  private pan(parent: Group, x: number, z: number, bass: boolean) {
+    const blue = 0x42536c,
+      ivory = 0xfaffff;
+    const skirt = bass ? 0.651 : 0.188;
+    const height = 1.116;
+    const pan = joint(parent, x, height, z);
+    this.part(pan, this.drum, bass ? 0x156f88 : 0x9eb5ce, 0, -skirt / 2, 0, 0.284, skirt, 0.284);
+    this.part(pan, this.rim, ivory, 0, 0, 0, 0.283, 0.283, 0.283);
+    this.part(pan, this.rim, blue, 0, -skirt, 0, 0.284, 0.284, 0.284);
+    this.part(pan, this.bowl, 0xa4c7da, 0, 0, 0, 0.28, 0.119, 0.28);
+    for (let j = 0; j < 8; j++) {
+      const a = (j * Math.PI) / 4;
+      const note = this.part(
+        pan,
+        this.sphere,
+        j % 3 ? 0x607997 : ivory,
+        0.183 * Math.sin(a),
+        -0.071,
+        0.183 * Math.cos(a),
+        0.054,
+        0.016,
+        0.078,
+      );
+      note.rotation.set(-0.333, a, 0, 'YXZ');
+    }
+    this.part(pan, this.sphere, ivory, 0, -0.095, 0, 0.068, 0.016, 0.079);
+    for (const side of [-1, 1]) {
+      this.part(pan, this.cube, blue, side * 0.298, -0.569, 0, 0.027, 1.095, 0.039);
+      this.part(pan, this.cube, blue, side * 0.298, -1.1, 0, 0.038, 0.027, 0.386);
+    }
+  }
+  private lorry() {
+    const body = this.float,
+      blue = 0x087e97,
+      amber = 0xf7be25,
+      steel = 0x658294,
+      ink = 0x1c2231,
+      pink = 0xf73865;
+    this.shadow(body, 0, 0, 1.54, 4.58);
+    this.part(body, this.cube, ink, 0, 0.725, -0.681, 1.96, 0.459, 7.09);
+    this.part(body, this.cube, blue, 0, 0.968, 0, 2.616, 0.317, 6.237);
+    this.part(body, this.cube, amber, 0, 1.122, 0, 2.635, 0.107, 6.265);
+    // Keep the roof and side windows of the white cab visible from the deck.
+    this.part(body, this.cube, 0xefe7d4, 0, 1.484, -3.956, 2.31, 1.45, 1.544);
+    this.part(body, this.cube, 0x154259, 0, 1.966, -3.956, 2.337, 0.734, 1.563);
+    this.part(body, this.cube, 0xeff4e4, 0, 2.375, -3.956, 2.392, 0.17, 1.639);
+    this.part(body, this.cube, steel, 0, 1.972, -4.75, 0.057, 0.769, 0.031);
+    this.part(body, this.cube, ink, 0, 0.813, -4.71, 2.38, 0.241, 0.306);
+    this.part(body, this.cube, ink, 0, 0.541, 3.084, 2.504, 0.148, 0.118);
+    this.part(body, this.cube, amber, 0, 0.762, 3.151, 0.514, 0.137, 0.028);
+    for (let j = -4; j <= 4; j++) {
+      this.part(
+        body,
+        this.cube,
+        j % 2 === 0 ? amber : pink,
+        j * 0.185,
+        0.948,
+        3.127,
+        0.116,
+        0.206,
+        0.036,
+      ).rotation.z = -0.416;
+    }
+    for (const s of [-1, 1]) {
+      for (const dz of [-4.665, -3.242])
+        this.part(body, this.cube, 0xefe7d4, s * 1.129, 1.952, dz, 0.107, 0.811, 0.113);
+      this.part(body, this.cube, 0xffecbd, s * 0.946, 1.139, -4.722, 0.299, 0.161, 0.086);
+      this.part(body, this.cube, 0xf13544, s * 1.058, 0.919, 3.123, 0.287, 0.14, 0.109);
+      for (const dz of [-3.94, 1.216, 2.336]) {
+        const wheel = joint(body, s * 1.093, 0.421, dz);
+        this.tyres.push(wheel);
+        this.part(wheel, this.wheel, ink, 0, 0, 0, 0.426, 0.298, 0.426).rotation.z = Math.PI / 2;
+        this.part(wheel, this.wheel, steel, s * 0.156, 0, 0, 0.238, 0.041, 0.238).rotation.z =
+          Math.PI / 2;
+        this.part(wheel, this.wheel, ink, s * 0.185, 0, 0, 0.096, 0.044, 0.096).rotation.z =
+          Math.PI / 2;
+        for (let j = 0; j < 5; j++) {
+          const a = (j * 2 * Math.PI) / 5;
+          this.part(
+            wheel,
+            this.sphere,
+            0xf5ebe1,
+            s * 0.187,
+            0.149 * Math.cos(a),
+            0.149 * Math.sin(a),
+            0.026,
+            0.028,
+            0.028,
+          );
+        }
+      }
+      for (const dz of [-2.925, 0, 2.925])
+        this.part(body, this.cube, steel, s * 1.262, 2.411, dz, 0.065, 2.53, 0.066);
+      for (const y of [1.534, 2.005, 3.633])
+        this.part(body, this.cube, y > 3 ? pink : amber, s * 1.262, y, 0, 0.066, 0.063, 5.886);
+      this.part(body, this.cube, steel, 0, 3.633, s * 2.93, 2.529, 0.055, 0.055);
+    }
+    // Tie the garland to both end frames, above the players' heads.
+    for (let j = 0; j <= 18; j++) {
+      const a = (j * Math.PI) / 18;
+      for (const s of [-1, 1]) {
+        const y = 3.154 + 0.919 * Math.sin(a);
+        this.part(
+          body,
+          this.sphere,
+          [pink, amber, 0x22bfcc, 0xfff0c9][j % 4]!,
+          1.26 * Math.cos(a),
+          y,
+          2.955 * s,
+          0.167,
+          0.188,
+          0.162,
+        );
+      }
+    }
+    this.panPlayer(0.266, 1.952, -0.686, 0x874133);
+    this.panPlayer(0.186, 0.251, -0.659, 0xb96b45);
+    this.panPlayer(-0.323, -1.599, -0.648, 0x5c2c23, true);
+    this.batch(body);
+  }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
@@ -396,68 +647,9 @@ export class LondonCarnival {
     this.root.add(this.float, this.smoke, this.dancers, this.flag);
     this.colours();
     this.masBand();
-    this.part(this.float, this.cube, 0x39454b, 0, 0.97, 0, 2.6, 0.41, 6.55);
-    this.part(this.float, this.cube, 0xe6b047, 0, 1.23, 0, 2.78, 0.13, 6.63);
-    this.part(this.float, this.cube, 0x2e838c, 0, 1.34, -3.72, 2.22, 1.34, 1.57);
-    this.part(this.float, this.cube, 0x9fbac0, 0, 1.79, -4.52, 1.89, 0.68, 0.036);
-    this.part(this.float, this.cube, 0xd9953d, 0, 2.06, -3.72, 2.25, 0.16, 1.7);
-    for (const side of [-1, 1]) {
-      for (const z of [-3.65, 1.52, 2.48])
-        this.part(
-          this.float,
-          this.wheel,
-          0x36373a,
-          side * 1.13,
-          0.47,
-          z,
-          0.41,
-          0.23,
-          0.41,
-        ).rotation.z = Math.PI / 2;
-      for (const z of [-2.95, 2.95])
-        this.part(this.float, this.cube, 0x728078, side * 1.26, 2.28, z, 0.09, 2.03, 0.09);
-      this.part(this.float, this.cube, 0xd6a033, side * 1.26, 3.35, 0, 0.11, 0.15, 6.3);
-    }
-    for (let i = 0; i < 3; i++) {
-      const x = i % 2 === 0 ? -0.66 : 0.66,
-        z = -1.95 + i * 1.87;
-      const skin = [0x78513b, 0xb38059, 0x9b6b51][i]!;
-      this.part(
-        this.float,
-        this.sphere,
-        [0xcb583e, 0x327f87, 0xd8ad43][i]!,
-        x,
-        2.3,
-        z,
-        0.23,
-        0.39,
-        0.16,
-      );
-      this.part(this.float, this.sphere, skin, x, 2.83, z, 0.143, 0.17, 0.135);
-      this.part(this.float, this.sphere, 0x483b33, x, 2.94, z, 0.145, 0.075, 0.13);
-      for (const side of [-1, 1]) {
-        this.part(this.float, this.cube, 0x3e5260, x + side * 0.1, 1.7, z, 0.16, 0.85, 0.17);
-        const g = new Group();
-        g.position.set(x + side * 0.22, 2.47, z - 0.07);
-        this.arms.push(g);
-        this.float.add(g);
-        this.part(g, this.sphere, skin, 0, -0.08, -0.115, 0.066, 0.096, 0.147);
-        this.part(g, this.cube, 0x9b7757, 0, -0.12, -0.33, 0.025, 0.025, 0.32);
-      }
-      this.part(this.float, this.bowl, 0xc4ced0, x, 2.33, z - 0.52, 0.47, 0.21, 0.43);
-      for (const side of [-1, 1])
-        this.part(
-          this.float,
-          this.cube,
-          0x747e80,
-          x + side * 0.39,
-          1.81,
-          z - 0.52,
-          0.034,
-          0.99,
-          0.044,
-        );
-    }
+    this.root.add(this.selector);
+    this.booth();
+    this.lorry();
     for (let i = 0; i < 6; i++) this.smoke.add(new Mesh(this.sphere, this.vapour));
     this.stand(this.smoke, 5630, -6.4);
   }
@@ -488,14 +680,39 @@ export class LondonCarnival {
       this.shown.masStep = this.leftFoot.position.y - this.rightFoot.position.y;
       this.shown.plumeTilt = this.fan.rotation.z;
     }
-    this.float.visible = Math.abs(metres - 3090) < 190;
+    this.selector.visible = Math.abs(metres - 2138.25) < 147;
+    this.shown.selectorCue = null;
+    if (this.selector.visible) {
+      this.cue.rotation.z = 0.301 + 0.791 * Math.sin(time * 2.38);
+      this.shown.selectorCue = this.cue.rotation.z;
+    }
+    const distance = Math.abs(metres - 3090);
+    this.float.visible = distance < 246;
+    this.shown.panStrike = null;
     this.shown.panTravel = null;
     if (this.float.visible) {
-      const d = metres + 11 + 2.8 * Math.sin(time * 0.22);
-      this.stand(this.float, d, 1.5);
+      // Close on the band, ride alongside it, then let it pull away.
+      // Blend the relative speed continuously, including at either edge.
+      const gap = Math.max(0, distance - 32);
+      const separation = 0.78 * (gap - 22 + 22 * Math.exp(-gap / 22));
+      const d = metres + 3.85 + separation + 1.12 * Math.atan(0.016 * time - 0.49);
+      this.stand(this.float, d, 4.3);
       this.shown.panTravel = d;
-      for (const [i, arm] of this.arms.entries())
-        arm.rotation.x = 0.24 * Math.sin(time * 5.9 + i * 1.7);
+      // The deck follows the centre grade. Let each axle travel through the
+      // suspension as the front and rear wheels reach a change in gradient.
+      const pitch = this.float.rotation.x;
+      for (const wheel of this.tyres) {
+        const { x, z } = wheel.position;
+        const road = this.course.pavedPlace(d - z, 4.3 + x, this.p);
+        wheel.position.y =
+          (road.y - this.float.position.y + 0.424 + z * Math.sin(pitch)) / Math.cos(pitch);
+        wheel.rotation.x = -d / 0.426;
+      }
+      for (const [i, arm] of this.arms.entries()) {
+        const phase = time * 7.65 + Math.floor(i / 2) * 1.461 + (i % 2) * Math.PI;
+        arm.pivot.rotation.x = arm.strike - 0.381 * (1 + Math.cos(phase));
+      }
+      this.shown.panStrike = this.arms[0]!.pivot.rotation.x;
     }
     this.smoke.visible = Math.abs(metres - 5630) < 145;
     this.shown.smokeRise = null;
@@ -536,6 +753,8 @@ export class LondonCarnival {
       this.cube,
       this.wheel,
       this.bowl,
+      this.rim,
+      this.drum,
       this.vapour,
       this.cloth,
       this.costume,

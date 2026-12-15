@@ -175,9 +175,99 @@ def grove(k, art):
         onlooker(art,tilted(at,-.62 if side==1 else -2.47),0,0,.079,i,True)
 
 
+
+def sound_system(k, art):
+    """Angle the stacks out from the corner. The lower boxes are folded scoops."""
+    base,h=site(k,2138.25,7.68)
+    angle=-1.04
+    a=tilted(base,angle)
+    timber,amber,ink,black=0xAC6D47,0xFFA623,0x252432,0x110F1A
+    sea,leaf,silver=0x008A74,0x38B974,0xC4CBD0
+
+    def box(x,y,z,w,d,t,c):
+        art.box(a(x,y,z),(w,d,t),h+angle,lin(c))
+
+    def ring(x,y,z,r0,r1,depth,paint,segments=18):
+        # The cabinet faces the approaching rider. Each cone recedes from the rim.
+        lo,hi=lin(paint[0]),lin(paint[1])
+        def point(j,v,r):
+            alpha=j*math.tau/segments
+            return a(x+math.cos(alpha)*r,v,z+math.sin(alpha)*r)
+        for j in range(segments):
+            art.face((point(j,y,r0),point(j+1,y,r0),point(j+1,y+depth,r1),point(j,y+depth,r1)),(lo,lo,hi,hi))
+
+    def horn(x,z,w,t):
+        corners=((-1,-1),(1,-1),(1,1),(-1,1))
+        for j,(s,r) in enumerate(corners):
+            u,v=corners[(j+1)%4]
+            pale,dark=lin(0x87634C if j%2 else 0x624136),lin(0x160F19)
+            art.face((a(x+s*w,-.927,z+r*t),a(x+u*w,-.927,z+v*t),
+                      a(x+u*w*.29,-.691,z+v*t*.37),a(x+s*w*.29,-.691,z+r*t*.37)),
+                     (pale,pale,dark,dark))
+
+    for side in (-1,1):
+        for n in [0,1]:
+            x=side*(1.99+1.38*n)
+            for u in (-.48,.48):
+                box(x+u,-.09,-.075,.146,1.28,.32,ink)
+            # Bands alternate between marine green, exposed birch edges and gold.
+            for z,t,c in [(.216,1.65,sea),(1.88,1.38,leaf),(3.292,.82,amber)]:
+                box(x,0,z,1.36,1.35,t,c)
+                box(x,-.68,z+.045,1.29,.038,t-.091,black)
+                for s in [-1,1]:
+                    box(x+.642*s,-.786,z+.012,.085,.274,t-.03,c)
+                    box(x+.632*s,-.929,z+.012,.038,.026,t-.03,timber)
+                for rise in [z,z+t-.066]:
+                    box(x,-.77,rise,1.342,.33,.061,c)
+                    for s in (-1,1):
+                        box(x+.618*s,-.94,rise,.093,.024,.078,silver)
+            horn(x,.805,.581,.456)
+            for rise in [.43,1.20,1.34]:
+                box(x,-.896,rise,1.17,.129,.052,timber)
+            box(x,-.77,1.461,1.16,.19,.213,ink)
+            for rise,scale in [(2.57,.57),(1.57,.13)]:
+                y=-.939
+                for outer,inner,depth,paint in [(1,.93,.003,(amber,amber)),(.93,.804,-.033,(ink,0x474857)),
+                    (.804,.675,.024,(0x454657,black)),(.675,.294,.16,(0x47505A,0x161722)),
+                    (.294,.024,-.111,(ink,0x777482))]:
+                    ring(x,y,rise,scale*outer,scale*inner,depth*scale,paint)
+                    y+=depth*scale
+            for j in (-1,1):
+                horn(x+j*.292,3.71,.263,.29)
+            for j in (-1,1):
+                box(x+j*.721,-.023,2.56,.041,.25,.113,black)
+            for rise in (.62,1.51,2.16):
+                box(x+side*.713,.02,rise,.043,.391,.067,black)
+            if n==0:
+                box(x,-.118,4.102,1.37,.88,.492,ink)
+                for u in (-.44,0,.44):
+                    ring(x+u,-.718,4.351,.19,.058,.124,(amber,ink),12)
+            # Ratchet strap runs down the outer edge of each cabinet.
+            box(x+side*.541,-.974,.209,.037,.048,3.9,0xF15D3F)
+    box(0,.159,-.084,2.61,2.61,1.25,ink)
+    box(0,-.84,1.158,2.523,.545,.979,sea)
+    box(0,-.83,2.116,2.517,.639,.091,black)
+    for z,c in [(1.243,amber),(1.341,0xE5364D),(1.431,leaf),(2.031,amber)]:
+        box(0,-1.144,z,2.54,.04,.059,c)
+    enamel(art,a,"GROVE",-1.162,1.543,.36,0xFFF7CB)
+    for u in [-1.218,1.218]:
+        for v in [-.99,1.25]:
+            box(u,v,1.14,.078,.078,2.88,silver)
+    for j in range(11):
+        x=(j-5)*.271
+        c=0xEDB52D if j%2 else sea
+        beam(art,a(x,-1.37,3.953),a(x,.181,4.464),.272,.067,lin(c))
+        beam(art,a(x,.181,4.464),a(x,1.64,3.907),.272,.067,lin(c))
+        box(x,-1.359,3.802,.269,.066,.154,c)
+    for i,(d,v) in enumerate([(2131.4,6.45),(2133.4,6.61),(2134.7,5.96),(2132.9,5.49),(2132.31,5.95)]):
+        at,_=site(k,d,v)
+        onlooker(art,tilted(at,1.96+i*.09),0,0,.081,i)
+
+
 def scenery(k):
     art=Painted(k);homes=pictured(k,'GroveTerraces');spectators=pictured(k,'CarnivalPavements');mas=pictured(k,'LondonMas');trees=pictured(k,'PlaneTrees');flags=pictured(k,'CaribbeanFlags');amps=pictured(k,'BassBins')
     grove(k,art)
+    sound_system(k,art)
     cream=lin(0xDDD4C0);stone=lin(0xA29B8D);steel=lin(0x9A9C93);dark=lin(0x353731);black=lin(0x282A28)
     def strip(mesh,vertices,i,count):
         u=i/count;picture(mesh,vertices,((u+.001,0),(u+1/count-.001,0),(u+1/count-.001,1),(u+.001,1)))
@@ -194,13 +284,13 @@ def scenery(k):
             if n%5==0 and not (side==1 and d==82):
                 y=face-side*1.29
                 strip(flags,(a(-1.28,y,3.5),a(1.28,y,3.5),a(1.28,y,4.43),a(-1.28,y,4.43)),n//5%3,3)
-            if n%4==0 and not (side==1 and (76<=d<=110 or 1031<=d<=1050)):
+            if n%4==0 and not (side==1 and (76<=d<=110 or 1031<=d<=1050 or 2125<=d<=2149)):
                 p,_=site(k,d+3,side*11.8);w=k.rng.uniform(3.4,5.05);ht=k.rng.uniform(9.3,13.8)
                 for angle in (.66,2.08):
                     x=w*math.cos(angle);y=w*math.sin(angle)
                     picture(trees,(p(-x,-y,0),p(x,y,0),p(x,y,ht),p(-x,-y,ht)),UV)
         for d in range(-55,6050,4):
-            if abs((d%580)-420)<12 and not 2090<d<2200:continue
+            if (side==1 and 2132<d<2145) or (abs((d%580)-420)<12 and not 2090<d<2200):continue
             a,h=site(k,d,side*7.26);e,_=site(k,d+4,side*7.26)
             for z in (.25,1.12):beam(art,a(0,0,z),e(0,0,z),.048,.065,steel)
             for j in range(5):art.box(a(j*.78,0,.13),(.045,.053,.97),h,steel)
@@ -215,10 +305,10 @@ def scenery(k):
             beam(art,a(0,v,z),a(0,v+1.58,6.1+.018*(v+1.58)**2),.025,.025,dark)
             p=6.1+.018*(v+1.58)**2
             strip(flags,(a(0,v+.12,z-.78),a(0,v+1.48,p-.78),a(0,v+1.48,p),a(0,v+.12,z)),(j+n)%3,3)
-    for n,(d,off) in enumerate(((1057,-4.26),(1067,4.32),(1078,-4.08),(1092,4.04),(2139,4.3),(2172,-4.1),(3125,4.5),(3160,-4.1))):
+    for n,(d,off) in enumerate(((1057,-4.26),(1067,4.32),(1078,-4.08),(1092,4.04),(2148,-4.4),(2172,-4.1),(3125,4.5),(3160,4.1))):
         a,h=site(k,d,off);j=n%3
         strip(mas,(a(-.03,1.24,.08),a(-.03,-1.24,.08),a(-.03,-1.24,3.07),a(-.03,1.24,3.07)),j,3)
-    for d,side in ((155,-1),(2159,1),(3170,-1),(5570,1)):
+    for d,side in ((155,-1),(3170,1),(5570,1)):
         a,h=site(k,d,side*6.3)
         for n in range(3):
             for j in range(3 if n==1 else 2):
