@@ -1430,14 +1430,20 @@ Keep the existing championship parade, New York morning light, street banners, m
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Bowling Green, 0.08 km | Real 07, 08, 10 and 13–14 and games 01 and 05 | The bull has a lowered head, curved horns, a humped shoulder and bronze highlights against the park fence. |
-| Float, 1.42 km | Real 01–04 and games 02 and 03 | Rails and team figures ride above the flatbed. Orange and blue fans crowd the blue barriers. Paper tumbles past open windows and accumulates on the road. |
+| Bowling Green, 0.08 km | Real 07–08, 10, 13–14, the plaza and Cunard photographs, games 01 and 05 | A bronze bull lowers its head on the cobblestone apron. A city flag ripples by the park fence. Rows of arched windows face the curved corner across Broadway. |
+| Float, 1.42 km | Real 01–04, the parade photographs and games 02 and 03 | A white-cab truck tows a skirted flatbed. A basketball rises above its railings. The wheels turn beneath a deck of celebrating passengers while paper falls from office windows. |
 | Trinity Church, 2.65 km | Real 05, 09 and 15 and games 01–02 | The narrow Gothic spire, churchyard fence and trees break the wall of commercial buildings. |
 | Open bus, 3.88 km | Real 01–06 and 12 and games 03 and 04 | A moving double-decker has an open roof, visible passenger rail and two rows of windows. The lower Broadway street name and signals hang above its lane. |
 | St. Paul’s Chapel, 5.27 km | Real 05, 07, 12 and 15 and games 04 and 05 | A columned porch and pale steeple are seen at the churchyard. Bronze route plaques occupy the granite pavement. Tower shadows leave distinct sunlit bands. |
 | City Hall, 6.69 km | Real 05, 11–12 and 15 and games 01 and 05 | Terra-cotta setbacks and the green copper crown stay at the far end of Broadway and approach the rider. |
 
 Real 01–04 show the US women’s national soccer team parade and supply proportions of floats, fan barriers and viewing distance. Real 06 shows a transit bus and supplies vehicle scale. All Knicks colours and designs come from original game assets. Feedback #900 requires continuous float, crowd and ticker motion. Keep wrapped objects outside the visible interval, fade a paper fragment at each end and use the ride clock for pause and reduced motion. Use bounded buffers and release all native course textures and batches.
+
+Bowling Green and the floats
+
+A lowered bronze head, broad shoulders and outward-curving horns distinguish the bull. Show the hoof shadows against the lighter courses of stone. Curve the limestone frontage opposite the arched arcade and keep the opening clear of the repeated canyon blocks. Keep the striped flag attached at its hoist as each section bends in the wind.
+
+On the floats, the axle positions follow the cab and trailer. Integrate wheel angle from the same 2.2 m/s travel as the vehicle positions. The passengers and livery are original designs. Tie the balloons to the deck and use the road slope under both axles. Keep confetti close to the older windows and scatter settled paper near each kerb.
 
 ## Kona Ironman (#2149)
 

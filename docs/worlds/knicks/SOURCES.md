@@ -25,3 +25,12 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [Explained MyWhoosh LIVE and VOD Workouts](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2025/02/Explained-MyWhoosh-LIVE-and-VOD-Workouts-1.jpg) (g0610) | © MyWhoosh |
 | game-04.jpg | Zwift: [“Glasgow Reverse” Route Details (Scotland)](https://zwiftinsider.com/route/glasgow-reverse/) (g0054) | © Zwift |
 | game-05.jpg | Zwift: [“LaGuardia After Party” Route Details (New York)](https://zwiftinsider.com/route/laguardia-after-party/) (g0082) | © Zwift |
+
+## Parade morning at Bowling Green and on Broadway
+
+For this update I spent 20 minutes and 19 seconds searching for reference photographs and checking the six views against their surroundings. The buildings, visitors, vehicles and movement are original game scenery. These links are for comparison. No new photographs ship with the course.
+
+- The [city’s survey of the bull plaza, pages 6–8](https://www.nyc.gov/assets/designcommission/downloads/pdf/6-15-2020-pres-DOT-c-Charging-Bull-relocation.pdf#page=6) shows the lowered head against stone courses and the railings behind. Later pages describe possible sites. [Bowling Green’s fence](https://s-media.nyc.gov/agencies/lpc/lp/0548.pdf) gave the rhythm of uprights on a stone footing.
+- Two opposite street walls distinguish the north end of the park. The [Cunard Building](https://s-media.nyc.gov/agencies/lpc/lp/1928.pdf#page=4) has a row of deep arches. [26 Broadway](https://s-media.nyc.gov/agencies/lpc/lp/1930.pdf#page=4) turns the corner with the street. Both are compressed here to keep the plaza visible in the chase camera.
+- The [amNewYork photo sequence](https://www.amny.com/news/knicks-ticker-tape-parade-pictures/) and [the Downtown Alliance gallery](https://downtownny.com/news/photos-knicks-ticker-tape-parade/) distinguish the mostly white paper above the offices from the orange and blue clothing at the kerb. Earlier parade photos 01–04 show the cab, deck and rails from street level.
+- [Modern commemorative ticker tape](https://downtownny.com/news/adny-30-ticker-tape/) mixes short slips and longer strips. The [flutter and tumble diagrams](https://dragonfly.tam.cornell.edu/publications/2004_PRL_Pesavento_Wang.pdf#page=1) informed the different paper motions.

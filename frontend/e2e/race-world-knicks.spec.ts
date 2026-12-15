@@ -1,5 +1,5 @@
 // L2-2148. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { knicksCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 import type { Page } from '@playwright/test';
@@ -65,3 +65,11 @@ test('the Broadway championship float advances continuously at parade pace', asy
   const to = (await worldRide.broadwayFloat())!;
   expect(to.station - from.station).toBeCloseTo((to.seconds - from.seconds) * 2.2, 3);
 });
+
+test(
+  'Parade moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(knicksCourseMap, [
+    ['Bowling Green flag', 80, 'bowlingGreenFlag'],
+    ['tractor wheel', 1420, 'floatWheelAngle'],
+  ]),
+);

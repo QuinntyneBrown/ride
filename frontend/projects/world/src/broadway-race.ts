@@ -1,3 +1,4 @@
+import { StreetFlag } from './broadway-fleet';
 import { roadView } from './road-view';
 import {
   DoubleSide,
@@ -16,18 +17,22 @@ import { KnicksStreet } from './world-knicks';
 
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const courtyard = (station: number) =>
-  Math.abs(station - 125) < 52 || Math.abs(station - 2720) < 75 || Math.abs(station - 5340) < 85;
+  Math.abs(station - 98) < 61 || Math.abs(station - 2720) < 75 || Math.abs(station - 5340) < 85;
 
+// Each approach eases onto a constant bearing and back. A moving vehicle
+// can pass the camera without pulling the view around behind the rider.
 const BROADWAY_VIEWS = [
-  { station: 80, window: 95, target: 125, lateral: -8.1, rise: 0.2 },
-  { station: 2650, window: 95, target: 2720, lateral: -22, rise: 4.8 },
-  { station: 3880, window: 70, target: 3923, lateral: -4.4, rise: 1.4 },
-  { station: 5270, window: 95, target: 5340, lateral: 22, rise: 4.8 },
-  { station: 6690, window: 155, target: 7150, lateral: 0, rise: 3.8 },
+  { station: 80, before: 48, after: 23, lateral: -7.4, lift: 0.5, rise: 1.8, distance: 5.56 },
+  { station: 1420, before: 39, after: 31, lateral: 2.2, lift: 0.24, rise: 1.67, distance: 5.4 },
+  { station: 2650, before: 64, after: 52, lateral: -4.7, lift: 0.1, rise: 3.8, distance: 6.76 },
+  { station: 3880, before: 54, after: 32, lateral: -2.85, lift: 0.28, rise: 1.97, distance: 5.43 },
+  { station: 5270, before: 66, after: 50, lateral: 4.96, lift: 0.29, rise: 3.64, distance: 6.65 },
+  { station: 6690, before: 108, after: 70, lateral: 0, lift: 0.39, rise: 4.18, distance: 7.37 },
 ];
 
 export class BroadwayRace {
   readonly root = new Group();
+  private readonly cityFlag = new StreetFlag();
   readonly bus = new BroadwayBus();
   private readonly fans = new MeshBasicMaterial({
     side: DoubleSide,
@@ -51,6 +56,8 @@ export class BroadwayRace {
     tickerHeight: null as number | null,
     paradeBusStation: null as number | null,
     paradeTime: 0,
+    floatWheelAngle: null as number | null,
+    bowlingGreenFlag: null as number | null,
   };
   static async load(course: Course) {
     const race = new BroadwayRace(course);
@@ -88,7 +95,7 @@ export class BroadwayRace {
     this.course.place(this.metres + ahead, 0, this.sample).y - this.origin.y;
   private constructor(private readonly course: Course) {
     this.street.build(course.file.roadHalfWidth, this.points.length);
-    this.root.add(this.street.group, this.bus.root);
+    this.root.add(this.street.group, this.bus.root, this.cityFlag.mesh);
     this.street.group.traverse((object) => {
       const mesh = object as InstancedMesh;
       if (mesh.isInstancedMesh) this.owned.add(mesh);
@@ -101,6 +108,13 @@ export class BroadwayRace {
     this.root.position.set(origin.x, origin.y, origin.z);
     this.root.rotation.y = origin.heading;
     for (const p of this.points) p.height = this.heightAt(p.metres);
+    const flag = this.cityFlag.mesh;
+    flag.visible = metres < 133;
+    this.drawn.bowlingGreenFlag = null;
+    if (flag.visible) {
+      flag.position.set(-12.5, this.heightAt(98.4 - metres) + 5.75, metres - 98.4);
+      this.drawn.bowlingGreenFlag = this.cityFlag.wave(time);
+    }
     this.street.lay(this.points, metres);
     this.street.setTime(time);
     this.street.place(metres, this.heightAt, 7150 - metres, courtyard);
@@ -117,26 +131,30 @@ export class BroadwayRace {
     return this.drawn;
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const landmark = BROADWAY_VIEWS.find(
-      ({ station, window }) => Math.abs(metres - station) < window,
-    );
-    if (!landmark) return;
-    const share = Math.min(1, (1 - Math.abs(metres - landmark.station) / landmark.window) * 1.5);
     const at = this.course.place(metres, 0, this.origin);
-    const goal = this.course.place(landmark.target, landmark.lateral, this.sample);
-    roadView(
-      camera,
-      ahead,
-      at,
-      goal.x,
-      goal.z,
-      share,
-      0,
-      landmark.rise,
-      5.5 + 0.55 * landmark.rise,
-    );
+    for (const view of BROADWAY_VIEWS) {
+      const delta = metres - view.station;
+      const t = 1 - Math.abs(delta) / (delta < 0 ? view.before : view.after);
+      if (t <= 0) continue;
+      const share = t * t * (3 - 2 * t);
+      const target = this.course.place(metres + 14, view.lateral, this.sample);
+      const grade = Math.tan(at.pitch);
+      roadView(
+        camera,
+        ahead,
+        at,
+        target.x,
+        target.z,
+        share,
+        view.lift - view.distance * grade,
+        view.rise + 14 * grade,
+        view.distance,
+      );
+      break;
+    }
   }
   dispose() {
+    this.cityFlag.dispose();
     for (const item of this.owned) item.dispose();
     this.owned.clear();
     this.bus.dispose();
