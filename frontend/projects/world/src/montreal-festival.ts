@@ -6,6 +6,7 @@ import {
   Group,
   InstancedMesh,
   Matrix4,
+  Mesh,
   SphereGeometry,
   Quaternion,
   Color,
@@ -26,8 +27,8 @@ const stops = [
   [1760, -43, 1.27, 1.12, 6.2],
   [3310, -46, 1.28, 2.62, 6.98],
   [4890, -3, 0.44, 2.72, 6.35],
-  [6770, 25, 0.37, 1.48, 5.77],
-  [9120, 57, 0.36, 1.68, 5.99],
+  [6770, 24, 0.54, 1.39, 5.75],
+  [9120, 59, 0.91, 1.86, 6.52],
 ] as const;
 
 // Only the nearby band is drawn. Keep each instrument's fixed parts at the
@@ -478,6 +479,82 @@ class Strand {
   }
 }
 
+// The dishes rest on the truck's projecting shelf. Let a wisp spread and
+// curl as it rises, then pinch it away before the edge of the striped roof.
+class Counter {
+  readonly steam = new InstancedMesh(
+    new SphereGeometry(1, 9, 6),
+    new MeshBasicMaterial({
+      color: 0xfff1df,
+      opacity: 0.083,
+      transparent: true,
+      depthWrite: false,
+    }),
+    51,
+  );
+  private readonly transform = new Matrix4();
+  constructor(course: Course) {
+    const truck = course.place(6780, -10.66);
+    this.steam.position.set(truck.x, truck.y, truck.z);
+    this.steam.rotation.y = truck.heading + Math.PI / 2 - 0.485;
+    this.steam.frustumCulled = false;
+  }
+  update(metres: number, time: number) {
+    this.steam.visible = Math.abs(metres - 6780) < 90;
+    if (!this.steam.visible) return null;
+    let rise = 0;
+    for (let i = 0; i < this.steam.count; i++) {
+      const dish = Math.floor(i / 17);
+      const progress = (i / 17 + dish * 0.712 + time * 0.53) % 1;
+      const puff = Math.sin(progress * Math.PI);
+      const r = (0.042 + 0.114 * progress) * puff;
+      const angle = progress * (11.43 - dish) + time * (1.41 + dish * 0.097) + dish * 1.867;
+      const x = -0.782 + dish * 0.58 + 0.11 * puff * Math.sin(angle) - 0.163 * progress;
+      const y = (0.763 + dish * 0.071) * progress;
+      if (i === 0) rise = y;
+      this.steam.setMatrixAt(
+        i,
+        this.transform
+          .makeScale(r, 1.36 * r, r)
+          .setPosition(x, 1.508 + y, 1.594 + 0.093 * puff * Math.cos(angle)),
+      );
+    }
+    this.steam.instanceMatrix.needsUpdate = true;
+    return rise;
+  }
+  dispose() {
+    this.steam.geometry.dispose();
+    this.steam.material.dispose();
+    this.steam.dispose();
+  }
+}
+
+class GateClock {
+  readonly tower = new Group();
+  private readonly hand = new Mesh(
+    new CylinderGeometry(0.043, 0.078, 0.967, 7).translate(0, 0.339, 0),
+    new MeshBasicMaterial({ color: 0xd71726 }),
+  );
+  constructor(course: Course) {
+    // Local depth is reversed from the Roddick gate frame in the bake.
+    const site = course.place(9132, -18);
+    this.tower.position.set(site.x, site.y, site.z);
+    this.tower.rotation.y = site.heading + Math.PI / 2 - 0.49;
+    this.hand.position.set(-8.03, 7.226, -6.734);
+    this.tower.add(this.hand);
+  }
+  update(metres: number, time: number) {
+    this.tower.visible = Math.abs(metres - 9132) < 138;
+    if (!this.tower.visible) return null;
+    this.hand.rotation.z = (-time * Math.PI) / 30;
+    return this.hand.rotation.z;
+  }
+  dispose() {
+    this.hand.geometry.dispose();
+    this.hand.material.dispose();
+  }
+}
+
 export class MontrealFestival {
   readonly root = new Group();
   private readonly p = point();
@@ -501,6 +578,8 @@ export class MontrealFestival {
     SummerTrees: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.44 }),
     FestivalAsphalt: new MeshBasicNodeMaterial({ side: DoubleSide }),
   };
+  private readonly counter: Counter;
+  private readonly clock: GateClock;
   private readonly fountain = new Fountain();
   private readonly strand = new Strand();
   private readonly transform = new Matrix4();
@@ -512,6 +591,8 @@ export class MontrealFestival {
     jetHeight: null as number | null,
     blastHeight: null as number | null,
     strandAngle: null as number | null,
+    steamRise: null as number | null,
+    clockAngle: null as number | null,
   };
   static async load(course: Course) {
     const result = await Promise.allSettled(
@@ -573,14 +654,18 @@ export class MontrealFestival {
     this.strand.root.position.set(cable.x, cable.y + 5.46, cable.z);
     this.strand.root.rotation.order = 'YXZ';
     this.strand.root.rotation.y = cable.heading;
-    this.root.add(this.fountain.root, this.strand.root);
+    this.counter = new Counter(course);
+    this.clock = new GateClock(course);
+    this.root.add(this.fountain.root, this.strand.root, this.counter.steam, this.clock.tower);
   }
   update(metres: number, time: number) {
     this.late.value = metres / 9695;
+    this.shown.steamRise = this.counter.update(metres, time);
+    this.shown.clockAngle = this.clock.update(metres, time);
     this.duo.root.visible = Math.abs(metres - 85) < 150;
     this.shown.slideStroke = this.duo.root.visible ? playSlide(this.duo, time) : null;
     const main = metres < 4000;
-    const station = main ? 1776 : 6832;
+    const station = main ? 1776 : 6816;
     const onStage = Math.abs(metres - station) < 200;
     const band = this.band.root;
     const audience = this.audience.root;
@@ -590,7 +675,7 @@ export class MontrealFestival {
     if (onStage) {
       // Axes and elevations match the baked aprons in tools/blender/montreal.py.
       const stage = this.course.place(station, main ? 22 : 18.4, this.p);
-      const angle = stage.heading + (main ? Math.PI / 2 - 2.46 : -Math.PI / 2);
+      const angle = stage.heading + Math.PI / 2 - (main ? 2.46 : 2.373);
       band.position.set(stage.x, stage.y + (main ? 1.74 : 1.4), stage.z);
       band.rotation.y = angle;
       band.scale.setScalar(main ? 1.55 : 1.17);
@@ -667,6 +752,8 @@ export class MontrealFestival {
 
     this.fountain.dispose();
     this.strand.dispose();
+    this.counter.dispose();
+    this.clock.dispose();
     for (const item of [...Object.values(this.materials), ...this.images]) item.dispose();
   }
 }

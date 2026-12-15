@@ -193,7 +193,6 @@ def frontages(k, art, light, front):
                 and not (s < 0 and (1740 < d < 1840 or 3264 < d < 3381))
             ):
                 building(d + 13, s * k.rng.uniform(36, 56), k.rng.uniform(20, 31), k.rng.uniform(24, 55), 1)
-    return building
 
 
 def planter(art, a, x, y):
@@ -843,6 +842,705 @@ def village(k, art, light, posters, trees):
                 globe(light, (cx, cy, cz), radius, tint, 5)
 
 
+def poutine_truck(k, art, light):
+    """Hot counter on a two-axle van with a folding hatch."""
+    a, h = frame(k, 6780, 10.66, -0.485)
+    cherry = lin(0xBD3F44)
+    yellow = lin(0xFDC956)
+    shadow = lin(0x3C2641)
+    wine = lin(0x702038)
+    glass = lin(0x6594B0)
+    tire = lin(0x21202A)
+    # Wide, cool shade under the body, with tighter dark patches beneath the tyres.
+    panel(
+        art,
+        [
+            a(x, y, 0.032)
+            for x, y in [(-3.478, -1.443), (2.75, -1.468), (3.51, -0.968), (3.27, 1.41), (-3.184, 1.34)]
+        ],
+        lin(0x595361),
+    )
+    for x in (-2.27, 2.13):
+        for y in (-1.07, 1.07):
+            panel(
+                art,
+                [
+                    a(x + 0.625 * math.cos(i * math.tau / 9), y + 0.437 * math.sin(i * math.tau / 9), 0.048)
+                    for i in range(9)
+                ],
+                lin(0x423F53),
+            )
+    # Chassis and two pairs of tyres with hub caps.
+    art.box(a(0, 0, 0.39), (6.12, 1.85, 0.21), h, INK)
+    for x in (-2.27, 2.13):
+        for s in (-1, 1):
+            y = 1.07 * s
+            for i in range(16):
+                t, u = math.tau * i / 16, math.tau * (i + 1) / 16
+                panel(
+                    art,
+                    [
+                        a(x + 0.46 * math.cos(angle), y + s * v, 0.508 + 0.46 * math.sin(angle))
+                        for angle, v in [(t, -0.22), (t, 0.22), (u, 0.22), (u, -0.22)]
+                    ],
+                    tire,
+                )
+            disk(art, a, x, y + s * 0.22, 0.508, 0.46, tire, 16)
+            disk(art, a, x, y + s * 0.229, 0.508, 0.326, STEEL, 16)
+            disk(art, a, x, y + s * 0.246, 0.508, 0.236, CREAM)
+            disk(art, a, x, y + s * 0.263, 0.508, 0.119, cherry)
+    # Tapered cab, inset panoramic windscreen, headlights and mirrors.
+    art.box(a(-2.44, 0, 0.598), (1.93, 2.32, 0.736), h, SCARLET)
+    art.box(a(-2.23, 0, 1.22), (1.34, 2.28, 1.07), h, cherry)
+    art.box(a(-2.21, 0, 2.24), (1.83, 2.48, 0.143), h, CREAM)
+    panel(
+        art,
+        [a(-3.31, -1.109, 1.31), a(-3.31, 1.109, 1.31), a(-3.09, 1.109, 2.24), a(-3.09, -1.109, 2.24)],
+        glass,
+    )
+    for s in (-1, 1):
+        panel(
+            art,
+            [a(x, 1.17 * s, z) for x, z in [(-3.21, 1.33), (-1.81, 1.33), (-1.81, 2.16), (-3.02, 2.16)]],
+            glass,
+        )
+        beam(art, a(-3.31, 1.11 * s, 1.31), a(-3.09, 1.11 * s, 2.24), 0.11, 0.095, CREAM)
+        beam(art, a(-3.19, 1.14 * s, 1.46), a(-3.22, 1.42 * s, 1.59), 0.04, 0.04, STEEL)
+        art.box(a(-3.22, 1.43 * s, 1.55), (0.146, 0.172, 0.296), h, INK)
+        light.box(a(-3.425, 0.88 * s, 0.84), (0.081, 0.409, 0.218), h, LIGHT)
+        art.box(a(-1.91, 1.176 * s, 1.15), (0.177, 0.05, 0.037), h, CREAM)
+    art.box(a(-3.405, 0, 0.514), (0.21, 2.42, 0.14), h, STEEL)
+    for j in range(5):
+        art.box(a(-3.422, 0, 0.74 + 0.09 * j), (0.06, 1.17, 0.066), h, INK)
+    # The shelf projects from a deep opening into the van.
+    art.box(a(0.93, 0, 0.58), (4.77, 2.42, 0.64), h, cherry)
+    art.box(a(0.93, 0.74, 1.22), (4.77, 0.91, 1.62), h, wine)
+    art.box(a(0.93, 0, 2.79), (4.91, 2.57, 0.38), h, cherry)
+    light.box(a(0.9, 0.23, 1.45), (4.22, 0.113, 1.101), h, lin(0x823633))
+    for j in range(6):
+        art.box(a(-1.11 + j * 0.801, 0.086, 1.272), (0.036, 0.061, 1.44), h, CREAM)
+    for z in (1.611, 2.394):
+        art.box(a(0.897, 0.024, z), (4.14, 0.18, 0.049), h, CREAM)
+    for x in (-1.344, 3.194):
+        art.box(a(x, 0, 1.22), (0.22, 2.42, 1.63), h, SCARLET)
+    art.box(a(0.9, -0.12, 3.15), (4.99, 2.54, 0.12), h, CREAM)
+    art.box(a(0.83, -1.31, 1.185), (4.16, 1.05, 0.127), h, CREAM)
+    art.box(a(0.83, -1.84, 1.217), (4.11, 0.022, 0.063), h, yellow)
+    art.box(a(0.91, -1.12, 3.192), (4.64, 0.22, 1.14), h, wine)
+    sign(light, a, h, 0.91, -1.257, 3.426, "POUTINE", 0.616, 4.095)
+    for j in range(17):
+        for z in (3.284, 4.235):
+            globe(light, a(-1.252 + 0.27 * j, -1.266, z), 0.055, LIGHT)
+    for j in range(15):
+        tint = CREAM if j % 2 else SCARLET
+        x = -1.601 + j * 0.337
+        panel(
+            light,
+            [
+                a(x + u, y, z)
+                for u, y, z in [
+                    (0, -1.21, 3.17),
+                    (0.337, -1.21, 3.17),
+                    (0.337, -2.222, 2.775),
+                    (0, -2.222, 2.775),
+                ]
+            ],
+            tint,
+        )
+        panel(
+            light,
+            [
+                a(x + u, -2.222, z)
+                for u, z in [(0, 2.775), (0.337, 2.775), (0.337, 2.614), (0.168, 2.561), (0, 2.64)]
+            ],
+            tint,
+        )
+        globe(light, a(x + 0.168, -2.215, 2.558), 0.048, GOLD)
+    for x in (-1.375, 3.19):
+        beam(art, a(x, -1.126, 2.273), a(x, -2.219, 2.757), 0.044, 0.044, STEEL)
+    # Chalk menu and a vendor looking over the food.
+    art.box(a(2.51, -0.85, 1.315), (0.971, 0.157, 1.37), h, INK)
+    for i, label in enumerate(("FRITES", "SODA", "CAFE")):
+        sign(light, a, h, 2.51, -0.949, 2.354 - 0.379 * i, label, 0.164, 0.81)
+    skin = lin(0xB06346)
+    art.tube(a(1.412, -0.638, 1.18), 0.209, 0.28, 0.759, LIGHT, CREAM, 8, CREAM)
+    globe(art, a(1.412, -0.638, 2.09), 0.227, skin, 9)
+    art.tube(a(1.412, -0.638, 2.201), 0.21, 0.192, 0.156, SCARLET, cherry, 8, SCARLET)
+    art.box(a(1.412, -0.84, 2.195), (0.36, 0.281, 0.045), h, cherry)
+    for s in (-1, 1):
+        disk(art, a, 1.412 + s * 0.082, -0.849, 2.119, 0.02, INK, 7)
+        beam(art, a(1.412 + s * 0.219, -0.672, 1.83), a(1.412 + s * 0.338, -1.13, 1.37), 0.117, 0.082, skin)
+    for j in range(3):
+        x = -0.782 + 0.58 * j
+        art.tube(a(x, -1.594, 1.312), 0.146, 0.233, 0.109, CREAM, LIGHT, 10, shadow)
+        for i in range(14):
+            u = 0.057 * (i % 5 - 2)
+            v = 0.067 * (i // 5 - 1)
+            beam(
+                art,
+                a(x + u - 0.072, -1.61 + v, 1.43),
+                a(x + u + 0.078, -1.61 + v + 0.019, 1.464 + 0.023 * (i % 2)),
+                0.032,
+                0.031,
+                yellow if i % 4 else GOLD,
+            )
+        for i in range(5):
+            globe(art, a(x - 0.11 + 0.062 * i, -1.58 + 0.058 * math.sin(2.3 * i), 1.497), 0.039, LIGHT)
+    for i, c in enumerate([SCARLET, yellow, CREAM]):
+        x = 0.788 + i * 0.161
+        art.tube(a(x, -1.472, 1.312), 0.075, 0.064, 0.238, c, c, 8, c)
+        art.tube(a(x, -1.472, 1.55), 0.045, 0.012, 0.086, LIGHT, CREAM, 7, CREAM)
+
+
+def summer_terrasse(k, art, light, posters, trees):
+    poutine_truck(k, art, light)
+    for j in range(6):
+        a, h = frame(k, 6782 + j * 0.625, 8.07 + 0.197 * math.sin(j * 1.24), -0.986)
+        listener(art, a, h, 0, 0, 0.031, j + 4)
+    for d, n, c in [(6770, 2, lin(0xAC2641)), (6799, 3, lin(0x1D6C73)), (6812, 3, SCARLET)]:
+        a, h = site(k, d, 9.12)
+        for j in range(19):
+            art.box(
+                a(0, -1.59 + 0.177 * j, 0.025),
+                (3.04 * n, 0.167, 0.135),
+                h,
+                lin([0x955435, 0xAC6946, 0xA35E40][j % 3]),
+            )
+
+        def deck(x, y, z=0, place=a):
+            return place(x, y, 0.16 + z)
+
+        tables(art, deck, h, n, c)
+        for s in (-1, 1):
+            planter(art, a, s * (n * 1.58 + 0.26), 0.18)
+            art.box(deck(s * 1.47 * n, 1.47), (0.118, 0.118, 3.19), h, INK)
+        previous = None
+        for j in range(-8, 9):
+            x = 1.47 * n * j / 8
+            z = 2.767 + 0.42 * (j / 8) ** 2
+            p = deck(x, 1.47, z)
+            if previous:
+                beam(art, previous, p, 0.02, 0.02, INK)
+            previous = p
+            globe(light, deck(x, 1.47, z - 0.074), 0.086, GOLD if j % 2 else LIGHT)
+        for j in range(n + 2):
+            listener(art, deck, h, (j - (n + 1) * 0.5) * 1.279, 1.271, 0, j + n * 5)
+    # A compact cutaway station entrance punctuates the gap between counters.
+    a, h = frame(k, 6791, 11.024, -0.412)
+    glass = lin(0x547E99)
+    art.box(a(0, 1.312), (6.31, 2.6, 3.46), h, glass)
+    for j in range(6):
+        art.box(a(-3 + j * 1.2, -0.106), (0.112, 0.179, 3.51), h, CREAM)
+        if j < 5:
+            panel(
+                art,
+                [
+                    a(-2.918 + j * 1.2 + x, -0.131, z)
+                    for x, z in [(0, 1.9), (1.041, 2.51), (1.041, 3.01), (0, 2.4)]
+                ],
+                lin(0x80ACC3),
+            )
+    art.box(a(0, 1.12, 3.456), (6.85, 3.58, 0.38), h, LIGHT)
+    art.box(a(1.755, -0.427, 3.83), (1.445, 0.35, 1.738), h, lin(0x12649D))
+    tile(
+        posters,
+        (a(1.095, -0.614, 3.95), a(2.415, -0.614, 3.95), a(2.415, -0.614, 5.406), a(1.095, -0.614, 5.406)),
+        2,
+    )
+    for j in (0, 1, 2):
+        x = 0.12 + 1.18 * j
+        art.box(a(x, -0.156, 1.386), (0.068, 0.147, 0.256), h, INK)
+    # Fit a short run of seats under the street trees before the music tents.
+    for d in (6774, 6787, 6801):
+        b, heading = frame(k, d, -10.44, -2.859)
+        woodbench(art, b, heading, 0, 0.381)
+        for x in (-2.42, 2.42):
+            planter(art, b, x, 0)
+    for d in (6762, 6805, 6823):
+        a, h = site(k, d, 10.95)
+        for dx, dy in ((3, 2), (-2, 3)):
+            picture(trees, (a(-dx, -dy, 0.103), a(dx, dy, 0.103), a(dx, dy, 7.62), a(-dx, -dy, 7.62)), UV)
+
+
+def club_stage(k, art, light, posters):
+    """An intimate second set, diagonally opposite the terrace."""
+    a, h = frame(k, 6816, -18.4, -2.373)
+    art.box(a(0, 2.6), (14.7, 6.56, 1.4), h, INK)
+    art.box(a(0, 2.4, 7.95), (15.8, 7.62, 0.476), h, SLATE)
+    art.box(a(0, 5.66, 1.335), (14.497, 0.473, 6.68), h, lin(0x562053))
+    for x in (-6.93, 6.93):
+        for y in (0, 5.37):
+            truss(art, a, x, y, 7.97)
+        for j in range(5):
+            art.box(a(x, -0.379 - j * 0.1, 6.737 - 0.505 * j), (1.18, 0.713, 0.472), h, INK)
+        left = x - 0.995
+        tile(
+            posters,
+            [a(left + u, -1.283, z) for u, z in [(0, 1.411), (1.99, 1.411), (1.99, 3.974), (0, 3.974)]],
+            3,
+        )
+        for z in (4.2, 4.94, 5.66):
+            beam(light, a(x * 0.745, 5.23, z), a(x * 0.234, 5.23, z + 1.124), 0.143, 0.096, GOLD)
+    for i in range(-8, 9):
+        x = 0.757 * i
+        art.box(a(x, -0.633, 7.313), (0.51, 0.67, 0.661), h, INK)
+        disk(light, a, x, -0.974, 7.61, 0.198, PURPLE if i % 2 else GOLD)
+        light.box(a(x, -0.724, 0.447), (0.653, 0.083, 0.187 + (0.473 * math.cos(i)) ** 2), h, SKY)
+    sign(light, a, h, 0, 5.279, 5.586, "JAZZ", 1.221, 4.247)
+    for j in range(22):
+        listener(art, a, h, 0.712 * j - 7.37, -3.63 + 0.231 * math.cos(j * 3.41), 0.028, j)
+    for i in (-1, 1):
+        for j in range(9):
+            x = i * (2.081 + j * 0.623)
+            listener(art, a, h, x, -5.094 + 0.26 * math.cos(i * 3 + j), 0.044, j * 3 + i + 12)
+    for i in range(10):
+        listener(art, a, h, 0.686 * i - 3.38, -2.524, 0.047, i * 3 + 4)
+    for j in range(-11, 12):
+        art.box(a(0.683 * j, -6.81), (0.064, 0.064, 1.091), h, STEEL)
+    for z in (0.456, 1.034):
+        art.box(a(0, -6.81, z), (15.04, 0.082, 0.091), h, INK)
+
+
+STONE = lin(0xCFB9A0)
+ASHLAR = lin(0xA8938B)
+VERDIGRIS = lin(0x49918A)
+LIMESTONE = lin(0xEADAAD)
+
+
+def roddick(art, light, a, h):
+    """Paired curved colonnades flank the walk. Only the west gate has a clock."""
+    for side in (-1, 1):
+        # The bases curl out toward the street.
+        prev = None
+        for j in range(6):
+            angle = 0.277 * j
+            x = side * (3.64 + 8.38 * math.sin(angle))
+            y = 1.34 + 8.38 * math.cos(angle)
+            if prev:
+                for z, w, thick, c in [
+                    (0.12, 0.95, 0.32, ASHLAR),
+                    (0.48, 0.72, 0.33, STONE),
+                    (4.589, 0.71, 0.555, STONE),
+                    (5.13, 0.97, 0.182, LIMESTONE),
+                ]:
+                    beam(art, a(*prev, z), a(x, y, z), w, thick, c)
+            if side > 0 or j != 2:
+                for z, w, t, c in [
+                    (0.03, 1.04, 0.55, ASHLAR),
+                    (0.56, 0.84, 0.34, STONE),
+                    (0.899, 0.785, 0.173, LIMESTONE),
+                    (4.07, 0.795, 0.259, CREAM),
+                ]:
+                    art.box(a(x, y, z), (w, w, t), h - side * angle, c)
+                art.tube(a(x, y, 1.05), 0.333, 0.276, 3.04, ASHLAR, LIMESTONE, 12, LIMESTONE)
+                art.tube(a(x, y, 3.897), 0.315, 0.398, 0.185, STONE, CREAM, 12, CREAM)
+            prev = x, y
+        # Bronze gate panels are open, parallel to the path.
+        x = 3.704 * side
+        for i in range(11):
+            y = 9.91 + 0.246 * i
+            z = 2.673 + 0.33 * math.cos(0.627 * i)
+            art.tube(a(x, y), 0.032, 0.032, z, INK, SLATE, 5)
+            art.tube(a(x, y, z), 0.074, 0.007, 0.23, STEEL, LIGHT, 6, LIGHT)
+        for z in (0.371, 2.19):
+            art.box(a(x, 11.17, z), (0.079, 2.631, 0.086), h, INK)
+    # Square belfry. The slight recess keeps the moving hand in front of the dial.
+    x, y = -8.03, 8.44
+    for z, w, t, c in [
+        (0, 3.622, 0.602, ASHLAR),
+        (0.6, 3.22, 0.36, STONE),
+        (0.96, 2.785, 4.463, STONE),
+        (5.38, 3.136, 0.241, CREAM),
+        (5.615, 2.768, 3.114, STONE),
+        (8.718, 3.023, 0.191, CREAM),
+        (8.905, 3.402, 0.209, ASHLAR),
+        (9.11, 2.73, 0.31, STONE),
+    ]:
+        art.box(a(x, y, z), (w, w, t), h, c)
+    for i in (-1, 1):
+        for j in (-1, 1):
+            art.box(a(x + 1.212 * i, y + 1.212 * j, 1.03), (0.49, 0.49, 4.35), h, CREAM)
+            art.box(a(x + 1.151 * i, y + 1.151 * j, 9.4), (0.41, 0.41, 0.352), h, CREAM)
+            globe(art, a(x + 1.151 * i, y + 1.151 * j, 9.92), 0.208, LIMESTONE)
+    # Keep solid masonry in the piers. The rounded dark panels echo the arched openings.
+    for side in range(4):
+        dx = round(math.cos(side * math.pi * 0.5))
+        dy = round(math.sin(side * math.pi * 0.5))
+
+        def face(u, v, z, dx=dx, dy=dy):
+            return a(x + u * dx - v * dy, y + v * dx + u * dy, z)
+
+        disk(art, face, 0, -1.432, 3.443, 0.846, SLATE, 16)
+        panel(
+            art,
+            [face(i, -1.436, z) for i, z in [(-0.845, 0.939), (0.845, 0.939), (0.845, 3.451), (-0.845, 3.451)]],
+            SLATE,
+        )
+        for i in range(-3, 4):
+            beam(
+                art,
+                face(i * 0.196, -1.447, 1.124),
+                face(i * 0.196, -1.447, 3.912 - 0.032 * i * i),
+                0.026,
+                0.026,
+                INK,
+            )
+        for depth, r, c in [(1.402, 1.268, ASHLAR), (1.435, 1.159, INK), (1.471, 1.025, LIGHT)]:
+            disk(light if c == LIGHT else art, face, 0, -depth, 7.226, r, c, 32)
+        for i in range(12):
+            t = i * math.tau / 12
+            d = 0.706 if not i % 3 else 0.809
+            beam(
+                art,
+                face(0.947 * math.sin(t), -1.495, 7.226 + 0.947 * math.cos(t)),
+                face(d * math.sin(t), -1.495, 7.226 + d * math.cos(t)),
+                0.062,
+                0.043,
+                INK,
+            )
+        for angle, length in [(-1.71, 0.479), (0.5236, 0.728)]:
+            beam(
+                art,
+                face(0, -1.553, 7.226),
+                face(length * math.sin(angle), -1.553, 7.226 + length * math.cos(angle)),
+                0.093,
+                0.085,
+                INK,
+            )
+        disk(art, face, 0, -1.62, 7.226, 0.129, SCARLET, 12)
+
+
+def mcgill(art, light, a, h):
+    """Spread the Arts Building along the rising path beneath the green lantern."""
+    for x in (-16.68, 0, 16.68):
+        y = 66 if x else 63.66
+        tall = 8.86 if x else 10.612
+        art.box(a(x, y, 2.551), (16.9, 9.61, tall), h, ASHLAR)
+        art.roof(a(x, y, 2.551 + tall), 16.989, 9.712, 2.042, h, SLATE)
+        for z in (3.232, 2.392 + tall):
+            art.box(a(x, y, z), (17.16, 10.21, 0.49), h, STONE)
+        for i in range(-3, 4):
+            cx = x + i * 2.346
+            for j in range(3):
+                z = 4.23 + j * tall * 0.293
+                art.box(a(cx, y - 4.88, z), (1.041, 0.227, 1.89), h, SLATE)
+                if (i + 2 * j + round(x)) % 5 == 1:
+                    light.box(a(cx, y - 5.016, z + 0.108), (0.932, 0.09, 1.747), h, GOLD)
+                art.box(a(cx, y - 5.09, z - 0.091), (1.307, 0.31, 0.128), h, CREAM)
+    art.box(a(0, 58.47, 3.111), (2.34, 0.236, 3.909), h, INK)
+    for x in (-1, 1):
+        art.box(a(x * 0.473, 58.216, 3.664), (0.855, 0.31, 2.732), h, lin(0x714333))
+        light.box(a(x * 0.473, 58.087, 5.911), (0.713, 0.19, 0.548), h, lin(0xE5BB72))
+    for i in range(7):
+        art.box(a(0, 55.57 + i * 0.502, 2.134), (10.289, 1.063, 0.216 * (i + 1)), h, STONE)
+    for x in (-3.98, -1.311, 1.311, 3.98):
+        art.tube(a(x, 56.7, 3.623), 0.47, 0.398, 7.926, STONE, CREAM, 10, CREAM)
+        art.tube(a(x, 56.7, 11.534), 0.54, 0.612, 0.428, ASHLAR, CREAM, 10, CREAM)
+    art.box(a(0, 57.15, 11.935), (10.69, 3.53, 1.217), h, CREAM)
+    panel(art, [a(-5.345, 55.38, 13.14), a(5.345, 55.38, 13.14), a(0, 55.38, 15.749)], LIMESTONE)
+    for x in (-1, 1):
+        beam(art, a(x * 5.61, 55.33, 13.02), a(0, 55.33, 15.769), 0.363, 0.361, STONE)
+    for z, r1, r2, t, c in [
+        (14.74, 2.64, 2.54, 0.822, CREAM),
+        (15.54, 2.315, 2.31, 2.865, SLATE),
+        (18.31, 2.763, 2.76, 0.39, LIMESTONE),
+        (18.64, 2.491, 2.31, 1.265, VERDIGRIS),
+        (19.898, 2.31, 1.724, 1.263, VERDIGRIS),
+        (21.135, 1.73, 0.39, 0.846, VERDIGRIS),
+        (21.96, 0.326, 0.049, 3.551, STEEL),
+    ]:
+        art.tube(a(0, 63.66, z), r1, r2, t, c, c, 12, c)
+    for i in range(10):
+        t = i * math.tau / 10
+        art.tube(
+            a(2.36 * math.sin(t), 63.66 + 2.36 * math.cos(t), 15.54), 0.185, 0.18, 2.815, STONE, LIGHT, 6, LIGHT
+        )
+    panel(
+        art,
+        [a(0, 63.66, 25.253), a(-2.432, 63.345, 25.097), a(-2.432, 63.345, 23.758), a(0, 63.66, 23.928)],
+        SCARLET,
+    )
+
+
+def mountain(k, art, light, a, ridge, trees):
+    # Stop short of the old cross painted into the atlas. Model the silhouette,
+    # open structure and its lamps separately so that the sky shows through.
+    for x0, x1, u0, u1 in [(-111, 38, 0.05, 0.707), (38, 156, 0.707, 0.139)]:
+        picture(
+            ridge,
+            [a(x0, 121, 3.64), a(x1, 121, 3.64), a(x1, 121, 39.8), a(x0, 121, 39.8)],
+            [(u0, 0), (u1, 0), (u1, 1), (u0, 1)],
+        )
+    back = Painted(k, "peaks")
+    for i in range(-10, 11):
+        height = 12.38 + 7.65 * math.cos(0.177 * i)
+        back.tube(a(i * 10, 130, -9), 17.24, 10.91, height + 7, lin(0x5F755D), lin(0x31453E), 8, lin(0x496849))
+    for j in range(2):
+        for i in range(-8, 9):
+            x = 8.91 * i + 3.817 * j
+            y = 78 + 18 * j + 4.038 * math.sin(i)
+            z = 3.42 + j * 4
+            height = 9.31 + (i * i + j * 7) % 6
+            w = height * 0.524
+            picture(
+                trees, [a(x - w, y, z), a(x + w, y, z), a(x + w, y, z + height), a(x - w, y, z + height)], UV
+            )
+    # Steel lattice line below the lamp edges with cross-bracing in both spans.
+    for side in (-1, 1):
+        for depth in (-0.777, 0.777):
+            dx = 20.7 + 0.889 * side
+            y = 116.12 + depth
+            beam(art, a(dx, y, 25.41), a(dx, y, 45.218), 0.223, 0.218, STEEL)
+            beam(
+                art, a(15.22, y, 40.227 + side * 0.895), a(26.18, y, 40.227 + side * 0.895), 0.227, 0.219, STEEL
+            )
+        for i in range(10):
+            z = 25.52 + i * 1.951
+            beam(
+                art,
+                a(20.7 + 0.889 * side, 115.34, z),
+                a(20.7 - 0.889 * side, 115.34, z + 1.951),
+                0.086,
+                0.077,
+                STEEL,
+            )
+            if i != 7:
+                beam(
+                    light,
+                    a(20.7 + 0.893 * side, 115.14, z),
+                    a(20.7 + 0.893 * side, 115.14, z + 1.951),
+                    0.188,
+                    0.188,
+                    lin(0xF8FFFF),
+                )
+        for i in range(6):
+            x = 15.315 + 1.795 * i
+            beam(
+                art,
+                a(x, 115.34, 40.227 + 0.889 * side),
+                a(x + 1.795, 115.34, 40.227 - 0.889 * side),
+                0.106,
+                0.088,
+                STEEL,
+            )
+        for start, end in [(15.204, 19.86), (21.52, 26.222)]:
+            z = 40.227 + 0.895 * side
+            beam(light, a(start, 115.14, z), a(end, 115.14, z), 0.19, 0.19, lin(0xF8FFFF))
+    for x in (15.215, 26.19):
+        beam(light, a(x, 115.14, 39.291), a(x, 115.14, 41.148), 0.19, 0.19, lin(0xF8FFFF))
+    beam(light, a(19.794, 115.14, 45.076), a(21.61, 115.14, 45.076), 0.19, 0.19, lin(0xF8FFFF))
+
+
+def shops(art, light, a, h, front):
+    """Blue curtain wall on the west and arched masonry below setbacks opposite it."""
+    for side in (-1, 1):
+        for index in range(4):
+            y = 9.74 + 18.72 * index + (9.21 if side > 0 else 0)
+            height = (36, 52, 43, 61)[index] if side < 0 else (14, 19, 16, 26)[index]
+            x = side * (27.47 + 2.31 * index)
+            edge = x - side * 7.91
+            art.box(a(x, y, -0.65), (15.68, 18.37, height + 0.65), h, SLATE)
+            # The glass reflects lighter skies on upper levels.
+            floors = 3 if side < 0 else 1
+            for level in range(floors):
+                lo = level * height / floors
+                hi = (level + 1) * height / floors
+                tile(
+                    front,
+                    [
+                        a(edge, y + side * v, z)
+                        for v, z in [(-9.203, lo), (9.203, lo), (9.203, hi), (-9.203, hi)]
+                    ],
+                    1 if side < 0 else 0,
+                )
+                tile(
+                    front,
+                    [a(x + u, y - 9.233, z) for u, z in [(-7.901, lo), (7.901, lo), (7.901, hi), (-7.901, hi)]],
+                    1 if side < 0 else 0,
+                )
+            for z in range(4, height + 1, 4):
+                art.box(a(x, y, z), (16.27, 18.98, 0.2 if side < 0 else 0.36), h, STEEL if side < 0 else STONE)
+            for j in range(-4, 5):
+                cy = y + 2.029 * j
+                if side < 0:
+                    art.box(a(edge + 0.16, cy), (0.492, 0.143, height + 0.476), h, STEEL if j % 2 else INK)
+                    art.box(
+                        a(x + j * 1.817, y - 9.426), (0.149, 0.471, height + 0.476), h, STEEL if j % 2 else INK
+                    )
+                    for i in range(1, height // 4, 2):
+                        light.box(
+                            a(edge + 0.145, cy + 0.94, 4 * i + 0.568),
+                            (0.11, 1.4, 2.28 if j % 3 else 0.68),
+                            h,
+                            lin([0xC48260, 0x765344, 0x967584][(i + 5 * j) % 3]),
+                        )
+                else:
+                    art.box(a(edge - 0.21, cy), (0.578, 0.43, 4.163), h, STONE)
+                    art.box(a(x + j * 1.817, y - 9.51), (0.42, 0.638, 4.163), h, STONE)
+                    art.box(a(edge - 0.16, cy, height - 0.88), (0.784, 0.65, 1.33), h, LIMESTONE)
+                    if j % 2:
+                        # Stone window mouldings at each of the narrow bays.
+                        for z in (5.01, 8.99):
+                            art.box(a(edge - 0.13, cy, z), (0.237, 1.116, 2.322), h, SLATE)
+                            art.box(a(edge - 0.28, cy, z - 0.25), (0.609, 1.416, 0.264), h, STONE)
+                            art.box(a(edge - 0.31, cy, z), (0.112, 0.094, 2.358), h, CREAM)
+            art.box(a(x, y, height), (16.61, 19.31, 0.541), h, SLATE if side < 0 else STONE)
+            if side > 0:
+                art.box(a(x + 2, y, height + 0.51), (10.52, 13.72, 2.013), h, ASHLAR)
+                art.box(a(x + 2, y, height + 2.475), (11.08, 14.13, 0.324), h, CREAM)
+    # A glass crown peeks around the masonry at the far right.
+    for x, y, w, z in [(49, 43, 21, 57), (38, 76, 15, 39), (-46, 46, 23, 71)]:
+        art.box(a(x, y, -1), (w, 1.23 * w, z + 1), h, SLATE)
+        for j in range(3):
+            tile(
+                front,
+                [
+                    a(x + s * w * 0.5, y - w * 0.62, (j + v) * z / 3)
+                    for s, v in [(-1, 0), (1, 0), (1, 1), (-1, 1)]
+                ],
+                1,
+            )
+            for side in (-1, 1):
+                tile(
+                    front,
+                    [
+                        a(x + side * w * 0.511, y + u * w * 0.616, (j + v) * z / 3)
+                        for u, v in [(-1, 0), (1, 0), (1, 1), (-1, 1)]
+                    ],
+                    1,
+                )
+        for j in range(1, int(z / 4)):
+            art.box(a(x, y, 4 * j), (w * 1.058, w * 1.265, 0.192), h, STEEL)
+
+
+def mcgill_walk(k, art, light, front, trees, ridge):
+    # This diagonal is a composite of the avenue, campus and park.
+    a, h = frame(k, 9132, 18, -0.49)
+
+    def rise(y):
+        return 0.108 + 0.055 * max(0, min(50, y - 11.63))
+
+    def paving(x0, x1, y0, y1, c, dz=0):
+        panel(art, [a(x, y, rise(y) + dz) for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], c)
+
+    for lo, hi in [(-3.143, 11.63), (11.63, 61.63), (61.63, 87.41)]:
+        paving(-17.66, 16.74, lo, hi, lin(0x898391))
+        if lo > 0:
+            paving(-23, -3.78, lo, hi, lin(0x60734A), 0.025)
+            paving(3.78, 22.4, lo, hi, lin(0x60734A), 0.025)
+            paving(-3.78, 3.78, lo, hi, STONE, 0.033)
+        for side in (-1, 1):
+            start = side * 3.36
+            paving(start - 0.141, start + 0.141, lo, hi, CREAM, 0.068)
+    # Fill the corner to the curb with slabs following the actual street gradient.
+    for i in range(-38, 44):
+        d = 9131 + i * 1.32
+        for j in range(12):
+            off = 6.756 + j * 1.321
+            panel(
+                art,
+                [
+                    k.road.pos(d + x, off + y, 0.069)
+                    for x, y in [(0, 0), (1.302, 0), (1.302, 1.299), (0, 1.299)]
+                ],
+                lin((0x776E78, 0x827783, 0x887F88, 0x867F89)[(i * 3 + j * j) % 4]),
+            )
+    for i in range(28):
+        y = -2.215 + i * 1.95
+        paving(-3.68, 3.68, y, y + 0.07, ASHLAR, 0.065)
+    for side in (-1, 1):
+        for j in range(7):
+            x = side * (8.22 + (j % 3) * 2.074)
+            y = 17.1 + j * 6.075
+            z = rise(y)
+            # Interleaved rows leave sightlines to both stone wings.
+            for dx, dy in ((3.984, 0.591), (0.721, 4.313)):
+                picture(
+                    trees,
+                    [
+                        a(x - dx, y - dy, z),
+                        a(x + dx, y + dy, z),
+                        a(x + dx, y + dy, z + 8.575 + j * 0.7),
+                        a(x - dx, y - dy, z + 8.575 + j * 0.7),
+                    ],
+                    UV,
+                )
+            cx = side * 4.33
+            art.tube(a(cx, y, z), 0.101, 0.076, 3.508, INK, SLATE, 7, SLATE)
+            art.tube(a(cx, y, z), 0.26, 0.16, 0.543, INK, SLATE, 7, SLATE)
+            art.tube(a(cx, y, z + 3.488), 0.119, 0.271, 0.232, INK, SLATE, 7, SLATE)
+            globe(light, a(cx, y, z + 3.982), 0.344, LIGHT)
+            for v in (-1, 1):
+                beam(art, a(cx, y, z + 3.352), a(cx + 0.532 * v, y, z + 3.692), 0.076, 0.076, INK)
+                globe(light, a(cx + 0.532 * v, y, z + 3.763), 0.189, GOLD)
+            if j < 4:
+                listener(
+                    art, a, h, side * (1.314 + 1.061 * (j % 2)), y + 0.352 * side, z + 0.018, j * 3 + 4 + side
+                )
+        for x in [14.325, 22.64, 31.336] if side > 0 else [15.125]:
+            y = max(-0.779, side * x * 0.572 - 9)
+            panel(
+                art,
+                [
+                    a(
+                        side * x + 1.471 * math.cos(t * math.pi / 8),
+                        y + 1.051 * math.sin(t * math.pi / 8),
+                        0.136,
+                    )
+                    for t in range(16)
+                ],
+                lin(0x524952),
+            )
+            for dx, dy in ((3.692, 0.724), (1.316, 3.831)):
+                picture(
+                    trees,
+                    [
+                        a(side * x - dx, y - dy, 0.081),
+                        a(side * x + dx, y + dy, 0.081),
+                        a(side * x + dx, y + dy, 9.886),
+                        a(side * x - dx, y - dy, 9.886),
+                    ],
+                    UV,
+                )
+        for i in range(9):
+            x = side * (4.362 + 0.925 * i)
+            globe(art, a(x, 1.133, 0.41), 0.441, lin((0x587148, 0x4A6640, 0x476949)[i % 3]))
+            for j in range(6):
+                globe(
+                    art,
+                    a(x + 0.217 * math.sin(j * 2.53), 0.894, 0.736 + 0.096 * math.cos(j)),
+                    0.082,
+                    SCARLET if i % 2 else GOLD,
+                )
+            art.box(a(x, 0.506, 0.135), (0.944, 0.365, 0.265), h, ASHLAR)
+            art.box(a(x, 0.506, 0.371), (0.946, 0.395, 0.134), h, STONE)
+            if i % 3 == 0:
+                art.tube(a(x, 0.45, 0.47), 0.073, 0.058, 0.795, INK, SLATE, 7, INK)
+        art.box(a(side * 7.154, 0.469, 1.196), (5.738, 0.079, 0.081), h, INK)
+        # Projected shadows and small pools of warm light along the approach.
+        paving(side * 5.326 - 1.663, side * 5.326 + 1.664, -1.523, -0.592, lin(0x574D58), 0.021)
+        for i in range(11):
+            x = side * 3.112
+            y = -2.436 + i * 1.036
+            globe(light, a(x, y, 0.132), 0.082, LIGHT)
+        woodbench(art, a, h, side * 5.326, -1.112)
+        planter(art, a, side * 7.517, -0.901)
+        for j in range(5):
+            listener(
+                art,
+                a,
+                h,
+                side * (8.99 + j * 0.804),
+                -1.439 + 0.223 * math.sin(5.92 * j),
+                0.098,
+                11 + 3 * j + side,
+            )
+    roddick(art, light, a, h)
+    mcgill(art, light, a, h)
+    shops(art, light, a, h, front)
+    mountain(k, art, light, a, ridge, trees)
+
+
 def scenery(k):
     art = Painted(k)
     k.B["FestivalBulbs"] = type(k.B["terrain"])("FestivalBulbs", "terrain")
@@ -853,89 +1551,18 @@ def scenery(k):
     band = pictured(k, "JazzBand")
     trees = pictured(k, "SummerTrees")
     ridge = pictured(k, "RoyalRidge")
-    building = frontages(k, art, light, front)
+    frontages(k, art, light, front)
     street(k, art, light, printwork, trees)
     towers(k, art, light, front)
     booths(k, art, light, trees)
     balmoral(k, art, light, front, trees)
     brass_corner(k, art, light, printwork)
     main_stage(k, art, light, printwork, crowd, band)
-    steel = lin(0x626977)
-    char = lin(0x242634)
-    cream = lin(0xE2D0B6)
-    blue = lin(0x2F6986)
-    red = lin(0xD94464)
-    warm = lin(0xFFD28C)
-
-    def crowdrow(d, side, n):
-        for j in range(n):
-            a, _ = site(k, d + 8.8 * j, side)
-            width = k.rng.uniform(6.5, 8.8)
-            sgn = 1 if (j % 2) else -1
-            picture(
-                crowd,
-                (
-                    a(-width * 0.5 * sgn, 0, 0),
-                    a(width * 0.5 * sgn, 0, 0),
-                    a(width * 0.5 * sgn, 0, 2.15),
-                    a(-width * 0.5 * sgn, 0, 2.15),
-                ),
-                UV,
-            )
-
-    for d in (6832,):
-        a, h = site(k, d, -18.4)
-        art.box(a(0, -4.8, 0), (24, 9.6, 1.4), h, char)
-        art.box(a(0, -4.8, 10.7), (25.8, 11.3, 0.65), h, char)
-        art.box(a(0, -9, 1.4), (22.9, 0.5, 8.5), h, lin(0x393045))
-        for x in (-11.2, 11.2):
-            truss(art, a, x, 0, 10.75)
-            truss(art, a, x, -8.9, 10.75)
-            for i in range(8):
-                lamp = lin((0xF87796, 0x88B5ED, 0xFFC582)[i % 3])
-                art.tube(a(x + 0.71, -0.26, 3.55 + i * 0.82), 0.19, 0.20, 0.27, lamp, lamp, 10, lamp)
-            for i in range(5):
-                art.box(a(x, -0.2, 5.2 + i * 0.81), (1.6, 1.06, 0.75), h, char)
-        for side in (-1, 1):
-            tile(
-                printwork,
-                (
-                    a(6.5 * side, -8.68, 3.2),
-                    a(10.3 * side, -8.68, 3.2),
-                    a(10.3 * side, -8.68, 8.5),
-                    a(6.5 * side, -8.68, 8.5),
-                ),
-                3,
-            )
-        for j in range(-5, 6):
-            beam(art, a(j * 2, 0, 10.3), a(j * 2 + 2, 0, 9.63), 0.09, 0.09, steel)
-            art.tube(a(j * 2.0, -0.1, 9.46), 0.22, 0.19, 0.36, red if j % 2 else blue, warm, 8, warm)
-
-        for row in range(3):
-            crowdrow(d - 43 + row * 1.5, -8.4 - row * 2.32, 9)
     place_des_arts(k, art, light, front, trees)
     village(k, art, light, printwork, trees)
-    for d in (6740, 6794, 6823):
-        building(d, 8.3, 7.8, 3.9, 2)
-        a, h = site(k, d, -8)
-        for j in (-2, 0, 2):
-            art.tube(a(j, 0, 0), 0.08, 0.09, 0.82, char, char, 8, char)
-            art.tube(a(j, 0, 0.82), 0.52, 0.52, 0.08, cream, cream, 14, cream)
-    for d in (6791,):
-        a, h = site(k, d, -7.4)
-        for j in range(7):
-            art.box(a(j * 0.95, 0, 0), (0.35, 0.5, 0.89), h, steel)
-            beam(art, a(j * 0.95, 0.68, 0.58), a(j * 0.95 + 0.52, 0.68, 0.99), 0.08, 0.08, blue)
-        tile(printwork, (a(0, -1.5, 2.7), a(2, -1.5, 2.7), a(2, -1.5, 4.0), a(0, -1.5, 4.0)), 2)
-    a, h = site(k, 9190, 156)
-    picture(ridge, (a(-81, 24, -1), a(81, -24, -1), a(81, -24, 37), a(-81, 24, 37)), UV)
-    far = Painted(k, "peaks")
-    a, h = site(k, 9190, 181)
-    for j in range(-8, 9):
-        height = 15 + 12 * math.cos(j * 0.17)
-        far.tube(a(j * 10, 15, -10), 19.5, 13, height, lin(0x63755F), lin(0x435C50), 12, lin(0x486954))
-    far.box(a(0, 15, 30), (1.1, 1.1, 11), h, cream)
-    far.box(a(0, 15, 37), (5.3, 1.1, 1.1), h, cream)
+    summer_terrasse(k, art, light, printwork, trees)
+    club_stage(k, art, light, printwork)
+    mcgill_walk(k, art, light, front, trees, ridge)
     return {"efforts": 0}
 
 
