@@ -1264,6 +1264,14 @@ Put the warning signs and cattle grid at the foot. Real 08–09 show the roadsid
 
 Give Herdwicks stocky grey bodies, white faces and distinct grazing and walking poses. Apply the ride clock to sheep movement, thin strips of mist and broad breaks in the light. Games 01 and 03 inform silhouette and visibility in mist, game 04 the grass texture scale and game 05 the legibility of grade and road markings. Batch stone courses, grass, sheep and scree. Cull roadside detail by distance. Compare the sign, Eskdale, fort, Herdwick verge, upper hairpin and summit approaches with the six race mocks and measure the two tablet sections.
 
+#### Over the cattle grid
+
+Use a damp autumn afternoon for the western approach. The [reference photographs](../../../worlds/hardknott/README.md#from-eskdale-to-the-duddon) distinguish the K6 kiosk and limewashed farm from the stone bridge and gated grid farther up the road. Place the signs to the left on the way up. Expose the dry-stone walls above the turf and vary the width of the grit at the tarmac edge. Keep a pair of worn wheel tracks through the patched surface. Let the lane widen at the bends. The grade, centreline and workout stay fixed.
+
+Mediobogdum occupies a scaled-down spur above Eskdale. Leave grass between the low rooms and put the bath block beyond the enclosing wall. Keep the gates open. At 5.28 km a crossing ewe should already be on its way to the opposite bank. Drive the crossing from the rider’s progress and the gait from the ride clock. Keep at least four metres between the centre of the lane and the ewe as the bike passes. Hold the ewe on the far verge in reduced motion. Stop the grazing, gait and cloud movement on pause.
+
+At the upper hairpin, frame the repaired strip of tarmac, rusty bracken, outcrop and roadside camera. Paint the riders’ encouragement on the last approach to the cairn. The road crests around 7.89 km. The 9.86 km comparison looks into the Duddon on the descent. Keep the lower fields, the meanders and the dark slopes in separate planes. At both detail levels follow the bike through the tightest turns without moving the rear tyre under the route panel.
+
 ### Havana Malecón · L2-2136
 
 Map Select supplies the Malecón race and the historic 30 Sec On, 2 Min Off workout. The world library currently loads HavanaStreet through its street registry. Preserve the original class art, including the portales, fishing lines, drivers, finned taxis, El Morro and the shaded balconies documented in the Havana screenshot history. The ride remains usable offline. Release the loaded scenery, shared geometry, maps and animated instances on departure.
