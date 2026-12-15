@@ -445,6 +445,8 @@ const paving = new Map<string, Paving>([
   ['gardena', alpineRoad],
   ['granite', crown(0.065, 0.01, 3.05)],
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
+  // Paving lies exactly at road level. Keep the wheel in contact through the switchbacks.
+  ['machupicchu', () => 0],
   ['nottinghill', 0.072],
   ['pamplona', 0.06],
   ['pikeplace', 0.063],
