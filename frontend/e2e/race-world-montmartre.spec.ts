@@ -63,3 +63,31 @@ test('Montmartre keeps all six scenes still with reduced motion', async ({
     expect(await pose(), part).toBe(held);
   }
 });
+
+test.describe('Montmartre chase view', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
+
+  test('keeps the bicycle clear of the route panel and eases past La Maison Rose', async ({
+    api,
+    page,
+    bluetooth,
+    worldRide,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const race = await enterCourse(montmartreCourseMap, 80, { api, page, bluetooth, worldRide });
+    const panel = await race.routePanel.boundingBox();
+    let previous = 0;
+    for (const m of [80, 1580, 1608, 1609, 1610, 1611, 1612, 2910, 4380, 6020, 7910]) {
+      await worldRide.startAt(m);
+      await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(m, 0);
+      expect
+        .soft((await worldRide.courseBike()).rearTyreY * 768, String(m))
+        .toBeLessThan(panel!.y - 12);
+      const distance = await worldRide.coursePose('chaseDistance');
+      expect(distance).not.toBeNull();
+      if (m > 1608 && m <= 1612)
+        expect.soft(Math.abs(distance! - previous), 'chase step at ' + m).toBeLessThan(0.4);
+      previous = distance!;
+    }
+  });
+});
