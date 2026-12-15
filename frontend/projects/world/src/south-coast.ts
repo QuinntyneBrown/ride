@@ -22,6 +22,11 @@ import {
   Vector4,
 } from 'three/webgpu';
 
+function grazingPitch(seconds: number, rate: number) {
+  // The reduced-motion clock stays at zero, with muzzles in the grass.
+  return -0.4 - 0.49 * Math.cos(seconds * rate);
+}
+
 export function southCoast() {
   const grit = new TextureLoader().load('courses/iceland-basalt-grain.webp');
   grit.wrapS = grit.wrapT = RepeatWrapping;
@@ -29,6 +34,7 @@ export function southCoast() {
   const clock = uniform(0);
   const pitch = uniform(new Vector4());
   const drift = uniform(0);
+  const swells = uniform(new Vector4());
   const material = () => new MeshBasicNodeMaterial({ side: DoubleSide });
   const horizon = new TextureLoader().load('courses/iceland-vatnajokull.webp');
   horizon.flipY = false;
@@ -85,8 +91,22 @@ export function southCoast() {
           .pow(7),
       ),
     );
+  // The position within a UV band is relative to a single block's
+  // waterline. Rotate that whole block, including its submerged foot.
+  const band = uv().x.mul(4);
+  const heave = band
+    .lessThan(2)
+    .select(
+      band.lessThan(1).select(swells.x, swells.y),
+      band.lessThan(3).select(swells.z, swells.w),
+    );
+  const x = band.fract().sub(0.5).mul(32);
+  const y = uv().y.sub(0.5).mul(32);
+  const roll = heave.mul(0.115);
+  const dx = x.mul(cos(roll).sub(1)).sub(y.mul(sin(roll)));
+  const dy = y.mul(cos(roll).sub(1)).add(x.mul(sin(roll)));
   ice.positionNode = positionLocal.add(
-    vec3(drift.mul(0.63), sin(clock.mul(0.53)).mul(0.11), drift.mul(0.21)).div(vec3(modelScale)),
+    vec3(drift.mul(0.63).add(dx), heave.add(dy), drift.mul(0.21)).div(vec3(modelScale)),
   );
   ice.colorNode = vertexColor().rgb.mul(ground.g.mul(0.37).add(0.84));
   // UV cells select one of eight bearings and four grazing rhythms.
@@ -119,16 +139,27 @@ export function southCoast() {
     },
     update(seconds: number) {
       clock.value = seconds;
-      // The reduced-motion clock stays at zero, with muzzles in the grass.
-      const tilt = (rate: number) => -0.4 - 0.49 * Math.cos(seconds * rate);
-      pitch.value.set(tilt(0.71), tilt(0.49), tilt(0.92), tilt(0.37));
+      pitch.value.set(
+        grazingPitch(seconds, 0.71),
+        grazingPitch(seconds, 0.49),
+        grazingPitch(seconds, 0.92),
+        grazingPitch(seconds, 0.37),
+      );
       drift.value = Math.sin(seconds * 0.22);
+      swells.value.set(
+        0.108 * Math.sin(0.86 * seconds),
+        -0.081 * Math.sin(0.53 * seconds),
+        0.071 * Math.sin(0.64 * seconds),
+        -0.135 * Math.sin(1.13 * seconds),
+      );
     },
     report(groups: Record<string, number>) {
       return {
         fallsPhase: groups['Falls'] ? clock.value : null,
         grazingAngle: groups['Grazers'] ? pitch.value.x : null,
         iceShift: groups['Icebergs'] ? drift.value : null,
+        iceRise: groups['Icebergs'] ? swells.value.x : null,
+        nextIceRise: groups['Icebergs'] ? swells.value.y : null,
       };
     },
     dispose() {

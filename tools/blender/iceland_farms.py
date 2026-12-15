@@ -89,6 +89,15 @@ def fences(art):
 
 def bridge(art):
     steel, light = lin(0x4B626B), lin(0xB6C7C4)
+    # A continuous deck under the tarmac closes the expansion joints where
+    # separately quantized mesh sections meet over open water.
+    for d in range(8449, 8620, 3):
+        art.box(
+            at(d, 0, height(d) - 0.46),
+            (3.23, 2 * width(d) + 0.35, 0.39),
+            bearing(d),
+            lin(0x414242),
+        )
     for side in (-1, 1):
         # The longer rails sweep in with the narrowing shoulder before the deck.
         for d in range(8448, 8621, 4):
@@ -151,14 +160,14 @@ def bridge(art):
 
 def road_life(art):
     red = 0xE5422F
-    house(art, 121, -20, 1.11, red, 0.08)
-    house(art, 168, -29, 1.42, 0x9D372A, 0.23)
+    house(art, 129, -14, 1.11, red, 0.08)
+    house(art, 168, -37, 1.42, 0x9D372A, 0.23)
     house(art, 157, -51, 0.87, 0x566A6A, -0.13)
     for d, off in (
         (572, 43),
         (655, 37),
         (1926, 70),
-        (3589, -34),
+        (3589, 41),
         (7050, 55),
         (10099, -43),
     ):
@@ -222,7 +231,24 @@ def midsummer(batch):
                 )
                 tone = rng.choice((0x8E72E3, 0x5134B4, 0x997CF9))
                 if white:
-                    batch.dome(u, v, top - 0.046, 0.132, 0.123, 0.086, 0xEFE7BC, 5)
+                    batch.dome(u, v, top - 0.046, 0.128, 0.124, 0.085, 0xEFE7BC, 5)
+                    for di in (-1, 1):
+                        batch.face(
+                            (
+                                at(u, v, top - 0.25),
+                                at(u + 0.037, v, top - 0.28),
+                                at(u, v + 0.19 * di, top - 0.11),
+                            ),
+                            0x788245,
+                        )
+                        batch.face(
+                            (
+                                at(u, v + 0.12 * di, top - 0.12),
+                                at(u + 0.06, v + 0.26 * di, top - 0.12),
+                                at(u - 0.06, v + 0.19 * di, top - 0.05),
+                            ),
+                            0xE3E4AA,
+                        )
                 else:
                     for di in (-1, 1):
                         batch.face(
@@ -241,3 +267,14 @@ def midsummer(batch):
                             ),
                             0xCEC4EA,
                         )
+                        for j in range(3):
+                            lateral = di * (0.06 - j * 0.008)
+                            high = top - 0.23 + 0.065 * j
+                            batch.face(
+                                (
+                                    at(u, v, high),
+                                    at(u, v + lateral, high + 0.105),
+                                    at(u + 0.055, v - lateral, high + 0.059),
+                                ),
+                                0xA98BE5,
+                            )

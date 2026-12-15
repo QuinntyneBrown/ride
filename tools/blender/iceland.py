@@ -139,7 +139,12 @@ def reach(d, start, end, fade):
 
 
 def shore(d):
-    return 20 + 2.5 * math.cos(d / 56) + 1.6 * math.sin(d / 23)
+    return (
+        20
+        + 2.5 * math.cos(d / 56)
+        + 1.6 * math.sin(d / 23)
+        - 3.2 * reach(d, 4415, 4452, 48)
+    )
 
 
 def shelf(d, x):
@@ -164,7 +169,7 @@ def level(d, side, x):
         beach = base - 4.6 * smooth(4, shore(d) + 3, x)
         ground += (beach - ground) * reach(d, 3830, 4980, 270)
         # The pool opens up under both falls.
-        for fall in (1665, 2644):
+        for fall in (1665, 2661):
             ground += (
                 (base - 2.2 - ground)
                 * reach(d, fall - 51, fall + 5, 55)

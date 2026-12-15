@@ -191,48 +191,68 @@ def cliffs_and_falls(rock, water, falls, d, off, span, tall, cave):
         last = None
         for i in range(107):
             t = i / 106
-            u = 29 + 14 * t
-            v = -101 * (1 - t) + lip(u) * t - 1
-            h = t * rim(43) + 1.5 * math.sin(math.pi * t)
-            row = [
-                station(u + w, v, h + b)
-                for w, b in (
-                    (-35, -h - 3),
-                    (-6, -1),
-                    (-1, 0),
-                    (1, 0),
-                    (4, -0.7),
-                    (32, -h - 3),
-                )
-            ]
+            u = 36 + 17 * t + 2 * math.sin(4 * math.pi * t)
+            v = -97 * (1 - t) + lip(u) * t - 1
+            h = t * rim(53) + 1.5 * math.sin(math.pi * t)
+            # Strata emerge from the grassy slope beside the flight of steps.
+            row = []
+            drape = 0.04 * math.sin(7.3 * t) + 0.08 * math.sin(17 * t)
+            for width, cover in (
+                (-25, 0),
+                (-18, 0.29),
+                (-14, 0.58),
+                (-11, 0.61),
+                (-6, 0.89),
+                (-2, 0.98),
+                (-1.35, 1),
+                (1.35, 1),
+                (4, 0.97),
+                (14, 0.69),
+                (31, 0),
+            ):
+                out = 0 if abs(width) < 4 else drape * width
+                shade = 0 if abs(width) < 4 else math.sin(i * 0.24 + 0.8 * width) * 0.72
+                row.append(station(u + width + out, v, (h + 3) * cover - 3 + shade))
             if last:
                 for j, c in enumerate(
-                    (0x79803A, 0x849243, 0xA29273, 0x919D54, 0x69763F)
+                    (
+                        0x778437,
+                        0x595043,
+                        0x4E473D,
+                        0x69614B,
+                        0x798438,
+                        0x909749,
+                        0xAE9570,
+                        0x8A9448,
+                        0x777742,
+                        0x687032,
+                    )
                 ):
                     rock.face((last[j], last[j + 1], row[j + 1], row[j]), c)
-            last = row
-            for w in (-1, 1):
+                for w in (6, 7):
+                    lower, upper = last[w], row[w]
 
-                def rail(step, up, u=u, w=w, v=v, h=h):
-                    return station(
-                        u + w + 14 * step / 106,
-                        v + 0.94 * step,
-                        h + rim(43) * step / 106 + up,
-                    )
+                    def step(k, up, lower=lower, upper=upper):
+                        return tuple(
+                            lower[j] * (1 - k) + upper[j] * k + (up if j == 2 else 0)
+                            for j in range(3)
+                        )
 
-                rock.face(
-                    (rail(0, 1), rail(1, 1), rail(1, 1.14), rail(0, 1.14)), 0x654C31
-                )
-                if i % 2 == 0:
                     rock.face(
-                        (
-                            rail(0, -0.04),
-                            rail(0.11, -0.04),
-                            rail(0.11, 1.12),
-                            rail(0, 1.12),
-                        ),
-                        0x58422F,
+                        (step(0, 1.08), step(1, 1.08), step(1, 1.24), step(0, 1.24)),
+                        0x573F2B,
                     )
+                    if i % 2 == 0:
+                        rock.face(
+                            (
+                                step(0, 0),
+                                step(0.15, 0),
+                                step(0.15, 1.19),
+                                step(0, 1.19),
+                            ),
+                            0x49372A,
+                        )
+            last = row
 
 
 def coast(rock, water):
@@ -265,12 +285,15 @@ def coast(rock, water):
                     (-1.56, 0.01),
                     (-0.5, 0.33 + swell * 0.35),
                     (0.24, 0.09),
-                    (0.82 + rng.random(), 0.03),
+                    (0.53 + rng.uniform(-0.11, 0.99), 0.02),
                 )
             ]
-            if last and rng.random() < 0.87 and swell > -0.04:
+            if last and swell > -0.12:
                 for i, c in enumerate((0xAECAC5, 0xFCF6E8, 0xCEE1DC)):
-                    water.face((last[i], row[i], row[i + 1], last[i + 1]), c)
+                    shade = 0.9 + 0.13 * math.cos(j * 0.43 + i)
+                    water.face((last[i], row[i], row[i + 1], last[i + 1]), c, shade)
+                foam = at(d - 0.33, -off + 1.8 + rng.uniform(-0.25, 1.8), z + 0.025)
+                water.face((last[3], row[3], foam), 0xB2CECD)
             last = row
 
     def stack(d, off, r, tall, axis, spur):
@@ -307,12 +330,12 @@ def coast(rock, water):
         rock.face(ring, 0x696663)
 
     for peak in (
-        (4392, -31, 3.2, 14, -2, 1),
-        (4436, -44, 8, 29, 5, 1),
-        (4431, -42, 4.2, 19, 1, 2),
-        (4480, -77, 7.5, 23, -3, -5),
-        (4486, -86, 4.7, 17, 3, 1),
-        (4493, -100, 4.5, 11, 1, -2),
+        (4392, -34, 3.2, 14, -2, 1),
+        (4436, -24.6, 7.1, 29, 5, 4.8),
+        (4431, -27, 4.2, 19, 1, 1.2),
+        (4480, -64, 7.5, 23, -3, -5),
+        (4486, -73, 4.7, 17, 3, 1),
+        (4493, -87, 4.5, 11, 1, -2),
     ):
         stack(*peak)
     # Broken prism organ pipes, individually tilted, on the near headland.
@@ -345,7 +368,7 @@ def coast(rock, water):
                 rock.face(top, 0x7A7571)
 
 
-def braided_river(water):
+def braided_river(rock, water):
     z = height(8530) - 4.05
     # Dusk light catches the shallow bars at the edge of each main channel.
     for branch in (-1, 0, 1):
@@ -378,6 +401,56 @@ def braided_river(water):
             if last:
                 water.face((last[0], last[1], row[1], row[0]), 0x90B4B3)
             last = row
+
+    # Long gravel lenses force the channel to part below the span.
+    rng = random.Random(8530)
+    for d0, side, near, length, radius in (
+        (8562, 1, 8, 41, 3.9),
+        (8578, 1, 14, 68, 6.9),
+        (8512, 1, 25, 130, 7.4),
+        (8558, -1, 11, 34, 2.5),
+        (8524, -1, 22, 57, 7),
+        (8566, -1, 43, 76, 5.8),
+    ):
+        previous = None
+        for i in range(22):
+            t = i / 21
+            x = side * (near + t * length)
+            d = d0 + side * t * length * 0.16 + radius * math.sin(t * math.pi)
+            w = radius * math.sin(t * math.pi) ** 0.65
+            row = [
+                at(d + w * u, x, z - 0.22 + h * math.sin(t * math.pi))
+                for u, h in (
+                    (-1, 0),
+                    (-0.65, 0.47),
+                    (-0.24, 0.72),
+                    (0.24, 0.63),
+                    (0.73, 0.37),
+                    (1, 0),
+                )
+            ]
+            if previous:
+                for j, tone in enumerate(
+                    (0x555457, 0x817A70, 0x9A9080, 0x898371, 0x565758)
+                ):
+                    rock.face(
+                        (previous[j], previous[j + 1], row[j + 1], row[j]),
+                        tone,
+                        rng.uniform(0.82, 1),
+                    )
+            if 0.19 < t < 0.85:
+                stone = rng.uniform(0.13, 0.46)
+                rock.dome(
+                    d + rng.uniform(-0.6, 0.6) * w,
+                    x,
+                    z + 0.18,
+                    stone,
+                    stone * 1.21,
+                    0.67 * stone,
+                    0x54565B,
+                    5,
+                )
+            previous = row
 
 
 def outlet(rock, ice, start, end, w1, w2):
@@ -482,8 +555,10 @@ def lagoon(water, bergs):
                 water.face((last[i], row[i], row[i + 1], last[i + 1]), c)
         last = row
     rng = random.Random(45)
+    bergs.mesh.uvs = []
 
     def berg(d, off, size, h, lean, band):
+        first = len(bergs.mesh.verts)
         tones = [
             0x458999,
             0x6EBAC3,
@@ -524,10 +599,26 @@ def lagoon(water, bergs):
                 rng.uniform(0.91, 1.1),
             )
 
+        # Four wave responses by size. Use the block centre at water level
+        # as origin, keeping the whole block in the same normalized UV band.
+        if size < 4:
+            wave = 3
+        elif size < 6.5:
+            wave = 0
+        elif size < 8.5:
+            wave = 1
+        else:
+            wave = 2
+        origin = at(d, off, 45.8)
+        for x, _, z in bergs.mesh.verts[first:]:
+            bergs.mesh.uvs.append(
+                ((wave + 0.5 + (x - origin[0]) / 32) / 4, 0.5 - (z - origin[2]) / 32)
+            )
+
     for block in (
-        (10983, 16, 5.6, 4.9, 0.46, True),
-        (10994, 32, 7.8, 4.2, -0.34, False),
-        (11020, 21, 4.5, 3.4, 0.38, True),
+        (10994, 17.7, 6.2, 5.3, 0.46, True),
+        (11006, 30.5, 7.8, 4.2, -0.34, False),
+        (11018, 17.5, 3.4, 3.4, 0.38, True),
         (11047, 34, 8.9, 6.2, -0.39, True),
         (11011, 48, 3.1, 5.9, 0.15, False),
         (11073, 16, 3.8, 1.3, 0.12, False),
@@ -560,6 +651,7 @@ def lava(rock):
         a = rng.uniform(0.82, 1.48) * size
         h = rng.uniform(0.43, 0.95) * size
         ring = None
+        sides = 7 if abs(off) < 22 else 5
         for f, t, colour in (
             (0.93, -0.39, 0),
             (1, 0.26, 0x373539),
@@ -567,9 +659,11 @@ def lava(rock):
             (0.68, 0.79, tone),
             (0.25, 0.94, tone),
         ):
+            if sides == 5 and t == 0.46:
+                continue
             row = []
-            for j in range(7):
-                angle = j * math.tau / 7
+            for j in range(sides):
+                angle = j * math.tau / sides
                 b = 1 + 0.24 * math.sin(j * 3.2 + 0.19 * d)
                 fract = t + 0.23 * math.cos(j * 3 + d * 0.43) * (0.4 if t > 0.75 else 1)
                 row.append(
@@ -584,7 +678,7 @@ def lava(rock):
             ring = row
         rock.face(ring, tone, 1.18)
 
-    for _ in range(351):
+    for _ in range(331):
         start = rng.uniform(5430, 7240)
         side = rng.choice((-1, 1))
         direction = rng.choice((-1, 1))
@@ -681,7 +775,7 @@ def horizon(rock, cap):
         cap.face(points, 0xFFFFFF)
         cap.mesh.uvs.extend(uv)
 
-    # The original licensed panorama sits behind the near, sculpted ice.
+    # The original ice cap panorama sits behind the near, sculpted ice.
     x, y, z = at(12850, 80, -185)
     plate(
         (
@@ -714,6 +808,12 @@ def horizon(rock, cap):
                 + 11 * math.sin(d / 48)
             )
             base = height(d) - 32
+            # Carry the distant ridgeline below sea level on the open coast
+            # instead of leaving either end of the strip suspended in the sky.
+            if side < 0:
+                top += (
+                    (base - top) * smooth(3010, 3550, d) * (1 - smooth(5610, 6140, d))
+                )
             row = [
                 at(d, side * (distance + x), base + (top - base) * f)
                 for x, f in (
@@ -723,11 +823,12 @@ def horizon(rock, cap):
                     (0, 0.90),
                     (61, 1),
                     (130, 0.77),
+                    (206, 0),
                 )
             ]
-            if last and not (side < 0 and 3430 < d < 5680):
+            if last:
                 for i, tone in enumerate(
-                    (0x646153, 0x626556, 0x67645C, 0x73706A, 0x837E76)
+                    (0x646153, 0x626556, 0x67645C, 0x73706A, 0x837E76, 0x6F6C65)
                 ):
                     rock.face(
                         (last[i], row[i], row[i + 1], last[i + 1]),
@@ -737,7 +838,7 @@ def horizon(rock, cap):
             last = row
     for shape in (
         (485, 205, 237, 136, 87, True),
-        (690, 318, 210, 188, 174),
+        (690, 397, 239, 193, 126),
         (1300, 234, 264, 130, 144),
         (1656, -245, 145, 118, 113, True),
         (2780, -276, 259, 134, 133, True),
@@ -747,13 +848,13 @@ def horizon(rock, cap):
         (6490, -264, 375, 178, 63, True),
         (6650, 317, 390, 214, 74),
         (7570, -323, 240, 171, 165, True),
-        (8160, 196, 292, 127, 194, True),
-        (9315, 549, 235, 184, 201),
+        (8160, 196, 292, 127, 158, True),
+        (9315, 549, 235, 184, 169),
         (9450, 79, 312, 49, 81, True),
         (9300, -489, 302, 197, 163, True),
         (9910, 212, 149, 84, 119),
         (10651, -241, 224, 135, 135, True),
-        (11460, -239, 393, 168, 90, True),
+        (11460, -239, 393, 168, 76, True),
         (11650, 102, 277, 72, 54),
     ):
         fell(rock, *shape)
@@ -769,10 +870,10 @@ def landmarks(k, painted):
     pasture(Batch(k, "Grazers"))
     midsummer(rock)
     cliffs_and_falls(rock, water, falls, 1665, -64, 7, 56, True)
-    cliffs_and_falls(rock, water, falls, 2644, -93, 27, 59, False)
+    cliffs_and_falls(rock, water, falls, 2661, -83, 27, 59, False)
     coast(rock, water)
     lava(rock)
-    braided_river(water)
+    braided_river(rock, water)
     outlet(rock, glacier, (9220, 247, 44), (9760, 446, 139), 111, 245)
     outlet(rock, glacier, (9310, -215, 44), (9950, -457, 155), 106, 278)
     lagoon(water, bergs)

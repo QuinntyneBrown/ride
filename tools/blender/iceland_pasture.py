@@ -226,7 +226,7 @@ def pasture(batch):
     ]
     # The near animal of each family follows the first uniform.
     for d, side, yaw in (
-        (94, 1, 2),
+        (108, 1, 2),
         (610, -1, 5),
         (1883, 1, 6),
         (8351, 1, 2),
