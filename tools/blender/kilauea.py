@@ -59,6 +59,10 @@ def road(r, stages, length, col, theme):
             (-3.16, -3.07, 0.023, 0xBFBCAD, stripes),
             (3.07, 3.16, 0.023, 0xBFBCAD, stripes),
         ):
+            # Break the paint where the oldest surface has split.
+            distance = r.s[i]["d"]
+            if mesh is stripes and 35 < distance < 202 and int(distance) % 27 in (0, 4):
+                continue
             mesh.quad(
                 r.at(i, a, h), r.at(i + 1, a, h), r.at(i + 1, b, h), r.at(i, b, h)
             )
@@ -100,8 +104,8 @@ VENTS = (
     (1526, -7.2),
     (1556, -10.8),
     (1594, -6.7),
-    (2610, -7.7),
-    (2645, -11.5),
+    (2638, -7.85),
+    (2661, -11.5),
     (2683, -8.2),
 )
 
@@ -116,7 +120,10 @@ def height(d, off):
     if off < 0 and (1430 < d < 1650 or 2500 < d < 2740):
         # Leveled openings in the heath for the path and steam vents.
         undulation *= smooth(16, 31, -off)
-    return -0.15 + undulation * apron
+    cones = smooth(25, 86, abs(off)) * (
+        2.1 + 1.05 * math.sin(d / 69 + off * 0.057) + 1.87 * math.sin(d / 31 + off / 37)
+    )
+    return -0.15 + undulation * apron + cones
 
 
 def surface(r, d, off):
@@ -135,6 +142,10 @@ def lip(r, d):
         )
         weather = math.sin(d / 19 + off / 71) + 0.62 * math.sin(d / 8 + off / 11)
         h = z - bank * ((z - 950) * depth + reach * weather * 2.5)
+        if bank < 1:
+            h += (1 - bank) * (height(d, off) - height(d, 5))
+        if off > 800:
+            h += bank * (9 + 5.5 * math.sin(d / 80) + 1.7 * math.cos(d / 21))
         yield (x, y + off - 5 + bend, h)
 
 
@@ -183,7 +194,17 @@ def land(r, col, theme, bc):
                     band = 0.5 + 0.5 * math.cos(d0 / 37 + i * 0.45)
                     light = lin(0xF0BB91 if level > 0.68 else 0xCDBBC3)
                     dark = lin(0xB17269 if level > 0.68 else 0x9293A8)
-                    rim.uvs.append((d0 / 900 + level * 0.075, 0.895 - 0.77 * level))
+                    # Tie the near wall to the ravelling talus. Shorter UV
+                    # intervals show some texture below a foreshortened lip.
+                    scale = 479
+                    rim.uvs.append(
+                        (
+                            d0 / scale + 0.024 * math.cos(d0 / 147 + i * 0.27),
+                            0.832
+                            - 0.68 * level
+                            + (0.21 if i == 11 else 0.11 if i == 12 else 0),
+                        )
+                    )
                     rim.colours.append(
                         tuple(a + (b - a) * band for a, b in zip(dark, light))
                     )
@@ -205,15 +226,42 @@ def shield(k):
     sky.colours = []
     k.B["MaunaLoaShield"] = sky
     art = Painted(k, "MaunaLoaShield")
-    cx, cy, cz = 9300, 2650, 1043
+    # Three low ridges extend below the near flow. These are silhouettes
+    # seen all along the ride, including where the verge is drawn in tiles.
+    for layer in range(3):
+        previous = None
+        bottom = lin((0x463947, 0x393142, 0x322B37)[layer])
+        crest = lin((0x70617D, 0x544563, 0x423847)[layer])
+        for j in range(385):
+            a = math.tau * j / 384
+            t = a + 0.84 * layer
+            x = 3930 + (6090 - layer * 662) * math.cos(a)
+            y = 31 + (2450 - layer * 346) * math.sin(a)
+            z = (
+                1135
+                - layer * 32
+                + 15 * math.cos(7 * t)
+                + 11 * math.cos(19 * t)
+                + 4 * math.sin(47 * t)
+                + 2 * math.cos(131 * t)
+            )
+            upper = (x, y, z)
+            foot = (x, y, 735)
+            if previous:
+                art.face(
+                    (previous[0], previous[1], upper, foot),
+                    (bottom, crest, crest, bottom),
+                )
+            previous = foot, upper
+    cx, cy, cz = 9980, 2590, 1040
     previous = None
     for radius, rise in (
         (1, -140),
-        (0.82, 87),
-        (0.61, 245),
-        (0.4, 421),
-        (0.18, 562),
-        (0.008, 590),
+        (0.82, 4),
+        (0.61, 59),
+        (0.4, 123),
+        (0.18, 190),
+        (0, 211),
     ):
         ring = []
         for i in range(84):
@@ -230,7 +278,7 @@ def shield(k):
             for i in range(84):
                 end = (i + 1) % 84
                 tint = lin(
-                    (0x544D6A, 0x5D5570, 0x69617D, 0x75697D)[
+                    (0x594D66, 0x655973, 0x685C77, 0x71647E)[
                         int((0.5 + 0.495 * math.sin(i * 0.37 + radius)) * 4)
                     ]
                 )
@@ -313,16 +361,18 @@ def lobe(art, road, d, off, size):
     # The crests curl across the head of a flow. A cooler highlight
     # along their outside lip separates them from the crumpled toes.
     sign = 1 if off > 0 else -1
-    for fold in range(5):
+    for fold in range(3 + int(2.47 * abs(math.sin(d)))):
         previous = None
         for j in range(9):
-            t = (j - 4) * 0.36
-            x = d + size * (1.2 * math.sin(t) + 0.19 * fold)
-            y = off + sign * size * (0.42 * fold - 0.79 * math.cos(t))
+            t = (j - 4) * 0.36 + 0.26 * math.sin(d)
+            x = d + size * (1.24 * math.sin(t) + (0.1 + 0.26 * math.cos(d)) * fold)
+            y = off + sign * size * (
+                0.39 * fold - 0.74 * math.cos(t) + 0.074 * math.sin(fold + d + 3 * t)
+            )
             h = height(x, y)
             top = (
                 size
-                * (0.13 + 0.16 * math.cos(t))
+                * (0.044 + 0.16 * math.cos(t))
                 * (1 + 0.11 * math.sin(fold * 0.6 + t * 4))
             )
             cross = (
@@ -332,7 +382,7 @@ def lobe(art, road, d, off, size):
                 road.pos(x, y + 0.47 * sign * size, h - 0.08),
             )
             if previous:
-                colours = (lin(0x27242E), lin(0x89838B), lin(0x605C68), lin(0x302F39))
+                colours = (lin(0x27242E), lin(0x696471), lin(0x49434D), lin(0x302F39))
                 for k in range(3):
                     a, b = colours[k : k + 2]
                     art.face(
@@ -359,12 +409,12 @@ def flows(art, k):
                 # Large interlocking ropes on one verge and a bank of
                 # sharper fragments opposite. Leave gaps for recolonisation.
                 if side * math.cos((d - 80) / 105) > 0.19:
-                    scale = rng.uniform(0.84, 2.18)
+                    scale = rng.uniform(0.68, 2.46)
                     lobe(
                         art,
                         k.road,
                         d,
-                        side * (4.15 + scale + rng.uniform(0, 0.46)),
+                        side * (4.15 + scale + rng.uniform(0, 2.18)),
                         scale,
                     )
                     d += rng.uniform(3.2, 6.4)
@@ -388,6 +438,26 @@ def flows(art, k):
                             5,
                         )
                     d += rng.uniform(4, 8)
+    # Rubble and interlocked ropes have different scales. Put the smaller
+    # chips in the seams close to the stripe on the old blacktop.
+    for start, stop in ((-35, 196), (3663, 3860), (5430, 5816), (7060, 7380)):
+        for i in range(round((stop - start) * 1.26)):
+            seam = rng.uniform(start, stop)
+            side = -1 if seam > 5000 else rng.choice((-1, 1))
+            for j in range(rng.randint(2, 5)):
+                size = rng.uniform(0.064, 0.34)
+                off = side * rng.uniform(3.64 + size * 1.4, 5.74)
+                rock(
+                    art,
+                    rng,
+                    surface(k.road, seam + rng.uniform(-0.77, 0.77), off),
+                    size,
+                    size * 0.79,
+                    size * rng.uniform(0.48, 1.15),
+                    0x201C25,
+                    rng.choice((0x685E63, 0x473B44, 0x857979)),
+                    4,
+                )
     # Hard, basalt shoulders and reflectors punctuate the exposed stretches.
     for d in range(37, 7670, 61):
         if 1420 < d < 1650 or 2500 < d < 2730 or 3480 < d < 4270:
@@ -502,7 +572,7 @@ def walk(art, road, path, width, timber):
 def fissure(art, road, rng, d, off):
     sulphur = d > 2200
     patches = (
-        (0x9B5343, 0xE1D3BC, 0xAF895F, 0xE7C44A, 0xF6D755, 0x6B4E37)
+        (0xA74927, 0xEACFB2, 0xD9A649, 0xF1C638, 0xF9DB52, 0x5D3722)
         if sulphur
         else (0x533E3A, 0x81736B, 0x695754, 0xADA6A0, 0x746565, 0x453334)
     )
@@ -525,7 +595,15 @@ def fissure(art, road, rng, d, off):
             scale = radius * (1 + 0.13 * math.sin(5 * t) + 0.08 * math.cos(8 * t))
             x = d + 2.18 * scale * math.cos(t)
             y = off + scale * math.sin(t) + 0.31 * math.sin(3 * t)
-            ring.append(road.pos(x, y, height(x, y) + z + 0.039 * math.cos(t * 11 + n)))
+            ring.append(
+                road.pos(
+                    x,
+                    y,
+                    height(x, y)
+                    + z * (2.9 if sulphur else 1.8)
+                    + 0.052 * math.cos(t * 11 + n),
+                )
+            )
         if prev:
             for j in range(30):
                 outer = lin(patches[n - 1])
@@ -542,7 +620,7 @@ def fissure(art, road, rng, d, off):
         )
     for i in range(65 if sulphur else 26):
         angle = rng.uniform(0, math.tau)
-        scale = rng.uniform(0.07, 0.29)
+        scale = rng.uniform(0.12, 0.43)
         reach = rng.uniform(0.82, 1.72)
         pos = surface(
             road, d + 2.26 * reach * math.cos(angle), off + reach * math.sin(angle)
@@ -567,7 +645,7 @@ def heath(art, k):
         fissure(art, road, rng, d, off)
     for d0 in (1512, 2597):
         sulphur = d0 > 2000
-        for i in range(1400):
+        for i in range(2470):
             d = d0 + rng.uniform(-60, 116)
             off = rng.uniform(-32, 18)
             if -4 < off < 4:
@@ -575,7 +653,7 @@ def heath(art, k):
             if -16.4 < off < 0 and d0 - 15 < d < d0 + 107:
                 if sulphur:
                     x = d0 + rng.uniform(-10, 104)
-                    size = rng.uniform(0.18, 0.66)
+                    size = rng.uniform(0.28, 0.96)
                     if off < -6.7 and all(abs(x - p) > 3.6 for p, _ in VENTS):
                         rock(
                             art,
@@ -583,25 +661,28 @@ def heath(art, k):
                             surface(road, x, off),
                             size * 1.5,
                             size,
-                            0.15,
+                            0.23,
                             0x734A39,
                             rng.choice((0xB25D36, 0xCAA178, 0xCFC4AA, 0xE3C25C)),
                             5,
                         )
                 continue
             x, y, z = surface(road, d, off)
-            size = rng.uniform(0.29, 0.68)
-            tip = lin(rng.choice((0xBC9960, 0xC79A5D, 0xD3BF87, 0xA87B4E)))
-            for j in range(3):
-                dx = size * 0.35 * math.cos(j * 2)
-                dy = size * 0.35 * math.sin(j * 2)
+            size = rng.uniform(0.18, 0.54)
+            # Narrow, wind-combed blades break the broad colour of the
+            # old flow. Throw ochre seed heads above the greener clumps.
+            tip = lin(rng.choice((0xBC9960, 0x977851, 0xB49E78, 0x8F7649, 0xA3A36D)))
+            for j in range(7):
+                t = j * 2.4 + d
+                dx, dy = size * math.cos(t), size * math.sin(t)
+                tip_height = size * (0.58 + 0.34 * math.cos(t * 2))
                 art.face(
                     (
-                        (x - dx, y - dy, z - 0.17),
-                        (x + dx, y + dy, z - 0.17),
-                        (x + dy + 0.15, y + dx, z + size),
+                        (x - 0.13 * dy, y + 0.13 * dx, z - 0.17),
+                        (x + 0.13 * dy, y - 0.13 * dx, z - 0.17),
+                        (x + 0.55 * dx + 0.14, y + 0.56 * dy, z + tip_height),
                     ),
-                    (lin(0x604330), lin(0x6A482A), tip),
+                    (lin(0x4B3828), lin(0x5A472B), tip),
                 )
     # The heath path runs behind the steam. The sulphur walk starts
     # between two vents before swinging behind the third.
@@ -614,14 +695,19 @@ def heath(art, k):
     )
     path = []
     for i in range(43):
-        d = 2626 + i * 2
-        off = -5.67 - 1.77 * math.sin(i * 0.19) - 10.9 * smooth(12, 26, i)
+        d = 2629 + i * 2
+        off = (
+            -6.95
+            - 6.25 * smooth(0, 6, i)
+            - 3.74 * smooth(8, 17, i)
+            + 3.2 * smooth(18, 31, i)
+        )
         path.append((d, off, 0.32 + 0.035 * math.sin(i * 0.21)))
     walk(art, road, path, 1.68, True)
     # Rail with paired rough logs and a pale, weathered cap on each post.
     for start, end, side in (
         (1450, 1640, -1),
-        (2520, 2624, -1),
+        (2520, 2620, -1),
         (5480, 5850, 1),
         (7030, 7390, 1),
     ):
@@ -630,13 +716,13 @@ def heath(art, k):
             d = start + i * span
             off = 4.35 * side
             art.box(
-                road.pos(d, off, -0.25), (0.17, 0.17, 1.2), bearing(d), lin(0x71594E)
+                road.pos(d, off, -0.25), (0.17, 0.17, 1.08), bearing(d), lin(0x71594E)
             )
             art.box(
-                road.pos(d, off, 0.94), (0.19, 0.19, 0.045), bearing(d), lin(0xC39C74)
+                road.pos(d, off, 0.82), (0.19, 0.19, 0.045), bearing(d), lin(0xC39C74)
             )
             if i:
-                for z in (0.29, 0.72):
+                for z in (0.22, 0.61):
                     beam(
                         art,
                         road.pos(d - span, off, z),
@@ -709,7 +795,7 @@ def forest(art, k):
         ):
             continue
         plant(d, off, rng.uniform(0.5, 1.24), 2)
-    for d in (56, 85, 97, 114, 164, 233, 1586, 2664, 5762, 7288):
+    for d in (56, 85, 97, 114, 164, 233, 5762, 7288):
         plant(d, -rng.uniform(7.2, 9.6), rng.uniform(1.7, 3.3), 0)
     for i in range(3000):
         d = rng.uniform(3420, 4350)
@@ -730,6 +816,47 @@ def forest(art, k):
         (3969, -7.1),
     ):
         plant(d, off, rng.uniform(4.1, 5.7), 1)
+    # Low flowering ʻōhiʻa colonise cracks in the baked flow. At the
+    # steam fields they sit behind the path, leaving both approaches clear.
+    for start, stop in ((45, 235), (1450, 1640), (2550, 2725), (3870, 4100)):
+        for i in range(112):
+            d = rng.uniform(start, stop)
+            side = rng.choice((-1, 1))
+            bare = (start == 1450 or start == 2550) and side < 0
+            if start == 3870 and side < 0 and 3930 < d < 3995:
+                continue
+            gap = 20.5 if bare else 6.8
+            off = side * rng.uniform(gap, gap + 21)
+            h = rng.uniform(1.54, 3.18)
+            if start == 45:
+                h *= 0.58
+            elif start == 3870:
+                h *= 1.81
+            plant(d, off, h, 0)
+            for j in range(3):
+                plant(
+                    d + rng.uniform(-1.7, 1.7),
+                    off + side * rng.uniform(-0.82, 1.8),
+                    rng.uniform(0.42, 1.24),
+                    2,
+                )
+    for d, off, h in (
+        (1547, 6.9, 1.54),
+        (1584, -21, 3.6),
+        (3951, 8.9, 7),
+        (3952, -17, 6.8),
+        (3959, -20, 8.4),
+        (3967, -24.6, 7.2),
+        (3968, -8, 6.1),
+        (3950, -11.2, 3.4),
+    ):
+        plant(d, off, h, 0)
+    for j in range(440):
+        d = rng.uniform(3856, 3995)
+        side = rng.choice((-1, 1))
+        if 3940 < d < 3990 and side < 0:
+            continue
+        plant(d, side * rng.uniform(5.86, 11.6), rng.uniform(0.64, 1.76), 2)
     ferns(art, k)
 
 
@@ -788,6 +915,41 @@ def nahuku(art, k):
         old = tone
     for j in range(22):
         art.face((prev[j], prev[j + 1], local(0, 12, -0.28)), (lin(0x160F12),) * 3)
+    # Break up the mouth with a rocky, vegetated mantle. Use a recessed
+    # foot and a separate tuft of stems so no daylight shows underneath.
+    for j in range(124):
+        t = k.rng.uniform(0.055, math.pi - 0.055)
+        rad = k.rng.uniform(4.12, 5.23)
+        x = rad * math.cos(t)
+        z = (rad - 0.45) * math.sin(t) - 0.41
+        size = k.rng.uniform(0.19, 0.58)
+        moss = j % 3 != 0
+        rock(
+            art,
+            k.rng,
+            local(x, -0.42, z),
+            size * 0.92,
+            size,
+            size * 1.29,
+            0x232529,
+            k.rng.choice((0x526233, 0x667740, 0x324623)) if moss else 0x64554E,
+            5,
+        )
+        if not moss:
+            continue
+        for i in range(5):
+            a = i * 1.2566 + j * 0.47
+            dx = size * math.cos(a)
+            dy = size * math.sin(a)
+            art.face(
+                (
+                    local(x, -0.39, z),
+                    local(x + dx - 0.14, -0.84 + dy, z + 0.5),
+                    local(x + 2.1 * dx, -1.18 + dy, z + 0.02),
+                    local(x + dx + 0.13, -0.84 + dy, z + 0.63),
+                ),
+                (lin(0x2F3826), lin(0x5F7331), lin(0x3E5520), lin(0x7A873F)),
+            )
     # Fine rootlets against the lit lip. Vary the length and the catch
     # of light on each, leaving a gap above the walkway.
     for j in range(44):
@@ -806,6 +968,15 @@ def nahuku(art, k):
     for depth in (2.1, 7.8):
         for side in (-1, 1):
             x = side * (2.43 if depth < 4 else 1.98)
+            art.tube(
+                local(x, depth, -0.37),
+                0.043,
+                0.043,
+                1.66,
+                lin(0x382422),
+                lin(0xDB843C),
+                5,
+            )
             art.tube(
                 local(x, depth, 1.28),
                 0.105,
@@ -839,7 +1010,7 @@ def nahuku(art, k):
                 centre = d + 0.34 * (h % 2)
                 art.box(
                     road.pos(centre, side * 4.32, h * 0.25 - 0.23),
-                    (2.01, 0.58, 0.267),
+                    (2.01, k.rng.uniform(0.54, 0.65), 0.267),
                     bearing(centre),
                     lin(k.rng.choice((0x504144, 0x594F4A, 0x3C393D, 0x39313D))),
                 )

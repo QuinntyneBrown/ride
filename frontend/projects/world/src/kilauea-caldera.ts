@@ -1,5 +1,15 @@
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
-import { color, mix, positionWorld, texture, vertexColor } from 'three/tsl';
+import {
+  cameraPosition,
+  color,
+  mix,
+  positionWorld,
+  smoothstep,
+  texture,
+  uv,
+  vec3,
+  vertexColor,
+} from 'three/tsl';
 import {
   DoubleSide,
   Group,
@@ -22,8 +32,8 @@ export class KilaueaCaldera {
   readonly sky = new SkyMesh();
   private readonly trees = new MeshBasicMaterial({
     side: DoubleSide,
-    alphaTest: 0.43,
-    color: 0xb5c5bb,
+    alphaTest: 0.58,
+    color: 0x9eafa4,
   });
   private readonly basalt = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly cliffs = new MeshBasicMaterial({
@@ -31,10 +41,10 @@ export class KilaueaCaldera {
     vertexColors: true,
     fog: false,
   });
-  private readonly walls = new MeshBasicMaterial({
+  private readonly walls = new MeshBasicNodeMaterial({
     side: DoubleSide,
     fog: false,
-    vertexColors: true,
+    alphaTest: 0.02,
   });
   readonly materials = {
     OhiaForest: this.trees,
@@ -75,6 +85,17 @@ export class KilaueaCaldera {
       walls.flipY = false;
       walls.wrapS = MirroredRepeatWrapping;
       caldera.walls.map = walls;
+      // Balance the texture of a vertical scarp with finer-scale broken
+      // stone on horizontal ledges. Fade the distant face into volcanic haze.
+      const wall = texture(walls, uv()).rgb.mul(vertexColor().rgb);
+      const distance = cameraPosition.sub(positionWorld).length();
+      const shade = texture(caldera.flow, positionWorld.xz.mul(0.045)).r.mul(0.7).add(0.78);
+      caldera.walls.colorNode = mix(
+        wall.mul(shade),
+        color(0x665876),
+        smoothstep(460, 2140, distance),
+      );
+      caldera.walls.opacityNode = smoothstep(2100, 2390, distance).oneMinus();
       return caldera;
     } catch (error) {
       caldera.dispose();
@@ -90,7 +111,9 @@ export class KilaueaCaldera {
     this.trees.map = forest;
     this.flow.wrapS = this.flow.wrapT = RepeatWrapping;
     this.basalt.colorNode = vertexColor().rgb.mul(
-      texture(this.flow, positionWorld.xz.mul(0.09)).rgb.mul(1.8).add(color(0x666072)),
+      texture(this.flow, positionWorld.xz.add(positionWorld.y.mul(0.71)).mul(0.09))
+        .rgb.mul(1.44)
+        .add(color(0x666072)),
     );
     this.sky.scale.setScalar(4500);
     this.sky.turbidity.value = 4;
@@ -104,12 +127,16 @@ export class KilaueaCaldera {
       -Math.cos(az) * Math.cos(elev),
     );
     this.sky.sunPosition.value.applyAxisAngle(new Vector3(0, 1, 0), course.place(0).heading);
-    // Preserve the light scattered by the low sun while lifting the black cloud base into violet vog.
-    this.sky.material.colorNode = mix(
-      (this.sky.material.colorNode as Node<'vec4'>).rgb,
-      color(0x756387),
-      0.31,
-    );
+    // The sky follows the eye. Keeping the moon at one celestial bearing
+    // avoids any apparent parallax as the bike moves beneath the shield.
+    const ray = positionWorld.sub(cameraPosition).normalize();
+    const separation = ray.sub(vec3(0.874, 0.081, -0.472).normalize()).length();
+    const disk = smoothstep(0.015, 0.0175, separation).oneMinus();
+    const halo = smoothstep(0.012, 0.16, separation).oneMinus().pow(3);
+    const dusk = mix((this.sky.material.colorNode as Node<'vec4'>).rgb, color(0x766493), 0.34);
+    const horizon = smoothstep(0.01, 0.21, ray.y).oneMinus().pow(2);
+    const haze = mix(dusk, color(0xbc818d), horizon.mul(0.69));
+    this.sky.material.colorNode = haze.add(color(0xe0d9f2).mul(halo.mul(0.3).add(disk)));
     this.sky.renderOrder = -1;
   }
   dispose() {
