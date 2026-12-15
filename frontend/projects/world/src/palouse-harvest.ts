@@ -12,6 +12,7 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
+  Object3D,
   MeshBasicNodeMaterial,
   SphereGeometry,
   TorusGeometry,
@@ -37,8 +38,8 @@ const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [80, 112, 1.9, 2.4],
   [2760, 2799, -13.4, 3.67],
-  [5480, 5519, 13.4, 2.2],
-  [8250, 8302, -24, 8],
+  [5480, 5509, 15.2, 2.23],
+  [8250, 8300, -10.5, 7.76],
   [12320, 12770, -927, 87],
   [17620, 17760, -500, -8],
 ] as const;
@@ -76,6 +77,22 @@ export class PalouseHarvest {
   private readonly stems: Group[] = [];
   private readonly grain = new Group();
   private readonly reel = new Group();
+  private readonly threshing = new Group();
+  private readonly unloading = new Group();
+  private readonly spur = new Group();
+  private readonly train = new Group();
+  private readonly engine = new Group();
+  private readonly dustPaint = new MeshBasicMaterial({
+    color: 0xffcb6e,
+    transparent: true,
+    opacity: 0.19,
+    depthWrite: false,
+  });
+  private readonly plume = new InstancedMesh(this.globe, this.dustPaint, 59);
+  private readonly chaff = new InstancedMesh(this.cube, this.paint(0xffed97), 118);
+  private readonly particle = new Object3D();
+  private readonly stream = new Group();
+  private readonly wheels: Group[] = [];
   private readonly hoppers = [new Group(), new Group(), new Group()];
   private readonly clock = uniform(0);
   private readonly p = point();
@@ -86,6 +103,8 @@ export class PalouseHarvest {
     pumpStroke: null as number | null,
     grainSway: null as number | null,
     reelAngle: null as number | null,
+    dustRise: null as number | null,
+    engineTravel: null as number | null,
     hopperTravel: null as number | null,
   };
   static async load(course: Course) {
@@ -144,7 +163,7 @@ export class PalouseHarvest {
   }
   // Bake the rigid pieces of each moving assembly once. Even the louvres and
   // spokes turn as one draw call. Child groups keep their own pivots.
-  private combineParts(group: Group) {
+  private combineParts(group: Group, shade = false) {
     const parts: BufferGeometry[] = [];
     for (const m of [...group.children]) {
       if (!(m instanceof Mesh) || !(m.material instanceof MeshBasicMaterial)) continue;
@@ -162,6 +181,19 @@ export class PalouseHarvest {
     }
     const result = mergeGeometries(parts);
     for (const part of parts) part.dispose();
+    if (shade) {
+      // Preserve a strong sill shadow and distinct planes on the machinery, even
+      // on Low where the metal is painted directly into the vertex colours.
+      result.computeVertexNormals();
+      const normal = result.getAttribute('normal');
+      const color = result.getAttribute('color');
+      for (let i = 0; i < color.count; i++) {
+        const light =
+          0.73 + 0.24 * normal.getY(i) + 0.245 * normal.getZ(i) + 0.104 * normal.getX(i);
+        color.setXYZ(i, color.getX(i) * light, color.getY(i) * light, color.getZ(i) * light);
+      }
+      result.deleteAttribute('normal');
+    }
     this.geo.add(result);
     group.add(new Mesh(result, this.finish));
     return result;
@@ -400,6 +432,289 @@ export class PalouseHarvest {
     this.stalks.instanceMatrix.needsUpdate = true;
     return first;
   }
+  private combineHarvester(unloading: boolean) {
+    const rig = unloading ? this.unloading : this.threshing;
+    const reel = unloading ? new Group() : this.reel;
+    this.place(
+      rig,
+      unloading ? 5500 : 5496,
+      unloading ? 39 : 12.8,
+      -0.14,
+      unloading ? -0.28 : 0.247,
+    );
+    const body = new Group();
+    const green = unloading ? 0x913225 : 0x23692b;
+    const light = unloading ? 0xc33d1c : 0x64a323;
+    const amber = unloading ? 0xded5bd : 0xffb414;
+    const dark = 0x292332;
+    const glass = 0x1e3f52;
+    const steel = 0x6d777a;
+    rig.add(body, reel);
+    // The self-levelling body stays upright. The cutter and wheel centres follow
+    // the fall of the stubble strip. The reel and its tines share one bearing.
+    this.box(body, dark, 0, 1.17, -0.54, 2.33, 0.54, 5.89);
+    this.box(body, green, 0, 2.19, -1.52, 3.69, 1.75, 4.87);
+    this.box(body, light, 0, 3.11, -1.72, 3.95, 0.37, 4.76);
+    this.box(body, amber, 0, 2.62, -1.63, 3.73, 0.16, 4.66);
+    this.box(body, dark, 0, 3.43, -0.95, 3.21, 0.45, 2.75);
+    this.box(body, light, 0, 3.82, -0.95, 4.07, 0.59, 3.11);
+    this.box(body, 0x2e2823, 0, 4.12, -0.95, 3.86, 0.097, 2.98);
+    this.box(body, 0x292831, 0, 1.84, 1.59, 2.56, 0.53, 1.96);
+    this.box(body, glass, 0, 2.89, 1.64, 2.33, 1.68, 1.79);
+    this.box(body, 0x427990, 0, 3.28, 2.549, 2.32, 0.59, 0.057);
+    this.box(body, light, 0, 3.87, 1.73, 2.68, 0.32, 2.41);
+    this.box(body, amber, 0, 4.13, 1.27, 0.24, 0.21, 0.24);
+    this.box(body, 0x262830, -1.57, 3.86, -2.34, 0.27, 1.81, 0.31);
+    this.box(body, steel, -1.57, 4.74, -2.23, 0.31, 0.23, 0.52);
+    this.box(body, green, 0, 0.98, 2.79, 1.84, 0.72, 2.64).rotation.x = 0.37;
+    this.box(body, dark, 0, 0.31, 4.07, 9.64, 0.2, 2.17);
+    this.box(body, green, 0, 0.69, 3.14, 9.65, 0.91, 0.128);
+    this.box(body, amber, 0, 0.257, 5.14, 9.53, 0.114, 0.16);
+    this.axle(body, 0x897235, 0, 0.661, 3.66, 0.288, 9.22);
+    for (let j = 0; j < 48; j++) {
+      this.box(body, steel, (j - 23.5) * 0.196, 0.237, 5.29, 0.094, 0.086, 0.31);
+    }
+    for (const side of [-1, 1]) {
+      this.box(body, dark, side * 1.14, 2.89, 2.54, 0.13, 1.67, 0.11);
+      this.box(body, green, side * 1.47, 3.59, 2.43, 0.78, 0.094, 0.098);
+      this.box(body, 0x303241, side * 1.86, 3.45, 2.41, 0.13, 0.42, 0.23);
+      this.box(body, 0xfff2cc, side * 0.96, 3.84, 2.974, 0.54, 0.14, 0.105);
+      this.box(body, 0x203128, side * 1.869, 2.06, -2.64, 0.11, 0.99, 1.94);
+      for (let j = 0; j < 6; j++) {
+        this.box(body, 0x647350, side * 1.935, 1.73 + 0.12 * j, -2.64, 0.045, 0.035, 1.77);
+      }
+      this.box(body, light, side * 4.63, 0.78, 4.11, 0.291, 1.38, 2.22).rotation.x = 0.174;
+      this.box(body, amber, side * 4.63, 0.34, 5.61, 0.29, 0.33, 1.49).rotation.x = 0.22;
+      this.axle(body, dark, side * 4.67, 1.02, 4.53, 0.194, 0.44);
+      this.axle(body, amber, side * 4.91, 1.02, 4.53, 0.129, 0.077);
+      for (const front of [true, false]) {
+        const z = front ? 1.04 : -2.84,
+          r = front ? 1.01 : 0.72,
+          x = side * (front ? 1.68 : 1.47),
+          y = r - z * 0.025 - x * (unloading ? 0.007 : -0.006);
+        this.axle(body, 0x211e27, x, y, z, r, 0.84);
+        this.axle(body, amber, x + side * 0.43, y, z, r * 0.56, 0.091);
+        this.axle(body, 0x805423, x + side * 0.501, y, z, r * 0.26, 0.078);
+        for (let n = 0; n < 18; n++) {
+          const a = (n * Math.PI) / 9;
+          this.box(
+            body,
+            dark,
+            x,
+            y + (r - 0.022) * Math.cos(a),
+            z + (r - 0.022) * Math.sin(a),
+            0.88,
+            0.11,
+            0.13,
+          ).rotation.x = a;
+        }
+      }
+    }
+    for (const z of [-0.68, 0.08]) this.box(body, dark, -2.18, 1.51, z, 0.077, 2.17, 0.061);
+    for (let j = 0; j < 7; j++)
+      this.box(body, amber, -2.18, 0.551 + 0.29 * j, -0.3, 0.29, 0.062, 0.81);
+    reel.position.set(0, 1.02, 4.53);
+    this.axle(reel, dark, 0, 0, 0, 0.114, 9.33);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      this.box(reel, dark, 0, c * 0.69, s * 0.69, 9.11, 0.086, 0.065).rotation.x = a;
+      for (const x of [-4.44, -2.27, 0, 2.27, 4.44]) {
+        this.box(reel, 0xb88931, x, c * 0.346, s * 0.346, 0.058, 0.69, 0.076).rotation.x = a;
+      }
+      for (let j = 0; j < 26; j++)
+        this.box(
+          reel,
+          0x3b3026,
+          (j - 12.5) * 0.344,
+          c * 0.816,
+          s * 0.816,
+          0.022,
+          0.26,
+          0.029,
+        ).rotation.x = a;
+    }
+    if (unloading) {
+      this.axle(body, green, 4.31, 4.04, -1.51, 0.21, 5.89).rotation.z = -1.49;
+      this.box(body, dark, 7.19, 3.99, -1.51, 0.47, 1.01, 0.51);
+      this.stream.position.set(7.19, 3.53, -1.51);
+      this.box(this.stream, 0xeeb346, 0, -1.16, 0, 0.21, 2.4, 0.18);
+      for (let i = 0; i < 16; i++) {
+        this.box(
+          this.stream,
+          0xffda67,
+          0.141 * Math.cos(i),
+          -0.24 - 0.14 * i,
+          0.113 * Math.sin(i),
+          0.076,
+          0.153,
+          0.062,
+        );
+      }
+      rig.add(this.stream);
+      this.combineParts(this.stream);
+    } else {
+      this.plume.frustumCulled = this.chaff.frustumCulled = false;
+      this.plume.instanceMatrix.setUsage(DynamicDrawUsage);
+      this.chaff.instanceMatrix.setUsage(DynamicDrawUsage);
+      rig.add(this.plume, this.chaff);
+    }
+    this.combineParts(body, true);
+    this.combineParts(reel);
+  }
+  private blowChaff(time: number) {
+    let leading = 0;
+    for (let i = 0; i < this.plume.count + this.chaff.count; i++) {
+      const soft = i < this.plume.count;
+      const u = (time * (soft ? 0.206 : 0.36) + i * 0.618034) % 1;
+      const rise = 0.63 + u * (soft ? 5.31 : 3.75) + (0.9 + u) * Math.sin(4.13 * i + 4 * u) * 0.433;
+      const a = 3.43 * i;
+      const s = soft
+        ? Math.sin(Math.PI * u) * (0.62 + u * 2.57)
+        : 0.041 + 0.052 * Math.sin(Math.PI * u);
+      const t = this.particle;
+      t.position.set(
+        -5.44 * u + (1.04 + u * 1.68) * Math.sin(a),
+        rise,
+        -4 - u * (7.38 + 2.1 * Math.cos(a)),
+      );
+      t.scale.set(s, soft ? s * 0.675 : s * 0.52, soft ? s * 1.44 : s * 0.352);
+      t.rotation.set(0, a + u * 0.83, 0.18 * Math.cos(a));
+      t.updateMatrix();
+      if (soft) this.plume.setMatrixAt(i, t.matrix);
+      else this.chaff.setMatrixAt(i - this.plume.count, t.matrix);
+      if (i === 0) leading = t.position.y;
+    }
+    this.chaff.instanceMatrix.needsUpdate = this.plume.instanceMatrix.needsUpdate = true;
+    return leading;
+  }
+  private rollingStock() {
+    // Each coupler is 8.35m from the vehicle centre. A single graded frame
+    // carries the consist along the straight turnout and keeps the wheels seated.
+    this.place(this.spur, 8288, -13.5, 0.862);
+    this.spur.rotation.order = 'YXZ';
+    this.spur.rotation.x = Math.atan(0.025);
+    this.spur.add(this.train);
+    this.train.add(this.engine, ...this.hoppers);
+    const steel = 0x394353;
+    const stock = [this.engine, ...this.hoppers];
+    for (const [i, g] of stock.entries()) {
+      g.position.z = -16.7 * i;
+      this.panel(
+        g,
+        0x534139,
+        [-1.58, -0.343, -8.33],
+        [1.58, -0.343, -8.33],
+        [1.58, -0.343, 8.33],
+        [-1.58, -0.343, 8.33],
+      );
+      this.box(g, 0x322f36, 0, 1.064, 0, 2.9, 0.33, 15.71);
+      this.box(g, steel, 0, 0.855, 0, 0.48, 0.32, 16.7);
+      for (const end of [-1, 1]) {
+        this.box(g, 0x4f4744, 0, 0.877, end * 8.21, 0.77, 0.39, 0.28);
+        this.box(g, 0x585254, 0, 0.861, end * 5.91, 2.29, 0.34, 3.13);
+        for (const z of [end * 4.94, end * 6.88]) {
+          const pair = new Group();
+          pair.position.set(0, 0.461, z);
+          this.axle(pair, 0x24252a, 0, 0, 0, 0.132, 2.03);
+          for (const side of [-1, 1]) {
+            this.axle(pair, 0x1c1d28, side * 0.73, 0, 0, 0.461, 0.271);
+            this.axle(pair, 0x605354, side * 0.88, 0, 0, 0.327, 0.15);
+            this.axle(pair, 0x423838, side * 0.987, 0, 0, 0.161, 0.08);
+            this.box(pair, 0x7c6a54, side * 0.962, 0.228, 0, 0.054, 0.115, 0.068);
+          }
+          this.combineParts(pair);
+          g.add(pair);
+          this.wheels.push(pair);
+        }
+      }
+      if (i === 0) this.switcher(g);
+      else {
+        const body = [0xd1bd9a, 0xd1bd9a, 0xa3472b, 0xb0bbc0][i]!;
+        this.box(g, body, 0, 3.216, 0, 2.97, 2.53, 14.98);
+        this.box(g, 0x7e7f7e, 0, 4.53, 0, 3.01, 0.11, 15.23);
+        for (const z of [-4.61, 0, 4.61]) {
+          this.box(g, 0xc3c6c0, 0, 4.683, z, 1.22, 0.197, 4.33);
+          this.box(g, steel, 0, 0.796, z, 1.44, 0.267, 1.32);
+          for (const side of [-1, 1]) {
+            this.panel(
+              g,
+              body,
+              [side * 1.49, 1.97, z - 2.24],
+              [side * 1.49, 1.97, z + 2.24],
+              [side * 0.68, 0.826, z + 0.71],
+              [side * 0.68, 0.826, z - 0.71],
+            );
+            this.panel(
+              g,
+              0x847867,
+              [-1.49, 1.97, z + side * 2.24],
+              [1.49, 1.97, z + side * 2.24],
+              [0.68, 0.826, z + side * 0.71],
+              [-0.68, 0.826, z + side * 0.71],
+            );
+          }
+        }
+        for (const side of [-1, 1]) {
+          for (let j = 0; j < 14; j++) {
+            this.box(g, 0x7e7067, side * 1.49, 3.21, (j - 6.5) * 1.13, 0.119, 2.63, 0.106);
+          }
+          this.box(g, 0x776863, side * 1.542, 2.04, 0, 0.103, 0.143, 14.86);
+          for (const x of [-1.22, -0.56]) {
+            this.box(g, steel, x, 2.83, side * 7.64, 0.057, 3.58, 0.067);
+          }
+          for (let j = 0; j < 10; j++)
+            this.box(g, steel, -0.89, 1.42 + j * 0.332, side * 7.66, 0.714, 0.061, 0.083);
+        }
+      }
+      this.combineParts(g, true);
+    }
+  }
+  private switcher(g: Group) {
+    const amber = 0xffb624,
+      cream = 0xffedd5,
+      steel = 0x394353;
+    this.box(g, 0x26273a, 0, 1.42, 0, 3.24, 0.33, 15.74);
+    this.box(g, 0xd33724, 0, 1.652, 0, 3.25, 0.149, 15.77);
+    this.box(g, amber, 0, 2.819, -1.92, 2.31, 2.34, 10.02);
+    this.box(g, amber, 0, 2.18, 4.272, 3.09, 1.32, 2.91);
+    this.box(g, 0x273248, 0, 3.424, 4.286, 3.06, 1.277, 2.84);
+    this.box(g, 0x627983, 0, 3.629, 5.725, 2.84, 0.42, 0.124);
+    this.box(g, amber, 0, 3.473, 5.81, 0.133, 1.13, 0.144);
+    this.box(g, 0x17293c, 0, 4.149, 4.112, 3.39, 0.215, 3.38);
+    this.box(g, amber, 0, 2.342, 6.49, 2.35, 1.64, 1.66);
+    this.box(g, 0x23304c, 0, 2.323, 7.35, 2.34, 0.384, 0.12);
+    this.box(g, 0x293040, 0, 0.942, 7.491, 2.923, 1.07, 0.423);
+    this.box(g, 0x28303c, 0, 4.17, -1.733, 0.62, 0.739, 0.87);
+    for (const side of [-1, 1]) {
+      this.oval(g, 0xfff3b3, side * 0.312, 2.94, 7.341, 0.148, 0.144, 0.115);
+      this.oval(g, cream, side * 0.941, 1.76, 7.77, 0.114, 0.113, 0.118);
+      this.box(g, amber, side * 1.519, 3.33, 4.36, 0.116, 1.38, 0.173);
+      this.box(g, steel, side * 1.174, 2.36, -1.88, 0.157, 0.389, 9.87);
+      for (let j = 0; j < 12; j++) {
+        this.box(g, 0x594327, side * 1.179, 3.31, -5.92 + j * 0.284, 0.089, 0.842, 0.152);
+      }
+      for (let i = 0; i < 11; i++) {
+        this.box(g, cream, side * 1.59, 2.196, -7.3 + i * 1.47, 0.061, 1.017, 0.065);
+      }
+      this.box(g, cream, side * 1.59, 2.66, 0, 0.063, 0.078, 14.89);
+      this.box(g, cream, side * 1.47, 2.217, 7.774, 0.074, 1.069, 0.087);
+      for (let j = 0; j < 3; j++) {
+        this.box(
+          g,
+          amber,
+          side * (0.371 + j * 0.419),
+          1.251,
+          7.727,
+          0.157,
+          0.738,
+          0.053,
+        ).rotation.z = side * 0.49;
+      }
+    }
+    this.box(g, cream, 0, 2.676, 7.769, 2.98, 0.085, 0.089);
+  }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
@@ -462,37 +777,10 @@ export class PalouseHarvest {
     this.harvestWind();
     this.meadowlark();
     this.windPump();
-    // The reel bars, spokes and axle turn together at the head of the parked machine.
-    this.axle(this.reel, 0x65513c, 0, 0, 0, 0.094, 4.36);
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3,
-        y = 0.69 * Math.cos(a),
-        z = 0.69 * Math.sin(a);
-      this.box(this.reel, 0x927341, 0, y, z, 4.32, 0.058, 0.064);
-      for (const x of [-2, 0, 2])
-        this.box(this.reel, 0x755f39, x, y * 0.5, z * 0.5, 0.052, 0.71, 0.054).rotation.x = a;
-    }
-    const turnout = course.place(5515, 12.45, this.p);
-    const header = new Group();
-    header.position.set(turnout.x, turnout.y + 0.91, turnout.z);
-    header.rotation.y = turnout.heading + 0.57;
-    header.add(this.reel);
-    for (const [idx, g] of this.hoppers.entries()) {
-      const body = idx === 1 ? 0xa89578 : 0x9a9c91;
-      this.box(g, 0x545751, 0, 1.0, 0, 2.39, 0.32, 9.16);
-      this.box(g, body, 0, 2.47, 0, 2.62, 2.17, 8.92);
-      this.box(g, 0x777c73, 0, 3.62, 0, 2.73, 0.14, 8.99);
-      for (const z of [-2.82, 0, 2.82]) {
-        this.box(g, 0x898c80, 0, 1.36, z, 1.56, 0.79, 2.16);
-        this.box(g, 0x7c8076, 0, 3.76, z, 1.38, 0.17, 1.87);
-      }
-      for (const z of [-3.64, -2.73, 2.73, 3.64])
-        for (const side of [-1, 1]) this.axle(g, 0x4c504a, side * 0.78, 0.56, z, 0.4, 0.21);
-      for (const side of [-1, 1])
-        for (let z = -4; z <= 4; z++)
-          this.box(g, 0xabaa9c, side * 1.32, 2.48, z, 0.065, 2.08, 0.085);
-    }
-    this.root.add(this.grain, header, ...this.hoppers);
+    this.root.add(this.grain);
+    this.combineHarvester(false);
+    this.combineHarvester(true);
+    this.rollingStock();
   }
   update(metres: number, time: number) {
     this.clock.value = time;
@@ -513,19 +801,22 @@ export class PalouseHarvest {
     this.rod.position.set(0, y - Math.sqrt(0.94 * 0.94 - x * x), 0.863);
     this.readings.pumpRotation = this.pump.visible ? this.fan.rotation.z : null;
     this.readings.pumpStroke = this.pump.visible ? this.rod.position.y : null;
-    this.reel.visible = Math.abs(metres - 5515) < 230;
-    this.reel.rotation.x = time * 0.88;
-    this.readings.reelAngle = this.reel.visible ? this.reel.rotation.x : null;
-    this.readings.hopperTravel = null;
-    for (const [i, g] of this.hoppers.entries()) {
-      g.visible = Math.abs(metres - 8300) < 270;
-      if (!g.visible) continue;
-      const station = 8286 + 24 * Math.sin(time * 0.045) + i * 10.1,
-        p = this.course.place(station, -16.3, this.p);
-      g.position.set(p.x, p.y - 0.1, p.z);
-      g.rotation.y = p.heading;
-      if (i === 0) this.readings.hopperTravel = g.position.x;
-    }
+    const cutting = Math.abs(metres - 5500) < 275;
+    this.threshing.visible = this.unloading.visible = cutting;
+    this.reel.rotation.x = -time * 1.69;
+    this.stream.rotation.y = time * 1.81;
+    this.readings.reelAngle = cutting ? this.reel.rotation.x : null;
+    this.readings.dustRise = cutting ? this.blowChaff(time) : null;
+    this.spur.visible = Math.abs(metres - 8288) < 341;
+    const run = 10 + 5.92 * Math.sin(0.061 * time);
+    this.train.position.z = run;
+    for (const wheel of this.wheels) wheel.rotation.x = run / 0.461;
+    this.readings.engineTravel = this.spur.visible
+      ? this.train.position.z + this.engine.position.z
+      : null;
+    this.readings.hopperTravel = this.spur.visible
+      ? this.train.position.z + this.hoppers[0]!.position.z
+      : null;
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     for (const [station, target, lane, height] of views) {
@@ -547,6 +838,9 @@ export class PalouseHarvest {
     this.root.clear();
     this.finish.dispose();
     this.stalks.dispose();
+    this.dustPaint.dispose();
+    this.chaff.dispose();
+    this.plume.dispose();
     for (const x of [
       ...this.geo,
       ...this.paints.values(),

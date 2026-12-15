@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(palouseCourseMap, [
+    ['harvest plume', 5480, 'dustRise'],
+    ['Colfax locomotive', 8250, 'engineTravel'],
     ['meadowlark bill', 80, 'billLift'],
     ['wind pump wheel', 2760, 'pumpRotation'],
     ['wind pump rod', 2760, 'pumpStroke'],
