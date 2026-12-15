@@ -25,3 +25,9 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [About_us_female](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2023/03/About_us_female.png) (g0854) | © MyWhoosh |
 | game-04.jpg | MyWhoosh: [Alula_CDN_07](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2026/07/Alula_CDN_07.jpg) (g0312) | © MyWhoosh |
 | game-05.jpg | MyWhoosh: [Endurence_CDN_03](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2026/07/Endurence_CDN_03.jpg) (g0313) | © MyWhoosh |
+
+## Jemaa el-Fnaa at blue hour
+
+The [UNESCO record](https://ich.unesco.org/en/RL/square-of-jamaa-el-fna-in-marrakech-00014) and [Moroccan tourism photographs, page 8](https://www.visitmorocco.com/sites/default/files/atoms/files/Marrakech%20AR.pdf#page=8) informed the broad open half of the square and dense, bright stall rows. [Archnet’s Koutoubia record](https://www.archnet.org/sites/1741) guided the proportion of the tower, alternating arches and green tile band. The [café photo essay](https://www.trace-ta-route.com/place-jemaa-el-fna-marrakech-maroc/) and [market at sunset](https://www.mondomulia.com/2015/02/02/jemaa-el-fnaa-marrakech/) show stacked terraces, low canopies and individual lamps against cooler sky. [National Geographic’s stall photograph](https://www.nationalgeographic.com/photo-of-the-day/photo/marrakech-market-pod) and [John Cavacas’s grill pictures](https://www.johncavacas.com/blog/jemaa-el-fnaa-night-market-in-marrakech) informed the overhead enamel discs, pale workwear, metal counters and backlit charcoal smoke.
+
+The course condenses several neighbourhoods into one workout. The scenes, people and businesses are original interpretations. These links serve as visual references only.

@@ -1,212 +1,713 @@
 """The square, reed-covered Semmarine and the ochre defences of Marrakech."""
+
 import math
-from bondi import beam
+
+from bondi import beam, words
 from iten_landmarks import picture, pictured, site
 from worldkit import Painted, lin, smooth
 
 
-def heading(d):return -.24*math.sin(d/100)*math.cos(d/270+1)+.16*math.sin(d/347)
+def heading(d):
+    return -0.24 * math.sin(d / 100) * math.cos(d / 270 + 1) + 0.16 * math.sin(d / 347)
 
 
-def route(course,theme,bc):
-    stages=bc.stages(course['plan']);length=stages[-1]['to']
-    mean=sum((s['to']-s['from'])*s['level'] for s in stages)/length
-    z=465;x=y=0;rows=[]
-    for i in range(math.ceil((length+bc.LEAD_IN+bc.RUN_OUT)/bc.STEP)+1):
-        d=i*bc.STEP-bc.LEAD_IN;s=next((s for s in stages if d<s['to']),stages[-1])
-        grade=(s['level']-mean)*.0015 if 0<=d<length else 0
-        rows.append(dict(d=d,x=x,y=y,z=z,h=heading(d),k=heading(d+.5)-heading(d-.5),g=100*grade))
-        h=heading(d+bc.STEP/2);x+=bc.STEP*math.cos(h);y+=bc.STEP*math.sin(h);z+=bc.STEP*grade
-    return rows,stages,length,mean,.15
+def route(course, theme, bc):
+    stages = bc.stages(course["plan"])
+    length = stages[-1]["to"]
+    mean = sum((s["to"] - s["from"]) * s["level"] for s in stages) / length
+    z = 465
+    x = y = 0
+    rows = []
+    for i in range(math.ceil((length + bc.LEAD_IN + bc.RUN_OUT) / bc.STEP) + 1):
+        d = i * bc.STEP - bc.LEAD_IN
+        s = next((s for s in stages if d < s["to"]), stages[-1])
+        grade = (s["level"] - mean) * 0.0015 if 0 <= d < length else 0
+        rows.append(
+            {
+                "d": d,
+                "x": x,
+                "y": y,
+                "z": z,
+                "h": heading(d),
+                "k": heading(d + 0.5) - heading(d - 0.5),
+                "g": 100 * grade,
+            }
+        )
+        h = heading(d + bc.STEP / 2)
+        x += bc.STEP * math.cos(h)
+        y += bc.STEP * math.sin(h)
+        z += bc.STEP * grade
+    return rows, stages, length, mean, 0.15
 
 
 def square(d):
-    return max(1-smooth(2750,3300,d),smooth(8600,9060,d)*(1-smooth(10100,10700,d)))
+    return max(1 - smooth(2750, 3300, d), smooth(8600, 9060, d) * (1 - smooth(10100, 10700, d)))
 
 
-def road(r,st,length,col,bc):
-    b=bc.Builder('MedinaPaving','terrain');b.colours=[]
-    for i,p in enumerate(r.s[:-1]):
-        for a,c,t in ((-3.25,-2.9,0x9C846E),(-2.9,2.9,0xAB9684),(2.9,3.25,0x9C846E)):
-            b.quad(r.at(i,a),r.at(i+1,a),r.at(i+1,c),r.at(i,c))
-            for idx,v in ((i,a),(i+1,a),(i+1,c),(i,c)):
-                d=r.s[idx]['d'];light=1-.24*(1-smooth(.14,.88,abs((d+v*.22)%3.42-1.71))) if 5540<d<7940 else 1
-                b.colours.append((*[q*light for q in lin(t)[:3]],1))
+def road(r, st, length, col, bc):
+    b = bc.Builder("MedinaPaving", "terrain")
+    b.colours = []
+    for i, p in enumerate(r.s[:-1]):
+        for a, c, t in ((-3.25, -2.9, 0x815253), (-2.9, 2.9, 0xA06F5E), (2.9, 3.25, 0x815253)):
+            b.quad(r.at(i, a), r.at(i + 1, a), r.at(i + 1, c), r.at(i, c))
+            for idx, v in ((i, a), (i + 1, a), (i + 1, c), (i, c)):
+                d = r.s[idx]["d"]
+                angle = d * 0.604 + v * 0.129
+                warm = math.exp(-1.62 * (1 + math.cos(angle)))
+                low = lin(t)
+                cool = (
+                    0.28 * (1 - smooth(0.14, 0.88, abs((d + v * 0.22) % 3.42 - 1.71))) if 5540 < d < 7940 else 0
+                )
+                b.colours.append(
+                    (
+                        low[0] * (0.91 + warm * 0.65 - cool),
+                        low[1] * (0.96 + warm * 0.48 - cool),
+                        low[2] * (1.30 + 0.12 * warm - cool),
+                        1,
+                    )
+                )
     b.build(col)
 
 
-def land(r,col,theme,bc):
-    b=bc.Builder('JemaaSquare','terrain');b.colours=[]
-    for i in range(0,len(r.s)-3,3):
-        for a,c,t in ((-700,-72,0xAD8978),(-72,-3,0xB09A87),(3,72,0xB29A83),(72,700,0xAE8D75)):
-            b.quad(r.at(i,a,-.16),r.at(i+3,a,-.16),r.at(i+3,c,-.16),r.at(i,c,-.16));b.colours.extend([lin(t)]*4)
+def land(r, col, theme, bc):
+    b = bc.Builder("JemaaSquare", "terrain")
+    b.colours = []
+    for i in range(len(r.s) - 1):
+        for a, c, t in ((-700, -72, 0xAD8978), (-72, -3, 0x996956), (3, 72, 0x915E52), (72, 700, 0xAE8D75)):
+            b.quad(r.at(i, a, -0.16), r.at(i + 1, a, -0.16), r.at(i + 1, c, -0.16), r.at(i, c, -0.16))
+            for idx, v in ((i, a), (i + 1, a), (i + 1, c), (i, c)):
+                glow = math.exp(-1.99 * (1 + math.cos(r.s[idx]["d"] * 0.604 + v * 0.129)))
+                red, green, blue, _ = lin(t)
+                b.colours.append((red * (0.73 + glow * 0.76), green * (0.72 + 0.48 * glow), blue * 0.91, 1))
     b.build(col)
-    def height(x,y):
-        _,i,_=r.tree.find((x,y,0));return r.s[i]['z']-.16
-    return None,height
+
+    def height(x, y):
+        _, i, _ = r.tree.find((x, y, 0))
+        return r.s[i]["z"] - 0.16
+
+    return None, height
 
 
-def tile(mesh,pts,n):
-    u=(n%2)*.5;v=(1-n//2)*.5
-    picture(mesh,pts,((u+.008,v+.008),(u+.492,v+.008),(u+.492,v+.492),(u+.008,v+.492)))
+def tile(mesh, pts, n):
+    u = (n % 2) * 0.5
+    v = (1 - n // 2) * 0.5
+    picture(
+        mesh,
+        pts,
+        ((u + 0.008, v + 0.008), (u + 0.492, v + 0.008), (u + 0.492, v + 0.492), (u + 0.008, v + 0.492)),
+    )
 
 
-def minaret(k,art,facade):
-    at,h=site(k,253,94);stone=lin(0xBC9276)
-    art.box(at(0,0,-1),(13,13,55.8),h,stone)
-    for z in (21,36,49,54.8):art.box(at(0,0,z),(13.2,13.2,.37),h,lin(0xCCAA8E))
+def frame(k, station, lane, angle=0):
+    # Offset in the game is positive to the right. The Blender path faces +X.
+    p = k.road.pos(station, -lane)
+    h = k.s[k.road.index(station)]["h"] + angle
+    cu, su = math.cos(h), math.sin(h)
+
+    def at(x, y, z):
+        return p[0] + su * x - cu * y, p[1] - cu * x - su * y, p[2] + z
+
+    return at, h
+
+
+def plaque(art, glow, at, x, y, z, number, radius):
+    # A black enamel face, cream and ochre keylines and a pair of iron scrolls.
+    def pt(a, r, depth):
+        return at(x + r * math.cos(a), y + depth, z + r * math.sin(a))
+
+    for r, c, depth in (
+        (1.0, 0x342332, 0),
+        (0.935, 0xF8A937, 0.011),
+        (0.876, 0xF8D77B, 0.023),
+        (0.808, 0x212234, 0.036),
+    ):
+        for i in range(24):
+            a = i * math.tau / 24
+            b = (i + 1) * math.tau / 24
+            glow.face((pt(a, r * radius, depth), pt(b, r * radius, depth), at(x, y + depth, z)), (lin(c),) * 3)
+    origin = at(x, y + 0.051, z - 0.33 * radius)
+    right = tuple(q - p for q, p in zip(at(x + 1, y + 0.051, z - 0.33 * radius), origin))
+    words(glow, str(number), origin, right, (0, 0, 1), radius * 1.02, radius * 1.35, 0xFFF4BE)
+    iron = lin(0x26212E)
+    for sign in (-1, 1):
+        prev = at(x + sign * radius * 0.93, y, z)
+        for j in range(19):
+            a = math.pi - j * 0.4625
+            r = radius * (0.54 - 0.020 * j)
+            q = at(x + sign * radius * 1.47 + sign * r * math.cos(a), y, z + r * math.sin(a))
+            beam(art, prev, q, 0.043, 0.043, iron)
+            prev = q
+        beam(
+            art,
+            at(x + sign * radius * 0.62, y, z - radius * 0.65),
+            at(x + sign * radius * 0.62, y, z - radius * 1.25),
+            0.048,
+            0.048,
+            iron,
+        )
+
+
+def bulb(glow, p, r=0.095):
+    cream = lin(0xFFFFE5)
+    glow.tube(p, r * 0.8, r, 1.6 * r, lin(0xFFA653), cream, 7, cream)
+
+
+def horseshoe(batch, at, x, y, z, r, h, tint):
+    # Arch inset drawn as a filled semicircle above two vertical reveals.
+    batch.face((at(x - r, y, z), at(x + r, y, z), at(x + r, y, z + h), at(x - r, y, z + h)), (lin(tint),) * 4)
+    for i in range(9):
+        a, b = i * math.pi / 9, (i + 1) * math.pi / 9
+        batch.face(
+            (
+                at(x, y, z + h),
+                at(x + r * math.cos(a), y, z + h + r * math.sin(a)),
+                at(x + r * math.cos(b), y, z + h + r * math.sin(b)),
+            ),
+            (lin(tint),) * 3,
+        )
+
+
+def minaret(k, art, glow):
+    # Lit sandstone, recessed arches, green tile border, lantern and gilded finial.
+    at, h = frame(k, 218, -78)
+    stone = lin(0xECA763)
+    glow.box(at(0, 0, -1), (13, 13, 55.8), h, stone, 0.44)
+    for z in (18, 35, 48.2, 53.1, 54.8):
+        glow.box(at(0, 0, z), (13.56, 13.56, 0.48), h, lin(0xFFD077))
     for j in range(9):
-        for side in (-1,1):
-            art.box(at(-5.8+j*1.45,side*6.23,55.1),(.76,.69,.86),h,stone)
-            art.box(at(side*6.23,-5.8+j*1.45,55.1),(.69,.76,.86),h,stone)
-    for v in (-6.56,6.56):
-        for z,high in ((22.0,12.8),(37.2,10.9)):
-            tile(facade,(at(-6.28,v,z),at(6.28,v,z),at(6.28,v,z+high),at(-6.28,v,z+high)),0)
-    for x in (-6.56,6.56):
-        for z,high in ((22,12.8),(37.2,10.9)):
-            tile(facade,(at(x,-6.28,z),at(x,6.28,z),at(x,6.28,z+high),at(x,-6.28,z+high)),0)
-    art.box(at(0,0,55.3),(6.48,6.48,9.0),h,stone)
-    art.roof(at(0,0,64.3),6.65,6.65,2.65,h,lin(0x597260))
-    art.tube(at(0,0,66.6),.13,.08,6.55,lin(0x99794E),lin(0xE6C184),9)
-    for z,r in ((67.8,1.02),(69.5,.76),(70.95,.47)):
-        art.tube(at(0,0,z-r*.62),r*.62,r,r*.59,lin(0xAA8957),lin(0xD7BE80),12)
-        art.tube(at(0,0,z-.03),r,r*.52,r*.78,lin(0xD7BE80),lin(0xDAB874),12)
+        for side in (-1, 1):
+            for v in [(side * 6.23, -5.8 + j * 1.45), (-5.8 + j * 1.45, side * 6.23)]:
+                for n in range(3):
+                    w = 1.05 - 0.26 * n
+                    glow.box(at(*v, 55.15 + n * 0.44), (w, w, 0.46), h, stone)
+    for turn in range(4):
+        face, _ = frame(k, 218, -78, turn * math.pi * 0.5)
+        for z, count, height in [(19, 2, 5.3), (29, 3, 2.9), (37, 3, 6.7)]:
+            for i in range(count):
+                mid = (i - (count - 1) * 0.5) * 10.2 / count
+                r = 4.6 / count
+                horseshoe(glow, face, mid, 6.53, z, r, height, 0x975344)
+                horseshoe(glow, face, mid, 6.58, z + 0.1, r * 0.66, height - 0.06, 0xFFBC69)
+                horseshoe(glow, face, mid, 6.63, z + 0.2, r * 0.32, height - 0.38, 0x603544)
+        for i in range(14):
+            for j in range(3):
+                c = (0x247D76, 0xF4D493)[(i + j) % 2]
+                u = i * 0.88 - 5.72
+                v = 49.35 + 1.24 * j
+                glow.face(
+                    (
+                        face(u - 0.44, 6.58, v),
+                        face(u, 6.58, v - 0.61),
+                        face(u + 0.44, 6.58, v),
+                        face(u, 6.58, v + 0.61),
+                    ),
+                    (lin(c),) * 4,
+                )
+        horseshoe(glow, face, 0, 3.34, 57.25, 1.24, 4.16, 0x783C38)
+    for z, c in ((48.88, 0x146561), (52.62, 0x146561)):
+        glow.box(at(0, 0, z), (13.2, 13.2, 0.43), h, lin(c))
+    glow.box(at(0, 0, 55.3), (6.48, 6.48, 8.5), h, stone)
+    glow.box(at(0, 0, 63.8), (6.88, 6.88, 0.52), h, lin(0x126960))
+    glow.tube(at(0, 0, 64.3), 3.12, 2.13, 1.32, lin(0xC88246), stone, 18)
+    glow.tube(at(0, 0, 65.6), 2.13, 0.26, 0.8, stone, lin(0xFCD681), 18)
+    art.tube(at(0, 0, 66.2), 0.21, 0.13, 7.35, lin(0x92632F), lin(0xE6C184), 8)
+    for z, r in ((67.7, 1.23), (69.9, 0.88), (71.58, 0.59)):
+        glow.tube(at(0, 0, z - r * 0.73), r * 0.51, r, r * 0.74, lin(0x9C571D), lin(0xF7A72F), 12)
+        glow.tube(at(0, 0, z), r, r * 0.41, r * 0.85, lin(0xF7A72F), lin(0xFFF389), 12)
 
 
-def gateway(k,art):
-    stone=lin(0xBB8165)
-    for d in (11380,12275):
-        at,h=site(k,d,0)
-        for j in (-1,1):
-            art.box(at(0,j*10,-.5),(3.6,11,8.3),h,stone)
-            art.box(at(0,j*5.55,-.25),(5.38,3.35,9.9),h,lin(0xC08A6E))
+def terrace(k, art, glow, d, side, distance, size, number):
+    # Staggered terrace levels with shaded courtyard openings above the shop floor.
+    at, h = frame(k, d, distance * side, -side * 1.34)
+    width = size * 3.3
+    wall = (0xCF724E, 0xB35842, 0xAF6C55, 0xCD7143)[number % 4]
+    art.box(at(0, -2.5, -0.56), (5, width, 6.65), h, lin(wall))
+    for z in (0, 3.28, 6.15):
+        art.box(at(0, 0.1, z), (0.78, width + 0.4, 0.28), h, lin(0x386356))
+        art.box(at(0, 0.23, z - 0.22), (0.56, width, 0.23), h, lin(0xFFC589))
+    for j in range(size):
+        x = 3.25 * (j - (size - 1) / 2)
+        for z in (0.28, 3.63):
+            horseshoe(art, at, x, 0.03, z, 1.34, 1.30, 0xF0B476)
+            horseshoe(glow, at, x, 0.061, z, 1.19, 1.22, 0x672D32)
+            for s in (-1, 1):
+                glow.box(
+                    at(x + 0.63 * s, 0.082, z + 0.18),
+                    (0.06, 0.705, 1.50),
+                    h,
+                    lin(0xFFBA59 if j % 3 else 0xF96B26),
+                )
+            art.box(at(x, 0.21, z + 0.12), (0.12, 2.32, 0.44), h, lin(0x462030))
+        if number % 2:
+            art.tube(at(x, -1, 7.65), 0.04, 0.04, 1.61, lin(0x74442A), lin(0x74442A), 6)
+            art.tube(at(x, -1, 8.64), 1.74, 0.11, 0.7, lin(0x924534), lin(0xF59C47), 12)
+        else:
+            for off in (-1.49, 1.49):
+                art.box(at(x + off, 0.22, 6.32), (0.155, 0.155, 2.59), h, lin(0x512739))
+            art.box(at(x, -1.2, 8.9), (3.68, 3.4, 0.2), h, lin(0x4C2531))
+            for sx in (x - 0.73, x + 0.73):
+                art.tube(at(sx, 0.26, 8.12), 0.025, 0.025, 0.97, lin(0x422036), lin(0x422036), 5)
+                glow.tube(at(sx, 0.27, 7.9), 0.29, 0.12, 0.35, lin(0xFFF4A4), lin(0xEC9039), 9)
+        for u in range(4):
+            xx = x + u * 0.77 - 1.16
+            art.box(at(xx, 0.28, 6.46), (0.046, 0.052, 0.94), h, lin(0x582C2B))
+            if j in [0, size - 1]:
+                art.tube(at(xx, 0.14, 6.92), 0.19, 0.08, 0.7 + 0.28 * (u % 2), lin(0x183732), lin(0x60683D), 6)
+        bulb(glow, at(x, 0.42, 5.45), 0.117)
+    art.box(at(0, 0.23, 7.39), (0.18, width, 0.125), h, lin(0x5A2928))
+    if not number % 2:
+        art.box(at(0, 0.44, 8.98), (0.25, 6.27, 1.69), h, lin(0x45323B))
+        words(glow, "CAFÉ", at(0, 0.59, 9.24), (math.sin(h), -math.cos(h), 0), (0, 0, 1), 1.53, 5.59, 0xFFBF50)
+
+
+def palm_crown(k, art, d, lane, height):
+    at, h = frame(k, d, lane)
+    dark = lin(0x251F32)
+    art.tube(at(0, 0, -0.3), 0.3, 0.156, height + 0.45, lin(0x50382D), dark, 9)
+    for i in range(18):
+        a = h + i * 2.4
+
+        def frond(t, side, i=i, a=a):
+            w = side * (0.03 + 0.36 * math.sin(t * math.pi))
+            reach = (3.75 + (i % 5) * 0.165) * t
+            z = height + 3.75 * t * (1 - t) + (i % 5 - 2) * 1.18 * t
+            return at(
+                reach * math.cos(a) - w * math.sin(a),
+                reach * math.sin(a) + w * math.cos(a),
+                z - 0.15 * (side == -1),
+            )
+
+        for j in range(5):
+            art.face(
+                (frond(j / 5, -1), frond((j + 1) / 5, -1), frond((j + 1) / 5, 1), frond(j / 5, 1)),
+                (dark, dark, lin(0x25473C), dark),
+            )
+
+
+def gateway(k, art):
+    stone = lin(0xBB8165)
+    for d in (11380, 12275):
+        at, h = site(k, d, 0)
+        for j in (-1, 1):
+            art.box(at(0, j * 10, -0.5), (3.6, 11, 8.3), h, stone)
+            art.box(at(0, j * 5.55, -0.25), (5.38, 3.35, 9.9), h, lin(0xC08A6E))
             for n in range(12):
-                art.box(at(0,j*(4.2+n*.91),7.8),(3.72,.51,.85),h,stone)
+                art.box(at(0, j * (4.2 + n * 0.91), 7.8), (3.72, 0.51, 0.85), h, stone)
         # Open arch with a curved soffit between its two facades.
         for n in range(28):
-            a=math.pi*n/28;b=math.pi*(n+1)/28
-            def rim(u,t):return at(u,4.65*math.cos(t),3.88+3.65*math.sin(t))
-            for u in (-1.82,1.82):
-                p,q=rim(u,a),rim(u,b)
-                art.face((p,q,at(u,4.65*math.cos(b),8.9),at(u,4.65*math.cos(a),8.9)),(stone,)*4)
-            art.face((rim(-1.82,a),rim(1.82,a),rim(1.82,b),rim(-1.82,b)),(lin(0xA76F58),)*4)
-            outer=lambda t:at(-1.86,5.03*math.cos(t),3.88+4.03*math.sin(t))
-            inner=lambda t:rim(-1.86,t)
-            pigment=lin((0xDCB18B,0xD1A17D,0xCAA17F)[n%3])
-            art.face((inner(a+.006),inner(b-.006),outer(b-.006),outer(a+.006)),(pigment,)*4)
-        for sign in (-1,1):
+            a = math.pi * n / 28
+            b = math.pi * (n + 1) / 28
+
+            def rim(u, t, at=at):
+                return at(u, 4.65 * math.cos(t), 3.88 + 3.65 * math.sin(t))
+
+            for u in (-1.82, 1.82):
+                p, q = rim(u, a), rim(u, b)
+                art.face((p, q, at(u, 4.65 * math.cos(b), 8.9), at(u, 4.65 * math.cos(a), 8.9)), (stone,) * 4)
+            art.face((rim(-1.82, a), rim(1.82, a), rim(1.82, b), rim(-1.82, b)), (lin(0xA76F58),) * 4)
+
+            def outer(t, at=at):
+                return at(-1.86, 5.03 * math.cos(t), 3.88 + 4.03 * math.sin(t))
+
+            def inner(t):
+                return rim(-1.86, t)
+
+            pigment = lin((0xDCB18B, 0xD1A17D, 0xCAA17F)[n % 3])
+            art.face((inner(a + 0.006), inner(b - 0.006), outer(b - 0.006), outer(a + 0.006)), (pigment,) * 4)
+        for sign in (-1, 1):
             for j in range(9):
-                art.box(at(-2.72,sign*5.59,j*.94+.12),(.10,3.27,.12),h,lin(0xC99A7D))
-            art.box(at(-2.70,sign*5.59,8.84),(.21,3.54,.22),h,lin(0xDBAE88))
-            for j in range(4):art.box(at(-.1,sign*5.58-1.14+j*.74,9.62),(5.55,.40,.64),h,lin(0xC49475))
+                art.box(at(-2.72, sign * 5.59, j * 0.94 + 0.12), (0.10, 3.27, 0.12), h, lin(0xC99A7D))
+            art.box(at(-2.70, sign * 5.59, 8.84), (0.21, 3.54, 0.22), h, lin(0xDBAE88))
+            for j in range(4):
+                art.box(at(-0.1, sign * 5.58 - 1.14 + j * 0.74, 9.62), (5.55, 0.40, 0.64), h, lin(0xC49475))
 
 
-def market_square(k,art,stalls,crowd,lanterns,glow):
-    wood=lin(0x805840);gold=lin(0xFFD391);canvas=(0xAC8968,0xC7A678,0xAB7B50,0x9B6A47)
-    for start,end in ((-40,2690),(9080,10030)):
-        for d in range(start,end,12):
-            for side in (-1,1):
-                for row in (0,1):
-                    if (d//12+row+side)%7==0:continue
-                    off=side*(13+row*10+1.7*math.sin(d/78+row))
-                    p,h=site(k,d+3*row+side*2,off)
-                    w=k.rng.uniform(4.0,5.9);z=k.rng.uniform(2.65,3.12)
-                    art.roof(p(0,0,z),w+1.0,3.8,.45,h,lin(canvas[(d//12+row)%4]))
-                    for u in (-w/2,w/2):
-                        for v in (-1.4,1.4):art.tube(p(u,v,0),.045,.045,z,wood,wood,6)
+def shade(art, at, x, y, width, depth):
+    # A low, warm contact darkens at the feet of the night market crowd.
+    c = lin(0x5E3B39)
+    for i in range(9):
+        a, b = i * math.tau / 9, (i + 1) * math.tau / 9
+        art.face(
+            (
+                at(x, y, -0.13),
+                at(x + width * math.cos(b), y + depth * math.sin(b), -0.13),
+                at(x + width * math.cos(a), y + depth * math.sin(a), -0.13),
+            ),
+            (c, c, c),
+        )
+
+
+def shopper(art, at, x, y, turn, colour, height=1):
+    # Stalls face different ways. Distinct postures in pairs leave gaps to see through.
+    shade(art, at, x, y, 0.376, 0.28)
+    cs, sn = math.cos(turn), math.sin(turn)
+
+    def point(u, v, z):
+        return at(x + cs * u - sn * v, y + sn * u + cs * v, z * height - 0.15)
+
+    skin = lin((0x80402A, 0xA56037, 0xBE7B51, 0xE6A36B)[int(8 * abs(turn)) % 4])
+    coat = lin(colour)
+    pants = lin(0x33283A)
+    for s in (-1, 1):
+        knee = point(0.108 * s, 0.05 - 0.09 * s, 0.49)
+        foot = point(0.126 * s, -0.122 * s, 0.066)
+        beam(art, point(0.1 * s, 0, 0.88), knee, 0.133, 0.155, pants)
+        beam(art, knee, foot, 0.118, 0.125, pants)
+        beam(art, foot, point(0.126 * s, 0.163 - 0.122 * s, 0.063), 0.138, 0.089, lin(0x402332))
+        elbow = point(0.236 * s, 0.024, 1.102)
+        hand = point(0.2 * s, 0.285, 1.113 + 0.133 * s)
+        beam(art, point(0.169 * s, 0, 1.374), elbow, 0.107, 0.13, coat)
+        beam(art, elbow, hand, 0.104, 0.115, coat)
+        art.tube(hand, 0.055, 0.048, 0.095, skin, skin, 6, skin)
+    art.tube(point(0, 0, 0.654), 0.22, 0.207, 0.737 * height, coat, coat, 8, coat)
+    art.tube(point(0, 0, 1.383), 0.063, 0.071, 0.155, skin, skin, 6)
+    art.tube(point(0, 0.017, 1.50), 0.094, 0.141, 0.197, skin, skin, 7)
+    art.tube(point(0, 0, 1.655), 0.155, 0.103, 0.109, pants, pants, 8, pants)
+
+
+def cook_stand(k, art, glow, d, lane, angle, number):
+    at, h = frame(k, d, lane, angle)
+    shade(art, at, 0, 0.59, 1.97, 0.85)
+    radius = 0.585
+    ink = lin(0x282235)
+    if number in [14, 33]:
+        plaque(art, glow, at, 0, 0.23, 3.05, number, radius)
+        for x in [-1.1, -0.64, 0.64, 1.1]:
+            beam(art, at(x, 0.813, 2.31), at(x, 0.813, 2.067), 0.031, 0.031, ink)
+            bulb(glow, at(x, 0.813, 1.94), 0.104)
+        for s in [-1, 1]:
+            beam(art, at(1.23 * s, 0.134, 2.29), at(1.23 * s, 0.134, 2.99), 0.046, 0.046, ink)
+            beam(art, at(1.23 * s, 0.134, 2.95), at(0.45 * s, 0.184, 2.95), 0.046, 0.046, ink)
+        return
+    colour = lin((0x228476, 0xB06932, 0xB14439, 0x106A69)[number % 4])
+    # Suspended menus, an angled wall of fruit, cups and a white-coated seller.
+    for x in (-2.03, 2.03):
+        for z in (-0.92, 0.91):
+            art.box(at(x, z, -0.22), (0.131, 0.139, 2.65), h, ink)
+        art.box(at(x, 0.25, 1.03), (0.17, 0.4, 1.0), h, colour)
+        for row in range(7):
+            glow.box(at(x, 0.36, 1.182 + 0.122 * row), (0.029, 0.26, 0.046), h, lin(0xFFE992))
+    art.roof(at(0, 0, 2.43), 2.95, 4.7, 0.38, h, lin(0xFCD09A if number % 3 else 0x7E5137))
+    art.box(at(0, 1.22, 2.22), (0.24, 4.7, 0.22), h, colour)
+    art.box(at(0, 0.756, -0.176), (0.776, 4.335, 0.894), h, colour)
+    art.box(at(0, 0.756, 0.718), (0.936, 4.51, 0.112), h, lin(0xDAD4B5))
+    plaque(art, glow, at, 0.07, 1.15, 2.995, number, 0.551)
+    for i in range(8):
+        x = i * 0.572 - 2.002
+        bulb(glow, at(x, 1.242, 2.061), 0.104)
+        glow.box(at(x, 1.37, 2.3), (0.077, 0.207, 0.103), h, lin(0xFCCB77))
+        art.tube(at(x, 0.889, 0.83), 0.197, 0.239, 0.136, lin(0x5D4243), lin(0xDAC4A1), 8, lin(0xAC5631))
+        for s in (-1, 1):
+            c = lin((0xBB272E, 0xFF982F, 0x516932, 0xE7BA50)[i % 4])
+            art.tube(at(x + 0.109 * s, 0.892, 0.965), 0.099, 0.077, 0.149, c, c, 6, c)
+    for side in [-1, 1]:
+        shopper(art, at, side * 0.903, 0.048, 0, 0xFFF3DF)
+
+
+def gathering(k, art, glow):
+    # These are small individual set-pieces in the open market, off the race surface.
+    cook_stand(k, art, glow, 86.25, 5.86, -0.88, 33)
+    cook_stand(k, art, glow, 2160.8, -5.27, 0.79, 14)
+    coats = (0x295958, 0xDA9641, 0x9E3138, 0xF2D4AC, 0x373657, 0xC57148, 0xEEC693, 0x4C737B)
+    for focus in (80, 2160, 9240):
+        for side in (-1, 1):
+            for j in range(-5, 12):
+                d = focus + 8 * j + 4 * side
+                if abs(d - focus) < 9 and ((focus == 80 and side > 0) or (focus != 80 and side < 0)):
+                    continue
+                lane = (8.4 + math.cos(0.75 * j + focus + side) * 1.74) * side
+                if j % 2 == 0:
+                    cook_stand(
+                        k, art, glow, d, lane, -side * 0.865, 20 + (j + int(focus / 100) * 2 + side + 1) % 12
+                    )
+                at, _ = frame(k, d + 3, side * (5.73 + 0.49 * math.cos(j)))
+                for i in range((j + side) % 3 + 1):
+                    shopper(
+                        art,
+                        at,
+                        -i * 0.49 * side,
+                        i * 0.35,
+                        i * 1.6 + side * 0.96,
+                        coats[(j + i * 3) % len(coats)],
+                        0.962 + i * 0.037,
+                    )
+            for j in range(8):
+                terrace(k, art, glow, focus - 32 + j * 17, side, 23.7 + 2.31 * math.cos(j + focus), 5, j)
+                if j % 2 == 1 and not (focus == 80 and side < 0 and j in [3,5]):
+                    palm_crown(k, art, focus + j * 17 - 28, side * (16 + j * 0.41), 11 + j * 0.71)
+        for j in range(-6, 15):
+            d = focus - 7 + j * 10.4
+            at, _ = frame(k, d, 0, 0.025 * (j % 3 - 1))
+            # Lamps are positioned along a sagging wire, including the tiny droppers.
+            prev = None
+            for i in range(17):
+                x = i * 1.44 - 11.52
+                z = 4.77 + 0.014 * x * x + 0.36 * math.sin(j)
+                p = at(x, 0, z)
+                if prev:
+                    beam(art, prev, p, 0.026, 0.024, lin(0x31222C))
+                beam(art, p, at(x, 0, z - 0.18), 0.039, 0.04, lin(0x31222C))
+                bulb(glow, at(x, 0, z - 0.31), 0.103)
+                prev = p
+            for x in [-11.52, 11.52]:
+                art.tube(at(x, 0, -0.2), 0.078, 0.064, 7.35, lin(0x4B2E37), lin(0x754240), 7)
+
+
+def market_square(k, art, stalls, crowd, lanterns, glow):
+    wood = lin(0x805840)
+    gold = lin(0xFFD391)
+    canvas = (0xAC8968, 0xC7A678, 0xAB7B50, 0x9B6A47)
+    for start, end in ((-40, 2690), (9080, 10030)):
+        for d in range(start, end, 12):
+            busy = any(-49 < d - stop < 111 for stop in (80, 2160, 9240))
+            for side in (-1, 1):
+                for row in (0, 1):
+                    if (d // 12 + row + side) % 7 == 0 or busy:
+                        continue
+                    off = side * (13 + row * 10 + 1.7 * math.sin(d / 78 + row))
+                    p, h = site(k, d + 3 * row + side * 2, off)
+                    w = k.rng.uniform(4.0, 5.9)
+                    z = k.rng.uniform(2.65, 3.12)
+                    art.roof(p(0, 0, z), w + 1.0, 3.8, 0.45, h, lin(canvas[(d // 12 + row) % 4]))
+                    for u in (-w / 2, w / 2):
+                        for v in (-1.4, 1.4):
+                            art.tube(p(u, v, 0), 0.045, 0.045, z, wood, wood, 6)
                     # Counters face across and along the square, leaving the side entrance open.
-                    typ=3 if d<2700 else (d//12+row)%4
-                    tile(stalls,(p(-w/2,-side*1.36,.48),p(w/2,-side*1.36,.48),p(w/2,-side*1.36,z),p(-w/2,-side*1.36,z)),typ)
-                    tile(stalls,(p(-w/2,-1.33,.45),p(-w/2,1.33,.45),p(-w/2,1.33,z),p(-w/2,-1.33,z)),typ)
+                    typ = 3 if d < 2700 else (d // 12 + row) % 4
+                    tile(
+                        stalls,
+                        (
+                            p(-w / 2, -side * 1.36, 0.48),
+                            p(w / 2, -side * 1.36, 0.48),
+                            p(w / 2, -side * 1.36, z),
+                            p(-w / 2, -side * 1.36, z),
+                        ),
+                        typ,
+                    )
+                    tile(
+                        stalls,
+                        (
+                            p(-w / 2, -1.33, 0.45),
+                            p(-w / 2, 1.33, 0.45),
+                            p(-w / 2, 1.33, z),
+                            p(-w / 2, -1.33, z),
+                        ),
+                        typ,
+                    )
                     for j in range(5):
-                        u=-w*.46+j*w*.23
-                        glow.tube(p(u,-side*1.58,z-.08),.076,.077,.13,gold,gold,8,gold)
-                    tile(crowd,(p(-2.0,-side*2.0,.02),p(1.4,-side*2.0,.02),p(1.4,-side*2.0,1.81),p(-2.0,-side*2.0,1.81)),3)
-                    for u in (-1.42,1.42):
-                        art.box(p(u,-side*2.85,.72),(1.85,.78,.09),h,lin(0xBB9872))
-                        for v in (-3.59,-2.21):art.box(p(u,side*v,.36),(1.75,.3,.11),h,wood)
-            if d%24==start%24:
-                p,h=site(k,d,0)
-                last=None
+                        u = -w * 0.46 + j * w * 0.23
+                        glow.tube(p(u, -side * 1.58, z - 0.08), 0.076, 0.077, 0.13, gold, gold, 8, gold)
+                    tile(
+                        crowd,
+                        (
+                            p(-2.0, -side * 2.0, 0.02),
+                            p(1.4, -side * 2.0, 0.02),
+                            p(1.4, -side * 2.0, 1.81),
+                            p(-2.0, -side * 2.0, 1.81),
+                        ),
+                        3,
+                    )
+                    for u in (-1.42, 1.42):
+                        art.box(p(u, -side * 2.85, 0.72), (1.85, 0.78, 0.09), h, lin(0xBB9872))
+                        art.box(p(u, -side * 2.85, -0.2), (0.22, 0.55, 0.93), h, wood)
+                        for v in (-3.59, -2.21):
+                            art.box(p(u, side * v, 0.36), (1.75, 0.3, 0.11), h, wood)
+                            art.box(p(u, side * v, -0.21), (0.23, 0.21, 0.58), h, wood)
+            if not busy and d % 24 == start % 24:
+                p, h = site(k, d, 0)
+                last = None
                 for j in range(21):
-                    v=-15+j*1.5;z=5.22+.0065*v*v
-                    pt=p(0,v,z)
-                    if last:beam(art,last,pt,.025,.025,wood)
-                    if j%2==1:glow.tube(p(0,v,z-.25),.075,.095,.16,gold,gold,8,gold)
-                    last=pt
-                for v in (-15,15):art.tube(p(0,v,0),.066,.052,6.7,wood,wood,8)
-                if d%48==start%48:
-                    tile(lanterns,(p(-.8,4.9,4.02),p(.8,4.9,4.02),p(.8,4.9,5.24),p(-.8,4.9,5.24)),3)
+                    v = -15 + j * 1.5
+                    z = 5.22 + 0.0065 * v * v
+                    pt = p(0, v, z)
+                    if last:
+                        beam(art, last, pt, 0.025, 0.025, wood)
+                    if j % 2 == 1:
+                        glow.tube(p(0, v, z - 0.25), 0.075, 0.095, 0.16, gold, gold, 8, gold)
+                    last = pt
+                for v in (-15, 15):
+                    art.tube(p(0, v, 0), 0.066, 0.052, 6.7, wood, wood, 8)
+                if d % 48 == start % 48:
+                    tile(
+                        lanterns,
+                        (p(-0.8, 4.9, 4.02), p(0.8, 4.9, 4.02), p(0.8, 4.9, 5.24), p(-0.8, 4.9, 5.24)),
+                        3,
+                    )
 
 
 def scenery(k):
-    art=Painted(k);ridge=Painted(k,'peaks')
-    stalls=pictured(k,'SoukGoods');faces=pictured(k,'MedinaFacades');light=pictured(k,'SoukLanterns');crowd=pictured(k,'SquareFamilies')
-    glow=Painted(k);glow.b=type(k.B['terrain'])('MedinaBulbs','terrain');glow.b.colours=[];k.B['MedinaBulbs']=glow.b
-    minaret(k,art,faces);gateway(k,art)
-    market_square(k,art,stalls,crowd,light,glow)
-    bulbs=lin(0xFFE1A2)
-    for side in (-1,1):
-        previous=None
+    art = Painted(k)
+    ridge = Painted(k, "peaks")
+    stalls = pictured(k, "SoukGoods")
+    faces = pictured(k, "MedinaFacades")
+    light = pictured(k, "SoukLanterns")
+    crowd = pictured(k, "SquareFamilies")
+    glow = Painted(k)
+    glow.b = type(k.B["terrain"])("MedinaBulbs", "terrain")
+    glow.b.colours = []
+    k.B["MedinaBulbs"] = glow.b
+    minaret(k, art, glow)
+    gathering(k, art, glow)
+    gateway(k, art)
+    market_square(k, art, stalls, crowd, light, glow)
+    bulbs = lin(0xFFE1A2)
+    for side in (-1, 1):
+        previous = None
         for j in range(58):
-            d=j*245-175;at,h=site(k,d,side*1450)
-            top=152+85*math.sin(j*.54+.3)+61*math.cos(j*.86)+28*math.sin(j*2.9)
-            pt=at(0,0,top);root=at(0,0,-16)
-            if previous:ridge.face((previous[1],root,pt,previous[0]),(lin(0xA48D91),lin(0xAC9391),lin(0x978A95),lin(0x9C8995)))
-            previous=(pt,root)
-    for d in range(-66,13070,17):
-        plaza=square(d)
-        for side in (-1,1):
-            margin=7+plaza*(30+11*math.cos(d/204))+1.5*math.sin(d/98+side)
-            at,h=site(k,d,side*margin)
-            w=k.rng.uniform(13.2,18.4);hi=k.rng.uniform(5.1,9.7);ochre=lin(k.rng.choice((0xBC8772,0xCA957E,0xAB7968,0xB98B75)))
-            art.box(at(0,side*3.9,-.24),(w,7.8,hi+.25),h,ochre)
-            tile(faces,(at(-w/2,-side*.08,.04),at(w/2,-side*.08,.04),at(w/2,-side*.08,hi),at(-w/2,-side*.08,hi)),1)
-            art.box(at(0,side*3.9,hi),(w+.2,8,.28),h,lin(0xBE967E))
-            if (d+side)%3==0:
-                tile(faces,(at(-w/2,-side*.08,hi),at(w/2,-side*.08,hi),at(w/2,-side*.08,hi+2.6),at(-w/2,-side*.08,hi+2.6)),2)
-                art.box(at(0,side*2.4,hi+2.77),(w,5,.18),h,lin(0x836A59))
-            if d>11100:continue
-            off=(4.55+plaza*(3.8 if side>0 else 5.5))
-            if plaza>.5 and (d//17+side)%4==0:continue
-            p,h=site(k,d+2,side*off);width=k.rng.uniform(3.9,6.1)
-            kind=3 if plaza>.53 else (0 if (d//17+side)%3==0 else 1) if d<5440 else 2
-            tint=(0xD29D60,0xAE8A62,0x9B7157,0xD8C8A1)[kind]
-            art.box(p(0,side*.65,.03),(width,1.30,.85),h,lin(0x926F54))
-            tile(stalls,(p(-width/2,-side*.08,.12),p(width/2,-side*.08,.12),p(width/2,-side*.08,2.65),p(-width/2,-side*.08,2.65)),kind)
-            art.roof(p(0,side*.50,2.60),width+.38,2.04,.44,h,lin(tint))
-            for end in (-1,1):art.tube(p(end*width*.48,-side*.36,0),.037,.037,2.67,lin(0x775A49),lin(0x997A60),6)
-            if kind==3:
-                for n in range(4):art.tube(p(-width*.4+n*width*.27,-side*.48,2.4),.07,.055,.13,bulbs,bulbs,8)
-            if kind in (0,1):
+            d = j * 245 - 175
+            at, h = site(k, d, side * 1450)
+            top = 152 + 85 * math.sin(j * 0.54 + 0.3) + 61 * math.cos(j * 0.86) + 28 * math.sin(j * 2.9)
+            pt = at(0, 0, top)
+            root = at(0, 0, -16)
+            if previous:
+                ridge.face(
+                    (previous[1], root, pt, previous[0]),
+                    (lin(0xA48D91), lin(0xAC9391), lin(0x978A95), lin(0x9C8995)),
+                )
+            previous = (pt, root)
+    for d in range(-66, 13070, 17):
+        plaza = square(d)
+        for side in (-1, 1):
+            margin = 7 + plaza * (30 + 11 * math.cos(d / 204)) + 1.5 * math.sin(d / 98 + side)
+            at, h = site(k, d, side * margin)
+            w = k.rng.uniform(13.2, 18.4)
+            hi = k.rng.uniform(5.1, 9.7)
+            ochre = lin(k.rng.choice((0xBC8772, 0xCA957E, 0xAB7968, 0xB98B75)))
+            art.box(at(0, side * 3.9, -0.24), (w, 7.8, hi + 0.25), h, ochre)
+            tile(
+                faces,
+                (
+                    at(-w / 2, -side * 0.08, 0.04),
+                    at(w / 2, -side * 0.08, 0.04),
+                    at(w / 2, -side * 0.08, hi),
+                    at(-w / 2, -side * 0.08, hi),
+                ),
+                1,
+            )
+            art.box(at(0, side * 3.9, hi), (w + 0.2, 8, 0.28), h, lin(0xBE967E))
+            if (d + side) % 3 == 0:
+                tile(
+                    faces,
+                    (
+                        at(-w / 2, -side * 0.08, hi),
+                        at(w / 2, -side * 0.08, hi),
+                        at(w / 2, -side * 0.08, hi + 2.6),
+                        at(-w / 2, -side * 0.08, hi + 2.6),
+                    ),
+                    2,
+                )
+                art.box(at(0, side * 2.4, hi + 2.77), (w, 5, 0.18), h, lin(0x836A59))
+            if d > 11100 or any(-49 < d - stop < 111 for stop in (80, 2160, 9240)):
+                continue
+            off = 4.55 + plaza * (3.8 if side > 0 else 5.5)
+            if plaza > 0.5 and (d // 17 + side) % 4 == 0:
+                continue
+            p, h = site(k, d + 2, side * off)
+            width = k.rng.uniform(3.9, 6.1)
+            kind = 3 if plaza > 0.53 else (0 if (d // 17 + side) % 3 == 0 else 1) if d < 5440 else 2
+            tint = (0xD29D60, 0xAE8A62, 0x9B7157, 0xD8C8A1)[kind]
+            art.box(p(0, side * 0.65, 0.03), (width, 1.30, 0.85), h, lin(0x926F54))
+            tile(
+                stalls,
+                (
+                    p(-width / 2, -side * 0.08, 0.12),
+                    p(width / 2, -side * 0.08, 0.12),
+                    p(width / 2, -side * 0.08, 2.65),
+                    p(-width / 2, -side * 0.08, 2.65),
+                ),
+                kind,
+            )
+            art.roof(p(0, side * 0.50, 2.60), width + 0.38, 2.04, 0.44, h, lin(tint))
+            for end in (-1, 1):
+                art.tube(
+                    p(end * width * 0.48, -side * 0.36, 0), 0.037, 0.037, 2.67, lin(0x775A49), lin(0x997A60), 6
+                )
+            if kind == 3:
+                for n in range(4):
+                    art.tube(
+                        p(-width * 0.4 + n * width * 0.27, -side * 0.48, 2.4),
+                        0.07,
+                        0.055,
+                        0.13,
+                        bulbs,
+                        bulbs,
+                        8,
+                    )
+            if kind in (0, 1):
                 for n in range(6):
-                    c=p(-width*.39+n*width*.155,-side*.20,.82);shade=lin((0xEBA644,0xD08A35,0xC08039,0x9F6E41)[n%4])
-                    art.tube(c,.35,.03,.46,shade,shade,9)
-            if 5540<d<7940 and (d+side)%2==0:
-                tile(light,(p(-.68,-side*1.14,2.45),p(.68,-side*2.14,2.45),p(.68,-side*2.14,3.95),p(-.68,-side*1.14,3.95)),3)
-            if (d//17+side)%4==2:
-                tile(crowd,(p(-1.52,-side*.97,.02),p(1.52,-side*.97,.02),p(1.52,-side*.97,1.82),p(-1.52,-side*.97,1.82)),3)
-        if 5540<d<7940:
-            p,h=site(k,d,0)
-            for side in (-1,1):
+                    c = p(-width * 0.39 + n * width * 0.155, -side * 0.20, 0.82)
+                    shade = lin((0xEBA644, 0xD08A35, 0xC08039, 0x9F6E41)[n % 4])
+                    art.tube(c, 0.35, 0.03, 0.46, shade, shade, 9)
+            if 5540 < d < 7940 and (d + side) % 2 == 0:
+                tile(
+                    light,
+                    (
+                        p(-0.68, -side * 1.14, 2.45),
+                        p(0.68, -side * 2.14, 2.45),
+                        p(0.68, -side * 2.14, 3.95),
+                        p(-0.68, -side * 1.14, 3.95),
+                    ),
+                    3,
+                )
+            if (d // 17 + side) % 4 == 2:
+                tile(
+                    crowd,
+                    (
+                        p(-1.52, -side * 0.97, 0.02),
+                        p(1.52, -side * 0.97, 0.02),
+                        p(1.52, -side * 0.97, 1.82),
+                        p(-1.52, -side * 0.97, 1.82),
+                    ),
+                    3,
+                )
+        if 5540 < d < 7940:
+            p, h = site(k, d, 0)
+            for side in (-1, 1):
                 # Lantern clusters hang from a cross-beam and face the approaching rider.
-                v=side*2.82
-                tile(light,(p(0,v-.82,2.74),p(0,v+.82,2.74),p(0,v+.82,4.07),p(0,v-.82,4.07)),3)
-                for t in (-.39,.12,.49):
-                    glow.tube(p(0,v+t,3.05+.2*abs(t)),.083,.105,.17,bulbs,bulbs,7,bulbs)
+                v = side * 2.82
+                tile(
+                    light,
+                    (p(0, v - 0.82, 2.74), p(0, v + 0.82, 2.74), p(0, v + 0.82, 4.07), p(0, v - 0.82, 4.07)),
+                    3,
+                )
+                for t in (-0.39, 0.12, 0.49):
+                    glow.tube(p(0, v + t, 3.05 + 0.2 * abs(t)), 0.083, 0.105, 0.17, bulbs, bulbs, 7, bulbs)
             for n in range(16):
-                u=-8+n*1.06;beam(art,p(u,-6.2,4.16),p(u,6.2,4.26),.32,.12,lin(0x947758 if n%4 else 0xAF9270))
-            for v in (-4.7,4.7):beam(art,p(-8.6,v,4.03),p(8.6,v,4.03),.17,.18,lin(0x695544))
-    for d in (4334,4352,4370):
-        p,h=site(k,d,-4.65)
-        tile(stalls,(p(-2,-1.25,.22),p(-2,1.25,.22),p(-2,1.25,2.40),p(-2,-1.25,2.40)),0)
-        art.box(p(-1.9,0,.78),(.77,2.73,.18),h,lin(0x6E7352))
+                u = -8 + n * 1.06
+                beam(art, p(u, -6.2, 4.16), p(u, 6.2, 4.26), 0.32, 0.12, lin(0x947758 if n % 4 else 0xAF9270))
+            for v in (-4.7, 4.7):
+                beam(art, p(-8.6, v, 4.03), p(8.6, v, 4.03), 0.17, 0.18, lin(0x695544))
+    for d in (4334, 4352, 4370):
+        p, h = site(k, d, -4.65)
+        tile(stalls, (p(-2, -1.25, 0.22), p(-2, 1.25, 0.22), p(-2, 1.25, 2.40), p(-2, -1.25, 2.40)), 0)
+        art.box(p(-1.9, 0, 0.78), (0.77, 2.73, 0.18), h, lin(0x6E7352))
         for j in range(6):
-            for n in range(5-j//2):
-                art.tube(p(-2.13+.11*(j%2),-1+n*.36+.092*j,.93+j*.10),.135,.11,.14,lin(0xE3A53D),lin(0xF3AD36),7,lin(0xE9AD43))
-    return {'efforts':0}
+            for n in range(5 - j // 2):
+                art.tube(
+                    p(-2.13 + 0.11 * (j % 2), -1 + n * 0.36 + 0.092 * j, 0.93 + j * 0.10),
+                    0.135,
+                    0.11,
+                    0.14,
+                    lin(0xE3A53D),
+                    lin(0xF3AD36),
+                    7,
+                    lin(0xE9AD43),
+                )
+    return {"efforts": 0}
 
 
-THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':3.2,
-       'land':{'mid':0xB9987D},'sky':[0xE59B62,0xC38375,0x896B91,0x514C73,0x393F63],'haze':0xB28B80,
-       'light':[0xF3C49A,1.45],'fill':[0xC4AFCD,0xA88C78],'sun_radius':12,'sun_altitude':.13,'sun_azimuth':.78}
+THEME = {
+    "lay": route,
+    "land_builder": land,
+    "road_builder": road,
+    "terrain": {"sea": False},
+    "road_half_width": 3.2,
+    "land": {"mid": 0xB9987D},
+    "sky": [0xEE6829, 0x864062, 0x253370, 0x1B2352, 0x080A14],
+    "haze": 0x493558,
+    "light": [0xFFD395, 1.55],
+    "fill": [0xB7ACD3, 0xA97967],
+    "sun_radius": 12,
+    "sun_altitude": 0.067,
+    "sun_azimuth": 0.41,
+}

@@ -1,4 +1,4 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
 import { positionWorld, vertexColor } from 'three/tsl';
 import {
   CanvasTexture,
@@ -19,16 +19,18 @@ import {
   type Vector3,
 } from 'three/webgpu';
 import type { Course, CoursePlace } from './course';
+import { medinaCounter } from './jemaa-square-stalls';
 import { medinaScooter } from './medina-scooter';
 
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Station, turn to the left, camera lift, pitch at 14 m and follow distance.
 const views = [
-  [80, 253, -94, 3.9],
-  [2160, 2184, -7.8, 2.5],
-  [4320, 4335, 4.65, 1.6],
-  [6680, 6712, 1.25, 2.2],
-  [9240, 9265, -4.7, 1.38],
-  [12240, 12275, 0, 2.4],
+  [80, 14, 0.38, 2.15, 7.0],
+  [2160, 36, 0.18, 1.25, 5.22],
+  [4320, -19, 0.17, 1.05, 5.75],
+  [6680, 0, 0.08, 0.74, 5.4],
+  [9240, 27, 0.2, 1.06, 5.75],
+  [12240, -1.7, 0.27, 1.78, 6.4],
 ] as const;
 function risingSmoke() {
   const canvas = document.createElement('canvas');
@@ -69,7 +71,12 @@ export class JemaaSquare {
   private readonly people = new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42 });
   private readonly paving = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly plaza = new MeshBasicNodeMaterial({ side: DoubleSide });
-  private readonly bulbs = new MeshBasicMaterial({ vertexColors: true, fog: false });
+  private readonly bulbs = new MeshBasicMaterial({
+    side: DoubleSide,
+    toneMapped: false,
+    vertexColors: true,
+    fog: false,
+  });
   readonly materials = {
     MedinaBulbs: this.bulbs,
     SoukGoods: this.sellers,
@@ -83,11 +90,13 @@ export class JemaaSquare {
   private readonly smokeInk = new SpriteMaterial({
     map: this.vapour,
     transparent: true,
-    opacity: 0.84,
+    opacity: 0.61,
     depthWrite: false,
   });
   private readonly plumes = Array.from({ length: 24 }, () => new Sprite(this.smokeInk));
   private readonly vehiclePaint = new MeshLambertMaterial({ vertexColors: true });
+  private readonly tea = medinaCounter(this.vehiclePaint, true);
+  private readonly grill = medinaCounter(this.vehiclePaint, false);
   private readonly scooter = medinaScooter(this.vehiclePaint);
   private readonly figures = [0, 1, 2, 3].map(figureGeometry);
   private readonly players = [
@@ -100,6 +109,8 @@ export class JemaaSquare {
   private readonly origin = place();
   private readonly pose = new Object3D();
   private readonly drawn = {
+    teaLift: null as number | null,
+    fanSweep: null as number | null,
     smokeHeight: null as number | null,
     scooterStation: null as number | null,
     musicianTilt: null as number | null,
@@ -138,13 +149,17 @@ export class JemaaSquare {
       .sin()
       .mul(3826.7)
       .fract();
-    const joint = positionWorld.x
-      .mul(0.91)
-      .fract()
-      .smoothstep(0.002, 0.019)
-      .mul(positionWorld.z.mul(1.66).fract().smoothstep(0.003, 0.031));
-    this.paving.colorNode = vertexColor().rgb.mul(joint.mul(0.15).add(grain.mul(0.24)).add(0.72));
-    this.plaza.colorNode = vertexColor().rgb.mul(joint.mul(0.19).add(grain.mul(0.17)).add(0.68));
+    // Stagger the stone joints and vary the sandstone tint by block.
+    const row = positionWorld.z.mul(3.36);
+    const block = positionWorld.x.mul(1.86).add(row.floor().mul(0.5));
+    const tint = block.floor().mul(16.49).add(row.floor().mul(35.22)).sin().mul(918.2).fract();
+    const joint = block.fract().smoothstep(0.004, 0.032).mul(row.fract().smoothstep(0.003, 0.051));
+    this.paving.colorNode = vertexColor().rgb.mul(
+      joint.mul(0.205).add(tint.mul(0.14)).add(grain.mul(0.067)).add(0.4),
+    );
+    this.plaza.colorNode = vertexColor().rgb.mul(
+      joint.mul(0.19).add(tint.mul(0.11)).add(grain.mul(0.051)).add(0.42),
+    );
     this.audience.frustumCulled = false;
     for (let i = 0; i < 7; i++) {
       const angle = -1.4 + i * 0.47;
@@ -155,27 +170,46 @@ export class JemaaSquare {
       this.pose.updateMatrix();
       this.audience.setMatrixAt(i, this.pose.matrix);
     }
+    for (const [stall, station, lane, turn] of [
+      [this.tea, 86.25, 5.86, -0.88],
+      [this.grill, 2160.8, -5.27, 0.79],
+    ] as const) {
+      const p = course.place(station, lane, this.p);
+      stall.root.position.set(p.x, p.y - 0.155, p.z);
+      stall.root.rotation.y = p.heading + turn;
+      this.root.add(stall.root);
+    }
     this.root.add(...this.plumes, this.scooter, this.cart, ...this.players, this.audience);
   }
   update(metres: number, time: number) {
+    this.tea.root.visible = Math.abs(metres - 86.25) < 175;
+    this.grill.root.visible = Math.abs(metres - 2160.8) < 175;
+    this.tea.hand.rotation.x = -0.16 + 0.55 * Math.sin(time * 1.85);
+    this.grill.hand.rotation.x = -0.18 + 0.29 * Math.sin(time * 7.8);
+    this.drawn.teaLift = this.tea.root.visible ? this.tea.hand.rotation.x : null;
+    this.drawn.fanSweep = this.grill.root.visible ? this.grill.hand.rotation.x : null;
     this.drawn.smokeHeight = null;
+    const row = Math.floor(metres / 24);
     for (let n = 0; n < this.plumes.length; n++) {
-      const sprite = this.plumes[n]!,
-        index = Math.floor(metres / 24) - 2 + Math.floor(n / 2);
-      const d = index * 24 + 8,
-        side = n % 2 === 0 ? 1 : -1;
-      sprite.visible = (d >= 0 && d < 2780) || (d > 9050 && d < 10120);
+      const sprite = this.plumes[n]!;
+      const index = row - 2 + Math.floor(n / 2);
+      const near = n % 2 === 0;
+      const d = index === 90 ? 2160 : index * 24 + 3;
+      sprite.visible = (d >= 0 && d < 2690) || (d >= 9080 && d < 10030);
       if (!sprite.visible) continue;
-      const phase = (time * 0.16 + n * 0.17) % 1,
-        p = this.course.place(d, side * (n % 4 < 2 ? 13.3 : 9.1), this.p);
+      const phase = (time * 0.15 + index * 0.365 + (near ? 0 : 0.38) + 1) % 1;
+      const lane = near ? (index === 90 ? -5.27 - phase * 1.93 : -9.2) : 11.7;
+      const p = this.course.place(d, lane, this.p);
+      // Seed by stall rather than sprite index to keep every plume continuous.
       sprite.position.set(
-        p.x + phase * 1.5,
-        p.y + 2.7 + phase * 2.9,
-        p.z + 0.43 * Math.sin(phase * 3 + n),
+        p.x,
+        p.y + 0.94 + phase * 4.05,
+        p.z + 0.64 * phase + 0.36 * Math.sin(phase * 4 + index),
       );
       const scale = Math.sin(Math.PI * phase);
-      sprite.scale.set(3.8 * scale, 5.6 * scale, 1);
-      if (this.drawn.smokeHeight === null) this.drawn.smokeHeight = sprite.position.y;
+      sprite.scale.set(3.15 * scale, 4.9 * scale, 1);
+      if (this.drawn.smokeHeight === null && d >= metres)
+        this.drawn.smokeHeight = sprite.position.y;
     }
     const offset = 23 - time * 3.17,
       station = Math.ceil((metres + 7 - offset) / 80) * 80 + offset;
@@ -207,12 +241,28 @@ export class JemaaSquare {
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const view = views.find((v) => Math.abs(v[0] - metres) < 78);
-    if (!view) return;
-    const p = this.course.place(metres, 0, this.origin),
-      t = this.course.place(view[1], view[2], this.p);
-    const w = Math.min(1, (1 - Math.abs(view[0] - metres) / 78) * 1.71);
-    landmarkView(camera, ahead, p, t, w, view[3], 0.32);
+    // An offset from the moving road tangent cannot turn behind the bike.
+    // A fixed close target used to swing the camera abruptly at 6712 m.
+    for (const [station, turn, lift, rise, back] of views) {
+      const weight = 1 - Math.abs(metres - station) / 73;
+      if (weight <= 0) continue;
+      const rider = this.course.place(metres, 0, this.origin);
+      const angle = (turn * Math.PI) / 180,
+        h = rider.heading + angle;
+      const grade = Math.tan(rider.pitch) * Math.cos(angle);
+      roadView(
+        camera,
+        ahead,
+        rider,
+        rider.x - 16 * Math.sin(h),
+        rider.z - 16 * Math.cos(h),
+        weight * weight * (3 - 2 * weight),
+        lift - back * grade,
+        rise + 14 * grade,
+        back,
+      );
+      break;
+    }
   }
   report() {
     return this.drawn;
@@ -224,6 +274,10 @@ export class JemaaSquare {
       ...Object.values(this.materials),
       ...this.figures,
       this.audience,
+      this.tea.base.geometry,
+      this.tea.hand.geometry,
+      this.grill.base.geometry,
+      this.grill.hand.geometry,
       this.vehiclePaint,
       this.scooter.geometry,
       this.vapour,
