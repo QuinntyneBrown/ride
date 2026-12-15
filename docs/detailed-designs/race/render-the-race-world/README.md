@@ -1349,6 +1349,10 @@ As on Caribana, place individual moving figures near the rider and batch distant
 
 The finished grade rises or falls one percentage point for each resistance level above or below the distance-weighted mean. Over all fourteen stages this gives 378 m of climbing. The compacted laterite, two tree cutouts and distant valley use original generated artwork. Trees and foliage remain in road sections; only the approach to the escarpment reveals the painted valley. The field, dirt oval, covered stand, market, matatu, maize plots, posts and wire are native geometry. Runner packs use bounded instanced joints, and the grazing heads and the boda-boda use the same ride clock. The scene releases each owned texture, instance buffer, geometry and material.
 
+Use the [six Iten views and photo sources](../../../worlds/iten/scenery/README.md) to place the pond, training pack, farm edge, old Kamariny stand, market and Kerio overlook beside the existing ride. Show the historic covered stand on the far straight. Keep the road outside the track. Carry the same rider height across the twin dirt ruts and the town frontage.
+
+Tie the bird’s feeding tilt, the bend of the maize leaves, the coach’s watch arm, the vendor’s reach and the canopy bank to ride time. The clock also controls the runner pack, grazing cattle and boda-boda. Keep the pilot under the wing and the crake’s feet on the shore throughout their motion. Follow the bend in the road as the camera looks across the stadium or rim. Keep a steady chase when the rider prefers reduced motion.
+
 ## Holi in Jaipur (#2143)
 
 The legacy race follows the sprint class through the shared road renderer. Preserve its workout and progression while giving the gates, festival and palace a position along the course. Map Select supplies the original GCN plan to Race Setup. The lazy authored-course renderer loads the same-origin Jaipur GLB and its arc-length profile. Race time owns the dancers, throws and traffic on both rendering backends.

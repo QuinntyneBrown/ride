@@ -14,6 +14,7 @@ import {
   galibierCourseMap,
   gardenaCourseMap,
   graniteCourseMap,
+  itenCourseMap,
   kwaremontCourseMap,
   nottingHillCourseMap,
   pamplonaCourseMap,
@@ -201,6 +202,17 @@ for (const [map, samples] of [
     [
       [80, 90],
       [14120, 90],
+    ],
+  ],
+  [
+    itenCourseMap,
+    [
+      [80, 37],
+      [2840, 37],
+      [5610, 37],
+      [8720, 37],
+      [12810, 37],
+      [16940, 37],
     ],
   ],
   [
