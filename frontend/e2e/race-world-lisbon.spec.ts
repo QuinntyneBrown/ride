@@ -20,3 +20,11 @@ test(
     ['Sé clapper', 1040, 'clapperSwing'],
   ]),
 );
+
+test(
+  'Alfama moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(lisbonCourseMap, [
+    ['Beco guitarist', 2180, 'guitarPick'],
+    ['Santa Luzia bougainvillea', 3360, 'flowerSway'],
+  ]),
+);

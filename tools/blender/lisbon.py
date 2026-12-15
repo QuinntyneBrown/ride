@@ -436,6 +436,226 @@ def castle(k, carved):
             )
 
 
+def flowerpot(art, at, u, v, z, index, scale=1):
+    earth, clay = lin(0x8A3F25), lin(0xCE7045)
+    top = z + 0.437 * scale
+    art.tube(at(u, v, z), 0.164 * scale, 0.244 * scale, top - z, earth, clay, 9, earth)
+    art.tube(at(u, v, top - 0.084 * scale), 0.269 * scale, 0.269 * scale, 0.078 * scale, earth, clay, 9)
+    for j in range(8):
+        a = j * 2.395
+        r = 0.153 * scale * (0.76 + 0.18 * math.sin(j * 1.297))
+        x, y = u + r * math.cos(a), v + r * math.sin(a)
+        leaf = lin((0x537239, 0x405F36, 0x769746)[j % 3])
+        tone = lin((0xF23E37, 0xFCD472, 0xD5347C)[index % 3])
+        t = top + (0.221 + 0.052 * math.sin(j * 5.702)) * scale
+        art.tube(at(x, y, top - 0.04), 0.074 * scale, 0.1 * scale, t - top, leaf, leaf, 5, leaf)
+        art.tube(at(x, y, t - 0.061 * scale), 0.065 * scale, 0.084 * scale, 0.105 * scale, tone, tone, 5, tone)
+
+
+def beco(k, art, walls, vines):
+    at, h = site(k, 2184.5, 0)
+    edge = lin(0xF1DDBF)
+    limestone = lin(0xDAC9AA)
+    slate = lin(0xA39073)
+    iron = lin(0x273739)
+    # The lower landing is exactly under the player's chair.
+    art.box(at(2, -9, -1), (7.1, 8.04, 1.23), h, limestone)
+    art.box(at(0, -6.87, 0.226), (2.73, 2.36, 0.146), h, edge)
+    for u, v in ((-0.2, -7.646), (-1.328, -6.985), (1.435, -8.423), (1.395, -9.037)):
+        flowerpot(art, at, u, v, 0.372 if u < 1 else 0.23, round(abs(v) * 3))
+    # A shadow beneath the chair keeps the four wooden feet on the limestone.
+    art.tube(at(0.058, -6.32, 0.373), 0.514, 0.514, 0.003, slate, slate, 16, slate)
+    # Step fronts and a black iron banister disappear between two flanking houses.
+    for j in range(21):
+        u = 1.68 + 0.441 * j
+        z = 0.241 + j * 0.201
+        art.box(at(u, -8.27, -0.864), (0.469, 4.625, z + 1.031), h, slate)
+        art.box(at(u, -8.27, z + 0.153), (0.491, 4.63, 0.061), h, edge if j % 2 else limestone)
+        if j % 3 == 0:
+            flowerpot(art, at, u, -6.227, z + 0.209, j // 3, 0.745)
+            for v in (-6.597, -9.921):
+                art.tube(at(u, v, z + 0.198), 0.035, 0.032, 0.835, iron, iron, 7)
+    for v in (-6.597, -9.921):
+        beam(art, at(1.597, v, 1.256), at(10.675, v, 5.396), 0.073, 0.07, iron)
+        beam(art, at(1.597, v, 0.676), at(10.675, v, 4.816), 0.047, 0.052, iron)
+    art.box(at(11.678, -8.215, -1.112), (2.622, 5.537, 5.512), h, limestone)
+    for i, (u, v, w, d, top) in enumerate(
+        (
+            (-8.75, -10.446, 8.115, 8.121, 9.865),
+            (2.235, -14.651, 12.751, 8.087, 12.265),
+            (12.113, -14.681, 7.640, 8.19, 14.63),
+            (17.406, -8.362, 10.432, 5.061, 13.782),
+            (27.456, -9.591, 9.612, 7.533, 10.652),
+        )
+    ):
+        tone = lin((0xF4DFBC, 0xEDAF94, 0xEAC872, 0xFBDB9E, 0xE0D5AA)[i])
+        art.box(at(u, v, -1.486), (w, d, top + 1.486), h, tone)
+        art.roof(at(u, v, top), w + 0.061, d + 0.046, 1.485, h, lin(0xA65032))
+        a, b = ((i + 1) % 2) * 0.5, ((i + 1) // 2 % 2) * 0.5
+        x, y = u - w / 2, v + d / 2 + 0.063
+        picture(
+            walls,
+            (at(x, y, -0.06), at(x + w, y, -0.06), at(x + w, y, top), at(x, y, top)),
+            ((a + 0.003, b + 0.003), (a + 0.497, b + 0.003), (a + 0.497, b + 0.497), (a + 0.003, b + 0.497)),
+        )
+        front(walls, at, x - 0.061, v, d, 0.016, top, (a, b))
+        z = top * 0.489
+        # A projected iron balcony casts a deep coloured rim against the tile.
+        art.box(at(u, y + 0.321, z - 0.16), (w * 0.863, 0.826, 0.177), h, edge)
+        for j in range(19):
+            art.box(at(u + (j - 9) * w * 0.0464, y + 0.722, z), (0.033, 0.033, 0.882), h, iron)
+        art.box(at(u, y + 0.722, z + 0.842), (w * 0.835, 0.054, 0.058), h, iron)
+        for j in (-1, 0, 1):
+            flowerpot(art, at, u + j * w * 0.286, y + 0.414, z + 0.012, j + i, 0.755)
+        if i in (1, 3):
+            picture(
+                vines,
+                (
+                    at(x + 0.174, y + 0.821, z - 2.181),
+                    at(u, y + 0.821, z - 2.181),
+                    at(u, y + 0.821, z + 1.139),
+                    at(x + 0.174, y + 0.821, z + 1.139),
+                ),
+                ((0, 0), (0.5, 0), (0.5, 1), (0, 1)),
+            )
+
+    # Wire with coloured wash hanging at the pegs, parallel to the tram rather than across the track.
+    def line(t):
+        return at(-1.891 + 14.146 * t, -7.402 - 0.212 * t, 5.614 + 2.32 * t - 1.831 * t * (1 - t))
+
+    for i in range(10):
+        beam(art, line(i * 0.1), line(i * 0.1 + 0.1), 0.022, 0.024, iron)
+        a, b = line(i * 0.1 + 0.014), line(i * 0.1 + 0.092)
+        depth = 0.891 + 0.302 * math.sin(i * 3.891)
+        c = (b[0], b[1], b[2] - depth)
+        e = (a[0], a[1], a[2] - depth)
+        dye = lin((0xF7DFC4, 0xF2B652, 0xE57A68, 0xBEE8F6, 0x8D9DD5)[i % 5])
+        art.face((a, b, c, e), (dye, dye, dye, dye))
+        for p in (a, b):
+            art.box(p, (0.072, 0.048, 0.126), h, lin(0x7A5534))
+
+
+def tiled_bench(art, at, h, u, v):
+    cream = lin(0xF5E8D6)
+    cobalt = lin(0x204883)
+    light = lin(0x5783B0)
+    art.box(at(u, v, 0.14), (6.28, 0.539, 0.813), h, cream)
+    art.box(at(u, v, 0.942), (6.35, 0.609, 0.103), h, cobalt)
+    art.box(at(u, v - 0.461, 0.409), (6.291, 0.611, 0.107), h, cream)
+    for i in range(18):
+        x = u - 2.924 + 0.344 * i
+        a = [at(x + dx, v - 0.284, 0.729 + dz) for dx, dz in ((-0.154, 0), (0, 0.154), (0.154, 0), (0, -0.154))]
+        art.face(a, (cobalt, light, cobalt, light))
+        a = [at(x + dx, v - 0.291, 0.729 + dz) for dx, dz in ((-0.063, 0), (0, 0.063), (0.063, 0), (0, -0.063))]
+        art.face(a, (cream,) * 4)
+
+
+def luzia(k, art, vines):
+    at, h = site(k, 3368, 0)
+    brick = lin(0xAE5E38)
+    cream = lin(0xF3E8CF)
+    dark = lin(0x392C1E)
+    # A level, tiled terrace in the lee of the beams.
+    art.box(at(0, 9.663, -10.16), (21.612, 8.318, 10.371), h, brick)
+    for i in range(21):
+        for j in range(7):
+            tint = lin((0xBD6B43, 0xC4744A, 0xD28249, 0xCE7747)[(7 * i + j) % 4])
+            x = -10.128 + i * 1.016
+            y = 6.186 + j * 1.083
+            pts = [
+                at(x + a, y + b, 0.226) for a, b in ((-0.5, -0.532), (0.5, -0.532), (0.5, 0.532), (-0.5, 0.532))
+            ]
+            art.face(pts, (tint,) * 4)
+    for u in (-10.594, -3.523, 3.523, 10.594):
+        for v in (7.376, 11.694):
+            art.box(at(u, v, 0.211), (0.657, 0.629, 0.462), h, cream)
+            art.box(at(u, v, 0.651), (0.467, 0.476, 2.821), h, cream)
+            art.box(at(u, v, 3.417), (0.545, 0.542, 0.153), h, cream)
+            art.box(at(u, v, 3.553), (0.816, 0.767, 0.172), h, cream)
+            art.box(at(u, v, 0.473), (0.66, 0.649, 0.162), h, lin(0x315888))
+        art.box(at(u, 9.53, 3.682), (0.201, 5.551, 0.241), h, dark)
+        if u < 10:
+            tiled_bench(art, at, h, u + 3.53, 12.882)
+            x = u + 3.531
+            picture(
+                vines,
+                (
+                    at(x - 3.61, 7.216, 2.755),
+                    at(x + 3.61, 7.216, 2.755),
+                    at(x + 3.61, 7.216, 4.71),
+                    at(x - 3.61, 7.216, 4.71),
+                ),
+                ((0, 0), (0.5, 0), (0.5, 1), (0, 1)),
+            )
+        flowerpot(art, at, u, 6.56, 0.226, int(u), 1.46)
+    for v in (7.27, 11.72):
+        art.box(at(0, v, 3.775), (22.44, 0.208, 0.231), h, dark)
+    for side in (-1, 1):
+        art.box(at(10.629 * side, 9.997, 0.219), (0.332, 6.573, 0.547), h, cream)
+        art.box(at(10.629 * side, 9.997, 0.766), (0.424, 6.651, 0.096), h, lin(0x355784))
+    for j in range(31):
+        u = -10.721 + j * 0.716
+        art.box(at(u, 9.53, 3.933), (0.136, 5.557, 0.132), h, dark)
+        for side in (-1, 1):
+            v = 9.546 + side * 2.18
+            tone = lin((0xB22A68, 0xDC5784, 0x44683A, 0xD5276A, 0x719335)[(j + side) % 5])
+            art.tube(at(u, v, 3.861), 0.605, 0.339, 0.336 + 0.187 * math.sin(j * 3.99), tone, tone, 7, tone)
+    art.box(at(11.267, 9.531, -1.088), (0.702, 6.553, 4.715), h, cream)
+    art.roof(at(11.267, 9.531, 3.627), 0.91, 6.737, 0.897, h, brick)
+
+    def door(x, v, z):
+        return at(10.902 + x, v, z)
+
+    arch(art, door, 9.531, 0.212, 2.221, 2.932, lin(0xA74127))
+    art.box(at(10.806, 9.531, 0.221), (0.061, 0.056, 2.78), h, lin(0x722613))
+    for v in (9.348, 9.701):
+        art.box(at(10.725, v, 1.256), (0.155, 0.091, 0.315), h, lin(0xEDB86E))
+
+
+def roofs(k, art, centre):
+    # The broad terracotta slopes are visible just behind the parapet.
+    # Nearest rooflines cut the sky in places, lower rows leave gaps for the Tagus.
+    walls = (0xF6EDCA, 0xDBB86A, 0xF3DCCB, 0xD4BDAE, 0xF7E6DC)
+    clay = (0xB74E2F, 0xD5683B, 0x9C452C, 0xC7623A)
+    eye = k.road.pos(centre)[2]
+    for j, off in enumerate((23, 39, 58, 78)):
+        for i in range(13):
+            if centre == 3360 and 3 <= i <= 4 and j <= 2:
+                continue
+            d = centre - 37 + i * 13 + j * 5
+            u = off + 2.88 * math.sin(i * 1.29)
+            at, h = site(k, d, u)
+            x, y, _ = at(0, 0)
+            base = min(eye - 21, k.height_at(x, y) - 3)
+            high = eye - 2.033 - j * 1.579 + 1.807 * math.sin(i + j * 2.1) + 0.512 * math.cos(i * 3.7)
+            width = 11.493 + 1.774 * math.sin(i * 0.342)
+            wall = lin(walls[(i + j) % len(walls)])
+            roof = lin(clay[(i + 2 * j) % len(clay)])
+            art.box((x, y, base), (width, 9.614, high - base), h, wall)
+            art.roof((x, y, high), width + 0.289, 9.931, 2.329, h, roof)
+            for side in (-1, 1):
+                tone = lin(0xE1DDD0)
+                a, b, _ = at(2.818 * side, 0.949 * side)
+                art.box((a, b, high + 0.767), (0.691, 0.792, 2.499), h, tone)
+                art.box((a, b, high + 3.255), (0.792, 0.94, 0.261), h, roof)
+                for loc in (-3.766, -1.257, 1.257, 3.766):
+                    a, b, _ = at(loc, 4.835 * side)
+                    art.box((a, b, high - 2.507), (0.977, 0.104, 1.76), h, lin(0x3A5858))
+
+
+def south_bank(art):
+    # A low broken shore gives the estuary a far edge.
+    for i in range(54):
+        x = 302 + 145 * i
+        y = 2554 + 193 * math.sin(i * 0.38)
+        high = 91 + 25 * math.sin(i * 0.76) + 17 * math.sin(i * 2.417)
+        art.tube((x, y, -24), 310, 74, high, lin(0x7E9F9C), lin(0xA9BDC1), 9, lin(0xA9BDC1))
+        for j in range(4):
+            art.box(
+                (x + 32 * j, y - 241, 4), (26, 26, 17 + 23 * math.sin(j + i * 0.565) ** 2), 0, lin(0xCBD4CC)
+            )
+
+
 def scenery(k):
     art = Painted(k)
     background = Painted(k, "peaks")
@@ -445,6 +665,10 @@ def scenery(k):
     vines = pictured(k, "AlfamaVines")
     tiles = (0xB96547, 0xAE6249, 0xCA7951, 0xAF6952)
     square(k, art, walls, vines)
+    beco(k, art, walls, vines)
+    luzia(k, art, vines)
+    roofs(k, background, 3360)
+    south_bank(background)
     cathedral(k, art, carved)
     sao_vicente(k, art, carved)
     castle(k, carved)
@@ -473,6 +697,7 @@ def scenery(k):
             if (
                 (opening(d) > 0.15 and side > 0)
                 or (1010 < d < 1112 and side < 0)
+                or (2168 < d < 2220 and side < 0)
                 or (abs(d - 6096) < 60 and side > 0)
                 or (d // 13 + side) % 12 in (3, 4)
             ):
@@ -552,7 +777,7 @@ def scenery(k):
                 (x, y, base - 3), (w, depth, high + 3), h, lin(k.rng.choice((0xE4CCA7, 0xD9C6B1, 0xDDBEAA)))
             )
             background.roof((x, y, base + high), w, depth, k.rng.uniform(1.7, 3), h, lin(k.rng.choice(tiles)))
-    for centre in (3360, 4700):
+    for centre in (4700,):
         for d in range(centre - 150, centre + 194, 16):
             for j, off in enumerate((26, 49, 72, 95)):
                 at, h = site(k, d + j % 2 * 6, off)
@@ -569,7 +794,7 @@ def scenery(k):
                 )
                 background.roof((x, y, base + high), w + 0.2, depth + 0.2, 2.10, h, lin(k.rng.choice(tiles)))
                 background.box((x + 2, y, base + high + 1.6), (0.7, 0.62, 1.02), h, lin(0xDDD0B2))
-    for d in (120, 2178, 3360, 4705):
+    for d in (120, 3360, 4705):
         at, h = site(k, d, 0)
         for j in range(4):
             u = -4.8 + j * 3.3
@@ -580,19 +805,11 @@ def scenery(k):
                 art.box(at(u + side * 0.86, v, 0.36), (0.45, 0.45, 0.09), h, lin(0x6B6D53))
                 art.box(at(u + side * 1.06, v, 0.45), (0.065, 0.45, 0.46), h, lin(0x6B6D53))
     for d in (*range(3260, 3450, 8), *range(4610, 4810, 8)):
+        if 3362 <= d <= 3378:
+            continue
         at, h = site(k, d, 6.7)
         art.box(at(0, 0, -0.17), (8.18, 0.56, 1.1), h, lin(0xE3DDC8))
         art.box(at(0, 0, 0.93), (8.20, 0.65, 0.10), h, lin(0x6B8794))
-        if 3300 < d < 3400 and d % 16 == 4:
-            for v in (-0.9, 2.1):
-                art.box(at(0, v, 0.15), (0.20, 0.20, 3.16), h, lin(0xDEDBCC))
-            art.box(at(0, 0.6, 3.27), (0.22, 3.83, 0.16), h, lin(0xA2A189))
-            art.box(at(0, 1.82, 3.43), (8.25, 0.16, 0.14), h, lin(0xA2A189))
-            picture(
-                vines,
-                (at(-4, 1.72, 2.43), at(4, 1.72, 2.43), at(4, 1.72, 3.82), at(-4, 1.72, 3.82)),
-                ((0.5, 0), (1, 0), (1, 1), (0.5, 1)),
-            )
     return {"efforts": 0}
 
 

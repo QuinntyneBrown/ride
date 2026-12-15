@@ -19,6 +19,7 @@ import {
   type Vector3,
 } from 'three/webgpu';
 import type { Course, CoursePlace } from './course';
+import { LisbonAlfama } from './lisbon-alfama';
 import { LisbonBelfry } from './lisbon-belfry';
 import { LisbonTram } from './lisbon-tram';
 
@@ -27,7 +28,7 @@ const stops = [
   // Station, turn in radians, sightline rise, following distance, extra look right.
   [80, 0.044, 1.28, 5.75, 0.35],
   [1040, 0.082, 2.38, 6.42, 3.31],
-  [2180, 0.072, 1.73, 5.95, 2.44],
+  [2180, 0.144, 1.021, 5.34, 2.78],
   [3360, -0.838, 0.355, 5.92, 0],
   [4700, -0.813, 1.49, 6.13, 0],
   [6020, -0.235, 2.16, 6.22, 0],
@@ -82,6 +83,7 @@ export class LisbonHills {
   private readonly time = uniform(0);
   private readonly trams: LisbonTram;
   private readonly belfry: LisbonBelfry;
+  private readonly alfama: LisbonAlfama;
   private readonly pegInk = new MeshBasicMaterial({ side: DoubleSide });
   private readonly wireInk = new MeshBasicMaterial({ color: 0x5d6057 });
   private readonly pegged = new InstancedMesh(shirt(), this.pegInk, 30);
@@ -97,6 +99,8 @@ export class LisbonHills {
     tramWheel: null as number | null,
     bellSwing: null as number | null,
     clapperSwing: null as number | null,
+    guitarPick: null as number | null,
+    flowerSway: null as number | null,
     laundryLift: null as number | null,
     residentStride: null as number | null,
   };
@@ -176,7 +180,8 @@ export class LisbonHills {
     this.water.colorNode = vertexColor().rgb.mul(ripples.mul(0.03).add(1));
     this.trams = new LisbonTram(tram, course);
     this.belfry = new LisbonBelfry(course);
-    this.root.add(this.trams.car, this.belfry.root, this.pegged, this.lines);
+    this.alfama = new LisbonAlfama(course);
+    this.root.add(this.trams.car, this.belfry.root, this.alfama.root, this.pegged, this.lines);
     this.pegged.frustumCulled = this.lines.frustumCulled = false;
     for (let v = 0; v < 8; v++) {
       const g = new PlaneGeometry(1, 1);
@@ -195,6 +200,9 @@ export class LisbonHills {
     this.trams.update(metres, time);
     this.drawn.tramStation = this.trams.station;
     this.drawn.tramWheel = this.trams.roll;
+    this.alfama.update(metres, time);
+    this.drawn.guitarPick = this.alfama.pick;
+    this.drawn.flowerSway = this.alfama.sway;
     this.belfry.update(metres, time);
     this.drawn.bellSwing = this.belfry.swing;
     this.drawn.clapperSwing = this.belfry.striker;
@@ -298,6 +306,7 @@ export class LisbonHills {
     this.root.clear();
     this.trams.dispose();
     this.belfry.dispose();
+    this.alfama.dispose();
     for (const b of this.crowd) {
       b.geometry.dispose();
       b.dispose();
