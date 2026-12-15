@@ -1394,6 +1394,14 @@ The legacy Park Boulevard ride uses a generic class world. Retain its 13-stage r
 
 Use Caribana’s fixed distant skyline and independently culled near detail. Bake rock seams and ground wear, batch roadside plants, and retain the limbs, spines and rock recesses at low detail. Animate climbers from the ride clock with shared geometry. Stop updating distant actors and release buffers and textures when leaving the race. Compare six matched rider-height views with the HUD visible. Measure actual submissions, p95, longest frame time, draw calls and advancing distance through both moving samples.
 
+### The road from the west entrance to Pinto Basin
+
+Use the [field references](../../../worlds/joshuatree/README.md#park-boulevard-at-sunset) for light, scale and silhouettes. The six views above belong to a compressed training route. Keep its order, including Skull Rock before the Jumbo Rocks turn. Put a low sign on a masonry base by the first stand of Joshua trees and repeat brown trail signs only at entrances. Separate dark sandstone-coloured joints, pale sunward granite and lavender shadow. Cast the long plant shadows towards the same side of the road as the bike shadow.
+
+Shape each climbing face as a solid outcrop with an inset crack and footholds. At 4,272 and 12,396 m the rope runs from the climber’s belt over the wall to the belayer. Alternate reaches with planted holds. Use local coordinates for the crack, the top of the rope and the stance so a gradient change cannot leave the belayer suspended. Use the same ride time for the banking raven and its wing beats. Stopping the clock freezes both, seeking back restores the same pose and leaving the site hides each actor. Reduced motion keeps the normal road camera and a fixed pose.
+
+In the saddle view, separate the two sockets of Skull Rock from the nose with a sunlit bridge and let the nearer cheek overlap the base. Turn the camera towards each site on the approach, then ease out while the subject is still ahead. Keep the rear tyre above the route display. Group geometry by distance. Reserve the most detailed spines, torn leaf skirts, flowers, camping furniture and stone fractures for the near side of each scene. Leave the view across the wash open to several ridges at different distances.
+
 ## Junkanoo, Nassau (#2146)
 
 Preserve the 22-stage GCN class and the existing world soundtrack. Give the race a physical Bay Street course with original Nassau landmarks. Map Select and Race Setup pass the rider into the lazy course renderer, which loads the same-origin GLB and its arc-length profile. No other Junkanoo issue appeared in the rider-feedback title search.
