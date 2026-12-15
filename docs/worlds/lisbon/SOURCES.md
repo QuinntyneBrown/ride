@@ -25,3 +25,9 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [MYWHOOSH POLICE](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2024/03/MYWHOOSH-POLICE.jpg) (g0743) | © MyWhoosh |
 | game-04.jpg | Zwift: [“Double Espresso” Route Details (Paris)](https://zwiftinsider.com/route/double-espresso/) (g0031) | © Zwift |
 | game-05.jpg | Zwift: [“Glasgow Reverse” Route Details (Scotland)](https://zwiftinsider.com/route/glasgow-reverse/) (g0054) | © Zwift |
+
+## Tram 28 and the Sé
+
+The [Carris fleet specifications](https://www.carris.pt/descubra/frota/eletricos-historicos/) give a 900 mm gauge, a 700 mm wheel diameter and a 2.378 m car width. The road in this interpretation leaves extra space between the two tracks for the cyclist. Compare the [bow and pole](https://commons.wikimedia.org/wiki/File:Le_tram_28.jpg), [car 543 with a dark skirt and divided front windows](https://amt-autoridade.pt/media/2532/plano-de-atividades_amt_2020.pdf#page=2), the [streetcar on the curve](https://www.lisboa.pt/fileadmin/informacao/publicacoes/arquivo_municipal/Catalogo_Eduardo_Portugal.pdf#page=92) and the [approach to the Sé](https://www.visitportugal.com/en/destinos/lisboa-regi%C3%A3o/320317).
+
+For the cathedral, the [western elevation](https://www.marinha.pt/conteudos_externos/Revista_Armada/PDF/2025/RA_605.pdf#page=25) and [portal photograph](https://commons.wikimedia.org/wiki/File:LisbonCathedral-PortalRoseWindow.jpg) show how the square towers flank the deeply recessed entrance. The [cathedral’s description of the rose window](https://www.sedelisboa.pt/building/?lang=en) inspired the twelve radial divisions. Compare the bell on the left with the [clock on the right](https://ciencias.ulisboa.pt/sites/default/files/fcul/Os%20relogios%20de%20Sol%20e%20a%20Matematica.pdf#page=10).

@@ -1,9 +1,23 @@
 {
-  "light": "ember",
+  "light": "marine",
   "side": "both",
   "models": [
     "lantern",
     "jacaranda",
     "planter"
+  ],
+  "skip": [
+    [
+      60,
+      107
+    ],
+    [
+      1026,
+      1115
+    ],
+    [
+      2180,
+      2220
+    ]
   ]
 }

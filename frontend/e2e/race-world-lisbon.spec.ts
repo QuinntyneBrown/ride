@@ -11,3 +11,12 @@ test(
     ['Santa Luzia pedestrian', 3360, 'residentStride'],
   ]),
 );
+
+test(
+  'Approach moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(lisbonCourseMap, [
+    ['Remodelado wheel', 80, 'tramWheel'],
+    ['Sé bell', 1040, 'bellSwing'],
+    ['Sé clapper', 1040, 'clapperSwing'],
+  ]),
+);
