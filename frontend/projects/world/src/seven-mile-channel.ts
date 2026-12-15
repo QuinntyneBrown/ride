@@ -9,7 +9,7 @@ import {
   shade,
 } from './overseas-landmarks';
 import {
-  BufferGeometry,
+  type BufferGeometry,
   CanvasTexture,
   CylinderGeometry,
   DoubleSide,
