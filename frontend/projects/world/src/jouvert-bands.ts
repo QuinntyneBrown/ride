@@ -105,6 +105,10 @@ export class JouvertBands {
     g.fillStyle = fade;
     g.fillRect(0, 0, 96, 96);
   });
+  private readonly details: Record<string, number | null> = {};
+  report() {
+    return this.details;
+  }
   speakerTruck = 0;
   chainSwing = 0;
   panMallet = 0;

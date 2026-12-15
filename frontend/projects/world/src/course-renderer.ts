@@ -6025,6 +6025,7 @@ export class CourseRenderer implements WorldRenderer {
     drawn.panMallet = this.jouvert?.panMallet ?? null;
     drawn.speakerTruck = this.jouvert?.speakerTruck ?? null;
     drawn.crowdClearance = this.jouvert?.crowdClearance ?? null;
+    if (this.jouvert) Object.assign(drawn, this.jouvert.report());
     drawn.handHeight = this.climbers?.handHeight ?? null;
     drawn.belayHand = this.climbers?.belayHand ?? null;
     drawn.mistPosition = this.yard?.mistPosition ?? null;
