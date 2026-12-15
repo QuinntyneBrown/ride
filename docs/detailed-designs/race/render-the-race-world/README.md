@@ -1995,8 +1995,8 @@ Map Select and Race Setup load the historical class into the authored-course ren
 | Red barn hollow, 2.76 km | Real 02, 05, 10 and 13. Games 01 and 04. | A red barn with a curved roof and white cross doors faces the gravel drive. A silver wind pump turns beside the stock tank. Across the yard, a grain truck waits by the silo and a poplar windbreak. |
 | Harvest turn, 5.48 km | Real 03, 09 and 12. Games 01–03. | A green hillside combine cuts along the gravel bend. Its reel feeds standing wheat toward the cab. Chaff rises behind the machine. A second machine unloads near the truck beyond. |
 | Colfax grain siding, 8.25 km | Real 02, 07, 12 and 13. Games 03 and 04. | A yellow locomotive shunts covered grain cars in front of white elevators. Loading chutes reach down beside the rails. Brick shops with striped awnings and a timber depot flank the siding. |
-| Steptoe Butte, 12.32 km | Real 01, 06 and 15. Games 02 and 05. | A single steep rounded butte rises above the softer loess ridges. The road skirts its base between contour-ploughed fields. |
-| Golden-hour overlook, 17.62 km | Real 03–04, 06, 11 and 14. Games 01, 03 and 05. | The last crest reveals green lentils, yellow barley and brown stubble in curved strips across the folds. Sunlit shoulders alternate with long blue-brown shadows. |
+| Steptoe Butte, 12.32 km | Real 01, 06 and 15. Games 02 and 05. | A paraglider banks past a rounded quartzite summit. A single winding road climbs its flank to the radio masts. The foreground apple trees belong to an old orchard. |
+| Golden-hour overlook, 17.62 km | Real 04, 06, 11 and 14. Games 01 and 05. | A hawk glides above the timber lookout rail. A scattering of farm roofs, trees and converging harvest tracks gives scale to successive ridges falling into the evening haze. |
 
 Give farmstead and railroad buildings separate silhouettes. Alternate crop colours across broad plots and run the finer harvest lines along their contours. Bake relief and long field shadows into vertex colours. Use the ride clock for near-field wheat, the reel and grain hoppers. Bound the active actors by distance and release their shared geometry and textures on exit. Compare submitted frames at the opening and grain siding with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/palouse/SOURCES.md.
 
@@ -2011,6 +2011,12 @@ Frame the drive from the road with the barn gable on one side and the pump tower
 Separate the working header from the rear dust. Model the drum, spokes and tines around a common axle in front of the cab. Keep a clear strip of stubble behind the machine. Warm flecks and a low plume travel back from the chaffer before fading. The second machine extends its auger over a stationary bed.
 
 At Colfax, the bins, headhouse and gallery have different heights. A dark rail bed leads the eye along the siding to the depot, past the bright engine and the sloped hoppers. All wheels and couplers share the rail datum and the same change of distance. Keep the train on its spur during the whole shunting movement. The locomotive is an interpretation of local grain traffic.
+
+### The two horizons
+
+The summit and the overlook answer different questions. At Steptoe, show how tall the butte stands against the fields. Trace its access road, summit masts and rock ribs in relief. A ribbed, curved canopy carries a seated pilot over the field below. Keep the suspension lines joined throughout the turn.
+
+At the last lookout, open a broad view down into the loess folds. Fields and small farm groups follow the slopes in front of successive softer ridges. The road and timber rail run across the foreground. A Swainson’s hawk turns on broad wings with dark trailing edges and a slightly raised tip. A gradual change of camera bearing keeps the rider in frame. Use a fixed forward chase view with reduced motion.
 
 ## San Fermín, Pamplona (#2186)
 

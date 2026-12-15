@@ -19,7 +19,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
   type Texture,
-  type Vector3,
+  Vector3,
 } from 'three/webgpu';
 import {
   cameraPosition,
@@ -40,14 +40,19 @@ const views = [
   [2760, 2799, -13.4, 3.67],
   [5480, 5509, 15.2, 2.23],
   [8250, 8300, -10.5, 7.76],
-  [12320, 12770, -927, 87],
-  [17620, 17760, -500, -8],
+  [12320, 12620, -456, 54],
+  [17620, 17760, -194, -32],
 ] as const;
 export class PalouseHarvest {
   readonly root = new Group();
   readonly materials = {
     ButteView: new MeshBasicMaterial({ side: DoubleSide, fog: false, alphaTest: 0.42 }),
-    PalouseOverlook: new MeshBasicMaterial({ side: DoubleSide, fog: false, alphaTest: 0.42 }),
+    PalouseOverlook: new MeshBasicNodeMaterial({
+      side: DoubleSide,
+      fog: false,
+      transparent: true,
+      depthWrite: false,
+    }),
     LoessFields: new MeshBasicNodeMaterial({ side: DoubleSide }),
     PalouseLanes: new MeshBasicNodeMaterial({ side: DoubleSide }),
     PalouseCrops: new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.46 }),
@@ -93,6 +98,11 @@ export class PalouseHarvest {
   private readonly particle = new Object3D();
   private readonly stream = new Group();
   private readonly wheels: Group[] = [];
+  private readonly thermal = new Group();
+  private readonly glider = new Group();
+  private readonly updraft = new Group();
+  private readonly hawk = new Group();
+  private readonly wings = [new Group(), new Group()];
   private readonly hoppers = [new Group(), new Group(), new Group()];
   private readonly clock = uniform(0);
   private readonly p = point();
@@ -105,6 +115,8 @@ export class PalouseHarvest {
     reelAngle: null as number | null,
     dustRise: null as number | null,
     engineTravel: null as number | null,
+    gliderBank: null as number | null,
+    hawkBank: null as number | null,
     hopperTravel: null as number | null,
   };
   static async load(course: Course) {
@@ -715,6 +727,182 @@ export class PalouseHarvest {
     }
     this.box(g, cream, 0, 2.676, 7.769, 2.98, 0.085, 0.089);
   }
+  private lines(group: Group, a: XYZ, b: XYZ, r: number, tint: number) {
+    const start = new Vector3(...a),
+      delta = new Vector3(...b).sub(start);
+    const m = new Mesh(this.round, this.paint(tint));
+    m.position.copy(start).addScaledVector(delta, 0.5);
+    m.scale.set(r, delta.length(), r);
+    m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), delta.normalize());
+    group.add(m);
+  }
+  private paraglider() {
+    this.place(this.thermal, 12350, -22.7, 8.76);
+    const g = this.glider;
+    this.thermal.add(g);
+    // Front lip, top skin, and undersurface meet at the thin trailing edge.
+    const point = (j: number, section: number): XYZ => {
+      const u = j / 18,
+        x = 5.32 * Math.sin(1.21 * u),
+        y = 7.3 - 2.715 * u * u,
+        chord = 2.93 - 1.57 * u * u;
+      const height = [-0.28, 0.113, 0.39, 0.2, 0, -0.213][section]!;
+      const along = [0.481, 0.52, 0.256, -0.079, -0.5, 0.11][section]!;
+      return [x, y + (height * chord) / 2.93, along * chord - 0.582 * u * u];
+    };
+    for (let j = -18; j < 18; j++) {
+      const stripe = Math.abs(j + 0.5);
+      for (let s = 0; s < 6; s++) {
+        const next = (s + 1) % 6;
+        const c =
+          stripe > 15 || (stripe > 8 && stripe < 11)
+            ? 0xff562a
+            : stripe > 11 || stripe < 1
+              ? 0xffc032
+              : s === 0
+                ? 0x194275
+                : s === 4
+                  ? 0x046e95
+                  : 0x02bbcb;
+        this.panel(g, c, point(j, s), point(j + 1, s), point(j + 1, next), point(j, next));
+        this.lines(g, point(j, s), point(j, next), 0.012, s === 0 ? 0x214361 : 0x8ee5cf);
+      }
+      if (j % 3 === 0 && j !== 0) {
+        const a: XYZ = [Math.sign(j) * 0.294, 0.478, 0.062];
+        this.lines(g, a, point(j, 0), 0.012, 0x4c433b);
+        this.lines(g, a, point(j, 4), 0.011, 0x615044);
+      }
+    }
+    for (const s of [0, 4]) {
+      this.lines(g, [0.294, 0.478, 0.062], point(18, s), 0.012, 0x4c433b);
+      for (const side of [-1, 1])
+        this.lines(g, [side * 0.294, 0.478, 0.062], point(0, s), 0.012, 0x4c433b);
+    }
+    const navy = 0x1b2538,
+      orange = 0xff4317;
+    this.oval(g, navy, 0, -0.028, -0.09, 0.352, 0.58, 0.286).rotation.x = -0.29;
+    this.oval(g, orange, 0, 0.185, 0.063, 0.27, 0.372, 0.199).rotation.x = -0.26;
+    this.oval(g, 0x8a472d, 0, 0.621, 0.018, 0.149, 0.178, 0.153);
+    this.oval(g, 0xffebc0, 0, 0.71, 0.011, 0.206, 0.141, 0.192);
+    this.oval(g, 0x1a3751, 0, 0.645, 0.131, 0.144, 0.066, 0.064);
+    for (const side of [-1, 1]) {
+      const shoulder: XYZ = [side * 0.199, 0.394, 0.047],
+        elbow: XYZ = [side * 0.381, 0.179, 0.172],
+        wrist: XYZ = [side * 0.294, 0.478, 0.062];
+      this.lines(g, shoulder, elbow, 0.091, orange);
+      this.lines(g, elbow, wrist, 0.066, navy);
+      this.oval(g, navy, ...wrist, 0.068, 0.1, 0.062);
+      this.lines(g, wrist, [side * 0.231, -0.13, 0.067], 0.024, navy);
+      const knee: XYZ = [side * 0.16, -0.264, 0.476],
+        heel: XYZ = [side * 0.182, -0.704, 0.615];
+      this.lines(g, [side * 0.11, -0.192, 0.027], knee, 0.131, navy);
+      this.lines(g, knee, heel, 0.091, 0x383f4c);
+      this.oval(g, navy, ...heel, 0.099, 0.099, 0.17);
+    }
+    // All the lines stay attached as a single rig banks beneath the wing.
+    this.combineParts(g, true);
+  }
+  private soaringHawk() {
+    this.place(this.updraft, 17633, -17.4, 5.16);
+    const g = this.hawk;
+    this.updraft.add(g);
+    const earth = 0x71402a,
+      dark = 0x2c2121,
+      pale = 0xffe0ad;
+    this.oval(g, earth, 0, 0, 0, 0.123, 0.115, 0.306);
+    this.oval(g, pale, 0, -0.065, -0.032, 0.109, 0.069, 0.196);
+    this.oval(g, earth, 0, 0.045, 0.237, 0.095, 0.107, 0.117);
+    this.oval(g, 0xe5a447, 0, 0.022, 0.358, 0.039, 0.042, 0.067);
+    for (let j = -4; j <= 4; j++) {
+      this.oval(g, j % 2 ? dark : earth, 0.026 * j, 0.015, -0.365, 0.051, 0.021, 0.195).rotation.y =
+        -0.114 * j;
+    }
+    for (const [i, w] of this.wings.entries()) {
+      const side = i === 0 ? 1 : -1;
+      this.oval(g, dark, 0.08 * side, 0.063, 0.279, 0.019, 0.021, 0.018);
+      this.panel(
+        w,
+        pale,
+        [0, 0, 0.11],
+        [side * 0.454, 0.042, 0.117],
+        [side * 0.607, 0.065, -0.075],
+        [0, 0, -0.116],
+      );
+      this.panel(
+        w,
+        earth,
+        [0, 0, 0.111],
+        [side * 0.467, 0.047, 0.114],
+        [side * 0.461, 0.059, 0.065],
+        [0, 0.009, 0.059],
+      );
+      for (let j = 0; j < 9; j++) {
+        const feather = this.oval(
+          w,
+          dark,
+          side * (0.071 + j * 0.059),
+          0.006 * j,
+          -0.116,
+          0.059,
+          0.017,
+          0.132,
+        );
+        feather.rotation.y = -side * 0.28;
+      }
+      for (let j = 0; j < 6; j++) {
+        const feather = this.oval(
+          w,
+          j === 0 ? earth : dark,
+          side * (0.589 - 0.018 * j),
+          0.079,
+          0.103 - 0.042 * j,
+          0.237,
+          0.019,
+          0.034,
+        );
+        feather.rotation.y = side * (j * 0.091 - 0.056);
+        feather.rotation.z = side * 0.077;
+      }
+      this.combineParts(w);
+      g.add(w);
+    }
+    this.combineParts(g);
+    g.scale.setScalar(1.35);
+  }
+  private soar(metres: number, time: number) {
+    this.thermal.visible = Math.abs(metres - 12350) < 331;
+    const turn = time * 0.44 + 0.245;
+    this.glider.position.set(
+      8.6 * Math.sin(turn),
+      0.933 * Math.sin(turn * 2),
+      -7.81 * Math.cos(turn),
+    );
+    this.glider.rotation.set(
+      0.043 * Math.sin(turn),
+      Math.atan2(8.6 * Math.cos(turn), 7.81 * Math.sin(turn)),
+      0.176 + 0.125 * Math.cos(turn),
+      'YXZ',
+    );
+    this.readings.gliderBank = this.thermal.visible ? this.glider.rotation.z : null;
+
+    this.updraft.visible = Math.abs(metres - 17633) < 243;
+    const sweep = time * 0.66 + 0.08;
+    this.hawk.position.set(
+      7.86 * Math.sin(sweep),
+      0.83 * Math.cos(2 * sweep),
+      -5.76 * Math.cos(sweep),
+    );
+    this.hawk.rotation.set(
+      0.09 * Math.sin(2 * sweep),
+      Math.atan2(7.86 * Math.cos(sweep), 5.76 * Math.sin(sweep)),
+      0.304 + 0.186 * Math.cos(sweep),
+      'YXZ',
+    );
+    const flex = 0.107 + 0.038 * Math.sin(4.21 * time);
+    this.wings[0]!.rotation.z = flex;
+    this.wings[1]!.rotation.z = -flex;
+    this.readings.hawkBank = this.updraft.visible ? this.hawk.rotation.z : null;
+  }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
@@ -725,7 +913,18 @@ export class PalouseHarvest {
     }
     const [crops, barn, machinery, cloud, butte, ridges] = textures;
     this.materials.ButteView.map = butte!;
-    this.materials.PalouseOverlook.map = ridges!;
+    const valley = texture(ridges!, uv());
+    // Blend both margins and the farthest crops into the continuation ridges.
+    const horizon = uv().y.smoothstep(0.591, 0.732);
+    const sides = uv().x.smoothstep(0.005, 0.143).mul(uv().x.smoothstep(0.863, 1).oneMinus());
+    this.materials.PalouseOverlook.colorNode = mix(
+      valley.rgb,
+      vec3(0.57, 0.396, 0.282),
+      horizon.mul(0.55),
+    );
+    this.materials.PalouseOverlook.opacityNode = valley.a
+      .mul(sides)
+      .mul(horizon.mul(0.49).oneMinus());
     // Warm grain, green straw and a darker windbreak occupy separate thirds.
     // Tint the pale fringe as well as the ears when the leaves shrink into a mip.
     const plant = texture(crops!, uv());
@@ -781,9 +980,12 @@ export class PalouseHarvest {
     this.combineHarvester(false);
     this.combineHarvester(true);
     this.rollingStock();
+    this.paraglider();
+    this.soaringHawk();
   }
   update(metres: number, time: number) {
     this.clock.value = time;
+    this.soar(metres, time);
     this.grain.visible = this.bird.visible = metres < 266;
     this.readings.grainSway = this.grain.visible ? this.sway(time) : null;
     const song = 0.5 + 0.5 * Math.sin(1.76 * time);
@@ -827,7 +1029,8 @@ export class PalouseHarvest {
       const t = distance < 0 ? 1 + distance / 79 : 1 - distance / falloff;
       const rider = this.course.place(metres, 1.48, this.p);
       const detail = this.course.place(target, lane, this.q);
-      aimAtLandmark(camera, ahead, rider, detail, t * t * (3 - 2 * t), height, 2.12, 6, 19);
+      const eye = station === 17620 ? 2.83 : 2.12;
+      aimAtLandmark(camera, ahead, rider, detail, t * t * (3 - 2 * t), height, eye, 6, 19);
       return;
     }
   }

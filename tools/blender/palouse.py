@@ -52,9 +52,9 @@ def height(r, i, v):
     apron = max(1 - smooth(56, 104, abs(d - yard)) for yard in (2796, 5510, 8290))
     edge = 18 + 44 * apron
     spread = smooth(edge, edge + 85, abs(v))
-    overlook = smooth(16100, 17360, d) * (1 - smooth(17790, 18400, d)) * smooth(5, 135, v)
+    overlook = smooth(16100, 17360, d) * (1 - smooth(17790, 18400, d)) * smooth(4, 99, v)
     relief = swells(d, v) - swells(d, 0) * .42 - 5 + 9 * smooth(110, 510, abs(v))
-    return r.s[i]['z'] - .14 - 92 * overlook + spread * relief
+    return r.s[i]['z'] - .14 - 109 * overlook + spread * relief * (1-.69*overlook)
 
 
 def land(r, col, theme, bc):
@@ -784,6 +784,163 @@ def main_street(k, art):
         art.tube(at(-4.78,8.81,5),.38,.044,.37,lin(0x212433),lin(0x323743),8)
 
 
+def summit(k,art):
+    """A solid summit with a single climbing spiral cut into its flanks."""
+    mesh = pictured(k,'ButteView')
+    at,h = site(k,12620,584)
+    base = 665-k.road.pos(12620)[2]
+    def ring(t,q,shoulder=0,lift=0):
+        # The silhouette bends on the same ridges that guide the service road.
+        shape = 1+.084*math.sin(3*t+.27)+.047*math.cos(5*t)+.033*math.sin(8*t+3*q)
+        radius = 20+441*shape*(1-q)**1.014
+        return at((radius+shoulder)*math.cos(t)+31*q,
+                  (.82*radius+shoulder)*math.sin(t),base+302*q+lift)
+    for j in range(96):
+        for i in range(20):
+            def point(a,b):
+                t = a*math.tau/96
+                q = b/20
+                u = .5+.46*(1-q)*math.sin(t+1.76)
+                return ring(t,q),(u,.076+.765*q)
+            quad = (point(j,i),point(j+1,i),point(j+1,i+1),point(j,i+1))
+            picture(mesh,tuple(p for p,_ in quad),tuple(uv for _,uv in quad))
+        art.face((ring(j*math.tau/96,1),ring((j+1)*math.tau/96,1),
+                  at(31,0,base+302)),(lin(0x8F7958),)*3)
+    def winding(j,shift,rise):
+        t = j/364
+        return ring(-2.14+5.41*math.pi*t,.185+t*.811,shift,rise)
+    for j in range(364):
+        for a,b,z1,z2,col in ((-1,1,1,1,0xE4C180),(1,10,1,1,0x48424A),
+                             (10,13,1,1,0xD7BF93),(13,6,1,-9,0x93805D)):
+            art.face((winding(j,a,z1),winding(j+1,a,z1),winding(j+1,b,z2),winding(j,b,z2)),
+                     (lin(col),)*4)
+    # Pale irregular ledges alternate with darker gullies, seated directly
+    # against the same deformed slope as the winding road.
+    for arc,limit in ((-2.6,23),(-1.68,13),(-1.18,17)):
+        def ledge(i,low):
+            q = .866+.033*math.sin(8*arc+.19*i)
+            if low:
+                q -= .074+.033*math.sin(i*1.474)
+            return ring(arc+i*.028,q,6+1.53*math.cos(.87*i))
+        for j in range(limit):
+            top = lin((0xAE8F6C,0x937A60,0xC5A780,0x846C56)[j%4])
+            soil = lin(0x58472D)
+            art.face((ledge(j,True),ledge(j+1,True),ledge(j+1,False),ledge(j,False)),
+                     (soil,soil,top,top))
+    for i,(x,y,rise) in enumerate(((24,4,33),(34,-3,51),(43,1,25))):
+        art.box(at(x,y,base+301),(4,4,4),h,lin(0xEDDAAF))
+        def guy(j,side):
+            return at(x+side*(1.56-.12*j),y,base+302+j*rise/9)
+        for j in range(9):
+            c = lin(0xAC452C if j%2 and i==1 else 0x4C4F52)
+            for side in (-1,1):
+                beam(art,guy(j,side),guy(j+1,side),.61,.62,c)
+                beam(art,guy(j,side),guy(j+1,-side),.32,.31,c)
+            if j%3 == 1:
+                art.box(guy(j,1),(3.81,1.63,2.82),h,lin(0xDEE1D8))
+        art.tube(guy(9,1),.34,.21,6.13,lin(0x41444C),lin(0xA2443A),6)
+
+    # Gnarled apple trunks and small windfalls on the approach to the butte.
+    for i in range(16):
+        d = 12324+i*6.34
+        for side in (-1,1):
+            if side==1 and 12327<d<12365:
+                continue
+            at,h = site(k,d,side*(9.1+3.81*(i%2)))
+            art.tube(at(0,0,-.49),.29,.194,2.17,lin(0x47312B),lin(0x775234),7)
+            for j in range(5):
+                x = 1.32*math.cos(j*1.26)
+                y = 1.25*math.sin(j*1.26)
+                z = 2.81+.51*math.sin(i+j*1.72)
+                beam(art,at(0,0,1.02),at(x,y,z),.167,.151,lin(0x60422F))
+                art.tube(at(x,y,z-.82),.52,1.22,.82,lin(0x283224),lin(0x466327),8)
+                art.tube(at(x,y,z),1.22,.48,1.23,lin(0x466327),lin(0x889F36),8,lin(0x7E9031))
+                for f in range(3):
+                    art.tube(at(x-.924,y+.41*(f-1),z-.15+.26*math.sin(f+i+j)),
+                             .098,.097,.169,lin(0xAA2D11),lin(0xEF4A24),6,lin(0xE79337))
+
+
+def lookout(k, art):
+    # A shallow sector carries the distant fields down behind the real folds.
+    # Both ends roll under the terrain, removing the old vertical cut in the atlas.
+    mesh = pictured(k,'PalouseOverlook')
+    origin, _ = site(k,17620)
+    def ridge(i,j):
+        u = i/96
+        q = j/16
+        angle = .39+2.44*u
+        r = 95+742*q+13*math.sin(8*u+q)
+        edge = .96+.047*math.sin(19*u)+.016*math.sin(35*u)
+        return origin(r*math.cos(angle),r*math.sin(angle),
+                      -148+210*q*edge+8*math.sin(5*u)),(1-u,q)
+    for i in range(96):
+        for j in range(16):
+            quad = (ridge(i,j),ridge(i+1,j),ridge(i+1,j+1),ridge(i,j+1))
+            picture(mesh,tuple(p for p,_ in quad),tuple(uv for _,uv in quad))
+
+    # Two lower-contrast folds behind the edge of the valley. Give the
+    # most distant silhouettes a cooler tint as they recede into the haze.
+    for i, (r, tint, height) in enumerate(((878,0xA49F9F,40),(774,0xAD9075,21))):
+        def far(j,z):
+            a = .267+2.67*j/176
+            return origin(r*math.cos(a),r*math.sin(a),z)
+        def crest(j):
+            fade = smooth(0,13,j)*(1-smooth(157,176,j))
+            z = height+17*math.sin(.121*j+.9*i)+8*math.sin(.33*j)+4*math.sin(.81*j)
+            return far(j,-71+(z+71)*fade)
+        for j in range(176):
+            art.face((far(j,-164),far(j+1,-164),crest(j+1),crest(j)),
+                     (lin(0xB39366),lin(0xB39366),lin(tint),lin(tint)))
+
+    # Small fieldsteads on the opposite slopes. Their foundations reach through
+    # the coarse ground grid and the poplars echo the larger farms along the route.
+    for d,v in ((17520,192),(17612,169),(17699,117),(17758,86),(17835,177),(17865,285)):
+        at,h = site(k,d,v)
+        x,y,z = at(0,0)
+        ground = k.height_at(x,y)-z
+        art.box(at(0,0,ground-8),(18,14,9),h,lin(0x887042))
+        art.box(at(0,0,ground+1),(12,8,4.96),h,lin(0xD7B990))
+        art.roof(at(0,0,ground+5.94),13,8.5,2.84,h,lin(0x852E20))
+        art.tube(at(-5,6,ground-3),1.82,1.82,11,lin(0x8D827D),lin(0xC2C6BC),9,lin(0xA9A18E))
+        for j in range(6):
+            art.tube(at(-8+j*3,9,ground-6),1.4,.63,17.7+math.cos(j),lin(0x242A26),
+                     lin(0x51602E),7,lin(0x6F7D39))
+
+    road = k.road
+    for j in range(46):
+        d = 17564+3.41*j
+        at,h = site(k,d,5.34)
+        art.box(at(0,0,-.48),(.237,.21,1.44),h,lin(0x79523E))
+        if j == 45:
+            continue
+        for z in (.26,.867):
+            beam(art,at(0,0,z),road.pos(d+3.41,5.34,z),.18,.169,lin(0x966635))
+        art.face((road.pos(d,4.27,-.046),road.pos(d+3.41,4.27,-.046),
+                  road.pos(d+3.41,5.68,-.046),road.pos(d,5.68,-.046)),(lin(0xBCA076),)*4)
+    # Oaks and upright poplars at the bend frame the right edge of the valley.
+    for j in range(6):
+        d = 17670+j*4.53
+        at,h = site(k,d,12.32+.59*math.sin(j))
+        art.tube(at(0,0,-5),.32,.139,11,lin(0x413639),lin(0x5B4834),7)
+        art.tube(at(0,0,-.78),.52,1.91,4.32,lin(0x30311F),lin(0x54591C),8)
+        art.tube(at(0,0,3.54),1.91,.23,4+1.81*math.sin(1.41*j),lin(0x54591C),
+                 lin(0x898637),8,lin(0x948F43))
+
+    # A broad, wind-shaped oak to one side of the panorama.
+    at,h = site(k,17656,8.36)
+    art.tube(at(0,0,-1.71),.66,.37,5.73,lin(0x382931),lin(0x674539),8)
+    for i in range(24):
+        a = math.tau*i/12
+        r = 4.18 if i<12 else 2.16
+        x = r*math.cos(a)
+        y = r*.78*math.sin(a)
+        z = 6.91+.84*math.sin(4.72*i)-(1.39 if i<12 else 0)
+        beam(art,at(0,0,2.6),at(x*.81,y*.83,z-.89),.24,.23,lin(0x604238))
+        beam(art,at(x*.81,y*.83,z-.89),at(x,y,z+.41),.134,.167,lin(0x664232))
+        art.tube(at(x,y,z-1.22),.58,2.29,1.22,lin(0x212823),lin(0x535F26),8)
+        art.tube(at(x,y,z),2.29,.83,1.59,lin(0x535F26),lin(0x8D9227),8,lin(0x948D2C))
+
+
 def scenery(k):
     art=Painted(k);flora=pictured(k,'PalouseCrops');barns=pictured(k,'WhitmanBarn');machines=pictured(k,'PalouseMachines');clouds=pictured(k,'WheatClouds')
     def grounded(d,v):
@@ -821,27 +978,8 @@ def scenery(k):
     harvest(k, art, flora, machines)
     siding(k, art)
     main_street(k, art)
-    # Steptoe's quartzite summit is one fixed relief above the softer surrounding folds.
-    at,h=site(k,12830,1250);base=687-k.road.pos(12770)[2];levels=((0,1),(.17,.83),(.38,.63),(.63,.42),(.82,.27),(.94,.13),(1,.022))
-    for (lo,a),(hi,b) in zip(levels,levels[1:]):
-        for j in range(44):
-            def ring(idx,r,q):
-                t=idx*math.tau/44;w=1+.08*math.sin(3*t)+.055*math.cos(5*t)
-                return at(624*r*w*math.cos(t)+67*q,453*r*w*math.sin(t),base+224*q)
-            color=0x8C9164 if lo<.63 else 0x857F66 if lo<.94 else 0x767367
-            c=lin(color+int(13*math.cos(j*math.tau/44+1.1))*0x010101)
-            art.face((ring(j,a,lo),ring(j+1,a,lo),ring(j+1,b,hi),ring(j,b,hi)),(c,)*4)
-    # These farm ridges have fixed positions across the valley. The image wraps
-    # across a curved terrain profile; nearby fields and the quartzite remain solid.
-    for name,d,v,width,base_z,relief in (('ButteView',12760,810,1800,679,412),('PalouseOverlook',17750,485,1620,611,246)):
-        mesh=pictured(k,name);at,h=site(k,d,v);base=base_z-k.road.pos(d)[2]
-        def pt(u,q):
-            taper=.20+.80*smooth(0,.14,u)*(1-smooth(.86,1,u))
-            return at((u-.5)*width,58*math.cos(6*u)+48*q,base+q*relief*taper)
-        for i in range(36):
-            for j in range(5):
-                a=i/36;b=j/5;uv=((a,b),(a+1/36,b),(a+1/36,b+.2),(a,b+.2))
-                picture(mesh,tuple(pt(u,q) for u,q in uv),uv)
+    summit(k,art)
+    lookout(k,art)
     return {'efforts':0}
 
 THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':3.65,'land':{'mid':0xA6A45D},'sky':[0xFBD7A0,0xFAC694,0x9AC7D9,0x649ED1,0x3D74B5],'haze':0xEFCFAB,'light':[0xFFF0CC,2.17],'fill':[0xD3DDFF,0xF3C891],'sun_radius':9,'sun_altitude':.28,'sun_azimuth':-1.12}

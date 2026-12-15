@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(palouseCourseMap, [
+    ['glider below the summit', 12320, 'gliderBank'],
+    ['hawk above the overlook', 17620, 'hawkBank'],
     ['harvest plume', 5480, 'dustRise'],
     ['Colfax locomotive', 8250, 'engineTravel'],
     ['meadowlark bill', 80, 'billLift'],
