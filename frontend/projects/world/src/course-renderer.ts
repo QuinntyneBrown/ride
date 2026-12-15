@@ -5211,6 +5211,7 @@ export class CourseRenderer implements WorldRenderer {
   }
 
   private get riderLane(): number {
+    if (this.kouriLagoon) return -2.1;
     return this.lasseterRoadTrain
       ? -1.45
       : this.sevenMileChannel
