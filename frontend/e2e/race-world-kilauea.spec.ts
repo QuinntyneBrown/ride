@@ -12,6 +12,40 @@ test(
   ]),
 );
 
+test(
+  'Kīlauea crust and plume follow the ride clock and hold on pause',
+  movingLandmarks(kilaueaCourseMap, [
+    ['lava spilling over the crust', 5680, 'founderingEdge'],
+    ['the underlit plume', 7240, 'rimPlume'],
+  ]),
+);
+
+test('Kīlauea holds the lake, crust and plume in reduced motion', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(kilaueaCourseMap, 5680, { api, bluetooth, page, worldRide });
+  for (const metres of [5680, 7240]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    for (const part of ['founderingEdge', 'rimPlume', 'lakeGlow']) {
+      const pose = () => worldRide.coursePose(part);
+      await expect.poll(pose).not.toBeNull();
+      const held = await pose();
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => done()));
+          }),
+      );
+      expect(await pose(), part).toBe(held);
+    }
+  }
+});
+
 test.describe('Kīlauea chase view', () => {
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
   test('keeps the bike facing up the road as each vent, the tube and the overlooks pass', async ({
