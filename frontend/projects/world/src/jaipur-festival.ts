@@ -19,9 +19,41 @@ import {
 import type { Course, CoursePlace } from './course';
 import { canvasTexture } from './world-kit';
 
-const PIGMENTS = [0xe74987, 0xf6c531, 0x40af75, 0x409bbb];
+const PIGMENTS = [0xff2873, 0xffbe14, 0x29b970, 0x198acf];
 const CLOTH = [0xad4860, 0xf6d69a, 0x3e9290, 0xe09a40, 0x846496, 0x5584ae];
-const DANCERS = 30;
+const WALKERS = 30;
+const GROUPS = 16;
+const VISITORS = 5;
+const PEOPLE = WALKERS + GROUPS * 3 + VISITORS;
+const PARTS_PER_SPECTATOR = 27;
+const WISPS_PER_THROW = 3;
+const TAU = 2 * Math.PI;
+const PERIOD = 2.16;
+
+/** Local coordinates in metres, measured from the dancer's stance. */
+function stance(phase: number, dancing: boolean) {
+  const lift = 0.5 + 0.5 * Math.cos(phase);
+  const lean = (dancing ? 0.067 : 0.017) * Math.sin(phase);
+  const shoulderY = 1.327 + (dancing ? 0.049 * lift : 0);
+  return { lift, lean, shoulderY, phase, dancing };
+}
+
+function arm(s: number, pose: ReturnType<typeof stance>) {
+  const { lift, lean, shoulderY, phase, dancing } = pose;
+  const reach = s === -1 ? lift : 0.45 + 0.4 * Math.cos(phase + 0.88);
+  const upper = dancing ? -1.04 + 2.3 * reach : -1.39;
+  const lower = dancing ? 0.29 + 1.27 * reach : -1.26 + 0.18 * Math.sin(phase);
+  const shoulderX = lean + s * 0.197;
+  const elbowX = shoulderX + s * 0.3 * Math.cos(upper);
+  const elbowY = shoulderY + 0.3 * Math.sin(upper);
+  const handX = elbowX + s * 0.27 * Math.cos(lower);
+  const handY = elbowY + 0.27 * Math.sin(lower);
+  return { upper, lower, shoulderX, elbowX, elbowY, handX, handY };
+}
+
+// The cloud begins where the leading hand is at the top of the throw. It
+// continues to rise as that hand lowers to gather the next handful of gulal.
+const RELEASE = arm(-1, stance(0, true));
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 /** A fixed roadside object re-enters ahead only after it has passed behind the camera. */
@@ -38,7 +70,7 @@ export class JaipurFestival {
   private readonly form = new SphereGeometry(1, 8, 6);
   private readonly block = new BoxGeometry();
   private readonly cloth = new MeshLambertMaterial();
-  private readonly people = new InstancedMesh(this.form, this.cloth, DANCERS * 10);
+  private readonly people = new InstancedMesh(this.form, this.cloth, PEOPLE * PARTS_PER_SPECTATOR);
   private readonly street = new InstancedMesh(this.block, this.cloth, 324);
   private readonly wheels = new InstancedMesh(this.form, this.cloth, 384);
   private readonly plane = new PlaneGeometry();
@@ -64,7 +96,11 @@ export class JaipurFestival {
     depthWrite: false,
     side: DoubleSide,
   });
-  private readonly wisps = new InstancedMesh(this.plane, this.powderMaterial, 24);
+  private readonly wisps = new InstancedMesh(
+    this.plane,
+    this.powderMaterial,
+    GROUPS * WISPS_PER_THROW,
+  );
   private readonly floor = new PlaneGeometry().rotateX(-Math.PI / 2);
   private readonly shadeMap = canvasTexture(64, 64, (g) => {
     const shade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -79,8 +115,9 @@ export class JaipurFestival {
     transparent: true,
     depthWrite: false,
   });
-  private readonly footprints = new InstancedMesh(this.floor, this.shade, DANCERS + 24);
+  private readonly footprints = new InstancedMesh(this.floor, this.shade, PEOPLE + 12);
   private floorSlot = 0;
+  private dustSlot = 0;
   private readonly signs: InstancedMesh;
   private readonly signMaterial: MeshBasicMaterial;
   private readonly colour = new Color();
@@ -301,6 +338,196 @@ export class JaipurFestival {
     }
   }
 
+  /** Feet stay on the road. The waist and shoulders carry the weight from side to side. */
+  private spectator(
+    p: CoursePlace,
+    side: number,
+    index: number,
+    phase: number,
+    dancing: boolean,
+    dye: number,
+    lead = false,
+  ) {
+    const body = (
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      c: number,
+      roll = 0,
+    ) => this.part(this.people, this.skinSlot++, p, x, y, z, w, h, d, c, roll);
+    const pose = stance(phase, dancing);
+    const { lean, shoulderY } = pose;
+    const skin = [0x955838, 0xb47052, 0x864630, 0xbf815d][index % 4]!;
+    const tunic = dancing && index % 3 !== 2 ? 0xfff3d9 : CLOTH[index % CLOTH.length]!;
+    const hair = index % 4 === 2 ? 0x4d2f2c : 0x322229;
+    const trousers = index % 2 ? 0x384665 : 0x5f484d;
+    this.shadow(p, 1.21, 0.83);
+    for (const s of [-1, 1]) {
+      const foot = s * 0.176;
+      const knee = s * 0.151 + lean * 0.39;
+      const hip = s * 0.116 + lean * 0.61;
+      body(foot, 0.061, -side * 0.044, 0.084, 0.061, 0.147, 0x36282b);
+      body(
+        (foot + knee) / 2,
+        0.248,
+        0,
+        0.075,
+        0.196,
+        0.087,
+        trousers,
+        Math.atan2(foot - knee, 0.343),
+      );
+      body(
+        (knee + hip) / 2,
+        0.591,
+        0,
+        0.094,
+        0.214,
+        0.103,
+        trousers,
+        Math.atan2(knee - hip, 0.343),
+      );
+    }
+    body(lean * 0.62, 0.828, 0, 0.227, 0.187, 0.171, tunic);
+    body(lean * 0.83, shoulderY - 0.24, 0, 0.244, 0.347, 0.162, tunic, -lean);
+    body(lean, shoulderY + 0.081, 0, 0.084, 0.117, 0.084, skin);
+    const head = shoulderY + 0.24;
+    body(lean, head, 0, 0.143, 0.167, 0.137, skin);
+    body(lean, head + 0.104, side * 0.018, 0.162, 0.097, 0.153, hair);
+    body(lean, head - 0.019, -side * 0.137, 0.036, 0.043, 0.034, skin);
+    for (const s of [-1, 1]) {
+      body(lean + s * 0.064, head + 0.019, -side * 0.122, 0.018, 0.015, 0.019, hair);
+    }
+    if (index % 4 === 0) {
+      body(lean, head + 0.155, 0, 0.184, 0.113, 0.177, dye, 0.2);
+      body(lean, head + 0.109, -side * 0.048, 0.179, 0.049, 0.155, 0xf7ad38, -0.27);
+    }
+    if (dancing) {
+      // Cloth keeps the colour of the previous throw.
+      body(lean, head - 0.037, -side * 0.119, 0.127, 0.038, 0.022, dye, 0.07);
+      body(lean, shoulderY - 0.186, -side * 0.15, 0.098, 0.083, 0.028, dye, -0.41);
+      body(lean, 0.943, -side * 0.122, 0.224, 0.048, 0.074, dye, 0.19);
+    }
+    for (const s of [-1, 1]) {
+      // The two joints turn at different rates. Place the palm at the end of
+      // the forearm and keep the sleeve attached to the shoulder.
+      const { upper, lower, shoulderX, elbowX, elbowY, handX, handY } = arm(s, pose);
+      const z = -side * 0.063;
+      body(
+        (shoulderX + elbowX) / 2,
+        (shoulderY + elbowY) / 2,
+        z,
+        0.198,
+        0.093,
+        0.095,
+        tunic,
+        s * upper,
+      );
+      body((elbowX + handX) / 2, (elbowY + handY) / 2, z, 0.168, 0.066, 0.065, skin, s * lower);
+      body(handX, handY, z, 0.068, 0.088, 0.061, dancing ? dye : skin, s * (lower - Math.PI / 2));
+      if (dancing) {
+        body(
+          handX * 0.75 + elbowX * 0.25,
+          handY * 0.75 + elbowY * 0.25,
+          z,
+          0.027,
+          0.071,
+          0.07,
+          0xffc165,
+          s * lower,
+        );
+      }
+      if (lead && s === -1) this.throwHeight = handY;
+    }
+  }
+
+  private powder(p: CoursePlace, side: number, group: number, age: number, tint: number) {
+    const { handX, handY } = RELEASE;
+    const swell = Math.sin(age * Math.PI);
+    // The main throw rises into a breeze. Lighter fragments pull off to
+    // either side, then shrink to zero before that same dancer throws again.
+    const y = handY + age * (6.6 - age * 4.3);
+    const z = -side * (0.063 + 1.14 * age);
+    const x = handX + age * (0.64 + Math.cos(group) * 0.36);
+    const size = Math.max(0.01, 3.91 * swell ** 0.67);
+    this.part(
+      this.wisps,
+      this.dustSlot++,
+      p,
+      x,
+      y,
+      z,
+      size,
+      size * 0.92,
+      1,
+      tint,
+      0.3 * side,
+      Math.PI / 2,
+    );
+    for (const s of [-1, 1]) {
+      this.part(
+        this.wisps,
+        this.dustSlot++,
+        p,
+        x - s * 0.6 * swell,
+        y + s * 0.83 * swell,
+        z - 0.68 * s * swell,
+        size * 0.52,
+        size * 0.55,
+        1,
+        tint,
+        -s * age,
+        Math.PI / 2 + s * 0.15,
+      );
+    }
+    if (group === 0) this.powderRise = y;
+  }
+
+  private crowd(metres: number, time: number) {
+    this.throwHeight = this.powderRise = this.dustSlot = 0;
+    for (let i = 0; i < WALKERS; i++) {
+      const side = i % 2 ? 1 : -1;
+      const d = visibleStation(metres, (i * 41) % 155, 155);
+      if ((d >= 4230 && d <= 4900) || Math.abs(d - 151) < 3 || Math.abs(d - 8184) < 3) continue;
+      const p = this.course.place(d, side * (8.1 + (i % 4) * 0.57), this.point);
+      p.y += 0.11;
+      this.spectator(p, side, i, time * 1.6 + i * 1.87, false, PIGMENTS[i % 4]!);
+    }
+    if (metres > 2790 && metres < 3000) {
+      for (let i = 0; i < VISITORS; i++) {
+        const p = this.course.place(2943 + i * 4.97, -13.5 - (i % 2) * 0.57, this.point);
+        p.y += 0.126;
+        this.spectator(p, -1, i + 19, time * 1.4 + i * 0.89, false, PIGMENTS[i % 4]!);
+      }
+    }
+    // Choose by pavement station. A rider crossing the festival boundary
+    // must not move a person sideways from the terrace into the road.
+    for (let group = 0; group < GROUPS; group++) {
+      const side = group % 2 ? 1 : -1;
+      const d = visibleStation(
+        metres,
+        4589 + Math.floor(group / 2) * 12 + (side > 0 ? 1.12 : 0),
+        96,
+      );
+      if (d < 4230 || d > 4900) continue;
+      const age = (time / PERIOD + 0.058 + group * 0.618) % 1;
+      const tint = PIGMENTS[group % PIGMENTS.length]!;
+      const p = this.course.place(d, side * 5.44, this.point);
+      this.spectator(p, side, group * 3, age * TAU, true, tint, group === 0);
+      this.powder(p, side, group, age, tint);
+      for (const s of [-1, 1]) {
+        const q = this.course.place(d + s * 1.31, side * (6.59 + s * 0.15), this.point);
+        const i = group * 3 + (s > 0 ? 1 : 2);
+        this.spectator(q, side, i, age * TAU + s * 1.73, true, PIGMENTS[i % 4]!);
+      }
+    }
+    this.wisps.count = this.dustSlot;
+    this.wisps.visible = this.dustSlot > 0;
+  }
+
   update(metres: number, time: number) {
     const cell = Math.floor(metres / 24);
     if (cell !== this.roadCell) {
@@ -326,80 +553,7 @@ export class JaipurFestival {
       this.signs.instanceMatrix.needsUpdate = true;
     }
     this.skinSlot = this.boxSlot = this.wheelSlot = this.floorSlot = 0;
-    const festival = metres > 4230 && metres < 4900;
-
-    for (let i = 0; i < DANCERS; i++) {
-      const side = i % 2 ? 1 : -1;
-      const d = visibleStation(metres, (i * 41) % 155, 155);
-      if (Math.abs(d - 151) < 3 || Math.abs(d - 8184) < 3) continue;
-      const p = this.course.place(d, side * ((festival ? 5.3 : 8.1) + (i % 4) * 0.57), this.point);
-      if (!festival) p.y += 0.125;
-      this.shadow(p, 1.35, 0.78);
-      const phase = time * (festival ? 3.8 : 1.6) + i * 1.87;
-      const lift = Math.sin(phase),
-        bounce = festival ? 0.07 * Math.abs(lift) : 0;
-      const tint = CLOTH[i % CLOTH.length]!,
-        skin = i % 3 ? 0x995f46 : 0xb78059;
-      const body = (
-        x: number,
-        y: number,
-        z: number,
-        w: number,
-        h: number,
-        l: number,
-        c: number,
-        r = 0,
-      ) => this.part(this.people, this.skinSlot++, p, x, y + bounce, z, w, h, l, c, r);
-      body(0, 1.04, 0, 0.22, 0.36, 0.16, tint);
-      body(0, 1.51, 0, 0.137, 0.173, 0.13, skin);
-      body(0, 1.65, 0, 0.14, 0.074, 0.135, 0x46332e);
-      body(0, 0.7, 0, 0.21, 0.2, 0.155, tint);
-      for (const s of [-1, 1]) {
-        body(s * 0.13, 0.39, 0, 0.078, 0.34, 0.086, 0x595663, s * lift * 0.13);
-        const arm = festival ? 0.55 + 0.43 * Math.sin(phase + s * 0.8) : -0.34;
-        body(s * 0.27, 1.18 + arm * 0.13, 0, 0.077, 0.22, 0.078, tint, s * arm);
-        body(
-          s * (0.38 + 0.07 * arm),
-          1.12 + arm * 0.41,
-          0.035,
-          0.069,
-          0.18,
-          0.063,
-          skin,
-          -s * (0.7 + arm),
-        );
-      }
-      if (!i) this.throwHeight = 1.12 + (0.55 + 0.43 * Math.sin(phase - 0.8)) * 0.41 + bounce;
-    }
-    this.wisps.visible = festival;
-    if (festival) {
-      for (let i = 0; i < 24; i++) {
-        const phase = (time * 0.48 + i * 0.187) % 1,
-          side = i % 2 ? 1 : -1;
-        const p = this.course.place(
-          visibleStation(metres, (i * 31) % 137, 137),
-          side * (4.6 + (i % 3) * 0.64 - phase * 1.1),
-          this.point,
-        );
-        const y = 1.6 + phase * 3 + 0.27 * Math.sin(i);
-        const size = 5.2 * Math.sin(Math.PI * phase);
-        this.part(
-          this.wisps,
-          i,
-          p,
-          0,
-          y,
-          0,
-          size,
-          size * 0.88,
-          1,
-          PIGMENTS[i % 4]!,
-          0,
-          Math.PI / 2,
-        );
-        if (!i) this.powderRise = y;
-      }
-    }
+    this.crowd(metres, time);
     // Separate oncoming and overtaking lanes. A constant headway prevents one auto
     // catching another while a stationary rider watches from the market.
     for (let i = 0; i < 4; i++) {
