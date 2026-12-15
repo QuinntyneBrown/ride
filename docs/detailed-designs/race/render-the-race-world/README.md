@@ -1370,14 +1370,20 @@ Keep the existing J’Ouvert soundtrack, Frederick Street identity and GCN sprin
 
 | Rider position | References | How the feature reads on Low |
 | --- | --- | --- |
-| Frederick Street, 0.08 km | Real 01, 07, 11 and 15, games 02 and 03 | Deep balconies, projecting signs and overhead cables enclose the narrow street. Small pools of lamplight leave the hills dark behind its vanishing point. |
-| Blue devils, 1.43 km | Real 02 and 06, games 01 and 05 | Curving horns and loose chains distinguish the blue-painted masqueraders from the mud and paint band. Staggered dancing bodies move towards the verges for each sprint. |
+| Frederick Street, 0.08 km | Real 01, 07, 11 and 15, Frederick Street photographs, games 02 and 03 | Lit openings alternate with shutters behind iron galleries. A fabric valance lifts beneath the balcony opposite a mirrored storefront. The hills stay visible above the street. |
+| Blue devils, 1.43 km | Real 02 and 06, Trinidad traditional mas photographs, games 01 and 05 | A blue figure leans into the crowd and swings a loose chain below curved horns. A nearby musician beats a tin drum. Bright pigment rises above the dancers while the centre stays clear. |
 | Soca truck, 2.68 km | Real 04–06, games 02 and 05 | A rolling truck carries banks of speaker cones below a high rail. Coloured light catches powder above the crowd and pools beneath the rear lamps. |
 | Pan side, 3.67 km | Real 03 and 08, games 03 and 04 | Players in matching shirts strike shallow metal pans; double pans and deep bass drums sit on wheeled frames. Keep mallets and polished rims visible from rider height. |
 | Red House, 4.82 km | Real 09–12 and 14, games 03 and 04 | Model the long red wings, white pilasters and central projecting pavilion beside the square’s fence. Reserve a sightline across the grass between the trees. |
 | Dawn, 5.93 km | Real 01, 07, 09–11 and 13–15, games 01 and 03 | Lift the eastern sky to blue while lit signs and lamps remain visible. Royal palms, almond and flamboyant crowns frame flags and splashed plaster above cups, rags and dirty asphalt. |
 
 Use the local Port of Spain photos for buildings and geography. Real 04–06 depict celebrations in Aruba and Jamaica and inform only crowd density, light and paint. Real 03 informs band spacing; the Trinidad pans in real 08 supply the instrument details. Caribana’s speaker silhouettes, bounded crowd batches and fixed skyline provide comparisons for the original models. Keep the truck, dancers, pan players and powder on race time. Reuse the world music player and its volume control. Release shared geometry, textures and materials on exit. Record six matched rider views and report actual submissions, p95, worst interval, draw calls and advancing distance for both tablet runs.
+
+Frederick Street and the mas band
+
+Break the long shopfront into bays of different heights. The first gallery projects beyond an arcade of slim posts and pierced ironwork. Catch stripes of light on the neighbouring glass and leave the ridge visible between the two sides. A striped shade attached along its top edge lifts at the hem with the breeze.
+
+Let the blue figure crouch and swing the chain from a moving wrist. Follow the tin player’s right stick to the upper face of the drum. Keep sharper, brighter pigment close to the source of each throw and let the softer edges drift. Give each adult a distinct face, costume and stance. Avoid copying individual performers. Reserve the centre for the rider, including on the sprint into the truck section.
 
 ## Joshua Tree (#2144)
 

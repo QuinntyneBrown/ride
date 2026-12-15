@@ -90,7 +90,7 @@ def scenery(k):
                 for rail in range(0,int(width),1):
                     art.box(road.pos(d+rail+.4,off-side*1.51,3.3),(.05,.07,.79),h,lin(0x847F78))
             # Facade geometry follows the same road frame as the balcony, with one of four original shop bays.
-            s0,s1=(d,d+width-.12) if side<0 else (d+width-.12,d)
+            s0,s1=(d,d+width-.12) if side>0 else (d+width-.12,d)
             verts=[road.pos(a,off-side*.08,z) for a,z in ((s0,.13),(s1,.13),(s1,height),(s0,height))]
             u=((n+int(side>0))%4)/4
             shop.faces.append(tuple(shop.v(q) for q in verts));shop.colours.extend([(1,1,1,1)]*4);shop.uvs.extend(((u,0),(u+.25,0),(u+.25,1),(u,1)))
@@ -130,8 +130,8 @@ def scenery(k):
         d=rng.uniform(0,k.length);l=rng.choice((-1,1))*rng.uniform(2.2,5.5);at=road.pos(d,l,.039)
         if i%4:art.tube(at,.065,.10,.14,lin(0xA69180),lin(0xC9B8A2),6)
         else:art.box(at,(.32,.19,.021),rng.random()*math.pi,lin(rng.choice((0xAD594A,0xD2A350,0x508986,0xB89593))))
-    from jouvert_street import aprons,street_colour
-    aprons(k);street_colour(k,art)
+    from jouvert_street import aprons,street_colour,galleries
+    aprons(k);street_colour(k,art);galleries(k,art)
     square(k,art)
     return {'efforts':0}
 

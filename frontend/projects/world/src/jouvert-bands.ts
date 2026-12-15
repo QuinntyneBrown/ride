@@ -28,8 +28,8 @@ import type { Course, CoursePlace } from './course';
 import { canvasTexture } from './world-kit';
 
 const COUNT = 60;
-const COATS = [0x7e4c3d, 0x674639, 0x99584c, 0xd37593, 0x42a2a1, 0xdaaa67, 0x716594];
-const SHIRTS = [0xcb875b, 0x8b6b83, 0xb9a775, 0x668376, 0x658691, 0x994f55];
+const COATS = [0x9c4635, 0x683229, 0xbd6840, 0xb45c36, 0x824037, 0xcc784c, 0x70302d];
+const SHIRTS = [0xff902a, 0xb863fa, 0xffe67c, 0x00d8b5, 0xffedd3, 0xff3250];
 const pose = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 interface Batch {
   mesh: InstancedMesh;
@@ -46,9 +46,10 @@ export class JouvertBands {
   private readonly target = pose();
   private readonly joint = new Object3D();
   private readonly colour = new Color();
-  private readonly coat = new MeshLambertMaterial({ emissive: 0x15101b });
-  private readonly boxes = this.batch(new BoxGeometry(), 280);
-  private readonly bodies = this.batch(new SphereGeometry(1, 9, 7), COUNT * 16 + 130);
+  private readonly coat = new MeshLambertMaterial({ emissive: 0x1b0d14 });
+  private readonly rods = this.batch(new CylinderGeometry(0.83, 1, 1, 7), 820);
+  private readonly boxes = this.batch(new BoxGeometry(), 624);
+  private readonly bodies = this.batch(new SphereGeometry(1, 8, 6), COUNT * 20 + 780);
   private readonly rings = this.batch(new TorusGeometry(1, 0.15, 5, 15), 390);
   private readonly horns = this.batch(new ConeGeometry(1, 1, 7), 120);
   private readonly pans = this.batch(new CylinderGeometry(0.94, 0.76, 1, 15), 28);
@@ -60,6 +61,7 @@ export class JouvertBands {
   private readonly puffs = this.batch(new PlaneGeometry(), 20, this.mist);
   private readonly batches = [
     this.boxes,
+    this.rods,
     this.bodies,
     this.rings,
     this.horns,
@@ -99,8 +101,8 @@ export class JouvertBands {
   });
   private readonly dust = canvasTexture(96, 96, (g) => {
     const fade = g.createRadialGradient(48, 48, 2, 48, 48, 46);
-    fade.addColorStop(0, 'rgba(255,255,255,.28)');
-    fade.addColorStop(0.37, 'rgba(255,255,255,.18)');
+    fade.addColorStop(0, 'rgba(255,255,255,.58)');
+    fade.addColorStop(0.37, 'rgba(255,255,255,.34)');
     fade.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = fade;
     g.fillRect(0, 0, 96, 96);
@@ -174,105 +176,368 @@ export class JouvertBands {
     batch.mesh.setMatrixAt(batch.used, this.joint.matrix);
     batch.mesh.setColorAt(batch.used++, this.colour.setHex(c));
   }
+  /** Span a limb or brace from joint to joint in the actor's own coordinates. */
+  private link(
+    p: CoursePlace,
+    x: number,
+    y: number,
+    z: number,
+    u: number,
+    v: number,
+    w: number,
+    r: number,
+    c: number,
+  ) {
+    const dx = u - x,
+      dy = v - y,
+      dz = w - z;
+    this.shape(
+      this.rods,
+      p,
+      (x + u) * 0.5,
+      (y + v) * 0.5,
+      (z + w) * 0.5,
+      r,
+      Math.hypot(dx, dy, dz),
+      r,
+      c,
+      -Math.atan2(dx, Math.hypot(dy, dz)),
+      0,
+      Math.atan2(dz, dy),
+    );
+  }
+  private face(
+    p: CoursePlace,
+    x: number,
+    y: number,
+    z: number,
+    skin: number,
+    band: number,
+    id: number,
+    devil: boolean,
+  ) {
+    const hair = devil ? 0x111c45 : [0x2b1e28, 0x281620, 0x512734][id % 3]!;
+    this.shape(this.bodies, p, x, y, z, 0.124, 0.155, 0.121, skin);
+    this.shape(this.bodies, p, x, y + 0.08, z - 0.023, 0.14, 0.119, 0.144, hair);
+    this.shape(this.bodies, p, x, y + 0.09, z, 0.144, 0.041, 0.149, band);
+    if (!devil && id % 3 !== 0) {
+      for (let i = -1; i <= 1; i++)
+        this.shape(
+          this.bodies,
+          p,
+          x + i * 0.077,
+          y + 0.164 - Math.abs(i) * 0.045,
+          z - 0.048,
+          0.088,
+          0.09,
+          0.105,
+          hair,
+        );
+      if (id % 3 === 2) this.shape(this.bodies, p, x, y + 0.24, z - 0.04, 0.105, 0.114, 0.11, hair);
+    }
+    for (const s of [-1, 1]) {
+      const ear = x + s * 0.121;
+      this.shape(this.bodies, p, ear, y - 0.005, z, 0.023, 0.043, 0.024, skin);
+      this.shape(this.bodies, p, ear, y - 0.041, z + 0.007, 0.014, 0.018, 0.014, 0xffce73);
+      if (!devil && id % 4 === 0) {
+        this.shape(
+          this.bodies,
+          p,
+          x + s * 0.053,
+          y + 0.025,
+          z + 0.109,
+          0.054,
+          0.041,
+          0.02,
+          0x140f28,
+        );
+        this.shape(
+          this.bodies,
+          p,
+          x + s * 0.045,
+          y + 0.038,
+          z + 0.129,
+          0.03,
+          0.005,
+          0.005,
+          0x74dcff,
+          -0.37,
+        );
+      } else {
+        this.shape(
+          this.bodies,
+          p,
+          x + s * 0.049,
+          y + 0.024,
+          z + 0.11,
+          0.029,
+          0.015,
+          0.011,
+          devil ? 0xffdf71 : 0xffffdf,
+        );
+        this.shape(
+          this.bodies,
+          p,
+          x + s * 0.043,
+          y + 0.023,
+          z + 0.119,
+          0.011,
+          0.014,
+          0.009,
+          0x161325,
+        );
+      }
+      this.shape(
+        this.bodies,
+        p,
+        x + s * 0.053,
+        y + 0.054,
+        z + 0.105,
+        0.043,
+        0.008,
+        0.012,
+        hair,
+        s * (devil ? 0.38 : 0.08),
+      );
+      this.shape(
+        this.bodies,
+        p,
+        x + s * 0.072,
+        y - 0.016,
+        z + 0.094,
+        0.036,
+        0.014,
+        0.012,
+        band,
+        s * 0.43,
+      );
+      if (devil) {
+        this.link(
+          p,
+          x + s * 0.09,
+          y + 0.13,
+          z,
+          x + s * 0.186,
+          y + 0.268,
+          z - 0.069,
+          0.049,
+          0xf59644,
+        );
+        this.shape(
+          this.horns,
+          p,
+          x + s * 0.165,
+          y + 0.35,
+          z - 0.055,
+          0.047,
+          0.223,
+          0.048,
+          0xffe5a7,
+          s * 0.2,
+          0,
+          0.23,
+        );
+      }
+    }
+    this.shape(this.bodies, p, x, y - 0.01, z + 0.118, 0.022, 0.033, 0.035, skin);
+    this.shape(this.bodies, p, x, y - 0.068, z + 0.103, 0.052, 0.027, 0.013, 0x591930);
+    this.shape(this.bodies, p, x, y - 0.062, z + 0.114, 0.04, 0.011, 0.009, 0xffefe1);
+  }
   private revellers(metres: number, time: number) {
     const st =
       this.course.file.stages.find((s) => metres < s.to) ?? this.course.file.stages.at(-1)!;
-    const sprint = st.level >= 24;
-    const edge = Math.max(0, Math.min(1, (metres - st.from) / 16, (st.to - metres) / 16));
-    const open = sprint ? edge : 0;
+    const open =
+      st.level >= 24 ? Math.max(0, Math.min(1, (metres - st.from) / 16, (st.to - metres) / 16)) : 0;
     this.crowdClearance = Infinity;
+    this.details['biscuitStick'] = null;
     let firstChain = true;
-    const first = Math.floor((metres - 16) / 2.6);
+    const first = Math.floor((metres - 10) / 2.6);
     for (let i = 0; i < COUNT; i++) {
       const id = first + i,
+        k = Math.abs(id),
         side = id % 2 ? 1 : -1;
-      const d = id * 2.6,
-        phase = time * (2.9 + (id % 5) * 0.14) + id * 0.83;
-      const wave = Math.sin(phase),
-        bob = 0.056 * Math.cos(phase * 2);
-      const devil = d > 1280 && d < 1570 && id % 3 !== 0;
-      const lane = side * (1.94 + open * 1.05 + Math.abs(id % 5) * 0.56 + 0.18 * wave);
+      const d = id * 2.6;
+      const phase = time * (2.9 + (k % 5) * 0.14) + id * 0.83,
+        wave = Math.sin(phase);
+      const drum = id === 551,
+        devil = d > 1280 && d < 1570 && id % 3 !== 0 && !drum;
+      const lane = side * (2.04 + open * 1.02 + (k % 5) * 0.34 + 0.063 * wave);
       if (d >= metres && d < metres + 40)
         this.crowdClearance = Math.min(this.crowdClearance, Math.abs(lane));
       const p = this.course.place(d, lane, this.scratch);
-      p.heading += side * (1.19 + 0.14 * wave);
-      const skin = devil ? 0x285aac : COATS[Math.abs(id) % COATS.length]!;
-      const fabric = devil ? 0x33669b : SHIRTS[Math.abs(id) % SHIRTS.length]!;
-      const ell = (
-        x: number,
-        y: number,
-        z: number,
-        w: number,
-        h: number,
-        l: number,
-        c: number,
-        r = 0,
-      ) => this.shape(this.bodies, p, x, y + bob, z, w, h, l, c, r);
-      ell(0, 1.07, 0, 0.207, 0.318, 0.161, fabric, 0.08 * wave);
-      ell(0.02, 1.53, 0, 0.137, 0.17, 0.13, skin);
-      ell(0, 1.67, 0, 0.139, 0.063, 0.132, devil ? 0x223b5d : 0x393135);
-      ell(0, 0.77, 0, 0.2, 0.15, 0.16, 0x534956);
-      for (const s of [-1, 1]) {
-        const step = s * wave;
-        ell(s * 0.117, 0.57, 0.025 * step, 0.103, 0.21, 0.102, 0x504557, step * 0.16);
-        ell(
-          s * (0.134 + step * 0.028),
-          0.272,
-          0.065 * step,
-          0.073,
-          0.169,
-          0.078,
-          skin,
-          -step * 0.21,
-        );
-        ell(s * (0.14 + step * 0.035), 0.106, 0.06 + 0.067 * step, 0.09, 0.067, 0.139, 0x39313d);
-        const raise = 0.52 + 0.38 * Math.sin(phase + s * 0.8);
-        ell(s * 0.24, 1.22 + raise * 0.09, 0, 0.078, 0.208, 0.083, fabric, s * raise);
-        ell(
-          s * (0.35 + 0.07 * raise),
-          1.18 + 0.28 * raise,
-          0.03,
-          0.064,
-          0.183,
-          0.073,
-          skin,
-          -s * (0.7 + raise),
-        );
-        if (devil)
+      p.heading += (side > 0 ? Math.PI + 0.72 : -0.72) + 0.19 * wave;
+      const skin = devil ? 0x2372e5 : COATS[k % COATS.length]!;
+      const cloth = devil ? 0x1447c1 : SHIRTS[k % SHIRTS.length]!;
+      const band = devil ? 0xff8524 : [0xffcf23, 0x38f4d8, 0xef347a, 0xfc7748, 0xa77aff][k % 5]!;
+      const pants = devil ? 0x101537 : 0x2d2541;
+      const close = d - metres < 34;
+      const lean = (devil ? 0.095 : 0.052) * wave;
+      const hip = 0.823 + 0.036 * Math.cos(2 * phase) - (devil ? 0.073 : 0);
+      const chest = hip + 0.426,
+        head = chest + 0.323,
+        front = devil ? 0.108 : 0.038;
+      this.shape(this.bodies, p, 0, hip, 0, 0.187, 0.157, 0.137, pants);
+      this.shape(
+        this.bodies,
+        p,
+        lean * 0.5,
+        hip + 0.23,
+        front * 0.5,
+        0.186,
+        0.296,
+        0.132,
+        cloth,
+        -lean,
+      );
+      this.shape(this.bodies, p, lean, chest, front, 0.222, 0.167, 0.153, cloth);
+      this.shape(this.bodies, p, lean, head - 0.161, front, 0.079, 0.103, 0.078, skin);
+      if (close) {
+        this.face(p, lean, head, front + 0.025, skin, band, k, devil);
+        this.shape(this.bodies, p, 0, hip + 0.077, 0, 0.192, 0.036, 0.144, band, 0.062 * wave);
+        for (let j = 0; j < 4; j++) {
           this.shape(
-            this.horns,
+            this.bodies,
             p,
-            s * 0.096,
-            1.79 + bob,
-            0,
-            0.056,
-            0.32,
-            0.055,
-            0xbba582,
-            -s * 0.37,
+            lean + 0.045 * (j - 2),
+            chest - 0.085 + 0.075 * Math.sin(j + k),
+            front + 0.132,
+            0.038,
+            0.069,
+            0.021,
+            j % 3 ? band : 0xfff2be,
+            0.76 + j * 0.17,
           );
+        }
+        this.shape(this.bodies, p, 0, 0.017, 0, 0.384, 0.011, 0.267, 0x302534);
+      } else this.shape(this.bodies, p, lean, head, front, 0.131, 0.173, 0.133, skin);
+      for (const s of [-1, 1]) {
+        const step = Math.max(0, s * wave),
+          foot = s * (devil ? 0.249 : 0.186),
+          knee = s * 0.175 + 0.043 * wave;
+        const kneeZ = 0.088 + 0.097 * step + (devil ? 0.077 : 0);
+        const heelY = 0.111 + 0.084 * step,
+          heelZ = 0.094 * s + 0.061 * step;
+        this.link(p, s * 0.093, hip, 0, knee, 0.47, kneeZ, 0.105, pants);
+        this.link(p, knee, 0.47, kneeZ, foot, heelY, heelZ, 0.064, skin);
+        this.shape(this.bodies, p, knee, 0.47, kneeZ, 0.097, 0.1, 0.092, pants);
+        this.shape(
+          this.bodies,
+          p,
+          foot,
+          heelY - 0.032,
+          heelZ + 0.053,
+          0.082,
+          0.075,
+          0.15,
+          0x201d36,
+          0,
+          0,
+          0.22 * step,
+        );
+        if (close)
+          this.shape(this.bodies, p, foot, heelY - 0.053, heelZ + 0.061, 0.087, 0.028, 0.157, band);
+        const up = drum
+          ? 0.16 + Math.cos(time * 8.1 + s) * 0.13
+          : devil
+            ? 0.079 * wave
+            : 0.15 + 0.36 * Math.sin(phase + s * 0.82);
+        const sx = lean + s * 0.183,
+          ex = lean + s * (drum ? 0.286 : 0.341);
+        const ey = chest - 0.18 + up * 0.5;
+        const hx = lean + s * (drum ? 0.137 : 0.444),
+          hy = chest + (drum ? up - 0.093 : up),
+          hz = front + (drum ? 0.354 : 0.232);
+        this.link(p, sx, chest, front, ex, ey, front + 0.119, 0.082, cloth);
+        this.shape(this.bodies, p, ex, ey, front + 0.119, 0.076, 0.079, 0.074, skin);
+        this.link(p, ex, ey, front + 0.119, hx, hy, hz, 0.061, skin);
+        this.shape(this.bodies, p, hx, hy, hz, 0.071, 0.082, 0.066, skin);
+        if (drum) {
+          const strike = chest - 0.11 + 0.15 * (1 + Math.cos(time * 8.1 + s));
+          this.link(p, hx, hy, hz - 0.062, hx * 0.78, strike, hz + 0.147, 0.016, 0xffdda0);
+          this.shape(this.bodies, p, hx * 0.78, strike, hz + 0.147, 0.031, 0.03, 0.03, band);
+          if (s > 0) this.details['biscuitStick'] = strike;
+        } else if (devil && s > 0) {
+          const swing = Math.sin(phase + 0.43);
+          for (let j = 0; j < 8; j++) {
+            this.shape(
+              this.rings,
+              p,
+              hx + 0.037 * j * swing,
+              hy - 0.05 - 0.104 * j,
+              hz,
+              0.047,
+              0.068,
+              0.051,
+              0xcad7ee,
+              0.34 * swing,
+              (j % 2) * 1.15,
+            );
+          }
+          if (firstChain) {
+            this.chainSwing = swing;
+            firstChain = false;
+          }
+        }
       }
-      if (devil) {
-        const swing = Math.sin(phase + 0.43);
-        for (let j = 0; j < 6; j++)
+      if (drum) {
+        this.shape(this.pans, p, 0, chest - 0.288, 0.496, 0.272, 0.319, 0.272, 0xd94238);
+        this.shape(this.pans, p, 0, chest - 0.122, 0.496, 0.273, 0.018, 0.273, 0xffedba);
+        for (const h of [-0.423, -0.203, -0.146])
           this.shape(
             this.rings,
             p,
-            0.43 + 0.045 * j * swing,
-            1.3 - 0.115 * j + bob,
             0,
-            0.042,
-            0.078,
-            0.046,
-            0x9a9d9e,
-            -0.15 * swing,
-            (j % 2) * 0.9,
+            chest + h,
+            0.496,
+            0.24,
+            0.24,
+            0.112,
+            0xe9bf61,
+            0,
+            0,
+            Math.PI / 2,
           );
-        if (firstChain) {
-          this.chainSwing = swing;
-          firstChain = false;
-        }
+        for (const s of [-1, 1])
+          this.link(
+            p,
+            lean + s * 0.16,
+            chest + 0.07,
+            front,
+            s * 0.224,
+            chest - 0.176,
+            0.45,
+            0.019,
+            pants,
+          );
       }
+    }
+  }
+  private valance(metres: number, time: number) {
+    this.details['frederickHem'] = null;
+    if (Math.abs(metres - 91) > 130) return;
+    const p = this.course.place(91, -6.16, this.scratch);
+    for (let i = 0; i < 18; i++) {
+      const x = (i - 8.5) * 0.44;
+      const colour = i % 2 ? 0xfff3c6 : 0xff485f;
+      this.shape(this.boxes, p, x, 3.12, -0.858, 0.444, 0.05, 1.84, colour, 0, 0, 0.203);
+      const angle = 0.28 + 0.27 * Math.sin(time * 2.11 + i * 0.39);
+      const tip = 2.94 - 0.345 * Math.cos(angle);
+      this.shape(
+        this.boxes,
+        p,
+        x,
+        (tip + 2.94) * 0.5,
+        0.173 * Math.sin(angle),
+        0.444,
+        0.355,
+        0.026,
+        colour,
+        0,
+        0,
+        -angle,
+      );
+      this.shape(this.bodies, p, x, tip, 0.345 * Math.sin(angle), 0.224, 0.119, 0.024, colour);
+      if (i === 4) this.details['frederickHem'] = tip;
     }
   }
   private truck(metres: number, time: number) {
@@ -345,6 +610,7 @@ export class JouvertBands {
     for (const b of this.batches) b.used = 0;
     this.morning.value = 0.44 + 1.3 * Math.min(1, metres / this.course.length);
     this.revellers(metres, time);
+    this.valance(metres, time);
     this.truck(metres, time);
     this.steelband(metres, time);
     if ((metres > 1250 && metres < 1600) || (metres > 2490 && metres < 2875)) {
@@ -354,7 +620,23 @@ export class JouvertBands {
         const d = offset + span * Math.ceil((metres - 15 - offset) / span),
           phase = (time * 0.28 + i * 0.17) % 1;
         const p = this.course.place(d, (i % 2 ? 1 : -1) * (2.95 + 0.84 * phase), this.scratch);
-        const size = Math.sin(Math.PI * phase) * 3.7;
+        const size = Math.sin(Math.PI * phase) * 3.8;
+        const pigment = [0xff2c85, 0xffc524, 0x22eeff][i % 3]!;
+        for (let grain = 0; grain < 9; grain++) {
+          const theta = grain * 2.41;
+          const particle = size * (0.005 + grain * 0.0016);
+          this.shape(
+            this.bodies,
+            p,
+            size * 0.18 * Math.cos(theta),
+            1.6 + phase * (2.8 + Math.sin(theta)) + 0.22 * Math.sin(theta) - phase * phase * 0.62,
+            size * 0.163 * Math.sin(theta),
+            particle,
+            particle * 1.44,
+            particle,
+            pigment,
+          );
+        }
         this.shape(
           this.puffs,
           p,
@@ -364,7 +646,7 @@ export class JouvertBands {
           size,
           size,
           1,
-          [0xa3838e, 0xc89d73, 0x8376ab][i % 3]!,
+          [0xf43479, 0xffbc38, 0x08dfff][i % 3]!,
           0,
           Math.PI / 2,
         );

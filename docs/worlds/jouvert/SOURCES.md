@@ -25,3 +25,11 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Countryside Tour” Route Details (Makuri Islands)](https://zwiftinsider.com/route/countryside-tour/) (g0025) | © Zwift |
 | game-04.jpg | Zwift: [“Bon Voyage” Route Details (France)](https://zwiftinsider.com/route/bon-voyage/) (g0007) | © Zwift |
 | game-05.jpg | Zwift: [“Hot Laps” Route Details (Watopia)](https://zwiftinsider.com/route/hot-laps/) (g0064) | © Zwift |
+
+## Shopfronts and mas on Frederick Street
+
+I spent 20 minutes and 10 seconds comparing photographs, illustrated records and street views for the six stops below. Port of Spain and other parts of Trinidad supply distinct details. The celebrations share one compressed course here. The costumes, shop signs and figures are original. No new photographs are bundled.
+
+- The [Frederick Street view looking north](https://commons.wikimedia.org/wiki/File:Frederick_Street_C_IMG_2725.JPG) sets a mirrored façade and coloured trim across from an older gallery. The [University of the West Indies street view](https://uwispace.sta.uwi.edu/items/cb1b0b48-de02-478a-a340-4a27bbabac05) and [balcony detail](https://uwispace.sta.uwi.edu/server/api/core/bitstreams/b81817db-3cdb-4fef-b424-28bf2fe4a130/content#page=1) inform the projecting awnings and deep shade below the corner.
+- [The Central Bank Museum’s photo sheet](https://museum.centralbankarts.org.tt/wp-content/uploads/2025/05/Feb-23_Playing-We-Self.pdf#page=1) and [the Smithsonian’s Carnival coverage](https://www.smithsonianmag.com/arts-culture/up-close-at-trinidads-carnival-45542504/) inform the blue paint, horns and percussion. The [National Carnival Commission](https://ncctt.org/traditional-mas-characters-devils-and-jab-jab/) describes related kinds of traditional mas. The blue group takes inspiration from Paramin and is a guest on this fictional downtown ride.
+- [Afropop’s photo essay](https://www.afropop.org/articles/jouvert-trinidad-2018) and [Trinidad J’Ouvert photographs](https://jasoncaudain.com/work/jouvert/) inform clothing stained with paint and the way a group gathers in front of a sound truck.
