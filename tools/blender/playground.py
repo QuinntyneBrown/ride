@@ -616,9 +616,381 @@ def promenade(k,art):
                 art.box(at(x,5.24,z),(1.39,.39,.12),h,CREAM)
 
 
+def bandstand(k,art):
+    at,h=site(k,1887,13.46)
+    roof,green,gold=map(lin,(0x156B67,0x41A282,0xDC9E3D))
+    def pt(i,r,z):
+        a=i*math.pi/4
+        return at(math.cos(a)*r,math.sin(a)*r,z)
+    for z,a,b,high,c in ((-.3,4.94,4.83,.54,STONE),(.24,4.68,4.68,.34,lin(0xCDA682)),(.58,4.74,4.74,.12,CREAM),
+                         (4.73,5.19,5.19,.24,CREAM),(4.97,5.27,1.38,1.32,roof),(6.29,1.39,1.36,.53,INK),
+                         (6.82,1.69,.09,1.41,green),(8.21,.081,.057,.61,gold)):
+        art.tube(at(0,0,z),a,b,high,c,c,8,c)
+    oval(art,at,0,0,8.85,.154,.154,.178,OCHRE,LEMON)
+    for i in range(8):
+        for z,a,b,high,c in ((.68,.213,.213,.33,INK),(1,.155,.139,3.37,CREAM),(4.36,.19,.237,.37,CREAM)):
+            art.tube(pt(i,4.39,z),a,b,high,c,c,8,c)
+        if i!=5:
+            for z in (.759,1.69):rail(art,[pt(i,4.39,z),pt(i+1,4.39,z)],.101,INK)
+            for j in range(1,11):
+                a,b=pt(i,4.39,.759),pt(i+1,4.39,.759)
+                base=tuple(x+(y-x)*j/11 for x,y in zip(a,b))
+                art.tube(base,.029,.029,.95,INK,INK,6,INK)
+        for j in (-1,1):
+            beam(art,pt(i,4.39,3.63),pt(i+.35*j,4.07,4.79),.118,.102,CREAM)
+        rail(art,[pt(i,5.27,4.973),pt(i,1.38,6.302),pt(i,1.38,6.804)],.082,green)
+        art.tube(pt(i,1.41,6.29),.066,.066,.488,CREAM,CREAM,7,CREAM)
+        oval(art,at,math.cos(i*math.pi/4)*4.99,math.sin(i*math.pi/4)*4.99,4.51,.168,.168,.263,BRONZE,LEMON)
+    for j in range(4):
+        art.box(pt(5.5,4.35+j*.32,0),(2.61,.37,.71-.17*j),h+5.5*math.pi/4+math.pi/2,STONE if j%2 else CREAM)
+
+
+def willow(k,art,d,v,s):
+    at,_=site(k,d,v)
+    low=lin(0x597837);mid=lin(0x8BAA44);high=lin(0xBED65A)
+    def p(i,r,z):
+        a=math.tau*i/12
+        return at(r*math.cos(a)*s,r*math.sin(a)*s,z*s)
+    shade(k,art,at,0,.02,4.97*s,.74)
+    art.tube(at(0,0,-.14),.71*s,.528*s,3.56*s,BARK,BRONZE,10,BARK)
+    for i in range(12):
+        top=6.3+1.23*math.sin(i*2.6)
+        r=3.56+math.sin(i*4)
+        rail(art,[p(i,0,2),p(i,2.53,top-.84),p(i,r,top-1.34)],.32*s,BARK)
+        x,y,z=p(i,2.84,top)
+        oval(art,lambda a,b,c:(x+a*s,y+b*s,z+c*s),0,0,0,2.71,2.42,1.85,low,mid if i%2 else high)
+        for j in range(7):
+            n=i+j/7
+            a=.88+.46*math.cos(j*2.19)
+            length=top-(.42+.96*(1+math.sin(n*4.73)))
+            left,right=p(n-.138,2.8,top+1.01),p(n+.142,2.8,top+1.01)
+            for f,w in ((.16,.153),(.44,.087),(.72,.053),(.93,.037),(1,.004)):
+                radius=3.08+1.58*math.sin(f*2.22)+.56*a+.148*math.sin(f*10+i)
+                z=top-length*f
+                front,back=p(n-w+.038*math.sin(i+f*8),radius,z),p(n+w,radius,z-.072)
+                leaf=mid if (j+i)%2 else low
+                art.face((left,front,back,right),(high,leaf,leaf,mid))
+                art.face((left,right,back,front),(mid,mid,low,low))
+                if f>.5 and j%2==0:
+                    beam(art,p(n,radius,z),p(n+.07,radius+.17,z-.43),.086,.059,mid)
+                left,right=front,back
+    oval(art,at,0,0,7.39*s,4.1*s,4.29*s,1.83*s,mid,high)
+
+
+def fountain(art,at):
+    chalk,sand,shadow,water=map(lin,(0xF3E5C0,0xD6B889,0x715D45,0xAEE6E9))
+    for z,a,b,high,c in ((.111,2.9,2.9,.41,shadow),(.52,2.94,2.97,.17,sand),(.69,2.47,1.86,.18,chalk),
+        (.87,1.35,.81,.51,sand),(1.38,.81,2.34,.73,chalk),(2.11,2.34,2.68,.21,shadow),
+        (2.32,2.68,2.79,.21,sand),(2.53,2.79,2.82,.117,chalk),(2.647,2.77,2.77,.058,water),
+        (2.68,.823,.463,.68,sand),(3.36,.46,.73,.32,shadow),(3.68,.73,1.46,.44,sand),
+        (4.12,1.46,1.58,.14,chalk),(4.26,1.53,1.53,.06,water),(4.32,.353,.167,.51,BRONZE)):
+        art.tube(at(0,0,z),a,b,high,c,c,40,c)
+    for i in range(12):
+        for z,r,a,c in ((.995,1.13,.187,BRONZE),(2.18,2.43,.127,BRONZE),(3.41,.52,.11,chalk)):
+            oval(art,at,r*math.cos(i*math.pi/6),r*math.sin(i*math.pi/6),z,a,a,a*1.49,c,chalk)
+    for r in (3.17,4.05,5.72,6.51):
+        ellipse_strip(art,at,.193,r,r,.061,water)
+    for i in range(48):
+        a=i*math.pi/24
+        for r,z in ((3.27,.19),(1.84,2.73),(6,.172)):
+            oval(art,at,r*math.cos(a),r*math.sin(a),z,.258,.242,.103+.122*math.cos(i*3)**2,lin(0x6FBBC8),lin(0xDEFFFF),5)
+
+
+def skyline(k,art,d,v):
+    for i in range(7):
+        loc,h=site(k,d+22*i,v+11.2*math.sin(i*2))
+        floor=loc(0,0,0)
+        high=14+(i*7)%17
+        shade=lin((0xADAEA7,0xC5B09B,0xBDD1DB,0xA09E9D)[i%4])
+        light=lin(0xABAFB1)
+        art.box(loc(0,0,-4),(15.1,13.52,high+4),h,shade)
+        art.box(loc(.81,-.42,high),(7.72,6.39,1.94),h,light)
+        if i==4:
+            art.tube(loc(.7,1,high+1.91),.27,.043,6.33,INK,INK,6,INK)
+        for j in range(6,high,3):
+            art.box(loc(0,0,j-.16),(15.65,14,.41),h,light)
+            for x in (-5.52,-2.82,.04,2.76,5.52):
+                art.box(loc(x,-6.8,j-1.37),(1.73,.24,1.73),h,lin(0x76909D))
+                art.box(loc(-7.53,.92*x,j-1.37),(.21,1.52,1.71),h,lin(0x7893A6))
+
+
+def pond(k,art):
+    at,h=site(k,1863,19.9)
+    def pt(i,r,z):
+        a=i*math.tau/112
+        return at((22+r)*math.cos(a),(13.92+r)*math.sin(a),z)
+    motion,deep,shallow=map(lin,(0x7ABDC2,0x256D88,0x46978F))
+    for i in range(112):
+        a,b=pt(i,0,.164),pt(i+1,0,.164)
+        art.face((at(0,0,.164),a,b),(deep,shallow,shallow))
+        art.face((a,pt(i,.026,.356),pt(i+1,.026,.356),b),(STONE,)*4)
+        art.face((pt(i,.57,-.46),pt(i+1,.57,-.46),pt(i+1,.57,.356),pt(i,.57,.356)),(STONE,)*4)
+        tile=lin((0xD3C098,0xBFA57D,0xEFD8AC)[i%3])
+        art.face((pt(i,.026,.356),pt(i,.57,.356),pt(i+1,.57,.356),pt(i+1,.026,.356)),(tile,)*4)
+        # Pale broken lines on the water pick up reflections from the far edge.
+        for j in range(5):
+            r=.17+.73*((i*37+j*17)%99)/100
+            a=i*1.924+j*2.39
+            x,y=21*r*math.cos(a),13.33*r*math.sin(a)
+            c=deep if j%2 else motion
+            disk(art,at,x,y,.17+.0011*j,.074+.157*r,.031+.017*((i+j)%4),c,5)
+    for n in (0,9,24,47,58,69,94,101):
+        for i in range(18):
+            a=(n+.16*i)*math.tau/112
+            r=.15+.86*math.sin(i*2.91)**2
+            x=(22-r)*math.cos(a);y=(13.92-r)*math.sin(a)
+            col=lin(0x6D9636 if i%2 else 0x97AF46)
+            for side in (-1,1):beam(art,at(x,y,.153),at(x+side*.158,y+.143,.63+.24*math.cos(i*2.56)),.056,.092,col)
+            if i%3==0:
+                beam(art,at(x,y,.17),at(x+.01,y,.91),.041,.041,INK)
+                oval(art,at,x,y,.96,.079,.08,.207,lin(0x793F87),lin(0xDC9CCC))
+        for i in range(11):
+            a=(n+.336*i)*math.tau/112
+            r=1.43+.94*math.sin(i*2.77)**2
+            x=(22-r)*math.cos(a);y=(13.92-r)*math.sin(a)
+            disk(art,at,x,y,.197,.286,.278,lin(0x7EAA44 if i%3 else 0x38784B),9)
+            if i%4==0:
+                for j in range(5):
+                    oval(art,at,x+.09*math.cos(j*1.26),y+.08*math.sin(j*1.26),.264,.076,.065,.12,
+                         lin(0xD94980),lin(0xFCB7C4),5)
+    skyline(k,art,1890,118)
+    fountain(art,at)
+    bandstand(k,art)
+    # A willow island anchors the tall drooping crown at the near end.
+    loc,_=site(k,1846,16.52)
+    art.tube(loc(0,0,-.224),2.92,2.51,.717,STONE,lin(0x587744),19,lin(0x7FA03C))
+    for i in range(21):
+        a=i*math.tau/21
+        oval(art,loc,2.53*math.cos(a),2.53*math.sin(a),.311,.45,.352,.247,lin(0x726A57),lin(0xB3B190),6)
+    for d,v,scale in ((1846,16.52,1.08),(1864,38,1.07),(1881,33,.878)):
+        willow(k,art,d,v,scale)
+    for d,v,s in ((1835,10,1.15),(1848,34,1.21),(1892,32,1.17),(1899,14,1.05),(1903,7.8,.86),(1908,28,1.01)):
+        oak(k,art,d,v,s)
+    for d in (1843,1882,1894):
+        seat(k,art,d,6.31)
+        globe(k,art,d+1.69,6.16)
+    reader(k,art,1882,6.31)
+    for side in (-1,1):cycle_mark(art,k,1856,2.08*side,-side)
+    for d in (1840,1854,1874,1879,1894):
+        loc,_=site(k,d,6.15)
+        border(art,loc,-1,0,.077,14)
+
+
+def rotated(at,x,y,z,yaw):
+    cs,sn=math.cos(yaw),math.sin(yaw)
+    def local(u,v,w):
+        return at(x+u*cs-v*sn,y+u*sn+v*cs,z+w)
+    return local
+
+
+def hamper(art,at,h,x,y,z):
+    # Strips of willow wrapped over a low frame. Two curved handles meet
+    # above the loaf and fruit, leaving the top of the basket open.
+    def pt(u,v,w):return at(x+u,y+v,z+w)
+    art.box(pt(0,0,0),(.543,.351,.222),h,lin(0x8A4D28))
+    for j in range(4):
+        art.box(pt(0,0,.056*j+.022),(.569,.372,.041),h,HONEY)
+    for u in (-.218,.218):
+        for v in (-.184,.184):art.box(pt(u,v,0),(.04,.023,.225),h,CEDAR)
+    for side in (-1,1):
+        rail(art,[pt(.257*math.cos(i*math.pi/12),side*.131,.225+.215*math.sin(i*math.pi/12))
+                  for i in range(13)],.027,CEDAR)
+    beam(art,pt(-.132,0,.216),pt(-.244,.095,.614),.103,.091,HONEY)
+    oval(art,pt,-.244,.095,.614,.061,.06,.063,HONEY,CREAM)
+    for i,c in enumerate((SCARLET,lin(0x88B731),LEMON)):
+        oval(art,pt,.083+.069*i,.058*math.cos(math.pi*i),.251,.073,.076,.067,c,c,6)
+
+
+def thermos(art,p,x,y,z,c):
+    for off,r,hi,col in ((0,.073,.041,INK),(.041,.071,.203,c),(.244,.071,.062,CREAM),(.306,.046,.044,INK)):
+        art.tube(p(x,y,z+off),r,r,hi,col,col,8,col)
+
+
+def seated(art,at,size,shirt,skin,hair,style):
+    # Face the centre of the mat. Bent knees leave room to lean over
+    # a plate, while the reclining figure props their weight on one arm.
+    def p(x,y,z):return at(x*size,y*size,z*size)
+    jeans=lin(0x214A65 if style==0 else 0x283047)
+    lean=.142 if style==0 else -.127
+    oval(art,p,0,0,.126,.229,.174,.152,jeans,jeans)
+    oval(art,p,0,lean*.48,.404,.228,.157,.377,shirt,shirt)
+    oval(art,p,0,lean,.674,.237,.167,.142,shirt,shirt)
+    oval(art,p,0,lean,.802,.086,.082,.136,skin,skin)
+    def head(x,y,z):return p(x,lean+y+.036,z+.937)
+    oval(art,head,0,0,0,.134,.152,.177,skin,skin,9)
+    oval(art,head,0,-.025,.107,.166,.167,.136,hair,hair)
+    if style==0:
+        oval(art,head,0,-.119,-.022,.141,.098,.196,hair,hair)
+        oval(art,head,0,-.216,.081,.082,.09,.09,hair,hair)
+    elif style==2:
+        oval(art,head,0,0,.121,.186,.198,.139,COBALT,COBALT)
+        oval(art,head,0,.15,.087,.185,.149,.032,COBALT,COBALT)
+    for side in (-1,1):
+        oval(art,head,.14*side,0,-.011,.029,.031,.043,skin,skin,6)
+        oval(art,head,.059*side,.139,.002,.014,.014,.022,INK,INK,5)
+        hip=p(side*.091,.021,.142)
+        if style==0:
+            knee=p(side*.371,.319,.136)
+            shoe=p(-side*.083,.448+side*.09,.114)
+        else:
+            knee=p(side*.147,.342,.362 if side<0 else .184)
+            shoe=p(side*.25,.642 if side<0 else .789,.095)
+        rail(art,[hip,knee,shoe],.153*size,jeans)
+        oval(art,lambda x,y,z:(shoe[0]+size*x,shoe[1]+size*y,shoe[2]+size*z),0,0,0,.106,.107,.093,
+             STONE,CREAM if style else SCARLET,7)
+        shoulder=p(.196*side,lean,.651)
+        elbow=p(.26*side,.116+lean,.412)
+        if style==1 and side>0:
+            elbow=p(.27,-.264,.348)
+            hand=p(.381,-.309,.064)
+        elif side<0:
+            hand=p(-.154,.49,.459 if style else .296)
+        else:
+            hand=p(.14,.32,.494 if style else .16)
+        oval(art,p,.201*side,lean,.623,.101,.123,.152,shirt,shirt)
+        beam(art,shoulder,elbow,.117*size,.126*size,shirt)
+        beam(art,elbow,hand,.097*size,.094*size,skin)
+        oval(art,lambda x,y,z:(hand[0]+size*x,hand[1]+size*y,hand[2]+size*z),0,0,0,.074,.056,.087,skin,skin,6)
+
+
+def blanket(k,art,d,v,yaw,col,family):
+    loc,h=site(k,d,v)
+    at=rotated(loc,0,0,-.034,yaw)
+    h+=yaw
+    pale=tuple(.43*a+.57*b for a,b in zip(col,CREAM))
+    art.box(at(0,0,-.029),(3.64,2.68,.027),h,col)
+    for i in range(14):
+        for j in range(10):
+            x,y=i*.26-1.82,j*.268-1.34
+            tint=(CREAM,pale,col)[i%2+j%2]
+            art.face((at(x,y,0),at(x+.26,y,0),at(x+.26,y+.268,0),at(x,y+.268,0)),(tint,)*4)
+    for side in (-1,1):
+        for i in range(23):
+            y=-1.27+i*.112
+            beam(art,at(1.813*side,y,0),at(1.934*side,y+.018,-.033),.037,.018,col if i%2 else CREAM)
+    for x,y in ((-.288,.024),(.231,.305),(.4,-.322)):
+        art.tube(at(x,y,.012),.146,.152,.028,STONE,CREAM,12,CREAM)
+        for i,c in enumerate((SCARLET,LEMON,lin(0x7AB13E))):
+            oval(art,at,x+.069*i-.071,y,.069,.039,.047,.039,c,c,5)
+    hamper(art,at,h,-.42,-.811,.029)
+    thermos(art,at,.114,-.768,.014,TURQUOISE)
+    thermos(art,at,.792,.143,.014,OCHRE)
+    if family==0:
+        seated(art,rotated(at,-1.13,.361,.029,-1.98),1,SCARLET,lin(0xAC6B48),BARK,0)
+        seated(art,rotated(at,1.22,.631,.029,2.04),.93,TURQUOISE,lin(0xEDAF77),HONEY,1)
+        seated(art,rotated(at,.887,-.769,.029,.583),.716,LEMON,lin(0xB8734D),INK,2)
+    elif family==1:
+        seated(art,rotated(at,-1.27,.291,.029,-1.78),1,COBALT,lin(0xEC9462),INK,1)
+        seated(art,rotated(at,.64,.786,.029,2.376),.924,LEMON,lin(0x8A4F39),BARK,0)
+    else:
+        seated(art,rotated(at,-.93,.51,.026,-2.045),.967,lin(0xD04C72),lin(0xDEA66F),INK,0)
+        seated(art,rotated(at,.998,.667,.026,2.239),.739,LEMON,lin(0xA14B36),INK,2)
+    # Cooler and ball beside the blanket.
+    art.box(at(1.998,-.676,-.029),(.517,.386,.344),h,TURQUOISE)
+    art.box(at(1.998,-.676,.315),(.552,.41,.064),h,CREAM)
+    rail(art,[at(x,-.68,z) for x,z in ((1.722,.276),(1.722,.51),(2.267,.51),(2.267,.276))],.023,CREAM)
+    for i,c in enumerate((COBALT,LEMON,SCARLET,CREAM)):
+        def edge(j,top):
+            a=j*math.pi/4
+            return at(-1.763+.22*math.cos(a),-1.67+.22*math.sin(a),.177+.081*top)
+        for j in (i,i+4):
+            a,b,c0,d0=edge(j,-1),edge(j+1,-1),edge(j+1,1),edge(j,1)
+            art.face((a,b,c0,d0),(c,)*4)
+            art.face((at(-1.763,-1.67,.412),d0,c0),(c,)*3)
+            art.face((at(-1.763,-1.67,-.024),b,a),(c,)*3)
+
+
+def picnic_table(art,at,h):
+    # Leave the long end of the planks clear of the two bent steel supports.
+    for x in (-.801,.58):
+        rail(art,[at(x,y,z) for y,z in ((-.828,.419),(-.504,.045),(-.297,.742),(.297,.742),(.504,.045),(.828,.419))],
+             .086,INK)
+        rail(art,[at(x,-.826,.41),at(x,.826,.41)],.061,INK)
+    for j in range(5):
+        art.box(at(0,(j-2)*.166,.724),(2.57,.151,.087),h,lin(0xC4874A if j%2 else 0xBB713D))
+    for side in (-1,1):
+        for y in (.696,.874):
+            art.box(at(-.071,y*side,.412),(2.23,.165,.083),h,CEDAR)
+    thermos(art,at,-.77,-.085,.812,COBALT)
+    thermos(art,at,-.425,.138,.812,SCARLET)
+
+
+def shelter(k,art):
+    loc,h=site(k,2320,20.1)
+    at=rotated(loc,0,0,0,-.648)
+    h-=.648
+    floor,green,light=map(lin,(0xCCB68D,0x155D4B,0x2D9578))
+    art.box(at(0,0,-.22),(10,12.46,.309),h,floor)
+    art.box(at(0,0,.09),(9.83,12.28,.017),h,lin(0xA79773))
+    # Braced open trusses with stone feet, exposed rafters and a raised
+    # ridge vent. The dark undersides keep the seats out of direct sun.
+    for i in range(4):
+        y=(i-1.5)*3.448
+        beam(art,at(-4.05,y,3.316),at(4.05,y,3.316),.21,.292,CEDAR)
+        beam(art,at(0,y,3.423),at(0,y,5.38),.208,.217,HONEY)
+        for side in (-1,1):
+            x=side*4.04
+            for z,w,ht,col in ((.106,.598,.685,STONE),(.791,.649,.122,CREAM),(.913,.31,2.373,CEDAR)):
+                art.box(at(x,y,z),(w,w,ht),h,col)
+            beam(art,at(x,y,2.359),at(.72*x,y,3.384),.211,.17,HONEY)
+            beam(art,at(x*1.107,y,3.302),at(0,y,5.44),.213,.189,BARK)
+            beam(art,at(.579*x,y,4.084),at(.026*x,y,3.341),.171,.19,CEDAR)
+            if i<3:
+                beam(art,at(x,y,2.374),at(x,y+1.13,3.338),.192,.19,CEDAR)
+                beam(art,at(x,y+3.448-1.13,3.338),at(x,y+3.448,2.374),.192,.19,CEDAR)
+    for side in (-1,1):
+        eave=side*4.968
+        rail(art,[at(eave,-5.908,3.168),at(eave,5.908,3.168)],.236,green)
+        rail(art,[at(side*4.04,-5.908,3.39),at(side*4.04,5.908,3.39)],.271,BARK)
+        for j in range(20):
+            y=(j-10)*.591
+            def strip(a,b):return (at(0,a,5.657),at(eave,a,3.212),at(eave,b,3.212),at(0,b,5.657))
+            top=strip(y,y+.591)
+            if side==-1:top=top[::-1]
+            art.face(top,((light if j%2 else green),)*4)
+            art.face(top[::-1],(BARK,)*4)
+            rail(art,[at(0,y,5.688),at(eave,y,3.236)],.061,green)
+        for end in (-5.923,5.923):
+            beam(art,at(eave,end,3.212),at(0,end,5.657),.164,.203,HONEY)
+        for j in range(4):
+            art.box(at(side*.571,0,5.39+j*.123),(.176,8.134,.068),h,green)
+    art.roof(at(0,0,5.893),8.01,1.069,.381,h+math.pi/2,green)
+    for x in (-2.116,2.116):
+        for y in (-3.315,0,3.315):
+            picnic_table(art,rotated(at,x,y,.113,0),h)
+    hamper(art,at,h,2.515,-3.268,.926)
+    hamper(art,at,h,-1.714,-3.319,.926)
+    for side in (-1,1):
+        border(art,at,side*3.541-1,-6.409,.046,12)
+
+
+def meadow(k,art):
+    # The kite sweeps across the open space between the near blankets.
+    blanket(k,art,2301,9.45,-.376,SCARLET,0)
+    blanket(k,art,2312,8.16,.274,COBALT,1)
+    blanket(k,art,2326,11.31,.19,SCARLET,2)
+    blanket(k,art,2291,14.1,-.49,TURQUOISE,1)
+    shelter(k,art)
+    for d,v,yaw in ((2297,18,-.244),(2301,21.46,.436),(2304,20,.036),(2335,12,-.248)):
+        loc,h=site(k,d,v)
+        picnic_table(art,rotated(loc,0,0,-.059,yaw),h+yaw)
+    for d,v,s in ((2292,10.31,1.13),(2295,24.14,1.22),(2301,25.8,.951),(2328,25.6,1.268),
+                  (2332,16.93,1.046),(2333,7.2,1.057),(2341,9.36,1.16),(2348,6.9,1.01),(2351,18.3,.846)):
+        oak(k,art,d,v,s)
+    for d in (2288,2295,2319,2337,2353):
+        seat(k,art,d,6.18)
+        globe(k,art,d+1.77,6.427)
+    for d in (2293,2304,2323,2329,2344):
+        at,h=site(k,d,5.74)
+        border(art,at,-1.12,0,.036,14)
+    for side in (-1,1):
+        cycle_mark(art,k,2305,2.08*side,-side)
+    skyline(k,art,2251,111)
+
+
 def scenery(k):
     art=Painted(k);trees=pictured(k,'PlaygroundTrees');people=pictured(k,'ParkFamilies')
-    red,yellow,blue,green,metal,wood=[lin(c) for c in (0xC64F3D,0xE3B84F,0x417A9B,0x567E5F,0x6B7777,0x9D7451)]
+    metal,wood=lin(0x6B7777),lin(0x9D7451)
     def slab(at,x,y,z,along,across,h,angle,color):art.box(at(x,y,z),(along,across,h),angle,color)
     def tube(at,x,y,z,r,high,c):art.tube(at(x,y,z),r,r,high,c,c,10,c)
     def quad(at,mesh,x,y,z,w,h,angle,j,cols,rows):
@@ -632,7 +1004,7 @@ def scenery(k):
         for i in range(4):slab(at,0,(i-1.5)*.14,.44,2.13,.12,.09,h,wood)
         for z in (.69,.86):slab(at,0,.32*side,z,2.13,.09,.14,h,wood)
     for d in range(17,LAP,69):
-        if 70<=d<=126 or 412<=d<=464 or 870<=d<=930 or 1290<=d<=1360:continue
+        if 70<=d<=126 or 412<=d<=464 or 870<=d<=930 or 1290<=d<=1360 or 1810<=d<=1919 or 2255<=d<=2364:continue
         side=1 if (d//69)%3 else -1;v=5.85*side;bench(d,v)
         at,h=site(k,d+3,v);tube(at,0,0,0,.115,4.48,metal)
         for x in (-.68,.68):
@@ -645,47 +1017,27 @@ def scenery(k):
             if 69<d<134 and abs(v)<22:continue
             if side>0 and any(a<d<b for a,b in ((405,515),(860,975),(1790,2050),(2255,2370))):continue
             if side<0 and 1290<d<1390:continue
-            at,_=site(k,d,v);x,y,z=at(0,0);floor=k.height_at(x,y)-z
             high=k.rng.uniform(8,17);j=k.rng.randrange(6);angle=k.rng.uniform(.9,1.8)
+            # Keep both crossed billboards outside the kerb, including
+            # their transparent lower corners and branches on the bend.
+            v=side*max(abs(v),4.91+.49*high)
+            at,_=site(k,d,v);x,y,z=at(0,0);floor=k.height_at(x,y)-z
             quad(at,trees,0,0,floor,high*.97,high,angle,j,3,2)
             quad(at,trees,0,0,floor,high*.91,high,angle+math.pi*.50,j,3,2)
     # The open sightlines have a second treeline across the lawns behind the landmarks.
     for station,side in ((80,1),(430,1),(890,1),(1320,-1),(1850,1),(2300,1)):
         for n in range(20):
-            d=station-30+5*n;v=side*(74+6*math.sin(n*2.1)) if station==1850 else side*(31+3*math.sin(n*2.1))
+            d=station-30+5*n;v=side*(74+6*math.sin(n*2.1)) if station in (1850,2300) else side*(31+3*math.sin(n*2.1))
             at,_=site(k,d,v);x,y,z=at(0,0);floor=k.height_at(x,y)-z
             high=10.4+(n%5)*1.7
             for angle in (.30,1.87):quad(at,trees,0,0,floor,high*.95,high,angle,n%6,3,2)
     gateway(k,art)
     timber_fort(k,art)
     opening_details(k,art,people,quad)
-    for station,v in ((1859,8),(2297,8),(2321,8)):bench(station,v)
     splash(k,art)
     promenade(k,art)
-    # A low stone pond edge with concentric ripples around the fountain nozzle.
-    at,h=site(k,1880,48)
-    for j in range(72):
-        def pt(n,scale,z):
-            a=n*math.tau/72;return at(66*scale*math.cos(a),35*scale*math.sin(a),z)
-        art.face((at(0,0,.04),pt(j,1,.04),pt(j+1,1,.04)),(lin(0x719DA1),lin(0x81AAA4),lin(0x739B99)))
-        art.face((pt(j,1,.04),pt(j+1,1,.04),pt(j+1,1.035,.29),pt(j,1.035,.29)),(lin(0xB4AE95),)*4)
-    art.tube(at(0,0,.04),2,1.8,.44,metal,metal,26,metal)
-    art.tube(at(-10,-15,.45),1.35,.57,1.39,metal,wood,24,wood)
-    art.tube(at(-10,-15,1.84),.58,2.30,.58,metal,lin(0xA8AB93),32,lin(0xA9BCC2))
-    for j in range(90):
-        a=j*2.39996;r=1.08+.035*(j%6);x=66*r*math.cos(a);y=35*r*math.sin(a)
-        for dx in (-.19,.18):
-            beam(art,at(x,y,.04),at(x+dx,y+.23,.83+.15*(j%4)),.045,.07,green)
-    for j in range(7):
-        at,h=site(k,2288+j*9,10+5*(j%3))
-        slab(at,0,0,.03,3.4,2.25,.055,h,(red,blue,yellow)[j%3])
-        quad(at,people,0,0,.12,2.65,1.21,1.56+j*.2,4,4,2)
-    for d,v,j in ((1864,8,7),):
-        at,h=site(k,d,v);quad(at,people,0,0,.01,1.8,1.67,1.22,j,4,2)
-    at,h=site(k,2341,28)
-    for x in (-4.4,4.4):
-        for y in (-3.1,3.1):tube(at,x,y,0,.15,3.1,wood)
-    art.roof(at(0,0,3.10),10.4,7.6,2.2,h,green)
+    pond(k,art)
+    meadow(k,art)
     for j in range(36):
         d=1390+j*35;at,h=site(k,d,-130-(j%4)*28);w=11+j%4;high=14+5*(j%6)
         slab(at,0,0,-4,w,12,high,h,lin((0xB79E84,0x9DA8A8,0xC1B39B)[j%3]))
@@ -694,4 +1046,6 @@ def scenery(k):
     return {'efforts':0}
 
 
-THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':4.23,'land':{'mid':0x87994D},'sky':[0xFBEBD3,0xB2DBEA,0x78BFE5,0x419CD6,0x2D78C7],'haze':0xD2E8E5,'light':[0xFFF3C6,2.67],'fill':[0xC6DDE5,0x7D8655],'sun_radius':7,'sun_altitude':.89,'sun_azimuth':-.86}
+# All five laps share one lawn and one strip of asphalt. Keep each in one
+# coordinate frame so adjacent quantised edges still meet. Trees stay local.
+THEME={'chunks':{'ParkLawn':64,'ParkAsphalt':64,'PlaygroundTrees':4},'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':4.23,'land':{'mid':0x87994D},'sky':[0xFBEBD3,0xB2DBEA,0x78BFE5,0x419CD6,0x2D78C7],'haze':0xD2E8E5,'light':[0xFFF3C6,2.67],'fill':[0xC6DDE5,0x7D8655],'sun_radius':7,'sun_altitude':.89,'sun_azimuth':-.86}

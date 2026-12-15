@@ -2055,8 +2055,8 @@ Five circuits share the same park furniture and terrain. Distance and elapsed ti
 | Timber fort, 0.43 km | Real 02, 03, 07, 08 and 09. Games 01 and 02. | Turrets rise above a rope bridge and a pair of bright slides. A woven swing arcs beside the roundabout on the blue play surface. |
 | Splash terrace, 0.89 km | Real 01, 03–06 and 13. Games 02 and 05. | A red water wheel spins beside three blue spray hoops. The yellow bucket tips above two children running through low jets, with the benches under green shade sails. |
 | Family promenade, 1.32 km | Real 08–12 and 15. Games 01 and 03. | On a separate path a runner pushes a three-wheel stroller and a helmeted child kicks a scooter. Green benches and globe lamps line the walk. An ice cream tricycle stands under a striped parasol. |
-| Fountain pond, 1.85 km | Real 04, 06 and 14. Games 04 and 05. | A stone lip follows the pond and its central fountain. Water gleams between reeds, with lawns and the city edge behind. |
-| Picnic meadow, 2.30 km | Real 07, 10, 11 and 13. Games 02–04. | Families sit on checkered blankets beneath spreading shade trees. A pavilion and distant apartment buildings mark the return toward the playground. |
+| Fountain pond, 1.85 km | Real 04, 06 and 14. Games 04 and 05. | A mallard and her ducklings leave small wakes beneath a willow. Arcs of water fall from a stone fountain beside an open bandstand. |
+| Picnic meadow, 2.30 km | Real 07, 10, 11 and 13. Games 02–04. | Families picnic on checkered blankets near a timber shelter. A red and yellow kite trails ribbons over the open lawn. Apartments rise above the far trees. |
 
 Model the climbing frames, slides, swings, benches and shaded canopy at rider scale. Use fixed meshes for path paint and shadows, batch repeated furniture, and use the shared ride clock for the swing angle, spray and stroller wheels. Release each course resource on exit. Compare the gate and splash terrace with Caribana’s tablet capture. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and docs/worlds/playground/SOURCES.md.
 
@@ -2067,6 +2067,12 @@ Keep the large trees in groups. Leave breaks in the canopy for the landmarks. A 
 **Water and walkers.** Use a patterned blue pad with a low, dry perimeter under two triangular shade sails. Leave room for the children to run in a loop between the spray hoops and the tipping bucket. A turn of the bucket sends a short stream over the lip. Let the last drops fall as the bucket rights itself. Place the red wheel above the hoops so its spokes stand out against the trees.
 
 A separate walking path curves beside the straight. Move each family along a continuous oval on its side of the promenade. The stroller’s leading wheel and two large rear tyres track the turn. The runner holds the handle as their knees flex. The scooter has two front wheels and a low deck for the planted foot. Both hands follow the bar while the free foot pushes back and lifts.
+
+**Fountain pond.** Open the sightline between the low bank and a column of spray. Water spills from a pair of stone bowls and lands in white rings. Place a bandstand behind the water and a willow over the shore. In the quieter water near the rider, a hen mallard leads five ducklings round a curve. Each turns at the same point with a slight delay. Keep the wakes behind the birds.
+
+**Picnic meadow.** Face the end of the timber shelter toward the path to show its open trusses. Set bread and fruit beside seated people. Break up the tree line above the blankets with a distant group of apartment towers. The kite flyer holds the spool while a diamond sail swings on a line of constant length. Its tail follows the turn with a delay.
+
+Use the gate for the first ride card and the meadow for the return. Keep the cyclist in view above the lower edge at the small map size. Take the six comparison views at the same distance, ride time, graphics tier and viewport as the earlier version.
 
 ## Prague Old Town (#2191)
 

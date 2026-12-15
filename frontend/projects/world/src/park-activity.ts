@@ -26,13 +26,47 @@ import type { Course, CoursePlace } from './course';
 type Leg = { hip: Group; knee: Group; shoe: Group };
 type XYZ = [number, number, number];
 const lapLength = 2645;
+// Each ring has one launch point, landing height and arc per radial jet.
+const sprayRings = [
+  {
+    count: 6,
+    steps: 21,
+    start: 4.83,
+    end: 4.35,
+    radius: 0.116,
+    range: 1.09,
+    speed: 7.17,
+    width: 0.092,
+  },
+  {
+    count: 12,
+    steps: 9,
+    start: 4.32,
+    end: 2.7,
+    radius: 1.53,
+    range: 0.41,
+    speed: 0.32,
+    width: 0.072,
+  },
+  {
+    count: 12,
+    steps: 18,
+    start: 2.7,
+    end: 0.187,
+    radius: 2.78,
+    range: 3.27,
+    speed: 4.86,
+    width: 0.054,
+  },
+] as const;
+const plumeParticles = sprayRings.reduce((sum, ring) => sum + ring.count * ring.steps, 0);
 const views = [
   [80, 91, 0, 2.82],
   [430, 441, -11.7, 2.22],
   [890, 899, -12.6, 2.78],
   [1320, 1328, 10.68, 2.24],
-  [1850, 1870, -33, 2.45],
-  [2300, 2316, -13, 1.42],
+  [1850, 1863, -20.1, 4.23],
+  [2300, 2310, -13.81, 4.82],
 ] as const;
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
@@ -65,6 +99,8 @@ export class ParkActivity {
     pinwheelAngle: null as number | null,
     roundaboutAngle: null as number | null,
     swingAngle: null as number | null,
+    kiteSway: null as number | null,
+    duckLane: null as number | null,
     wheelAngle: null as number | null,
     bucketAngle: null as number | null,
     splashStride: null as number | null,
@@ -417,7 +453,7 @@ export class ParkActivity {
     this.playWater.visible = this.spray.visible = Math.abs(d - 901) < 125;
     this.readings.sprayHeight = null;
     if (this.playWater.visible) {
-      this.droplets(this.jets, 8, 19, time, false);
+      this.droplets(time);
       this.tip.rotation.x = this.bucket(time);
       this.rotor.rotation.z = time * 1.07;
       // Leave the lip in its position at emission. The last drips remain
@@ -653,11 +689,13 @@ export class ParkActivity {
     this.buildEquipment();
     this.buildWater();
     this.buildFamily();
+    this.mallards();
+    this.buildFlyer();
     this.batchParts();
     this.fixed(this.spray, 901, -12);
-    this.fixed(this.fountain, 1870, -33);
+    this.fixed(this.fountain, 1863, -19.9);
     this.jets = new InstancedMesh(this.drop, this.paint(0xd1faff), 8 * 19);
-    this.plume = new InstancedMesh(this.drop, this.paint(0xb8d9df), 12 * 10);
+    this.plume = new InstancedMesh(this.drop, this.paint(0xb7e8f4), plumeParticles);
     // Spray stays inside each basin across the full cycle.
     this.jets.frustumCulled = false;
     this.plume.frustumCulled = false;
@@ -665,52 +703,324 @@ export class ParkActivity {
     this.fountain.add(this.plume);
     this.root.add(this.spray, this.fountain);
   }
-  private droplets(
-    batch: InstancedMesh,
-    count: number,
-    steps: number,
-    time: number,
-    central: boolean,
-  ) {
-    for (let i = 0; i < count; i++) {
-      const dir = (i * 2 * Math.PI) / count;
-      for (let j = 0; j < steps; j++) {
-        const age = (time * (central ? 0.62 : 0.87) + j / steps + i * 0.113) % 1;
-        const height = (central ? 6.2 : 1.9 + 0.48 * Math.sin(time + i)) * (4 * age * (1 - age));
-        this.transform.position.set(
-          central
-            ? Math.sin(dir) * age * 5.4
-            : 1.18 - (Math.floor(i / 4) - 0.5) * 2.14 + age * 0.31,
-          height + 0.14,
-          central ? Math.cos(dir) * age * 5.4 : 0.95 - ((i % 4) - 1.5) * 1.65 + age * 0.395,
+  private readonly brood = new Group();
+  private readonly ducks: { path: Group; body: Group; head: Group; wake: Group }[] = [];
+
+  private mallards() {
+    this.fixed(this.brood, 1863, -19.9, 0.186);
+    this.actors.add(this.brood);
+    for (let i = 0; i <= 5; i++) {
+      const path = this.anchor(this.brood, 0, 0, 0);
+      const wake = this.anchor(path, 0, 0, 0);
+      const body = this.anchor(path, 0, 0.016, 0);
+      const head = this.anchor(body, 0, 0.248, -0.186);
+      this.ducks.push({ path, body, head, wake });
+      const cream = i === 0 ? 0xe2b787 : 0xffd341;
+      const dark = 0x36261c,
+        back = i === 0 ? 0x835133 : 0x422e19;
+      path.scale.setScalar(i === 0 ? 1.23 : 0.687 + 0.051 * (i % 2));
+      this.pose(body, cream, 0, 0.061, 0, 0.157, 0.137, 0.287);
+      this.pose(body, back, 0, 0.137, 0.041, 0.154, 0.103, 0.255);
+      this.pose(body, dark, 0, 0.137, 0.224, 0.126, 0.041, 0.147).rotation.x = -0.41;
+      this.pose(body, cream, 0, 0.18, -0.124, 0.087, 0.138, 0.101);
+      this.pose(head, cream, 0, 0.039, -0.042, 0.105, 0.112, 0.107);
+      this.pose(head, back, 0, 0.11, -0.04, 0.097, 0.056, 0.095);
+      this.pose(head, i === 0 ? 0xe4791b : dark, 0, 0.017, -0.181, 0.059, 0.032, 0.091);
+      this.pose(head, dark, 0, 0.037, -0.241, 0.038, 0.013, 0.039);
+      this.pose(wake, 0x235a65, 0, 0.014, 0, 0.202, 0.007, 0.353);
+      for (const side of [-1, 1]) {
+        this.pose(head, dark, 0.093 * side, 0.056, -0.027, 0.014, 0.017, 0.076).rotation.x = -0.091;
+        this.pose(head, 0x140e0b, 0.094 * side, 0.057, -0.079, 0.018, 0.019, 0.018);
+        this.pose(body, back, 0.104 * side, 0.117, 0.037, 0.071, 0.098, 0.216);
+        this.pose(
+          body,
+          i === 0 ? 0xc9b48f : cream,
+          0.173 * side,
+          0.125,
+          0.045,
+          0.018,
+          0.048,
+          0.098,
         );
-        this.transform.scale.set(
-          central ? 0.18 : 0.071,
-          central ? 0.46 : 0.138,
-          central ? 0.18 : 0.071,
-        );
-        this.transform.quaternion.identity();
-        if (!central) {
-          const rise = (1.9 + 0.48 * Math.sin(time + i)) * 4 * (1 - 2 * age);
-          this.transform.rotation.x = Math.atan2(0.395, rise);
-          this.transform.scale.y = 0.049 + Math.abs(rise) * 0.026;
+        this.pose(body, i === 0 ? 0x244592 : back, 0.179 * side, 0.125, 0.05, 0.019, 0.031, 0.071);
+        for (let j = 0; j < 3; j++) {
+          const length = 0.21 + 0.079 * j;
+          this.link(
+            wake,
+            j === 1 ? 0x8dc9cb : 0xc4e8e0,
+            [side * (0.143 + j * 0.012), 0.019, -0.09 + j * 0.232],
+            [side * (0.23 + 0.071 * j), 0.019, length + j * 0.26],
+            0.024,
+          );
         }
-        this.transform.updateMatrix();
-        batch.setMatrixAt(i * steps + j, this.transform.matrix);
-        if (!central && i === 0 && j === 0) this.readings.sprayHeight = height;
       }
     }
-    batch.instanceMatrix.needsUpdate = true;
   }
+  private swim(d: number, time: number) {
+    this.brood.visible = this.fountain.visible = Math.abs(d - 1863) < 149;
+    if (this.brood.visible) {
+      this.cascade(time);
+      for (const [i, bird] of this.ducks.entries()) {
+        // Follow the same ellipse in sequence and keep each wake tangent
+        // to the path, even as the head turns independently.
+        const t = time * 0.063 - 2.586 - i * 0.067;
+        const phase = time * 3.5 - i * 0.791;
+        bird.path.position.set(10.61 * Math.cos(t), 0, -12.95 * Math.sin(t));
+        bird.path.rotation.y = Math.atan2(10.61 * Math.sin(t), 12.95 * Math.cos(t));
+        bird.head.rotation.y = 0.39 * Math.sin(0.572 * phase);
+        bird.body.position.y = 0.017 + 0.017 * Math.sin(phase);
+        bird.body.rotation.x = 0.046 * Math.cos(phase);
+        bird.wake.scale.z = 1 + 0.163 * Math.sin(phase);
+      }
+    }
+    this.readings.duckLane = this.brood.visible ? this.ducks[0]!.path.position.x : null;
+  }
+
+  private readonly jetAxis = new Vector3();
+  private particle(
+    batch: InstancedMesh,
+    index: number,
+    x: number,
+    y: number,
+    z: number,
+    vx: number,
+    vy: number,
+    vz: number,
+    width: number,
+    step: number,
+  ) {
+    this.transform.position.set(x, y, z);
+    this.jetAxis.set(vx, vy, vz);
+    this.transform.scale.set(width, width * 0.61 + this.jetAxis.length() * step, width);
+    this.transform.quaternion.setFromUnitVectors(this.up, this.jetAxis.normalize());
+    this.transform.updateMatrix();
+    batch.setMatrixAt(index, this.transform.matrix);
+  }
+  private cascade(time: number) {
+    let index = 0;
+    // Three sets of jets start at their stone lips and return to the
+    // corresponding pools under gravity. Align each drop with its tangent.
+    for (const { count, steps, start, end, radius, range, speed, width } of sprayRings) {
+      const duration = (speed + Math.sqrt(speed * speed + 19.62 * (start - end))) / 9.81;
+      const v = range / duration;
+      for (let i = 0; i < count; i++) {
+        const angle = (i * 2 * Math.PI) / count,
+          cs = Math.cos(angle),
+          sn = Math.sin(angle);
+        for (let j = 0; j < steps; j++) {
+          const age = duration * ((time / duration + j / steps + i * 0.113) % 1);
+          const r = radius + age * v;
+          this.particle(
+            this.plume,
+            index++,
+            r * cs,
+            start + age * (speed - 4.905 * age),
+            r * sn,
+            v * cs,
+            speed - 9.81 * age,
+            v * sn,
+            width,
+            (duration * 0.405) / steps,
+          );
+        }
+      }
+    }
+    this.plume.instanceMatrix.needsUpdate = true;
+  }
+  private droplets(time: number) {
+    for (let i = 0; i < 8; i++) {
+      const lift = 1.9 + 0.48 * Math.sin(time + i);
+      for (let j = 0; j < 19; j++) {
+        const age = (time * 0.87 + j / 19 + i * 0.113) % 1;
+        const height = lift * 4 * age * (1 - age);
+        this.particle(
+          this.jets,
+          i * 19 + j,
+          1.18 - (Math.floor(i / 4) - 0.5) * 2.14 + age * 0.31,
+          height + 0.14,
+          0.95 - ((i % 4) - 1.5) * 1.65 + age * 0.395,
+          0.31,
+          lift * 4 * (1 - 2 * age),
+          0.395,
+          0.071,
+          0.026,
+        );
+        if (!i && !j) this.readings.sprayHeight = height;
+      }
+    }
+    this.jets.instanceMatrix.needsUpdate = true;
+  }
+  private readonly meadow = new Group();
+  private readonly line = this.anchor(this.meadow, -0.456, 1.71, -0.282);
+  private readonly bridle = this.anchor(this.meadow, 0, 0, 0);
+  private readonly kiteHead = this.anchor(this.meadow, -0.072, 1.51, -0.056);
+  private readonly ribbonStart = new Vector3();
+  private readonly direction = new Vector3();
+  private readonly tether = 13.64;
+  private readonly ribbons: Group[][] = [];
+
+  private buildFlyer() {
+    // The flyer leans away from the pull. One hand holds a reel near the
+    // waist while the line passes through the raised hand to the bridle.
+    const body = this.meadow;
+    const navy = 0x0e3566,
+      coral = 0xff4126,
+      shirt = 0xffbd19,
+      skin = 0xbd744b,
+      dark = 0x472620,
+      cream = 0xffeed4;
+    this.fixed(body, 2307, -12.35, -0.04);
+    this.actors.add(body);
+    this.pose(body, 0x48632d, 0.21, 0.002, 0.027, 0.56, 0.009, 0.338);
+    for (const side of [-1, 1]) {
+      const hip: XYZ = [-0.08 * side, 0.862, 0.081 * side];
+      const knee: XYZ = [-0.179 * side - 0.084, 0.473, side * 0.12 - 0.076];
+      const foot: XYZ = [-0.25 * side, 0.108, 0.16 * side + 0.025];
+      this.link(body, navy, hip, knee, 0.166);
+      this.pose(body, navy, ...knee, 0.099, 0.128, 0.103);
+      this.link(body, navy, knee, foot, 0.138);
+      this.pose(
+        body,
+        coral,
+        foot[0] - 0.045,
+        0.071,
+        foot[2] - 0.035,
+        0.097,
+        0.084,
+        0.156,
+      ).rotation.y = 0.91;
+      this.pose(
+        body,
+        cream,
+        foot[0] - 0.045,
+        0.027,
+        foot[2] - 0.035,
+        0.097,
+        0.033,
+        0.166,
+      ).rotation.y = 0.91;
+    }
+    this.pose(body, navy, 0, 0.852, 0, 0.176, 0.15, 0.187);
+    this.pose(body, shirt, 0.008, 1.12, 0.018, 0.213, 0.355, 0.222);
+    this.pose(body, coral, 0.021, 1.11, 0.024, 0.223, 0.097, 0.223);
+    this.pose(body, skin, -0.061, 1.439, -0.031, 0.087, 0.159, 0.088);
+    const head = this.kiteHead;
+    this.pose(head, skin, 0, 0.124, -0.027, 0.143, 0.181, 0.148);
+    this.pose(head, dark, 0, 0.142, 0.041, 0.161, 0.172, 0.14);
+    this.pose(head, navy, 0, 0.263, -0.011, 0.182, 0.122, 0.191);
+    this.pose(head, navy, 0, 0.233, -0.154, 0.172, 0.035, 0.157);
+    for (const s of [-1, 1]) {
+      this.pose(head, skin, s * 0.139, 0.117, -0.047, 0.039, 0.046, 0.036);
+      this.pose(head, dark, s * 0.064, 0.137, -0.161, 0.014, 0.022, 0.015);
+    }
+    const raised: XYZ = [this.line.position.x, this.line.position.y, this.line.position.z];
+    const reel: XYZ = [-0.377, 1.256, -0.177];
+    for (const [shoulder, elbow, hand] of [
+      [[-0.146, 1.322, 0.106], [-0.31, 1.478, -0.045], raised],
+      [[0.099, 1.324, -0.102], [-0.061, 1.114, -0.333], reel],
+    ] as [XYZ, XYZ, XYZ][]) {
+      this.link(body, shirt, shoulder, elbow, 0.138);
+      this.pose(body, shirt, ...shoulder, 0.12, 0.12, 0.122);
+      this.pose(body, skin, ...elbow, 0.072, 0.071, 0.074);
+      this.link(body, skin, elbow, hand, 0.101);
+      this.pose(body, skin, ...hand, 0.069, 0.081, 0.071);
+    }
+    this.pose(body, coral, ...reel, 0.117, 0.102, 0.117, this.wheel).rotation.z = Math.PI / 2;
+    this.link(body, cream, reel, raised, 0.021);
+    this.pose(this.line, 0x493e2f, 0, this.tether * 0.5, 0, 0.037, this.tether, 0.037, this.box);
+    const sail = this.anchor(this.bridle, 0, 0, -0.557);
+    // Opposed panels share their triangular geometry. The bowed spars put
+    // the spine slightly ahead of the two lateral tips.
+    for (const side of [-1, 1]) {
+      const panel = new BufferGeometry();
+      panel.setAttribute(
+        'position',
+        new Float32BufferAttribute([0, 0, 0.217, side * 1.51, 0, -0.127, 0, 1, 0.079], 3),
+      );
+      panel.setIndex(side === 1 ? [0, 1, 2] : [0, 2, 1]);
+      panel.computeVertexNormals();
+      this.shapes.add(panel);
+      const color = side === 1 ? 0xffc114 : 0xff3321;
+      this.pose(sail, color, 0, 0, 0, 1, 1.226, 1, panel);
+      this.pose(sail, color, 0, 0, 0, 1, 2.18, 1, panel).rotation.z = Math.PI;
+      const tip: XYZ = [side * 1.51, 0, -0.127];
+      this.link(sail, navy, [0, 0, 0.23], tip, 0.029);
+      this.link(sail, cream, [0, 1.226, 0.079], tip, 0.048);
+      this.link(sail, cream, [0, -2.18, 0.079], tip, 0.048);
+    }
+    this.link(sail, navy, [0, 0, 0.223], [0, 1.226, 0.079], 0.035);
+    this.link(sail, navy, [0, 0, 0.223], [0, -2.18, 0.079], 0.035);
+    for (const h of [-1.229, 0.937]) this.link(sail, cream, [0, 0, 0.557], [0, h, 0.164], 0.028);
+    this.pose(sail, navy, 0, 0, 0.228, 0.178, 0.178, 0.076);
+    for (const [i, color] of [0xff3321, 0xffc114, 0x1c77b9].entries()) {
+      const ribbon: Group[] = [];
+      this.ribbons.push(ribbon);
+      for (let j = 0; j < 16 - i * 2; j++) {
+        const segment = this.anchor(body, 0, 0, 0);
+        ribbon.push(segment);
+        this.pose(segment, color, 0, 0.203, 0, 0.107, 0.423, 0.059, this.box);
+        if (i === 1 && j % 4 === 1)
+          for (const side of [-1, 1])
+            this.pose(segment, coral, 0.138 * side, 0.201, 0, 0.177, 0.098, 0.045).rotation.z =
+              side * 0.45;
+      }
+    }
+  }
+
+  private fly(d: number, time: number) {
+    this.meadow.visible = Math.abs(d - 2307) < 145;
+    if (this.meadow.visible) {
+      const yaw = 0.804 + 0.314 * Math.sin(0.655 * time + 0.58) + 0.103 * Math.sin(1.31 * time);
+      const elevation = 0.843 + 0.096 * Math.sin(time * 0.976);
+      const climb = Math.sin(elevation),
+        span = Math.cos(elevation);
+      this.direction.set(-span * Math.sin(yaw), climb, -span * Math.cos(yaw));
+      this.line.quaternion.setFromUnitVectors(this.up, this.direction);
+      this.bridle.position.copy(this.line.position).addScaledVector(this.direction, this.tether);
+      this.kiteHead.rotation.set(0.54 * elevation, 0.698 + 0.46 * (yaw - 0.65), 0, 'YXZ');
+      this.bridle.rotation.set(
+        0.456 + 0.116 * Math.sin(1.117 * time),
+        yaw,
+        0.26 * Math.cos(0.655 * time - 0.18),
+        'YXZ',
+      );
+      for (const [i, ribbon] of this.ribbons.entries()) {
+        this.ribbonStart
+          .set(0, -2.18, -0.478)
+          .applyQuaternion(this.bridle.quaternion)
+          .add(this.bridle.position);
+        for (const [j, segment] of ribbon.entries()) {
+          // Each short strip follows a slightly older gust. The next
+          // strip starts exactly at the free end of the last one.
+          const t = time - j * 0.097;
+          const wave = Math.sin(t * 3.69 + i * 0.48);
+          const drift = 0.797 + 0.26 * Math.sin(0.655 * t) + 0.17 * wave;
+          const across = 0.136 * (i - 1) + 0.683 * Math.sin(Math.min(1, 0.05 * j) * 1.58);
+          this.direction
+            .set(
+              -across * Math.cos(drift) + 0.119 * wave,
+              -0.834 + 0.259 * wave + 0.017 * j,
+              across * Math.sin(drift) + 0.072 * Math.cos(t * 3.69),
+            )
+            .normalize();
+          segment.position.copy(this.ribbonStart);
+          segment.quaternion.setFromUnitVectors(this.up, this.direction);
+          this.ribbonStart.addScaledVector(this.direction, 0.406);
+        }
+      }
+    }
+    this.readings.kiteSway = this.meadow.visible ? this.bridle.position.x : null;
+  }
+
   update(metres: number, time: number) {
     const d = ((metres % lapLength) + lapLength) % lapLength;
     this.readings.parkStation = d;
     this.play(d, time);
     this.splash(d, time);
-    this.fountain.visible = Math.abs(d - 1880) < 150;
+    this.swim(d, time);
+    this.fly(d, time);
     this.promenade(d, time);
     this.drawVisitors();
-    if (this.fountain.visible) this.droplets(this.plume, 12, 10, time, true);
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     const d = ((metres % lapLength) + lapLength) % lapLength;
