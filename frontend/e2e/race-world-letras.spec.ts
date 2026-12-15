@@ -94,13 +94,17 @@ test.describe('Letras chase view', () => {
     const panel = await race.routePanel.boundingBox();
     expect(panel).not.toBeNull();
     for (const m of [
-      80, 118, 3620, 3650, 7680, 7700, 7710, 11840, 11870, 16920, 16990, 21490, 21518,
+      80, 118, 125.5, 126, 3620, 3650, 7680, 7700, 7708, 7710, 11840, 11870, 16920, 16990, 21490,
+      21518,
     ]) {
       await worldRide.startAt(m);
       await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(m, 0);
       expect
         .soft((await worldRide.courseBike()).rearTyreY * 768, 'rear wheel at ' + m + ' m')
         .toBeLessThan(panel!.y - 12);
+      expect
+        .soft(await worldRide.coursePose('chaseDistance'), 'camera distance at ' + m + ' m')
+        .toBeLessThan(8);
     }
   });
 });
