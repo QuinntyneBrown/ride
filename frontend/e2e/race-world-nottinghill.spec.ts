@@ -6,6 +6,8 @@ import { expect, test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(nottingHillCourseMap, [
+    ['Ladbroke Grove flag', 80, 'flagFold'],
+    ['mas backpiece', 1040, 'plumeTilt'],
     ['feathered masquerader', 1040, 'masStep'],
     ['steel pan float', 3090, 'panTravel'],
     ['jerk grill smoke', 5610, 'smokeRise'],

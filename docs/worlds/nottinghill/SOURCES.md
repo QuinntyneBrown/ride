@@ -25,3 +25,10 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [08_Feel the Roar](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2023/08/08_Feel-the-Roar.png) (g0833) | © MyWhoosh |
 | game-04.jpg | Zwift: [“2022 Cycling Esports World Championships Route” Route Detail (New York)](https://zwiftinsider.com/route/2022-cycling-esports-world-championships-route/) (g0002) | © Zwift |
 | game-05.jpg | Zwift: [“London Loop” Route Details (London)](https://zwiftinsider.com/route/london-loop/) (g0086) | © Zwift |
+
+## Carnival Monday on Ladbroke Grove
+
+The references below guide original geometry, colour and movement. The course compresses several London streets into the workout route. Only existing local art ships with the game.
+
+- At 80 m, [Historic England’s terrace listing](https://historicengland.org.uk/listing/the-list/list-entry/1266505) and the [blue awning and arched windows of a corner shop](https://www.loopnet.com/Listing/225-Ladbroke-Grv-London/34472417/) suggest the proportions of the shopfront beneath the sash windows. [Wayne Crichlow’s photographs](https://www.waynecrichlowphotography.com/three-years-later-notting-hill-carnival-2022) show the crowd spreading from street level onto the balconies. [The Jamaican flag](https://jis.gov.jm/information/symbols/jamaica-national-flag/) has gold diagonals, green above and below and black at the sides.
+- At 1,040 m, [the carnival’s introduction to mas](https://nhcarnival.org/mas-bands) and [a mas-making workshop](https://www.timeout.com/london/blog/we-feathered-up-for-notting-hill-carnival-with-the-mas-making-pros-082516) informed the supporting frame, separate headpiece and colour groups. Compare [the sweep of a feathered fan](https://fredbutlerstyle.blogspot.com/2016/08/saturday-20th-august-notting-hill_20.html) with [the reflective surfaces of carnival costume](https://aub.ac.uk/latest/the-art-of-carnival-arts-mahogany-carnival-design). The foreground dancer and costume are original.

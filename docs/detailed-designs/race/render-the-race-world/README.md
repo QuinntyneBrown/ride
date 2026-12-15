@@ -1856,14 +1856,16 @@ Place the London streetscape around the original ten-degree bends over 150 metre
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Ladbroke Grove, 0.08 km | Real 01, 04, 13 and 15. Games 01, 03 and 04. | Plane trees frame a broad curve between London terraces. Kerbside crowds leave an open riding line through the August street party. |
-| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | Red and gold plumes turn beside turquoise and coral wings. Riders pass between the edge of the band and the crowd barriers. |
+| Ladbroke Grove, 0.08 km | Real 01, 04, 13 and 15. Games 01, 03 and 04. | A Jamaican flag catches the breeze above the corner shop. Spectators watch from iron balconies behind the stewards lining the kerb. |
+| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | A masquerader in a gold and turquoise shoulder fan steps beside the rider. The tall plumes trail the turn of the shoulders. |
 | Corner sound system, 2.13 km | Real 01–04, 09 and 10. Games 02 and 05. | A stack of bass bins and horns faces Ladbroke Grove from the corner. Caribbean flags hang from the balconies and spectators film from the kerb. |
 | Steel pan float, 3.09 km | Real 03, 09–11. Games 02 and 03. | A flatbed carries polished steel pans on racks, players and overhead bunting through pastel terraces. Confetti and powder mark the road below. |
 | Westway flyover, 4.37 km | Real 01, 04, 13 and 15. Games 01 and 05. | The broad concrete deck crosses above the road on paired supports. The riders move from August sun into its shade and back out to the procession. |
 | Jerk grills and food stalls, 5.61 km | Real 04, 10–12 and 14. Games 01 and 03. | Thin smoke curls up from a split drum grill. Caribbean flags brighten the stall awnings and whistle-blowing spectators stand beside the serving tables. |
 
 Model the open speaker mouths, band headdresses, steel pan bowls and the underside of the flyover. Reuse crowd geometry and animate the nearest performers, float and grill smoke from elapsed race time. Release scene-owned assets on exit. Compare the opening and pan float with Caribana. The reference credits are in docs/worlds/nottinghill/SOURCES.md.
+
+Build a projecting shopfront, sash bays, porch steps, balcony spectators and a white Grove street plate. Support the flag along its hoist and let its outer edge move on the ride clock. Give the foreground mas dancer a separate three-dimensional figure with a crown and a fan carried on the shoulders. Swing the arms against the stepping legs. The feather tips follow the shoulder movement with a slight delay. Keep the distant band’s three costume cells, the four crowd cells and the same atlas budget. Blend the look ahead through each landmark so the rider stays in frame through the approach and departure. Use the forward view and the same elapsed time of zero for secondary motion when reduced motion is selected.
 
 ## Avenida 9 de Julio (#2177)
 

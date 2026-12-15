@@ -23,9 +23,20 @@ def route(course,theme,bc):
 def road(r,st,length,col,bc):
     b=bc.Builder('GroveTarmac','terrain');b.colours=[];b.uvs=[]
     for i,p in enumerate(r.s[:-1]):
-        for a,e,z,c in ((-17,17,.004,0x9B9996),(-8.85,8.85,.055,0xC4B7A9),(-6.82,6.82,.072,0xE4E2E0),(-6.65,-6.55,.084,0xE8C655),(6.55,6.65,.084,0xE8C655)):
+        for a,e,z,c in ((-17,17,.004,0x9B9996),(-8.85,8.85,.055,0xC4B7A9),(-6.82,6.82,.072,0xA6B3C0),):
             b.quad(r.at(i,a,z),r.at(i+1,a,z),r.at(i+1,e,z),r.at(i,e,z));b.colours.extend([lin(c)]*4)
-            b.uvs.extend(((a/5,p['d']/5),(a/5,r.s[i+1]['d']/5),(e/5,r.s[i+1]['d']/5),(e/5,p['d']/5)))
+            # Put the seams off the chase axis and stagger the confetti from one slab to the next.
+            for lateral,d in ((a,p['d']),(a,r.s[i+1]['d']),(e,r.s[i+1]['d']),(e,p['d'])):
+                b.uvs.append((lateral/5.6+.43+.04*math.sin(d/8),d/5.2+.09*lateral))
+    edges=bc.Builder('GroveKerb','terrain')
+    edges.colours=[]
+    for i,p in enumerate(r.s[:-1]):
+        for side in (-1,1):
+            for v,w,z,c in [(6.62,.1,.085,0xE2BA45),(6.37,.095,.086,0xEABF48),(6.79,.23,.139,0xB8B5B3)]:
+                points=[r.at(i,side*v,z),r.at(i+1,side*v,z),r.at(i+1,side*(v+w),z),r.at(i,side*(v+w),z)]
+                edges.quad(*points[::side])
+                edges.colours.extend([lin(c)]*4)
+    edges.build(col)
     b.build(col)
 
 
@@ -39,14 +50,140 @@ def land(r,col,theme,bc):
     return None,sample
 
 
+
+# Thin enamel lettering. Coordinates address a 3 x 5 grid on the fascia.
+LETTERS = {
+    'A':'00 04 24 20,02 22', 'B':'00 04 14 23 12 02,12 21 10 00',
+    'C':'24 04 00 20', 'D':'00 04 14 23 21 10 00', 'E':'24 04 00 20,02 12',
+    'F':'24 04 00,02 12','G':'24 04 00 20 22 12','H':'00 04,20 24,02 22',
+    'I':'04 24,14 10,00 20','J':'24 21 10 01', 'K':'00 04,24 02 20',
+    'L':'04 00 20','M':'00 04 12 24 20','N':'00 04 20 24','O':'00 04 24 20 00',
+    'P':'00 04 24 22 02', 'R':'00 04 24 22 02,12 20','S':'24 04 02 22 20 00',
+    'T':'04 24,14 10', 'U':'04 00 20 24','V':'04 10 24','W':'04 00 12 20 24',
+    'Y':'04 12 24,12 10','1':'13 24 20',' ':'',
+}
+
+
+def enamel(art, a, text, v, z, height, colour):
+    advance = height * .87
+    for i, char in enumerate(text):
+        x = (i - (len(text) - 1) / 2) * advance
+        for stroke in LETTERS[char].split(','):
+            points = [a(x + (int(q[0])-1)*height*.26, v, z + int(q[1])*height*.25)
+                      for q in stroke.split()]
+            for start,end in zip(points,points[1:]):
+                beam(art,start,end,height*.155,height*.155,lin(colour))
+
+
+def tilted(a, angle):
+    cs,sn = math.cos(angle), math.sin(angle)
+    return lambda u,v,z: a(u*cs-v*sn, u*sn+v*cs, z)
+
+
+def onlooker(art, a, x, y, z, i, steward=False):
+    skin = lin([0x8C503A,0x75432E,0xCE8A62,0xAC6446,0x592F29][i%5])
+    coat = lin(0xD8F439 if steward else [0xF35165,0x32A6C4,0xF6A41C,0x0F9074][i%4])
+    denim,black = lin(0x26354D),lin(0x29212B)
+    for s in [-1,1]:
+        beam(art,a(x+s*.12,y,z+.82),a(x+s*.16,y-.06,z+.05),.145,.16,denim)
+        art.tube(a(x+s*.16,y-.09,z),.117,.09,.12,black,black,7,black)
+        arm = .24 if steward else .344+.047*math.cos(i*3+s)
+        hand = z + (1.04 if steward else 1.51+.375*(s==1 or i%3==0)+.092*math.sin(i*3.5+s))
+        elbow = a(x+s*arm,y-.11,z+(1.02 if steward else 1.264+.126*math.sin(i)))
+        beam(art,a(x+s*.18,y,z+1.32),elbow,.125,.136,skin)
+        beam(art,elbow,a(x+s*arm,y-.32,hand),.10,.11,skin)
+        art.tube(a(x+s*arm,y-.32,hand-.045),.066,.056,.128,skin,skin,6,skin)
+        if not steward and i%3==2 and s==1:
+            beam(art,a(x+s*arm,y-.34,hand),a(x+s*arm,y-.35,hand+.202),.099,.04,black)
+    art.tube(a(x,y,z+.75),.193,.227,.64,coat,coat,8,coat)
+    art.tube(a(x,y-.03,z+1.35),.084,.09,.138,skin,skin,7)
+    if steward:
+        for rise in [.9,1.13]:
+            art.tube(a(x,y,z+rise),.251,.258,.061,lin(0xFAFEDE),lin(0xECEDE3),8)
+    art.tube(a(x,y-.04,z+1.409),.11,.144,.269,skin,skin,8,skin)
+    art.tube(a(x,y-.04,z+1.614),.147,.161,.087 if steward else .076+i%3*.031,black,black,8,black)
+    if steward:
+        art.tube(a(x,y-.14,z+1.612),.126,.126,.032,black,black,8,black)
+    beam(art,a(x-.121,y-.169,z+1.556),a(x+.121,y-.169,z+1.556),.031,.043,black)
+
+
+def grove(k, art):
+    """A chamfered corner with a shop and overlooking sash bays."""
+    ivory, shadow, ink = 0xFFF1D6, 0xAF987D, 0x202838
+    jade, sea = 0x084D4D, 0x12776B
+    for d,v,width,angle in [(88.6,11.64,5.65,-.66),(94.7,9.94,7.92,0)]:
+        base,h = site(k,d,v)
+        a = tilted(base,angle)
+        def box(x,y,z,w,depth,height,c):
+            art.box(a(x,y,z),(w,depth,height),h+angle,lin(c))
+        box(0,4,-.38,width,8,13.1,0xE7C497 if angle else 0xF1E4D6)
+        for z in (3.45,6.6,9.47,12.43):
+            box(0,-.08,z-.13,width+.07,.19,.154,shadow)
+            box(0,-.15,z,width+.12,.4,.17,ivory)
+        for x in [-width/2+.15,width/2-.15]:
+            for j in range(10):
+                box(x,-.09,3.65+j*.88,.42,.25,.83,ivory)
+            box(x,2.6,12.3,.64,.72,1.45,0xAD6D4A)
+            box(x,2.6,13.68,.77,.8,.2,shadow)
+        for z in [4.01,7.08,9.93]:
+            for x in ([-1.2,1.2] if angle else [-2.34,0,2.34]):
+                box(x,-.08,z,1.48,.32,2.13,ivory)
+                box(x,-.255,z+.09,1.25,.076,1.93,ink)
+                box(x,-.30,z+1.07,1.2,.035,.87,0x577683)
+                for level in [z-.068,z+1.01,z+2.09]:
+                    box(x,-.358,level,1.66 if level!=z+1.01 else 1.26,.214 if level!=z+1.01 else .053,.098,ivory)
+                box(x,-.36,z+.06,.052,.06,1.96,ivory)
+        # Deep emerald shop fascia, brass line and alternating awning stripes.
+        box(0,-.22,-.25,width,.6,3.69,jade)
+        for side in (-1,1):
+            box(side*width*.305,-.54,.43,width*.314,.12,1.87,0x153D49)
+            for offset in [.132,.288,.476]:
+                box(side*width*offset,-.61,.05,.128,.124,2.47,sea)
+            for j in range(5):
+                box(side*width*(.18+j*.057),-.59,.61,.18,.095,.21+j%3*.087,[0xCC783B,0xEEBC54][j%2])
+        box(0,-.54,.06,1.19,.14,2.54,0x12313C)
+        box(0,-.637,.33,1.19,.1,.39,sea)
+        for j in range(13):
+            x=(j-6)*width/13
+            beam(art,a(x,-.58,2.73),a(x,-1.44,2.35),width/13+.005,.081,lin(0xF8E8BB if j%2 else sea))
+        if angle:
+            box(0,-.59,2.718,4.59,.12,.635,ivory)
+            enamel(art,a,"LADBROKE GROVE",-.689,2.87,.32,0x1B2532)
+        else:
+            enamel(art,a,"GROVE",-.62,2.82,.39,0xFFCD55)
+        for z in (2.678,3.33):
+            box(0,-.65,z,width,.083,.047,0xEAB857)
+        # Spectators stand behind the rail. Some lean their hands across it.
+        box(0,-.8,3.47,width,1.64,.21,ivory)
+        for i in range(18):
+            box((i/17-.5)*width,-1.563,3.66,.039,.045,.94,ink)
+        for z in [3.78,4.56]:
+            box(0,-1.56,z,width,.07,.074,ink)
+        for i in range(5):
+            if angle and i==1: continue
+            onlooker(art,a,(i-2)*.94,-1.093,3.68,i+(0 if angle else 2))
+    # Railings and the flight up to the neighbouring raised front door.
+    a,h = site(k,102,12.92)
+    for j in range(5):
+        art.box(a(.65,-.96+.192*j,0),(2.14,1.92-.384*j,.17*(j+1)),h,lin(ivory))
+    for u in [-.48,1.78]:
+        beam(art,a(u,-1.96,.93),a(u,-.2,1.72),.06,.06,lin(ink))
+        for j in range(6):
+            art.box(a(u,-1.9+j*.325,.065+j*.136),(.042,.045,.919),h,lin(ink))
+    for i,(d,side) in enumerate([(85,1),(89,-1),(100,1),(113,-1),(1047,-1),(1058,1)]):
+        at,_=site(k,d,side*6.24)
+        onlooker(art,tilted(at,-.62 if side==1 else -2.47),0,0,.079,i,True)
+
+
 def scenery(k):
     art=Painted(k);homes=pictured(k,'GroveTerraces');spectators=pictured(k,'CarnivalPavements');mas=pictured(k,'LondonMas');trees=pictured(k,'PlaneTrees');flags=pictured(k,'CaribbeanFlags');amps=pictured(k,'BassBins')
+    grove(k,art)
     cream=lin(0xDDD4C0);stone=lin(0xA29B8D);steel=lin(0x9A9C93);dark=lin(0x353731);black=lin(0x282A28)
     def strip(mesh,vertices,i,count):
         u=i/count;picture(mesh,vertices,((u+.001,0),(u+1/count-.001,0),(u+1/count-.001,1),(u+.001,1)))
     for side in (-1,1):
         for n,d in enumerate(range(-70,6070,8)):
-            if 4373<d<4430 or abs((d%580)-420)<13 and not 2090<d<2200:continue
+            if (side==1 and 87<=d<=99) or 4373<d<4430 or abs((d%580)-420)<13 and not 2090<d<2200:continue
             a,h=site(k,d,side*16.5);height=10.8+(n//7%3)*.65;face=-side*3.57
             art.box(a(0,0,-.52),(8.05,7.1,height+.53),h,lin((0xE0DCCC,0xDABDA7,0xD9C6BF,0xC5C4B1)[n//4%4]))
             strip(homes,(a(-4.01,face,-.06),a(4.01,face,-.06),a(4.01,face,height),a(-4.01,face,height)),int(n//4%3==1),2)
@@ -54,12 +191,12 @@ def scenery(k):
             art.box(a(0,face-side*.60,3.4),(3.7,1.36,.25),h,cream)
             for u in (-1.8,-.9,0,.9,1.8):art.box(a(u,face-side*1.25,3.6),(.045,.055,.83),h,dark)
             art.box(a(0,face-side*1.25,4.41),(3.7,.062,.065),h,dark)
-            if n%5==0:
+            if n%5==0 and not (side==1 and d==82):
                 y=face-side*1.29
                 strip(flags,(a(-1.28,y,3.5),a(1.28,y,3.5),a(1.28,y,4.43),a(-1.28,y,4.43)),n//5%3,3)
-            if n%4==0:
+            if n%4==0 and not (side==1 and (76<=d<=110 or 1031<=d<=1050)):
                 p,_=site(k,d+3,side*11.8);w=k.rng.uniform(3.4,5.05);ht=k.rng.uniform(9.3,13.8)
-                for angle in (.32,1.7):
+                for angle in (.66,2.08):
                     x=w*math.cos(angle);y=w*math.sin(angle)
                     picture(trees,(p(-x,-y,0),p(x,y,0),p(x,y,ht),p(-x,-y,ht)),UV)
         for d in range(-55,6050,4):
@@ -69,14 +206,17 @@ def scenery(k):
             for j in range(5):art.box(a(j*.78,0,.13),(.045,.053,.97),h,steel)
             strip(spectators,(a(-2.06,side*.6,.09),a(2.06,side*.6,.09),a(2.06,side*.6,2.08),a(-2.06,side*.6,2.08)),k.rng.randrange(4),4)
     # Streetside flags hang across the band, with the lowest point over the middle lanes.
-    for n,d in enumerate((112,1069,2160,3143,5634)):
+    for n,d in enumerate((91,101,122,1047,1056,1069,1086,2160,3143,5634)):
         a,h=site(k,d)
+        for side in (-1,1):
+            art.box(a(0,side*9.48,0),(.095,.095,7.87),h,steel)
         for j in range(12):
             v=(j-6)*1.58;z=6.1+.018*v*v
             beam(art,a(0,v,z),a(0,v+1.58,6.1+.018*(v+1.58)**2),.025,.025,dark)
-            strip(flags,(a(0,v+.12,z-.78),a(0,v+1.48,z-.78),a(0,v+1.48,z),a(0,v+.12,z)),(j+n)%3,3)
-    for d,off in ((1064,2.1),(1073,-2.1),(1086,3.0),(1100,-3),(2139,4.3),(2172,-3.7),(3125,4.5),(3160,-3.9)):
-        a,h=site(k,d,off);j=k.rng.randrange(3)
+            p=6.1+.018*(v+1.58)**2
+            strip(flags,(a(0,v+.12,z-.78),a(0,v+1.48,p-.78),a(0,v+1.48,p),a(0,v+.12,z)),(j+n)%3,3)
+    for n,(d,off) in enumerate(((1057,-4.26),(1067,4.32),(1078,-4.08),(1092,4.04),(2139,4.3),(2172,-4.1),(3125,4.5),(3160,-4.1))):
+        a,h=site(k,d,off);j=n%3
         strip(mas,(a(-.03,1.24,.08),a(-.03,-1.24,.08),a(-.03,-1.24,3.07),a(-.03,1.24,3.07)),j,3)
     for d,side in ((155,-1),(2159,1),(3170,-1),(5570,1)):
         a,h=site(k,d,side*6.3)
@@ -110,4 +250,4 @@ def scenery(k):
         for u in (-.32,0,.32):art.box(a(u,0,1.07),(.036,.92,.036),h,steel)
     return {'efforts':0}
 
-THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':6.82,'land':{'mid':0xA1A090},'sky':[0xE8E3D7,0xDEE5E4,0xCBDFE7,0xADCFDD,0x91BDC9],'haze':0xCAD4CE,'light':[0xFFE8BD,2.13],'fill':[0xE5E4DB,0xBBAF96],'sun_radius':11,'sun_altitude':.62,'sun_azimuth':.7}
+THEME={'lay':route,'land_builder':land,'road_builder':road,'terrain':{'sea':False},'road_half_width':6.82,'land':{'mid':0xA1A090},'sky':[0xFFE7C9,0xCCE2EB,0x8AD1F1,0x68ACDA,0x3F84C5],'haze':0xD1DDE5,'light':[0xFFF3D4,2.86],'fill':[0xF5F8FF,0xDAD1BD],'sun_radius':11,'sun_altitude':.62,'sun_azimuth':-2.26}
