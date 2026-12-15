@@ -1,6 +1,8 @@
 # Napa Vineyards
 The Silverado Trail. A warm, rolling vineyard race on smooth valley tarmac, surging up short rises toward a mission-style bell tower.
 
+[See six matched rider views](scenery/README.md), with the photographs behind the vineyard, cellar, gate and tower and links to the HUD mock for each approach.
+
 ## 10 critical details
 1. **The Silverado Trail** — a smooth two-lane valley road with wide shoulders, yellow centre line and gentle rollers.
 2. **Endless vine rows** — trellised grapevines in tidy rows running to the road edge on both sides.

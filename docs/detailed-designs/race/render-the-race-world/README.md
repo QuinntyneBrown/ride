@@ -1833,6 +1833,10 @@ Rider feedback in #915 singles out the existing world’s look and feel. Keep th
 
 Build the arcade, bell opening and stone terrace at rider scale. Vary the vineyard row direction and spacing across fields, retain clear driveway openings and use the distant hills to orient riders. Use repeatable geometry for vines, posts and gates. Share moving actors and release loaded images and meshes on exit. Compare the opening and busy winery approach with Caribana. Credits are in docs/worlds/napa/SOURCES.md.
 
+The [six rider views and photo study](../../../worlds/napa/scenery/README.md) show how these details fit together. Keep both road lanes 3.6 m wide and place the bike midway along the paved shoulder on the right. Keep the chase eye on that side of the double yellow when the rider approaches an entrance. Ease the turn as a function of rider distance, aiming along a moving sightline so the camera never points back toward a gate.
+
+Alternate the bare rows of mustard season with leafy hillsides. Use the owl box to set the hawk's scale. Across the valley the rocky crest should still be visible beside the balloon. Keep a clear opening behind the bell, and pivot it at the support beam. The hawk, wind wheel, balloon and bell all read the same ride clock as the moving car, flowers and cyclist.
+
 ## North Shore, Oahu (#2175)
 
 Rider feedback in #912 asks to preserve the existing look and feel. Compare six matching positions before and after building the course. Retain the 14-degree bends over 180 metres, gentle rolling grades and original class stages along Kamehameha Highway.
