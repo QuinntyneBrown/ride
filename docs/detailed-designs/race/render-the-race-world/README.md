@@ -1578,6 +1578,15 @@ The Saumur photographs (08–10) guide the relationship between cliff, town and 
 
 Use Caribana’s fixed skyline and bounded moving foreground for the towers, the cyclists and the riverboat. Draw the repeating vine rows and avenues in sections along the lane, with softer detail at the opposite bank. Release course-owned materials, textures and buffers on exit. The Loire issue-title search returned #2157.
 
+The route borrows its order from the workout. Use the [additional field photographs and plans](../../../worlds/loire/README.md#the-river-and-the-cher) to place the following details.
+
+- Frame the levee with cool shade on the near bank. Keep its fine aggregate and warm gravel shoulders distinct. Use white direction blades in green frames with a bicycle and a small blue route tile. Separate poplar columns, broad plane crowns and low willow branches. Give the touring bikes loaded racks, keep them to one side and turn their cranks and wheels with distance.
+- At Chambord keep the lantern above a compact square keep. Separate the outer pavilions with long low wings. Set relief on the cornices, contrast dark inlay with pale dormers and reflect the towers in the moat behind a gravel axis and curved beds.
+- Place a single small brick-trimmed shelter among the Vouvray vines. Stagger the stakes along the rise. Split the tuffeau escarpment into ledges with ivy, arched recesses, dark cellar gates and houses with pale stone surrounds.
+- Show the unbroken line of the roof over the five openings at Chenonceau. Vary the rhythm with nine roof lights, four projecting bays, a steep-roofed house, chapel and detached Marques tower. Continue the piers into moving reflections. Keep the canoe in clear water on the near side.
+- In Amboise separate the great round ramp tower and the chapel spire against the sky. Stairs descend from the slate-roofed town to the quay. At Chaumont look into the open side of the court, between mismatched wings. Anchor the terraced village with trees and a stone embankment.
+- Batch the toue’s dark hull, cabin, crew, rig and canvas. Break its reflection with a widening wake. A paddler reaches, pulls and recovers on the Cher. Common terns alternate wingbeats and glides above open water. Derive the movements from the ride clock, including after a seek. The chase camera follows the grade through the approach, turn and exit. Reduced motion skips the turn.
+
 ## Machu Picchu Road (#2158)
 
 Keep the World Ride bend profile of 60 degrees and 48 m and the existing heading function. Rider feedback #939 explicitly calls out these turns. Transfer the alignment to the native race centreline, sampling heading through each bend. Use the original Step It Up workout clock and distance integration. Compress the real sequence from town to citadel into the ride.
