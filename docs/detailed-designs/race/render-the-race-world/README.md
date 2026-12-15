@@ -1372,8 +1372,8 @@ Keep the existing J’Ouvert soundtrack, Frederick Street identity and GCN sprin
 | --- | --- | --- |
 | Frederick Street, 0.08 km | Real 01, 07, 11 and 15, Frederick Street photographs, games 02 and 03 | Lit openings alternate with shutters behind iron galleries. A fabric valance lifts beneath the balcony opposite a mirrored storefront. The hills stay visible above the street. |
 | Blue devils, 1.43 km | Real 02 and 06, Trinidad traditional mas photographs, games 01 and 05 | A blue figure leans into the crowd and swings a loose chain below curved horns. A nearby musician beats a tin drum. Bright pigment rises above the dancers while the centre stays clear. |
-| Soca truck, 2.68 km | Real 04–06, games 02 and 05 | A rolling truck carries banks of speaker cones below a high rail. Coloured light catches powder above the crowd and pools beneath the rear lamps. |
-| Pan side, 3.67 km | Real 03 and 08, games 03 and 04 | Players in matching shirts strike shallow metal pans; double pans and deep bass drums sit on wheeled frames. Keep mallets and polished rims visible from rider height. |
+| Soca truck, 2.68 km | Real 04–06, Trinidad sound truck views, games 02 and 05 | Tyres turn beneath a pale cab and an open stage. Twin speaker cones sit behind protective grilles and a diagonal truss carries pools of coloured light. |
+| Pan side, 3.67 km | Real 03 and 08, local pan yard photographs and instrument diagrams, games 03 and 04 | Under a fringed canopy, musicians in matching shirts play shallow silver pans on a wheeled rack. Rubber-tipped sticks rebound from separate notes above the deeper skirts. |
 | Red House, 4.82 km | Real 09–12 and 14, games 03 and 04 | Model the long red wings, white pilasters and central projecting pavilion beside the square’s fence. Reserve a sightline across the grass between the trees. |
 | Dawn, 5.93 km | Real 01, 07, 09–11 and 13–15, games 01 and 03 | Lift the eastern sky to blue while lit signs and lamps remain visible. Royal palms, almond and flamboyant crowns frame flags and splashed plaster above cups, rags and dirty asphalt. |
 
@@ -1384,6 +1384,12 @@ Frederick Street and the mas band
 Break the long shopfront into bays of different heights. The first gallery projects beyond an arcade of slim posts and pierced ironwork. Catch stripes of light on the neighbouring glass and leave the ridge visible between the two sides. A striped shade attached along its top edge lifts at the hem with the breeze.
 
 Let the blue figure crouch and swing the chain from a moving wrist. Follow the tin player’s right stick to the upper face of the drum. Keep sharper, brighter pigment close to the source of each throw and let the softer edges drift. Give each adult a distinct face, costume and stance. Avoid copying individual performers. Reserve the centre for the rider, including on the sprint into the truck section.
+
+The sound truck and the pan side
+
+Give the truck distinct cab, chassis and trailer sections. Keep a clear gap between the dancers and the axle ends. Drive the tyre rotation from the same travel as the cab. Show the rings on the rear bass array, a braced stage rail and a band of light along the upper deck.
+
+Set the lower-pitched instruments beside the short-skirt pans. The shallow instruments have a bright rim and a sunken face with individual note patches. Each player reaches for two different notes. The shorter stick strokes follow the head of the mallet and rebound above the note after the strike. Keep the players, pans and canopy on the same rolling frame.
 
 ## Joshua Tree (#2144)
 

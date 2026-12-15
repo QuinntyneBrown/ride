@@ -53,15 +53,21 @@ export class JouvertBands {
   private readonly rings = this.batch(new TorusGeometry(1, 0.15, 5, 15), 390);
   private readonly horns = this.batch(new ConeGeometry(1, 1, 7), 120);
   private readonly pans = this.batch(new CylinderGeometry(0.94, 0.76, 1, 15), 28);
+  private readonly lamps=new MeshBasicMaterial();
+  private readonly chrome=new MeshLambertMaterial({side:DoubleSide,emissive:0x24303f});
+  private readonly led=this.batch(new BoxGeometry(),72,this.lamps);
+  private readonly cylinders=this.batch(new CylinderGeometry(1,1,1,20),32);
+  private readonly sleeves=this.batch(new CylinderGeometry(1,1,1,20,1,true),12,this.chrome);
+  private readonly bowls=this.batch(new SphereGeometry(1,20,5,0,Math.PI*2,Math.PI/2,Math.PI/2),12,this.chrome);
   private readonly mist = new MeshBasicMaterial({
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
   });
-  private readonly puffs = this.batch(new PlaneGeometry(), 20, this.mist);
+  private readonly puffs = this.batch(new PlaneGeometry(), 72, this.mist);
   private readonly batches = [
     this.boxes,
-    this.rods,
+    this.rods, this.led,this.cylinders,this.sleeves,this.bowls,
     this.bodies,
     this.rings,
     this.horns,
@@ -270,20 +276,20 @@ export class JouvertBands {
           x + s * 0.049,
           y + 0.024,
           z + 0.11,
-          0.029,
-          0.015,
+          0.025,
           0.011,
+          0.008,
           devil ? 0xffdf71 : 0xffffdf,
         );
         this.shape(
           this.bodies,
           p,
-          x + s * 0.043,
+          x + s * 0.048,
           y + 0.023,
           z + 0.119,
           0.011,
-          0.014,
-          0.009,
+          0.013,
+          0.007,
           0x161325,
         );
       }
@@ -340,8 +346,8 @@ export class JouvertBands {
       }
     }
     this.shape(this.bodies, p, x, y - 0.01, z + 0.118, 0.022, 0.033, 0.035, skin);
-    this.shape(this.bodies, p, x, y - 0.068, z + 0.103, 0.052, 0.027, 0.013, 0x591930);
-    this.shape(this.bodies, p, x, y - 0.062, z + 0.114, 0.04, 0.011, 0.009, 0xffefe1);
+    this.shape(this.bodies, p, x, y - 0.068, z + 0.103, 0.047, 0.021, 0.013, 0x591930);
+    this.shape(this.bodies, p, x, y - 0.062, z + 0.114, 0.037, 0.009, 0.009, 0xffefe1);
   }
   private revellers(metres: number, time: number) {
     const st =
@@ -361,6 +367,8 @@ export class JouvertBands {
         wave = Math.sin(phase);
       const drum = id === 551,
         devil = d > 1280 && d < 1570 && id % 3 !== 0 && !drum;
+      // Keep both mobile ensembles and their turning wheels free of dancers.
+      if((side>0&&d>2678&&d<2701)||(side<0&&d>3667&&d<3691))continue;
       const lane = side * (2.04 + open * 1.02 + (k % 5) * 0.34 + 0.063 * wave);
       if (d >= metres && d < metres + 40)
         this.crowdClearance = Math.min(this.crowdClearance, Math.abs(lane));
@@ -401,14 +409,14 @@ export class JouvertBands {
             lean + 0.045 * (j - 2),
             chest - 0.085 + 0.075 * Math.sin(j + k),
             front + 0.132,
-            0.038,
-            0.069,
-            0.021,
+            0.035,
+            0.049,
+            0.016,
             j % 3 ? band : 0xfff2be,
             0.76 + j * 0.17,
           );
         }
-        this.shape(this.bodies, p, 0, 0.017, 0, 0.384, 0.011, 0.267, 0x302534);
+        this.shape(this.puffs,p,0,.02,0,1.37,.85,1,0x070417,0,0,-Math.PI/2);
       } else this.shape(this.bodies, p, lean, head, front, 0.131, 0.173, 0.133, skin);
       for (const s of [-1, 1]) {
         const step = Math.max(0, s * wave),
@@ -540,69 +548,165 @@ export class JouvertBands {
       if (i === 4) this.details['frederickHem'] = tip;
     }
   }
-  private truck(metres: number, time: number) {
-    const station = 2706 + 18 * Math.sin(time * 0.035);
-    if (Math.abs(metres - station) > 230) return;
-    const p = this.course.place(station, 2.62, this.scratch);
-    const box = (x: number, y: number, z: number, w: number, h: number, l: number, c: number) =>
-      this.shape(this.boxes, p, x, y, z, w, h, l, c);
-    box(0, 0.94, 0, 8.5, 0.44, 2.35, 0x515062);
-    box(3.16, 1.52, 0, 2, 1.23, 2.18, 0xbb774e);
-    box(3.1, 2.28, 0, 1.77, 0.72, 2.05, 0x524c62);
-    box(3.11, 2.7, 0, 2.05, 0.15, 2.23, 0xddae70);
-    for (const s of [-1, 1]) {
-      for (const x of [-3.0, -1.89, 3.15])
-        this.shape(this.rings, p, x, 0.57, s * 1.11, 0.43, 0.43, 1.15, 0x33303c);
-      box(-0.85, 2.53, s * 1.06, 5.85, 2.89, 0.19, 0x433d4a);
-      for (let j = 0; j < 4; j++)
-        for (let k = 0; k < 2; k++) {
-          const x = -3 + j * 1.41,
-            y = 1.92 + k * 1.14;
-          box(x, y, s * 1.16, 1.27, 1.05, 0.16, 0x69616b);
-          this.shape(this.bodies, p, x, y, s * 1.29, 0.47, 0.47, 0.06, 0x2a2733);
-          this.shape(this.rings, p, x, y, s * 1.33, 0.395, 0.395, 0.33, 0x86818c);
-          this.shape(this.bodies, p, x, y, s * 1.35, 0.17, 0.17, 0.045, 0x48434e);
-        }
-      for (const x of [-3.7, -1.2, 1.55]) box(x, 4.28, s * 0.99, 0.085, 0.72, 0.085, 0xbaabba);
-      box(-1.05, 4.58, s * 0.99, 5.4, 0.07, 0.07, 0xb8a9c3);
-      for (let j = 0; j < 8; j++)
-        box(-3.55 + j * 0.74, 4.03, s * 1.2, 0.26, 0.15, 0.12, j % 2 ? 0xda689e : 0x70bfca);
+  /** Six rear drivers and eight per side share the same basket and guard. */
+  private driver(p:CoursePlace,x:number,y:number,z:number,side:number,time:number) {
+    const angle=side===0?-Math.PI/2:side>0?0:Math.PI;
+    const dx=Math.sin(angle),dz=Math.cos(angle);
+    const excursion=.022*Math.sin(time*14.4);
+    this.shape(this.boxes,p,x,y,z,1.06,1.01,.164,0x282134,0,angle);
+    this.shape(this.rings,p,x+dx*.099,y,z+dz*.099,.386,.386,.36,0x524969,0,angle);
+    this.shape(this.bodies,p,x+dx*.106,y,z+dz*.106,.349,.349,.044,0x100c24,0,angle);
+    this.shape(this.bodies,p,x+dx*(.155+excursion),y,z+dz*(.155+excursion),.157,.157,.063,0x5b5672,0,angle);
+    this.shape(this.rings,p,x+dx*.152,y,z+dz*.152,.33,.33,.051,0xbfbbc0,0,angle);
+    for(let j=-1;j<=1;j++){
+      this.shape(this.boxes,p,x+.22*j*dz+dx*.23,y,z-.22*j*dx+dz*.23,.021,.911,.031,0x5c566a,.3,angle);
     }
-    box(-0.95, 3.95, 0, 5.9, 0.17, 2.43, 0x705472);
-    for (let j = 0; j < 4; j++) {
-      const yy = 1.88 + Math.floor(j / 2) * 1.08,
-        zz = ((j % 2) - 0.5) * 1.06;
-      this.shape(this.rings, p, -3.96, yy, zz, 0.44, 0.44, 0.32, 0xa69aa3, 0, Math.PI / 2);
-      this.shape(this.bodies, p, -3.94, yy, zz, 0.075, 0.4, 0.4, 0x393540);
-    }
-    this.speakerTruck = p.x;
   }
-  private steelband(metres: number, time: number) {
-    const d = 3688 + 5 * Math.sin(time * 0.072);
-    if (Math.abs(metres - d) > 180) return;
-    const p = this.course.place(d, -2.86, this.scratch);
-    for (let row = 0; row < 4; row++) {
-      const x = (row - 1.5) * 1.62;
-      for (const z of [-0.66, 0.66]) {
-        this.shape(this.rings, p, x - 0.51, 0.2, z, 0.15, 0.15, 0.25, 0x43424a);
-        this.shape(this.boxes, p, x, 0.43, z, 1.58, 0.09, 0.09, 0x9098a3);
-        this.shape(this.boxes, p, x - 0.54, 0.78, z, 0.075, 0.76, 0.075, 0xbcb8b8);
+
+  private truck(metres:number,time:number) {
+    this.details['socaHub']=null;
+    const travel=2.17*Math.sin(time*.109);
+    const station=2690.5+travel;
+    if(Math.abs(metres-station)>200)return;
+    const p=this.course.place(station,2.97,this.scratch);
+    this.shape(this.puffs,p,0,.063,0,15.26,4.88,1,0x0c0b15,0,0,-Math.PI/2);
+    const box=(x:number,y:number,z:number,w:number,h:number,l:number,c:number)=>this.shape(this.boxes,p,x,y,z,w,h,l,c);
+    const lit=(x:number,y:number,z:number,w:number,h:number,l:number,c:number)=>this.shape(this.led,p,x,y,z,w,h,l,c);
+    const steel=0xc8d1df,teal=0x0caca8,black=0x22192a,cab=0xffefc7;
+    box(0,.852,0,9.28,.392,2.34,black);
+    box(-1.18,1.183,0,6.96,.284,2.46,teal);
+    box(3.453,1.31,0,2.349,.74,2.31,cab);
+    box(3.51,2.15,0,2.181,1.017,2.28,0x26304a);
+    box(3.45,2.73,0,2.44,.182,2.41,cab);
+    box(2.44,2.16,0,.415,1.22,2.32,cab);
+    box(4.602,.81,0,.145,.245,2.379,steel);
+    for(let j=0;j<4;j++)box(4.62,1.057+.141*j,0,.086,.075,1.232,black);
+    for(const side of [-1,1]){
+      const z=side*1.143;
+      box(4.58,2.116,z,.11,1.19,.138,cab);
+      box(3.08,2.116,z,.086,1.19,.128,cab);
+      box(3.45,1.44,z,2.36,.17,.09,teal);
+      box(3.08,1.594,z,.23,.049,.108,black);
+      box(4.245,2.334,z*1.1,.09,.061,.39,steel);
+      box(4.245,2.186,z*1.24,.116,.33,.187,black);
+      lit(4.642,1.18,side*.93,.114,.22,.39,0xffefd1);
+      lit(4.648,2.748,side*.94,.13,.094,.248,0xff6b00);
+      for(const x of [-3.64,-2.38,3.819]){
+        this.shape(this.cylinders,p,x,.545,z,.541,.35,.541,black,0,0,Math.PI/2);
+        const hub=z+side*.177;
+        this.shape(this.rings,p,x,.545,hub,.402,.402,.292,0x3a3541);
+        this.shape(this.cylinders,p,x,.545,hub,.309,.048,.309,steel,0,0,Math.PI/2);
+        for(let j=0;j<6;j++){
+          const a=Math.PI*j/3-travel/.545;
+          const height=.545+.19*Math.sin(a);
+          this.shape(this.bodies,p,x+.19*Math.cos(a),height,hub+side*.036,.051,.051,.03,black);
+          if(x< -3&&side<0&&!j)this.details['socaHub']=height;
+        }
       }
-      for (const z of [-0.35, 0.37]) {
-        this.shape(this.pans, p, x, 1.08, z, 0.65, row === 3 ? 0.77 : 0.44, 0.65, 0x8e929c);
-        this.shape(this.pans, p, x, 1.32, z, 0.57, 0.023, 0.57, 0x515b72);
-        this.shape(this.rings, p, x, 1.34, z, 0.315, 0.315, 0.42, 0xd9d7d4, 0, 0, Math.PI / 2);
+      for(let col=0;col<5;col++){
+        const x=-3.779+col*1.123;
+        for(let j=0;j<2;j++)this.driver(p,x,1.908+1.048*j,side*1.088,side,time);
+        lit(x,3.607,side*1.149,.919,.099,.102,col%2?0xff4082:0x33ffff);
+        this.link(p,x-.52,3.718,side,x-.52,4.51,side,.034,steel);
+        this.link(p,x-.52,3.718,side,x+.52,4.51,side,.029,steel);
       }
-      this.shape(this.bodies, p, x, 1.13, 0.94, 0.22, 0.32, 0.16, 0xd6ad45);
-      this.shape(this.bodies, p, x, 1.56, 0.94, 0.13, 0.157, 0.12, 0x9e7059);
-      this.shape(this.bodies, p, x, 1.69, 0.94, 0.165, 0.072, 0.16, 0xeac155);
-      for (const s of [-1, 1]) {
-        this.shape(this.bodies, p, x + s * 0.12, 0.45, 0.94, 0.08, 0.4, 0.1, 0x535871);
-        const lift = 0.13 * Math.sin(time * 8.5 + s * 1.2 + row);
-        this.shape(this.bodies, p, x + s * 0.27, 1.24 + lift, 0.7, 0.081, 0.185, 0.12, 0xad7c5b);
-        this.shape(this.boxes, p, x + s * 0.27, 1.43 + lift, 0.47, 0.035, 0.036, 0.27, 0xcdad89);
-        this.shape(this.bodies, p, x + s * 0.27, 1.43 + lift, 0.32, 0.048, 0.046, 0.05, 0xeeeecc);
-        if (!row && s === 1) this.panMallet = 1.43 + lift;
+      for(const h of [3.83,4.16,4.502])box(-1.377,h,side,5.91,.055,.067,steel);
+      for(const x of [-4.378,-1.608,1.548]){
+        this.link(p,x,3.36,side*1.167,x,5.219,side*1.167,.045,teal);
+      }
+      for(let i=0;i<4;i++)lit(-4.63,.918+i*.121,.954*side,.079,.067,.314,i===3?0xff970a:0xf61c45);
+    }
+    box(-1.398,3.56,0,6.13,.146,2.413,black);
+    box(-1.398,5.219,0,6.16,.103,2.42,0x6a2e76);
+    for(let i=0;i<3;i++){
+      for(const s of [-1,1])this.driver(p,-4.419,1.884+i*1.052,s*.559,0,time);
+      box(-4.447,1.352+1.053*i,0,.347,.055,2.352,teal);
+    }
+    for(const h of [4.507,5.171])box(-4.409,h,0,.09,.086,2.487,steel);
+    for(let i=0;i<8;i++){
+      const z=(i-4)*.304;
+      this.link(p,-4.459,4.516,z,-4.459,5.148,z+.297,.027,steel);
+      lit(-4.564,4.825,z+.139,.12,.181,.19,i%2?0xff6682:0x71fffe);
+    }
+    box(-4.7,.546,0,.186,.138,2.374,steel);
+    for(const s of [-1,1])lit(-4.68,2.92,s*1.173,.048,3.23,.062,0xff9a21);
+    this.speakerTruck=p.x;
+  }
+  /** A mobile pan rack. The playing surface sinks towards the middle,
+   * while the lip and the outer ring of notes stay above the skirt. */
+  private steelband(metres:number,time:number) {
+    this.details['tenorStrike']=null;
+    const travel=1.941*Math.sin(time*.135);
+    const d=3680.42+travel;
+    if(Math.abs(metres-d)>180)return;
+    const p=this.course.place(d,-2.938,this.scratch);
+    this.shape(this.puffs,p,0,.042,0,12.35,3.73,1,0x0c0b15,0,0,-Math.PI/2);
+    const steel=0xcdedff,yellow=0xffc528,teal=0x05bdb1,ink=0x2c2744;
+    const box=(x:number,y:number,z:number,w:number,h:number,l:number,c:number)=>this.shape(this.boxes,p,x,y,z,w,h,l,c);
+    box(0,.384,0,6.983,.102,2.014,ink);
+    box(0,.5,0,6.981,.143,2.041,teal);
+    box(-3.478,1.021,0,.052,.068,2.07,teal);
+    for (const s of [-1,1]){
+      const z=s*.99;
+      for (const x of [-2.81,2.81]){
+        this.shape(this.cylinders,p,x,.247,z,.245,.154,.245,ink,0,0,Math.PI/2);
+        this.shape(this.rings,p,x,.247,z+s*.081,.175,.175,.26,steel);
+        this.shape(this.boxes,p,x,.247,z+s*.097,.33,.061,.026,teal,-travel/.247);
+      }
+      for (const x of [-3.419,-.09,3.419]){
+        this.link(p,x,.481,z,x,2.611,z,.038,teal);
+        this.link(p,x,2.55,z,x,2.944,0,.041,steel);
+      }
+      for(const h of [.72,1.081])box(0,h,z,6.901,.037,.045,steel);
+      for(let j=0;j<24;j++){
+        const x=(j-11.5)*.294;
+        const c=j%2?yellow:0xf23947;
+        this.shape(this.boxes,p,x,2.747,z*.573,.297,.065,1.235,c,0,0,s*.338);
+        this.shape(this.bodies,p,x,2.51,z*1.155,.148,.134,.043,c);
+      }
+      box(0,2.566,z*1.15,7.07,.114,.07,teal);
+    }
+    for(let row=0;row<5;row++){
+      const x=(row-2)*1.341;
+      const playerZ=-.39, drumZ=.177,rim=1.639;
+      const skim=row>2?.63:.248;
+      const skin=COATS[(3*row+1)%COATS.length]!;
+      const beat=time*8.4+row;
+      const lean=.044*Math.sin(beat*.5);
+      for(const z of [playerZ-.08,drumZ])box(x,1.21,z,.063,.082,.471,teal);
+      this.shape(this.bodies,p,x,1.432,playerZ,.195,.221,.159,ink);
+      this.shape(this.bodies,p,x+lean,1.719,playerZ,.219,.315,.15,yellow,-lean*.8);
+      this.shape(this.bodies,p,x+lean,1.973,playerZ,.091,.115,.094,skin);
+      this.face(p,x+lean,2.12,playerZ+.059,skin,teal,row+1,false);
+      for(const s of [-1,1]){
+        const panX=x+s*.315;
+        this.shape(this.sleeves,p,panX,rim-skim*.5,drumZ,.301,skim,.301,0x7284a1);
+        this.shape(this.bowls,p,panX,rim+.004,drumZ,.307,.138,.307,0x719ebc);
+        this.shape(this.rings,p,panX,rim,drumZ,.305,.305,.125,0xf5ffff,0,0,Math.PI/2);
+        this.shape(this.rings,p,panX,rim-skim,drumZ,.281,.281,.1,0xa5b4c3,0,0,Math.PI/2);
+        for(let j=0;j<18;j++){
+          const a=j*Math.PI/(j<12?6:3),r=j<12?.222:.112;
+          this.shape(this.bodies,p,panX+Math.cos(a)*r,rim-.136*Math.sqrt(1-(r/.306)**2),drumZ+Math.sin(a)*r,.053,.018,.046,j%3===0?0xd4edff:0xadd0ed,0,-a);
+        }
+        for(const z of [drumZ-.289,drumZ+.289]){
+          box(panX,1.079,z,.037,.586,.037,teal);
+          this.link(p,panX,1.655,z,panX,1.683,z+.048,.016,steel);
+        }
+        this.link(p,x+s*.098,1.352,playerZ,x+s*.138,.685,playerZ,.094,ink);
+        this.shape(this.bodies,p,x+s*.138,.635,playerZ+.063,.081,.072,.146,0xfde8d4);
+        const lift=.125*(1+Math.sin(beat+s*1.25));
+        const tip=rim-.056+lift;
+        const noteX=panX+s*(.041*Math.cos(beat*.5));
+        const handX=x+s*.246+lean,handY=1.669+lift*.52;
+        this.link(p,x+lean+s*.176,1.921,playerZ,x+s*.285,1.643,playerZ+.039,.079,yellow);
+        this.link(p,x+s*.285,1.643,playerZ+.039,handX,handY,-.207,.063,skin);
+        this.shape(this.bodies,p,handX,handY,-.207,.074,.074,.073,skin);
+        this.link(p,handX,handY,-.207,noteX,tip,-.041,.012,0xffddaa);
+        this.shape(this.bodies,p,noteX,tip,-.041,.026,.031,.026,0xff5258);
+        if(row===0){
+          if(s===1)this.panMallet=tip;
+          else this.details['tenorStrike']=tip;
+        }
       }
     }
   }
@@ -660,6 +764,13 @@ export class JouvertBands {
     }
   }
   aim(metres: number, camera: Vector3, ahead: CoursePlace) {
+    const gap=Math.min(Math.abs(metres-2680),Math.abs(metres-3670));
+    if(gap<60){
+      const at=this.course.place(metres,0,this.rider),t=this.course.place(metres+22,0,this.target);
+      const n=Math.min(1,(60-gap)/27);
+      roadView(camera,ahead,at,t.x,t.z,n*n*(3-2*n),.27,1.45+14*Math.tan(at.pitch),5.34);
+      return;
+    }
     if (Math.abs(metres - 4820) > 95) return;
     const q = this.course.place(metres, 0, this.rider),
       t = this.course.place(4875, -32, this.target);
@@ -671,6 +782,8 @@ export class JouvertBands {
       b.mesh.geometry.dispose();
       b.mesh.dispose();
     }
+    this.lamps.dispose();
+    this.chrome.dispose();
     this.coat.dispose();
     this.mist.dispose();
     this.dust.dispose();

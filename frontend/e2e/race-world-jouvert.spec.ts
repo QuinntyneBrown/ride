@@ -74,3 +74,11 @@ test(
     ['biscuit tin drummer', 1430, 'biscuitStick'],
   ]),
 );
+
+test(
+  'Music moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(jouvertCourseMap, [
+    ['truck hub', 2680, 'socaHub'],
+    ['second pan mallet', 3670, 'tenorStrike'],
+  ]),
+);
