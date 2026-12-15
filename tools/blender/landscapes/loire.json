@@ -1,8 +1,20 @@
 {
-  "light": "dawn",
-  "side": "both",
+  "light": "alpine",
+  "side": "right",
+  "widths": [
+    3.1,
+    3.8
+  ],
+  "skip": [
+    [0, 260],
+    [2050, 2310],
+    [3090, 4725],
+    [6440, 6772],
+    [8800, 9144],
+    [9680, 10465],
+    [11460, 11813]
+  ],
   "models": [
-    "neoclassic",
     "oak",
     "hydrangea"
   ]
