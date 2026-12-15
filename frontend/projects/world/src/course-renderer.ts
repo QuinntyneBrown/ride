@@ -937,6 +937,7 @@ export class CourseRenderer implements WorldRenderer {
     backend: '' as string,
     chaseDistance: 0,
     tyreAboveRoute: 0,
+    riderOffset: 0,
     shadowAboveRoute: 0,
     shadowFigures: 0,
     shadowReach: 0,
@@ -3944,7 +3945,7 @@ export class CourseRenderer implements WorldRenderer {
     this.muertosParade?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.mulhollandOverlook?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.huyClimb?.update(metres, frame.reducedMotion ? 0 : frame.time);
-    this.silveradoTrail?.update(metres, frame.reducedMotion ? 0 : frame.time);
+    this.silveradoTrail?.update(metres, frame.reducedMotion ? 0 : frame.time, frame.reducedMotion);
     this.northShoreSurf?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.londonCarnival?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.buenosAiresTraffic?.update(metres, frame.reducedMotion ? 0 : frame.time);
@@ -5211,6 +5212,7 @@ export class CourseRenderer implements WorldRenderer {
   }
 
   private get riderLane(): number {
+    if (this.silveradoTrail) return this.silveradoTrail.lane;
     return this.lasseterRoadTrain
       ? -1.45
       : this.sevenMileChannel
@@ -5406,10 +5408,10 @@ export class CourseRenderer implements WorldRenderer {
               3.3 * lagoon,
             this.there,
           );
-    if (this.rivieraRace || this.downs) {
-      // The Poggio hairpins shorten the chord. On Seven Sisters the road
-      // winds across the downs, stretching it beyond the station interval.
-      const rider = course.place(metres, 0, this.here);
+    if (this.rivieraRace || this.downs || (this.silveradoTrail && reducedMotion)) {
+      // Hairpins, winding grades and Napa's offset bike lane all change
+      // the horizontal chord relative to the station interval.
+      const rider = course.place(metres, this.silveradoTrail?.lane ?? 0, this.here);
       const eye = this.camera.position;
       const dx = eye.x - rider.x;
       const dz = eye.z - rider.z;
@@ -5953,6 +5955,11 @@ export class CourseRenderer implements WorldRenderer {
     if (this.you) {
       const centre = this.course!.place(drawn.metres, this.riderLane, this.here);
       drawn.tyreAboveRoute = this.you.group.position.y - centre.y;
+      // Signed distance of the rendered bike from the road's centre.
+      const axis = this.course!.place(drawn.metres, 0, this.here);
+      drawn.riderOffset =
+        (this.you.group.position.x - axis.x) * Math.cos(axis.heading) -
+        (this.you.group.position.z - axis.z) * Math.sin(axis.heading);
       drawn.chaseDistance = Math.hypot(
         this.camera.position.x - this.you.group.position.x,
         this.camera.position.z - this.you.group.position.z,

@@ -1,9 +1,13 @@
 {
   "light": "harvest",
   "side": "both",
-  "models": [
-    "vines",
-    "oak",
-    "poppies"
+  "models": ["vines", "oak", "poppies"],
+  "skip": [
+    [0, 185],
+    [1350, 1590],
+    [3040, 3230],
+    [4550, 4760],
+    [6060, 6370],
+    [7750, 7980]
   ]
 }
