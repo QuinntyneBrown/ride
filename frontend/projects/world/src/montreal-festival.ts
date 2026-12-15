@@ -24,8 +24,8 @@ const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const stops = [
   [80, 39, 0.13, 1.14, 5.04],
   [1760, -43, 1.27, 1.12, 6.2],
-  [3310, -28, 0.5, 1.64, 5.88],
-  [4890, 0, 0.1, 1.62, 5.91],
+  [3310, -46, 1.28, 2.62, 6.98],
+  [4890, -3, 0.44, 2.72, 6.35],
   [6770, 25, 0.37, 1.48, 5.77],
   [9120, 57, 0.36, 1.68, 5.99],
 ] as const;
@@ -337,9 +337,150 @@ function playStage(group: Players, audience: Players, time: number, pose: Beat) 
   pose.crowdBeat = cheer;
 }
 
+// Historic fountain programme, compressed to two fans and a central spray.
+function nozzles() {
+  const result = [];
+  for (let side = -1; side <= 1; side += 2) {
+    let local = 0;
+    for (const [row, n] of [10, 11, 12, 13, 13, 14, 14, 14, 12].entries()) {
+      for (let j = 0; j < n; j++) {
+        result.push({
+          x: (j - (n - 1) / 2) * 1.024,
+          z: side * (3.18 + 1.36 * row),
+          white: local % 3 === 0,
+          boost: false,
+        });
+        local++;
+      }
+    }
+  }
+  result.push({ x: 0, z: 0, white: true, boost: true });
+  for (let i = 0; i < 8; i++) {
+    const t = (i * Math.PI) / 4;
+    result.push({ x: 1.96 * Math.cos(t), z: 1.96 * Math.sin(t), white: true, boost: true });
+  }
+  return result;
+}
+
+class Fountain {
+  readonly root = new Group();
+  private readonly outlets = nozzles();
+  private readonly columns = new InstancedMesh(
+    new CylinderGeometry(0.86, 0.63, 1, 7, 1, true),
+    new MeshBasicMaterial({ transparent: true, opacity: 0.82 }),
+    this.outlets.length,
+  );
+  private readonly spray = new InstancedMesh(
+    new SphereGeometry(1, 6, 4),
+    new MeshBasicMaterial(),
+    this.outlets.length * 3,
+  );
+  private readonly rings = new InstancedMesh(
+    new CylinderGeometry(1, 1, 1, 10),
+    new MeshBasicMaterial({ transparent: true, opacity: 0.56 }),
+    this.outlets.length,
+  );
+  private readonly transform = new Matrix4();
+  constructor() {
+    this.root.add(this.columns, this.spray, this.rings);
+    for (const batch of [this.columns, this.spray, this.rings]) batch.frustumCulled = false;
+    for (const [i, n] of this.outlets.entries()) {
+      this.columns.setColorAt(i, new Color(n.white ? 0xaddcf6 : 0xfa3259));
+      this.rings.setColorAt(i, new Color(n.white ? 0x92bdd5 : 0xff2752));
+      for (let j = 0; j < 3; j++)
+        this.spray.setColorAt(3 * i + j, new Color(n.white ? 0xffffff : 0xffcede));
+    }
+  }
+  update(time: number, pose: { jetHeight: number | null; blastHeight: number | null }) {
+    for (let i = 0; i < this.outlets.length; i++) {
+      const n = this.outlets[i]!;
+      const phase = time * 1.946 + n.z * 0.244 + n.x * 0.518;
+      const wave = 0.5 + 0.5 * Math.sin(phase);
+      const centre = n.x === 0 && n.z === 0;
+      const minimum = n.boost ? 1.45 : 0.17;
+      const range = n.boost ? (centre ? 8.55 : 5.29) : 2.83;
+      const r = n.boost ? 0.208 : 0.073;
+      const h = minimum + wave * range;
+      this.columns.setMatrixAt(i, this.transform.makeScale(r, h, r).setPosition(n.x, h * 0.5, n.z));
+      const pool = r * (2.3 + 1.16 * wave);
+      this.rings.setMatrixAt(
+        i,
+        this.transform.makeScale(pool, 0.012, pool).setPosition(n.x, 0.007, n.z),
+      );
+      // A drop starts at the height of the crest at release. Once it breaks
+      // away it falls freely even if the column rises underneath it.
+      const flight = n.boost ? 1.438 : 0.785;
+      for (let j = 0; j < 3; j++) {
+        const age = (time / flight + i * 0.183 + j / 3) % 1;
+        const seconds = age * flight;
+        const crest = minimum + range * (0.5 + 0.5 * Math.sin(phase - seconds * 1.946));
+        const height = crest - 4.905 * seconds * seconds;
+        const dx = Math.cos(j * 2.09 + i) * age;
+        const dz = Math.sin(j * 2.09 + i) * age;
+        const size = r * (1.09 - age * 0.59) * (height > 0 ? 1 : 0.37);
+        this.spray.setMatrixAt(
+          3 * i + j,
+          this.transform
+            .makeScale(size, 1.56 * size, size)
+            .setPosition(n.x + dx * r * 3.4, Math.max(height, 0.018), n.z + dz * r * 3.4),
+        );
+      }
+      if (i === 0) pose.jetHeight = h;
+      if (centre) pose.blastHeight = h;
+    }
+    this.columns.instanceMatrix.needsUpdate = true;
+    this.spray.instanceMatrix.needsUpdate = true;
+    this.rings.instanceMatrix.needsUpdate = true;
+  }
+  dispose() {
+    for (const batch of [this.columns, this.spray, this.rings]) {
+      batch.geometry.dispose();
+      batch.material.dispose();
+      batch.dispose();
+    }
+  }
+}
+
+class Strand {
+  readonly root = new Group();
+  private readonly silk = new InstancedMesh(
+    new CylinderGeometry(0.01, 0.01, 1, 4),
+    new MeshLambertMaterial({ color: 0x38304e }),
+    18,
+  );
+  private readonly beads = new InstancedMesh(
+    new SphereGeometry(1, 10, 6),
+    new MeshLambertMaterial({ emissive: 0x8b345d }),
+    19,
+  );
+  constructor() {
+    const matrix = new Matrix4();
+    const shades = [0xe13f8f, 0xff93c8, 0xfb74b3];
+    for (let i = -9; i <= 9; i++) {
+      const x = 1.18 * i,
+        h = 1.77 * (i / 9) ** 2,
+        r = [0.25, 0.17, 0.219][(i + 9) % 3]!;
+      this.beads.setMatrixAt(i + 9, matrix.makeScale(r, r, r).setPosition(x, h - r, 0));
+      this.beads.setColorAt(i + 9, new Color(shades[(i + 9) % 3]!));
+      if (i === 9) break;
+      const dy = 1.77 * ((i + 1) / 9) ** 2 - h;
+      matrix.makeRotationZ(-Math.atan2(1.18, dy)).scale(new Vector3(1, Math.hypot(1.18, dy), 1));
+      this.silk.setMatrixAt(i + 9, matrix.setPosition(x + 0.59, h + 0.5 * dy, 0));
+    }
+    this.root.add(this.silk, this.beads);
+  }
+  dispose() {
+    for (const part of [this.silk, this.beads]) {
+      part.geometry.dispose();
+      part.material.dispose();
+      part.dispose();
+    }
+  }
+}
+
 export class MontrealFestival {
   readonly root = new Group();
-  private p = point();
+  private readonly p = point();
   private readonly duo = streetPlayers();
   private readonly band = stagePlayers();
   private readonly audience = new Players();
@@ -360,9 +501,8 @@ export class MontrealFestival {
     SummerTrees: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.44 }),
     FestivalAsphalt: new MeshBasicNodeMaterial({ side: DoubleSide }),
   };
-  private readonly jetShape = new CylinderGeometry(0.06, 0.13, 1, 8);
-  private readonly water = new MeshLambertMaterial({ color: 0xbbd7e3, emissive: 0x4d7687 });
-  private readonly jets = new InstancedMesh(this.jetShape, this.water, 30);
+  private readonly fountain = new Fountain();
+  private readonly strand = new Strand();
   private readonly transform = new Matrix4();
   private readonly shown = {
     slideStroke: null as number | null,
@@ -370,6 +510,8 @@ export class MontrealFestival {
     bandBeat: null as number | null,
     crowdBeat: null as number | null,
     jetHeight: null as number | null,
+    blastHeight: null as number | null,
+    strandAngle: null as number | null,
   };
   static async load(course: Course) {
     const result = await Promise.allSettled(
@@ -424,11 +566,14 @@ export class MontrealFestival {
     this.materials.FestivalAsphalt.colorNode = vertexColor()
       .rgb.mul(grain)
       .mul(vec3(1, this.late.mul(-0.08).add(1), this.late.mul(0.09).add(1)));
-    const p = course.place(3341, 12.5, this.p);
-    this.jets.position.set(p.x, p.y + 0.1, p.z);
-    this.jets.rotation.y = p.heading;
-    this.jets.frustumCulled = false;
-    this.root.add(this.jets);
+    const court = course.place(3326, 18.4, this.p);
+    this.fountain.root.position.set(court.x, court.y + 0.163, court.z);
+    this.fountain.root.rotation.y = court.heading;
+    const cable = course.place(4896, 0, this.p);
+    this.strand.root.position.set(cable.x, cable.y + 5.46, cable.z);
+    this.strand.root.rotation.order = 'YXZ';
+    this.strand.root.rotation.y = cable.heading;
+    this.root.add(this.fountain.root, this.strand.root);
   }
   update(metres: number, time: number) {
     this.late.value = metres / 9695;
@@ -466,18 +611,23 @@ export class MontrealFestival {
         this.washes.instanceMatrix.needsUpdate = true;
       }
     }
-    this.jets.visible = Math.abs(metres - 3341) < 210;
-    this.shown.jetHeight = null;
-    if (this.jets.visible) {
-      for (let i = 0; i < 30; i++) {
-        const h = 0.31 + 1.62 * (0.5 + 0.5 * Math.sin(time * 1.65 + i * 0.57));
-        this.transform
-          .makeScale(1, h, 1)
-          .setPosition((i % 5) * 1.62, h / 2, (Math.floor(i / 5) - 2.5) * 2.05);
-        this.jets.setMatrixAt(i, this.transform);
-        if (i === 0) this.shown.jetHeight = h;
-      }
-      this.jets.instanceMatrix.needsUpdate = true;
+    this.fountain.root.visible = Math.abs(metres - 3326) < 210;
+    this.shown.jetHeight = this.shown.blastHeight = null;
+    if (this.fountain.root.visible) this.fountain.update(time, this.shown);
+    // Rotate about the line through both ends. Moving the sagging centre
+    // lets the cable swing without ever pulling a support off the poles.
+    const cable = this.strand.root;
+    cable.visible = Math.abs(metres - 4896) < 140;
+    this.shown.strandAngle = null;
+    if (cable.visible) {
+      const angle = 0.18 * Math.sin(time * 1.684);
+      cable.rotation.x = angle;
+      cable.position.y = this.course.place(4896, 0, this.p).y + 7.23 - 1.77 * Math.cos(angle);
+      const pivot = this.p,
+        forward = 1.77 * Math.sin(angle);
+      cable.position.x = pivot.x - forward * Math.sin(pivot.heading);
+      cable.position.z = pivot.z - forward * Math.cos(pivot.heading);
+      this.shown.strandAngle = angle;
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
@@ -515,13 +665,8 @@ export class MontrealFestival {
     this.washes.material.dispose();
     this.washes.dispose();
 
-    for (const item of [
-      this.jetShape,
-      this.water,
-      this.jets,
-      ...Object.values(this.materials),
-      ...this.images,
-    ])
-      item.dispose();
+    this.fountain.dispose();
+    this.strand.dispose();
+    for (const item of [...Object.values(this.materials), ...this.images]) item.dispose();
   }
 }

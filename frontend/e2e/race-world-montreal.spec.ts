@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(montrealCourseMap, [
+    ['fountain centre jet', 3310, 'blastHeight'],
+    ['Village pendant strand', 4890, 'strandAngle'],
     ['street trombone slide', 80, 'slideStroke'],
     ['drummer’s stick', 1760, 'stickLift'],
     ['Place des Festivals band', 1760, 'bandBeat'],

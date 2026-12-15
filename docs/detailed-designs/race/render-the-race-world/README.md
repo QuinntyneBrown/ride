@@ -1736,14 +1736,16 @@ Preserve the festival look praised in #909 and recorded in iteration 001. The cl
 | --- | --- | --- |
 | Rue Sainte-Catherine, 0.08 km | Real 01, 08 and 13. Games 01 and 03. | A street brass duo plays beside the terrace. The trombonist reaches along the slide under warm festoons and saxophone banners. Stone cornices and stepped glass towers break up the evening skyline. |
 | Place des Festivals main stage, 1.76 km | Real 03–07 and 10. Games 02–03. | Tall colour screens and curved speaker arrays frame the players on a raised stage. Drumsticks alternate in the violet light while fans move along the front rail. |
-| Place des Arts and fountain court, 3.31 km | Real 01, 04, 09 and 15. Games 02 and 04. | Fountain jets rise from the plaza paving. The sloping theatre roof, tall bent white light masts and red lighting dots identify the Quartier des spectacles. |
-| Village pink-ball canopy, 4.89 km | Real 02, 08 and 13. Games 03–04. | Pink strands sag across the narrow street. Shop awnings, warm windows and a bike-share dock give the overhead canopy scale. |
+| Place des Arts and fountain court, 3.31 km | Real 01, 04, 09 and 15. Games 02 and 04. | Rows of red and white jets lead to a burst of nine taller sprays. Bent white light masts and pale steps frame a curved theatre colonnade above the dark plaza. |
+| Village pink-ball canopy, 4.89 km | Real 02, 08 and 13. Games 03–04. | Rose and berry beads sag over awnings and docked bicycles. Near the rainbow fins of Beaudry station a breeze moves one strand against the older façades. |
 | Food kiosks and summer terrasses, 6.77 km | Real 05–06, 11–12 and 14. Games 02–03. | Festivalgoers move between illuminated food stands, café terraces and a blue Métro entrance. A second set plays beyond the crowd. |
 | Mount Royal cross street, 9.12 km | Real 01, 04, 08, 12 and 15. Games 01 and 05. | A cross street opens onto wooded Mount Royal and its cross. Glass towers frame the hill as dusk deepens and the festival lights brighten. |
 
 Use the class’s four-degree bends over 300 m, broad plaza openings and restrained gradients. Separate the fixed Mount Royal silhouette from near shop façades, stage steelwork and overhead strings. Animate band gestures, crowd poses and fountain jets on the ride clock. Batch rows of spectators and pink balls, cull street sections and release textures and instances when the rider leaves. Compare the opening and main-stage sections to Caribana’s tablet measurements. Street geometry and light are based on the credited material in docs/worlds/montreal/SOURCES.md.
 
 **Street and stage.** Keep the route and rider lane fixed. Aim from the rider’s heading and ease the turn in and out with distance so the camera never chases a landmark behind the bike. Carry the street’s lit fabric across sections, with pairs of red dots at entrances. Put observers behind the curb in small groups. On the apron, separate the drums from the standing players and keep the musicians in front of the lit backline. The slide hand follows its brace, the snare sticks alternate and spectators sway. Use the existing ride clock and a fixed pose under reduced motion. Inspect the first street and final hill in both catalogue crops.
+
+**Fountain and Village.** This is a summer montage across different periods. Stage and fountains appear in separate views, as the court normally switches uses. Compress the fountain into two nine-row fans of 113 outlets and a central group of nine white jets. Draw the 150 red, 76 white and nine larger sprays in batches. The Village passage takes its palette from the historic pink installation, leaving gaps to see brick cornices and a sheltered station entrance. Use a small angular motion about the cable for the foreground strand.
 
 ## Mont Royal (#2169)
 
