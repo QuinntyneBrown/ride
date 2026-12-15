@@ -29,10 +29,13 @@ const source = [
   [2610, 7.7],
   [2645, 11.5],
   [2683, 8.2],
-  [5890, -348],
-  [6360, -373],
-  [6940, -336],
+  [5860, -222],
+  [6380, -274],
+  [7090, -237],
+  [7470, -209],
 ] as const;
+// Blender places the floor, shoreline and older islands around this one level.
+const lakeLevel = 974;
 const pose = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 export class KilaueaVents {
@@ -44,7 +47,7 @@ export class KilaueaVents {
   private readonly lake = new Mesh(this.surface, this.lakeMaterial);
   private readonly joint = new Object3D();
   private readonly point = pose();
-  private readonly lookout = pose();
+
   private readonly vapour = canvasTexture(128, 128, (g) => {
     let seed = 208;
     const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -90,7 +93,11 @@ export class KilaueaVents {
     side: DoubleSide,
     fog: false,
   });
-  private readonly glowBank = new InstancedMesh(new PlaneGeometry(1, 1), this.glowMaterial, 3);
+  private readonly glowBank = new InstancedMesh(
+    new PlaneGeometry(1, 1),
+    this.glowMaterial,
+    source.length - 6,
+  );
   private readonly drawn = {
     ventRise: null as number | null,
     sulphurDrift: null as number | null,
@@ -107,45 +114,27 @@ export class KilaueaVents {
   ) {
     map.colorSpace = SRGBColorSpace;
     map.wrapS = map.wrapT = RepeatWrapping;
-    this.lakeMaterial.colorNode = texture(map, positionWorld.xz.mul(0.013))
-      .rgb.mul(this.fade)
-      .add(color(0x36100a));
+    const crust = texture(map, positionWorld.xz.mul(0.007));
+    this.lakeMaterial.colorNode = crust.rgb
+      .mul(color(0xd16954))
+      .mul(this.fade)
+      .add(color(0x300b05));
     const points: number[] = [],
       indices: number[] = [];
-    for (let i = 0; i <= 66; i++) {
-      const d = 5600 + i * 25,
-        width = 78 * Math.pow(Math.sin((Math.PI * i) / 66), 0.52) + 2;
-      const centre = 365 + 15 * Math.sin(d / 177);
+    // Cut a horizontal lake through the benches. Use the fixed transverse axis
+    // of the basin so that tight bends cannot fold the distant shore back on itself.
+    for (let i = 0; i <= 134; i++) {
+      const f = i / 134;
+      const p = course.place(5510 + 2278 * f, 0, this.point);
+      const width = 151 * Math.sin(Math.PI * f) ** 0.44;
+      const centre = 266 + 15 * Math.sin(f * 17);
       for (const side of [-1, 1]) {
-        const p = course.place(
-          d,
-          -centre + side * width * (1 + 0.09 * Math.sin(d / 42 + side)),
-          this.point,
-        );
-        points.push(p.x, p.y - 143 + 1.4 * Math.sin(d / 145), p.z);
+        const bank = centre + side * width * (1 + 0.08 * Math.sin(i * 0.81 + side));
+        points.push(p.x, lakeLevel, p.z - bank);
       }
       if (i) {
         const n = i * 2;
         indices.push(n - 2, n - 1, n, n - 1, n + 1, n);
-      }
-    }
-    // Incandescent tongues reach over the nearest terrace below each overlook.
-    for (const at of [5707, 7210]) {
-      const start = points.length / 3;
-      for (let i = 0; i < 31; i++) {
-        const t = i / 30;
-        const d = at - 74 + 148 * t;
-        const width = 17 * Math.sin(t * Math.PI) ** 0.58 + 0.1;
-        for (const side of [-1, 1]) {
-          const off = 60 + width * side + 2 * Math.sin(t * 14);
-          const p = course.place(d, -off, this.point);
-          const depth = off < 72 ? -34 - ((off - 42) * 4) / 30 : -38 - ((off - 72) * 27) / 17;
-          points.push(p.x, p.y + depth + 2.3, p.z);
-        }
-        if (i) {
-          const n = start + i * 2;
-          indices.push(n - 2, n - 1, n, n - 1, n + 1, n);
-        }
       }
     }
     this.surface.setAttribute('position', new Float32BufferAttribute(points, 3));
@@ -156,7 +145,7 @@ export class KilaueaVents {
   }
   update(metres: number, time: number, camera: PerspectiveCamera) {
     const glow = 1.27 + 0.21 * Math.sin(time * 0.81) + 0.09 * Math.sin(time * 2.33);
-    this.fade.value = glow * 1.85;
+    this.fade.value = glow * 2.05;
     this.glowBank.count = 0;
     this.lake.visible = metres > 4800;
     this.drawn.lakeGlow = this.lake.visible ? glow : null;
@@ -165,9 +154,13 @@ export class KilaueaVents {
     source.forEach(([d, lane], vent) => {
       const far = vent >= 6;
       if ((far && metres < 4800) || (!far && Math.abs(d - metres) > 245)) return;
-      const p = this.course.place(d, lane, this.point);
+      const p = this.course.place(d, far ? 0 : lane, this.point);
       if (far) {
-        this.joint.position.set(p.x + 21, p.y - 62, p.z + 4);
+        p.y = lakeLevel;
+        p.z += lane;
+      }
+      if (far) {
+        this.joint.position.set(p.x + 21, p.y + 47, p.z + 4);
         this.joint.quaternion.copy(camera.quaternion);
         this.joint.scale.set(330, 114, 1);
         this.joint.updateMatrix();
@@ -183,7 +176,7 @@ export class KilaueaVents {
         const w = (far ? 22 : 1.4) + (far ? 67 : 5.6) * phase;
         this.joint.position.set(
           p.x + wind + spread * Math.cos(angle),
-          p.y + (far ? -143 : 0.12) + rise,
+          p.y + (far ? 0 : -0.04) + rise,
           p.z + spread * Math.sin(angle),
         );
         this.joint.quaternion.copy(camera.quaternion);
@@ -203,37 +196,37 @@ export class KilaueaVents {
     if (this.plumes.instanceColor) this.plumes.instanceColor.needsUpdate = true;
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const station =
-      metres > 6800
+    // A moving bearing keeps the rider in rear three-quarter view. Even when
+    // the camera lifts above the lip, its horizontal path stays over the road.
+    const crater = metres >= 5000;
+    const station = crater
+      ? metres > 6500
         ? 7240
-        : metres > 5000
-          ? 5680
-          : metres > 3250
-            ? 3940
-            : metres > 2000
-              ? 2620
-              : 1540;
-    const crater = station >= 5680;
-    const fade = 1 - Math.abs(metres - station) / (crater ? 200 : 86);
-    if (fade <= 0) return;
+        : 5680
+      : metres > 3300
+        ? 3940
+        : metres > 2000
+          ? 2620
+          : 1540;
+    const radius = crater ? 255 : 98;
+    const fade = Math.max(0, 1 - Math.abs(metres - station) / radius);
+    if (!fade) return;
     const p = this.course.place(metres, 0, this.point);
-    const t = this.course.place(
-      crater ? (station === 5680 ? 5788 : 7210) : station + (station === 3940 ? 28 : 18),
-      crater ? -82 : station === 3940 ? 11 : 10,
-      this.lookout,
-    );
-    const share = Math.min(1, 1.55 * fade);
+    const side = crater ? -0.47 : station === 3940 ? 0.205 : 0.25;
+    const x = Math.sin(p.heading),
+      z = Math.cos(p.heading);
+    const t = Math.min(1, 1.36 * fade);
+    const grade = Math.tan(p.pitch);
     roadView(
       camera,
       ahead,
       p,
-      t.x,
-      t.z,
-      share,
-      crater ? 3.7 : 0,
-      station === 5680 ? 0.6 : crater ? -0.85 : 0,
-      crater ? 8.5 : 5.55,
-      crater ? 'panorama' : 'forward',
+      p.x - x + side * z,
+      p.z - z - side * x,
+      t * t * (3 - 2 * t),
+      (crater ? 3.55 : 0.32) - 5 * grade,
+      (crater ? -2.55 : -0.23) + 14 * grade,
+      crater ? 6.85 : 5.24,
     );
   }
   report(camera: PerspectiveCamera) {

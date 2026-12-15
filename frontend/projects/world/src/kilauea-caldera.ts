@@ -23,11 +23,19 @@ export class KilaueaCaldera {
   private readonly trees = new MeshBasicMaterial({
     side: DoubleSide,
     alphaTest: 0.43,
-    color: 0xb3a9be,
+    color: 0xb5c5bb,
   });
   private readonly basalt = new MeshBasicNodeMaterial({ side: DoubleSide });
-  private readonly cliffs = new MeshBasicMaterial({ side: DoubleSide, vertexColors: true });
-  private readonly walls = new MeshBasicMaterial({ side: DoubleSide, fog: false, color: 0xbbadb9 });
+  private readonly cliffs = new MeshBasicMaterial({
+    side: DoubleSide,
+    vertexColors: true,
+    fog: false,
+  });
+  private readonly walls = new MeshBasicMaterial({
+    side: DoubleSide,
+    fog: false,
+    vertexColors: true,
+  });
   readonly materials = {
     OhiaForest: this.trees,
     KilaueaBasalt: this.basalt,
