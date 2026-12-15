@@ -2,7 +2,16 @@
 import { readFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { DoubleSide, Mesh, Raycaster, Texture, TextureLoader, Vector3 } from 'three/webgpu';
+import {
+  DoubleSide,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  Raycaster,
+  Texture,
+  TextureLoader,
+  Vector3,
+} from 'three/webgpu';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { Course } from './course';
 import { ChicagoLakefront } from './chicago-lakefront';
@@ -172,4 +181,62 @@ it('returns to the lane without a snap as each landmark passes the rider', () =>
       }
       expect.soft((maxTurn * 180) / Math.PI).toBeLessThan(0.72);
     }
+  }));
+
+it('keeps all 42 gondolas upright through a quarter turn and a rewind', () =>
+  ride((shore) => {
+    const sample = (seconds: number) => {
+      shore.update(9940, seconds);
+      shore.root.updateMatrixWorld();
+      const chairs = shore.root.getObjectByName('Centennial Wheel cabins');
+      if (!(chairs instanceof InstancedMesh)) throw new Error('Missing passenger cabins');
+      expect(chairs.count).toBe(42);
+      const locations: Vector3[] = [];
+      for (let i = 0; i < chairs.count; i++) {
+        const frame = new Matrix4();
+        chairs.getMatrixAt(i, frame);
+        frame.premultiply(chairs.matrixWorld);
+        expect(new Vector3(0, 1, 0).transformDirection(frame).y).toBeCloseTo(1, 5);
+        locations.push(new Vector3().setFromMatrixPosition(frame));
+      }
+      return locations;
+    };
+    const start = sample(0),
+      quarter = sample(60);
+    const hub = start[0]!.clone().lerp(start[21]!, 0.5);
+    expect(hub.x).toBeCloseTo(10436);
+    expect(hub.z).toBeCloseTo(-461);
+    expect(new Set(start.map((p) => p.toArray().join(','))).size).toBe(42);
+    for (let i = 0; i < 42; i++) {
+      const a = start[i]!.clone().sub(hub),
+        b = quarter[i]!.clone().sub(hub);
+      expect(a.length()).toBeCloseTo(26, 3);
+      expect(b.length()).toBeCloseTo(26, 3);
+      expect(a.angleTo(b)).toBeCloseTo(Math.PI / 2, 4);
+    }
+    expect(sample(0)).toEqual(start);
+  }));
+
+it('clears the volleyball net going both ways and lands in reach of the receiving team', () =>
+  ride((shore) => {
+    const at = course.place(3550, -16.3);
+    const centre = new Vector3().copy(at);
+    const forward = new Vector3(-Math.sin(at.heading), 0, -Math.cos(at.heading));
+    let last = 0,
+      crossings = 0;
+    for (let j = 0; j <= 208; j++) {
+      shore.update(3540, j / 30);
+      const ball = shore.root.getObjectByName('Beach volleyball');
+      if (!ball?.visible) throw new Error('No active rally at North Avenue');
+      const along = ball.getWorldPosition(new Vector3()).sub(centre).dot(forward);
+      const height = ball.position.y - centre.y + 0.055;
+      if (last * along < 0) {
+        expect(height - 0.107).toBeGreaterThan(2.43);
+        crossings++;
+      }
+      if (Math.abs(along) > 5.6) expect(height).toBeLessThan(1.5);
+      expect(Math.abs(along)).toBeLessThan(8);
+      last = along;
+    }
+    expect(crossings).toBe(2);
   }));
