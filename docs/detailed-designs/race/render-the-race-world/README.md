@@ -1653,6 +1653,10 @@ The original 60 Minutes of Brutal Power intervals set the distance of each stage
 
 Keep the observatories at fixed ridge positions like Caribana’s CN Tower. Use stepped volcanic material bands, baked underside shade and a layered cloud horizon. Separate moving enclosures from their fixed telescope buildings. The vehicle, enclosure and cloud drift use race time, and their geometry and materials belong to the course renderer. The photographic and game credits are in docs/worlds/maunakea/SOURCES.md. The issue-title search returned #2162.
 
+Use the [photographic study and six views](../../../worlds/maunakea/scenery/README.md) for roadside scale and framing. Separate the access crossing from the gravel turnoff. Build the visitor apron beside the rising grade and put a standing ranger on its lip, clear of both lanes. Layer the gravel cut in the direction of travel. Mark the upper road with reflectors and cable posts. Distinguish Subaru’s upright shutters, the white Keck pair, the low row of dishes, CFHT and the rotating Gemini shell by profile. Group the observatories around the two upper bends for the ride.
+
+Draw moving details on the same clock as the cloud bank. Pivot each wing at the shoulder, each loader arm at the chassis and each cup around a common vertical shaft. Close the shutters over the aperture independently of the building. Keep the camera aimed along the grade, bringing each landmark into view before the rider reaches it. Hold the normal rear chase and all poses in reduced motion.
+
 ## La Mercè, Barcelona (#2163)
 
 The legacy renderer already supplies a violet dusk and a rideable street. The catalogue lacks a native La Mercè race. Restore the original class intervals through the maps API, use the same physical course distance in the HUD and renderer, and lazy-load the native mesh and festival materials on race entry. Preserve the warm violet sky over the stone avenue.

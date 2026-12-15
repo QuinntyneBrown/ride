@@ -15,6 +15,7 @@ import {
   gardenaCourseMap,
   graniteCourseMap,
   kwaremontCourseMap,
+  maunakeaCourseMap,
   nottingHillCourseMap,
   pamplonaCourseMap,
   pikeplaceCourseMap,
@@ -201,6 +202,17 @@ for (const [map, samples] of [
     [
       [80, 90],
       [14120, 90],
+    ],
+  ],
+  [
+    maunakeaCourseMap,
+    [
+      [80, 0],
+      [4420, 0],
+      [8980, 0],
+      [14740, 0],
+      [21960, 0],
+      [25240, 0],
     ],
   ],
   [
