@@ -1,7 +1,7 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
+import { OceanDriveNightlife } from './ocean-drive-nightlife';
 import {
   cos,
-  mix,
   positionWorld,
   sin,
   smoothstep,
@@ -29,13 +29,15 @@ import {
 import type { Course, CoursePlace } from './course';
 import { OceanDriveConvertible } from './ocean-drive-convertible';
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Station, yaw relative to the rider (+left), eye lift, height at the
+// 14 m chase sightline, and distance behind the rider. All lengths in m.
 const stops = [
-  [80, 110, 12.2, 3.4],
-  [1440, 1478, 11.5, 3],
-  [2880, 2909, 3.1, 1.7],
-  [4360, 4402, -28, 2.7],
-  [6040, 6077, 12.2, 3.8],
-  [8060, 8330, -160, 3.8],
+  [80, -18, 0.25, 3.37, 8.25],
+  [1440, -18, 0.16, 3.12, 7.72],
+  [2880, -14, 0.43, 1.54, 5.65],
+  [4360, 45, 0.44, 2.26, 6.78],
+  [6040, -25, 0.21, 3.49, 8.62],
+  [8060, 42, 0.89, 2.92, 7.56],
 ] as const;
 function steamImage() {
   const el = document.createElement('canvas');
@@ -56,7 +58,7 @@ function steamImage() {
 export class OceanDrive {
   readonly root = new Group();
   private readonly p = point();
-  private readonly origin = point();
+  private readonly nightlife: OceanDriveNightlife;
   private readonly phase = uniform(0);
   readonly materials = {
     DecoBlades: new MeshBasicMaterial({ side: DoubleSide, fog: false }),
@@ -92,6 +94,8 @@ export class OceanDrive {
   private readonly skyline = new Mesh(this.plane, this.skylinePaint);
   private readonly steam = new Mesh(this.plane, this.steamPaint);
   private readonly drawn = {
+    doorAngle: null as number | null,
+    stride: null as number | null,
     cruiserStation: null as number | null,
     surfPhase: null as number | null,
     steamRise: null as number | null,
@@ -129,38 +133,33 @@ export class OceanDrive {
     asphalt.anisotropy = 4;
     this.materials.DecoFronts.map = deco;
     this.materials.LummusPalms.map = people;
+    this.materials.LummusPalms.color.setHex(0xb1a0b5);
     this.skylinePaint.map = brickell;
     const pos = positionWorld,
       base = vertexColor().rgb,
       grit = sin(pos.x.mul(137).add(pos.z.mul(91)))
         .mul(0.1)
         .add(0.86);
-    const streak = sin(pos.x.mul(0.073).add(pos.z.mul(0.24)))
-      .mul(0.5)
-      .add(0.5)
-      .pow(6);
     this.materials.OceanDrive.colorNode = base
-      .mul(grit.mul(0.75).add(texture(asphalt, pos.xz.mul(0.47)).r.mul(4)))
-      .mul(0.71)
-      .add(
-        mix(
-          vec3(0.009, 0.045, 0.08),
-          vec3(0.09, 0.008, 0.064),
-          sin(pos.x.mul(0.102)).mul(0.5).add(0.5),
-        ).mul(streak),
-      );
+      .mul(grit.mul(0.76).add(texture(asphalt, uv().mul(0.31)).r.mul(3.8)))
+      .mul(0.79);
     this.materials.NeonTubes.colorNode = base.mul(2.0);
     this.materials.BeachGlow.colorNode = base.mul(2.1);
-    const broken = sin(pos.z.mul(7).add(sin(pos.x.mul(4.3))))
-      .mul(0.31)
-      .add(0.61);
+    const broken = sin(
+      pos.x
+        .mul(41)
+        .add(pos.z.mul(16))
+        .add(sin(pos.z.mul(13.2)).mul(2.3)),
+    )
+      .mul(0.42)
+      .add(0.55);
     const reflection = uv();
     const feather = sin(reflection.x.mul(Math.PI))
       .max(0)
       .mul(sin(reflection.y.mul(Math.PI)).max(0));
-    const ripples = texture(asphalt, pos.xz.mul(0.77)).r.mul(3.2).add(0.32);
+    const ripples = texture(asphalt, pos.xz.mul(0.63)).r.mul(9.17).add(0.11);
     this.materials.WetNeon.opacityNode = feather.mul(broken).mul(ripples).clamp(0, 0.88);
-    this.materials.WetNeon.colorNode = base.mul(2.25);
+    this.materials.WetNeon.colorNode = base.mul(3.48);
     const wave = sin(pos.z.mul(0.49).add(pos.x.mul(0.045)).sub(this.phase)).add(
       cos(pos.z.mul(0.18).add(pos.x.mul(0.13))).mul(0.42),
     );
@@ -168,13 +167,16 @@ export class OceanDrive {
     this.materials.AtlanticSurf.colorNode = base
       .mul(0.87)
       .add(vec3(0.19, 0.23, 0.31).mul(glint).mul(base.r.mul(9).add(0.15)));
-    this.root.add(this.car.root, this.steam, this.skyline);
+    this.nightlife = new OceanDriveNightlife(course);
+    this.root.add(this.nightlife.root, this.car.root, this.steam, this.skyline);
     const p = course.place(8330, -160, this.p);
     this.skyline.position.set(p.x, p.y + 26, p.z);
     this.skyline.rotation.y = p.heading + 0.38;
     this.skyline.scale.set(268, 54, 1);
   }
   update(metres: number, time: number) {
+    this.drawn.doorAngle = this.nightlife.doors(metres, time);
+    this.drawn.stride = this.nightlife.walkers(metres, time);
     this.phase.value = time * 0.91;
     this.drawn.surfPhase = this.phase.value;
     const car = this.car.root,
@@ -202,18 +204,34 @@ export class OceanDrive {
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const stop = stops.find((s) => Math.abs(metres - s[0]) < 94);
+    // Stay relative to the heading all the way past a hotel. Pointing at
+    // the same fixed kerb position whipped the camera around the rider.
+    const stop = stops.find(([at]) => Math.abs(at - metres) < 83);
     if (!stop) return;
-    const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 94) * 1.65);
-    const p = this.course.place(metres, 0, this.origin),
-      t = this.course.place(stop[1], stop[2], this.p);
-    landmarkView(camera, ahead, p, t, blend, stop[3]);
+    const [at, turn, lift, rise, back] = stop;
+    const blend = 1 - Math.abs(at - metres) / 83;
+    const rider = this.course.place(metres, 0, this.p);
+    const angle = (turn * Math.PI) / 180;
+    const h = rider.heading + angle;
+    const grade = Math.tan(rider.pitch) * Math.cos(angle);
+    roadView(
+      camera,
+      ahead,
+      rider,
+      rider.x - 16 * Math.sin(h),
+      rider.z - 16 * Math.cos(h),
+      blend * blend * (3 - 2 * blend),
+      lift - back * grade,
+      rise + 14 * grade,
+      back,
+    );
   }
   report() {
     return this.drawn;
   }
   dispose() {
     this.root.clear();
+    this.nightlife.dispose();
     this.car.dispose();
     for (const item of [
       this.plane,

@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(miamiCourseMap, [
+    ['Colony lobby doors', 80, 'doorAngle'],
+    ['Couple under an umbrella', 1440, 'stride'],
     ['Ocean Drive convertible', 2880, 'cruiserStation'],
     ['Lummus Park surf', 4360, 'surfPhase'],
     ['Breakwater kerb steam', 6040, 'steamRise'],

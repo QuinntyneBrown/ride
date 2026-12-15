@@ -25,3 +25,12 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Neokyo All-Nighter” Route Details (Makuri Islands)](https://zwiftinsider.com/route/neokyo-all-nighter/) (g0106) | © Zwift |
 | game-04.jpg | Zwift: [“The Classic” Route Details (Watopia)](https://zwiftinsider.com/route/the-classic/) (g0158) | © Zwift |
 | game-05.jpg | Zwift: [“Mayan 8” Route Details (Watopia)](https://zwiftinsider.com/route/mayan-8/) (g0096) | © Zwift |
+
+## Ocean Drive after rain
+
+These photographs guided the new geometry, colours and movement. The street compresses multiple blocks into a coastal ride. The doors, diners and walkers are original interpretations.
+
+- [Colony Hotel](https://mdpl.org/building/colony-hotel/), [hotel gallery](https://www.colonymiami.com/the-hotel.html), [street elevation](https://homepages.bluffton.edu/~sullivanm/florida/miami/colony/colony.html) and real-02 informed the stepped pier, inverted T in electric blue and wrapping horizontal eyebrows. [Boulevard Hotel](https://commons.wikimedia.org/wiki/File:Boulevard_Hotel_(Neon_sign),_Miami_Beach.jpg) adds a contrasting red glow.
+- [Carlyle photos](https://homepages.bluffton.edu/~sullivanm/florida/miami/carlyle/carlyle.html), [Miami Design Preservation League](https://mdpl.org/design-style/art-deco-design-style/) and [night frontage](https://unsplash.com/photos/neon-lit-carlyle-hotel-at-night-with-patrons-xcD2eXNcU2Q) show fluted fins, curved glazing and the warm entrance below a cool wash of light.
+- [City sidewalk photographs, page 17](https://docmgmt.miamibeachfl.gov/WebLink/edoc/301539/LTC%20141-2025%20Update%20on%20implementation%20of%20sidewalks%20and%20lighting%20improvements%20on%20the%20G.O.%20Bond%20Ocean%20Drive%20Corridor%20Improvements%20Project.pdf?dbid=0&repo=CityClerk#page=17), [terrace canopies](https://patch.com/florida/miamibeach/ocean-drive-liquor-vote-would-kill-5-5k-jobs-study), [restaurant tables in rain, page 107](https://miamibeach.novusagenda.com/agendapublic/AttachmentViewer.ashx?AttachmentID=30603&ItemID=14946#page=107) and [an umbrella for two](https://ganref.jp/m/naka_pon/portfolios/photo_detail/5089055) informed the separation of diners from passing pedestrians.
+- Real-07 and 08 show nearby Collins Avenue. Compare real-11 on Ocean Drive for irregular reflections broken by dark asphalt, narrower than the light spreading over the walls.
