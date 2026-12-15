@@ -19,6 +19,14 @@ test(
     ['tea service', 80, 'teaLift'],
     ['charcoal fan', 2160, 'fanSweep'],
     ['grill smoke', 2160, 'smokeHeight'],
+  ]),
+);
+
+test(
+  'Ramparts and performers moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(marrakechCourseMap, [
+    ['frame drum', 9240, 'drumBeat'],
+    ['nesting stork', 12240, 'storkWing'],
     ['square musician', 9240, 'musicianTilt'],
   ]),
 );

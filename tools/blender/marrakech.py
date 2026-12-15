@@ -225,6 +225,10 @@ def terrace(k, art, glow, d, side, distance, size, number):
     for z in (0, 3.28, 6.15):
         art.box(at(0, 0.1, z), (0.78, width + 0.4, 0.28), h, lin(0x386356))
         art.box(at(0, 0.23, z - 0.22), (0.56, width, 0.23), h, lin(0xFFC589))
+    if number % 4 == 0:
+        art.tube(at(-2, -1.96, 7.45), 1.51, 1.46, 2.142, lin(0xAF614F), lin(0xC46B4F), 12)
+        art.tube(at(-2, -1.96, 9.596), 1.538, 0.933, 0.783, lin(0x883933), lin(0xDF833A), 12)
+        art.tube(at(-2, -1.96, 10.355), 0.947, 0.042, 0.243, lin(0xDB753F), lin(0xF49F67), 12)
     for j in range(size):
         x = 3.25 * (j - (size - 1) / 2)
         for z in (0.28, 3.63):
@@ -255,7 +259,7 @@ def terrace(k, art, glow, d, side, distance, size, number):
                 art.tube(at(xx, 0.14, 6.92), 0.19, 0.08, 0.7 + 0.28 * (u % 2), lin(0x183732), lin(0x60683D), 6)
         bulb(glow, at(x, 0.42, 5.45), 0.117)
     art.box(at(0, 0.23, 7.39), (0.18, width, 0.125), h, lin(0x5A2928))
-    if not number % 2:
+    if number % 4 == 2:
         art.box(at(0, 0.44, 8.98), (0.25, 6.27, 1.69), h, lin(0x45323B))
         words(glow, "CAFÉ", at(0, 0.59, 9.24), (math.sin(h), -math.cos(h), 0), (0, 0, 1), 1.53, 5.59, 0xFFBF50)
 
@@ -286,7 +290,7 @@ def palm_crown(k, art, d, lane, height):
 
 def gateway(k, art):
     stone = lin(0xBB8165)
-    for d in (11380, 12275):
+    for d in (11380,):
         at, h = site(k, d, 0)
         for j in (-1, 1):
             art.box(at(0, j * 10, -0.5), (3.6, 11, 8.3), h, stone)
@@ -345,24 +349,48 @@ def shopper(art, at, x, y, turn, colour, height=1):
     def point(u, v, z):
         return at(x + cs * u - sn * v, y + sn * u + cs * v, z * height - 0.15)
 
-    skin = lin((0x80402A, 0xA56037, 0xBE7B51, 0xE6A36B)[int(8 * abs(turn)) % 4])
+    style = int(abs(turn * 13.4 + x * 5)) % 7
+    skin = lin((0x80402A, 0xA56037, 0xBE7B51, 0xE6A36B)[style % 4])
     coat = lin(colour)
     pants = lin(0x33283A)
-    for s in (-1, 1):
+    trim = lin(0xF4CF88 if style % 2 else 0xDFC8AC)
+    waist = 0.733 if style % 3 else 0.421
+    for s in [-1, 1]:
         knee = point(0.108 * s, 0.05 - 0.09 * s, 0.49)
         foot = point(0.126 * s, -0.122 * s, 0.066)
         beam(art, point(0.1 * s, 0, 0.88), knee, 0.133, 0.155, pants)
         beam(art, knee, foot, 0.118, 0.125, pants)
         beam(art, foot, point(0.126 * s, 0.163 - 0.122 * s, 0.063), 0.138, 0.089, lin(0x402332))
-        elbow = point(0.236 * s, 0.024, 1.102)
-        hand = point(0.2 * s, 0.285, 1.113 + 0.133 * s)
-        beam(art, point(0.169 * s, 0, 1.374), elbow, 0.107, 0.13, coat)
-        beam(art, elbow, hand, 0.104, 0.115, coat)
-        art.tube(hand, 0.055, 0.048, 0.095, skin, skin, 6, skin)
-    art.tube(point(0, 0, 0.654), 0.22, 0.207, 0.737 * height, coat, coat, 8, coat)
-    art.tube(point(0, 0, 1.383), 0.063, 0.071, 0.155, skin, skin, 6)
-    art.tube(point(0, 0.017, 1.50), 0.094, 0.141, 0.197, skin, skin, 7)
-    art.tube(point(0, 0, 1.655), 0.155, 0.103, 0.109, pants, pants, 8, pants)
+        elbow = point(0.28 * s, 0.095, 1.108 + style * 0.013)
+        if style in [1, 5]:
+            hand = point(0.045 * s, 0.354, 1.19 + 0.071 * s)
+        elif style in [3, 4] and s > 0:
+            hand = point(0.198, 0.244, 1.534)
+        else:
+            hand = point(0.234 * s, 0.197, 0.863 + s * 0.015)
+        beam(art, point(0.179 * s, 0.004, 1.362), elbow, 0.126, 0.147, coat)
+        beam(art, elbow, hand, 0.109, 0.111, coat)
+        art.tube(hand, 0.053, 0.054, 0.088, skin, skin, 7, skin)
+    art.tube(point(0, 0, waist), 0.234, 0.172, (1.162 - waist) * height, coat, coat, 9)
+    art.tube(point(0, 0, 1.134), 0.178, 0.236, 0.197 * height, coat, coat, 10)
+    art.tube(point(0, 0, 1.323), 0.237, 0.099, 0.123 * height, coat, coat, 10, coat)
+    art.tube(point(0, 0, 0.976), 0.218, 0.214, 0.036 * height, trim, trim, 10)
+    art.tube(point(0, 0, 1.392), 0.068, 0.067, 0.142 * height, skin, skin, 7)
+    art.tube(point(0, 0.024, 1.465), 0.076, 0.124, 0.157 * height, skin, skin, 9)
+    art.tube(point(0, 0.024, 1.612), 0.125, 0.084, 0.099 * height, skin, skin, 9, skin)
+    hair = lin(0x29212A if style not in [0, 3] else 0xC8A98D)
+    art.tube(point(0, 0, 1.615), 0.136, 0.118, 0.085 * height, hair, hair, 10, hair)
+    art.tube(point(0, 0, 1.691), 0.121, 0.053, 0.056 * height, hair, hair, 10, hair)
+    for s in [-1, 1]:
+        art.tube(point(0.047 * s, 0.137, 1.584), 0.014, 0.012, 0.019, pants, pants, 5, pants)
+    art.tube(point(0, 0.132, 1.53), 0.031, 0.019, 0.066, skin, skin, 7, skin)
+    if style in [0, 4, 6]:
+        art.tube(point(0, 0, 1.654), 0.156, 0.128, 0.083 * height, trim, trim, 10, trim)
+        art.tube(point(0, 0, 1.734), 0.132, 0.083, 0.041 * height, coat, coat, 10, coat)
+    if style in [2, 5]:
+        art.tube(point(0, 0.017, 1.374), 0.147, 0.139, 0.089 * height, trim, trim, 10, trim)
+        for side in [-1, 1]:
+            beam(art, point(side * 0.075, 0.121, 1.422), point(side * 0.116, 0.211, 1.009), 0.058, 0.044, trim)
 
 
 def cook_stand(k, art, glow, d, lane, angle, number):
@@ -794,6 +822,315 @@ def passage(k, art, glow):
     beam(art, at(-5, 0, 4.115), at(5, 0, 4.115), 0.11, 0.173, lin(0x543634))
 
 
+def circle(k, art, glow):
+    # Red wool carpet and fringe. Open the audience towards the approaching riders.
+    at, h = frame(k, 9240.47, -6.22, 0.729)
+    art.box(at(0, 0.074, -0.181), (3.78, 4.435, 0.083), h, lin(0x811428))
+    trim = lin(0xD69440)
+    for side in [-1, 1]:
+        for j in [0, 1]:
+            art.box(at(0, 0.074 + side * (1.82 - j * 0.127), -0.098), (0.046, 4.22, 0.008), h, trim)
+            art.box(at(side * (2.125 - j * 0.118), 0.074, -0.097), (3.53, 0.074, 0.008), h, trim)
+    for i in range(24):
+        x = (i - 11.5) * 0.171
+        art.box(at(x, 2.033, -0.126), (0.182, 0.065, 0.025), h, lin(0xECB64A))
+        c = lin(0xEBA660 if i % 2 else 0xFBDEB1)
+        glow.face(
+            (
+                at(x, 1.693, -0.088),
+                at(x + 0.085, 1.431, -0.088),
+                at(x, 1.247, -0.088),
+                at(x - 0.085, 1.431, -0.088),
+            ),
+            (c,) * 4,
+        )
+    colours = [0xC82E36, 0xECC06A, 0x0E655C, 0x1E3756, 0xFAA742, 0xF8D9A3]
+    for j in range(16):
+        a = (j - 7.5) * 0.211
+        x, y = 3.587 * math.sin(a), -2.277 * math.cos(a) - 0.208
+        shopper(art, at, x, y, a, colours[(j * 5) % len(colours)], 0.914 + 0.049 * (j % 5))
+    for s in [-1, 1]:
+        beam(art, at(2.158 * s, -0.792, -0.159), at(2.158 * s, -0.792, 2.729), 0.064, 0.064, lin(0x632737))
+        # A pair of standing lanterns at the edge of the carpet.
+        art.tube(at(2.158 * s, -0.792, 2.418), 0.231, 0.169, 0.408, lin(0x5D3223), trim, 12, trim)
+        glow.tube(at(2.158 * s, -0.792, 2.456), 0.239, 0.191, 0.313, lin(0xF6802B), lin(0xFFF1A8), 10)
+        art.tube(at(2.158 * s, -0.792, 2.826), 0.22, 0.031, 0.244, trim, trim, 10)
+    # Twisted silk cords and a pair of smaller brass lamps flank the group.
+    for side in [-1, 1]:
+        for j in range(3):
+            x = side * (1.34 + j * 0.257)
+            z = 1.99 + abs(1 - j) * 0.21
+            beam(art, at(x, -0.785, 2.606), at(x, -0.785, z), 0.022, 0.018, lin(0x372439))
+            glow.tube(at(x, -0.785, z - 0.132), 0.084, 0.115, 0.207, lin(0xFF9C38), lin(0xFFEB91), 8)
+            art.tube(at(x, -0.785, z + 0.071), 0.116, 0.027, 0.122, trim, trim, 8, trim)
+            art.tube(at(x, -0.785, z - 0.231), 0.04, 0.093, 0.107, trim, trim, 8, trim)
+    prev = None
+    for j in range(15):
+        x = (j - 7) * 0.31
+        z = 2.412 + x * x * 0.071
+        p = at(x, -0.792, z)
+        if prev:
+            beam(art, prev, p, 0.021, 0.031, lin(0x452334))
+        if j % 2 and 0 < j < 14:
+            bulb(glow, at(x, -0.792, z - 0.103), 0.083)
+        prev = p
+
+
+def agnaou(k, art, glow):
+    # A clear, rideable adaptation of the measured Agnaou elevation. The
+    # splayed returns extend the concentric archivolts down to the paving.
+    at, h = frame(k, 12262.2, 0)
+    pink = lin(0xC88159)
+    dark = lin(0x6D4A43)
+    ochre = lin(0xCA855D)
+    stone = lin(0x817876)
+    white = lin(0xEAB780)
+    w = 4.18
+    zc = 4.59
+    arc = math.pi + 0.688
+    spring = -0.344
+    base = w * math.cos(spring)
+    half_depth = 1.703
+
+    def pt(r, t, y):
+        return at(r * math.cos(t), y, zc + r * math.sin(t))
+
+    # Soffit and spandrels. Below the springing, leave the full width of the lane open.
+    for side in [-1, 1]:
+        art.box(at(side * (base + 8.21) * 0.5, 0, -0.37), (half_depth * 2, 8.21 - base, 3.573), h, pink)
+        art.box(at(side * 6.195, 0, 3.08), (half_depth * 1.996, 4.03, 9.39), h, pink)
+    for i in range(50):
+        a = spring + arc * i / 50
+        b = spring + arc * (i + 1) / 50
+        t = lin(0x865B45 if i % 2 else 0x986140)
+        art.face(
+            (pt(w, a, -half_depth), pt(w, a, half_depth), pt(w, b, half_depth), pt(w, b, -half_depth)), (t,) * 4
+        )
+        for y in [-half_depth, half_depth]:
+            # In the lower turns fill outward, above the widest point fill up to the cornice.
+            if a < 0 or b > math.pi:
+                side = 1 if a < 0 else -1
+
+                def edge(t, side=side, y=y):
+                    return at(side * (w + 0.008), y, zc + w * math.sin(t))
+            else:
+
+                def edge(t, y=y):
+                    return at(w * math.cos(t), y, 12.47)
+
+            quad = (pt(w, a, y), edge(a), edge(b), pt(w, b, y))
+            art.face(quad if y > 0 else quad[::-1], (pink,) * 4)
+    for n, (r, th, basecol, accent) in enumerate(
+        [
+            (4.164, 0.171, 0xF0BC88, 0xF7C48C),
+            (4.346, 0.402, 0x6A6872, 0xD79060),
+            (4.748, 0.118, 0xFCBA80, 0xF6C18B),
+            (4.869, 0.367, 0x8D5441, 0xC06E48),
+            (5.231, 0.18, 0xECD1A4, 0xFCBE86),
+            (5.413, 0.425, 0x726469, 0x546471),
+            (5.83, 0.127, 0xF3B777, 0xD49E68),
+            (5.956, 0.219, 0x7D6765, 0x97644E),
+        ]
+    ):
+        y = 1.744 + n * 0.017
+        for i in range(48):
+            a = spring + arc * i / 48
+            b = spring + arc * (i + 1) / 48
+            colour = lin(basecol if i % 2 == 0 else accent)
+            q = (pt(r, a, y), pt(r + th, a, y), pt(r + th, b, y), pt(r, b, y))
+            art.face(q, (colour,) * 4)
+            if n in (3, 5):
+                mid = (a + b) / 2
+                points = (
+                    pt(r + th * 0.16, mid, y + 0.014),
+                    pt(r + 0.5 * th, a + 0.004, y + 0.014),
+                    pt(r + th * 0.89, mid, y + 0.014),
+                    pt(r + 0.5 * th, b - 0.004, y + 0.014),
+                )
+                art.face(points, (white,) * 4)
+        for side in [-1, 1]:
+            x = (r + 0.5 * th) * math.cos(spring)
+            art.box(
+                at(x * side, y - 0.019, -0.17),
+                (0.045, th * 0.942, zc + r * math.sin(spring) + 0.19),
+                h,
+                lin(basecol),
+            )
+    # Raised shell fans and eight-point rosettes occupy the two shoulders.
+    for side in [-1, 1]:
+        x = side * 5.244
+        for row in range(3):
+            r0 = 1.059 - row * 0.267
+            col = (stone, white, dark)[row]
+            for i in range(16):
+                a = i * math.tau / 16
+                b = (i + 1) * math.tau / 16
+                y = 1.846 + row * 0.024
+                u = r0 if i % 2 else r0 * 0.592
+                v = r0 if i % 2 == 0 else r0 * 0.592
+                art.face(
+                    (
+                        at(x, y, 9.192),
+                        at(x + u * math.cos(a), y, 9.192 + u * math.sin(a)),
+                        at(x + v * math.cos(b), y, 9.192 + v * math.sin(b)),
+                    ),
+                    (col,) * 3,
+                )
+        for i in range(9):
+            a = math.pi * (0.193 + i * 0.077)
+            beam(
+                art,
+                at(side * 6.105, 1.81, 6.028),
+                at(side * (6.105 + 0.54 * math.cos(a)), 1.82, 6.048 + 0.94 * math.sin(a)),
+                0.072,
+                0.068,
+                white,
+            )
+        for x, wid, tint in [
+            (6.418, 0.147, white),
+            (6.77, 0.458, stone),
+            (7.161, 0.177, white),
+            (7.477, 0.313, dark),
+        ]:
+            art.box(at(side * x, 1.808, -0.224), (0.612, wid, 11.749), h, tint)
+            art.box(at(side * x, 2.04, 11.164), (0.593, wid + 0.102, 0.26), h, ochre)
+        for i in range(19):
+            art.box(at(side * 6.76, 2.12, 0.128 + i * 0.584), (0.047, 0.453, 0.085), h, white)
+    for z, ext, depth, c in [
+        (10.893, 13.115, 0.197, white),
+        (11.13, 14.115, 0.489, stone),
+        (11.757, 16.62, 0.29, dark),
+        (12.011, 16.66, 0.187, white),
+        (12.31, 17.11, 0.31, stone),
+    ]:
+        art.box(at(0, 0.14, z), (4.177, ext, depth), h, c)
+    for i in range(25):
+        x = (i - 12) * 0.545
+        art.box(at(x, 2.122, 11.273), (0.244, 0.31, 0.202), h, white)
+    for i in range(17):
+        x = (i - 8) * 0.978
+        for j in range(3):
+            art.box(at(x, 1.442, 12.633 + j * 0.242), (0.94, 0.739 - 0.169 * j, 0.256), h, pink)
+    for s in [-1, 1]:
+        art.box(at(s * 21.22, 0, -0.474), (1.721, 26.042, 7.618), h, ochre)
+        for j in range(23):
+            u = s * (8.39 + j * 1.13)
+            art.box(at(u, 0, 7.137), (1.826, 0.645, 0.736), h, ochre)
+            art.box(at(u, 0, 7.847), (1.821, 0.373, 0.286), h, pink)
+            for m in range(4):
+                art.box(at(u, 0.87, 1.214 + m * 1.439), (0.037, 0.144, 0.142), h, dark)
+        for u in [9.783, 21.296]:
+            art.box(at(s * u, 0.411, -0.561), (4.222, 3.651, 9.016), h, pink)
+            art.box(at(s * u, 0.479, 8.294), (4.322, 3.861, 0.339), h, white)
+            for m in range(4):
+                art.box(at(s * (u - 1.371 + m * 0.911), 2.101, 8.619), (0.947, 0.567, 0.87), h, pink)
+        for z in [0.4, 4.33]:
+            art.box(at(6.822 * s, 2.328, z), (0.381, 1.024, 0.162), h, dark)
+        # Amber wall lights hang at a human scale under each capital.
+        art.box(at(s * 6.813, 2.394, 2.837), (0.58, 0.527, 0.979), h, dark)
+        glow.box(at(s * 6.813, 2.431, 3), (0.641, 0.555, 0.613), h, lin(0xFFB958))
+        for j in range(3):
+            art.box(at(s * 6.813 + (j - 1) * 0.254, 2.757, 2.932), (0.033, 0.042, 0.794), h, dark)
+
+
+def parapet(k, art, glow):
+    # Continuous wall with square putlog holes and projecting stone crowns.
+    earth = lin(0xC47852)
+    dark = lin(0x743B31)
+    sand = lin(0xDB9465)
+    for side in [-1, 1]:
+        for j in range(17):
+            d = 12092 + 9.66 * j
+            lane = 9.13 * side
+            at, h = frame(k, d, lane)
+            rise = 4.22 + 0.244 * math.cos(j - 0.52)
+            art.box(at(0, 0, -0.525), (9.796, 1.292, rise + 0.525), h, earth)
+            art.box(at(0, 0, rise - 0.204), (9.851, 1.49, 0.233), h, sand)
+            for i in range(8):
+                y = (i - 3.5) * 1.205
+                art.box(at(0, y, rise), (0.761, 1.393, 0.541), h, earth)
+                art.box(at(0, y, rise + 0.533), (0.46, 1.24, 0.271), h, sand)
+                for z in [0.752, 1.715, 2.677, 3.61]:
+                    art.box(at(-side * 0.658, y, z), (0.161, 0.054, 0.12), h, dark)
+            if j % 3 == 1 and (j != 16 or side > 0):
+                art.box(at(-side * 0.79, 0, -0.461), (3.578, 3.439, 6.097), h, earth)
+                art.box(at(-side * 0.79, 0, 5.436), (3.693, 3.621, 0.263), h, sand)
+                for m in [-1, 0, 1]:
+                    art.box(at(-side * 2.122, m * 1.141, 5.672), (0.663, 0.732, 0.641), h, earth)
+            if j in [3, 7, 11, 14, 16]:
+                palm_crown(k, art, d - 8.127, side * 5.853, 10.42 + (j % 3))
+        for j in range(4):
+            d = 12157 + j * 23
+            terrace(k, art, glow, d, side, 18.62, 6, j + 2)
+        for j in range(7):
+            d = 12297 + j * 27
+            if j % 2:
+                terrace(k, art, glow, d, side, 13.76, 5, j)
+            palm_crown(k, art, d, side * 6.11, 12 + 0.69 * j)
+    # The nest is anchored to the parapet. Darker twigs build up before the straw.
+    at, h = frame(k, 12248.6, -7.3)
+    art.box(at(0, 0, -0.623), (3.96, 4.486, 6.437), h, earth)
+    for z, size, colour in [(5.481, 4.576, sand), (5.731, 4.661, dark), (5.86, 4.736, sand)]:
+        art.box(at(0, 0, z), (4.079, size, 0.199), h, colour)
+    for z in [1.6, 2.7, 3.8, 4.9]:
+        for x in [-1.7, -0.87, 0, 0.87, 1.7]:
+            art.box(at(x, 1.99, z), (0.037, 0.204, 0.142), h, dark)
+    art.tube(at(0, 0, 6.039), 0.458, 0.889, 0.478, dark, lin(0x9B5A33), 13, dark)
+    for i in range(52):
+        a = i * 2.38
+        r = 0.603 + 0.05 * (i % 5)
+        z = 6.157 + 0.102 * (i % 4)
+        beam(
+            art,
+            at(r * math.cos(a - 0.73), r * math.sin(a - 0.73), z - 0.114),
+            at(r * math.cos(a + 0.94), r * math.sin(a + 0.94), z + 0.128),
+            0.042,
+            0.034,
+            lin(0xCE8A3B if i % 3 else 0x54362A),
+        )
+
+
+def atlas(k, glow):
+    # Split the cool silhouette into sunward facets and fit patches of snow to its top edge.
+    at, _ = frame(k, 12776, 0)
+    for layer in range(2):
+        y = -526 + layer * 269
+        prev = None
+        for i in range(85):
+            x = (i - 42) * 32
+            height = (
+                147
+                + 46 * math.sin(0.402 * i)
+                + 28 * math.sin(0.761 * i)
+                + 21 * math.cos(2.817 * i)
+                - layer * 59
+            )
+            offset = height * 0.26
+            foot = at(x, y, -43)
+            shoulder = at(x + offset, y - 32, height * 0.456)
+            point = at(x, y, height)
+            if prev:
+                p, q, r = prev
+                light = lin(0xA88794 if layer == 0 else 0x8B7282)
+                shade = lin(0x796886 if layer == 0 else 0x665475)
+                tint = lin(0x9C6573 if layer == 0 else 0x724C61)
+                glow.face((p, foot, shoulder, q), (tint, tint, shade, light))
+                glow.face((r, point, shoulder), (light, shade, shade))
+                glow.face((r, shoulder, q), (light, light, shade))
+                if layer == 0 and max(height, r[2] - foot[2] - 43) > 163:
+                    snow = lin(0xE6D7D1)
+
+                    def raised(u, v, blend):
+                        return tuple(a + (b - a) * blend for a, b in zip(u, v))
+
+                    a = raised(r, point, 0.59)
+                    b = raised(a, shoulder, 0.446 if i % 2 else 0.212)
+                    lift = (0.012, -1, 0.014)
+                    cap = tuple(tuple(a + l for a, l in zip(v, lift)) for v in (r, point, b))
+                    glow.face(cap, (snow, snow, light))
+            prev = foot, shoulder, point
+
+
 def scenery(k):
     art = Painted(k)
     ridge = Painted(k, "peaks")
@@ -810,6 +1147,10 @@ def scenery(k):
     fruit_market(k, art, glow)
     passage(k, art, glow)
     gateway(k, art)
+    agnaou(k, art, glow)
+    parapet(k, art, glow)
+    atlas(k, glow)
+    circle(k, art, glow)
     market_square(k, art, stalls, crowd, light, glow)
     bulbs = lin(0xFFE1A2)
     for side in (-1, 1):
@@ -832,6 +1173,8 @@ def scenery(k):
             margin = 7 + plaza * (30 + 11 * math.cos(d / 204)) + 1.5 * math.sin(d / 98 + side)
             souk = 6633 < d < 6769
             market = 4264 < d < 4431
+            if 12079 < d < 12529:
+                margin = 42.715
             if souk:
                 margin = 7.46
             if market:
@@ -854,7 +1197,7 @@ def scenery(k):
                 1,
             )
             art.box(at(0, side * 3.9, hi), (w + 0.2, 8, 0.28), h, lin(0xBE967E))
-            if (d + side) % 3 == 0:
+            if (d + side) % 3 == 0 and not 12079 < d < 12529:
                 tile(
                     faces,
                     (
@@ -976,7 +1319,7 @@ THEME = {
     "terrain": {"sea": False},
     "road_half_width": 3.2,
     "land": {"mid": 0xB9987D},
-    "sky": [0xEE6829, 0x864062, 0x253370, 0x1B2352, 0x080A14],
+    "sky": [0xF58233, 0xA73C5B, 0x312873, 0x151E49, 0x080A14],
     "haze": 0x493558,
     "light": [0xFFD395, 1.55],
     "fill": [0xB7ACD3, 0xA97967],

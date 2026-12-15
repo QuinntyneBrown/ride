@@ -1,3 +1,5 @@
+import { squarePlayers } from './jemaa-square-players';
+import { whiteStork } from './jemaa-square-stork';
 import { buildCart, cartSpeed, hitchCart } from './jemaa-square-cart';
 import { medinaLamps } from './jemaa-square-lamps';
 import { roadView } from './road-view';
@@ -6,13 +8,9 @@ import {
   CanvasTexture,
   DoubleSide,
   Group,
-  InstancedMesh,
-  Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MeshLambertMaterial,
-  Object3D,
-  PlaneGeometry,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
@@ -29,10 +27,10 @@ const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [80, 14, 0.38, 2.15, 7.0],
   [2160, 36, 0.18, 1.25, 5.22],
-  [4320, -2.45, 0.126, 1.52, 5.65],
+  [4320, -2.45, 0.126, 1.44, 6.16],
   [6680, -3, 0.053, 1.48, 5.98],
-  [9240, 27, 0.2, 1.06, 5.75],
-  [12240, -1.7, 0.27, 1.78, 6.4],
+  [9240, 46, 0.232, 1.02, 5.29],
+  [12240, 2, 0.07, 3.094, 7.05],
 ] as const;
 function risingSmoke() {
   const canvas = document.createElement('canvas');
@@ -50,20 +48,6 @@ function risingSmoke() {
     b.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
   return new CanvasTexture(canvas);
-}
-function figureGeometry(index: number) {
-  const g = new PlaneGeometry(1, 1);
-  g.translate(0, 0.5, 0);
-  const uv = g.getAttribute('uv');
-  for (let i = 0; i < uv.count; i++) {
-    // This atlas is shared with Blender’s UVs and loaded in glTF top-left orientation.
-    uv.setXY(
-      i,
-      ((index % 2) + 0.01 + 0.98 * uv.getX(i)) / 2,
-      (Math.floor(index / 2) + 0.99 - 0.98 * uv.getY(i)) / 2,
-    );
-  }
-  return g;
 }
 export class JemaaSquare {
   readonly root = new Group();
@@ -105,15 +89,10 @@ export class JemaaSquare {
   private readonly cart = hitchCart(this.parts, this.vehiclePaint);
   private readonly procession = [this.cart, hitchCart(this.parts, this.vehiclePaint)];
   private readonly lamps = medinaLamps(this.bulbs);
-  private readonly figures = [0, 1, 2, 3].map(figureGeometry);
-  private readonly players = [
-    new Mesh(this.figures[0]!, this.people),
-    new Mesh(this.figures[1]!, this.people),
-  ];
-  private readonly audience = new InstancedMesh(this.figures[3]!, this.people, 7);
+  private readonly players = squarePlayers(this.vehiclePaint);
+  private readonly stork = whiteStork(this.vehiclePaint);
   private readonly p = place();
   private readonly origin = place();
-  private readonly pose = new Object3D();
   private readonly drawn = {
     teaLift: null as number | null,
     fanSweep: null as number | null,
@@ -122,6 +101,8 @@ export class JemaaSquare {
     cartWheel: null as number | null,
     lampSwing: null as number | null,
     scooterStation: null as number | null,
+    drumBeat: null as number | null,
+    storkWing: null as number | null,
     musicianTilt: null as number | null,
   };
   static async load(course: Course) {
@@ -182,16 +163,6 @@ export class JemaaSquare {
     this.plaza.colorNode = vertexColor().rgb.mul(
       joint.mul(0.19).add(tint.mul(0.11)).add(grain.mul(0.051)).add(0.42),
     );
-    this.audience.frustumCulled = false;
-    for (let i = 0; i < 7; i++) {
-      const angle = -1.4 + i * 0.47;
-      const p = course.place(9266 + 6 * Math.cos(angle), -5.4 - 5 * Math.sin(angle), this.p);
-      this.pose.position.set(p.x, p.y, p.z);
-      this.pose.rotation.y = p.heading + angle * 0.45;
-      this.pose.scale.set(2.95, 1.82, 1);
-      this.pose.updateMatrix();
-      this.audience.setMatrixAt(i, this.pose.matrix);
-    }
     for (const [stall, station, lane, turn] of [
       [this.tea, 86.25, 5.86, -0.88],
       [this.grill, 2160.8, -5.27, 0.79],
@@ -205,7 +176,13 @@ export class JemaaSquare {
     this.lamps.position.set(hook.x, hook.y + 4.132, hook.z);
     this.lamps.rotation.y = hook.heading - 0.29;
     for (const rig of this.procession) this.root.add(rig.root);
-    this.root.add(...this.plumes, ...this.scooters, this.lamps, ...this.players, this.audience);
+    const carpet = course.place(9240.47, -6.22, this.p);
+    this.players.root.position.set(carpet.x, carpet.y - 0.084, carpet.z);
+    this.players.root.rotation.y = carpet.heading + 0.729;
+    const nest = course.place(12248.6, -7.3, this.p);
+    this.stork.root.position.set(nest.x, nest.y + 6.528, nest.z);
+    this.stork.root.rotation.y = nest.heading + 0.911;
+    this.root.add(...this.plumes, ...this.scooters, this.lamps, this.players.root, this.stork.root);
   }
   update(metres: number, time: number) {
     this.tea.root.visible = Math.abs(metres - 86.25) < 175;
@@ -274,18 +251,14 @@ export class JemaaSquare {
         this.drawn.cartWheel = cart.axle.rotation.x;
       }
     }
-    this.drawn.musicianTilt = null;
-    this.audience.visible = Math.abs(metres - 9240) < 190;
-    for (let i = 0; i < 2; i++) {
-      const m = this.players[i]!;
-      m.visible = this.audience.visible;
-      if (!m.visible) continue;
-      const q = this.course.place(9261 + i * 1.68, -3.8 - i * 1.12, this.p);
-      m.position.set(q.x, q.y + 0.02, q.z);
-      m.rotation.set(0, q.heading + 0.25, 0.045 * Math.sin(time * 2.75 + i), 'YXZ');
-      m.scale.set(i ? 1.15 : 1.63, i ? 1.84 : 1.22, 1);
-      if (i === 1) this.drawn.musicianTilt = m.rotation.z;
-    }
+    const here = Math.abs(metres - 9240) < 190;
+    this.players.root.visible = here;
+    this.players.player.rotation.z = 0.103 * Math.sin(2.75 * time);
+    this.players.beat.rotation.y = -0.406 + 0.419 * Math.cos(time * 12.566);
+    this.drawn.musicianTilt = here ? this.players.player.rotation.z : null;
+    this.drawn.drumBeat = here ? this.players.beat.rotation.y : null;
+    this.stork.root.visible = Math.abs(metres - 12248.6) < 145;
+    this.drawn.storkWing = this.stork.root.visible ? this.stork.stretch(time) : null;
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     // An offset from the moving road tangent cannot turn behind the bike.
@@ -319,8 +292,12 @@ export class JemaaSquare {
     for (const item of [
       ...this.images,
       ...Object.values(this.materials),
-      ...this.figures,
-      this.audience,
+      this.players.base.geometry,
+      this.players.player.geometry,
+      this.players.beat.geometry,
+      this.stork.base.geometry,
+      ...this.stork.shoulders.map((part) => part.geometry),
+      ...this.stork.wrists.map((part) => part.geometry),
       this.tea.base.geometry,
       this.tea.hand.geometry,
       this.grill.base.geometry,
