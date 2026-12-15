@@ -2053,8 +2053,8 @@ Five circuits share the same park furniture and terrain. Distance and elapsed ti
 | --- | --- | --- |
 | Park gate, 0.08 km | Real 11, 12 and 15. Games 01 and 03. | A pair of striped flower wheels turn beside a wrought iron arch. Stone piers, lamps and gold lettering frame the path, with a bicycle parked beside the flowers. |
 | Timber fort, 0.43 km | Real 02, 03, 07, 08 and 09. Games 01 and 02. | Turrets rise above a rope bridge and a pair of bright slides. A woven swing arcs beside the roundabout on the blue play surface. |
-| Splash terrace, 0.89 km | Real 01, 03–06 and 13. Games 02 and 05. | Red and green spray stems stand on blue and ochre wet paving under a triangular shade sail. A child runs between staggered jets. |
-| Family promenade, 1.32 km | Real 08–12 and 15. Games 01 and 03. | A parent pushes a hooded stroller along the wide shoulder. A helmeted child on a scooter passes a bench and a double-headed park lamp. |
+| Splash terrace, 0.89 km | Real 01, 03–06 and 13. Games 02 and 05. | A red water wheel spins beside three blue spray hoops. The yellow bucket tips above two children running through low jets, with the benches under green shade sails. |
+| Family promenade, 1.32 km | Real 08–12 and 15. Games 01 and 03. | On a separate path a runner pushes a three-wheel stroller and a helmeted child kicks a scooter. Green benches and globe lamps line the walk. An ice cream tricycle stands under a striped parasol. |
 | Fountain pond, 1.85 km | Real 04, 06 and 14. Games 04 and 05. | A stone lip follows the pond and its central fountain. Water gleams between reeds, with lawns and the city edge behind. |
 | Picnic meadow, 2.30 km | Real 07, 10, 11 and 13. Games 02–04. | Families sit on checkered blankets beneath spreading shade trees. A pavilion and distant apartment buildings mark the return toward the playground. |
 
@@ -2063,6 +2063,10 @@ Model the climbing frames, slides, swings, benches and shaded canopy at rider sc
 **Gate and fort.** Put a pair of pinwheels with overlapping curved petals at one end of a flowerbed. Turn the two hubs in opposite directions. Keep the stone gate piers off the tarmac and leave the arch high enough for the full camera arc. On the approach to the fort, a ramp and a laced bridge lead up to timber towers above the play surface. Rotate the whole roundabout about its hub. Suspend the woven basket from two pivots on a braced beam. The ropes and rim travel together.
 
 Keep the large trees in groups. Leave breaks in the canopy for the landmarks. A turn toward a landmark eases in on the approach and eases out before the rider has passed it. Use the same local station on every lap. Reduced motion keeps the forward view and holds the play equipment and pinwheels still.
+
+**Water and walkers.** Use a patterned blue pad with a low, dry perimeter under two triangular shade sails. Leave room for the children to run in a loop between the spray hoops and the tipping bucket. A turn of the bucket sends a short stream over the lip. Let the last drops fall as the bucket rights itself. Place the red wheel above the hoops so its spokes stand out against the trees.
+
+A separate walking path curves beside the straight. Move each family along a continuous oval on its side of the promenade. The stroller’s leading wheel and two large rear tyres track the turn. The runner holds the handle as their knees flex. The scooter has two front wheels and a low deck for the planted foot. Both hands follow the bar while the free foot pushes back and lifts.
 
 ## Prague Old Town (#2191)
 

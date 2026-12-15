@@ -85,6 +85,11 @@ test('five circuits return to the park gate without resetting workout distance',
 test(
   'more park activity moves and holds still on pause',
   movingLandmarks(playgroundCourseMap, [
+    ['water wheel', 890, 'wheelAngle'],
+    ['tilting water bucket', 890, 'bucketAngle'],
+    ['runner at the splash pad', 890, 'splashStride'],
+    ['spoked stroller wheels', 1320, 'rearWheelAngle'],
+    ['scooter kick', 1320, 'pushAngle'],
     ['flower wheels at the gate', 80, 'pinwheelAngle'],
     ['roundabout by the bridge', 430, 'roundaboutAngle'],
   ]),

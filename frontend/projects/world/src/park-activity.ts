@@ -5,11 +5,9 @@ import {
   DoubleSide,
   Group,
   InstancedMesh,
-  Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   Object3D,
-  PlaneGeometry,
   SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
@@ -25,13 +23,14 @@ import {
 import { positionWorld, sin, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
+type Leg = { hip: Group; knee: Group; shoe: Group };
 type XYZ = [number, number, number];
 const lapLength = 2645;
 const views = [
   [80, 91, 0, 2.82],
   [430, 441, -11.7, 2.22],
-  [890, 911, -12, 1.65],
-  [1320, 1348, 5.7, 1.33],
+  [890, 899, -12.6, 2.78],
+  [1320, 1328, 10.68, 2.24],
   [1850, 1870, -33, 2.45],
   [2300, 2316, -13, 1.42],
 ] as const;
@@ -66,7 +65,12 @@ export class ParkActivity {
     pinwheelAngle: null as number | null,
     roundaboutAngle: null as number | null,
     swingAngle: null as number | null,
+    wheelAngle: null as number | null,
+    bucketAngle: null as number | null,
+    splashStride: null as number | null,
     sprayHeight: null as number | null,
+    rearWheelAngle: null as number | null,
+    pushAngle: null as number | null,
     strollerTravel: null as number | null,
   };
 
@@ -138,7 +142,8 @@ export class ParkActivity {
     for (const { mesh, parts } of this.batches) {
       let n = 0;
       for (const { actor, node, tint } of parts) {
-        if (!actor.visible) continue;
+        // Spent drops rest at zero scale until their next release.
+        if (!actor.visible || node.scale.y <= 0) continue;
         mesh.setMatrixAt(n, node.matrixWorld);
         mesh.setColorAt(n++, tint);
       }
@@ -279,6 +284,177 @@ export class ParkActivity {
     this.readings.swingAngle = this.swing.visible ? this.swing.rotation.z : null;
     this.readings.roundaboutAngle = this.roundabout.visible ? this.roundabout.rotation.y : null;
   }
+
+  private jogger(parent: Group, shirt: number, skin: number, cap: number, adult = false) {
+    const cloth = 0x18456c;
+    const person = this.anchor(parent, 0, 0, adult ? 1.27 : 0);
+    const h = adult ? 1 : 0.72;
+    person.scale.setScalar(h);
+    this.pose(person, adult ? 0x906240 : 0x168fb0, 0, 0.004, 0, 0.247, 0.004, 0.453);
+    this.pose(person, cloth, 0, 0.856, 0, 0.188, 0.129, 0.145);
+    this.pose(person, shirt, 0, 1.17, -0.056, 0.229, 0.36, 0.157).rotation.x = -0.17;
+    this.pose(person, shirt, 0, 0.965, -0.02, 0.204, 0.16, 0.174);
+    this.pose(person, skin, 0, 1.49, -0.105, 0.089, 0.121, 0.082);
+    this.pose(person, skin, 0, 1.655, -0.122, 0.149, 0.198, 0.164);
+    this.pose(person, 0x402621, 0, 1.693, -0.048, 0.178, 0.182, 0.147);
+    this.pose(person, cap, 0, 1.796, -0.113, 0.192, 0.129, 0.193);
+    this.pose(person, cap, 0, 1.779, -0.24, 0.205, 0.029, 0.201);
+    const arms: Group[] = [];
+    const legs: Leg[] = [];
+    for (const s of [-1, 1]) {
+      this.pose(person, skin, 0.146 * s, 1.625, -0.107, 0.041, 0.055, 0.048);
+      this.pose(person, 0x2d221e, 0.062 * s, 1.661, -0.27, 0.017, 0.023, 0.018);
+      const arm = this.anchor(person, 0.207 * s, 1.341, -0.097);
+      const elbow: XYZ = [0.039 * s, -0.274, -0.116];
+      const hand: XYZ = adult ? [0.053 * s, -0.215, -0.455] : [0.033 * s, -0.196, -0.423];
+      this.link(arm, shirt, [0, 0.041, 0], elbow, 0.134);
+      this.pose(arm, shirt, 0, -0.009, -0.004, 0.096, 0.097, 0.095);
+      this.pose(arm, skin, ...elbow, 0.071, 0.073, 0.07);
+      this.link(arm, skin, elbow, hand, 0.101);
+      this.pose(arm, skin, ...hand, 0.07, 0.069, 0.079);
+      arms.push(arm);
+      const hip = this.anchor(person, s * 0.108, 0.841, 0);
+      const knee = this.anchor(hip, 0, -0.428, 0);
+      const shoe = this.anchor(knee, 0, -0.428, 0);
+      legs.push({ hip, knee, shoe });
+      this.pose(hip, cloth, 0, -0.19, 0, 0.085, 0.296, 0.105);
+      this.pose(hip, skin, 0, -0.357, 0, 0.076, 0.131, 0.087);
+      this.pose(knee, skin, 0, -0.183, 0, 0.063, 0.229, 0.073);
+      this.pose(knee, 0xe6f7fa, 0, -0.368, 0, 0.079, 0.115, 0.084);
+      this.pose(shoe, cap, 0, -0.015, -0.05, 0.087, 0.083, 0.139);
+      this.pose(shoe, 0xffffff, 0, -0.066, -0.05, 0.088, 0.029, 0.149);
+    }
+    return { person, arms, legs };
+  }
+
+  private stride({ hip, knee, shoe }: Leg, distance: number) {
+    // The foot stays planted as the body travels over it, then rolls forward
+    // off the toe. Solve the two equal leg segments from the ankle target.
+    const cycle = distance / 1.872;
+    const f = cycle - Math.floor(cycle);
+    const air = Math.max(0, (f - 0.36) / 0.64);
+    const travel = f <= 0.36 ? (0.18 - f) * 1.872 : -0.337 * Math.cos(air * Math.PI);
+    const lift = 0.234 * Math.sin(air * Math.PI) * (1 + 0.307 * Math.cos(air * Math.PI));
+    const height = 0.737 - lift;
+    const bend = Math.acos(Math.hypot(height, travel) / 0.856);
+    hip.rotation.x = Math.atan2(travel, height) + bend;
+    knee.rotation.x = -2 * bend;
+    shoe.rotation.x = 0.91 * lift - hip.rotation.x - knee.rotation.x;
+    return hip.rotation.x;
+  }
+  private readonly playWater = new Group();
+  private readonly tip = this.anchor(this.playWater, -3.155, 2.85, 2);
+  private readonly rotor = this.anchor(this.playWater, -1.98, 3.44, -2.55);
+  private readonly falls: Group[] = [];
+  private readonly playPath = this.anchor(this.playWater, 1.283, 0.176, 1.83);
+  private readonly splashers = [
+    this.jogger(this.playPath, 0xff3322, 0x924828, 0xffbc10),
+    this.jogger(this.playPath, 0xfadd06, 0xd59066, 0xff6315),
+  ] as const;
+  private buildWater() {
+    this.fixed(this.playWater, 901, -12);
+    this.actors.add(this.playWater);
+    const yellow = 0xffbc10,
+      sky = 0x5ae1f9,
+      red = 0xf03b13;
+    for (let i = 0; i < 15; i++) {
+      const t = (i * Math.PI * 2) / 15;
+      const strip = this.pose(
+        this.tip,
+        yellow,
+        0.503 * Math.sin(t),
+        0,
+        0.503 * Math.cos(t),
+        0.237,
+        0.995,
+        0.069,
+        this.box,
+      );
+      strip.rotation.order = 'YXZ';
+      strip.rotation.y = t;
+      strip.rotation.x = 0.122;
+    }
+    this.pose(this.tip, yellow, 0, -0.49, 0, 0.461, 0.062, 0.461, this.round);
+    this.pose(this.tip, 0xff7812, 0, 0.481, 0, 0.569, 0.569, 0.962, this.ring).rotation.x =
+      Math.PI / 2;
+    for (let i = 0; i < 48; i++)
+      this.falls.push(
+        this.pose(this.playWater, i % 3 ? sky : 0xe6ffff, 0, 0, 0, 0.091, 0.13, 0.095),
+      );
+    this.rotor.rotation.y = 0.558;
+    for (let i = 0; i < 8; i++) {
+      const blade = this.anchor(this.rotor, 0, 0, 0);
+      blade.rotation.z = (i * Math.PI) / 4;
+      this.pose(blade, red, 0, 0.849, 0, 0.163, 1.378, 0.119, this.box);
+      this.pose(blade, red, 0, 1.324, 0, 0.74, 0.47, 0.301, this.box).rotation.x = 0.529;
+      this.pose(blade, yellow, 0, 1.344, 0.159, 0.578, 0.074, 0.065, this.box);
+    }
+    this.pose(this.rotor, red, 0, 0, 0, 1.081, 1.081, 1.27, this.ring);
+    this.pose(this.rotor, yellow, 0, 0, 0.145, 0.375, 0.375, 0.191);
+    this.pose(this.rotor, 0x184373, 0, 0, 0.32, 0.19, 0.19, 0.082);
+    for (let i = 0; i < 21; i++) {
+      const a = (i * Math.PI * 2) / 21;
+      for (let j = 0; j < 3; j++) {
+        this.falls.push(
+          this.pose(
+            this.playWater,
+            j === 1 ? sky : 0xe6ffff,
+            2.53 - 1.72 * Math.cos(a),
+            0,
+            -6.17 + 1.72 * Math.sin(a),
+            0.039,
+            0.234,
+            0.039,
+          ),
+        );
+      }
+    }
+  }
+  private bucket(t: number) {
+    return 0.253 * Math.sin(1.25 * t) + 2.12 * (0.5 + 0.5 * Math.cos(1.25 * t)) ** 5;
+  }
+  private splash(d: number, time: number) {
+    this.playWater.visible = this.spray.visible = Math.abs(d - 901) < 125;
+    this.readings.sprayHeight = null;
+    if (this.playWater.visible) {
+      this.droplets(this.jets, 8, 19, time, false);
+      this.tip.rotation.x = this.bucket(time);
+      this.rotor.rotation.z = time * 1.07;
+      // Leave the lip in its position at emission. The last drips remain
+      // airborne as the counterweight rights the bucket.
+      for (const [i, drop] of this.falls.entries()) {
+        if (i >= 48) {
+          const f = (time * 1.21 + ((0.06 * i) % 1) + (i % 3) / 3) % 1;
+          drop.position.y = 0.24 + (1 - f * f) * 2.63;
+          drop.scale.y = 0.091 + 0.184 * f;
+        } else {
+          const age = ((time + i * 0.319) % 1) * 0.92;
+          const a = this.bucket(time - age);
+          const s = Math.sin(a),
+            c = Math.cos(a);
+          const h = 2.85 + 0.49 * c - 0.543 * s - 4.905 * age * age;
+          drop.position.set(
+            -3.155 + 0.075 * ((i % 7) - 3),
+            Math.max(h, 0.14),
+            2 + 0.49 * s + 0.543 * c + age * (1.23 + (i % 4) * 0.17),
+          );
+          const w = Math.min(1, Math.max(0, (a - 0.78) * 4), Math.max(0, (h - 0.141) * 5));
+          drop.scale.set(0.089 * w, (0.121 + age * 0.179) * w, 0.076 * w);
+        }
+      }
+      for (const [i, { person, arms, legs }] of this.splashers.entries()) {
+        const distance = time * 1.89 + 5.66 + i * 10.71;
+        this.followPath(person, distance, 1.325, 6.47);
+        for (const [j, arm] of arms.entries())
+          arm.rotation.x = 0.182 - this.stride(legs[j]!, distance / 0.72 + j * 0.936);
+      }
+    }
+    this.readings.wheelAngle = this.playWater.visible ? this.rotor.rotation.z : null;
+    this.readings.bucketAngle = this.playWater.visible ? this.tip.rotation.x : null;
+    this.readings.splashStride = this.playWater.visible
+      ? this.splashers[0].legs[0]!.hip.rotation.x
+      : null;
+  }
   private paint(color: number) {
     let material = this.paints.get(color);
     if (!material) {
@@ -287,40 +463,165 @@ export class ParkActivity {
     }
     return material;
   }
-  private part(
-    parent: Group,
-    color: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    shape: BufferGeometry = this.box,
-  ) {
-    const mesh = new Mesh(shape, this.paint(color));
-    mesh.position.set(x, y, z);
-    mesh.scale.set(w, h, d);
-    parent.add(mesh);
-    return mesh;
+
+  private readonly path = new Group();
+  private readonly push = this.anchor(this.scooter, 0.125, 0.575, 0.069);
+  private readonly pushingKnee = this.anchor(this.push, 0, -0.259, 0);
+  private readonly parent = this.jogger(this.stroller, 0xff6524, 0xb96943, 0x12b593, true);
+  private readonly buggyWheels: Group[] = [];
+  private readonly scooterWheels: Group[] = [];
+  private buildFamily() {
+    this.fixed(this.path, 1329, 10.56, 0.054);
+    this.path.add(this.stroller, this.scooter);
+    this.actors.add(this.path);
+    const navy = 0x0b346c,
+      orange = 0xff6524,
+      mint = 0x0ad4b3,
+      cream = 0xfffaee,
+      silver = 0xaad2d2,
+      frame = 0x172933;
+    const cart = this.stroller;
+
+    // A fixed fork at the nose, two wide-set rear wheels and a brake bar.
+    for (const [x, z] of [
+      [0, -0.677],
+      [-0.344, 0.355],
+      [0.344, 0.355],
+    ] as const) {
+      const rim = this.anchor(cart, x, 0.209, z);
+      this.buggyWheels.push(rim);
+      this.pose(rim, frame, 0, 0, 0, 0.191, 0.191, 1.81, this.ring).rotation.y = Math.PI / 2;
+      this.pose(rim, silver, 0, 0, 0, 0.165, 0.165, 0.89, this.ring).rotation.y = Math.PI / 2;
+      this.pose(rim, frame, 0, 0, 0, 0.056, 0.094, 0.056, this.wheel).rotation.z = Math.PI / 2;
+      this.pose(rim, orange, 0, 0, 0, 0.035, 0.1, 0.035, this.wheel).rotation.z = Math.PI / 2;
+      for (let i = 0; i < 6; i++)
+        this.pose(rim, silver, 0, 0, 0, 0.019, 0.346, 0.013, this.box).rotation.x =
+          (i * Math.PI) / 6;
+      this.pose(rim, cream, 0, 0.187, 0, 0.043, 0.026, 0.08, this.box);
+      this.pose(cart, 0x84583e, x, 0.003, z, 0.118, 0.003, 0.198);
+    }
+    for (const s of [-1, 1]) {
+      this.link(cart, frame, [s * 0.292, 0.209, 0.355], [s * 0.212, 0.734, -0.279], 0.062);
+      this.link(cart, silver, [s * 0.063, 0.209, -0.677], [s * 0.28, 0.828, 0.324], 0.057);
+      this.link(cart, frame, [s * 0.28, 0.828, 0.324], [s * 0.262, 1.126, 0.718], 0.051);
+      this.link(cart, silver, [s * 0.298, 0.209, 0.355], [s * 0.27, 0.39, -0.465], 0.049);
+      this.pose(cart, navy, s * 0.226, 0.618, -0.118, 0.121, 0.16, 0.419);
+      this.pose(cart, orange, s * 0.277, 0.727, 0.103, 0.076, 0.079, 0.075);
+      this.pose(cart, navy, s * 0.262, 0.95, 0.171, 0.051, 0.253, 0.243);
+    }
+    this.link(cart, frame, [-0.336, 0.209, 0.355], [0.336, 0.209, 0.355], 0.064);
+    this.link(cart, frame, [-0.307, 1.126, 0.718], [0.307, 1.126, 0.718], 0.054);
+    this.pose(cart, navy, 0, 0.388, -0.031, 0.477, 0.134, 0.657, this.box);
+    this.pose(cart, navy, 0, 0.625, -0.092, 0.296, 0.177, 0.463);
+    this.pose(cart, 0x4c9dc1, 0, 0.658, -0.101, 0.213, 0.165, 0.347);
+    this.pose(cart, navy, 0, 0.808, 0.213, 0.314, 0.32, 0.151).rotation.x = 0.321;
+    // The canopy folds over the passenger in a series of shallow ribs.
+    for (let i = 0; i < 11; i++) {
+      const a = i * 0.203 - 0.111;
+      const fold = this.anchor(cart, 0, 0.869, 0.107);
+      fold.rotation.x = -a;
+      this.pose(fold, i === 10 ? cream : navy, 0, 0, 0.347, 0.624, 0.096, 0.062, this.box);
+      for (const s of [-1, 1])
+        this.link(fold, navy, [0.267 * s, 0, -0.031], [0.301 * s, 0, 0.346], 0.07);
+    }
+    // The front axle has a pair of wheels. A smaller one tucks under the brake.
+    const ride = this.scooter;
+    for (const [x, z, r] of [
+      [0, 0.339, 0.054],
+      [-0.104, -0.327, 0.073],
+      [0.104, -0.327, 0.073],
+    ] as const) {
+      const rim = this.anchor(ride, x, r, z);
+      this.scooterWheels.push(rim);
+      this.pose(rim, frame, 0, 0, 0, r, 0.041, r, this.wheel).rotation.z = Math.PI / 2;
+      this.pose(rim, mint, 0, 0, 0, r * 0.69, 0.052, r * 0.69, this.wheel).rotation.z = Math.PI / 2;
+      this.pose(rim, cream, 0, 0, 0, 0.06, 0.018, 0.056, this.box);
+    }
+    this.pose(ride, 0x906240, 0, 0.004, 0, 0.142, 0.003, 0.488);
+    this.link(ride, frame, [-0.096, 0.073, -0.327], [0.096, 0.073, -0.327], 0.045);
+    this.pose(ride, mint, 0, 0.09, 0, 0.192, 0.048, 0.661, this.box);
+    this.pose(ride, frame, 0, 0.117, 0.041, 0.154, 0.014, 0.492, this.box);
+    this.pose(ride, orange, 0, 0.135, 0.323, 0.096, 0.022, 0.133, this.box);
+    this.link(ride, mint, [0, 0.09, -0.319], [0, 0.511, -0.302], 0.071);
+    this.link(ride, silver, [0, 0.511, -0.302], [0, 0.866, -0.285], 0.046);
+    this.link(ride, frame, [-0.239, 0.866, -0.285], [0.239, 0.866, -0.285], 0.043);
+    // Planted shoe and bent supporting leg. The outside leg pushes.
+    const skin = 0x9d5433,
+      helm = 0xffbc10;
+    this.pose(ride, navy, -0.027, 0.175, 0.053, 0.065, 0.06, 0.112);
+    this.link(ride, navy, [-0.027, 0.194, 0.054], [-0.05, 0.362, -0.022], 0.098);
+    this.link(ride, navy, [-0.05, 0.362, -0.022], [-0.047, 0.588, 0.063], 0.119);
+    this.push.rotation.z = 0.121;
+    this.pose(this.push, navy, 0, -0.136, 0, 0.066, 0.196, 0.078);
+    this.pose(this.pushingKnee, navy, 0, -0.106, 0, 0.058, 0.165, 0.068);
+    this.pose(this.pushingKnee, orange, 0, -0.252, -0.041, 0.065, 0.061, 0.117);
+    this.pose(this.pushingKnee, cream, 0, -0.296, -0.041, 0.068, 0.021, 0.114);
+    this.pose(ride, navy, 0.018, 0.591, 0.054, 0.139, 0.103, 0.106);
+    this.pose(ride, 0xe52b46, 0.018, 0.771, 0.009, 0.169, 0.249, 0.114).rotation.x = -0.16;
+    this.pose(ride, skin, 0.018, 0.955, -0.033, 0.07, 0.11, 0.06);
+    this.pose(ride, skin, 0.018, 1.104, -0.064, 0.134, 0.152, 0.136);
+    this.pose(ride, 0x241923, 0.018, 1.123, -0.013, 0.145, 0.131, 0.132);
+    this.pose(ride, frame, 0.015, 1.196, -0.059, 0.166, 0.139, 0.179);
+    this.pose(ride, helm, 0.015, 1.228, -0.06, 0.176, 0.136, 0.189);
+    this.pose(ride, orange, 0.015, 1.247, -0.061, 0.047, 0.121, 0.191);
+    for (const s of [-1, 1]) {
+      const shoulder: XYZ = [s * 0.152, 0.889, -0.01],
+        elbow: XYZ = [s * 0.192, 0.76, -0.142],
+        hand: XYZ = [s * 0.176, 0.866, -0.285];
+      this.link(ride, 0xe52b46, shoulder, elbow, 0.107);
+      this.link(ride, skin, elbow, hand, 0.083);
+      this.pose(ride, skin, ...hand, 0.061, 0.056, 0.063);
+      this.pose(ride, frame, s * 0.056 + 0.016, 1.29, -0.185, 0.024, 0.028, 0.055);
+      this.link(
+        ride,
+        frame,
+        [s * 0.123 + 0.018, 1.165, -0.054],
+        [s * 0.056 + 0.018, 0.976, -0.11],
+        0.018,
+      );
+      this.pose(ride, frame, s * 0.05 + 0.018, 1.097, -0.191, 0.016, 0.02, 0.014);
+    }
+  }
+
+  // Each family member travels their own lane of a stadium-shaped promenade.
+  // Integrate distance rather than angular phase so wheels keep their speed
+  // through each end, including at the lap seam.
+  private followPath(actor: Group, metres: number, radius: number, straight = 12.6) {
+    const arc = radius * Math.PI,
+      half = straight + arc;
+    const turns = Math.floor(metres / half);
+    const along = metres - turns * half;
+    const bend = Math.max(0, (along - straight) / radius);
+    const side = turns % 2 === 0 ? 1 : -1;
+    const x = -radius * Math.cos(bend);
+    const z = straight * 0.5 - Math.min(along, straight) - radius * Math.sin(bend);
+    actor.position.set(x * side, 0, z * side);
+    actor.rotation.y = -turns * Math.PI - bend;
+  }
+  private promenade(d: number, time: number) {
+    this.path.visible = Math.abs(d - 1329) < 130;
+    if (this.path.visible) {
+      const buggy = 1.99 * time + 28.28;
+      const kick = time * 4.46;
+      const child = 2.26 * time + 38.6 - 0.14 * Math.sin(kick);
+      this.followPath(this.stroller, buggy, 2.54);
+      this.followPath(this.scooter, child, 4.39);
+      for (const wheel of this.buggyWheels)
+        wheel.rotation.x = -(buggy + wheel.position.x * this.stroller.rotation.y) / 0.209;
+      for (const wheel of this.scooterWheels)
+        wheel.rotation.x = -(child + wheel.position.x * this.scooter.rotation.y) / wheel.position.y;
+      for (const [i, leg] of this.parent.legs.entries()) this.stride(leg, buggy + i * 0.936);
+      this.push.rotation.x = 0.103 - 0.438 * Math.sin(kick);
+      this.pushingKnee.rotation.x = -0.091 - 0.971 * (0.5 - 0.5 * Math.cos(kick));
+    }
+    this.readings.pushAngle = this.path.visible ? this.push.rotation.x : null;
+    this.readings.rearWheelAngle = this.path.visible ? this.buggyWheels[1]!.rotation.x : null;
+    this.readings.strollerTravel = this.path.visible ? this.stroller.position.z : null;
   }
   private fixed(group: Group, distance: number, lane: number, up = 0) {
     const p = this.course.place(distance, lane, this.p);
     group.position.set(p.x, p.y + up, p.z);
     group.rotation.y = p.heading;
-  }
-  private figure(group: Group, index: number, width: number, height: number, x: number, z: number) {
-    const geometry = new PlaneGeometry(width, height),
-      uv = geometry.getAttribute('uv');
-    const col = index % 4,
-      row = Math.floor(index / 4);
-    for (let i = 0; i < uv.count; i++)
-      uv.setXY(i, (col + uv.getX(i)) / 4, (row + 1 - uv.getY(i)) / 2);
-    this.shapes.add(geometry);
-    const mesh = new Mesh(geometry, this.materials.ParkFamilies);
-    mesh.position.set(x, height * 0.5, z);
-    group.add(mesh);
-    return mesh;
   }
   private constructor(
     private readonly course: Course,
@@ -350,34 +651,19 @@ export class ParkActivity {
       .mul(light.mul(0.53).add(0.5));
     this.materials.ParkAsphalt.colorNode = vertexColor().rgb.mul(light).mul(grit);
     this.buildEquipment();
+    this.buildWater();
+    this.buildFamily();
     this.batchParts();
-    this.fixed(this.spray, 911, -14);
+    this.fixed(this.spray, 901, -12);
     this.fixed(this.fountain, 1870, -33);
-    this.jets = new InstancedMesh(this.drop, this.paint(0xaedbe3), 8 * 9);
+    this.jets = new InstancedMesh(this.drop, this.paint(0xd1faff), 8 * 19);
     this.plume = new InstancedMesh(this.drop, this.paint(0xb8d9df), 12 * 10);
     // Spray stays inside each basin across the full cycle.
     this.jets.frustumCulled = false;
     this.plume.frustumCulled = false;
     this.spray.add(this.jets);
     this.fountain.add(this.plume);
-    for (const x of [-0.39, 0.39])
-      for (const z of [-0.57, 0.48]) {
-        const tyre = this.part(this.stroller, 0x383f40, x, 0.18, z, 0.17, 0.09, 0.17, this.wheel);
-        tyre.rotation.z = Math.PI / 2;
-        const hub = this.part(this.stroller, 0x939897, x, 0.18, z, 0.074, 0.105, 0.074, this.wheel);
-        hub.rotation.z = Math.PI / 2;
-        const strut = this.part(this.stroller, 0x687575, x, 0.42, z * 0.52, 0.056, 0.64, 0.056);
-        strut.rotation.x = Math.sign(z) * 0.64;
-      }
-    this.part(this.stroller, 0x356c73, 0, 0.66, -0.04, 0.72, 0.28, 0.97);
-    const hood = this.part(this.stroller, 0x478b8f, 0, 0.94, 0.24, 0.42, 0.35, 0.45, this.drop);
-    hood.rotation.x = -0.23;
-    for (const x of [-0.34, 0.34])
-      this.part(this.stroller, 0x586362, x, 0.94, 0.58, 0.045, 0.66, 0.05).rotation.x = 0.48;
-    this.part(this.stroller, 0x4e5555, 0, 1.22, 0.75, 0.74, 0.054, 0.063);
-    this.figure(this.stroller, 1, 1.02, 1.74, 0, 1.09).rotation.y = -0.76;
-    this.figure(this.scooter, 2, 1.3, 1.26, 0, 0).rotation.y = -0.56;
-    this.root.add(this.spray, this.fountain, this.stroller, this.scooter);
+    this.root.add(this.spray, this.fountain);
   }
   private droplets(
     batch: InstancedMesh,
@@ -392,15 +678,23 @@ export class ParkActivity {
         const age = (time * (central ? 0.62 : 0.87) + j / steps + i * 0.113) % 1;
         const height = (central ? 6.2 : 1.9 + 0.48 * Math.sin(time + i)) * (4 * age * (1 - age));
         this.transform.position.set(
-          central ? Math.sin(dir) * age * 5.4 : ((i % 4) - 1.5) * 1.48 + age * 0.75,
+          central
+            ? Math.sin(dir) * age * 5.4
+            : 1.18 - (Math.floor(i / 4) - 0.5) * 2.14 + age * 0.31,
           height + 0.14,
-          central ? Math.cos(dir) * age * 5.4 : (Math.floor(i / 4) - 0.5) * 1.6 + age * 0.32,
+          central ? Math.cos(dir) * age * 5.4 : 0.95 - ((i % 4) - 1.5) * 1.65 + age * 0.395,
         );
         this.transform.scale.set(
-          central ? 0.18 : 0.09,
-          central ? 0.46 : 0.25,
-          central ? 0.18 : 0.09,
+          central ? 0.18 : 0.071,
+          central ? 0.46 : 0.138,
+          central ? 0.18 : 0.071,
         );
+        this.transform.quaternion.identity();
+        if (!central) {
+          const rise = (1.9 + 0.48 * Math.sin(time + i)) * 4 * (1 - 2 * age);
+          this.transform.rotation.x = Math.atan2(0.395, rise);
+          this.transform.scale.y = 0.049 + Math.abs(rise) * 0.026;
+        }
         this.transform.updateMatrix();
         batch.setMatrixAt(i * steps + j, this.transform.matrix);
         if (!central && i === 0 && j === 0) this.readings.sprayHeight = height;
@@ -412,21 +706,11 @@ export class ParkActivity {
     const d = ((metres % lapLength) + lapLength) % lapLength;
     this.readings.parkStation = d;
     this.play(d, time);
-    this.spray.visible = Math.abs(d - 911) < 115;
+    this.splash(d, time);
     this.fountain.visible = Math.abs(d - 1880) < 150;
-    this.stroller.visible = this.scooter.visible = Math.abs(d - 1320) < 110;
-    this.readings.sprayHeight = this.readings.strollerTravel = null;
+    this.promenade(d, time);
     this.drawVisitors();
-    if (this.spray.visible) this.droplets(this.jets, 8, 9, time, false);
     if (this.fountain.visible) this.droplets(this.plume, 12, 10, time, true);
-    if (this.stroller.visible) {
-      const phase = time * 0.11,
-        distance = 1348 + 3.6 * Math.sin(phase);
-      this.fixed(this.stroller, distance, 5.61);
-      this.stroller.rotation.y += Math.cos(phase) < 0 ? Math.PI : 0;
-      this.readings.strollerTravel = this.stroller.position.x;
-      this.fixed(this.scooter, 1353 + 4.7 * Math.sin(phase + 0.7), 6.75);
-    }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     const d = ((metres % lapLength) + lapLength) % lapLength;

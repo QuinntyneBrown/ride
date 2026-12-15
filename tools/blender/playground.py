@@ -210,7 +210,7 @@ def gateway(k,art):
     art.tube(at(0,0,5.12),.029,.035,.46,INK,INK,6)
     oval(art,at,0,0,4.92,.27,.27,.36,BRONZE,CREAM)
     art.tube(at(0,0,5.13),.36,.06,.18,INK,BRONZE,8)
-    for d,v,s in ((77,11,.93),(81,-12,1.1),(106,13.8,.87),(104,-15,1.13),(126,10,1),(129,-7,.82),
+    for d,v,s in ((75,12.1,1.09),(78,-13,1.18),(106,13.8,.87),(104,-15,1.13),(126,10,1),(129,-7,.82),
                   (420,-13,1.25),(453,-12,1.17),(463,15,.7),(472,9,.88),(451,24,.89),(429,22,.81)):
         oak(k,art,d,v,s)
 
@@ -354,7 +354,8 @@ def crown(at,tree,d,s):
 
 def reader(k,art,d,v):
     # Both feet meet the grass below the seat, the book rests across the lap.
-    at,h=site(k,d,v)
+    place,h=site(k,d,v)
+    def at(x,y,z):return place(x,y,z) if v>0 else place(-x,-y,z)
     skin,shirt,hair,navy=map(lin,(0xBD7B56,0xCA5042,0x5E3623,0x27384D))
     oval(art,at,0,0,.89,.233,.163,.386,lin(0x962E24),shirt)
     oval(art,at,0,-.04,1.352,.132,.143,.17,skin,lin(0xF3B47F))
@@ -391,7 +392,7 @@ def squirrel(k,art):
 def opening_details(k,art,people,quad):
     for d,v in ((77,-6.82),(81,6.74),(103,-6.05),(111,5.87),(428,9.84),(461,6.42)):
         seat(k,art,d,v)
-    for d,v in ((82,-8.86),(79,8.18),(107,6.7),(109,-7),(428,11.73),(459,6.7)):
+    for d,v in ((83,-7.46),(83,7.39),(107,6.7),(109,-7),(428,11.73),(459,6.7)):
         globe(k,art,d,v)
     # Large visitors near the rider use solid geometry from every angle.
     reader(k,art,428,9.84)
@@ -435,7 +436,9 @@ def globe(k,art,d,v):
 def cycle_mark(art,k,d,v,side):
     at,_=site(k,d,v)
     def stroke(points,r=.065):
-        rail(art,[at(x*side,y*side,.086+.014*x*side) for x,y in points],r,CREAM)
+        path=[at(x*side,y*side,.075+height(d+x*side)-height(d)) for x,y in points]
+        for p,q in zip(path,path[1:]):
+            beam(art,p,q,r,.005,CREAM)
     for x in (-.59,.59):
         stroke([(x+.37*math.cos(i*math.tau/16),-.12+.37*math.sin(i*math.tau/16)) for i in range(17)])
     stroke([(-.59,-.12),(-.24,.34),(-.04,-.1),(.42,.336),(.59,-.12)])
@@ -443,6 +446,174 @@ def cycle_mark(art,k,d,v,side):
     stroke([(-.19,.29),(.42,.29),(.35,.482),(.51,.49)])
     stroke([(-.39,.38),(-.12,.38)])
     stroke([(1.19,-.575),(1.54,0),(1.19,.575)],.11)
+
+
+def ellipse_strip(art,at,z,a,b,w,c,n=60):
+    def p(i,s):
+        t=i*math.tau/n
+        return at((a+w*s)*math.cos(t),(b+w*s)*math.sin(t),z)
+    for i in range(n):
+        art.face((p(i,0),p(i,1),p(i+1,1),p(i+1,0)),(c,)*4)
+
+
+def shade_sails(art,at,d):
+    # A scalloped edge rises from the low corner to a pair of high masts.
+    dark,light=lin(0x068976),lin(0x8BC747)
+    def post(x,y,z):
+        art.tube(at(x,y,-.34),.116,.076,z+.35,INK,INK,10,INK)
+        oval(art,at,x,y,z,.135,.135,.14,OCHRE,LEMON)
+    a,b,c,e=(-9,d,4.93),(1,d+1.2,3.5),(-4,d+6.2,6.23),(8,d+4.6,5.43)
+    for point in (a,b,c,e):post(*point)
+    for corners,col in (((a,b,c),dark),((b,e,c),light)):
+        mid=at(*(sum(p[i] for p in corners)/3-(.39 if i==2 else 0) for i in range(3)))
+        for i,left in enumerate(corners):
+            right=corners[(i+1)%3];opposite=corners[(i+2)%3]
+            def pt(t):
+                s=t*(1-t)
+                return at(*((1-t)*l+t*r+s*((opposite[i]-.5*(l+r))*.26 if i<2 else -1.4) for i,(l,r) in enumerate(zip(left,right))))
+            edge=[pt(i/6) for i in range(7)]
+            rail(art,edge,.056,CREAM)
+            for p,q in zip(edge,edge[1:]):
+                art.face((p,q,mid),(col,col,tuple(.77*u for u in col)))
+                art.face((p,mid,q),(col,)*3)
+
+
+
+def splash(k,art):
+    at,h=site(k,901,12)
+    # Deck and wet play zones follow the same outline. A deep edge closes the
+    # step where the grass descends under the far end.
+    sea,aqua,foam=map(lin,(0x0A83B3,0x18BBDB,0xC5F8FB))
+    disk(art,at,0,0,.11,11.1,7.12,lin(0xDDD0AB),60)
+    for i in range(60):
+        def p(j,z):return at(11.1*math.cos(j*math.tau/60),7.12*math.sin(j*math.tau/60),z)
+        art.face((p(i,-.42),p(i+1,-.42),p(i+1,.11),p(i,.11)),(STONE,)*4)
+    disk(art,at,0,0,.115,9.76,6.14,sea,60)
+    disk(art,at,0,0,.121,8.89,5.53,aqua,60)
+    ellipse_strip(art,at,.126,8.05,4.93,.128,foam)
+    ellipse_strip(art,at,.128,5.27,2.97,.18,sea)
+    for x,y in ((-5,.5),(4,-2.45),(-1,3.1)):
+        for i,col in enumerate((sea,foam,aqua)):
+            disk(art,at,x,y,.13+.005*i,1.56-i*.32,1.29-i*.29,col,32)
+    for j in range(8):
+        x=(j%4-1.5)*1.65-.95
+        y=(j//4-.5)*2.14-1.18
+        disk(art,at,x,y,.153,.41,.41,LEMON)
+        disk(art,at,x,y,.161,.183,.183,INK)
+    for x in (-4.14,-2.49,-.84):
+        points=[at(x,-2.6+1.37*math.cos(i*math.pi/24),.14+2.52*math.sin(i*math.pi/24)) for i in range(25)]
+        rail(art,points,.174,COBALT)
+        for y in (-3.97,-1.23):
+            art.tube(at(x,y,.115),.259,.194,.24,SCARLET,SCARLET,12,LEMON)
+    # Coral rain mushroom.
+    x,y=6.17,-2.53
+    for z,a,b,l,col,cap in ((.14,.251,.19,2.73,COBALT,COBALT),(2.84,1.79,1.79,.13,LEMON,LEMON),(2.97,1.79,1.44,.32,SCARLET,SCARLET),(3.29,1.44,.99,.18,SCARLET,SCARLET),(3.47,.99,.03,.12,SCARLET,SCARLET)):
+        art.tube(at(x,y,z),a,b,l,col,col,24,cap)
+    for i in range(9):
+        a=i*math.tau/9
+        oval(art,at,x+1.23*math.cos(a),y+1.23*math.sin(a),3.37,.19,.2,.108,CREAM,CREAM)
+    # Yellow tipping bucket pivots about the beam.
+    for y in (2.21,4.1):
+        art.tube(at(-2,y,.14),.145,.129,2.9,SCARLET,SCARLET,12,LEMON)
+        oval(art,at,-2,y,3.07,.211,.21,.22,OCHRE,LEMON)
+    rail(art,[at(-2,2.21,2.85),at(-2,4.1,2.85)],.125,COBALT)
+    art.tube(at(2.93,2.25,.14),.22,.13,3.34,COBALT,COBALT,12,LEMON)
+    rail(art,[at(2.93,2.25,3.44),at(2.55,1.98,3.44)],.16,COBALT)
+    shade_sails(art,at,6.31)
+    for d in (895,899,904):seat(k,art,d,21.92)
+    reader(k,art,899,21.92)
+    for d,v,s in ((881,11,1.1),(888,26,1.27),(905,27,1.12),(920,8,1.16),(932,15,.83)):
+        oak(k,art,d,v,s)
+    for d,v in ((889,8.62),(913,6.4),(917,6.25)):globe(k,art,d,v)
+    for x in (-8.76,5.75):border(art,at,x,-5.89,.068,16)
+
+
+def ice_cream(k,art,d,v):
+    at,h=site(k,d,v)
+    steel,tyre,mint=map(lin,(0xA0BBB0,0x192325,0x11BE9D))
+    art.box(at(.58,0,.346),(1.45,1.05,.76),h,mint)
+    art.box(at(.58,0,1.109),(1.54,1.096,.096),h,CREAM)
+    for x in (.29,.87):
+        art.box(at(x,0,1.205),(.53,.771,.052),h,steel)
+        beam(art,at(x-.12,0,1.282),at(x+.12,0,1.282),.064,.05,INK)
+    for x,y in ((-1.19,0),(.72,.627),(.72,-.627)):
+        wheel=[at(x+.342*math.cos(i*math.pi/10),y,.335+.342*math.sin(i*math.pi/10)) for i in range(21)]
+        rail(art,wheel,.066,tyre)
+        for end in wheel[:-1:2]:beam(art,at(x,y,.335),end,.013,.013,steel)
+        oval(art,at,x,y,.335,.069,.103,.069,SCARLET,OCHRE)
+    rail(art,[at(-1.19,0,.335),at(-.825,0,.731),at(-.58,0,.265),at(-.096,0,.474)],.076,mint)
+    rail(art,[at(-1.19,0,.335),at(-.58,0,.265),at(-.825,0,.98)],.071,INK)
+    rail(art,[at(-.12,0,.493),at(-.28,0,1.16),at(-.28,.41,1.16)],.065,INK)
+    beam(art,at(-.28,-.41,1.16),at(-.28,0,1.16),.06,.05,INK)
+    oval(art,at,-.91,0,1.012,.182,.112,.081,INK,BARK)
+    rail(art,[at(.72,-.652,.335),at(.72,.652,.335)],.082,INK)
+    for side in (-1,1):
+        art.tube(at(.113,.565*side,.61),.012,.144,.243,OCHRE,HONEY,9,HONEY)
+        oval(art,at,.113,.565*side,.897,.148,.154,.156,lin(0xDF436C),lin(0xFFA0B2))
+    art.tube(at(.499,-.448,.973),.055,.043,2.42,INK,BRONZE,10,BRONZE)
+    def roof(i,r,z):
+        a=i*math.tau/16
+        return at(.499+math.cos(a)*r,-.448+math.sin(a)*r,z)
+    for i in range(16):
+        c=SCARLET if i%2 else CREAM
+        p,q=roof(i,1.79,2.38),roof(i+1,1.79,2.38)
+        a,b=roof(i,.762,3.074),roof(i+1,.762,3.074)
+        cap=roof(0,0,3.37)
+        art.face((cap,a,b),(c,)*3)
+        art.face((a,p,q,b),(c,)*4)
+        r,t,u=roof(i+1,1.79,2.147),roof(i+.5,1.79,2.081),roof(i,1.79,2.147)
+        art.face((p,u,r,q),(c,)*4)
+        art.face((u,t,r),(c,)*3)
+        rail(art,[cap,a,p],.034,CREAM)
+    oval(art,at,.499,-.448,3.374,.127,.127,.115,OCHRE,LEMON)
+
+
+def promenade(k,art):
+    at,h=site(k,1329,-10.56)
+    # Same two 12.6 m straights and circular turns as the moving wheels.
+    def edge(r,z):
+        return [at(side*(6.3+r*math.cos(i*math.pi/26)),side*r*math.sin(i*math.pi/26),z)
+                for side in (1,-1) for i in range(-13,14)]
+    def band(a,b,col):
+        for p,q,r,s in zip(a,a[1:]+a[:1],b[1:]+b[:1],b):
+            art.face((p,q,r,s),(col,)*4)
+    band(edge(5.45,-.19),edge(5.45,.034),STONE)
+    for a,b,z,col in ((1.4,5.45,.034,lin(0xE0CFAB)),(1.65,5.3,.044,lin(0xB68D62)),(3.38,3.433,.05,CREAM)):
+        band(edge(b,z),edge(a,z),col)
+    for i in range(-6,7):
+        x=.89*i
+        oval(art,at,x,0,.038,.71,.52,.396,lin(0x45632D),lin(0x819A33 if i%2 else 0x78A237))
+    for side in (-1,1):
+        for x in (-5.75,2.84):border(art,at,x,.66*side,.11,17)
+    # Keep the parked tricycle and benches beyond both tracks.
+    ice_cream(k,art,1333,-16.9)
+    for d in (1314,1320,1324,1328,1338,1341):
+        seat(k,art,d,-17.7)
+    for d in (1323,1329,1336,1344,1351):
+        globe(k,art,d,-16.8)
+    reader(k,art,1320,-17.7)
+    for d,v,s in ((1312,-7,1.03),(1318,-22,1.27),(1328,-24,1.39),(1336,-22,1.06),(1342,-24,.93),(1346,-9,1.24),(1352,-6,.97)):
+        oak(k,art,d,v,s)
+    for d in (1312,1345):
+        at,h=site(k,d,-11)
+        for x in (-.85,.85):
+            for z,r,a,l,c in ((0,.215,.162,1,INK),(.95,.165,.37,.17,INK),(1.12,.37,.38,.066,BRONZE)):
+                art.tube(at(x,0,z),r,a,l,c,c,12,c)
+            rail(art,[at(x,.21,1.16),at(x,.18,1.35),at(x,.05,1.36)],.071,BRONZE)
+            disk(art,at,x,0,1.19,.31,.31,lin(0xABD4CE))
+    for d in (896,1323):
+        for side in (-1,1):cycle_mark(art,k,d,2.08*side,-side)
+    for n in range(7):
+        at,h=site(k,1316+17*n,-66-(n%3)*6)
+        wall=lin((0xBE8265,0xD4BD99,0xAB6959)[n%3])
+        high=14+3*(n%4)
+        art.box(at(0,0,-4),(14.35,10,high+4),h,wall)
+        art.box(at(0,0,high-.274),(15,10.5,.34),h,STONE)
+        art.box(at(0,.73,high),(5.1,4.2,1.48),h,STONE)
+        for z in range(3,high-1,3):
+            for x in range(-6,7,2):
+                art.box(at(x,5,z),(1.22,.21,1.68),h,lin(0x536674 if (x+z)%5 else 0xA0BCC0))
+                art.box(at(x,5.24,z),(1.39,.39,.12),h,CREAM)
 
 
 def scenery(k):
@@ -461,7 +632,7 @@ def scenery(k):
         for i in range(4):slab(at,0,(i-1.5)*.14,.44,2.13,.12,.09,h,wood)
         for z in (.69,.86):slab(at,0,.32*side,z,2.13,.09,.14,h,wood)
     for d in range(17,LAP,69):
-        if 70<=d<=126 or 412<=d<=464:continue
+        if 70<=d<=126 or 412<=d<=464 or 870<=d<=930 or 1290<=d<=1360:continue
         side=1 if (d//69)%3 else -1;v=5.85*side;bench(d,v)
         at,h=site(k,d+3,v);tube(at,0,0,0,.115,4.48,metal)
         for x in (-.68,.68):
@@ -488,18 +659,9 @@ def scenery(k):
     gateway(k,art)
     timber_fort(k,art)
     opening_details(k,art,people,quad)
-    for station,v in ((1288,-6.45),(1328,-7.5),(1859,8),(2297,8),(2321,8)):bench(station,v)
-    # Wet splash pad with a shade sail, colourful spray stems and flush nozzles.
-    at,h=site(k,911,14)
-    art.tube(at(0,0,-.14),12,12,.18,blue,blue,64,lin(0x80B9BC))
-    for j,(x,y) in enumerate(((-5,0),(4,-3),(5,4),(-3,5))):
-        c=(red,yellow,green,blue)[j];tube(at,x,y,.04,.14,2.8,c)
-        art.tube(at(x,y,2.76),.87,.21,.32,c,c,18,c)
-    corners=[at(-10,4,5.2),at(6,9,6.4),at(0,-7,4.5)]
-    art.face(corners,(lin(0x60B6AA),lin(0xB1D6AA),green))
-    for x,y,z in ((-10,4,5.2),(6,9,6.4),(0,-7,4.5)):tube(at,x,y,0,.115,z,metal)
-    for j in range(8):tube(at,-3+j%4*1.6,-4+j//4*1.7,.03,.17,.06,metal)
-    quad(at,people,3,-4,.1,1.9,1.38,1.34,3,4,2)
+    for station,v in ((1859,8),(2297,8),(2321,8)):bench(station,v)
+    splash(k,art)
+    promenade(k,art)
     # A low stone pond edge with concentric ripples around the fountain nozzle.
     at,h=site(k,1880,48)
     for j in range(72):
@@ -518,7 +680,7 @@ def scenery(k):
         at,h=site(k,2288+j*9,10+5*(j%3))
         slab(at,0,0,.03,3.4,2.25,.055,h,(red,blue,yellow)[j%3])
         quad(at,people,0,0,.12,2.65,1.21,1.56+j*.2,4,4,2)
-    for d,v,j in ((884,9,0),(1318,-6,2),(1341,-7,6),(1864,8,7)):
+    for d,v,j in ((1864,8,7),):
         at,h=site(k,d,v);quad(at,people,0,0,.01,1.8,1.67,1.22,j,4,2)
     at,h=site(k,2341,28)
     for x in (-4.4,4.4):
