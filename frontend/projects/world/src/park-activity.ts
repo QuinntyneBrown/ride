@@ -23,7 +23,11 @@ import {
 import { positionWorld, sin, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
-type Leg = { hip: Group; knee: Group; shoe: Group };
+interface Leg {
+  hip: Group;
+  knee: Group;
+  shoe: Group;
+}
 type XYZ = [number, number, number];
 const lapLength = 2645;
 // Each ring has one launch point, landing height and arc per radial jet.
