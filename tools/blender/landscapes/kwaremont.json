@@ -1,9 +1,31 @@
 {
-  "light": "harvest",
+  "light": "mist",
   "side": "both",
   "models": [
-    "poppies",
-    "raceflags",
-    "willow"
+    "meadow",
+    "tussock",
+    "oak"
+  ],
+  "skip": [
+    [
+      58,
+      174
+    ],
+    [
+      12800,
+      12970
+    ],
+    [
+      13240,
+      14910
+    ],
+    [
+      15232,
+      15408
+    ]
+  ],
+  "widths": [
+    3.24,
+    3.24
   ]
 }
