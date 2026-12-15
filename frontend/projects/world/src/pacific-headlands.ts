@@ -24,8 +24,8 @@ const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [80, 109, -7, 3.9],
   [3180, 3298, 197, 20],
-  [6830, 6898, 69, 34],
-  [9960, 10048, 1, 13],
+  [6830, 6872, 69, 24],
+  [9960, 10070, 21, -3],
   [14340, 14404, 70, 50],
   [18860, 18927, 124, 10],
 ] as const;
@@ -90,6 +90,9 @@ export class PacificHeadlands {
     depthWrite: false,
   });
   private readonly shown = {
+    sealLook: null as number | null,
+    yaquinaLens: null as number | null,
+    boatHeave: null as number | null,
     sockBend: null as number | null,
     puffinStroke: null as number | null,
     spruceLean: null as number | null,
@@ -253,6 +256,207 @@ export class PacificHeadlands {
     }
   }
 
+  private readonly newport = new Group();
+  private readonly head = new Group();
+  private readonly seal = new Group();
+  private readonly lens = new Group();
+  private readonly flash = new MeshBasicMaterial({
+    color: 0xfff3bb,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  private readonly channel = new Group();
+  private readonly crabber = new Group();
+  private readonly wake = new Group();
+
+  private newportHarbour() {
+    // Seal and pup on the intertidal shelf. The seal’s eyes and whiskers
+    // share the same pivot so that its neck stays against the shoulders.
+    const rock = this.course.place(6821, 96, this.p);
+    this.seal.position.set(rock.x, 5.87, rock.z);
+    this.seal.scale.setScalar(1.62);
+    this.seal.rotation.y = rock.heading + Math.PI / 2 - 0.22;
+    const sand = 0xaeab9a,
+      fleck = 0x73746f;
+    this.part(this.seal, sand, 0, 0.57, 0, 3.54, 1.32, 1.48, 0.115);
+    this.part(this.seal, fleck, -1.26, 0.384, 0, 2.21, 0.74, 0.95, 0.161);
+    this.part(this.seal, 0xc5bdab, 0.07, 0.43, -1.27, 1.99, 0.894, 0.917, -0.153);
+    this.part(this.seal, 0xcfcec0, -0.794, 0.712, -1.37, 0.775, 0.752, 0.784);
+    for (let i = 0; i < 43; i++) {
+      const x = 1.39 * Math.sin(2.18 * i);
+      const a = i * 1.13;
+      const r = 0.69 * Math.sqrt(1 - (x / 1.79) ** 2);
+      this.part(
+        this.seal,
+        i % 3 === 0 ? 0xdbd3b9 : fleck,
+        x,
+        0.59 + x * 0.114 + r * Math.cos(a),
+        1.097 * r * Math.sin(a),
+        0.223,
+        0.162,
+        0.151,
+      );
+    }
+    this.part(this.head, sand, 0.44, 0.051, 0, 1.323, 0.99, 1.084);
+    this.part(this.head, 0xbcbeac, 0.862, 0.235, 0, 0.931, 0.902, 1.018);
+    this.part(this.head, 0x232326, 1.482, 0.231, 0, 0.202, 0.153, 0.214);
+    for (const side of [-1, 1]) {
+      this.part(this.seal, 0x383c3d, -1.018, 0.872, -1.37 + side * 0.28, 0.093, 0.098, 0.117);
+      this.part(this.seal, fleck, 0.934, 0.158, side * 0.643, 0.787, 0.144, 0.56, -0.23);
+      this.part(this.seal, 0x5d635f, -2.3, 0.213, side * 0.266, 1.102, 0.182, 0.41, -0.338);
+      this.part(this.head, 0x22252c, 1.126, 0.356, 0.365 * side, 0.144, 0.177, 0.154);
+      this.part(this.head, 0xc8bcb0, 1.267, 0.116, side * 0.171, 0.496, 0.351, 0.41);
+      for (let j = 0; j < 3; j++)
+        this.part(
+          this.head,
+          0xebeae1,
+          1.348,
+          0.11 - 0.048 * j,
+          side * 0.461,
+          0.025,
+          0.023,
+          0.47,
+          0.2,
+          side * (j * 0.2 - 0.29),
+        );
+    }
+    this.head.position.set(1.132, 0.667, 0);
+    this.finish(this.seal);
+    this.finish(this.head);
+    this.seal.add(this.head);
+    const tower = this.course.place(6898, 69, this.p);
+    this.lens.position.set(tower.x, 26 + 28.36 - 0.45 - 5.63 + 2.21, tower.z);
+    const glass = new SphereGeometry(1.855, 16, 12);
+    this.solid.add(glass);
+    const flare = new Mesh(glass, this.flash);
+    flare.scale.y = 0.561;
+    this.part(this.lens, 0xb4ded9, 1.756, 0, 0, 0.127, 1.628, 0.376);
+    this.finish(this.lens);
+    this.lens.add(flare);
+
+    // Small working crab boat high at the bow, low aft for hauling pots.
+    const at = this.course.place(10039, 57, this.p);
+    this.channel.position.set(at.x, 0, at.z);
+    this.channel.rotation.y = at.heading + Math.PI / 2;
+    const boat = this.crabber;
+    const paint = 0xb7371c,
+      bilge = 0x3d2730,
+      cream = 0xfff9de,
+      dark = 0x223c48,
+      blue = 0x3f626e;
+    const beam = (
+      c: number,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      angle = 0,
+    ) => this.part(boat, c, x, y, z, w, h, d, angle, 0, true);
+    this.part(boat, bilge, 0, 0.59, 0, 20, 4.3, 6.87);
+    this.part(boat, paint, 0.16, 1.37, 0, 20.7, 4.13, 6.82, 0.034);
+    this.part(boat, cream, 0.06, 2.87, 0, 20.34, 0.65, 6.26, 0.048);
+    beam(cream, 1.44, 2.97, 0, 6.87, 3.83, 4.93);
+    beam(paint, 1.44, 6.57, 0, 7.47, 0.41, 5.62);
+    beam(cream, 3.12, 6.83, 0, 4.37, 2.02, 4.42);
+    beam(paint, 3.27, 8.84, 0, 5.36, 0.334, 5.25);
+    for (const side of [-1, 1]) {
+      for (let n = 0; n < 3; n++) {
+        beam(blue, 1.713 + 1.37 * n, 7.879, side * 2.241, 1.16, 1.18, 0.142);
+        beam(dark, -0.34 + n * 1.64, 5.317, side * 2.47, 1.15, 1.18, 0.122);
+        if (side < 0) beam(blue, 5.353, 7.86, (n - 1) * 1.36, 0.14, 1.28, 1.12);
+      }
+      // Hauling frame with two braces and a block suspended from the arm.
+      beam(cream, -1.62, 8.14, side * 1.82, 0.272, 10.73, 0.248);
+      beam(cream, -3.46, 9.74, side * 1.82, 10, 0.224, 0.224, -1.023);
+      beam(dark, -5.93, 8.68, side * 1.82, 0.059, 5.17, 0.07);
+      beam(dark, 0.036, 10.15, side * 1.82, 7.282, 0.112, 0.132, -0.867);
+      for (let n = 0; n < 6; n++) {
+        this.part(
+          boat,
+          n % 2 ? 0xf48623 : 0xfacc34,
+          -7.17 + n * 1.27,
+          3.01,
+          side * 2.68,
+          0.73,
+          0.96,
+          0.74,
+        );
+        beam(cream, -7.17 + n * 1.27, 3.594, side * 2.68, 0.096, 0.87, 0.088);
+      }
+    }
+    beam(cream, -1.62, 13.34, 0, 0.22, 0.25, 3.93);
+    beam(cream, 2.53, 10.79, 0, 0.149, 3.36, 0.15);
+    beam(blue, 2.53, 10.592, 0, 0.31, 0.31, 3.73);
+    for (let n = 0; n < 3; n++) {
+      for (let j = 0; j < 3; j++) {
+        const x = -7 + n * 1.86;
+        this.part(boat, dark, x, 3.71 + j * 0.675, 0, 1.697, 0.666, 4.23, 0, 0, true);
+        beam(0x886547, x, 3.981 + j * 0.675, 0, 1.766, 0.13, 4.271);
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (let n = 0; n < 9; n++) {
+        this.part(
+          this.wake,
+          n % 2 ? 0xbbdad2 : 0xe3e6d9,
+          5.96 - 2.04 * n,
+          0,
+          side * (2.6 + 0.272 * n),
+          3.36,
+          0.19,
+          0.61 + 0.061 * n,
+        );
+      }
+    }
+    this.finish(boat);
+    this.finish(this.wake);
+    this.channel.add(boat, this.wake);
+    this.newport.add(this.channel, this.lens, this.seal);
+    this.root.add(this.newport);
+  }
+
+  private tides(metres: number, time: number) {
+    const coast = Math.abs(metres - 6830) < 272,
+      bay = Math.abs(metres - 9960) < 338;
+    this.newport.visible = coast || bay;
+    this.channel.visible = bay;
+    this.seal.visible = this.lens.visible = coast;
+    this.shown.sealLook = this.shown.boatHeave = this.shown.yaquinaLens = null;
+    if (coast) {
+      this.head.rotation.z = 0.37 + 0.297 * Math.cos(time * 0.63) + 0.047 * Math.sin(time * 2.4);
+      this.head.rotation.y = 0.223 * Math.sin(time * 0.71);
+      this.shown.sealLook = this.head.rotation.z;
+      const cycle = (((time + 10) % 20) + 20) % 20;
+      // Two seconds lit, two dark, two lit and fourteen dark. Soften
+      // the transitions and track a small reflection in the lantern glass.
+      const pulse = (x: number) => Math.max(0, Math.min(1, x * 4, (2 - x) * 4));
+      this.flash.opacity = 0.929 * (pulse(cycle) + pulse(cycle - 4));
+      this.lens.rotation.y = (cycle * Math.PI) / 10;
+      this.shown.yaquinaLens = this.lens.rotation.y;
+    }
+    if (bay) {
+      const a = (time - 30) * 0.112 + 0.201;
+      const boat = this.crabber;
+      boat.position.set(
+        25 * Math.cos(a) - 25,
+        0.31 + 0.132 * Math.sin(time * 1.78),
+        33 * Math.sin(a),
+      );
+      boat.rotation.order = 'YXZ';
+      boat.rotation.y = -Math.atan2(33 * Math.cos(a), -25 * Math.sin(a));
+      boat.rotation.z = 0.025 * Math.sin(time * 0.827);
+      boat.rotation.x = 0.052 * Math.sin(time * 1.21);
+      this.wake.position.copy(boat.position);
+      this.wake.position.y = 0.132;
+      this.wake.rotation.y = boat.rotation.y;
+      this.wake.scale.z = 1 + 0.057 * Math.sin(time * 1.77);
+      this.shown.boatHeave = boat.position.y;
+    }
+  }
+
   static async load(course: Course) {
     const res = await Promise.allSettled(
       ['spruce', 'shingles', 'signs', 'basalt', 'surf'].map((key) =>
@@ -324,10 +528,12 @@ export class PacificHeadlands {
       this.mist.add(m);
     }
     this.decorateNorth();
+    this.newportHarbour();
     this.root.add(this.spruce, this.lamp, this.breakers, this.mist);
   }
   update(metres: number, time: number) {
     this.north(metres, time);
+    this.tides(metres, time);
     this.spruce.visible = Math.abs(metres - 110) < 190;
     this.shown.spruceLean = null;
     if (this.spruce.visible) {
@@ -383,7 +589,17 @@ export class PacificHeadlands {
       const rider = this.course.place(metres, 0, this.p);
       const target = this.course.place(anchor + delta * (follow ? 1 : 0.32), lane, this.t);
       const rise = follow ? top : top - target.y;
-      aimAtLandmark(camera, ahead, rider, target, weight, rise, follow ? 2.48 : 2.78, 6.9, 12);
+      aimAtLandmark(
+        camera,
+        ahead,
+        rider,
+        target,
+        weight,
+        rise,
+        station === 6830 ? 10.44 : station === 9960 ? 5.61 : follow ? 2.48 : 2.78,
+        6.9,
+        12,
+      );
       break;
     }
   }
@@ -395,6 +611,7 @@ export class PacificHeadlands {
     for (const item of [
       ...this.solid,
       this.ornament,
+      this.flash,
       this.tree,
       this.froth,
       this.glow,

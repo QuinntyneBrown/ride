@@ -6,6 +6,9 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(oregonCourseMap, [
+    ['harbour seal', 6830, 'sealLook'],
+    ['Yaquina lantern', 6830, 'yaquinaLens'],
+    ['Newport crab boat', 9960, 'boatHeave'],
     ['fish windsock', 80, 'sockBend'],
     ['returning tufted puffin', 3180, 'puffinStroke'],
     ['wind-bent spruce', 80, 'spruceLean'],
