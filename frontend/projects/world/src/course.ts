@@ -447,6 +447,7 @@ const paving = new Map<string, Paving>([
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
   ['nottinghill', 0.072],
   ['pamplona', 0.06],
+  ['penllech', 0.038],
   ['pikeplace', 0.063],
   ['playground', 0.057],
   ['poggio', 0.055],

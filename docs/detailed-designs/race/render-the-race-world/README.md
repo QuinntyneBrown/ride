@@ -2021,14 +2021,20 @@ Keep the famous street short within the longer historical class. Approach across
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Morfa Harlech approach, 0.08 km | Real 11–15. Games 01 and 04. | The coastal plain leads toward the castle on its rock. A break in the rain lights the dunes while cloud stays on the mountain ridge. |
-| Stryd Fawr terraces, 3.42 km | Real 04–10. Games 02 and 05. | Slate-roofed stone terraces, narrow shopfronts, chimneys and bilingual street furniture mark the transition from the plain into Harlech. |
-| Ffordd Pen Llech foot, 10.86 km | Real 01–03 and 05–06. Games 02–03. | A Welsh street-name plate and steep-gradient warning guard a narrow wet lane. Mossy walls leave only a single track with no pavement. |
-| The steepest metres, 11.12 km | Real 01–04. Games 02–03 and 05. | The 37.45% section pitches the rider upward between level cottage sills and stepped walls. Locals wave from doorways and the wall top. |
-| Upper left hairpin, 11.20 km | Real 01–04, 07 and 15. Games 02–03. | A tight left-hand bend interrupts the wall. The blockwork and standing spectators stay vertical while the road changes direction on the grade. |
-| Castle and bay overlook, 13.68 km | Real 11–15. Games 01, 04 and 05. | Round towers and curtain walls rise out of the castle rock. Beyond them the coastal fields, Morfa dunes, Tremadog Bay and the mountains recede under broken grey cloud. |
+| Morfa Harlech approach, 0.08 km | Real 11–15. Games 01 and 04. | A yellow cab approaches on the Cambrian Coast line beyond the pasture. Marram grass breaks up the sand above Tremadog Bay. |
+| Stryd Fawr terraces, 3.42 km | Real 04–10. Games 02 and 05. | A teapot sign swings above a red post box on Stryd Fawr. Flowers spill from the baskets of a parked bicycle. |
+| Ffordd Pen Llech foot, 10.86 km | Real 01–03 and 05–06. Games 02–03. | A marshal stands by the no-entry sign at the bottom of the closed race course. The wet lane narrows between stone walls. |
+| The steepest metres, 11.12 km | Real 01–04. Games 02–03 and 05. | Red, white and green pennants hang by a cottage above the ivy. Spectators line the steep slope beside chalk marks. |
+| Upper left hairpin, 11.20 km | Real 01–04, 07 and 15. Games 02–03. | The road turns sharply left around a grassy bank. A lamp and a bank of lilac hydrangeas mark the turn. |
+| Castle and bay overlook, 13.68 km | Real 11–15. Games 01, 04 and 05. | A tyre swing hangs below the footbridge. Beyond it the twin towers of the gatehouse rise above the outer wall. |
 
-Model the castle gatehouse and towers on a fixed rock and shade the far mountains independently of rain over the lane. Use damp asphalt, mossy drystone and slate throughout the upper streets. Limit drizzle particles and animate the near spectator and flag on ride time. Dispose of those assets on exit. Compare the opening and the sustained climb with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/penllech/SOURCES.md.
+Use [the Harlech photo study and six race mocks](../../../worlds/penllech/scenery/README.md) for the view from the saddle. Follow the Cambrian Coast train across the opening, then switch from fences to shop windows and a swinging sign. Show a closed hill climb. Preserve the no-entry disc below the lane and put the spectators behind the road edge.
+
+Ease into the left bend without aiming the camera across the inside verge. Break the enclosing walls at the grass bank. Follow the bridge to the castle entrance between two tall round towers. Keep the playground visible below the bridge.
+
+On the steep bend, a single diagonal across the road can lift the asphalt above the wheel track. Split the surface at the centreline and use quarter-metre sections from 11,192 to 11,228 m. Keep the workout’s existing four-metre route samples. Check the shadow between them at 11,209.5 and 11,214 m.
+
+Animate the train, sign, pennants, spectator, swing and flags on ride time. Keep their motion local and release the meshes and textures on exit. Compare the opening and the sustained climb with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and [the original references](../../../worlds/penllech/SOURCES.md).
 
 ## Pike Place at Dawn (#2188)
 

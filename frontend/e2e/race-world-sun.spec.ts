@@ -17,6 +17,7 @@ import {
   kwaremontCourseMap,
   nottingHillCourseMap,
   pamplonaCourseMap,
+  penllechCourseMap,
   pikeplaceCourseMap,
   playgroundCourseMap,
   poggioCourseMap,
@@ -215,6 +216,19 @@ for (const [map, samples] of [
     [
       [80, 60],
       [5020, 60],
+    ],
+  ],
+  [
+    penllechCourseMap,
+    [
+      [80, 38],
+      [3420, 38],
+      [10860, 38],
+      [11120, 38],
+      [11200, 38],
+      [11209.5, 38],
+      [11214, 38],
+      [13680, 38],
     ],
   ],
   [
