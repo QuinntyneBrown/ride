@@ -74,6 +74,20 @@ it('separates the keep of Chambord from the wings, the moat and the gardens', ()
   }
 });
 
+it('carries the vine canopy and its leaf texture through export at Vouvray', () => {
+  const row = sceneMeshes.filter((mesh) => mesh.name.startsWith('TrellisedVines'));
+  // Cast from the road through the rows at two heights to catch lost or collapsed UVs.
+  const site = course.place(4320, 0);
+  const direction = new Vector3(Math.cos(site.heading), 0, -Math.sin(site.heading));
+  const sample = (height: number) => {
+    const eye = new Vector3(site.x, site.y + height, site.z);
+    const leaves = new Raycaster(eye, direction, 0, 27).intersectObjects(row, false);
+    expect(leaves.length).toBeGreaterThan(5);
+    return leaves[0]!.uv!.y;
+  };
+  expect(sample(0.42) - sample(1.22)).toBeGreaterThan(0.35);
+});
+
 it('shows the slate pitch of the Vouvray hut from the vineyard approach', () => {
   // A floating chimney is easy to miss when the back faces are visible in the editor.
   const eye = course.place(4320, 0);
