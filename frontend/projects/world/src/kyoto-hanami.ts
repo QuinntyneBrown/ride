@@ -1,5 +1,6 @@
+import { KyotoApproach } from './kyoto-approach';
 import { roadView } from './road-view';
-import { mix, positionWorld, texture, uniform, uv, vec2, vertexColor } from 'three/tsl';
+import { mix, positionWorld, texture, uniform, uv, vec2, vec3, vertexColor } from 'three/tsl';
 import {
   DoubleSide,
   Group,
@@ -20,12 +21,12 @@ import type { Course, CoursePlace } from './course';
 
 const position = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const VIEWS = [
-  { station: 80, target: 124, lane: 10.8, rise: 2.5 },
-  { station: 1540, target: 1578, lane: -6.5, rise: 0.1 },
-  { station: 3280, target: 3312, lane: -5.15, rise: 0.2 },
-  { station: 5420, target: 5452, lane: -3.6, rise: 0.3 },
-  { station: 7460, target: 7488, lane: 4.7, rise: 0.65 },
-  { station: 10040, target: 10083, lane: 10.4, rise: 1.6 },
+  { station: 80, lane: 7.2, rise: 2.46, lift: 0.36, distance: 6.16 },
+  { station: 1540, lane: -9.75, rise: -1.82, lift: 2.02, distance: 5.996 },
+  { station: 3280, lane: -6.15, rise: -0.86, lift: 1.65, distance: 5.9 },
+  { station: 5420, lane: -2.25, rise: 0.39, lift: 0.5, distance: 5.5 },
+  { station: 7460, lane: 6.65, rise: 0.83, lift: 0.3, distance: 5.36 },
+  { station: 10040, lane: 7.12, rise: 0.39, lift: 1, distance: 5.8 },
 ];
 const mod = (value: number, divisor: number) => ((value % divisor) + divisor) % divisor;
 const phases = Float32Array.from({ length: 509 }, (_, i) =>
@@ -33,8 +34,93 @@ const phases = Float32Array.from({ length: 509 }, (_, i) =>
 );
 const seed = (n: number) => phases[mod(n, phases.length)]!;
 
+/** One transparent spray shared by the branch tips. Paint from the shade
+ * upwards so the lighter five-petal flowers catch the light on top. */
+function cherrySpray() {
+  return canvasTexture(512, 512, (ctx) => {
+    const colours = [
+      '#b35f78',
+      '#db90a9',
+      '#f6b6c9',
+      '#f6cace',
+      '#ffd7de',
+      '#fff1e9',
+      '#ffefee',
+      '#fff6ee',
+    ];
+    for (let j = 0; j < 34; j++) {
+      const a = j * 2.4;
+      const r = Math.sqrt((j + 0.5) / 34);
+      const x = 256 + Math.cos(a) * 164 * r;
+      const y = 249 + Math.sin(a) * 144 * r;
+      for (let i = 0; i < 29; i++) {
+        const n = i + j * 29;
+        const angle = i * 2.41;
+        const spread = 0.17 + seed(n + 44) * 0.95;
+        const u = x + Math.cos(angle) * spread * 61;
+        const v = y + Math.sin(angle) * spread * 70;
+        const size = 5.4 + seed(n) * 8;
+        const choice = Math.min(7, Math.floor(3.9 * seed(n + 9) + 0.77 + 3 * (v < y ? 1 : 0.24)));
+        ctx.fillStyle = colours[choice]!;
+        ctx.beginPath();
+        for (let petal = 0; petal < 5; petal++) {
+          const theta = angle + petal * Math.PI * 0.4;
+          const px = u + 0.51 * size * Math.cos(theta),
+            py = v + 0.51 * size * Math.sin(theta);
+          ctx.moveTo(px, py);
+          ctx.ellipse(px, py, size * 0.65, size * 0.414, theta, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.fillStyle = i % 3 === 0 ? '#ffc882' : '#ca6f8a';
+        ctx.beginPath();
+        ctx.arc(u, v, size * 0.167, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  });
+}
+
+/** Foliage shadows wrap in both directions. A second, wider sample breaks
+ * up the repeat across the paving, water and opposite bank. */
+function shadeTile() {
+  const result = canvasTexture(512, 512, (ctx) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let j = 0; j < 26; j++) {
+      const x = seed(92 + j) * 512;
+      const y = seed(57 + j) * 512;
+      for (let i = 0; i < 33; i++) {
+        const n = i + j * 33;
+        const a = seed(n + 166) * 6.28;
+        const u = x + Math.cos(a) * seed(n) * 81;
+        const v = y + Math.sin(a) * seed(n) * 94;
+        const radius = seed(n + 83) * 25 + 6;
+        for (let dx = -512; dx <= 512; dx += 512) {
+          for (let dy = -512; dy <= 512; dy += 512) {
+            const cx = u + dx,
+              cy = v + dy;
+            if (cx + radius < 0 || cx - radius > 512 || cy + radius < 0 || cy - radius > 512)
+              continue;
+            const shade = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+            shade.addColorStop(0, 'rgba(49,42,61,.45)');
+            shade.addColorStop(0.6, 'rgba(50,42,65,.28)');
+            shade.addColorStop(1, 'rgba(51,42,66,0)');
+            ctx.fillStyle = shade;
+            ctx.fillRect(cx - radius, cy - radius, 2 * radius, 2 * radius);
+          }
+        }
+      }
+    }
+  });
+  result.wrapS = result.wrapT = MirroredRepeatWrapping;
+  return result;
+}
+
 export class KyotoHanami {
   readonly root = new Group();
+  private readonly approach: KyotoApproach;
+  private readonly shade = shadeTile();
+  private readonly blooms: Texture;
   private readonly gardens = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly path = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly coping = new MeshBasicNodeMaterial({ side: DoubleSide });
@@ -108,6 +194,8 @@ export class KyotoHanami {
     private readonly course: Course,
     private readonly images: Texture[],
   ) {
+    this.approach = new KyotoApproach(course);
+    this.root.add(this.approach.root);
     const [sakura, shops, stone, hills, people, water] = images as [
       Texture,
       Texture,
@@ -118,39 +206,42 @@ export class KyotoHanami {
     ];
     for (const image of images) image.colorSpace = SRGBColorSpace;
     for (const image of [sakura, shops, stone, hills]) image.flipY = false;
-    this.sakura.map = sakura;
+    // The left half contains the full distant trees. Near limbs use the spray on the right.
+    const petals = cherrySpray();
+    this.blooms = canvasTexture(2048, 1024, (ctx) => {
+      ctx.drawImage(sakura.image as HTMLImageElement, 0, 0, 1024, 1024);
+      ctx.drawImage(petals.image, 1024, 0, 1024, 1024);
+    });
+    petals.dispose();
+    this.blooms.flipY = false;
+    this.sakura.map = this.blooms;
     this.shops.map = shops;
     this.walls.map = stone;
     this.hills.colorNode = texture(hills, uv()).rgb;
     const border = uv().x.mul(uv().x.oneMinus()).mul(16).clamp(0, 1);
-    const top = uv().y.oneMinus().mul(3.7).clamp(0, 1);
-    this.hills.opacityNode = border.mul(top).mul(0.86);
+    const top = uv().y.oneMinus().mul(uv().y).mul(5.4).clamp(0, 1);
+    this.hills.opacityNode = border.mul(top).mul(0.58);
     for (const image of [stone, water]) {
       image.wrapS = image.wrapT = MirroredRepeatWrapping;
       image.anisotropy = 4;
     }
-    const aggregate = texture(stone, positionWorld.xz.mul(4.3)).r;
-    const leaf = positionWorld.x
-      .mul(0.96)
-      .sin()
-      .add(positionWorld.z.mul(1.66).sin())
-      .add(positionWorld.x.mul(0.36).add(positionWorld.z.mul(0.31)).sin())
-      .mul(0.16)
-      .add(0.69)
-      .clamp(0.48, 0.99);
-    this.path.colorNode = vertexColor()
-      .rgb.mul(aggregate.mul(0.61).add(0.81))
-      .mul(leaf.mul(0.36).add(0.7));
-    this.coping.colorNode = vertexColor().rgb.mul(aggregate.mul(0.7).add(0.76));
-    this.gardens.colorNode = vertexColor()
-      .rgb.mul(aggregate.mul(0.58).add(0.78))
-      .mul(leaf.mul(0.37).add(0.73));
-    const drift = vec2(this.clock.mul(0.009), this.clock.mul(0.004));
-    this.flow.colorNode = mix(
-      texture(water, positionWorld.xz.mul(0.25).add(drift)).rgb,
-      vertexColor().rgb.mul(0.55),
-      0.05,
-    );
+    const aggregate = texture(stone, positionWorld.xz.mul(2.45)).r;
+    const leaf = texture(this.shade, positionWorld.xz.mul(0.123)).r;
+    const canopy = leaf.mul(0.58).add(texture(this.shade, positionWorld.zx.mul(0.062)).r.mul(0.42));
+    const dapples = canopy.mul(0.56).add(0.49);
+    this.path.colorNode = vertexColor().rgb.mul(aggregate.mul(0.48).add(0.93)).mul(dapples);
+    this.coping.colorNode = vertexColor().rgb.mul(aggregate.mul(0.4).add(0.91)).mul(dapples);
+    const hillslope = texture(stone, positionWorld.xz.mul(0.081)).r;
+    this.gardens.colorNode = vertexColor().rgb.mul(hillslope.mul(0.87).add(0.72)).mul(dapples);
+    const drift = vec2(this.clock.mul(0.012), this.clock.mul(0.002));
+    const ripples = texture(water, positionWorld.xz.mul(vec2(0.118, 0.26)).add(drift)).rgb;
+    const green = vec3(0.044, 0.18, 0.148);
+    const wet = mix(green, ripples, 0.38);
+    const shimmer = texture(water, positionWorld.zx.mul(vec2(0.7, 0.29)).sub(drift)).r;
+    const edge = uv().y.mul(uv().y.oneMinus()).mul(4).clamp(0, 1);
+    const sky = mix(vec3(0.313, 0.536, 0.642), vec3(1, 0.723, 0.789), shimmer.mul(1.8).clamp(0, 1));
+    const reflection = mix(wet, sky, leaf.mul(0.37).mul(shimmer.mul(0.99).add(0.56)));
+    this.flow.colorNode = reflection.mul(edge.mul(0.73).add(0.42));
     this.visitorInk.map = people;
     this.airborne.frustumCulled = this.stream.frustumCulled = false;
     this.root.add(this.airborne, this.stream, this.marker);
@@ -171,6 +262,7 @@ export class KyotoHanami {
   }
 
   update(metres: number, time: number) {
+    this.approach.update(metres, time);
     this.clock.value = time;
     const start = Math.floor((metres - 8) / 0.64);
     for (let n = 0; n < this.airborne.count; n++) {
@@ -214,13 +306,14 @@ export class KyotoHanami {
         const base = i * 8,
           busy = base > 5080 && base < 5780;
         if (!busy && i % 3 !== 0) continue;
+        if ((base > 59 && base < 124) || (base > 7440 && base < 7498)) continue;
         const adjoining = i % 4 !== 0;
-        const lane = adjoining ? (v % 3 === 0 ? 1.28 : -1.14) : -8.64;
+        const lane = adjoining ? (v % 3 === 0 ? 2.24 : -2.08) : -8.43;
         const station = base + 1.9 * Math.sin(time * 0.28 + seed(i) * 6.28);
         const p = this.course.place(station, lane, this.sample);
         this.transform.position.set(
           p.x,
-          p.y + (adjoining ? 0.005 : -0.12) + 0.017 * Math.sin(time * 3.9 + i),
+          p.y + (adjoining ? 0.019 : -0.123) + 0.017 * Math.sin(time * 3.9 + i),
           p.z,
         );
         this.transform.rotation.set(
@@ -240,17 +333,35 @@ export class KyotoHanami {
   }
 
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const view = VIEWS.find((v) => Math.abs(metres - v.station) < 82);
-    if (!view) return;
-    const share = Math.min(1, (1 - Math.abs(metres - view.station) / 82) * 1.7);
-    const rider = this.course.place(metres, 0, this.origin);
-    const goal = this.course.place(view.target, view.lane, this.sample);
-    roadView(camera, ahead, rider, goal.x, goal.z, share, 0.42, view.rise, 5.25 + 0.55 * view.rise);
+    // Keep the look-ahead in front of the bicycle even when the rider passes
+    // the subject. An absolute target swung backwards at the nearest bridges.
+    for (const view of VIEWS) {
+      const gap = Math.abs(metres - view.station);
+      if (gap >= 74) continue;
+      const f = Math.min(1, (74 - gap) / 61);
+      const blend = f * f * (3 - 2 * f);
+      const rider = this.course.place(metres, 0, this.origin);
+      const goal = this.course.place(metres + 28, view.lane, this.sample);
+      const grade = Math.tan(rider.pitch);
+      roadView(
+        camera,
+        ahead,
+        rider,
+        goal.x,
+        goal.z,
+        blend,
+        view.lift - view.distance * grade,
+        view.rise + 14 * grade,
+        view.distance,
+      );
+      break;
+    }
   }
   report() {
-    return this.drawn;
+    return Object.assign(this.drawn, this.approach.pose);
   }
   dispose() {
+    this.approach.dispose();
     for (const mesh of this.groups) {
       mesh.geometry.dispose();
       mesh.dispose();
@@ -260,6 +371,8 @@ export class KyotoHanami {
       ...Object.values(this.materials),
       this.airborne,
       this.stream,
+      this.shade,
+      this.blooms,
       this.petalShape,
       this.petalInk,
       this.visitorInk,

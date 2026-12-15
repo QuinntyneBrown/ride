@@ -25,3 +25,11 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Chasing the Sun” Route Details (Makuri Islands)](https://zwiftinsider.com/route/chasing-the-sun/) (g0016) | © Zwift |
 | game-04.jpg | Zwift: [“Makuri Pretzel” Route Details (Makuri Islands)](https://zwiftinsider.com/route/makuri-pretzel/) (g0095) | © Zwift |
 | game-05.jpg | Zwift: [“Flatland Loop” Route Details (Makuri Islands)](https://zwiftinsider.com/route/flatland-loop/) (g0048) | © Zwift |
+
+## Sanmon and Lake Biwa canal
+
+- [Nanzen-ji’s gate photographs](https://www.nanzenji.or.jp/equipment/sanmon), [winter view of the Sanmon](https://commons.wikimedia.org/wiki/File:Nanzen-ji_-_Sanmon_gate_(Jan._2018).jpg) and [spring visitors on the steps](https://thegaijinghost.com/blog/bricks-sakura-nanzenji-temple-keage-incline-kyoto) show five bays, three openings, layered eaves and [a single tall lantern to the right of the steps](https://japanheritage.jp/ja/kyoto/heritage/nanzenji-temple/sanmon-gate). Use the smaller gate studies above for the adjoining walls. [Kyoto in blossom](https://www.japan-guide.com/blog/sakura23/230331_kyoto.html) gave the visitor a red parasol against pale flowers.
+- Compare [the preservation society’s tram slabs](https://tetsugakunomichi.jp/blog/archives/1051) and [Kyoto’s inclined banks](https://www.city.kyoto.lg.jp/templates/shingikai_kekka/cmsfiles/contents/0000217/217546/2802mat02.pdf#page=28) with [the branch canal](https://biwakososui.kyoto.travel/en/midokoro/49). Keep the flowering branches low over the water and higher above the rider.
+- [Petals gathering at a weir](https://maidonanews.jp/article/14598548), [ducks crossing the petals](https://japan-forward.com/hidden-wonders-cherry-petals-transform-canal-along-philosophers-path/) and [spot-billed duck portraits](https://global.canon/ja/bird-branch/photo-gallery/karugamo/index.html) informed the wake, striped cheeks and yellow bill tips. The ride brings these details closer together for visibility.
+
+These are visual references for original meshes. The route combines scenes from separate viewpoints into a fictional cycle path.

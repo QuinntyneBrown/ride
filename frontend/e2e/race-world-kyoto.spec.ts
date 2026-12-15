@@ -11,3 +11,11 @@ test(
     ['hanami visitor', 5420, 'hanamiStation'],
   ]),
 );
+
+test(
+  'Approach moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(kyotoCourseMap, [
+    ['Sanmon visitor', 80, 'parasolTurn'],
+    ['spot-billed ducks', 1540, 'duckStation'],
+  ]),
+);
