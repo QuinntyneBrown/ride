@@ -1,3 +1,5 @@
+import { OceanDriveWheel } from './ocean-drive-wheel';
+import { OceanParts } from './ocean-drive-model';
 import { roadView } from './road-view';
 import { OceanDriveNightlife } from './ocean-drive-nightlife';
 import {
@@ -22,6 +24,7 @@ import {
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   PlaneGeometry,
+  TorusGeometry,
   SRGBColorSpace,
   MirroredRepeatWrapping,
   TextureLoader,
@@ -38,8 +41,8 @@ const stops = [
   [1440, -18, 0.16, 3.12, 7.72],
   [2880, -8.5, 0.43, 1.49, 5.87],
   [4360, 51, 0.47, 2.61, 6.64],
-  [6040, -25, 0.21, 3.49, 8.62],
-  [8060, 42, 0.89, 2.92, 7.56],
+  [6040, -21, 0.34, 3.74, 7.69],
+  [8060, 53, 0.67, 3.05, 7.5],
 ] as const;
 function steamImage() {
   const el = document.createElement('canvas');
@@ -57,9 +60,36 @@ function steamImage() {
   }
   return new CanvasTexture(el);
 }
+function terraceFan() {
+  const b = new OceanParts();
+  b.oval(0, 0, 0.09, 0.113, 0.113, 0.077, 0xf5cb8a);
+  for (let i = 0; i < 5; i++) {
+    const a = (Math.PI * 2 * i) / 5;
+    b.oval(0.302 * Math.cos(a), 0.302 * Math.sin(a), 0, 0.135, 0.126, 0.046, 0x834c50);
+    b.bar(0, 0, 0, 0.46 * Math.cos(a), 0.46 * Math.sin(a), 0.021, 0.046, 0xc5915f);
+    b.bar(
+      0.21 * Math.cos(a),
+      0.21 * Math.sin(a),
+      0.013,
+      0.487 * Math.cos(a + 0.27),
+      0.487 * Math.sin(a + 0.27),
+      0.021,
+      0.085,
+      0xffd1ae,
+    );
+  }
+  return b.finish();
+}
+
 export class OceanDrive {
   readonly root = new Group();
   private readonly p = point();
+  private readonly wheel: OceanDriveWheel;
+  private readonly fan = new Mesh(terraceFan(), new MeshBasicMaterial({ vertexColors: true }));
+  private readonly cage = new Mesh(
+    new TorusGeometry(0.593, 0.032, 6, 32),
+    new MeshBasicMaterial({ color: 0xc19576 }),
+  );
   private readonly nightlife: OceanDriveNightlife;
   private readonly phase = uniform(0);
   readonly materials = {
@@ -69,6 +99,8 @@ export class OceanDrive {
     OceanDrive: new MeshBasicNodeMaterial({ side: DoubleSide }),
     AtlanticSurf: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
     NeonTubes: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
+    Biscayne: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
+    BayRipples: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
     BeachGlow: new MeshBasicNodeMaterial({ side: DoubleSide, fog: false }),
     WetNeon: new MeshBasicNodeMaterial({
       side: DoubleSide,
@@ -105,6 +137,8 @@ export class OceanDrive {
     wheelRoll: null as number | null,
     flagTurn: null as number | null,
     surfPhase: null as number | null,
+    fanTurn: null as number | null,
+    wheelAngle: null as number | null,
     steamRise: null as number | null,
   };
   static async load(course: Course) {
@@ -170,6 +204,14 @@ export class OceanDrive {
     this.materials.AtlanticSurf.colorNode = base
       .mul(0.87)
       .add(vec3(0.19, 0.23, 0.31).mul(glint).mul(base.r.mul(9).add(0.15)));
+    this.materials.Biscayne.colorNode = base.mul(1.85);
+    // Use the same ride clock on both sides of the headland. The inlet
+    // catches long falling reflections broken up by short transverse chop.
+    const bands = sin(pos.z.mul(7.64).add(pos.x.mul(3.52)).sub(this.phase.mul(2.74)).add(noise));
+    const water = vec3(0.011, 0.019, 0.047);
+    this.materials.BayRipples.colorNode = water.add(
+      base.mul(bands.mul(0.47).add(0.55)).mul(wave.mul(0.35).add(0.76)),
+    );
     // Fold the pennant over two shallow creases before pivoting it on
     // the mast at the centre of the round deck.
     this.flagGeometry.setAttribute(
@@ -188,10 +230,16 @@ export class OceanDrive {
     this.root.add(this.flag);
     this.nightlife = new OceanDriveNightlife(course);
     this.root.add(this.nightlife.root, this.car.root, this.steam, this.skyline);
-    const p = course.place(8330, -160, this.p);
-    this.skyline.position.set(p.x, p.y + 26, p.z);
-    this.skyline.rotation.y = p.heading + 0.38;
-    this.skyline.scale.set(268, 54, 1);
+    const pedestal = course.place(6061, 8.23, this.p);
+    this.cage.position.set(pedestal.x, pedestal.y + 2.36, pedestal.z);
+    this.cage.rotation.y = pedestal.heading - Math.PI / 2 + 0.54;
+    this.cage.add(this.fan);
+    this.wheel = new OceanDriveWheel(course);
+    this.root.add(this.cage, this.wheel.root);
+    const p = course.place(8200, -218, this.p);
+    this.skyline.position.set(p.x, p.y + 41.19, p.z);
+    this.skyline.rotation.y = p.heading + 0.998;
+    this.skyline.scale.set(416, 83.97, 1);
   }
   update(metres: number, time: number) {
     this.drawn.doorAngle = this.nightlife.doors(metres, time);
@@ -219,15 +267,26 @@ export class OceanDrive {
       this.drawn.cruiserStation = station;
       this.drawn.wheelRoll = this.car.roll(station);
     }
+    this.drawn.wheelAngle = this.wheel.update(metres, time);
+    this.cage.visible = Math.abs(metres - 6061) < 201;
+    this.drawn.fanTurn = null;
+    if (this.cage.visible) {
+      this.fan.rotation.z = -time * 3.84;
+      this.drawn.fanTurn = this.fan.rotation.z;
+    }
     this.steam.visible = Math.abs(metres - 6040) < 300;
     this.drawn.steamRise = null;
     if (this.steam.visible) {
-      const p = this.course.place(6059, 5.1, this.p),
-        rise = (time * 0.3) % 1;
-      this.steam.position.set(p.x + 0.43 * Math.sin(time * 0.6), p.y + 1.15 + rise * 1.6, p.z);
-      this.steam.rotation.y = p.heading;
-      this.steam.scale.set(1.55 + rise * 1.2, 2.1 + rise * 1.3, 1);
-      this.steamPaint.opacity = 0.65 * Math.sin(Math.PI * rise);
+      const p = this.course.place(6058.72, 8.17, this.p),
+        rise = (time * 0.3 + 0.375) % 1;
+      this.steam.position.set(
+        p.x + 0.32 * rise * Math.sin(time * 0.6),
+        p.y + 1.499 + rise * 1.239,
+        p.z,
+      );
+      this.steam.rotation.y = p.heading - 1.04;
+      this.steam.scale.set(1.22 + rise * 1.24, 1.41 + rise * 1.1, 1);
+      this.steamPaint.opacity = 0.739 * Math.sin(Math.PI * rise);
       this.drawn.steamRise = rise;
     }
   }
@@ -261,6 +320,11 @@ export class OceanDrive {
     this.root.clear();
     this.nightlife.dispose();
     this.car.dispose();
+    this.wheel.dispose();
+    this.fan.geometry.dispose();
+    this.cage.geometry.dispose();
+    this.fan.material.dispose();
+    this.cage.material.dispose();
     for (const item of [
       this.flagPaint,
       this.flagGeometry,

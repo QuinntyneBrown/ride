@@ -776,12 +776,260 @@ def lummus(art, tubes, glow, k):
         glow.box(a(0, 0, -0.72), (0.37 + 2.49 * math.sin(j) ** 2, 0.19, 0.034), h, tint)
 
 
+def breakwater(art, tubes, facades, guests, k):
+    a, h = frontage(k, 6059, 14.39, 0.19)
+    blue = lin(0x2D4598)
+    pink = lin(0xB44978)
+    chrome = lin(0xAAB6CB)
+    flat = lin(0x5A405E)
+    art.box(a(0, 5.62, -0.17), (23.84, 10.12, 11.97), h, flat)
+    # A deep porch and pink stepped wings with paired sashes. The
+    # sleeping floors recede at the edges and project over the terrace.
+    art.box(a(0, 3.21, 0.14), (22.98, 2.81, 3.97), h, pink)
+    for j in range(6):
+        glazing(facades, a, 1.9 * (2 * j - 5), 0.52, 0.21, 3.51, 3.63, (0.533, 0.506, 0.657, 0.589))
+    for side in (-1, 1):
+        for j in range(3):
+            x = side * (3.56 + j * 3.17)
+            edge = -1.66 + 0.456 * j
+            wall = (0x984A93, 0xB54576, 0x88488B)[j]
+            top = 13.42 - 0.74 * j
+            art.box(a(x, edge + 1.27, 4.03), (3.22, 2.56, top - 4.03), h, lin(wall))
+            for z in (4.69, 8.28):
+                glazing(
+                    facades,
+                    a,
+                    x,
+                    edge - 0.045,
+                    z,
+                    2.72,
+                    2.17,
+                    (0.531, 0.74, 0.657, 0.789) if (z < 7) == (j % 2 == 1) else (0.844, 0.642, 0.983, 0.698),
+                )
+                for off in (-1.39, 0, 1.39):
+                    art.box(a(x + off, edge - 0.087, z - 0.06), (0.119, 0.191, 2.32), h, chrome)
+                art.box(a(x, edge - 0.108, z - 0.129), (2.84, 0.281, 0.178), h, lin(0xB73966))
+                for off in range(3):
+                    tubes.box(
+                        a(x, edge - 0.18, z + 2.369 + 0.114 * off), (3.22, 0.076, 0.061), h, lin(0xFE3357)
+                    )
+            art.box(a(x, edge - 0.064, top - 0.21), (3.34, 0.776, 0.238), h, lin(0xFAACC0))
+            tubes.box(a(x, edge - 0.481, top - 0.183), (3.38, 0.088, 0.135), h, lin(0xFB427A))
+            art.box(a(x, edge + 1, top - 0.31), (3.17, 2.52, 0.647), h, lin(0xBB6485))
+            for off in (-1.46, 0, 1.46):
+                art.box(a(x + off, edge, top + 0.18), (0.056, 0.057, 0.796), h, chrome)
+            art.box(a(x, edge, top + 0.95), (3.17, 0.065, 0.054), h, chrome)
+        # Up-lit fluted support columns.
+        for x in (2.13, 5.71, 9.97):
+            art.box(a(x * side, -0.376, 0.203), (0.672, 0.532, 3.91), h, pink)
+            for j in (-1, 0, 1):
+                tubes.box(a(side * x + j * 0.161, -0.657, 0.21), (0.073, 0.064, 3.822), h, lin(0xDB475B))
+            art.box(a(side * x, -0.413, 0.206), (0.932, 0.814, 0.62), h, flat)
+        art.box(a(side * 6.76, -0.421, 0.164), (8.64, 0.374, 0.56), h, flat)
+        tubes.box(a(side * 6.76, -0.426, 0.695), (8.79, 0.449, 0.089), h, lin(0xEA884C))
+    # Blue-edged pylon. Return the luminous face through one additional
+    # shallow angle to make the full name readable on approach.
+    for w, y, z, c in (
+        (5.5, -1.56, 13.96, 0xAF5382),
+        (4.82, -1.88, 14.71, 0x584DB3),
+        (4.07, -2.08, 15.57, 0x345197),
+    ):
+        art.box(a(0, y + 1.69, 3.67), (w, 3.38, z - 3.67), h, lin(c))
+        tubes.box(a(0, y - 0.059, z - 0.18), (w, 0.069, 0.125), h, lin(0x1D5AF3))
+        for x in (-1, 1):
+            tubes.box(a(x * (w / 2 - 0.115), y - 0.047, 3.92), (0.088, 0.078, z - 4.01), h, lin(0x2596FF))
+    face, g = frontage(k, 6059.3, 11.62, 0.508)
+    art.box(face(0, 0.59, 3.56), (2.89, 1.39, 12.96), g, lin(0x142971))
+    for i, ch in enumerate("BREAKWATER"):
+        z = 14.97 - i * 1.129
+        inscription(tubes, face, g, 0, -0.123, z - 0.074, ch, 1.51, 1.97, 0x1E56F1)
+        inscription(tubes, face, g, 0, -0.152, z, ch, 1.364, 1.91, 0x68D6FF)
+    for x in (-1.36, 1.36):
+        tubes.box(face(x, -0.129, 4.08), (0.076, 0.067, 12.26), g, lin(0x2991FF))
+    for sign in (-1, 1):
+        for i in range(3):
+            x = sign * (1.36 - i * 0.097)
+            tubes.box(face(x, -0.147, 4.042), (0.033, 0.06, 12.39), g, lin(0x3A78F8))
+    for y, w, c in ((-0.148, 2.81, 0x3579F6), (-0.149, 2.18, 0x2D68FD)):
+        tubes.box(face(0, y, 16.29 + w * 0.059), (w, 0.063, 0.088), g, lin(c))
+    art.box(a(0, -1.03, 3.29), (23.52, 3.64, 0.859), h, blue)
+    for z in (3.357, 3.715, 3.972):
+        tubes.box(a(0, -2.89, z), (23.61, 0.084, 0.092), h, lin(0x2969FA))
+    art.box(a(0, -3.298, 3.22), (6.737, 2.109, 1.152), h, blue)
+    inscription(tubes, a, h, 0, -4.412, 3.352, "H O T E L", 1.23, 6.23, 0x71C5FF)
+    for j in range(17):
+        tubes.tube(a(j * 1.32 - 10.56, -2.571, 3.199), 0.138, 0.12, 0.128, lin(0xEAA352), lin(0xFCF6BA), 9)
+    terrasse(art, tubes, guests, k, 6059, ((0xD03150, 0xA02341), (0x965686, 0x8258A9)))
+    marquees(art, tubes, facades, k, 6031, 0xF9894C, 0xFFF4BE, 0x784171, "S E A S I D E")
+    marquees(art, tubes, facades, k, 6085, 0x62EA94, 0x9DEEC1, 0x4F7F87, "T R O P I C A L")
+    for d in (6038, 6073, 6098):
+        festoon(art, tubes, k, d, -7.59, 0xE7599D)
+    # Dish beside the lit planter and the pedestal for the turning fan.
+    a, h = site(k, 6058.72, -8.17)
+    art.tube(a(0, 0, 0.16), 0.163, 0.076, 0.856, flat, chrome, 8)
+    art.tube(a(0, 0, 1.03), 0.68, 0.68, 0.071, flat, chrome, 22, lin(0xD68962))
+    art.tube(a(0, 0, 1.11), 0.117, 0.236, 0.146, chrome, lin(0xF1D1B3), 15, lin(0xDFA177))
+    for u in (-0.75, 0.75):
+        art.box(a(u, 0, 0.185), (0.352, 0.436, 0.514), h, flat)
+        tubes.tube(a(u * 0.71, -0.041, 1.148), 0.047, 0.049, 0.197, lin(0xFF9741), lin(0xFFE39E), 7)
+    a, h = site(k, 6061, -8.23)
+    art.tube(a(0, 0, 0.186), 0.39, 0.201, 0.11, flat, chrome, 11)
+    art.tube(a(0, 0, 0.292), 0.054, 0.046, 2.074, flat, chrome, 10)
+
+
+def bay_lights(art, tubes, lights, water, k):
+    # A collection of varied, shallow ripples below each bank of colour.
+    # Spokes in plan radiate from the viewing path, growing broader as
+    # they approach the far bank.
+    dark = lin(0x112644)
+    for d in range(7816, 8376, 4):
+        water.face(
+            [k.road.pos(d + x, y, -0.288) for x, y in ((0, 13), (4, 13), (4, 255), (0, 255))], (dark,) * 4
+        )
+    rng = k.rng
+    palette = [0xFAA85B, 0x3D8AFD, 0x88E6E9, 0xBD5BDD, 0xFF8A68]
+    for j in range(65):
+        slope = -0.526 + j * 0.048
+        colour = lin(palette[j % 5])
+        for m in range(31):
+            y = rng.uniform(15.4, 107)
+            reach = rng.uniform(0.29, 1.49)
+            width = y * rng.uniform(0.002, 0.036)
+            d = 8060 + y * (slope + rng.uniform(-0.018, 0.018))
+            colour_scale = 1.22 if m % 4 else 2.45
+            shade = tuple(v * colour_scale for v in colour[:3]) + (1,)
+            water.face(
+                [
+                    k.road.pos(d + u + v * slope, y + v, -0.242)
+                    for u, v in ((-width, 0), (width, 0), (0.67 * width, reach), (-0.74 * width, reach))
+                ],
+                (dark, shade, shade, dark),
+            )
+    # Seawall with a low rail and regularly spaced blue marker lamps.
+    for d in range(7864, 8332, 4):
+        a, h = site(k, d, 11.96)
+        art.box(a(0, 0, 0.116), (4.036, 0.346, 0.208), h, lin(0x9987A5))
+        art.box(a(0, 0, 0.302), (0.109, 0.123, 0.648), h, lin(0x433D5A))
+        for z in (0.52, 0.91):
+            art.box(a(0, 0, z), (4.024, 0.062, 0.064), h, lin(0x776889))
+        if d % 12 == 0:
+            tubes.box(a(0, 0, 0.954), (0.151, 0.165, 0.109), h, lin(0x75BBE7))
+    for d in (7916, 7972, 8004, 8056, 8088, 8101, 8122, 8176, 8243):
+        festoon(art, tubes, k, d, 8.75, 0xFFCE6A if d in (8056, 8088) else 0)
+    # Island under the wheel and the causeway leading away from it.
+    a, h = frontage(k, 8160, -111, -math.pi - 0.36)
+    lights.box(a(-79, 3.56, -2), (112, 29, 2.84), h, lin(0x192B3C))
+    lights.box(a(-79, -10.94, 0.48), (112, 0.138, 0.197), h, lin(0xFFAF6B))
+    for j in range(12):
+        x = -137 + 5.99 * j
+        height = 2 + 3.61 * math.sin(j * 1.09) ** 2
+        lights.tube(a(x, -7, 0.7), 0.111, 0.094, height, lin(0x315261), lin(0x125C45), 6)
+        for i in range(6):
+            beam(
+                lights,
+                a(x, -7, height + 0.78),
+                a(x + 1.36 * math.sin(i * 1.05), -7 + 1.38 * math.cos(i * 1.05), height + 0.976),
+                0.519,
+                0.323,
+                lin(0x2A7459),
+            )
+    for j in range(21):
+        x = -134 + 3.41 * j
+        ht = 2.9 + 2.15 * math.sin(j * 0.61) ** 2
+        lights.box(a(x, 2.91, 0.8), (3.19, 9, ht), h, lin(0x343A60))
+        lights.box(a(x, -1.69, 1.25), (2.78, 0.146, 1.87), h, lin(palette[j % 5]))
+        lights.box(a(x, -1.74, 1.41 + ht * 0.81), (3.07, 0.175, 0.141), h, lin(0xDAC595))
+    pier = lin(0x513F79)
+    for j in range(15):
+        x = -29 + j * 12.9
+        rise = 3.21 + 7.43 * math.sin(j * math.pi / 14) ** 2
+        next_rise = 3.21 + 7.43 * math.sin((j + 1) * math.pi / 14) ** 2
+        for side in (-3.1, 3.1):
+            lights.box(a(x, side, -2), (1.57, 1.58, rise + 2), h, pier)
+            lights.box(a(x, side, rise - 0.86), (3.39, 1.71, 0.84), h, lin(0x834CB2))
+            lights.box(a(x, side - 0.926, 0.341), (1.24, 0.108, 0.31), h, lin(0xAA6FFF))
+            lights.box(a(x, side - 0.868, 0.03), (0.418, 0.099, rise), h, lin(0xB970FF))
+        if j == 14:
+            break
+        for y, z, w, c in (
+            (0, 0, 8.7, 0x735695),
+            (-4.42, 0.35, 0.29, 0xC55FFF),
+            (-4.45, 0.92, 0.176, 0xF3AB6A),
+        ):
+            beam(lights, a(x, y, rise + z), a(x + 12.91, y, next_rise + z), w, 0.96 if not z else 0.262, lin(c))
+        lights.tube(a(x, -3.829, rise), 0.084, 0.076, 2.763, lin(0xA69AB3), lin(0xBBBADB), 6)
+        lights.tube(a(x, -3.829, rise + 2.69), 0.198, 0.283, 0.417, lin(0xFFF98C), lin(0xFF9668), 7)
+    # Foreground offices around the panoramic skyline. The tower's
+    # rounded terraces step inwards in three distinct lighted tiers.
+    a, h = frontage(k, 8193, -177, -math.pi - 0.59)
+    lights.box(a(0, 0, -4), (422, 38, 4.64), h, lin(0x212D48))
+    for j, (x, w, ht) in enumerate(
+        (
+            (-185, 14, 43),
+            (-162, 20, 45),
+            (-138, 18, 58),
+            (-107, 15, 39),
+            (-83, 27, 35),
+            (-26, 15, 22),
+            (23, 18, 66),
+            (63, 21, 32),
+            (115, 19, 43),
+            (147, 21, 52),
+            (172, 16, 50),
+            (190, 11, 43),
+        )
+    ):
+        colour = lin(palette[(j + 1) % 5])
+        lights.box(a(x, -5, 0.61), (w, 13, ht), h, lin(0x20334C))
+        for side in (-1, 1):
+            lights.box(a(x + side * (w * 0.5 - 0.13), -11.629, 1), (0.272, 0.14, ht - 0.44), h, colour)
+        if j % 4 == 2:
+            # Stepped penthouse, narrow vertical cut and a pair of masts.
+            for step in range(3):
+                span = w - step * 2.04 - 0.98
+                lights.box(a(x, -5, ht + 0.47 + step * 1.696), (span, 12 - step * 2.07, 1.69), h, lin(0x233553))
+                lights.box(a(x, -11 + step * 1.035, ht + 1.87 + step * 1.696), (span, 0.27, 0.184), h, colour)
+            for i in (-1, 1):
+                lights.box(a(x + i * 0.97, -11.72, 1), (0.142, 0.227, ht), h, lin(0x6BBDD8))
+                lights.tube(a(x + i * 0.97, -4.5, ht + 5), 0.157, 0.113, 5, lin(0xAFA9A8), colour, 6)
+        if j % 3 == 1:
+            # Individual condominium balcony slabs continue around the
+            # corner and catch white light under each glass bay.
+            for n in range(1, int(ht / 3.3)):
+                lights.box(
+                    a(x, -11.29, n * 3.3), (w + 1.3, 1.51, 0.211), h, lin(0x6DA7C7 if n % 4 else 0xABDAFF)
+                )
+        for row in range(1, int(ht / 2)):
+            for col in range(6):
+                if not rng.randrange(3):
+                    continue
+                tint = lin((0xB498B7, 0xFAC078, 0xACDEFF, 0x3875A7)[rng.randrange(4)])
+                xx = x + w * (col - 2.5) / 6.5
+                lights.face(
+                    [
+                        a(xx + u, -11.6, row * 2 + v)
+                        for u, v in ((-w * 0.054, 0), (w * 0.054, 0), (w * 0.054, 0.77), (-w * 0.054, 0.77))
+                    ],
+                    (tint,) * 4,
+                )
+        for z in (ht - 0.41, ht + 0.24):
+            lights.box(a(x, -5, z), (w + 0.28, 13.51, 0.192), h, colour)
+    for i, (x, r, z, ht) in enumerate(
+        ((2, 10.69, 0.64, 28.3), (3.94, 9.18, 28.94, 18.31), (5.38, 7.67, 47.25, 12.45))
+    ):
+        lights.tube(a(x, -8.73, z), r, r, ht, lin(0x2F375B), lin(0x273777), 28, lin(0x434368))
+        for row in range(int(ht / 1.84)):
+            colour = lin((0xE34EF8, 0x814FCB, 0xCE57FA)[i])
+            lights.tube(a(x, -8.73, z + row * 1.84 + 0.19), r + 0.127, r + 0.127, 0.413, colour, colour, 28)
+        lights.tube(a(x, -8.73, z + ht - 0.44), r + 0.17, r + 0.17, 0.683, lin(0xDD5EFF), lin(0xFF6BDD), 28)
+
+
 def scenery(k):
     art = Painted(k)
     facades = pictured(k, "DecoFronts")
     foliage = pictured(k, "LummusPalms")
     blades = pictured(k, "DecoBlades")
-    for name in ("NeonTubes", "WetNeon", "BeachGlow"):
+    for name in ("NeonTubes", "WetNeon", "BeachGlow", "Biscayne", "BayRipples"):
         k.B[name] = type(k.B["terrain"])(name, "terrain")
     tubes = Painted(k, "NeonTubes")
     wet = pictured(k, "WetNeon")
@@ -789,8 +1037,11 @@ def scenery(k):
     avenue(art, tubes, facades, foliage, k)
     show_cars(art, tubes, facades, k)
     lummus(art, tubes, glow, k)
+    breakwater(art, tubes, facades, foliage, k)
     for i, d in enumerate(range(-61, 8550, 26)):
-        if d in (95, 121):
+        if d in (6023, 6049, 6075, 6101):
+            colour = 0xF52768 if d == 6049 else 0x237BFE if d == 6075 else 0x2C9969
+        elif d in (95, 121):
             colour = 0x2BA4FF if d == 95 else 0xF43543
         elif d == 2903:
             colour = 0x51F389
@@ -798,7 +1049,7 @@ def scenery(k):
             colour = 0xEE5691 if d == 1447 else 0x23B994 if d == 1473 else 0x34A7D2
         else:
             colour = street_block(art, tubes, facades, blades, foliage, k, d, i)
-            if i % 3 and not (2723 < d < 3178 or 4333 <= d < 4425):
+            if i % 3 and not (2723 < d < 3178 or 4333 <= d < 4425 or 7894 < d < 8272):
                 ca, ch = site(k, d + 6, -4.57)
                 car(art, ca, ch, lin((0xE87561, 0x579BAF, 0xB04F85)[i % 3]))
         if d == 69:
@@ -809,33 +1060,26 @@ def scenery(k):
             colour = 0x39618C
         wet_patch(wet, k, d, colour)
         for side in (-1, 1):
-            if side < 0 and (85 < d < 155 or 1435 < d < 1521 or 2860 < d < 2954):
+            if side < 0 and (
+                85 < d < 155 or 1435 < d < 1521 or 2860 < d < 2954 or 6002 < d < 6132 or 7999 < d < 8148
+            ):
                 continue
-            if side > 0 and 4280 < d < 4474:
+            if side > 0 and (4280 < d < 4474 or 7870 < d < 8302):
                 continue
             off = (-8.53 if side < 0 else 10.8) + k.rng.uniform(-0.75, 0.75)
-            a, h = site(k, d - 9.5, off)
+            a, _ = site(k, d - 9.5, off)
             height = k.rng.uniform(8.2, 12.3)
             tile = 0 if (side > 0) == (i % 3 == 0) else 1
             for angle in (0.28, 1.64):
                 panel(foliage, a, 0, 0, 0.14, height * 0.723, height, tile, angle)
-        if 4270 < d < 4455:
+        if 4270 < d < 4455 or 7870 < d < 8302:
             continue
-        a, h = site(k, d + 10, 6.5)
+        a, _ = site(k, d + 10, 6.5)
         art.tube(a(0, 0, 0), 0.12, 0.075, 6.4, lin(0x484454), lin(0x635E72), 7)
         glow.tube(a(0, 0, 6.34), 0.22, 0.19, 0.27, lin(0xE5B875), lin(0xFFDAA3), 8)
     for d in (4495, 7080):
         lifeguard(art, tubes, k, d)
-    far = Painted(k, "peaks")
-    for i in range(36):
-        a, h = site(k, 8420, 240 + i * 14)
-        high = k.rng.uniform(20, 110)
-        wide = k.rng.uniform(9, 22)
-        far.box(a(0, 0, -5), (wide, wide * 0.86, high), h, lin(0x333749))
-        for j in range(2, int(high / 3), 2):
-            lit = lin(0xCBAB8F if (j + i) % 3 else 0x849AB9)
-            far.box(a(-wide * 0.51, 0, j * 3), (0.15, wide * 0.68, 0.36), h, lit)
-            far.box(a(0, -wide * 0.435, j * 3), (wide * 0.73, 0.15, 0.36), h, lit)
+    bay_lights(art, tubes, Painted(k, "Biscayne"), Painted(k, "BayRipples"), k)
     return {"efforts": 0}
 
 

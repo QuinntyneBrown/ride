@@ -6,6 +6,8 @@ import { test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(miamiCourseMap, [
+    ['Breakwater fan', 6040, 'fanTurn'],
+    ['Bayside wheel', 8060, 'wheelAngle'],
     ['Cruiser whitewalls', 2880, 'wheelRoll'],
     ['Lifeguard tower pennant', 4360, 'flagTurn'],
     ['Colony lobby doors', 80, 'doorAngle'],
