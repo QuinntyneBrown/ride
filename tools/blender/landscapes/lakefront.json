@@ -1,9 +1,39 @@
 {
-  "light": "dawn",
-  "side": "both",
+  "light": "marine",
+  "side": "right",
+  "widths": [
+    3.25,
+    5.9
+  ],
+  "skip": [
+    [
+      0,
+      235
+    ],
+    [
+      1620,
+      1955
+    ],
+    [
+      3450,
+      3770
+    ],
+    [
+      5570,
+      5860
+    ],
+    [
+      7710,
+      8040
+    ],
+    [
+      9800,
+      10165
+    ]
+  ],
   "models": [
-    "maple",
-    "boardwalk",
+    "oak",
+    "willow",
     "bench"
   ]
 }

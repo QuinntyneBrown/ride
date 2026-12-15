@@ -91,6 +91,8 @@ export class LakefrontSport {
     this.court = course.place(3550, -16.3);
     this.parts.frustumCulled = this.shades.frustumCulled = false;
     this.root.add(this.parts, this.ball, this.shades);
+    // Three selects the per-instance colour shader before the first ride tick.
+    this.update(0, 0);
   }
   private base(at: CoursePlace, yaw: number, x = 0, z = 0, ground = 0) {
     this.local.position.set(
@@ -307,8 +309,8 @@ export class LakefrontSport {
     for (let lane = 0; lane < 3; lane++) {
       const skate = lane === 0,
         towards = lane === 1;
-      const interval = skate ? 62 : 43;
-      const offset = skate ? 3 + 4.8 * time : towards ? 5 - 2.9 * time : 14 + 3 * time;
+      const interval = skate ? 58 : towards ? 56 : 43;
+      const offset = skate ? 4.8 * time - 1 : towards ? 7 - 2.9 * time : 26 + 3 * time;
       const first = Math.ceil((metres - 12 - offset) / interval);
       for (let i = 0; i < 3; i++) {
         const station = (i + first) * interval + offset;

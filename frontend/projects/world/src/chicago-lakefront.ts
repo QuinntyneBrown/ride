@@ -1,7 +1,7 @@
 import { LakefrontFleet } from './lakefront-fleet';
 import { LakefrontSport } from './lakefront-sport';
 import { roadView } from './road-view';
-import { mix, positionWorld, texture, uniform, vec3, vertexColor } from 'three/tsl';
+import { mix, positionWorld, texture, uniform, vec2, vec3, vertexColor } from 'three/tsl';
 import {
   Color,
   DoubleSide,
@@ -39,13 +39,13 @@ const shore = (d: number) => 13.6 + beach(d) * (46 + 7 * Math.cos(d / 142));
 // Move the target with the rider. A fixed point only metres off the path can
 // whip the view through a right angle when we ride past it.
 const stops = [
-  // centre, look-ahead, lane, eye lift, target lift, follow distance
-  [80, 40, -2, 0.29, 1.38, 6.12],
-  [1780, 37, -32, 2.53, -0.18, 8.75],
-  [3540, 41, -25, 0.91, 1.91, 7.22],
-  [5680, 35, -19, 1.43, -1.77, 7.44],
-  [7840, 36, -22, 0.68, 0.75, 6.98],
-  [9940, 52, -13.8, 0.38, 2.94, 7.2],
+  // centre, look-ahead, lane, eye lift, target lift, follow distance, extra lake framing
+  [80, 40, -2.8, 0.29, 1.63, 5.85, 0],
+  [1780, 37, -23, 4.75, -3.43, 10.6, 5.75],
+  [3540, 41, -26, 1.55, 1.82, 8.05, 2.75],
+  [5680, 35, -13, 5.95, -4.85, 11.83, 5.25],
+  [7840, 36, -21, 1.32, 0.35, 7.86, 2.64],
+  [9940, 52, -13.8, 0.38, 2.94, 7.2, 0.98],
 ] as const;
 
 function sprayTexture() {
@@ -167,30 +167,27 @@ export class ChicagoLakefront {
     lawn.wrapS = lawn.wrapT = MirroredRepeatWrapping;
     lawn.anisotropy = 4;
     const grass = texture(lawn, positionWorld.xz.mul(0.18)).rgb;
-    this.park.colorNode = mix(grass.mul(vec3(0.53, 0.77, 0.32)), vertexColor().rgb, 0.2);
+    this.park.colorNode = mix(grass.mul(vec3(0.36, 0.68, 0.21)), vertexColor().rgb, 0.2);
     const grit = texture(lawn, positionWorld.xz.mul(2.7)).r;
     this.trail.colorNode = vertexColor().rgb.mul(grit.mul(0.49).add(0.78));
     this.sandy.colorNode = vertexColor().rgb.mul(grit.mul(0.52).add(0.78));
-    const ripple = positionWorld.x
-      .mul(1.05)
-      .add(positionWorld.z.mul(0.65))
-      .add(this.clock.mul(0.82))
-      .sin()
-      .mul(positionWorld.z.mul(0.41).sub(this.clock.mul(0.55)).sin());
-    const cross = positionWorld.x
-      .mul(4.22)
-      .sub(positionWorld.z.mul(3.26))
-      .add(this.clock.mul(2.5))
-      .sin()
-      .mul(
-        positionWorld.z.mul(10.98).add(positionWorld.x.mul(3.92)).sub(this.clock.mul(1.7)).sin(),
-      );
-    const water = vertexColor().rgb.mul(ripple.mul(0.19).add(cross.mul(0.16)).add(0.97));
-    this.lake.colorNode = mix(
-      water,
-      vec3(0.84, 0.98, 0.97),
-      cross.add(ripple.mul(0.51)).smoothstep(1.04, 1.5),
-    );
+    // Crossing wind and swell. Let the mip chain flatten distant waves instead
+    // of aliasing an analytic sine into moving stripes out to the horizon.
+    const drift = this.clock.mul(0.013);
+    const swell = texture(
+      lawn,
+      positionWorld.xz.mul(vec2(0.008, 0.037)).add(vec2(drift.mul(0.35), drift.negate())),
+    ).g;
+    const chop = texture(
+      lawn,
+      vec2(
+        positionWorld.x.sub(positionWorld.z.mul(0.24)).mul(0.021).sub(drift),
+        positionWorld.z.add(positionWorld.x.mul(0.12)).mul(0.106).sub(drift.mul(3.7)),
+      ),
+    ).r;
+    const peak = swell.mul(0.6).add(chop.mul(0.4));
+    const water = vertexColor().rgb.mul(peak.mul(1.4).add(0.36));
+    this.lake.colorNode = mix(water, vec3(0.82, 0.96, 0.99), peak.smoothstep(0.61, 0.86).mul(0.62));
     this.sports = new LakefrontSport(course);
     this.fleet = new LakefrontFleet(course, this.waterLevel);
     this.root.add(this.sports.root, this.fleet.root);
@@ -252,13 +249,16 @@ export class ChicagoLakefront {
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [centre, span, lane, eye, pitch, back] of stops) {
+    for (const [centre, span, lane, eye, pitch, back, across] of stops) {
       const gap = Math.abs(metres - centre);
       if (gap >= 97) continue;
       const share = 1 - smooth(11, 97, gap);
       const rider = this.course.place(metres, 0, this.origin);
       const goal = this.course.place(metres + span, lane, this.sample);
       roadView(camera, ahead, rider, goal.x, goal.z, share, eye, pitch, back);
+      // Keep the bike on the path while revealing the far side of the lower tiers.
+      ahead.x -= share * across * Math.cos(rider.heading);
+      ahead.z += share * across * Math.sin(rider.heading);
       break;
     }
   }
