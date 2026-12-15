@@ -59,6 +59,8 @@ test('the Broadway championship float advances continuously at parade pace', asy
   await enterParade(1420, page, api, bluetooth, worldRide);
   await expect.poll(() => worldRide.broadwayFloat()).not.toBeNull();
   const from = (await worldRide.broadwayFloat())!;
+  // The entire trailer must be in front of the rider, even just after joining.
+  expect(from.station).toBeGreaterThan(1426);
   await expect
     .poll(async () => (await worldRide.broadwayFloat())?.seconds ?? -1)
     .toBeGreaterThan(from.seconds + 0.18);

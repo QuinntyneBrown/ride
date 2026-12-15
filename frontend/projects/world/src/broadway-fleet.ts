@@ -78,9 +78,10 @@ export class ParadeWheels {
       }
     this.mesh.instanceMatrix.needsUpdate = true;
   }
-  get angle() {
+  angleAt(index: number) {
     const a = this.mesh.instanceMatrix.array;
-    return this.mesh.count ? Math.atan2(a[6]!, a[5]!) : null;
+    const base = index * 16;
+    return Math.atan2(a[base + 6]!, a[base + 5]!);
   }
 }
 

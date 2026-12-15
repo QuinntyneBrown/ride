@@ -386,10 +386,23 @@ export class KnicksStreet implements SceneStreet {
       tickerHeight: number | null;
     },
   ) {
-    const float = this.floats[0]?.group;
-    into.paradeFloatStation = float?.visible ? metres - float.position.z : null;
+    // Skip trailers behind the camera. Follow the closest complete float
+    // ahead and read a wheel on that same axle group.
+    into.paradeFloatStation = null;
+    into.floatWheelAngle = null;
     into.tickerHeight = null;
-    into.floatWheelAngle = this.wheels.angle;
+    let firstWheel = 0;
+    let closest = Infinity;
+    for (const { group } of this.floats) {
+      if (!group.visible) continue;
+      const ahead = -group.position.z;
+      if (ahead > 6 && ahead < closest) {
+        closest = ahead;
+        into.paradeFloatStation = metres + ahead;
+        into.floatWheelAngle = this.wheels.angleAt(firstWheel);
+      }
+      firstWheel += AXLES.length * 2;
+    }
     if (!this.tape) return;
     const values = this.tape.instanceMatrix.array;
     for (let i = 0; i < this.tape.count; i++) {
