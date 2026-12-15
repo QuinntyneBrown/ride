@@ -3138,6 +3138,7 @@ export class CourseRenderer implements WorldRenderer {
         if (this.disposed) return false;
         landmarkLens(this.camera, 61, 0.167);
         this.dam = blackCanyon(this.course);
+        this.scene.add(this.dam.group);
         this.disposables.push(this.dam);
       }
       if (this.course.file.id === 'jaipur') {
@@ -4091,7 +4092,7 @@ export class CourseRenderer implements WorldRenderer {
     this.river?.update(frame.reducedMotion ? 0 : frame.time, this.camera);
     this.fells?.update(frame.reducedMotion ? 0 : frame.time);
     this.malecon?.update(frame.reducedMotion ? 0 : frame.time, this.camera, metres);
-    this.dam?.update(frame.reducedMotion ? 0 : frame.time);
+    this.dam?.update(frame.reducedMotion ? 0 : frame.time, metres);
     this.strip?.update(frame.reducedMotion ? 0 : frame.time);
     this.icelandCoast?.update(frame.reducedMotion ? 0 : frame.time);
     this.divide?.update(frame.reducedMotion ? 0 : frame.time);
@@ -5022,7 +5023,6 @@ export class CourseRenderer implements WorldRenderer {
     this.river?.install(map, this.scene);
     this.fells?.install(map, this.scene);
     this.malecon?.install(map, this.scene);
-    this.dam?.install(map);
     // The map is some hundreds of chunks, and a frame draws a few dozen of them. A chunk that is only hidden is
     // still walked twice by every frame (to place it and to ask whether it is in view), so the chunks are taken out
     // of the map and only those near the camera are in the scene (`choose`). Each keeps its place in the world as

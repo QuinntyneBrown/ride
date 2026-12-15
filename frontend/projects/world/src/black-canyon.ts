@@ -16,17 +16,16 @@ import {
   Box3,
   type Camera,
   DoubleSide,
-  Matrix4,
   type Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
-  Object3D,
   RepeatWrapping,
   SRGBColorSpace,
   TextureLoader,
   Vector3,
 } from 'three/webgpu';
 import type { Course } from './course';
+import { CanyonLife } from './hoover-landmarks';
 import { clockTexture, damFaceTexture, terrazzoTexture } from './hoover-textures';
 
 export function blackCanyon(course: Course) {
@@ -102,10 +101,7 @@ export function blackCanyon(course: Course) {
   const clockFace = new MeshBasicMaterial({ map: dial, side: DoubleSide });
   const plaza = new MeshBasicMaterial({ map: stars, side: DoubleSide });
   const painted = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
-  let visitor: Mesh | undefined;
-  const origin = new Matrix4();
-  const pose = new Object3D();
-  const road = course.place(4908);
+  const landmarks = new CanyonLife(course);
   const marks = new Map<string, Vector3>();
   const projected = new Vector3();
   function screenX(name: string, camera: Camera) {
@@ -115,6 +111,8 @@ export function blackCanyon(course: Course) {
     return Math.abs(projected.z) <= 1 && Math.abs(projected.y) <= 1 ? projected.x : Infinity;
   }
   return {
+    landmarks,
+    group: landmarks.group,
     sky: {
       material: clearSky,
       at() {
@@ -131,7 +129,6 @@ export function blackCanyon(course: Course) {
       Terrazzo: plaza,
       DamFace: face,
       BoulderBasin: distant,
-      CrestVisitor: painted,
       RoadShimmer: heat,
     },
     lookAcross(metres: number) {
@@ -150,27 +147,13 @@ export function blackCanyon(course: Course) {
       point.y = box.max.y - (name === 'BypassArch' ? 10 : 1);
       marks.set(name, point);
     },
-    install(map: Object3D) {
-      const mesh = map.getObjectByName('CrestVisitor') as Mesh | undefined;
-      if (!mesh?.isMesh) return;
-      visitor = mesh;
-      visitor.updateWorldMatrix(true, false);
-      origin.copy(visitor.matrixWorld);
-    },
-    update(seconds: number) {
+    update(seconds: number, metres: number) {
       clock.value = seconds;
-      if (!visitor) return;
-      const phase = seconds * 0.042;
-      course.place(4930 + Math.sin(phase) * 19, 5.8, road);
-      pose.position.set(road.x, road.y + 0.21 + 0.025 * Math.sin(seconds * 6.2), road.z);
-      pose.rotation.y = road.heading + Math.PI / 2 + (Math.cos(phase) < 0 ? Math.PI : 0);
-      pose.updateMatrix();
-      visitor.matrix.multiplyMatrices(pose.matrix, origin);
-      visitor.matrixWorldNeedsUpdate = true;
+      landmarks.update(seconds, metres);
     },
     report(camera: Camera) {
       return {
-        visitorMetres: visitor?.matrix.elements[12],
+        ...landmarks.report(),
         heatPhase: clock.value,
         archX: screenX('BypassArch', camera),
         intakeX: screenX('IntakeCrown', camera),
@@ -178,6 +161,7 @@ export function blackCanyon(course: Course) {
     },
     dispose() {
       marks.clear();
+      landmarks.dispose();
       for (const item of [
         rock,
         cliff,
