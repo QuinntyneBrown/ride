@@ -59,6 +59,15 @@ it('leaves the carriageway open beside the entrance marker and the Jumbo Rocks c
   }
 });
 
+it('keeps the pavement above the sand across the last grade change', () => {
+  for (let d = course.length - 12; d <= course.length + 2; d += 0.5) {
+    for (const lane of [-3, 0, 3]) {
+      const error = Math.abs(height(d, lane));
+      expect.soft(error, `surface at ${d}, lane ${lane}`).toBeLessThan(0.025);
+    }
+  }
+});
+
 it('closes both ends of each climbing wall and keeps the belayer on the ground', () => {
   for (const m of [4272, 12396]) {
     const p = course.place(m, -13);
