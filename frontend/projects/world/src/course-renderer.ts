@@ -5449,6 +5449,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.zoncolan) ahead.y -= 0.85;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.estafetaFestival?.sightline(metres, this.camera.position, ahead, reducedMotion, distance);
     if (!reducedMotion) {
       this.mountain?.frameView(metres, this.camera.position, ahead);
       this.rush?.sightline(metres, this.camera.position, ahead);
@@ -5492,7 +5493,6 @@ export class CourseRenderer implements WorldRenderer {
       this.sevenMileChannel?.sightline(metres, this.camera.position, ahead);
       this.pehoeWind?.sightline(metres, this.camera.position, ahead);
       this.palouseHarvest?.sightline(metres, this.camera.position, ahead);
-      this.estafetaFestival?.sightline(metres, this.camera.position, ahead);
       this.harlechWeather?.sightline(metres, this.camera.position, ahead);
       this.elliottMarket?.sightline(metres, this.camera.position, ahead);
       this.parkActivity?.sightline(metres, this.camera.position, ahead);

@@ -1,15 +1,20 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
+import { PamplonaModel } from './pamplona-model';
+import { pamplonaSigns } from './pamplona-signs';
+import { run, cheer, staff, drape } from './pamplona-people';
 import {
-  BoxGeometry,
   type BufferGeometry,
+  CircleGeometry,
   DoubleSide,
   Group,
   Mesh,
+  Color,
+  InstancedMesh,
+  Object3D,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MirroredRepeatWrapping,
   PlaneGeometry,
-  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
   type Texture,
@@ -18,13 +23,17 @@ import {
 import { positionWorld, sin, texture, uv, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+
+// Keep the camera moving through the landmarks, even at the right turn.
+// Station, approach length, forward, right, eye, aim height and follow distance.
 const views = [
-  [80, 117, -2, 2.3],
-  [1540, 1589, -15, 9.3],
-  [3160, 3180, -2, 2.7],
-  [5020, 5065, 3.1, 5],
-  [7170, 7200, 1.1, 2.6],
-  [8920, 8984, 0, 4.8],
+  [83, 34, 20, 8.39, 2.49, 3.39, 7.79],
+  [140, 23, 20, -5.8, 2.37, 4.02, 7.95],
+  [1540, 92, 24, -7.93, 2.52, 4.59, 8.91],
+  [5020, 84, 24, 3.31, 2.42, 4.37, 7.71],
+  [7170, 95, 21, -6.1, 2.53, 4.32, 8.23],
+  [8920, 83, 24, 0, 2.78, 3.11, 7.58],
+  [9042, 41, 25, -9.3, 2.82, 4.26, 8.97],
 ] as const;
 export class EstafetaFestival {
   readonly root = new Group();
@@ -33,26 +42,35 @@ export class EstafetaFestival {
     EstafetaHouses: new MeshBasicMaterial({ side: DoubleSide }),
     SanFerminCrowd: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.4 }),
     Ayuntamiento: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42 }),
-    CallePlaques: new MeshBasicMaterial({ side: DoubleSide }),
+    CallePlaques: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.35 }),
   };
   private readonly geo = new Set<BufferGeometry>();
   private readonly paints = new Map<number, MeshBasicMaterial>();
-  private readonly ellipsoid = new SphereGeometry(1, 10, 7);
-  private readonly cube = new BoxGeometry();
-  private readonly runners: {
-    body: Group;
-    legs: Group[];
-    arms: Group[];
-    station: number;
-    lane: number;
-  }[] = [];
-  private readonly scarf = new Group();
-  private readonly folds: Group[] = [];
-  private readonly confetti = new Group();
+
+  private readonly runners = Array.from({ length: 9 }, () => new PamplonaModel(18, 21, 0x201615));
+  private readonly fabric = Array.from({ length: 5 }, () => new PamplonaModel(12, 0));
+  private readonly fans = Array.from({ length: 8 }, () => new PamplonaModel(14, 21, 0x201615));
+  private readonly attendants = Array.from(
+    { length: 4 },
+    () => new PamplonaModel(12, 21, 0x201615),
+  );
+  private readonly actors = [...this.runners, ...this.fabric, ...this.fans, ...this.attendants];
+  private readonly scrapPaint = new MeshBasicMaterial({ side: DoubleSide });
+  private readonly confetti = new InstancedMesh(
+    new PlaneGeometry(0.147, 0.076),
+    this.scrapPaint,
+    83,
+  );
+  private readonly scrapPose = new Object3D();
   private readonly p = point();
   private readonly q = point();
+  private readonly behind = point();
   private readonly readings = {
     runnerStride: null as number | null,
+    paperSwing: null as number | null,
+    waveAngle: null as number | null,
+    arenaWave: null as number | null,
+    flagRipple: null as number | null,
     scarfFold: null as number | null,
     confettiDrop: null as number | null,
   };
@@ -78,66 +96,10 @@ export class EstafetaFestival {
     }
     return m;
   }
-  private shape(
-    parent: Group,
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    cube = false,
-  ) {
-    const m = new Mesh(cube ? this.cube : this.ellipsoid, this.paint(c));
-    m.position.set(x, y, z);
-    m.scale.set(w, h, d);
-    parent.add(m);
-    return m;
-  }
-  private person(parent: Group, staff: number, skin: number) {
-    const shirt = staff === 1 ? 0x88b99a : staff === 2 ? 0x374d67 : 0xe9e6dc,
-      trousers = staff ? 0x434958 : 0xe4e1d7,
-      red = 0xc23740;
-    this.shape(parent, shirt, 0, 1.14, 0, 0.24, 0.36, 0.145);
-    this.shape(parent, trousers, 0, 0.85, 0, 0.208, 0.16, 0.14);
-    this.shape(parent, skin, 0, 1.6, -0.015, 0.127, 0.169, 0.128);
-    this.shape(parent, staff === 2 ? 0x33495c : 0x55483e, 0, 1.709, 0, 0.126, 0.079, 0.119);
-    if (staff !== 2) {
-      this.shape(parent, red, 0, 1.432, -0.016, 0.132, 0.054, 0.126);
-      this.shape(parent, red, 0.07, 1.315, -0.135, 0.055, 0.13, 0.024).rotation.z = -0.28;
-      this.shape(parent, red, 0, 0.937, 0, 0.215, 0.059, 0.151);
-    }
-    const legs: Group[] = [],
-      arms: Group[] = [];
-    for (const s of [-1, 1]) {
-      const leg = new Group();
-      leg.position.set(s * 0.108, 0.85, 0);
-      this.shape(leg, trousers, 0, -0.198, 0, 0.098, 0.244, 0.099);
-      this.shape(leg, trousers, 0, -0.537, 0.047, 0.078, 0.2, 0.075);
-      this.shape(leg, 0x5c5956, 0, -0.735, -0.046, 0.083, 0.067, 0.147);
-      parent.add(leg);
-      legs.push(leg);
-      const arm = new Group();
-      arm.position.set(s * 0.197, 1.37, 0);
-      this.shape(arm, shirt, s * 0.029, -0.114, 0, 0.081, 0.146, 0.079);
-      this.shape(arm, skin, s * 0.04, -0.273, -0.08, 0.059, 0.137, 0.064).rotation.x = 0.5;
-      parent.add(arm);
-      arms.push(arm);
-    }
-    if (staff === 1) {
-      this.shape(parent, 0xf4f0df, 0, 1.19, -0.145, 0.2, 0.19, 0.025, true);
-      this.shape(parent, red, 0, 1.19, -0.166, 0.139, 0.047, 0.01, true);
-      this.shape(parent, red, 0, 1.19, -0.167, 0.046, 0.138, 0.01, true);
-    }
-    return { legs, arms };
-  }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
   ) {
-    this.geo.add(this.cube);
-    this.geo.add(this.ellipsoid);
     for (const t of textures) {
       t.flipY = false;
       t.colorSpace = SRGBColorSpace;
@@ -146,50 +108,57 @@ export class EstafetaFestival {
     this.materials.EstafetaHouses.map = houses!;
     this.materials.Ayuntamiento.map = hall!;
     this.materials.SanFerminCrowd.map = crowd!;
-    this.materials.CallePlaques.map = plaques!;
+    const signs = pamplonaSigns(plaques!);
+    this.textures.push(signs);
+    this.materials.CallePlaques.map = signs;
     wet!.wrapS = wet!.wrapT = MirroredRepeatWrapping;
     const glint = sin(positionWorld.x.mul(0.52).add(positionWorld.z.mul(0.61))).smoothstep(
       0.56,
       0.98,
     );
     this.materials.EstafetaSetts.colorNode = texture(wet!, uv())
-      .rgb.mul(vertexColor().rgb.mul(0.34).add(0.71))
-      .add(glint.mul(0.018));
-    for (const [i, station] of [104, 123, 345, 4964, 7188, 7206].entries()) {
-      const body = new Group(),
-        joints = this.person(body, 0, i % 2 ? 0xb68a6a : 0xc99a7e);
-      this.runners.push({ body, ...joints, station, lane: i % 2 ? 2.93 : -2.87 });
-      this.root.add(body);
+      .rgb.mul(vertexColor().rgb.mul(1.22).add(0.255))
+      .add(glint.mul(0.039));
+
+    this.root.add(...this.actors, this.confetti);
+    for (const [i, m] of this.attendants.entries()) {
+      const d = [98, 107, 7177, 7185][i]!;
+      staff(m, 1 + (i % 2));
+      m.place(course, d, i < 2 ? -5.28 : 7.42, 0.038);
+      m.rotation.y -= i < 2 ? 2.35 : -2.35;
     }
-    for (const [i, station] of [115, 119, 7103, 7210].entries()) {
-      const body = new Group();
-      this.person(body, 1 + (i % 2), 0xba947e);
-      const p = course.place(station, i < 2 ? 5.71 : -7.85, this.p);
-      body.position.set(p.x, p.y, p.z);
-      body.rotation.y = p.heading + 1.35;
-      this.root.add(body);
+    for (const [i, m] of this.fabric.entries()) {
+      if (i === 0) m.place(course, 5043, 1.43, 7.73);
+      else m.place(course, 1578.56, -21 + (i - 2.5) * 1.36, 15.53);
     }
-    const anchor = course.place(5045, 6.23, this.p);
-    this.scarf.position.set(anchor.x, anchor.y + 7.58, anchor.z);
-    this.scarf.rotation.y = anchor.heading;
-    let joint = this.scarf;
-    for (let i = 0; i < 5; i++) {
-      const piece = new Group();
-      piece.position.y = i ? -0.27 : 0;
-      this.shape(piece, i % 2 ? 0xb32d3a : 0xc43c47, 0, -0.138, 0, 0.53, 0.29, 0.043, true);
-      joint.add(piece);
-      this.folds.push(piece);
-      joint = piece;
+    for (const [i, m] of this.fans.entries()) {
+      const corner = i < 4;
+      const q = course.place(corner ? 3160 : 9046, 0, this.p);
+      const a = corner ? 0 : -1.02 + (i - 4) * 0.143;
+      const dx = corner ? 28.76 : 39.89 * Math.cos(a);
+      const right = corner ? 4.86 + (i - 1.5) * 1.33 : 39.89 * Math.sin(a);
+      m.position.set(
+        q.x - dx * Math.sin(q.heading) + right * Math.cos(q.heading),
+        q.y + (corner ? 5.04 : 2.36),
+        q.z - dx * Math.cos(q.heading) - right * Math.sin(q.heading),
+      );
+      m.rotation.y = q.heading - Math.PI / 2 - a;
     }
     const scrap = new PlaneGeometry(0.117, 0.064);
     this.geo.add(scrap);
-    for (let i = 0; i < 31; i++)
-      this.confetti.add(new Mesh(scrap, this.paint([0xc03941, 0xf0e7ce, 0xc9ac71][i % 3]!)));
+    this.geo.add(this.confetti.geometry);
+    this.confetti.frustumCulled = false;
+    const colour = new Color();
+    for (let i = 0; i < this.confetti.count; i++)
+      this.confetti.setColorAt(i, colour.setHex([0xda1322, 0xfff8ef, 0xf6cb6a][i % 3]!));
+    const spill = new CircleGeometry(0.265, 11);
+    this.geo.add(spill);
     for (const [i, station] of [83, 123, 1548, 3156, 3188, 5026, 7179, 8906].entries()) {
-      const p = course.place(station, 1.5 * Math.sin(i * 2.7), this.p);
-      const stain = new Mesh(this.ellipsoid, this.paint(0x695553));
-      stain.scale.set(0.2, 0.009, 0.36);
-      stain.position.set(p.x, p.y + 0.068, p.z);
+      const p = course.place(station, 1.54 * Math.sin(2.7 * i), this.p);
+      const stain = new Mesh(spill, this.paint(0x603e48));
+      stain.position.set(p.x, p.y + 0.069, p.z);
+      stain.rotation.set(-Math.PI / 2, p.heading, 0, 'YXZ');
+      stain.scale.set(0.71, 1.25, 1);
       this.root.add(stain);
       for (let j = 0; j < 9; j++) {
         const m = new Mesh(scrap, this.paint(j % 2 ? 0xa9474c : 0xc5bfa8));
@@ -199,68 +168,128 @@ export class EstafetaFestival {
         this.root.add(m);
       }
     }
-    this.root.add(this.confetti, this.scarf);
   }
   update(metres: number, time: number) {
-    this.readings.runnerStride = null;
-    for (const [i, r] of this.runners.entries()) {
-      r.body.visible = Math.abs(metres - r.station) < 170;
-      if (!r.body.visible) continue;
-      const d = r.station + 13 * Math.sin(time * 0.095 + i),
-        p = this.course.place(d, r.lane, this.p),
-        stride = Math.sin(time * 4.6 + i);
-      r.body.position.set(p.x, p.y + 0.1 + 0.047 * Math.abs(stride), p.z);
-      r.body.rotation.y = p.heading + (Math.cos(time * 0.095 + i) < 0 ? Math.PI : 0);
-      for (const [j, l] of r.legs.entries()) {
-        const direction = j ? 1 : -1;
-        l.rotation.x = stride * 0.65 * direction;
-        r.arms[j]!.rotation.x = -stride * 0.57 * direction - 0.22;
+    const r = this.readings;
+    // Anchor the stream to elapsed ride time. Recycle only behind the camera
+    // or beyond the visible group, so overtaken runners never turn around.
+    const travel = 3.03 * time + 7;
+    const first = Math.floor((metres - 14 - travel) / 16);
+    r.runnerStride = r.paperSwing = null;
+    for (const [i, m] of this.runners.entries()) {
+      const n = first + i,
+        d = travel + 16 * n;
+      m.visible = d >= 0 && d < 9008;
+      if (!m.visible) continue;
+      const lane = (n % 2 === 0 ? 1 : -1) * (3.16 + 0.17 * Math.sin(n));
+      m.place(this.course, d, lane, 0.075, true);
+      const phase = time * 9.13 + 2.07 * n;
+      const paper = run(m, phase, Math.abs(n));
+      if (d >= metres && r.runnerStride === null) {
+        r.runnerStride = Math.sin(phase);
+        r.paperSwing = paper;
       }
-      this.readings.runnerStride = r.legs[0]!.rotation.x;
     }
-    this.scarf.visible = Math.abs(metres - 5045) < 190;
-    for (const [i, s] of this.folds.entries())
-      s.rotation.x = 0.1 + 0.17 * Math.sin(time * 2.6 - i * 0.54);
-    this.readings.scarfFold = this.scarf.visible ? this.folds[2]!.rotation.x : null;
+    for (const [i, m] of this.attendants.entries())
+      m.visible = Math.abs(metres - (i < 2 ? 104 : 7181)) < 142;
+    r.scarfFold = r.flagRipple = r.waveAngle = r.arenaWave = null;
+    for (const [i, m] of this.fabric.entries()) {
+      m.visible = Math.abs(metres - (i ? 1580 : 5043)) < 161;
+      if (!m.visible) continue;
+      const angle = drape(m, time, i);
+      if (i) r.flagRipple = angle;
+      else r.scarfFold = angle;
+    }
+    for (const [i, m] of this.fans.entries()) {
+      m.visible = Math.abs(metres - (i < 4 ? 3180 : 9038)) < (i < 4 ? 150 : 131);
+      if (!m.visible) continue;
+      const angle = cheer(m, time, i);
+      if (i < 4) r.waveAngle = angle;
+      else r.arenaWave = angle;
+    }
     this.confetti.visible = Math.abs(metres - 7191) < 195;
     this.readings.confettiDrop = null;
     if (this.confetti.visible) {
-      for (const [i, m] of this.confetti.children.entries()) {
+      const m = this.scrapPose;
+      for (let i = 0; i < this.confetti.count; i++) {
         const phase = (time * 0.19 + i * 0.119) % 1,
           p = this.course.place(
-            7186 + (i % 7) * 2.63 + phase * 3,
+            7177 + (i % 11) * 2.31 + phase * 3,
             -2.9 + (i % 9) * 0.71 + 0.48 * Math.sin(time + i),
             this.p,
           );
         m.position.set(p.x, p.y + 0.15 + 5.47 * (1 - phase), p.z);
         m.rotation.set(time + i, time * 1.7 + i * 0.6, i + phase);
+        m.updateMatrix();
+        this.confetti.setMatrixAt(i, m.matrix);
+        if (i === 0) this.readings.confettiDrop = m.position.y;
       }
-      this.readings.confettiDrop = this.confetti.children[0]!.position.y;
+      this.confetti.instanceMatrix.needsUpdate = true;
     }
   }
-  sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const s = views.find((v) => Math.abs(metres - v[0]) < 72);
-    if (!s) return;
-    const f = Math.min(1, (1 - Math.abs(metres - s[0]) / 72) * 1.4),
-      r = this.course.place(metres, 0, this.p),
-      t = this.course.place(s[0] === 3160 ? 3160 : s[1], s[0] === 3160 ? 0.5 : s[2], this.q);
-    if (s[0] === 3160) {
-      t.x -= 29.1 * Math.sin(t.heading);
-      t.z -= 29.1 * Math.cos(t.heading);
+  sightline(
+    metres: number,
+    camera: Vector3,
+    ahead: CoursePlace,
+    reducedMotion: boolean,
+    chaseDistance: number,
+  ) {
+    // At Mercaderes the default look-ahead is already round the corner
+    // while the camera is still on the approach. Face the chord centred
+    // on the bicycle in both modes so the rider stays clear of the HUD.
+    const distance = Math.abs(metres - 3180);
+    if (distance < 57) {
+      const p = this.course.place(metres, 0, this.p);
+      const back = this.course.place(metres - 11, 0, this.behind);
+      const front = this.course.place(metres + 11, 0, this.q);
+      const t = Math.min(1, (57 - distance) / 34);
+      roadView(
+        camera,
+        ahead,
+        p,
+        p.x + front.x - back.x,
+        p.z + front.z - back.z,
+        t * t * (3 - 2 * t),
+        reducedMotion ? 0 : 0.72,
+        reducedMotion ? 14 * Math.sin(p.pitch) : 4.07,
+        reducedMotion ? chaseDistance : 8.1,
+        'alongside',
+      );
+      return;
     }
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    const pitch = 2.14 + (16.6 * (t.y + s[3] - r.y - 2.14)) / (len + 4.6);
-    landmarkView(camera, ahead, r, t, f, pitch, 0.34, false);
+    if (reducedMotion) return;
+    for (const [station, span, forward, right, eye, rise, follow] of views) {
+      const delta = Math.abs(metres - station);
+      if (delta >= span) continue;
+      const p = this.course.place(metres, 0, this.p);
+      const s = Math.sin(p.heading),
+        c = Math.cos(p.heading);
+      const t = Math.min(1, (span - delta) / (0.8 * span));
+      roadView(
+        camera,
+        ahead,
+        p,
+        p.x - forward * s + right * c,
+        p.z - forward * c - right * s,
+        t * t * (3 - 2 * t),
+        eye - 1.8,
+        rise + 14 * Math.sin(p.pitch),
+        follow,
+        'alongside',
+      );
+    }
   }
+
   report() {
     return this.readings;
   }
   dispose() {
     this.root.clear();
     for (const item of [
+      this.confetti,
+      this.scrapPaint,
       ...this.geo,
+      ...this.actors,
       ...this.paints.values(),
       ...Object.values(this.materials),
       ...this.textures,
