@@ -183,6 +183,116 @@ def canal(k):
         )
 
 
+def stone_crossing(k, art):
+    """An open balustrade, two abutments and a thin curved soffit."""
+    d = 3285.53
+    yaw = heading(d)
+    p = frame(k, d, 0, yaw)
+
+    def stone(s, v, z, w, b, h, c):
+        art.box(p(s, v, z), (w, b, h), yaw, lin(c))
+
+    granite = 0xA39E96
+    edge = 0xC1BAB1
+    shadow = 0x5D5952
+    for side in (-1, 1):
+        along = 1.34 * side
+        bank = 5.15 + 2.46 * side
+        stone(0, bank, -1.8, 3.49, 0.561, 1.88, 0x6D705F)
+        stone(0, bank, -0.61, 3.64, 0.753, 0.441, 0x838172)
+        for v in (2.69, 7.61):
+            stone(along, v, 0.074, 0.582, 0.589, 1.18, granite)
+            stone(along, v, 0.063, 0.671, 0.679, 0.263, 0x827C70)
+            stone(along, v, 1.184, 0.659, 0.65, 0.122, 0x86837E)
+            stone(along, v, 1.306, 0.769, 0.751, 0.103, edge)
+            stone(along + 0.294 * side, v, 0.479, 0.036, 0.28, 0.592, 0x3B4642)
+            for j in range(4):
+                stone(along + 0.317 * side, v, 0.578 + 0.119 * j, 0.014, 0.128, 0.027, 0xC9AA62)
+        for v in (3.44, 4.01, 4.58, 5.15, 5.72, 6.29, 6.86):
+            stone(along, v, 0.341, 0.192, 0.181, 0.636, granite)
+        stone(along, 5.15, 0.162, 0.298, 4.574, 0.231, 0x918B81)
+        stone(along, 5.15, 0.956, 0.355, 4.514, 0.165, granite)
+        stone(along, 5.15, 1.121, 0.374, 4.52, 0.042, edge)
+        for j in range(-5, 5):
+            y = j * 0.47 + 5.15
+
+            def sag(v):
+                return -0.211 - 0.272 * ((v - 5.15) / 2.4) ** 2
+
+            x = side * 1.618
+            art.face(
+                (p(x, y, sag(y)), p(x, y + 0.47, sag(y + 0.47)), p(x, y + 0.47, 0.113), p(x, y, 0.113)),
+                (lin(shadow), lin(shadow), lin(edge), lin(edge)),
+            )
+            beam(art, p(x, y, sag(y)), p(x, y + 0.47, sag(y + 0.47)), 0.097, 0.083, lin(0xB3AA96))
+    stone(0, 5.15, -0.217, 3.19, 5.788, 0.304, shadow)
+    for j in range(9):
+        stone(0, 2.68 + 0.6175 * j, 0.075, 3.25, 0.604, 0.072, 0xB5AB97 if j % 2 else 0xC1B9AD)
+    for j in range(5):
+        stone(0, 8.322 + 0.991 * j, -0.151, 3.26, 0.973, 0.247, 0xBAB19F)
+    # The front of a narrow townhouse sits in the opening beyond the bridge.
+    yaw2 = yaw - 0.052
+    f = frame(k, d + 1.2, 14.88, yaw2)
+    art.box(f(0, 0, -0.177), (9.29, 5.1, 5.61), yaw2, lin(0xB39471))
+    art.roof(f(0, 0, 5.426), 9.87, 5.72, 1.536, yaw2, lin(0x414852))
+    art.box(f(0, -2.577, 0.08), (8.8, 0.272, 2.57), yaw2, lin(0x44372E))
+    art.box(f(0, -2.933, 2.638), (9.84, 1.28, 0.19), yaw2, lin(0x4A4843))
+    for j in range(-14, 15):
+        x = j * 0.306
+        art.box(f(x, -2.777, 0.04), (0.082, 0.102, 2.62), yaw2, lin(0x95643F))
+    for j in range(-4, 5):
+        x = j * 0.96
+        art.box(f(x, -2.584, 3.186), (0.756, 0.092, 1.493), yaw2, lin(0x32353A))
+        for s in (-1, 1):
+            art.box(f(x + s * 0.161, -2.662, 3.187), (0.052, 0.048, 1.501), yaw2, lin(0xB28355))
+    for j in (-1, 0, 1):
+        art.box(f(j * 0.561, -2.899, 1.657), (0.548, 0.044, 0.725), yaw2, lin(0x872D32))
+
+
+def crossings(k, art):
+    stone_crossing(k, art)
+    for at in (3280, 5420):
+        for j in range(-3, 10):
+            d = at + j * 5.191
+            foliage(
+                art, k.road.pos(d, -10, 1.45), (4.81, 3.6, k.rng.uniform(2.81, 4.131)), 0x315646, 0x89AD54, j
+            )
+        for j in range(9):
+            d = at - 22 + 9 * j
+            for m, off in enumerate((8.63, -5.74)):
+                if off > 0 and ((at == 3280 and 3280 < d < 3292) or 5447 < d < 5458):
+                    continue
+                if off < 0 and 5415 < d < 5428:
+                    continue
+                flowering_tree(k, art, d - 2 * m, off, k.rng.uniform(0.94, 1.171), j + 3 * m, j == 7)
+        for j in range(-21, 68):
+            d = at + j
+            for off in (8.576, -3.87):
+                if off > 0 and (3283 < d < 3289 or 5449 < d < 5455):
+                    continue
+                if off < 0 and 5420 < d < 5427:
+                    continue
+                h = k.rng.uniform(0.568, 0.989)
+                foliage(art, k.road.pos(d, off, 0.066), (1.15, 0.771, h), 0x34573D, 0x9EBA48, j)
+        for j in range(-2, 8):
+            d = at + j * 8
+            if 3278 < d < 3296:
+                continue
+            h = k.rng.uniform(1.61, 3.26)
+            foliage(art, k.road.pos(d, 14.616, 0.466), (6.23, 4.779, h), 0x225B46, 0x89B457, j)
+    for i in range(1141):
+        d = 3284 - 5.6 * k.rng.random() ** 2
+        lane = k.rng.uniform(3.59, 6.937)
+        if 4.186 < lane < 5.38 and i % 4:
+            continue
+        x, y, z = k.road.pos(d, lane, -1.411 + 0.015 * k.rng.random())
+        r = k.rng.uniform(0.051, 0.113)
+        art.face(
+            ((x - r, y, z), (x, y - r * 0.56, z), (x + r, y, z), (x, y + r * 0.484, z)),
+            (lin(k.rng.choice((0xE393AC, 0xFFC7DB, 0xFAD6CE, 0xFFEADD))),) * 4,
+        )
+
+
 def bridge(k, art, d):
     yaw = heading(d)
     stone = lin(0x9A9D95)
@@ -637,14 +747,14 @@ def banks(k, art):
         if 9980 < d < 10140 or 47 < d < 134 or 7414 < d < 7500:
             continue
         yaw = heading(d)
-        if d % 128 < 84:
+        if d % 128 < 84 or 3230 < d < 3344:
             art.box(k.road.pos(d, -4.83, -0.21), (16.2, 0.5, 1.99), yaw, lin(0xD9CBB5))
             art.box(k.road.pos(d, -4.84, -0.16), (16.23, 0.57, 0.64), yaw, lin(0x807D6E))
             art.box(k.road.pos(d, -4.83, 1.74), (16.147, 0.98, 0.166), yaw, lin(0x363539))
             art.roof(k.road.pos(d, -4.83, 1.89), 15.45, 0.4, 0.367, yaw, lin(0x47545B))
             for dx in (-7, 0, 7):
                 art.box(k.road.pos(d + dx, -4.6, -0.161), (0.187, 0.26, 1.95), yaw, lin(0x754C36))
-        if d % 48 != 24 and not (50 < d < 143 or 1500 < d < 1588):
+        if d % 48 != 24 and not (50 < d < 143 or 1500 < d < 1588 or 3245 < d < 3344 or 5389 < d < 5477):
             art.box(k.road.pos(d, 8.65, -0.13), (15.938, 0.88, 0.941), yaw, lin(0x537347))
     for n, (d, off, scale) in enumerate(
         (
@@ -702,6 +812,7 @@ def scenery(k):
     gardens(k, art)
     banks(k, art)
     avenue(k, art)
+    crossings(k, art)
     shops = pictured(k, "KyotoShops")
     for d in range(-50, 10500, 10):
         for side in (0, 1):
@@ -722,10 +833,10 @@ def scenery(k):
                 ((x - dx, y - dy, z), (x + dx, y + dy, z), (x + dx, y + dy, z + h), (x - dx, y - dy, z + h)),
                 ((u * 0.5, v), (u * 0.5 + 0.249, v), (u * 0.5 + 0.249, v + 0.5), (u * 0.5, v + 0.5)),
             )
-    for d in (162, 587, 1400, 2345, 3312, 3850, 4680, 5452, 6390, 7500, 8230, 9200, 10082):
+    for d in (162, 587, 1400, 2345, 3850, 4680, 5452, 6390, 7500, 8230, 9200, 10082):
         bridge(k, art, d)
     for i, d in enumerate(range(135, 10440, 56)):
-        if 9850 < d < 10180 or 1510 < d < 1574:
+        if 9850 < d < 10180 or 1510 < d < 1574 or 3267 < d < 3311:
             continue
         off = k.rng.choice((11.8, -7.6)) if not 7310 < d < 7700 else (-6.6 if i % 2 else 11.8)
         x, y, _ = k.road.pos(d, off)

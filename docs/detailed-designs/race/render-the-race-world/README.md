@@ -1492,8 +1492,8 @@ Use the normal catalogue and solo race entry. The eleven original stages of GCN 
 | --- | --- | --- |
 | Nanzen-ji, 0.08 km | Real 13–15, the Sanmon photographs and games 03–04 | A visitor turns a red paper parasol beside a single tall stone lantern. Broad steps rise to the open middle bays of a two-tier timber gate under flared tile roofs. |
 | Lake Biwa canal, 1.54 km | Real 01–04 and 10–11, the petal and duck photographs and games 01 and 03 | Two spot-billed ducks part the floating blossoms. Low cherry boughs lean over the sloping stone banks. Long granite slabs run through the gravel path. |
-| Granite bridge, 3.28 km | Real 02–03, 05 and 08–11 and games 01 and 05 | A low granite span crosses the canal to the opposite bank. The shaded opening and its reflection stay visible under the parapet. |
-| Hanami walk, 5.42 km | Real 01–03, 06–09 and games 01–03 | Strollers and photographers gather under the pale pink canopy. Clusters of petals drift by and smaller petals float downstream. |
+| Stone bridge, 3.28 km | Real 02–03, 05, 08–11, bridge photographs from both banks and game 05 | A calico cat turns on the near cap of a granite bridge. A short deck, incised nameplate and low, open rails cross the water above a raft of petals. |
+| Hanami, 5.42 km | Real 01–03 and 06–09, travel photographs and games 01–03 | A visitor raises a camera beneath the cherry branches. Pairs of strollers, bright coats and backpacks line both banks, leaving room for the rider between the paving strips. |
 | Tea shops, 7.46 km | Real 03–05, 09–11 and games 04–05 | Low timber shop fronts, lattice screens, indigo curtains and the carved 哲学の道 path marker frame the near bank. |
 | Ginkaku-ji approach, 10.04 km | Real 04, 10–11 and 13–15 and games 03–05 | Hedges and tiled timber buildings lead toward the Ginkaku-ji entrance, with green Higashiyama ridges beyond the last bridge. |
 
@@ -1502,6 +1502,10 @@ Real 12 is the Philosopher’s Walk at Tatsuno in Hyōgo and supplies the stone-
 At the south end, frame five bays between long tiled walls. The two outer bays lead to stairs. Leave three central openings and place one large stone lantern near the foot of the approach. A visitor holds a paper parasol by its handle, turning its ribs with the ride clock. Keep the steps to the side of the riding line.
 
 Use two bands of granite set in pale gravel to pick up the pattern of the old tram slabs. Visible forks and low blossom sprays lean over the canal. Leave room between the crowns for daylight. Set the ducks just above the water surface, a little way apart. Their dark bills end in yellow and their wakes widen behind them. Pause and reduced motion hold the poses. See [the Kyoto reference photographs](../../../../worlds/kyoto/SOURCES.md).
+
+A low stone bridge reaches from one bank to the other. Give it four larger terminals and open rectangular gaps under the cap. Keep the piers on the banks so the scattered petals can pass under the centre of the bridge. Sit a calico cat on the nearest terminal and let its head turn on a pivot at the neck.
+
+Bring visitors closer together at the hanami bend. A body, hat, bent arms, camera and lens should still read as one person when viewed from the side. Move both arms together at the shoulders with the camera cradled between the hands. Keep the photographer on the shoulder with the passers-by and a break in the branches overhead.
 
 ## Chicago Lakefront Trail (#2153)
 

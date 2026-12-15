@@ -33,3 +33,9 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 - [Petals gathering at a weir](https://maidonanews.jp/article/14598548), [ducks crossing the petals](https://japan-forward.com/hidden-wonders-cherry-petals-transform-canal-along-philosophers-path/) and [spot-billed duck portraits](https://global.canon/ja/bird-branch/photo-gallery/karugamo/index.html) informed the wake, striped cheeks and yellow bill tips. The ride brings these details closer together for visibility.
 
 These are visual references for original meshes. The route combines scenes from separate viewpoints into a fictional cycle path.
+
+## Crossing and hanami
+
+- The near [Ginkakujibashi span](https://commons.wikimedia.org/wiki/File:Ginkakujibashi_Bridge_from_Philosopher%E2%80%99s_Walk.JPG) and the [view down the canal](https://commons.wikimedia.org/wiki/File:Philosopher%E2%80%99s_Walk_and_Biwako_Canal_from_Ginkakujibashi_Bridge.JPG) inform the angle of the abutments. Real 05 and 08 informed the square openings under the rail.
+- [Older pictures of local cats](https://kazenokomichi.hatenablog.jp/entry/2015/02/15/021725) show calico markings. [Kyoto Chishin’s walk](https://www.mbs.jp/kyoto-chishin/kyotocolumn/walk/86649.shtml) explains the removal of the wagon. The cat in this ride sits on the stone cap.
+- [Japan Travel’s photographs](https://en.japantravel.com/places/kyoto/philosopher-s-path/460), [visitors in cherry season](https://www.japan-guide.com/blog/sakura23/230331_kyoto.html) and [Kyoto Shimbun](https://www.kyoto-np.com/en/articles/-/535?page=1) show how people move towards the sides to photograph the blossoms. Use visible jackets, shoulder straps and hats to separate the groups.

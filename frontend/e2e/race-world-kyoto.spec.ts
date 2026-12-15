@@ -19,3 +19,11 @@ test(
     ['spot-billed ducks', 1540, 'duckStation'],
   ]),
 );
+
+test(
+  'Crossing moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(kyotoCourseMap, [
+    ['calico cat', 3280, 'catTurn'],
+    ['hanami photographer', 5420, 'cameraLift'],
+  ]),
+);

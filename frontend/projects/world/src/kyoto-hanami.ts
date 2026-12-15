@@ -1,3 +1,4 @@
+import { KyotoCrossing } from './kyoto-crossing';
 import { KyotoApproach } from './kyoto-approach';
 import { roadView } from './road-view';
 import { mix, positionWorld, texture, uniform, uv, vec2, vec3, vertexColor } from 'three/tsl';
@@ -23,8 +24,8 @@ const position = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 })
 const VIEWS = [
   { station: 80, lane: 7.2, rise: 2.46, lift: 0.36, distance: 6.16 },
   { station: 1540, lane: -9.75, rise: -1.82, lift: 2.02, distance: 5.996 },
-  { station: 3280, lane: -6.15, rise: -0.86, lift: 1.65, distance: 5.9 },
-  { station: 5420, lane: -2.25, rise: 0.39, lift: 0.5, distance: 5.5 },
+  { station: 3280, lane: -2.26, rise: -1.02, lift: 1.07, distance: 5.43 },
+  { station: 5420, lane: 1.94, rise: 1.06, lift: 0.36, distance: 5.24 },
   { station: 7460, lane: 6.65, rise: 0.83, lift: 0.3, distance: 5.36 },
   { station: 10040, lane: 7.12, rise: 0.39, lift: 1, distance: 5.8 },
 ];
@@ -118,6 +119,7 @@ function shadeTile() {
 
 export class KyotoHanami {
   readonly root = new Group();
+  private readonly crossing: KyotoCrossing;
   private readonly approach: KyotoApproach;
   private readonly shade = shadeTile();
   private readonly blooms: Texture;
@@ -194,6 +196,8 @@ export class KyotoHanami {
     private readonly course: Course,
     private readonly images: Texture[],
   ) {
+    this.crossing = new KyotoCrossing(course);
+    this.root.add(this.crossing.root);
     this.approach = new KyotoApproach(course);
     this.root.add(this.approach.root);
     const [sakura, shops, stone, hills, people, water] = images as [
@@ -262,6 +266,7 @@ export class KyotoHanami {
   }
 
   update(metres: number, time: number) {
+    this.crossing.update(metres, time);
     this.approach.update(metres, time);
     this.clock.value = time;
     const start = Math.floor((metres - 8) / 0.64);
@@ -307,6 +312,7 @@ export class KyotoHanami {
           busy = base > 5080 && base < 5780;
         if (!busy && i % 3 !== 0) continue;
         if ((base > 59 && base < 124) || (base > 7440 && base < 7498)) continue;
+        if ((base > 5414 && base < 5434) || (base > 3270 && base < 3296)) continue;
         const adjoining = i % 4 !== 0;
         const lane = adjoining ? (v % 3 === 0 ? 2.24 : -2.08) : -8.43;
         const station = base + 1.9 * Math.sin(time * 0.28 + seed(i) * 6.28);
@@ -358,9 +364,10 @@ export class KyotoHanami {
     }
   }
   report() {
-    return Object.assign(this.drawn, this.approach.pose);
+    return Object.assign(this.drawn, this.approach.pose, this.crossing.pose);
   }
   dispose() {
+    this.crossing.dispose();
     this.approach.dispose();
     for (const mesh of this.groups) {
       mesh.geometry.dispose();
