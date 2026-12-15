@@ -1593,6 +1593,10 @@ Keep the World Ride bend profile of 60 degrees and 48 m and the existing heading
 
 Use Caribana’s fixed skyline for Huayna Picchu and the outer mountains, with separate nearer rock faces and sectioned terraces. Bake shade beneath granite blocks and across the forest floor. Keep original shuttle art separate from shared bus geometry. Move the buses, broken water and drifting cloud on race time. Dispose of course-owned textures, materials and buffers on exit. The photo and game credits are in docs/worlds/machupicchu/SOURCES.md.
 
+Follow the [six road views](../../../worlds/machupicchu/scenery/README.md) from the river to the citadel. Give the road bridge closely spaced silver crosses and the rail bridge open triangles. Place the hiking steps, guide and route board at the inside of the bend, with room for the bus to turn. Leave gaps between the main tree forks for epiphytes and show the hummingbird beside the hanging flowers. Distinguish the guardhouse from the roofless stone gables by its high ridge and deep thatch. Frame the last terrace against Huayna Picchu without routing the rider through the ruins.
+
+Anchor the train, guide and animals to fixed sites. Derive their motions from elapsed ride time. Keep the bird’s bill close to a flower as its wings beat and pivot the llama’s neck low enough for it to crop the grass. Blend the full view into the next bend using the direction of travel. Keep a steady rear chase when the rider prefers reduced motion.
+
 ## Marina Bay Night (#2160)
 
 Rider feedback #913 praises the original night world. Its class street module already has a lit skyline, three leaning hotel towers and the SkyPark. Retain that palette and the open view across the water. The race route places its landmarks at fixed positions around the bay. The original seven-stage GCN class is Fast Paced Cadence Variations.

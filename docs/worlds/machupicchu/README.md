@@ -1,4 +1,6 @@
 # Machu Picchu Road
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 The Hiram Bingham road. A humid, switchbacking climb through cloud forest, grinding up from the river to the Inca citadel on its ridge.
 
 ## 10 critical details
