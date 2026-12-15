@@ -1494,8 +1494,8 @@ Use the normal catalogue and solo race entry. The eleven original stages of GCN 
 | Lake Biwa canal, 1.54 km | Real 01–04 and 10–11, the petal and duck photographs and games 01 and 03 | Two spot-billed ducks part the floating blossoms. Low cherry boughs lean over the sloping stone banks. Long granite slabs run through the gravel path. |
 | Stone bridge, 3.28 km | Real 02–03, 05, 08–11, bridge photographs from both banks and game 05 | A calico cat turns on the near cap of a granite bridge. A short deck, incised nameplate and low, open rails cross the water above a raft of petals. |
 | Hanami, 5.42 km | Real 01–03 and 06–09, travel photographs and games 01–03 | A visitor raises a camera beneath the cherry branches. Pairs of strollers, bright coats and backpacks line both banks, leaving room for the rider between the paving strips. |
-| Tea shops, 7.46 km | Real 03–05, 09–11 and games 04–05 | Low timber shop fronts, lattice screens, indigo curtains and the carved 哲学の道 path marker frame the near bank. |
-| Ginkaku-ji approach, 10.04 km | Real 04, 10–11 and 13–15 and games 03–05 | Hedges and tiled timber buildings lead toward the Ginkaku-ji entrance, with green Higashiyama ridges beyond the last bridge. |
+| Tea houses, 7.46 km | Real 06–08, 10 and 11, shopfront and tea photographs, games 02–04 | A split indigo curtain stirs under lanterns at an open timber shop. Bowls and triangular sweets sit on trays beyond the carved path marker. |
+| Ginkaku-ji garden, 10.04 km | Silver Pavilion photographs, elevation, garden plan, real 13–15 and games 03–04 | A grey heron looks over the pond beneath the Silver Pavilion. Dark eaves, bell-shaped windows and a bronze phoenix rise beyond clipped pines and raked sand. |
 
 Real 12 is the Philosopher’s Walk at Tatsuno in Hyōgo and supplies the stone-marker convention only. Real 13–15 establish Nanzen-ji’s gates. The northern gate is an original interpretation of the Ginkaku-ji approach. Use the daytime photographs for spring light and game 02 for contrast between petals and the riding line. Adapt Caribana’s physical separation of near participants and far skyline to visitors, bridges and green mountain ridges. Batch walkers and small drifting petals, keep the visible canal section bounded, and dispose the course-owned textures, batches and materials on exit. The issue title search found only #2152.
 
@@ -1506,6 +1506,10 @@ Use two bands of granite set in pale gravel to pick up the pattern of the old tr
 A low stone bridge reaches from one bank to the other. Give it four larger terminals and open rectangular gaps under the cap. Keep the piers on the banks so the scattered petals can pass under the centre of the bridge. Sit a calico cat on the nearest terminal and let its head turn on a pivot at the neck.
 
 Bring visitors closer together at the hanami bend. A body, hat, bent arms, camera and lens should still read as one person when viewed from the side. Move both arms together at the shoulders with the camera cradled between the hands. Keep the photographer on the shoulder with the passers-by and a break in the branches overhead.
+
+Read the engraved path marker before the shop. Leave space for the overhanging eaves, porch and dogleg of the sales counter. Light the pale timber with a row of lanterns, with the dark indigo curtain in front of the shop. Hang each panel by its upper edge so the hems can lift separately.
+
+The garden is an imagined closing view beside the cycle path. Keep the two-storey Silver Pavilion low against the pines. Contrast gridded openings below with pale upper panels and bell-shaped openings above. The bronze phoenix rises over the roof. Ripples break up the reflection. Flat-topped sand, parallel raked strips, clipped shrubs and rocks lead the eye to a grey heron at the water’s edge. Its crown, eyes and bill turn together.
 
 ## Chicago Lakefront Trail (#2153)
 

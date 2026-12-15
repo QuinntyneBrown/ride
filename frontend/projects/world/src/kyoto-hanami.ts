@@ -1,8 +1,10 @@
+import { KyotoGarden } from './kyoto-garden';
 import { KyotoCrossing } from './kyoto-crossing';
 import { KyotoApproach } from './kyoto-approach';
 import { roadView } from './road-view';
 import { mix, positionWorld, texture, uniform, uv, vec2, vec3, vertexColor } from 'three/tsl';
 import {
+  CircleGeometry,
   DoubleSide,
   Group,
   InstancedMesh,
@@ -26,8 +28,8 @@ const VIEWS = [
   { station: 1540, lane: -9.75, rise: -1.82, lift: 2.02, distance: 5.996 },
   { station: 3280, lane: -2.26, rise: -1.02, lift: 1.07, distance: 5.43 },
   { station: 5420, lane: 1.94, rise: 1.06, lift: 0.36, distance: 5.24 },
-  { station: 7460, lane: 6.65, rise: 0.83, lift: 0.3, distance: 5.36 },
-  { station: 10040, lane: 7.12, rise: 0.39, lift: 1, distance: 5.8 },
+  { station: 7460, lane: 6.721, rise: 1.973, lift: 0.327, distance: 5.98 },
+  { station: 10040, lane: 9.679, rise: 1.306, lift: 1.381, distance: 6.902 },
 ];
 const mod = (value: number, divisor: number) => ((value % divisor) + divisor) % divisor;
 const phases = Float32Array.from({ length: 509 }, (_, i) =>
@@ -119,6 +121,7 @@ function shadeTile() {
 
 export class KyotoHanami {
   readonly root = new Group();
+  private readonly garden: KyotoGarden;
   private readonly crossing: KyotoCrossing;
   private readonly approach: KyotoApproach;
   private readonly shade = shadeTile();
@@ -147,7 +150,7 @@ export class KyotoHanami {
     CanalCoping: this.coping,
     Higashiyama: this.hills,
   };
-  private readonly petalShape = new PlaneGeometry(0.071, 0.04);
+  private readonly petalShape = new CircleGeometry(1, 7).scale(0.0355, 0.02, 1);
   private readonly petalInk = new MeshBasicMaterial({ color: 0xf3cbd5, side: DoubleSide });
   private readonly airborne = new InstancedMesh(this.petalShape, this.petalInk, 160);
   private readonly stream = new InstancedMesh(this.petalShape, this.petalInk, 104);
@@ -196,6 +199,8 @@ export class KyotoHanami {
     private readonly course: Course,
     private readonly images: Texture[],
   ) {
+    this.garden = new KyotoGarden(course);
+    this.root.add(this.garden.root);
     this.crossing = new KyotoCrossing(course);
     this.root.add(this.crossing.root);
     this.approach = new KyotoApproach(course);
@@ -246,12 +251,16 @@ export class KyotoHanami {
     const sky = mix(vec3(0.313, 0.536, 0.642), vec3(1, 0.723, 0.789), shimmer.mul(1.8).clamp(0, 1));
     const reflection = mix(wet, sky, leaf.mul(0.37).mul(shimmer.mul(0.99).add(0.56)));
     this.flow.colorNode = reflection.mul(edge.mul(0.73).add(0.42));
+    // Canal faces are opaque. The pond uses a lower vertex opacity to
+    // reveal a reflected copy of the architecture under its wavelets.
+    this.flow.transparent = true;
+    this.flow.opacityNode = vertexColor().r;
     this.visitorInk.map = people;
     this.airborne.frustumCulled = this.stream.frustumCulled = false;
     this.root.add(this.airborne, this.stream, this.marker);
-    const p = course.place(7480, 2.09, this.sample);
+    const p = course.place(7462, 2.705, this.sample);
     this.marker.position.set(p.x, p.y + 0.77, p.z);
-    this.marker.rotation.y = p.heading + 0.14;
+    this.marker.rotation.y = p.heading;
     for (let v = 0; v < 8; v++) {
       const geom = new PlaneGeometry(1, 1);
       geom.translate(0, 0.5, 0);
@@ -266,6 +275,7 @@ export class KyotoHanami {
   }
 
   update(metres: number, time: number) {
+    this.garden.update(metres, time);
     this.crossing.update(metres, time);
     this.approach.update(metres, time);
     this.clock.value = time;
@@ -313,6 +323,7 @@ export class KyotoHanami {
         if (!busy && i % 3 !== 0) continue;
         if ((base > 59 && base < 124) || (base > 7440 && base < 7498)) continue;
         if ((base > 5414 && base < 5434) || (base > 3270 && base < 3296)) continue;
+        if (base > 10012 && base < 10091) continue;
         const adjoining = i % 4 !== 0;
         const lane = adjoining ? (v % 3 === 0 ? 2.24 : -2.08) : -8.43;
         const station = base + 1.9 * Math.sin(time * 0.28 + seed(i) * 6.28);
@@ -364,9 +375,10 @@ export class KyotoHanami {
     }
   }
   report() {
-    return Object.assign(this.drawn, this.approach.pose, this.crossing.pose);
+    return Object.assign(this.drawn, this.approach.pose, this.crossing.pose, this.garden.pose);
   }
   dispose() {
+    this.garden.dispose();
     this.crossing.dispose();
     this.approach.dispose();
     for (const mesh of this.groups) {

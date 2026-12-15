@@ -3,6 +3,7 @@
 import bisect
 import math
 import sys
+from itertools import pairwise
 
 from bondi import beam
 from iten_landmarks import picture, pictured
@@ -78,6 +79,8 @@ def surface(r, st, length, col, theme):
         panel(2.319, 2.68, 0.018, 0x968F80)
         panel(7.53, 7.93, 0.014, 0xB5AA94)
         panel(-1.82, -3.07, 0.006, 0xCBBB9C, path)
+        if 7456 <= d < 7488:
+            panel(-3.07, -10.94, -0.013, 0x978371, path)
         # The broad court extends from the path to the foot of the Sanmon.
         if 76 <= d < 120:
             for off in (3.07, 5.07, 7.07, 9.07, 11.07, 13.07, 15.07, 17.07, 19.07, 21.07):
@@ -129,8 +132,8 @@ def terrain(r, col, theme, bc):
             -190,
             -82,
             -40,
-            -18,
-            -8,
+            -22,
+            -4.08,
             -3,
             -1,
             1,
@@ -155,7 +158,9 @@ def terrain(r, col, theme, bc):
                 c = 0xA6A184
             row.append(((x, y, height(p, off)), lin(c)))
         if last:
-            for a, b, c, e in zip(last, last[1:], row[1:], row):
+            for panel, (a, b, c, e) in enumerate(zip(last, last[1:], row[1:], row)):
+                if 10040 < p["d"] <= 10072 and panel == 6:
+                    continue
                 land.quad(a[0], e[0], c[0], b[0])
                 land.colours.extend((a[1], e[1], c[1], b[1]))
         last = row
@@ -312,60 +317,6 @@ def bridge(k, art, d):
     art.box(k.road.pos(d, 5.15, -0.17), (2.8, 6.19, 0.34), yaw, stone)
 
 
-def gate(k, art, station, off, upper):
-    x, y, z = k.road.pos(station, off)
-    yaw = heading(station) + 0.54
-    wood = lin(0x51473B)
-    dark = lin(0x433D34)
-    tile = lin(0x5A615F)
-    cs, sn = math.cos(yaw), math.sin(yaw)
-
-    def p(u, v, h):
-        return (x + u * cs - v * sn, y + u * sn + v * cs, z + h)
-
-    def roof(span, depth, eaves, rise):
-        # Eaves sag between the ridge and the upturned corners of the end tiles.
-        for side in (-1, 1):
-            for j in range(12):
-                u = -span + span * j / 6
-                v = u + span / 6
-
-                def top(a, t, side=side):
-                    h = eaves + rise * (1 - t) ** 1.53 + 0.52 * (abs(a) / span) ** 4 * t
-                    return p(a, side * depth * t, h)
-
-                for t, t1 in ((0, 0.36), (0.36, 0.72), (0.72, 1)):
-                    art.face((top(u, t), top(v, t), top(v, t1), top(u, t1)), (tile,) * 4)
-                beam(art, top(u, 1), top(v, 1), 0.15, 0.23, dark)
-        beam(
-            art,
-            p(-span * 0.91, 0, eaves + rise + 0.06),
-            p(span * 0.91, 0, eaves + rise + 0.06),
-            0.29,
-            0.25,
-            tile,
-        )
-
-    width = 7.2 if upper else 4.8
-    for u in (-width, 0, width):
-        for v in (-2.0, 2.0):
-            art.tube(p(u, v, -0.18), 0.60, 0.59, 0.47, lin(0x969990), lin(0xABAAA0), 10)
-            art.tube(p(u, v, 0.27), 0.40, 0.38, 5.7 if upper else 3.9, wood, dark, 12)
-    h = 5.6 if upper else 4.05
-    for v in (-2.05, 2.05):
-        beam(art, p(-width - 0.63, v, h - 0.1), p(width + 0.63, v, h - 0.1), 0.6, 0.46, wood)
-        beam(art, p(-width - 0.83, v, h - 0.55), p(width + 0.83, v, h - 0.55), 0.32, 0.24, dark)
-    roof(width + 1.58, 3.48, h + 0.48, 1.8)
-    if upper:
-        art.box(p(0, 0, h + 1.6), (11.9, 4.2, 1.75), yaw, wood)
-        for u in range(-5, 6):
-            art.box(p(u, -2.14, h + 1.83), (0.62, 0.08, 1.22), yaw, lin(0x252F2D))
-        roof(7.8, 3.76, h + 3.53, 2.61)
-    for side in (-1, 1):
-        art.box(p(side * (width + 5.2), 0.2, -0.16), (9.5, 0.54, 2.26), yaw, lin(0xDBD6C4))
-        art.roof(p(side * (width + 5.2), 0.2, 2.1), 9.5, 0.64, 0.46, yaw, tile)
-
-
 def frame(k, d, off, yaw):
     x, y, z = k.road.pos(d, off)
     cs, sn = math.cos(yaw), math.sin(yaw)
@@ -376,13 +327,13 @@ def frame(k, d, off, yaw):
     return point
 
 
-def tiles(art, p, span, depth, eaves, rise, colour):
+def tiles(art, p, span, depth, eaves, rise, colour, pyramid=False):
     """Nested rectangular tile courses. The ridge ends well inside the swept hips."""
     timber = lin(0x674736)
     lip = lin(0x8A9092)
     tile = lin(colour)
     shadow = lin(0x2C2629)
-    ridge = span - 0.72 * depth
+    ridge = 0.12 if pyramid else span - 0.72 * depth
 
     def corner(u, v, t):
         return p(
@@ -804,6 +755,416 @@ def banks(k, art):
             art.face(pts, (lin(k.rng.choice((0xF9C6CB, 0xFFEAE1, 0xF6C9DA))),) * 4)
 
 
+def machiya(k, art):
+    """Tea shop. The raised porch puts the whole display outside the riding lane."""
+    d = 7471
+    yaw = heading(d) + 0.634
+    p = frame(k, d, -7.05, yaw)
+
+    def box(u, v, z, w, b, h, c):
+        art.box(p(u, v, z), (w, b, h), yaw, lin(c))
+
+    timber = 0x895534
+    dark = 0x493734
+    panel = 0xFFD998
+    vermilion = 0xC33625
+    # Deep shop opening with warm light in the latticework behind it.
+    box(0, 0, -0.21, 8.96, 5.13, 0.426, 0x857E6F)
+    box(0, 0.14, 0.216, 8.87, 5.022, 0.166, timber)
+    box(0, -1.46, 0.315, 8.75, 1.933, 5.58, 0x795338)
+    box(0, 0.0, 2.816, 8.82, 4.07, 3.056, 0xE6D5B9)
+    box(0, 1.76, 2.611, 8.78, 2.386, 0.196, dark)
+    box(0, 2.144, 2.496, 4.183, 0.124, 0.125, 0xB98F61)
+    box(0, -0.412, 0.465, 8.43, 0.079, 2.24, panel)
+    for i in range(-16, 17):
+        box(i * 0.256, -0.354, 0.391, 0.031, 0.06, 2.17, 0x875734)
+    for z in (0.933, 1.485, 1.936, 2.302):
+        box(0, -0.32, z, 8.173, 0.065, 0.053, 0x754735)
+    for u in (-4.27, -1.93, 1.93, 4.27):
+        box(u, 1.964, 0.32, 0.193, 0.268, 5.62, dark)
+        box(u, 1.885, 2.37, 0.317, 1.02, 0.183, timber)
+    for sign in (-1, 1):
+        box(4.31 * sign, 0.493, 0.38, 0.138, 3.075, 2.165, 0x724936)
+        box(3.12 * sign, 1.986, 0.439, 2.162, 0.109, 2.082, 0xD3A16B)
+        for j in range(12):
+            box(sign * (2.1 + j * 0.187), 2.097, 0.443, 0.106, 0.138, 2.123, timber)
+        for z in (0.495, 1.205, 2.385):
+            box(sign * 3.076, 2.181, z, 2.164, 0.079, 0.072, 0x553629)
+    # A small window high on each return wall overlooks the side garden.
+    for sign in (-1, 1):
+        for z0 in (0.403, 2.43, 3.162, 5.527):
+            box(sign * 4.452, -0.178, z0, 0.159, 4.538, 0.174, dark)
+        for j in (-1, 0, 1):
+            box(sign * 4.458, j * 1.951 - 0.112, 0.346, 0.186, 0.165, 5.702, timber)
+        box(sign * 4.498, -0.164, 3.733, 0.098, 2.912, 1.42, 0x493D39)
+        for i in range(-6, 7):
+            box(sign * 4.577, i * 0.224 - 0.164, 3.729, 0.082, 0.071, 1.452, timber)
+    # High shutters above the projecting eave.
+    for i in range(-3, 4):
+        u = i * 1.095
+        box(u, 2.081, 3.744, 0.942, 0.072, 1.68, 0x3E3837)
+        for j in range(-2, 3):
+            box(u + 0.175 * j, 2.159, 3.75, 0.064, 0.089, 1.69, 0xB57545)
+    for z in (3.545, 4.995, 5.414, 5.752):
+        box(0, 2.125, z, 8.81, 0.254, 0.128, 0x684334)
+    for i in range(-17, 18):
+        x = i * 0.251
+        beam(art, p(x, 1.738, 3.021), p(x, 3.134, 2.729), 0.103, 0.127, lin(timber))
+    c = lin(0x465057)
+    art.face(
+        (p(-4.51, 1.929, 3.38), p(4.51, 1.929, 3.38), p(4.51, 3.187, 2.852), p(-4.51, 3.187, 2.852)), (c,) * 4
+    )
+    box(0, 3.136, 2.756, 9.074, 0.15, 0.15, 0x66645E)
+    art.roof(p(0, 0.031, 5.878), 9.24, 5.039, 1.74, yaw, lin(0x434654))
+    box(0, 2.78, 5.811, 9.657, 0.322, 0.218, 0x4E3832)
+    # Glowing ribbed lanterns along the street front. The centre remains open.
+    for j, u in enumerate((-3.82, -3.213, -2.61, -2.012, 2.012, 2.61, 3.213, 3.82)):
+        shade = 0xFF6840 if j % 2 else 0xFFE2A7
+        for z, base, top, h, tone in (
+            (1.852, 0.124, 0.124, 0.061, dark),
+            (1.913, 0.128, 0.231, 0.125, shade),
+            (2.038, 0.231, 0.23, 0.352, shade),
+            (2.39, 0.23, 0.124, 0.121, shade),
+            (2.511, 0.121, 0.121, 0.08, dark),
+            (2.591, 0.014, 0.014, 0.199, dark),
+        ):
+            art.tube(p(u, 2.681, z), base, top, h, lin(tone), lin(tone), 12, lin(tone))
+        for z in (2.056, 2.155, 2.24, 2.365):
+            art.tube(p(u, 2.681, z), 0.235, 0.236, 0.015, lin(0xA64126), lin(0xCD6132), 12)
+    # Sale trays and matcha bowls on the counter under the noren.
+    box(0, 2.261, 0.283, 3.44, 0.834, 0.622, 0x98572E)
+    box(0, 2.306, 0.893, 3.635, 0.986, 0.091, 0xD99D63)
+    for i in range(-10, 11):
+        box(i * 0.158, 2.69, 0.366, 0.072, 0.042, 0.448, timber)
+    for i in range(-2, 3):
+        u = i * 0.68
+        box(u, 2.416, 0.992, 0.591, 0.568, 0.031, dark)
+        box(u, 2.424, 1.027, 0.546, 0.532, 0.013, 0xF8DBB3)
+        for v in (2.301, 2.547):
+            if i % 2 == 0:
+                for sign in (-1, 1):
+                    x = u + sign * 0.133
+                    a, b, c = (
+                        p(x - 0.11, v + 0.095, 1.044),
+                        p(x + 0.11, v + 0.095, 1.044),
+                        p(x, v - 0.091, 1.045),
+                    )
+                    ridge = p(x, v + 0.031, 1.15)
+                    sweet = lin((0xF59F9E, 0x96B44C, 0xF5C670)[int((i + 2) / 2)])
+                    for t in ((a, b, ridge), (b, c, ridge), (c, a, ridge)):
+                        art.face(t, (sweet,) * 3)
+            else:
+                art.tube(p(u, v, 1.031), 0.077, 0.119, 0.118, lin(dark), lin(0x8D644C), 12, lin(0x7A9835))
+    # Red bench and two split bamboo frames beyond the shop.
+    for d in (7478, 7483):
+        angle = heading(d)
+        art.box(k.road.pos(d, -3.736, 0.392), (3.72, 0.796, 0.128), angle, lin(vermilion))
+        for end in (-1, 1):
+            art.box(k.road.pos(d + end * 1.46, -3.736, -0.14), (0.128, 0.698, 0.536), angle, lin(timber))
+        for j in range(24):
+            art.tube(
+                k.road.pos(d - 2.3 + j * 0.202, -4.737, -0.19),
+                0.087,
+                0.078,
+                2.26,
+                lin(0x927446),
+                lin(0xB49569),
+                6,
+            )
+        for z in (0.89, 1.82):
+            art.box(k.road.pos(d, -4.66, z), (4.981, 0.11, 0.073), angle, lin(dark))
+
+    # The edge of the shop garden follows the street to the next bridge.
+    for i in range(15):
+        d = 7443 + i * 4.58
+        foliage(
+            art, k.road.pos(d, -15.05, 0.689), (5.4, 3.8, 4.387 + math.cos(d * 0.182)), 0x304832, 0x77A258, i
+        )
+        foliage(
+            art,
+            k.road.pos(d, 14.665, 0.784),
+            (5.2, 4.32, 2.864 + math.sin(d * 0.244)),
+            0x284534,
+            0x8EAC57,
+            i + 1,
+        )
+    for i in range(13):
+        d = 7455 + 0.812 * i
+        foliage(
+            art,
+            k.road.pos(d, -8.736, 0.217),
+            (1.376, 1.476, 1.31 + 0.581 * math.sin(0.4 * i)),
+            0x23413A,
+            0x6C9D4E,
+            i,
+        )
+    # A staggered strip of approach paving and a pair of terracotta pots.
+    for j in range(8):
+        v = 3.07 + 0.52 * j
+        for i in range(-6, 7):
+            u = (i + 0.43 * (j % 2)) * 0.69
+            if 7.05 - math.cos(0.634) * v - math.sin(0.634) * u > 2.95:
+                box(u, v, -0.192, 0.671, 0.501, 0.212, (0x9A8876, 0xA59789, 0xBAB39F)[(7 + i + j) % 3])
+    for u, v in ((-3.97, 3.218), (0.77, 3.274), (-2.96, 3.663)):
+        art.tube(p(u, v, 0), 0.226, 0.314, 0.403, lin(0x703932), lin(0xBC6747), 10, lin(0x4C3C35))
+        art.tube(p(u, v, 0.354), 0.345, 0.345, 0.049, lin(0x663129), lin(0xCE7642), 10)
+        foliage(art, p(u, v, 0.537), (0.466, 0.385, 0.419), 0x144631, 0x88A755, u)
+        for j in range(28):
+            a = j * 2.4
+            radius = 0.431 * math.sqrt(1 - (j / 29) ** 2)
+            centre = p(u + radius * math.cos(a), v + radius * 0.89 * math.sin(a), 0.56 + 0.416 * j / 29)
+            foliage(art, centre, (0.064, 0.057, 0.066), 0xAC324E, 0xFF7791, j)
+
+    # One rough-cut stone post aligned with the inscription in KyotoHanami.
+    def marker(z, w, h, col):
+        art.box(k.road.pos(7462.175, -2.705, z), (0.318, w, h), heading(7462), lin(col))
+
+    marker(-0.12, 0.613, 0.268, 0x787873)
+    marker(0.148, 0.514, 1.39, 0x97968A)
+    marker(1.538, 0.468, 0.048, 0x949487)
+    for n, d in enumerate(range(7444, 7512, 9)):
+        if d != 7498:
+            flowering_tree(k, art, d, 8.64, 0.979, n)
+        if d < 7456 or d > 7486:
+            flowering_tree(k, art, d, -5.45, 1.06, n + 1)
+    for d in range(7442, 7516):
+        if abs(d - 7500) > 2:
+            foliage(art, k.road.pos(d, 8.731, 0.029), (0.892, 0.657, 0.898), 0x235039, 0x7F9C49, d)
+        if d < 7459 or d > 7488:
+            foliage(art, k.road.pos(d, -3.782, 0.022), (0.98, 0.661, 0.819), 0x254938, 0x93B448, d)
+
+
+def pond(k, art):
+    """Flat pool set below a sloping towpath. Land meets the four stone lips exactly."""
+    water = k.B["KyotoWater"]
+    z = k.road.pos(10056, 0, -0.427)[2]
+
+    def at(d, off):
+        return (*k.road.pos(d, -off)[:2], z)
+
+    # The inward faces beneath the surface enclose the mirrored architecture.
+    def bed(d, off):
+        return (*at(d, off)[:2], z - 14)
+
+    def wall(a, b):
+        rim = tuple(at(*q) for q in (a, b))
+        floor = tuple(bed(*q) for q in (b, a))
+        art.face(rim + floor, (lin(0x193737),) * 2 + (lin(0x457370),) * 2)
+        lip = tuple(k.road.pos(d, -o, -0.054) for d, o in (a, b))
+        art.face(lip + tuple(reversed(rim)), (lin(0x595843),) * 4)
+
+    for d in range(10040, 10072, 4):
+        picture(
+            water, (at(d, 4.08), at(d + 4, 4.08), at(d + 4, 22), at(d, 22)), ((0, 0), (1, 0), (1, 1), (0, 1))
+        )
+        water.colours[-4:] = [(0.386, 0.657, 0.714, 1)] * 4
+        art.face((bed(d, 4.08), bed(d, 22), bed(d + 4, 22), bed(d + 4, 4.08)), (lin(0x1B4348),) * 4)
+        wall((d, 22), (d + 4, 22))
+        wall((d + 4, 4.08), (d, 4.08))
+    wall((10040, 4.08), (10040, 22))
+    wall((10072, 22), (10072, 4.08))
+    for i in range(31):
+        for off in (4.237, 21.814):
+            d = 10040.61 + i
+            h = k.rng.uniform(0.58, 0.95)
+            foliage(art, at(d, off), (0.86, 0.917, h), 0x393934, 0x8E8D67, d)
+            if i % 4 == 0:
+                foliage(art, k.road.pos(d, -off + 0.475, 0.168), (1.239, 1.04, 0.751), 0x3B6937, 0x97AC50, i)
+    for j in range(17):
+        for d in (10040.3, 10071.81):
+            foliage(
+                art, at(d, 4.81 + j), (0.953, 1.07, 0.852 + 0.13 * math.sin(j * 1.7)), 0x484332, 0x83A04D, j
+            )
+    # The heron stands on a level, slightly recessed rock ledge.
+    pos = k.road.pos(10046.61, -6.6, 0.361)
+    art.tube(
+        (*pos[:2], z - 0.11), 0.788, 0.37, pos[2] - z + 0.11, lin(0x414842), lin(0x6A7269), 7, lin(0x899082)
+    )
+    for i, (d, off, h) in enumerate(
+        (
+            (10045.83, 6.3, 0.41),
+            (10047.06, 7.02, 0.54),
+            (10054, 15.81, 0.53),
+            (10058.3, 9, 0.71),
+            (10057.25, 9.76, 0.45),
+            (10059.32, 9.79, 0.34),
+            (10052.52, 15.64, 0.41),
+        )
+    ):
+        foliage(art, at(d, off), (0.801, 0.646, h), 0x404039, 0x8E876F, i)
+    # Fine bars of reflected light, placed parallel to the nearest shore.
+    for i in range(160):
+        d = k.rng.uniform(10041, 10070)
+        off = k.rng.uniform(4.8, 20.8)
+        a, b, c = at(d, off)
+        w = k.rng.uniform(0.074, 0.487)
+        line = (
+            (a, b, c + 0.019),
+            (a + w, b + w * 0.882, c + 0.019),
+            (a + w, b + w * 0.882 + 0.016, c + 0.019),
+            (a, b + 0.017, c + 0.019),
+        )
+        art.face(line, (lin(0xB8CCBF),) * 4)
+    return z
+
+
+def pavilion(k, art):
+    """Silver Pavilion and its inverted silhouette in a shallow, broken reflection."""
+    water = pond(k, art)
+    yaw = heading(10064) + 0.742
+    p = frame(k, 10064, -17, yaw)
+    b = art.b
+    start = len(b.faces)
+    timber = 0x764831
+    dark = 0x443131
+    bronze = 0x57755D
+
+    def box(u, v, z, w, d, h, c):
+        art.box(p(u, v, z), (w, d, h), yaw, lin(c))
+
+    box(0, 0, -1, 8.844, 6.756, 1.418, 0x6C6257)
+    box(0, 0, 0.418, 9.342, 7.065, 0.284, timber)
+    box(0, 0, 0.702, 8.2, 6.034, 4.032, 0x553932)
+    for i in range(-2, 3):
+        u = i * 1.56
+        box(u, 3.082, 1.105, 1.459, 0.136, 2.943, 0xE6C287 if i % 2 else 0x2D2430)
+        for j in range(-3, 4):
+            box(u + j * 0.192, 3.177, 1.101, 0.045, 0.079, 2.931, timber)
+    for z in (0.754, 0.944, 1.907, 3.792, 4.065, 4.42):
+        box(0, 3.16, z, 8.193, 0.173, 0.129, dark)
+    for side in (-1, 1):
+        for u in (0.789, 2.304, 3.959):
+            box(side * u, 3.175, 0.654, 0.171, 0.25, 4.085, timber)
+        for j in range(-1, 2):
+            box(4.17 * side, 1.86 * j, 1.11, 0.155, 1.638, 2.89, 0xDDC6A3)
+        for j in range(-11, 12):
+            box(4.27 * side, 0.241 * j, 1.071, 0.133, 0.047, 2.989, timber)
+    box(0, 0, 4.558, 9.603, 7.39, 0.289, dark)
+    tiles(art, p, 5.533, 4.27, 5.12, 1.51, 0x504843)
+    box(0, 0, 5.87, 6.55, 5.932, 3.341, 0xFFF1D3)
+    for sign in (-1, 1):
+        for z, h in ((5.814, 0.391), (6.586, 0.161), (8.63, 0.164), (8.955, 0.213)):
+            box(0, 3.01 * sign, z, 6.934, 0.168, h, dark)
+            box(3.322 * sign, 0, z, 0.162, 6.131, h, timber)
+        for x in (0.977, 3.211):
+            box(x * sign, 3.079, 5.882, 0.134, 0.197, 3.224, timber)
+        for j in (-1, 0, 1):
+            box(3.332 * sign, j * 1.904, 6.662, 0.128, 1.231, 1.624, dark)
+    for u in (-2.008, 0, 2.008):
+        # The head of each opening flares out from a cusp at centre.
+        edge = (
+            (-0.72, 6.724),
+            (-0.68, 7.885),
+            (-0.586, 8.134),
+            (-0.252, 8.211),
+            (0, 8.413),
+            (0.252, 8.211),
+            (0.586, 8.134),
+            (0.68, 7.885),
+            (0.72, 6.724),
+        )
+        for (x, h), (x2, h2) in pairwise(edge):
+            a, d = p(u + x, 3.027, h), p(u + x2, 3.027, h2)
+            art.face((a, d, p(u, 3.027, 7.097)), (lin(0x292129),) * 3)
+            limb(art, a, d, 0.043, 0.049, lin(timber))
+        art.face(
+            (p(u + 0.72, 3.027, 6.724), p(u - 0.72, 3.027, 6.724), p(u, 3.027, 7.097)), (lin(0x292129),) * 3
+        )
+        for j in range(-2, 3):
+            box(u + j * 0.205, 3.092, 6.683, 0.051, 0.083, 1.495, timber)
+    box(0, 0, 9.055, 7.362, 6.816, 0.182, dark)
+    tiles(art, p, 4.381, 4.091, 9.43, 2.689, 0x594D42, pyramid=True)
+    # Bronze phoenix, cast wings fanning up and a long trailing tail.
+    art.tube(p(0, 0, 12.062), 0.358, 0.162, 0.368, lin(dark), lin(bronze), 8)
+    limb(art, p(0.27, 0, 12.321), p(-0.223, 0, 12.736), 0.178, 0.125, lin(bronze))
+    limb(art, p(-0.223, 0, 12.736), p(-0.259, 0, 13.062), 0.083, 0.125, lin(bronze))
+    limb(art, p(-0.259, 0, 13.062), p(-0.588, 0.013, 13.02), 0.126, 0.009, lin(bronze))
+    for s in (-1, 1):
+        for i in range(5):
+            limb(
+                art,
+                p(0, 0, 12.55),
+                p(0.59 - i * 0.248, 0.942 * s, 13.232 - i * 0.058),
+                0.151,
+                0.016,
+                lin(bronze),
+            )
+        limb(art, p(0.17, 0, 12.449), p(1.178, 0.191 * s, 12.214), 0.125, 0.049, lin(bronze))
+    for face in b.faces[start:]:
+        points = []
+        tones = []
+        for index in reversed(face):
+            x, y, z = b.verts[index]
+            r, g, blue, _ = b.colours[index]
+            points.append((x + 0.048 * math.sin(19 * z), y, water - 0.795 * (z - water)))
+            tones.append((r * 0.618, g * 0.724, blue * 0.783, 1))
+        art.face(points, tones)
+    for i in range(25):
+        d = 10045 + i * 0.413
+        art.box(
+            k.road.pos(d, -26.788, -0.17),
+            (0.408, 8.603, 0.374),
+            heading(d),
+            lin(0xE1D8BC if i % 2 else 0xBDB694),
+        )
+    art.tube(
+        k.road.pos(10051, -25.12, 0.19), 2.45, 1.128, 1.91, lin(0xBBAE9A), lin(0xF9EDD8), 32, lin(0xFFF2D4)
+    )
+    for i, d in enumerate(range(10026, 10118, 8)):
+        flowering_tree(k, art, d, 9.126, 1.098, i)
+        if d < 10030 or d > 10074:
+            flowering_tree(k, art, d, -8.1, 1.078, i + 12, evergreen=True)
+        flowering_tree(k, art, d, -30.87, 1.21, i + 14, evergreen=True)
+    # Hide the streets behind the garden. Layers of trimmed evergreens
+    # and a low perimeter break up the bright line against the hills.
+    for i in range(19):
+        d = 10028 + i * 4.04
+        wave = math.cos(d * 0.569)
+        foliage(
+            art, k.road.pos(d, -40.27 + wave, 0.93), (5.93, 4.861, 4.05 + 1.41 * wave), 0x1C4541, 0x79A849, i
+        )
+        foliage(art, k.road.pos(d, 15.8 + wave, 0.6), (4.794, 4.815, 3.64 - wave), 0x19392A, 0x99B958, i + 2)
+    for d in range(10076, 10106, 6):
+        x, y, z = k.road.pos(d, -12)
+        art.box((x, y, z - 0.147), (6.133, 0.345, 1.854), heading(d), lin(0xD6C9AE))
+        art.roof((x, y, z + 1.655), 5.626, 0.637, 0.347, heading(d), lin(0x4C4747))
+    for d in range(10020, 10111):
+        if abs(d - 10082) > 2:
+            foliage(
+                art,
+                k.road.pos(d, 8.532, 0.153),
+                (0.929, 0.792, 0.766 + 0.211 * math.cos(d)),
+                0x25553A,
+                0x879C45,
+                d + 0.2,
+            )
+        if d < 10040 or 10072 < d < 10083:
+            foliage(
+                art,
+                k.road.pos(d, -4.03, 0.078),
+                (0.984, 0.895, 0.818 + 0.272 * math.cos(0.6 * d)),
+                0x38513B,
+                0x8BAA4C,
+                d,
+            )
+    lantern(art, frame(k, 10073.19, -8.684, heading(10073)))
+    # Rice-paper white stones stand out in the near foreground on the moss.
+    for j in range(16):
+        d = 10041 + j * 1.966
+        foliage(art, k.road.pos(d, -3.423, -0.053), (0.481, 0.27, 0.167), 0x736D68, 0xAB9E84, j)
+    for i in range(63):
+        d = 10039 + math.sin(i * 2.4) * 1.68
+        off = 4.89 + 0.253 * i
+        foliage(
+            art,
+            k.road.pos(d, -off, 0.07),
+            (1.066, 0.884, 0.839 + 0.386 * math.cos(i * 1.03)),
+            0x28442D,
+            0x839844,
+            i,
+        )
+
+
 def scenery(k):
     art = Painted(k)
     canal(k)
@@ -836,7 +1197,7 @@ def scenery(k):
     for d in (162, 587, 1400, 2345, 3850, 4680, 5452, 6390, 7500, 8230, 9200, 10082):
         bridge(k, art, d)
     for i, d in enumerate(range(135, 10440, 56)):
-        if 9850 < d < 10180 or 1510 < d < 1574 or 3267 < d < 3311:
+        if 7418 < d < 7503 or 9850 < d < 10180 or 1510 < d < 1574 or 3267 < d < 3311:
             continue
         off = k.rng.choice((11.8, -7.6)) if not 7310 < d < 7700 else (-6.6 if i % 2 else 11.8)
         x, y, _ = k.road.pos(d, off)
@@ -867,50 +1228,8 @@ def scenery(k):
             ),
             ((u, v), (u + 0.5, v), (u + 0.5, v + 0.5), (u, v + 0.5)),
         )
-    # A tea shop opens directly onto the near path just beyond the engraved marker.
-    tea = 7487
-    yaw = heading(tea) + 0.74
-    x, y, z = k.road.pos(tea, -6.42)
-    width = 7.6
-    depth = 3.3
-    high = 3.23
-    art.box((x, y, z - 0.22), (width, depth, high + 0.22), yaw, lin(0x795C45))
-    art.roof((x, y, z + high), width + 0.6, depth + 1, 1.22, yaw, lin(0x576369))
-    dx, dy = width * 0.5 * math.cos(yaw), width * 0.5 * math.sin(yaw)
-    fx, fy = x - math.sin(yaw) * 1.68, y + math.cos(yaw) * 1.68
-    picture(
-        shops,
-        (
-            (fx - dx, fy - dy, z - 0.15),
-            (fx + dx, fy + dy, z - 0.15),
-            (fx + dx, fy + dy, z + high),
-            (fx - dx, fy - dy, z + high),
-        ),
-        ((0, 0), (0.5, 0), (0.5, 0.5), (0, 0.5)),
-    )
-    art.box((fx, fy, z + 2.34), (7.5, 1.05, 0.17), yaw, lin(0x675442))
-    for n in range(5):
-        u = (n - 2) * 0.60
-        art.box(
-            (
-                fx + u * math.cos(yaw) - 0.56 * math.sin(yaw),
-                fy + u * math.sin(yaw) + 0.56 * math.cos(yaw),
-                z + 1.72,
-            ),
-            (0.55, 0.035, 0.62),
-            yaw,
-            lin(0x344D62),
-        )
-    for n in (-1, 1):
-        cx = fx + n * 2.20 * math.cos(yaw) - 0.77 * math.sin(yaw)
-        cy = fy + n * 2.20 * math.sin(yaw) + 0.77 * math.cos(yaw)
-        art.tube((cx, cy, z + 1.54), 0.24, 0.20, 0.52, lin(0xBA7358), lin(0xE4BE82), 12, lin(0xAE7459))
-    yaw = heading(7480)
-    x, y, z = k.road.pos(7480, -2.09)
-    art.box(
-        (x + 0.17 * math.cos(yaw), y + 0.17 * math.sin(yaw), z - 0.12), (0.32, 0.54, 1.65), yaw, lin(0x94978D)
-    )
-    gate(k, art, 10083, -13.1, False)
+    machiya(k, art)
+    pavilion(k, art)
     ridge = pictured(k, "Higashiyama")
     for start in range(-900, 11700, 1800):
         a = k.road.pos(max(0, min(10400, start)), -620)

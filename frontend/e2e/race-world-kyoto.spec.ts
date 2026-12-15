@@ -27,3 +27,11 @@ test(
     ['hanami photographer', 5420, 'cameraLift'],
   ]),
 );
+
+test(
+  'Garden moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(kyotoCourseMap, [
+    ['indigo curtain', 7460, 'norenLift'],
+    ['grey heron', 10040, 'heronTurn'],
+  ]),
+);
