@@ -1,4 +1,4 @@
-import { PamplonaModel } from './pamplona-model';
+import type { PamplonaModel } from './pamplona-model';
 
 const red = 0xcc162a,
   cotton = 0xfff9eb,
