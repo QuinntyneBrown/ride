@@ -12,6 +12,8 @@ import {
   vertexColor,
 } from 'three/tsl';
 import {
+  BufferGeometry,
+  Float32BufferAttribute,
   CanvasTexture,
   AdditiveBlending,
   DoubleSide,
@@ -34,8 +36,8 @@ const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const stops = [
   [80, -18, 0.25, 3.37, 8.25],
   [1440, -18, 0.16, 3.12, 7.72],
-  [2880, -14, 0.43, 1.54, 5.65],
-  [4360, 45, 0.44, 2.26, 6.78],
+  [2880, -8.5, 0.43, 1.49, 5.87],
+  [4360, 51, 0.47, 2.61, 6.64],
   [6040, -25, 0.21, 3.49, 8.62],
   [8060, 42, 0.89, 2.92, 7.56],
 ] as const;
@@ -76,6 +78,9 @@ export class OceanDrive {
       blending: AdditiveBlending,
     }),
   };
+  private readonly flagGeometry = new BufferGeometry();
+  private readonly flagPaint = new MeshBasicMaterial({ color: 0xff3e54, side: DoubleSide });
+  private readonly flag = new Mesh(this.flagGeometry, this.flagPaint);
   private readonly car = new OceanDriveConvertible();
   private readonly mist = steamImage();
   private readonly steamPaint = new MeshBasicMaterial({
@@ -97,6 +102,8 @@ export class OceanDrive {
     doorAngle: null as number | null,
     stride: null as number | null,
     cruiserStation: null as number | null,
+    wheelRoll: null as number | null,
+    flagTurn: null as number | null,
     surfPhase: null as number | null,
     steamRise: null as number | null,
   };
@@ -145,21 +152,17 @@ export class OceanDrive {
       .mul(0.79);
     this.materials.NeonTubes.colorNode = base.mul(2.0);
     this.materials.BeachGlow.colorNode = base.mul(2.1);
-    const broken = sin(
-      pos.x
-        .mul(41)
-        .add(pos.z.mul(16))
-        .add(sin(pos.z.mul(13.2)).mul(2.3)),
-    )
-      .mul(0.42)
-      .add(0.55);
+    const noise = sin(pos.z.mul(57.72).add(pos.x.mul(15.32))).mul(4.55);
+    const broken = sin(pos.x.mul(89).add(pos.z.mul(26)).add(noise))
+      .mul(0.265)
+      .add(0.621);
     const reflection = uv();
     const feather = sin(reflection.x.mul(Math.PI))
       .max(0)
       .mul(sin(reflection.y.mul(Math.PI)).max(0));
-    const ripples = texture(asphalt, pos.xz.mul(0.63)).r.mul(9.17).add(0.11);
+    const ripples = texture(asphalt, pos.xz.mul(0.19)).r.mul(13.16).sub(0.14).clamp(0.11, 1.35);
     this.materials.WetNeon.opacityNode = feather.mul(broken).mul(ripples).clamp(0, 0.88);
-    this.materials.WetNeon.colorNode = base.mul(3.48);
+    this.materials.WetNeon.colorNode = base.mul(4.33);
     const wave = sin(pos.z.mul(0.49).add(pos.x.mul(0.045)).sub(this.phase)).add(
       cos(pos.z.mul(0.18).add(pos.x.mul(0.13))).mul(0.42),
     );
@@ -167,6 +170,22 @@ export class OceanDrive {
     this.materials.AtlanticSurf.colorNode = base
       .mul(0.87)
       .add(vec3(0.19, 0.23, 0.31).mul(glint).mul(base.r.mul(9).add(0.15)));
+    // Fold the pennant over two shallow creases before pivoting it on
+    // the mast at the centre of the round deck.
+    this.flagGeometry.setAttribute(
+      'position',
+      new Float32BufferAttribute(
+        [
+          0, 0, 0, 0, 1.07, 0, 0.73, 0.17, -0.18, 0.73, 0.88, -0.18, 1.48, 0.29, 0.16, 1.48, 0.72,
+          0.16, 2.51, 0.69, -0.13,
+        ],
+        3,
+      ),
+    );
+    this.flagGeometry.setIndex([0, 2, 1, 2, 3, 1, 2, 4, 3, 4, 5, 3, 4, 6, 5]);
+    const mast = course.place(4371, -19.81, this.p);
+    this.flag.position.set(mast.x, mast.y + 8.25, mast.z);
+    this.root.add(this.flag);
     this.nightlife = new OceanDriveNightlife(course);
     this.root.add(this.nightlife.root, this.car.root, this.steam, this.skyline);
     const p = course.place(8330, -160, this.p);
@@ -178,18 +197,27 @@ export class OceanDrive {
     this.drawn.doorAngle = this.nightlife.doors(metres, time);
     this.drawn.stride = this.nightlife.walkers(metres, time);
     this.phase.value = time * 0.91;
-    this.drawn.surfPhase = this.phase.value;
-    const car = this.car.root,
-      zone = Math.round((metres - 2880) / 500),
-      anchor = 2880 + zone * 500,
-      station = anchor + 43 + 24 * Math.sin(time * 0.115);
-    car.visible = Math.abs(metres - station) < 180;
-    this.drawn.cruiserStation = null;
+
+    this.flag.visible = Math.abs(metres - 4371) < 302;
+    this.drawn.surfPhase = this.flag.visible ? this.phase.value : null;
+    this.drawn.flagTurn = null;
+    if (this.flag.visible) {
+      this.flag.rotation.y = -0.43 + 0.35 * Math.sin(time * 2.8) + 0.19 * Math.sin(time * 5.53);
+      this.drawn.flagTurn = this.flag.rotation.y;
+    }
+
+    const car = this.car.root;
+    car.visible = metres > 2800 && metres < 3034;
+    this.drawn.cruiserStation = this.drawn.wheelRoll = null;
     if (car.visible) {
-      const p = this.course.place(station, 3.35, this.p);
-      car.position.set(p.x, p.y + 0.02, p.z);
-      car.rotation.set(-p.pitch, p.heading, 0, 'YXZ');
+      // Enter behind the chase camera, pass in the outer lane then draw
+      // away towards the next bend. Roll by travel, including the lead.
+      const station = metres + 5.78 + 0.79 * (metres - 2880) + (11 * time) / (time + 520);
+      const p = this.course.place(station, 3.014, this.p);
+      car.position.set(p.x, p.y, p.z);
+      car.rotation.set(-p.pitch, p.heading + Math.PI, 0, 'YXZ');
       this.drawn.cruiserStation = station;
+      this.drawn.wheelRoll = this.car.roll(station);
     }
     this.steam.visible = Math.abs(metres - 6040) < 300;
     this.drawn.steamRise = null;
@@ -234,6 +262,8 @@ export class OceanDrive {
     this.nightlife.dispose();
     this.car.dispose();
     for (const item of [
+      this.flagPaint,
+      this.flagGeometry,
       this.plane,
       this.mist,
       this.steamPaint,

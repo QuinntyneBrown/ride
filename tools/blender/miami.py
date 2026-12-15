@@ -144,9 +144,9 @@ def car(art, a, h, colour):
                 shade = colour if j in (2, 3, 4) else tuple(x * 0.74 for x in colour[:3]) + (1,)
                 art.face((old[j], loop[j], loop[q], old[q]), (shade,) * 4)
         else:
-            art.face(tuple(reversed(loop)), (colour,) * 8)
+            art.face(tuple(loop), (colour,) * 8)
         old = loop
-    art.face(tuple(old), (colour,) * 8)
+    art.face(tuple(reversed(old)), (colour,) * 8)
     art.box(a(-0.23, 0, 0.98), (1.55, 1.55, 0.11), h, dark)
     for u in (-0.74, 0.17):
         art.box(a(u, 0, 1.07), (0.20, 1.39, 0.38), h, lin(0xB6ACAA))
@@ -164,14 +164,24 @@ def car(art, a, h, colour):
                 for j in range(12):
                     lo = j * math.tau / 12
                     hi = (j + 1) * math.tau / 12
-                    art.face(
-                        (
-                            a(u, side * v, 0.44),
-                            a(u + r * math.cos(lo), side * v, 0.44 + r * math.sin(lo)),
-                            a(u + r * math.cos(hi), side * v, 0.44 + r * math.sin(hi)),
-                        ),
-                        (tint,) * 3,
-                    )
+                    # Face the lens on either side. The tyre has a
+                    # tread as well as a white sidewall, right down
+                    # to the asphalt at the bottom of the circle.
+                    if side > 0:
+                        lo, hi = hi, lo
+                    p = a(u + r * math.cos(lo), side * v, 0.407 + r * math.sin(lo))
+                    q = a(u + r * math.cos(hi), side * v, 0.407 + r * math.sin(hi))
+                    art.face((a(u, side * v, 0.407), p, q), (tint,) * 3)
+                    if tint == dark:
+                        art.face(
+                            (
+                                q,
+                                p,
+                                a(u + r * math.cos(lo), side * (v - 0.228), 0.407 + r * math.sin(lo)),
+                                a(u + r * math.cos(hi), side * (v - 0.228), 0.407 + r * math.sin(hi)),
+                            ),
+                            (tint,) * 4,
+                        )
         art.box(a(-2.46, side * 0.65, 0.79), (0.07, 0.28, 0.16), h, lin(0xFA3862))
         art.box(a(2.41, side * 0.62, 0.78), (0.07, 0.31, 0.18), h, lin(0xE7CDA6))
     for u in (-2.49, 2.48):
@@ -556,7 +566,7 @@ def avenue(art, tubes, facades, guests, k):
     for d in (82, 116, 137):
         festoon(art, tubes, k, d, -7.57, 0xFFB658)
     carlyle(art, tubes, facades, k)
-    marquees(art,tubes,facades,k,1436,0xF79A46,0xFFF0B5,0x845365,"P A L M S")
+    marquees(art, tubes, facades, k, 1436, 0xF79A46, 0xFFF0B5, 0x845365, "P A L M S")
     terrasse(art, tubes, guests, k, 1460, ((0xFE9E2D, 0xE6701F), (0x2973A9, 0x5AA7BD)))
     marquees(art, tubes, facades, k, 1485, 0x5BBBE1, 0xFFE4BD, 0x477189, "T H E   T I D E S")
     for d in (1441, 1474, 1496):
@@ -593,6 +603,179 @@ def street_block(art, tubes, facades, blades, guests, k, d, index):
     return trim
 
 
+def show_cars(art, tubes, facades, k):
+    # The hotel opens towards the kerb. The cruiser passes in the
+    # running lane, with the parked classic well clear of its path.
+    marquees(art, tubes, facades, k, 2903, 0x23D273, 0x79FFB6, 0xAD8451, "A V A L O N")
+    a, h = site(k, 2890.64, -8.43)
+    car(art, lambda x, y, z: a(x, y, z + 0.174), h, lin(0xFFC73F))
+    cream = lin(0xFFEBBC)
+    for side in (-1, 1):
+        art.box(a(-1.59, side * 0.97, 0.965), (1.33, 0.045, 0.292), h, cream)
+        art.box(a(-1.44, side * 0.978, 1.21), (1.68, 0.052, 0.042), h, cream)
+    for side in (-1, 1):
+        tubes.box(a(-2.5, side * 0.65, 0.965), (0.108, 0.288, 0.151), h, lin(0xFC2C3F))
+        tubes.box(a(-1.64, side * 0.975, 0.93), (1.29, 0.065, 0.29), h, lin(0xEFDBA7))
+        tubes.box(a(0.511, side * 0.984, 1.018), (2.87, 0.047, 0.16), h, lin(0xFBC42D))
+    art.box(a(-1.67, 0, 1.221), (1.40, 1.76, 0.076), h, cream)
+    art.box(a(0, 0, 0.189), (4.77, 1.94, 0.011), h, lin(0x271A33))
+    for d in (2886, 2915):
+        festoon(art, tubes, k, d, -8.61, 0xFFD269)
+
+
+def patrol(art, tubes, glow, k):
+    # Slender braces under a round deck, cast shadow on the sand.
+    a, h = site(k, 4371, 19.81)
+    orange = lin(0xE65327)
+    coral = lin(0xEB3273)
+    plum = lin(0x9A1D5F)
+    yellow = lin(0xE6C52F)
+    steel = lin(0xCEDAE2)
+    night = lin(0x362641)
+    art.tube(a(0, 0, -0.43), 4.28, 4.27, 0.101, night, night, 30, night)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            base = a(1.73 * x, 1.73 * y, -0.5)
+            beam(art, base, a(1.46 * x, 1.46 * y, 2.41), 0.276, 0.26, plum)
+            beam(art, base, a(-1.46 * x, 1.46 * y, 2.42), 0.093, 0.087, steel)
+            beam(art, base, a(1.46 * x, -1.46 * y, 2.42), 0.09, 0.087, steel)
+    rings = [
+        (2.25, 3.68, 0.38, orange, coral),
+        (2.64, 2.05, 0.44, coral, plum),
+        (3.061, 2.17, 1.063, plum, coral),
+        (4.12, 2.21, 0.112, steel, steel),
+        (4.18, 2.069, 1.633, lin(0x243155), lin(0x17253A)),
+        (5.78, 2.13, 0.34, coral, plum),
+        (6.06, 3.42, 0.325, orange, coral),
+    ]
+    for z, r, dy, c1, c2 in rings:
+        layer = glow if z in (2.25, 2.64, 3.061, 5.78, 6.06) else art
+        layer.tube(a(0, 0, z), r, r, dy, c1, c2, 32, c2)
+    for z, r, c in ((2.47, 3.701, orange), (4.163, 2.217, steel), (6.14, 3.43, orange), (6.34, 3.43, coral)):
+        tubes.tube(a(0, 0, z), r, r, 0.07, c, c, 40)
+
+    def ring(i, r, z):
+        angle = math.tau * i / 24
+        return a(r * math.cos(angle), r * math.sin(angle), z)
+
+    for j in range(24):
+        art.tube(ring(j, 3.54, 2.64), 0.035, 0.034, 1.08, steel, steel, 7)
+        # Leave an opening for the landing.
+        if j not in (17, 18):
+            for z, w in ((2.81, 0.027), (3.23, 0.026), (3.71, 0.051)):
+                beam(art, ring(j, 3.54, z), ring(j + 1, 3.54, z), w, w, steel)
+        art.tube(ring(j, 2.107, 4.11), 0.057, 0.064, 1.767, steel, steel, 8)
+        if j % 4 == 0:
+            tubes.tube(ring(j, 2.15, 2.66), 0.134, 0.104, 3.438, yellow, lin(0x96C549), 9)
+            glow.tube(ring(j, 2.99, 5.92), 0.149, 0.089, 0.14, yellow, orange, 9, yellow)
+    art.box(a(0, -2.163, 3.235), (1.53, 0.177, 0.72), h, yellow)
+    inscription(tubes, a, h, 0, -2.26, 3.39, "10", 0.62, 1.13, 0xFFF0CA)
+    # Steps run down towards the illuminated path.
+    for i in range(14):
+        art.box(a(0, -3.64 - i * 0.294, 2.48 - i * 0.215), (1.38, 0.326, 0.152), h, steel)
+        for side in (-0.66, 0.66):
+            if i % 3 == 0:
+                art.tube(a(side, -3.64 - i * 0.294, 2.52 - i * 0.215), 0.032, 0.031, 1.16, steel, steel, 6)
+    for side in (-0.66, 0.66):
+        beam(art, a(side, -3.58, 2.531), a(side, -7.69, -0.448), 0.112, 0.199, orange)
+        beam(art, a(side, -3.58, 3.676), a(side, -7.55, 0.778), 0.055, 0.067, steel)
+    art.tube(a(0, 0, 6.31), 0.058, 0.047, 3.132, steel, steel, 8)
+
+
+def lummus(art, tubes, glow, k):
+    patrol(art, tubes, glow, k)
+    path = lin(0x705765)
+    low = lin(0x352D46)
+
+    def bend(d):
+        return 10.69 + 1.74 * math.sin((d - 4368) * 0.086)
+
+    for d in range(4280, 4460, 2):
+        for y, r, tint in ((0, 2.13, path), (-2.16, 0.04, lin(0xBF988F)), (2.16, 0.04, lin(0xA28B77))):
+            art.face(
+                [
+                    k.road.pos(d + x, bend(d + x) + y + s * r, 0.167)
+                    for x, s in ((0, -1), (2, -1), (2, 1), (0, 1))
+                ],
+                (tint,) * 4,
+            )
+    for d in (4293, 4312, 4332, 4354, 4383, 4401, 4425, 4443):
+        a, h = site(k, d, bend(d) - 2.51)
+        art.tube(a(0, 0, 0.12), 0.134, 0.097, 4.41, low, lin(0x917276), 10)
+        art.tube(a(0, 0, 4.41), 0.28, 0.133, 0.28, low, lin(0xB7A192), 10)
+        glow.tube(a(0, 0, 4.69), 0.192, 0.371, 0.226, lin(0xED9C43), lin(0xFFDE9B), 18)
+        art.tube(a(0, 0, 4.93), 0.473, 0.143, 0.125, low, lin(0x998998), 16)
+        for i in range(18):
+
+            def ring(r, j, point=a):
+                return point(math.sin(j * math.tau / 18) * r, math.cos(j * math.tau / 18) * r, 0.184)
+
+            art.face(
+                [ring(0.18, i), ring(2.45, i), ring(2.45, i + 1), ring(0.18, i + 1)],
+                (lin(0xBB8041), low, low, lin(0xBB8041)),
+            )
+    for d, off in ((4335, 15), (4358, 13.9), (4391, 13.7), (4398, 22.3), (4431, 16.3)):
+        festoon(art, tubes, k, d, off, 0)
+    # Low irregular groups of sea oats behind the path, leaving a
+    # clean gap in front of the tower steps.
+    for i in range(31):
+        d = 4323 + i * 3.01
+        if 4363 < d < 4377:
+            continue
+        a, h = site(k, d, 17.27 + 0.41 * math.sin(d * 0.52))
+        for j in range(12):
+            x = 1.34 * math.sin(i + 1.597 * j)
+            y = 0.24 * math.cos(i + 4 * j)
+            grow = 0.71 + 0.44 * math.sin(j * 7.3 + i)
+            art.face(
+                (
+                    a(x - 0.093, y, -0.448),
+                    a(x + 0.093, y, -0.448),
+                    a(x + math.cos(i + j) * 0.21, y - 0.159, grow - 0.33),
+                ),
+                (low, lin(0x34484B), lin(0x9A9960)),
+            )
+    # Slatted benches and bollards on the seawalk.
+    for d in (4353, 4383, 4395, 4422):
+        a, h = site(k, d, bend(d) + 2.68)
+        for x in (-0.88, 0.88):
+            art.box(a(x, 0, 0.115), (0.12, 0.58, 0.539), h, low)
+            art.box(a(x, 0.235, 0.26), (0.103, 0.103, 0.921), h, low)
+        for j in range(4):
+            art.box(a(0, j * 0.145 - 0.213, 0.613), (2.21, 0.114, 0.069), h, lin(0xAC7365))
+            art.box(a(0, 0.239, 0.799 + j * 0.113), (2.21, 0.082, 0.098), h, lin(0x926466))
+    for d in range(4340, 4410, 7):
+        a, h = site(k, d, 6.49)
+        art.tube(a(0, 0, 0.129), 0.079, 0.076, 0.526, low, lin(0x9B8488), 8)
+        glow.tube(a(0, 0, 0.627), 0.078, 0.076, 0.068, lin(0xFFA92F), lin(0xFFF2C2), 8)
+        art.tube(a(0, 0, 0.693), 0.082, 0.021, 0.046, low, low, 8)
+    # Make a broken lip for each wave instead of a flat ocean edge.
+    for i in range(5):
+        for d in range(4198, 4498, 2):
+
+            def water(x, y, z, i=i, d=d):
+                return k.road.pos(
+                    d + x,
+                    52 + i * 8 + y + math.sin((d + x) * 0.162 + i) * 1.43,
+                    z - 0.772 + 0.158 * math.sin(d * 0.23 + x * 0.23 + i),
+                )
+
+            col = lin(0xD3F3FC if math.sin(0.46 * d + i) > 0.11 else 0x7198C1)
+            art.face(
+                (water(0, -2, 0), water(2, -2, 0), water(2, 0, 0.593), water(0, 0, 0.593)),
+                (lin(0x33465C), lin(0x3A4B68), col, col),
+            )
+            art.face(
+                (water(0, 0, 0.593), water(2, 0, 0.593), water(2, 0.42, 0.57), water(0, 0.64, 0.57)), (col,) * 4
+            )
+    for j in range(218):
+        reach = 58 + j * 1.036
+        centre = 4360 + reach * 0.45 + math.sin(j * 34) * reach * 0.37
+        a, h = site(k, centre, reach)
+        tint = lin((0x627D9F, 0xB0CFF4, 0x6B98D5)[j % 3])
+        glow.box(a(0, 0, -0.72), (0.37 + 2.49 * math.sin(j) ** 2, 0.19, 0.034), h, tint)
+
+
 def scenery(k):
     art = Painted(k)
     facades = pictured(k, "DecoFronts")
@@ -604,21 +787,31 @@ def scenery(k):
     wet = pictured(k, "WetNeon")
     glow = Painted(k, "BeachGlow")
     avenue(art, tubes, facades, foliage, k)
+    show_cars(art, tubes, facades, k)
+    lummus(art, tubes, glow, k)
     for i, d in enumerate(range(-61, 8550, 26)):
         if d in (95, 121):
             colour = 0x2BA4FF if d == 95 else 0xF43543
-        elif d in (1447, 1473, 1499):
+        elif d == 2903:
+            colour = 0x51F389
+        elif d in (1421, 1447, 1473, 1499):
             colour = 0xEE5691 if d == 1447 else 0x23B994 if d == 1473 else 0x34A7D2
         else:
             colour = street_block(art, tubes, facades, blades, foliage, k, d, i)
-            if i % 3:
+            if i % 3 and not (2723 < d < 3178 or 4333 <= d < 4425):
                 ca, ch = site(k, d + 6, -4.57)
                 car(art, ca, ch, lin((0xE87561, 0x579BAF, 0xB04F85)[i % 3]))
-        if d==69:colour=0x2197FF
-        if d==1421:colour=0x23E2B9
+        if d == 69:
+            colour = 0x2197FF
+        if d == 1421:
+            colour = 0x23E2B9
+        if 4325 < d < 4428:
+            colour = 0x39618C
         wet_patch(wet, k, d, colour)
         for side in (-1, 1):
-            if side < 0 and (85 < d < 155 or 1435 < d < 1521):
+            if side < 0 and (85 < d < 155 or 1435 < d < 1521 or 2860 < d < 2954):
+                continue
+            if side > 0 and 4280 < d < 4474:
                 continue
             off = (-8.53 if side < 0 else 10.8) + k.rng.uniform(-0.75, 0.75)
             a, h = site(k, d - 9.5, off)
@@ -626,10 +819,12 @@ def scenery(k):
             tile = 0 if (side > 0) == (i % 3 == 0) else 1
             for angle in (0.28, 1.64):
                 panel(foliage, a, 0, 0, 0.14, height * 0.723, height, tile, angle)
+        if 4270 < d < 4455:
+            continue
         a, h = site(k, d + 10, 6.5)
         art.tube(a(0, 0, 0), 0.12, 0.075, 6.4, lin(0x484454), lin(0x635E72), 7)
         glow.tube(a(0, 0, 6.34), 0.22, 0.19, 0.27, lin(0xE5B875), lin(0xFFDAA3), 8)
-    for d in (4402, 4495, 7080):
+    for d in (4495, 7080):
         lifeguard(art, tubes, k, d)
     far = Painted(k, "peaks")
     for i in range(36):

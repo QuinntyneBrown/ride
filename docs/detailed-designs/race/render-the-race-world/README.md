@@ -1676,14 +1676,16 @@ The existing class already rides a wet boulevard, with Atlantic surf on the left
 | --- | --- | --- |
 | Colony Hotel and Ocean Drive, 0.08 km | Real 01–03 and 06. Games 02–03. | An inverted blue T spells COLONY above HOTEL. Double doors swing below curved brows, and the neighbouring red façade breaks up the cool reflections on wet pavement. |
 | Carlyle sidewalk cafés, 1.44 km | Real 04–05, 09–11 and 14. Games 02–03. | Three mint flutes rise beside curved glass over the Carlyle terrace. A couple shares an umbrella beside citrus canopies, candlelit tables and diners. |
-| Ocean Drive cruisers, 2.88 km | Real 06–08, 11 and 15. Games 02 and 04. | An open convertible passes parked two-tone classics. Red tail lamps and alternating blade signs leave broken streaks in the road. |
-| Lummus Park beach, 4.36 km | Real 01, 06 and 13–14. Games 01 and 05. | A raised pastel lifeguard tower, its ladder and wraparound deck stand between coconut palms. White foam catches the moon beyond the sand. |
+| Ocean Drive cruisers, 2.88 km | Real 06–08, 11 and 15. Games 02 and 04. | A coral convertible cruises past a parked yellow and cream classic. White sidewalls roll beneath chrome strips and red reflections trail the tail lamps. |
+| Lummus Park beach, 4.36 km | Real 01, 06 and 13–14. Games 01 and 05. | The path turns under amber lamps. A flag moves over a round pink lifeguard cabin on braced legs, with a railed sun deck above moonlit surf. |
 | Breakwater neon frontage, 6.04 km | Real 01–05, 07–08 and 10. Games 02–03. | The stepped Breakwater crown and vertical sign alternate with blue and pink window bands. A little steam crosses the kerb near the busiest café. |
 | Brickell across the bay, 8.06 km | Real 07–08 and 12. Games 01, 03 and 05. | The boulevard opens toward illuminated Brickell and downtown tower silhouettes. Royal palms and streetlight halos frame the rider against the bay. |
 
 Use the Colony’s central blade, Breakwater’s steps and the Carlyle’s curved corner as the foreground equivalents of Caribana’s recognisable skyline. Put separate rows of umbrellas, palm trunks, beach furniture and surf between the rider and the horizon. Tie the wet streaks to their hotel signs and break them up with asphalt grain. Batch static detail into roadside sections, with fixed buildings and bounded moving car, surf and steam geometry. Release all owned geometry, materials and textures on leaving. Measure the submitted frames through Colony and Breakwater after warm-up. Credits are in docs/worlds/miami/SOURCES.md. The Miami title search returned #2164.
 
 **Ocean Drive.** Riders look right towards original, dimensional façades with legible street-facing signs. Model the Colony’s stepped vertical pier, continuous rounded brows and glazed, hinged doors at the warm lobby. Contrast those blues with red reflections off the next block. At the Carlyle, carry the mint bands around the glass corner and keep the pink name below the three uprights. Leave a promenade between the tables and yellow kerb for two original pedestrians under one umbrella. Give the walkers offset steps and opposing arms. Ease the view back to the road before the rider passes a landmark.
+
+**Park and traffic.** Leave space on the traffic side for a one-way moving convertible outside the rider envelope. Match tyre angle to travel, place a driver behind the screen and echo the rear lamps on the dark road. Light the parked yellow and white classic below green neon. Across the boulevard, open a sightline from the curving path to a candy-coloured round guard tower, with external steps, a continuous rail, shaded glass and a moving pennant. Catch the light on foam beyond the deck.
 
 ## Moab Slickrock (#2165)
 
