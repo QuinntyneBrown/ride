@@ -1,3 +1,4 @@
+import { ChurchClock, StreetBlade } from './broadway-city';
 import { StreetFlag } from './broadway-fleet';
 import { roadView } from './road-view';
 import {
@@ -17,7 +18,7 @@ import { KnicksStreet } from './world-knicks';
 
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const courtyard = (station: number) =>
-  Math.abs(station - 98) < 61 || Math.abs(station - 2720) < 75 || Math.abs(station - 5340) < 85;
+  Math.abs(station - 98) < 61 || Math.abs(station - 2687) < 86 || Math.abs(station - 5340) < 85;
 
 // Each approach eases onto a constant bearing and back. A moving vehicle
 // can pass the camera without pulling the view around behind the rider.
@@ -33,7 +34,9 @@ const BROADWAY_VIEWS = [
 export class BroadwayRace {
   readonly root = new Group();
   private readonly cityFlag = new StreetFlag();
-  readonly bus = new BroadwayBus();
+  private readonly clock = new ChurchClock();
+  private readonly wallStreet = new StreetBlade('Wall St');
+  private readonly bus = new BroadwayBus();
   private readonly fans = new MeshBasicMaterial({
     side: DoubleSide,
     alphaTest: 0.47,
@@ -56,6 +59,8 @@ export class BroadwayRace {
     tickerHeight: null as number | null,
     paradeBusStation: null as number | null,
     paradeTime: 0,
+    trinityClockHand: null as number | null,
+    busWave: null as number | null,
     floatWheelAngle: null as number | null,
     bowlingGreenFlag: null as number | null,
   };
@@ -95,7 +100,13 @@ export class BroadwayRace {
     this.course.place(this.metres + ahead, 0, this.sample).y - this.origin.y;
   private constructor(private readonly course: Course) {
     this.street.build(course.file.roadHalfWidth, this.points.length);
-    this.root.add(this.street.group, this.bus.root, this.cityFlag.mesh);
+    this.root.add(
+      this.street.group,
+      this.bus.root,
+      this.cityFlag.mesh,
+      this.clock.root,
+      this.wallStreet.mesh,
+    );
     this.street.group.traverse((object) => {
       const mesh = object as InstancedMesh;
       if (mesh.isInstancedMesh) this.owned.add(mesh);
@@ -118,12 +129,27 @@ export class BroadwayRace {
     this.street.lay(this.points, metres);
     this.street.setTime(time);
     this.street.place(metres, this.heightAt, 7150 - metres, courtyard);
-    // The bus rolls continuously within its Broadway block, then comes to rest outside the view.
-    const station = 3923 + 9 * Math.sin(time * 0.066);
-    this.bus.root.visible = Math.abs(station - metres) < 180;
-    if (this.bus.root.visible)
-      this.bus.root.position.set(-4.4, this.heightAt(station - metres), metres - station);
-    this.drawn.paradeBusStation = this.bus.root.visible ? metres - this.bus.root.position.z : null;
+    this.bus.update(metres, time, this.heightAt);
+    this.drawn.paradeBusStation = this.bus.station;
+    this.drawn.busWave = this.bus.wave;
+    this.clock.root.visible = Math.abs(metres - 2687) < 246;
+    this.wallStreet.mesh.visible = this.clock.root.visible;
+    this.drawn.trinityClockHand = null;
+    if (this.clock.root.visible) {
+      // Local tower face is 3.61 m from the centre, with the dial just in front.
+      const d = 2687 - Math.sin(0.88) * 3.9;
+      this.clock.root.position.set(
+        -22.4 + Math.cos(0.88) * 3.9,
+        this.heightAt(d - metres) + 13.71,
+        metres - d,
+      );
+      this.drawn.trinityClockHand = this.clock.move(time);
+      this.wallStreet.mesh.position.set(
+        -6.99,
+        this.heightAt(2660 - metres) + 4.73,
+        metres - 2659.83,
+      );
+    }
     this.drawn.paradeTime = time;
   }
   report() {
@@ -158,6 +184,8 @@ export class BroadwayRace {
     for (const item of this.owned) item.dispose();
     this.owned.clear();
     this.bus.dispose();
+    this.clock.dispose();
+    this.wallStreet.dispose();
     this.fans.dispose();
     this.churches.dispose();
     this.bronze.dispose();

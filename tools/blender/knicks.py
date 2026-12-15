@@ -238,6 +238,100 @@ def bowling_green(art, road, ell):
     bull(104.7, -8.12, 3, 0.218, 0.123, 0.165, bronze)
 
 
+def trinity(art, road):
+    # Viewed on the diagonal from Broadway into Wall Street. The local y axis
+    # runs up the nave from the bronze doors. Recesses and buttresses turn together.
+    d = 2687
+    angle = -0.88
+    cs, sn = math.cos(angle), math.sin(angle)
+    stone, edge, brown, glass, metal = 0x986E58, 0xC29D7E, 0x6E503E, 0x33414A, 0x61726B
+
+    def point(x, y, h):
+        return road.pos(d + cs * x - sn * y, 22.4 + sn * x + cs * y, h)
+
+    def block(x, y, h, w, t, r, col):
+        art.box(point(x, y, h), (w, t, r), angle, lin(col))
+
+    def panel(y, pts, col):
+        art.face([point(u, y, v) for u, v in pts], (lin(col),) * len(pts))
+
+    def lancet(x, y, h, w, r):
+        for index, col in enumerate((edge, brown, glass)):
+            b = y - 0.045 * index
+            a = x - w / 2 + 0.123 * index
+            end = 2 * x - a
+            floor = h + 0.1 * index
+            shoulder = h + r - w * 0.48 - 0.04 * index
+            panel(b, ((a, floor), (end, floor), (end, shoulder), (a, shoulder)), col)
+            panel(b, ((a, shoulder), (end, shoulder), (x, h + r - 0.116 * index)), col)
+        for side in (-1, 1):
+            block(x + w * 0.14 * side, y - 0.12, h + 0.22, 0.065, 0.085, r - w * 0.52 - 0.27, edge)
+        block(x, y - 0.13, h + r * 0.46, w - 0.42, 0.07, 0.083, edge)
+        block(x, y - 0.14, h - 0.17, w + 0.12, 0.34, 0.2, edge)
+
+    # Broad nave, narrower, darker sanctuary roof and a squat central front tower.
+    block(0, 9, 0.14, 17, 31, 0.62, 0x918676)
+    block(0, 9.9, 0.73, 15.9, 22.6, 9.98, stone)
+    art.roof(point(0, 9.9, 10.68), 23, 16.3, 3.91, angle + math.pi / 2, lin(0x454C50))
+    for x in (-5.78, 5.78):
+        lancet(x, -1.26, 2.15, 2.28, 7.24)
+    for side in (-1, 1):
+        for x in (4.26, 7.58):
+            block(side * x, -1.53, 0.62, 0.71, 0.81, 10.17, brown)
+            for h in (1.13, 4.06, 7.24, 10.33):
+                block(side * x, -1.5, h, 0.89, 1.16, 0.18, edge)
+            art.tube(point(side * x, -1.53, 10.79), 0.45, 0.035, 2.87, lin(brown), lin(edge), 6)
+        for j in range(7):
+            block(side * 8.01, 0.25 + j * 3.35, 0.7, 0.68, 0.65, 9.94, brown)
+            block(side * 8.24, 0.25 + j * 3.35, 9.71, 0.47, 0.78, 0.25, edge)
+    block(0, 0, 0.64, 7.22, 7.22, 19.63, stone)
+    for h in (1.14, 10.78, 16.42, 19.98):
+        block(0, 0, h, 7.65, 7.58, 0.32, edge)
+    for side in (-1, 1):
+        for face in (-1, 1):
+            x, y = 3.26 * side, 3.29 * face
+            block(x, y, 0.71, 1.06, 1.25, 19.91, brown)
+            for h in (3, 6.88, 10.45, 16.33, 20.15):
+                block(x, y, h, 1.22, 1.41, 0.24, edge)
+            art.tube(point(x, y, 20.53), 0.72, 0.52, 1.14, lin(brown), lin(edge), 8)
+            art.tube(point(x, y, 21.63), 0.61, 0.03, 3.08, lin(brown), lin(stone), 8)
+    # Inset portal, two leaves divided into rectangular bronze reliefs.
+    lancet(0, -3.72, 1, 4.74, 9.36)
+    for x in (-0.79, 0.79):
+        block(x, -3.89, 0.64, 1.52, 0.19, 4.76, metal)
+        for k in range(4):
+            block(x, -4.02, 0.93 + k * 1.06, 1.25, 0.11, 0.86, 0x38493F)
+            block(x, -4.11, 1.07 + k * 1.06, 0.91, 0.1, 0.56, 0x787257)
+    for x in (-1.59, 0, 1.59):
+        lancet(x, -3.74, 17.08, 1.31, 2.56)
+    for i in range(3):
+        art.tube(
+            point(0, 0, 20.28 + i * 0.68), 3.87 - i * 0.33, 3.81 - i * 0.33, 0.72, lin(brown), lin(edge), 8
+        )
+    for i in range(8):
+        h = i * 1.35
+        art.tube(point(0, 0, 22.28 + h), 3.19 - i * 0.39, 2.76 - i * 0.39, 1.39, lin(brown), lin(stone), 8)
+    block(0, 0, 32.92, 0.14, 0.14, 1.77, 0xD3AB54)
+    block(0, 0, 33.97, 1.07, 0.14, 0.15, 0xD3AB54)
+    # Raised plots to either side of the entrance.
+    for sign in (-1, 1):
+        centre = d + sign * 20
+        art.box(road.pos(centre, 24.9, 0.11), (41, 24, 0.39), 0, lin(0x687D4E))
+        ironwork(art, road, d + sign * 22, 12.5, 33, base=0.1)
+        for j in range(8):
+            q = d + sign * (10 + j * 3.62)
+            for depth in (14.74, 17.36):
+                art.box(road.pos(q, depth, 0.48), (0.67, 0.29, 0.82 + j % 3 * 0.231), 0, lin(0xB2A899))
+        for j in range(3):
+            linden(art, road, d + sign * (22.1 + j * 9.1), 16.12, 7.5 + j)
+    commercial(art, road, 2625, 18, 0, 10, 14)
+    commercial(art, road, 2749, 19, 0, 10, 10)
+    commercial(art, road, 2650, -15.4, 0, 12, 16)
+    commercial(art, road, 2729, -15.4, 0, 14, 19)
+    # Stop's black blade faces the approaching cyclist.
+    art.tube(road.pos(2660, 8.21, 0.14), 0.13, 0.092, 5.4, lin(0x242928), lin(0x404947), 8)
+
+
 def scenery(k):
     art = Painted(k)
     road = k.road
@@ -265,7 +359,7 @@ def scenery(k):
 
     for d in range(-30, 7070, 13):
         for side in (-1, 1):
-            if min(abs(d - 94), abs(d - 2720), abs(d - 5340)) < 38:
+            if min(abs(d - 94), abs(d - 2687), abs(d - 5340)) < 38:
                 continue
             # Correct the mirrored signs and preserve the atlas's 3:1 aspect ratio.
             offset = (d % 5) * 1.17
@@ -315,56 +409,31 @@ def scenery(k):
             last = rim
 
     bowling_green(art, road, ell)
-    # Trinity's sandstone spire and St. Paul's pale steeple stand above separate churchyards.
-    for d, side, is_trinity in ((2720, 1, True), (5340, -1, False)):
-        l = side * 22
-        stone = 0x897F73 if is_trinity else 0x977C70
-        box(d, l, -0.32, 66, 28, 0.76, 0x71835F)
-        box(d, l, 0.42, 31, 12, 10, stone)
-        art.roof(road.pos(d, l, 10.4), 31, 12.4, 5, 0, lin(0x5E646A))
-        facade(
-            churches,
-            d - 15.5,
-            d + 15.5,
-            l - side * 6.22,
-            0.47,
-            9.91,
-            0 if is_trinity else 0.5,
-            0.5 if is_trinity else 1,
+    trinity(art, road)
+    # St Paul's Chapel.
+    d, side, l = 5340, -1, -22
+    stone = 0x977C70
+    box(d, l, -0.32, 66, 28, 0.76, 0x71835F)
+    box(d, l, 0.42, 31, 12, 10, stone)
+    art.roof(road.pos(d, l, 10.4), 31, 12.4, 5, 0, lin(0x5E646A))
+    facade(churches, d - 15.5, d + 15.5, l - side * 6.22, 0.47, 9.91, 0.5, 1)
+    box(d, l - side * 8, 0.35, 14, 5, 0.44, 0xDAD1BA)
+    for along in (-5, -1.65, 1.65, 5):
+        art.tube(
+            road.pos(d + along, l - side * 9.55, 0.78),
+            0.39,
+            0.30,
+            7.95,
+            lin(0xC8BEAC),
+            lin(0xF3EBDC),
+            10,
         )
-        if is_trinity:
-            for along in range(-12, 13, 5):
-                for edge in (-1, 1):
-                    box(d + along + edge * 1.28, l - side * 6.56, 0.44, 0.56, 0.8, 8.6, stone)
-            tower = d - 15
-            box(tower, l, 0.43, 6.7, 7.3, 19.8, stone)
-            for j in range(4):
-                h = 20 + j * 1.9
-                box(tower, l, h, 6.5 - j * 0.62, 7.1 - j * 0.64, 1.94, stone)
-            art.tube(road.pos(tower, l, 27.62), 3.25, 0.12, 19.3, lin(0x665F59), lin(0x9A9184), 8)
-            for along in (-2.8, 2.8):
-                for cross in (-3.1, 3.1):
-                    art.tube(
-                        road.pos(tower + along, l + cross, 19), 0.57, 0.035, 5.2, lin(stone), lin(0xA69884), 6
-                    )
-        else:
-            box(d, l - side * 8, 0.35, 14, 5, 0.44, 0xDAD1BA)
-            for along in (-5, -1.65, 1.65, 5):
-                art.tube(
-                    road.pos(d + along, l - side * 9.55, 0.78),
-                    0.39,
-                    0.30,
-                    7.95,
-                    lin(0xC8BEAC),
-                    lin(0xF3EBDC),
-                    10,
-                )
-            art.roof(road.pos(d, l - side * 7.5, 8.74), 14.8, 5.7, 2.2, math.pi / 2, lin(0xEEE4CD))
-            box(d + 8, l, 10.42, 4.1, 4.1, 7.7, 0xBFAD93)
-            art.tube(road.pos(d + 8, l, 18.1), 2.2, 1.6, 4.5, lin(0xB7A991), lin(0xD4C8AD), 8)
-            art.tube(road.pos(d + 8, l, 22.55), 1.68, 0.075, 8.8, lin(0x948C7C), lin(0xB7AE99), 8)
-        for j in range(-7, 8):
-            box(d + j * 3.5, l - side * 9.9, 0.39, 0.56, 0.29, 0.94 + (j % 3) * 0.16, 0x858983)
+    art.roof(road.pos(d, l - side * 7.5, 8.74), 14.8, 5.7, 2.2, math.pi / 2, lin(0xEEE4CD))
+    box(d + 8, l, 10.42, 4.1, 4.1, 7.7, 0xBFAD93)
+    art.tube(road.pos(d + 8, l, 18.1), 2.2, 1.6, 4.5, lin(0xB7A991), lin(0xD4C8AD), 8)
+    art.tube(road.pos(d + 8, l, 22.55), 1.68, 0.075, 8.8, lin(0x948C7C), lin(0xB7AE99), 8)
+    for j in range(-7, 8):
+        box(d + j * 3.5, l - side * 9.9, 0.39, 0.56, 0.29, 0.94 + (j % 3) * 0.16, 0x858983)
     # Curbside bronze plaques sunk into the granite and pedestrian signals.
     for i, d in enumerate(range(40, 7010, 27)):
         side = 1 if i % 2 else -1

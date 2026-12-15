@@ -148,6 +148,7 @@ export class ParadeGuests {
     capacity: number,
     material: Material,
     disposables: { dispose(): void }[],
+    private readonly seated = false,
   ) {
     const parts: BufferGeometry[] = [];
     function oval(
@@ -170,7 +171,7 @@ export class ParadeGuests {
       mesh.frustumCulled = false;
       mesh.count = 0;
       // Allocate instance colours before the renderer warms up the material.
-      mesh.setColorAt(0,new Color(0xffffff));
+      mesh.setColorAt(0, new Color(0xffffff));
       group.add(mesh);
       disposables.push(geometry);
       for (const part of parts) part.dispose();
@@ -182,9 +183,15 @@ export class ParadeGuests {
     parts.push(tintGeometry(vest, 0xffffff));
     for (const side of [-1, 1]) {
       oval(side * 0.105, -0.034, 0, 0.11, 0.166, 0.134, 0x515975);
-      oval(side * 0.113, -0.315, 0, 0.098, 0.327, 0.105, 0x444d64);
-      oval(side * 0.123, -0.656, 0, 0.071, 0.259, 0.074, 0x525964);
-      oval(side * 0.123, -0.844, -0.051, 0.089, 0.065, 0.157);
+      if (seated) {
+        oval(side * 0.116, -0.078, -0.157, 0.097, 0.102, 0.225, 0x444d64);
+        oval(side * 0.123, -0.287, -0.336, 0.067, 0.189, 0.071, 0x525964);
+        oval(side * 0.123, -0.447, -0.381, 0.089, 0.065, 0.134);
+      } else {
+        oval(side * 0.113, -0.315, 0, 0.098, 0.327, 0.105, 0x444d64);
+        oval(side * 0.123, -0.656, 0, 0.071, 0.259, 0.074, 0x525964);
+        oval(side * 0.123, -0.844, -0.051, 0.089, 0.065, 0.157);
+      }
       oval(side * 0.225, 0.487, 0, 0.081, 0.119, 0.114);
     }
     oval(0, 0.92, 0, 0.144, 0.073, 0.146);
@@ -214,7 +221,7 @@ export class ParadeGuests {
     yaw: number,
     wave: number,
   ) {
-    this.joint.makeRotationY(yaw).setPosition(x, height + 0.905, z);
+    this.joint.makeRotationY(yaw).setPosition(x, height + (this.seated ? 0.509 : 0.905), z);
     this.body.multiplyMatrices(vehicle.matrix, this.joint);
     const skin = this.skins[index % this.skins.length]!;
     const slot = this.people.count++;
@@ -229,6 +236,9 @@ export class ParadeGuests {
     this.raised.multiplyMatrices(this.body, this.joint);
     this.arms.setMatrixAt(this.arms.count, this.raised);
     this.arms.setColorAt(this.arms.count++, this.colour.setHex(skin));
+  }
+  get lastWave() {
+    return this.arms.instanceMatrix.array[(this.arms.count - 1) * 16 + 1]!;
   }
   submit() {
     for (const m of [this.people, this.uniform, this.arms]) {

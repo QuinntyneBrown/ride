@@ -73,3 +73,11 @@ test(
     ['tractor wheel', 1420, 'floatWheelAngle'],
   ]),
 );
+
+test(
+  'Wall Street moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(knicksCourseMap, [
+    ['Trinity clock', 2650, 'trinityClockHand'],
+    ['upper-deck fan', 3880, 'busWave'],
+  ]),
+);

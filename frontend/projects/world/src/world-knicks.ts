@@ -275,6 +275,8 @@ function collectShadowMeshes(root: Group): Mesh[] {
 export class KnicksStreet implements SceneStreet {
   readonly group = new Group();
   private readonly ribbons: Ribbons;
+  private readonly rails: Ribbons;
+  private readonly railProfile: { metres: number; height: number }[] = [];
   private readonly crowd: Crowd;
   private readonly canyonBlocks: { center: number; slots: BlockBatchSlot[] }[] = [];
   private readonly blockTextures: DataTexture[] = [];
@@ -325,6 +327,7 @@ export class KnicksStreet implements SceneStreet {
     private readonly disposables: { dispose(): void }[],
   ) {
     this.ribbons = new Ribbons(this.group, disposables);
+    this.rails = new Ribbons(this.group, disposables);
     this.crowd = new Crowd(this.group, disposables, {
       loop: LOOP,
       near: CROWD_NEAR,
@@ -410,6 +413,15 @@ export class KnicksStreet implements SceneStreet {
   /** Lays the outer lanes, kerbs, pavements and barricades over the road's points. */
   lay(points: readonly StreetPoint[], s: number): void {
     this.ribbons.lay(points, s);
+    // Keep the granite in front of the bronze and the church steps accessible.
+    for (let i = 0; i < points.length; i++) {
+      const point = points[i]!;
+      const item = (this.railProfile[i] ??= { metres: point.metres, height: point.height });
+      const at = s + point.metres;
+      const gap = Math.min(Math.abs(at - 94) - 12, Math.abs(at - 2687) - 17);
+      item.height = point.height - (gap < 0 ? 1.47 : 0);
+    }
+    this.rails.lay(this.railProfile, s);
   }
 
   /** Moves the street with the rider: `heightAt` gives the road's height `metres` ahead. */
@@ -467,7 +479,7 @@ export class KnicksStreet implements SceneStreet {
     const publicPavement = (offset: number, every: number) => {
       const ahead = along(offset, every);
       const at = s + ahead;
-      return Math.abs(at - 96) < 20 ? LOOP : ahead;
+      return Math.abs(at - 96) < 20 || Math.abs(at - 2687) < 26 ? LOOP : ahead;
     };
     this.crowd.place(this.time, heightAt, publicPavement, KERB);
     this.placeLampsAndBunting(heightAt, publicPavement);
@@ -605,7 +617,7 @@ export class KnicksStreet implements SceneStreet {
       const entry = this.floats[i]!;
       const float = entry.group;
       // Stagger the lanes so the rear of one trailer clears the next approach.
-      const offset=i%2?40:13;
+      const offset = i % 2 ? 40 : -8;
       const metres = along(offset + i * (LOOP / FLOATS) + this.time * PARADE_SPEED, LOOP);
       const x = i % 2 ? FLOAT_X : -FLOAT_X;
       onAxles(float, heightAt, metres, x, AXLES[0], AXLES[3]);
@@ -789,11 +801,11 @@ export class KnicksStreet implements SceneStreet {
       texture.repeat.set(-1, -side / 24);
       const banner = this.material({ map: texture, alphaTest: 0.5, roughness: 0.5 });
       const x = side * BARRIER;
-      this.ribbons.add(points, banner, [
+      this.rails.add(points, banner, [
         [x, KERB + 0.08],
         [x, KERB + 1.05],
       ]);
-      this.ribbons.add(points, rail, [
+      this.rails.add(points, rail, [
         [x, KERB + 1.05],
         [x + 0.05, KERB + 1.12],
         [x - 0.05, KERB + 1.12],
