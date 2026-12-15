@@ -46,3 +46,39 @@ for (const [feature, metres, point] of [
       .toBeLessThan(0.43);
   });
 }
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(
+    'the ewe clears the bike on Hardknott with ' + reducedMotion,
+    async ({ api, bluetooth, page, worldRide }) => {
+      await page.emulateMedia({ reducedMotion });
+      await enterCourse(hardknottCourseMap, 5250, { page, api, bluetooth, worldRide });
+      const crossing = () => worldRide.fellDetail('crossing');
+      // In ordinary motion the ewe starts to our left. With reduced motion
+      // we see her in her resting place as soon as we crest the rise.
+      if (reducedMotion === 'reduce') {
+        await expect.poll(crossing).toBeGreaterThanOrEqual(4);
+      } else {
+        await expect.poll(crossing).toBeLessThan(-2);
+      }
+      for (const metres of [5296, 5304, 5312]) {
+        await worldRide.startAt(metres);
+        await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+        expect(
+          await crossing(),
+          'the bike passes the ewe at ' + metres + ' m',
+        ).toBeGreaterThanOrEqual(4);
+      }
+    },
+  );
+}
+
+test('the warning triangle stands on the left as we climb from Eskdale', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await enterCourse(hardknottCourseMap, 80, { page, api, bluetooth, worldRide });
+  await expect.poll(() => worldRide.fellDetail('signX')).toBeLessThan(-0.06);
+});
