@@ -573,6 +573,8 @@ const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, numb
   southbeach: { OceanDrive: 330 },
   serpentine: { ParkVisitors: 195 },
   silverstone: { CircuitBoards: 420 },
+  // Keep the whole visible ridge until even Low is beyond the fog.
+  mountwashington: { PresidentialRange: 2400 },
 };
 /** The start lights are drawn until the rider is this many metres up the road. */
 const START_LIGHTS = 150;
@@ -937,6 +939,7 @@ export class CourseRenderer implements WorldRenderer {
     backend: '' as string,
     chaseDistance: 0,
     tyreAboveRoute: 0,
+    riderOffset: 0,
     shadowAboveRoute: 0,
     shadowFigures: 0,
     shadowReach: 0,
@@ -5211,6 +5214,7 @@ export class CourseRenderer implements WorldRenderer {
   }
 
   private get riderLane(): number {
+    if (this.washingtonSummit) return this.washingtonSummit.lane;
     return this.lasseterRoadTrain
       ? -1.45
       : this.sevenMileChannel
@@ -5440,6 +5444,7 @@ export class CourseRenderer implements WorldRenderer {
       const rider = course.place(metres, 0, this.here);
       roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
+    this.washingtonSummit?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.victoria?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.vienna?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
@@ -5475,7 +5480,6 @@ export class CourseRenderer implements WorldRenderer {
       this.montmartreSquare?.sightline(metres, this.camera.position, ahead);
       this.montrealFestival?.sightline(metres, this.camera.position, ahead);
       this.montRoyalPark?.sightline(metres, this.camera.position, ahead);
-      this.washingtonSummit?.sightline(metres, this.camera.position, ahead);
       this.muertosParade?.sightline(metres, this.camera.position, ahead);
       this.mulhollandOverlook?.sightline(metres, this.camera.position, ahead);
       this.huyClimb?.sightline(metres, this.camera.position, ahead);
@@ -5953,6 +5957,11 @@ export class CourseRenderer implements WorldRenderer {
     if (this.you) {
       const centre = this.course!.place(drawn.metres, this.riderLane, this.here);
       drawn.tyreAboveRoute = this.you.group.position.y - centre.y;
+      // Signed distance of the rendered bike from the road's centre.
+      const axis = this.course!.place(drawn.metres, 0, this.here);
+      drawn.riderOffset =
+        (this.you.group.position.x - axis.x) * Math.cos(axis.heading) -
+        (this.you.group.position.z - axis.z) * Math.sin(axis.heading);
       drawn.chaseDistance = Math.hypot(
         this.camera.position.x - this.you.group.position.x,
         this.camera.position.z - this.you.group.position.z,

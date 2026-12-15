@@ -1,18 +1,25 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
+import {
+  cogEngine,
+  uphillCoach,
+  wheelset,
+  commonRaven,
+  spout,
+  blades,
+  bunting,
+  cowbell,
+} from './mountwashington-landmarks';
 import { positionWorld, sin, texture, vec2, vertexColor } from 'three/tsl';
 import {
-  BoxGeometry,
+  type BufferGeometry,
   CanvasTexture,
-  CylinderGeometry,
   DoubleSide,
   Group,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
-  MeshLambertMaterial,
   PlaneGeometry,
   RepeatWrapping,
-  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
   type Texture,
@@ -20,13 +27,14 @@ import {
 } from 'three/webgpu';
 import type { Course, CoursePlace } from './course';
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Station, lateral aim 36 m up the road, lift above grade, extra eye height.
 const stops = [
-  [80, 106, 5, 2.2],
-  [3620, 3655, 4, 2.35],
-  [6370, 6430, -41, 2.55],
-  [8490, 8521, -16, 2.45],
-  [10320, 10365, 0, 2.5],
-  [12310, 12365, 18, 3.65],
+  [80, 1, 2.65, 0.14],
+  [3620, 1, 1.62, 0.085],
+  [6370, -32, 1.44, 0.19],
+  [8490, -34, 2.23, 0.18],
+  [10320, -5, 2.15, 0.08],
+  [12310, 4, 2.51, 0.07],
 ] as const;
 function cloud() {
   const c = document.createElement('canvas');
@@ -49,28 +57,35 @@ export class WashingtonSummit {
   readonly root = new Group();
   private readonly p = point();
   private readonly t = point();
+  readonly lane = 1.52;
   private readonly train = new Group();
   private readonly alignment = new Group();
   private readonly cloudGroup = new Group();
-  private readonly fans = new Group();
-  private readonly bell = new Group();
+  private readonly finish = new Group();
+  private readonly spring = new Group();
+  private readonly gust = new Group();
+  private readonly updraught = new Group();
+  private readonly paint = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  private readonly kit = new Set<BufferGeometry>();
+  private readonly bell = this.rigid(cowbell());
+  private readonly wheels = this.rigid(wheelset());
+  private readonly rearWheels = this.wheels.clone();
+  private readonly pennants = this.rigid(bunting());
+  private readonly water = this.rigid(spout());
+  private readonly bird = this.rigid(commonRaven());
+  private readonly propeller = this.rigid(blades());
   readonly materials = {
     AutoPavement: new MeshBasicNodeMaterial({ side: DoubleSide }),
     AutoForest: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.44 }),
     PresidentialRange: new MeshBasicMaterial({
       side: DoubleSide,
-      transparent: true,
-      depthWrite: false,
+      alphaTest: 0.14,
     }),
     AutoSigns: new MeshBasicMaterial({ side: DoubleSide }),
     SummitWalls: new MeshBasicMaterial({ side: DoubleSide }),
     AlpineTalus: new MeshBasicNodeMaterial({ side: DoubleSide }),
   };
-  private readonly cube = new BoxGeometry(1, 1, 1);
-  private readonly round = new CylinderGeometry(1, 1, 1, 14);
-  private readonly ball = new SphereGeometry(1, 12, 8);
   private readonly quad = new PlaneGeometry(1, 1);
-  private readonly paints = new Map<number, MeshLambertMaterial>();
   private readonly haze = cloud();
   private readonly mist = new MeshBasicMaterial({
     map: this.haze,
@@ -86,9 +101,22 @@ export class WashingtonSummit {
     side: DoubleSide,
     opacity: 0.88,
   });
+  private readonly smoke = new MeshBasicMaterial({
+    map: this.haze,
+    color: 0x716f6a,
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    opacity: 0.81,
+  });
   private readonly puffs: Mesh[] = [];
   private readonly vapour: Mesh[] = [];
   private readonly shown = {
+    pennantLift: null as number | null,
+    dropHeight: null as number | null,
+    ravenBank: null as number | null,
+    tenderTurn: null as number | null,
+    propellerTurn: null as number | null,
     trainTravel: null as number | null,
     cloudTravel: null as number | null,
     bellSwing: null as number | null,
@@ -107,27 +135,16 @@ export class WashingtonSummit {
     }
     return new WashingtonSummit(course, imgs);
   }
-  private part(
-    group: Group,
-    geo: BoxGeometry | CylinderGeometry | SphereGeometry,
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    l: number,
-  ) {
-    let mat = this.paints.get(c);
-    if (!mat) {
-      mat = new MeshLambertMaterial({ color: c });
-      this.paints.set(c, mat);
-    }
-    const mesh = new Mesh(geo, mat);
-    mesh.scale.set(w, h, l);
-    mesh.position.set(x, y, z);
-    group.add(mesh);
-    return mesh;
+  private rigid(geometry: BufferGeometry) {
+    this.kit.add(geometry);
+    return new Mesh(geometry, this.paint);
+  }
+
+  private place(group: Group | Mesh, at: number, lane: number, up: number, yaw = 0) {
+    const p = this.course.place(at, lane, this.p);
+    group.position.set(p.x, p.y + up, p.z);
+    group.rotation.y = p.heading + yaw;
+    this.root.add(group);
   }
   private constructor(
     private readonly course: Course,
@@ -150,155 +167,167 @@ export class WashingtonSummit {
     this.materials.SummitWalls.map = walls;
     talus.wrapS = talus.wrapT = RepeatWrapping;
     talus.anisotropy = 4;
-    this.materials.AlpineTalus.colorNode = texture(
-      talus,
-      vec2(positionWorld.x.mul(0.14), positionWorld.z.mul(0.14)),
-    ).rgb.mul(0.89);
+    // Two spatial scales soften the repeated scree on distant slopes.
+    const uv = vec2(positionWorld.x, positionWorld.z);
+    this.materials.AlpineTalus.colorNode = texture(talus, uv.mul(0.094))
+      .rgb.mul(0.52)
+      .add(texture(talus, uv.mul(0.022)).rgb.mul(0.33))
+      .mul(vertexColor().rgb);
     this.materials.AutoPavement.colorNode = vertexColor().rgb.mul(
       sin(positionWorld.x.mul(61).add(positionWorld.z.mul(87)))
         .mul(0.038)
         .add(0.97),
     );
-    const a = course.place(8540, -19, this.p);
-    this.alignment.position.set(a.x, a.y - 2.2, a.z);
-    this.alignment.rotation.set(Math.atan(0.14), a.heading, 0, 'YXZ');
+    this.place(this.pennants, 96, 5.8, 1.85);
+    this.place(this.spring, 3636, 6.85, 0, 0.91);
+    this.spring.add(this.water);
+    this.place(this.updraught, 6376, -8.4, 3.88);
+    this.updraught.add(this.bird);
+
+    // Match the 8504 m tangent and running surface of the baked trestle.
+    this.place(this.alignment, 8504, -19, 1.97);
+    this.alignment.rotation.set(Math.atan(0.17), this.alignment.rotation.y, 0, 'YXZ');
     this.alignment.add(this.train);
-    this.root.add(this.alignment);
-    const black = 0x323532,
-      red = 0x934435,
-      trim = 0xc6a575;
-    this.part(this.train, this.cube, black, 0, 0.72, 0, 2.16, 0.48, 6.1);
-    const boiler = this.part(this.train, this.round, black, 0, 1.71, -0.57, 0.78, 3.95, 0.78);
-    boiler.rotation.x = Math.PI / 2 - 0.11;
-    this.part(this.train, this.round, black, 0, 2.85, -1.8, 0.27, 1.62, 0.27);
-    this.part(this.train, this.round, black, 0, 3.65, -1.8, 0.37, 0.18, 0.37);
-    this.part(this.train, this.cube, red, 0, 1.82, 1.83, 2.09, 1.86, 1.88);
-    this.part(this.train, this.cube, black, 0, 2.88, 1.8, 2.4, 0.19, 2.16);
-    this.part(this.train, this.cube, red, 0, 1.92, -8.25, 2.38, 2.56, 8.35);
-    this.part(this.train, this.cube, black, 0, 3.29, -8.25, 2.68, 0.23, 8.72);
-    for (const side of [-1, 1]) {
-      this.part(this.train, this.cube, 0x718084, side * 1.05, 2.13, 1.8, 0.035, 0.81, 0.94);
-      for (let j = 0; j < 6; j++)
-        this.part(
-          this.train,
-          this.cube,
-          0x889797,
-          side * 1.2,
-          2.2,
-          -5.1 - j * 1.24,
-          0.045,
-          1.02,
-          0.95,
-        );
-      for (const z of [-11.35, -5.4, -1.83, 0.43, 2.13]) {
-        const wheel = this.part(
-          this.train,
-          this.round,
-          black,
-          side * 0.93,
-          0.49,
-          z,
-          0.43,
-          0.19,
-          0.43,
-        );
-        wheel.rotation.z = Math.PI / 2;
-      }
-      this.part(this.train, this.cube, trim, side * 1.19, 1.36, -8.25, 0.045, 0.09, 8.3);
+    this.wheels.position.set(0, 0.46, 4.24);
+    this.rearWheels.position.set(0, 0.46, 5.82);
+    this.train.add(
+      this.rigid(cogEngine()),
+      this.rigid(uphillCoach()),
+      this.wheels,
+      this.rearWheels,
+    );
+    for (let i = 0; i < 12; i++) {
+      const puff = new Mesh(this.quad, i % 2 ? this.steam : this.smoke);
+      puff.rotation.y = 0.87;
+      this.train.add(puff);
+      this.puffs.push(puff);
     }
-    for (let i = 0; i < 6; i++) {
-      const m = new Mesh(this.quad, this.steam);
-      m.rotation.y = Math.PI * 0.32;
-      this.train.add(m);
-      this.puffs.push(m);
-    }
-    const f = course.place(12346, 5.9, this.p);
-    this.fans.position.set(f.x, f.y + 0.77, f.z);
-    this.fans.rotation.y = f.heading;
-    this.root.add(this.fans);
-    for (let i = 0; i < 11; i++) {
-      const z = (i - 5) * 1.48,
-        x = 0.32 * Math.sin(i * 2.4),
-        base = -z * 0.17,
-        skin = [0xbd8e70, 0x8a614b, 0xd4a685][i % 3]!;
-      const shirt = [0xb64d43, 0x487591, 0xe2b059, 0x677d56][i % 4]!;
-      this.part(this.fans, this.ball, shirt, x, base + 1.13, z, 0.23, 0.39, 0.163);
-      this.part(this.fans, this.ball, skin, x, base + 1.65, z, 0.15, 0.18, 0.15);
-      for (const side of [-1, 1])
-        this.part(this.fans, this.cube, black, x + 0.1 * side, base + 0.47, z, 0.14, 0.86, 0.17);
-      if (i === 5) {
-        this.bell.position.set(x + 0.18, base + 1.4, z);
-        this.part(this.bell, this.cube, skin, 0.13, 0.03, 0, 0.31, 0.14, 0.16);
-        this.part(this.bell, this.round, trim, 0.31, 0.04, 0, 0.13, 0.22, 0.12);
-        this.fans.add(this.bell);
-      }
-    }
-    const cl = course.place(10365, 0, this.p);
-    this.cloudGroup.position.set(cl.x, cl.y + 1.35, cl.z);
-    this.cloudGroup.rotation.y = cl.heading;
-    this.root.add(this.cloudGroup);
-    for (let i = 0; i < 5; i++) {
+
+    this.place(this.gust, 10336, 6.7, 5.65, 0.17);
+    this.gust.add(this.propeller);
+    this.propeller.position.z = 0.67;
+    this.place(this.cloudGroup, 10364, 0, 1.03);
+    for (let i = 0; i < 7; i++) {
       const m = new Mesh(this.quad, this.mist);
-      m.scale.set(34 + i * 3, 5 + i * 0.7, 1);
-      m.position.z = -5 * i;
-      m.position.y = 1.8 + i * 0.22;
+      m.scale.set(74 + i * 3, 9 + i * 0.68, 1);
+      m.position.z = -7 * i;
+      m.position.y = 4.46 + i * 0.93;
+      m.rotation.y = -0.16;
       this.cloudGroup.add(m);
       this.vapour.push(m);
     }
+    this.place(this.finish, 12324, 4.83, 1.8);
+    this.finish.add(this.bell);
   }
+
   update(metres: number, time: number) {
-    this.alignment.visible = Math.abs(metres - 8540) < 230;
-    this.shown.trainTravel = null;
+    const s = this.shown;
+    this.pennants.visible = metres < 280;
+    this.pennants.rotation.z = 0.28 + 0.36 * Math.sin(time * 3.81);
+    s.pennantLift = this.pennants.visible ? this.pennants.rotation.z : null;
+    this.spring.visible = Math.abs(metres - 3636) < 260;
+    this.water.position.y = 1.61 - 0.62 * ((time * 1.88) % 1) ** 2;
+    s.dropHeight = this.spring.visible ? this.water.position.y : null;
+    this.updraught.visible = Math.abs(metres - 6380) < 280;
+    const phase = 0.39 * time + 0.94;
+    this.bird.position.set(
+      3.4 * Math.cos(phase),
+      1.14 * Math.sin(phase * 1.48),
+      -4.5 * Math.sin(phase),
+    );
+    this.bird.rotation.set(
+      0.04 * Math.cos(phase),
+      phase,
+      0.54 + 0.23 * Math.sin(time * 0.61),
+      'YXZ',
+    );
+    s.ravenBank = this.updraught.visible ? this.bird.rotation.z : null;
+
+    this.alignment.visible = Math.abs(metres - 8504) < 360;
+    this.train.position.z = 22 * Math.sin(time * 0.097);
+    this.wheels.rotation.x = this.rearWheels.rotation.x = this.train.position.z / 0.46;
+    s.trainTravel = this.alignment.visible ? this.train.position.z : null;
+    s.tenderTurn = this.alignment.visible ? this.wheels.rotation.x : null;
     if (this.alignment.visible) {
-      this.train.position.z = 17 - 33 * Math.sin(time * 0.052);
-      this.shown.trainTravel = this.train.position.z;
-      for (const [i, m] of this.puffs.entries()) {
-        const t = (time * 0.43 + i / 6) % 1;
-        m.position.set(-2.3 * t, 3.8 + 2.9 * t, -1.8 + 3.6 * t);
-        m.scale.set(1.3 + 3.4 * t, 1.4 + 2.3 * t, 1);
+      for (let i = 0; i < this.puffs.length; i++) {
+        const puff = this.puffs[i]!;
+        const white = i % 2;
+        const f = (time * (white ? 0.77 : 0.35) + i / 12) % 1;
+        const spread = white ? 1.76 : 4.95;
+        puff.position.set(
+          -f * spread * 0.57,
+          (white ? 3.57 : 4.6) + spread * f,
+          (white ? -0.6 : -2.87) + spread * 1.31 * f,
+        );
+        const size = (white ? 0.85 : 1.39) + spread * f;
+        puff.scale.set(1.22 * size, size, 1);
       }
     }
-    this.cloudGroup.visible = Math.abs(metres - 10365) < 250;
-    this.shown.cloudTravel = null;
+
+    this.gust.visible = Math.abs(metres - 10340) < 290;
+    this.propeller.rotation.z = time * 4.88;
+    s.propellerTurn = this.gust.visible ? this.propeller.rotation.z : null;
+    this.cloudGroup.visible = Math.abs(metres - 10364) < 430;
     if (this.cloudGroup.visible) {
-      for (const [i, m] of this.vapour.entries())
-        m.position.x = Math.sin(time * 0.23 + i * 1.37) * 10;
-      this.shown.cloudTravel = this.vapour[0]!.position.x;
+      for (let i = 0; i < this.vapour.length; i++)
+        this.vapour[i]!.position.x = 17 * Math.sin(time * 0.129 + i * 1.55) - 5;
     }
-    this.fans.visible = Math.abs(metres - 12346) < 190;
-    this.shown.bellSwing = null;
-    if (this.fans.visible) {
-      this.bell.rotation.z = 0.42 * Math.sin(time * 6.1);
-      this.shown.bellSwing = this.bell.rotation.z;
+    s.cloudTravel = this.cloudGroup.visible ? this.vapour[0]!.position.x : null;
+    this.finish.visible = Math.abs(metres - 12324) < 280;
+    this.bell.rotation.z = 0.55 * Math.sin(time * 6.1);
+    s.bellSwing = this.finish.visible ? this.bell.rotation.z : null;
+  }
+
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    const p = this.course.place(metres, this.lane, this.p);
+    const grade = Math.tan(p.pitch),
+      x = Math.sin(p.heading),
+      z = Math.cos(p.heading);
+    camera.set(p.x + 5.42 * x, p.y + 1.91 - 5.42 * grade, p.z + 5.42 * z);
+    ahead.x = p.x - 14 * x;
+    ahead.z = p.z - 14 * z;
+    ahead.y = p.y + 14 * grade + 1.45;
+    if (reducedMotion) return;
+    // Advance the aim along the bend. A fixed target crosses behind the eye.
+    for (const [at, lane, rise, lift] of stops) {
+      const gap = Math.abs(at - metres);
+      if (gap >= 124) continue;
+      const t = Math.min(1, (124 - gap) / 109);
+      const q = this.course.place(metres + 36, lane, this.t);
+      const distance = 5.04 + 0.44 * rise + lift;
+      roadView(
+        camera,
+        ahead,
+        p,
+        q.x,
+        q.z,
+        t * t * (3 - 2 * t),
+        lift - distance * grade,
+        rise + 14 * grade,
+        distance,
+      );
+      break;
     }
   }
-  sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const stop = stops.find((s) => Math.abs(metres - s[0]) < 90);
-    if (!stop) return;
-    const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 90) * 1.65);
-    const p = this.course.place(metres, 0, this.p),
-      t = this.course.place(stop[1], stop[2], this.t);
-    landmarkView(camera, ahead, p, t, blend, stop[3], 0.36);
-  }
+
   report() {
     return this.shown;
   }
+
   dispose() {
     this.root.clear();
-    for (const g of [this.train, this.alignment, this.cloudGroup, this.fans, this.bell]) g.clear();
+    for (const item of this.kit) item.dispose();
+    this.kit.clear();
     for (const item of [
-      this.cube,
-      this.round,
-      this.ball,
       this.quad,
       this.haze,
       this.mist,
       this.steam,
-      ...this.paints.values(),
+      this.smoke,
+      this.paint,
       ...Object.values(this.materials),
       ...this.images,
     ])
       item.dispose();
-    this.paints.clear();
   }
 }
