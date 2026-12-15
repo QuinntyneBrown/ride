@@ -1726,7 +1726,14 @@ Rider feedback in #917 asks that the existing golden-afternoon look and feel be 
 | Rue Foyatier, 6.02 km | Real 03, 10–11, 15. Games 02 and 05. | Stone steps and twin iron rails climb beside the steep street. WATTZUP and VAS-Y follow the pavés, with a Wallace fountain and a green Métro entrance at street level. |
 | Sacré-Cœur, 7.91 km | Real 01, 06 and 15. Games 01–02 and 04. | The tall central dome and smaller white domes of Sacré-Cœur rise beyond the rooftops. The nearest stone courses and cornices stay warm in the low sun. |
 
-Keep the basilica fixed on the hill with layered drums, domes and lanterns. Model the steps and iron rails against the road grade, and batch granite gutters, vine rows and garden walls in visible sections. Share café furniture and painter geometry. Advance the painters’ brushes, terrace movement and Wallace fountain on the bounded ride clock. Release loaded materials and actor geometry on exit. Compare the lower lanes and the painters’ square to Caribana’s submitted frames. Photo and game credits are in docs/worlds/montmartre/SOURCES.md.
+Give the uphill approaches as much attention as the six views. Let shutters, chimney pots, zinc roofs, stone gutters and dark garden walls break up the repeated lengths of street. Leave clear space for riders, especially when the camera turns. Fade each turn out on the approach and follow the road throughout with reduced motion. Keep the golden afternoon with cooler shadows in the narrow lanes.
+
+- **Le Consulat and rue de l’Abreuvoir.** Face both façades towards approaching riders. On the café wedge, pull the awning forward over the terrace. The waiter steps with the tray level. At the lower pink corner, fit green shutters and window boxes above the seated accordion player. His left hand opens and closes the bellows.
+- **The Clos and Place du Tertre.** Show vine rows climbing the bank behind a picker lifting a yellow pail. A curving line of green and yellow pickets marks the opposite cabaret. Bring the easels forward under separate parasols. Put an open paintbox and portraits within reach, with the artist’s brush facing the canvas.
+- **Rue Foyatier.** Beside the stair flights, independent cars ride twin tracks on the same slope, with level floors and a short hold at each end. Put the fountain’s stream beneath a green domed cap. The glazed Abbesses entrance here and the fountain are deliberate neighbours in this compressed ride.
+- **Sacré-Cœur.** Step back the portico, paired domes, main drum and tower in depth. Let the view open onto the terrace past a waving tricolour. The glimpse at the café recalls this hilltop across the cut between neighbourhoods.
+
+Batch fixed forms, update only nearby moving parts on ride time and release geometry, textures and materials on exit. Compare the lower lanes and painters’ square to Caribana’s submitted frames. [Photographs, drawings and field details](../../../worlds/montmartre/SOURCES.md#rider-view-study) guide the scenery.
 
 ## Montreal Jazz Fest (#2168)
 
