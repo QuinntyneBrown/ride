@@ -1961,14 +1961,16 @@ Fit the Florida Keys crossing to the original Time to Spin Out stages. Keep both
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Marathon approach, 0.08 km | Real 01, 02 and 15. Games 02–03. | A green US 1 sign and mile marker stand beside white edge stripes. Mangroves and wind-bent palms part around the entrance to the bridge. |
-| Old railway viaduct, 1.51 km | Real 03, 08, 10 and 11. Games 01 and 04. | Repeated masonry arches carry the historic bridge alongside the modern concrete deck. Their openings frame strips of shallow blue-green water. |
-| Pigeon Key, 2.87 km | Real 05–07, 09 and 13. Games 02–04. | Yellow-and-white cottages, palm crowns, the old access ramp and a small timber dock distinguish Pigeon Key from the distant mangrove islands. |
-| Navigation channel, 4.42 km | Real 01–06 and 08. Games 01 and 04. | The only sustained climb lifts the rider above the flats. A fishing boat crosses the deep-water channel below the crest. |
-| Missing railway span, 6.31 km | Real 04, 08, 10–12 and 14. Games 01, 04 and 05. | Open water separates the ends of the abandoned span. Pelicans and gulls skim the chop beside the surviving piers. |
-| Lower Keys landfall, 8.02 km | Real 02, 05, 09, 13–15. Games 02, 03 and 05. | A low key and leaning palms rise ahead of the rails. Sunlit cumulus, dark seagrass patches and white wind chop extend to the horizon. |
+| Marathon, 0.08 km | Real 01, 02 and 15. Games 02–03. | A leaning palm frames the green bridge sign where the striped shoulder and silver rails meet the pale concrete parapet. |
+| Old Seven Mile Bridge, 1.51 km | Real 03, 08, 10 and 11. Games 01 and 04. | The blue and yellow Pigeon Key Express carries two open carriages above blue steel girders and tapered piers on the rider’s right. |
+| Pigeon Key, 2.87 km | Real 05–07, 09 and 13. Games 02–04. | A steep timber ramp reaches the white porches and yellow cottages. A flag flutters above the saltwater pool. |
+| Moser Channel, 4.42 km | Real 01–06 and 08. Games 01 and 04. | From the crest, a white wake leads to a fishing launch passing through a break in the old railway. |
+| Fred the Tree, 6.31 km | Real 04, 08, 10–12 and 14. Games 01, 04 and 05. | A pelican skims the water below a windblown pine and a smaller companion on the old concrete arches. |
+| Little Duck Key, 8.02 km | Real 02, 05, 09, 13–15. Games 02, 03 and 05. | The palms and thatched picnic shelters at Veterans Memorial Beach mark the return to land. A sunshade ripples in the sea breeze. |
 
-Distinguish the old concrete arches from the modern girder deck, and leave the missing span physically open. Use the water depth bands, near rails, island porches and fixed cloud towers for parallax. Animate the fishing launch and birds on the ride clock. Compare opening and Pigeon Key tablet frame submissions with Caribana. Credits are in docs/worlds/overseas/SOURCES.md.
+See [the six camera studies and new photographs](../../../worlds/overseas/scenery/README.md). Give the steel spans and the later concrete arches different lengths. Leave water visible through three gaps in the old line. Place the fishing cart and moving rod on the narrower western pier at 7.16 km. Fit the island around the old piers. Keep the tram wheels on the trail, flags on their masts and the pines above adjacent arch supports.
+
+Use moving targets ahead of the bicycle to ease the camera through each turn. The rider and both tyres stay in front of the camera and clear of the tablet panels. Take animation time from the race clock and omit distant moving groups. Keep the map previews, pier geometry, colour maps and moving parts local for an offline finish. Compare opening and Pigeon Key tablet frame submissions with Caribana. The [original credits](../../../worlds/overseas/SOURCES.md) cover the first reference set.
 
 ## Torres del Paine (#2184)
 

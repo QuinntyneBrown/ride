@@ -1,9 +1,18 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
 import {
-  BoxGeometry,
+  pigeonKeyExpress,
+  fred,
+  launch,
+  pelicanBody,
+  pelicanWing,
+  rod,
+  shade,
+} from './overseas-landmarks';
+import {
   BufferGeometry,
+  CanvasTexture,
+  CylinderGeometry,
   DoubleSide,
-  Float32BufferAttribute,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -15,18 +24,107 @@ import {
   type Texture,
   type Vector3,
 } from 'three/webgpu';
-import { mix, positionWorld, sin, texture, uniform, uv, vertexColor } from 'three/tsl';
+import {
+  cameraPosition,
+  mix,
+  positionWorld,
+  sin,
+  smoothstep,
+  texture,
+  uniform,
+  uv,
+  vertexColor,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+const railway = 39;
+const deck = 6.24;
+// Station, radius of the eased turn, lateral target 42 m ahead, lift, pitch and following distance.
+// The last row looks across the road to the Atlantic. All other landmarks are on the Gulf side.
 const views = [
-  [80, 118, 1.6, 4],
-  [1510, 1556, -35.5, 5.9],
-  [2870, 2920, -26, 5.3],
-  [4420, 4495, 124, 3.7],
-  [6310, 6374, -35.5, 5.5],
-  [8020, 8060, 1.6, 4],
+  [80, 74, 5.9, 0.26, 1.29, 6.14],
+  [1510, 180, 30.8, 2.27, 1.12, 8.29],
+  [2870, 169, 23.9, 5.28, -1.02, 10.48],
+  [4420, 151, 49.1, 6.71, -2.46, 11.88],
+  [6310, 146, 32.2, 2.95, 0.79, 9.45],
+  [7156, 105, 31.8, 2.62, 1.19, 8.94],
+  [8020, 112, -15.3, 0.74, 1.17, 6.64],
 ] as const;
+
+function wayfinding(signs: Texture) {
+  // Keep the local route signs. Add the bridge name, speed plate, key and
+  // three differently numbered mile markers to the same draw.
+  const canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = 800;
+  const context = canvas.getContext('2d')!;
+  context.drawImage(signs.image as HTMLImageElement, 0, 0, 900, 400);
+  const green = '#00604e';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  const faces = [
+    ['SEVEN MILE', 'BRIDGE'],
+    ['SPEED', 'LIMIT', '55', 'MINIMUM 40'],
+    ['LITTLE', 'DUCK', 'KEY'],
+    ['MILE', '4', '6'],
+    ['MILE', '4', '3'],
+    ['MILE', '4', '2'],
+  ];
+  for (const [i, rows] of faces.entries()) {
+    const x = 300 * (i % 3),
+      y = i < 3 ? 400 : 600;
+    const fg = i === 1 ? '#162027' : '#fffef2';
+    context.fillStyle = i === 1 ? '#fffef2' : green;
+    context.fillRect(x, y, 300, 200);
+    context.lineWidth = i < 3 ? 5 : 8;
+    context.strokeStyle = fg;
+    context.beginPath();
+    context.roundRect(x + 9, y + 6, 282, 188, 13);
+    context.stroke();
+    context.fillStyle = fg;
+    for (const [j, label] of rows.entries()) {
+      const font = i > 2 ? (j === 0 ? 48 : 91) : i === 1 ? (j === 2 ? 58 : 34) : 51;
+      context.font = 'bold ' + font + 'px sans-serif';
+      context.fillText(label, x + 150, y + 16 + (168 * (j + 0.5)) / rows.length, 242);
+    }
+  }
+  return new CanvasTexture(canvas);
+}
+
+function featherCloud(edges: Texture) {
+  const canvas = document.createElement('canvas');
+  const img = edges.image as HTMLImageElement;
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const context = canvas.getContext('2d')!;
+  context.drawImage(img, 0, 0);
+  const fade = context.createLinearGradient(0, 0, img.width, 0);
+  fade.addColorStop(0, 'transparent');
+  fade.addColorStop(0.16, 'black');
+  fade.addColorStop(0.84, 'black');
+  fade.addColorStop(1, 'transparent');
+  context.globalCompositeOperation = 'destination-in';
+  context.fillStyle = fade;
+  context.fillRect(0, 0, img.width, img.height);
+  return new CanvasTexture(canvas);
+}
+
+function diverFlag() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 192;
+  canvas.height = 128;
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = '#e52229';
+  context.fillRect(0, 0, 192, 128);
+  context.strokeStyle = '#fffbec';
+  context.lineWidth = 22;
+  context.beginPath();
+  context.moveTo(0, 0);
+  context.lineTo(192, 128);
+  context.stroke();
+  return new CanvasTexture(canvas);
+}
 
 export class SevenMileChannel {
   readonly root = new Group();
@@ -36,22 +134,43 @@ export class SevenMileChannel {
     KeysMangroves: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.38 }),
     PigeonCottages: new MeshBasicMaterial({ side: DoubleSide }),
     KeysMarkers: new MeshBasicMaterial({ side: DoubleSide }),
-    StraitsCumulus: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.23, fog: false }),
+    StraitsCumulus: new MeshBasicMaterial({
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.64,
+      fog: false,
+    }),
   };
-  private readonly cube = new BoxGeometry();
-  private readonly shapes = new Set<BufferGeometry>([this.cube]);
-  private readonly paints = new Map<number, MeshBasicMaterial>();
-  private readonly boats: Group[] = [];
-  private readonly birds: { body: Group; left: Group; right: Group }[] = [];
+  private readonly shapes = new Set<BufferGeometry>();
+  private readonly colours = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  private readonly steel = new MeshBasicMaterial({ color: 0x9aaeb3 });
+  private readonly flag = new MeshBasicMaterial({ side: DoubleSide });
+  private readonly tram = this.moving(pigeonKeyExpress());
+  private readonly pine = this.moving(fred());
+  private readonly sapling = this.moving(this.pine.geometry);
+  private readonly rod = this.moving(rod());
+  private readonly shade = this.moving(shade());
+  private readonly cloth = new PlaneGeometry(3.24, 2.16, 16, 2);
+  private readonly island = new Group();
+  private readonly beach = new Group();
+  private readonly boats: Mesh[] = [];
+  private readonly birds: { body: Mesh; left: Mesh; right: Mesh }[] = [];
   private readonly palm = new Group();
   private readonly wave = uniform(0);
   private readonly p = point();
   private readonly q = point();
   private readonly readings = {
     palmSway: null as number | null,
+    tramTravel: null as number | null,
+    flagFold: null as number | null,
     boatTravel: null as number | null,
     pelicanWing: null as number | null,
+    fredSway: null as number | null,
+    rodTilt: null as number | null,
+    sunshadeFold: null as number | null,
   };
+
   static async load(course: Course) {
     const results = await Promise.allSettled(
       ['flats', 'mangroves', 'cottages', 'markers', 'clouds'].map((id) =>
@@ -66,207 +185,216 @@ export class SevenMileChannel {
     }
     return new SevenMileChannel(course, images);
   }
-  private paint(tint: number) {
-    let material = this.paints.get(tint);
-    if (!material) {
-      material = new MeshBasicMaterial({ color: tint, side: DoubleSide });
-      this.paints.set(tint, material);
-    }
-    return material;
+
+  private moving(shape: BufferGeometry, parent: Group | Mesh = this.root, paint = this.colours) {
+    this.shapes.add(shape);
+    const m = new Mesh(shape, paint);
+    parent.add(m);
+    return m;
   }
-  private box(
-    parent: Group,
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
+
+  private place(
+    item: Mesh | Group,
+    station: number,
+    lane: number,
+    height: number,
+    aboveRoad = false,
   ) {
-    const m = new Mesh(this.cube, this.paint(c));
-    m.scale.set(w, h, d);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
+    const p = this.course.place(station, lane, this.p);
+    item.position.set(p.x, height + (aboveRoad ? p.y : 0), p.z);
+    item.rotation.y = p.heading;
   }
-  private polygon(parent: Group, c: number, vertices: number[], indices: number[]) {
-    const geo = new BufferGeometry();
-    geo.setAttribute('position', new Float32BufferAttribute(vertices, 3));
-    geo.setIndex(indices);
-    this.shapes.add(geo);
-    const m = new Mesh(geo, this.paint(c));
-    parent.add(m);
-    return m;
-  }
+
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
   ) {
+    const [water, trees, cottages, signs, clouds] = textures;
+    const boards = wayfinding(signs!),
+      banner = diverFlag(),
+      bank = featherCloud(clouds!);
+    textures.push(boards, banner, bank);
     for (const t of textures) {
-      t.flipY = false;
+      t.flipY = t === banner;
       t.colorSpace = SRGBColorSpace;
     }
-    const [water, trees, cottages, signs, clouds] = textures;
     this.materials.KeysMangroves.map = trees!;
     this.materials.PigeonCottages.map = cottages!;
-    this.materials.KeysMarkers.map = signs!;
-    this.materials.StraitsCumulus.map = clouds!;
+    this.materials.KeysMarkers.map = boards;
+    this.materials.StraitsCumulus.map = bank;
     water!.wrapS = water!.wrapT = MirroredRepeatWrapping;
-    const chop = sin(
-      positionWorld.z.mul(0.9).add(positionWorld.x.mul(0.12)).add(this.wave.mul(1.6)),
+    // At shallow grazing angles the same short waves would alias all the
+    // way to the horizon. Leave only the long sandbars beyond the girders.
+    const near = smoothstep(28, 131, positionWorld.distance(cameraPosition)).oneMinus();
+    const swell = sin(
+      positionWorld.x.mul(0.29).sub(positionWorld.z.mul(0.19)).add(this.wave.mul(0.69)),
     );
+    const chop = sin(
+      positionWorld.z
+        .mul(0.85)
+        .add(positionWorld.x.mul(0.39))
+        .add(this.wave.mul(1.46))
+        .add(swell.mul(3.1)),
+    );
+    const wind = sin(
+      positionWorld.x
+        .mul(3.7)
+        .sub(positionWorld.z.mul(0.94))
+        .sub(this.wave.mul(1.73))
+        .add(chop.mul(4.72)),
+    );
+    const ripples = texture(
+      water!,
+      uv().add(swell.mul(0.011)).add(chop.mul(0.004)).add(wind.mul(0.0023)),
+    ).rgb;
     this.materials.KeysFlats.colorNode = mix(
       vertexColor().rgb,
-      texture(water!, uv().add(chop.mul(0.002))).rgb,
-      0.41,
-    ).add(chop.mul(0.011));
+      ripples,
+      near.mul(0.25).add(0.12),
+    ).add(wind.mul(0.018).add(chop.mul(0.008)).mul(near));
     this.materials.KeysPavement.colorNode = vertexColor().rgb.mul(
       sin(positionWorld.z.mul(52).add(positionWorld.x.mul(79)))
-        .mul(0.035)
-        .add(0.97),
+        .mul(0.038)
+        .add(0.976),
     );
-    const crown = new PlaneGeometry(7.2, 10.1);
-    this.shapes.add(crown);
-    crown.translate(0, 5.05, 0);
+    const crown = new PlaneGeometry(11.9, 14.35);
+    crown.translate(3.48, 7.16, 0);
     const coord = crown.attributes['uv']!;
     for (let i = 0; i < coord.count; i++) {
       coord.setX(i, coord.getX(i) * 0.497);
       coord.setY(i, 1 - coord.getY(i));
     }
-    for (const angle of [0, 1.28]) {
-      const m = new Mesh(crown, this.materials.KeysMangroves);
-      m.rotation.y = angle;
-      this.palm.add(m);
-    }
-    const rooted = course.place(115, 9.6, this.p);
-    this.palm.position.set(rooted.x, rooted.y - 0.3, rooted.z);
-    this.root.add(this.palm);
-    for (let j = 0; j < 2; j++) {
-      const boat = new Group();
-      const hull = j ? 0x627e89 : 0x608683;
-      this.polygon(
-        boat,
-        hull,
-        [
-          -1.48, 0.8, 3.2, 1.48, 0.8, 3.2, 1.43, 0.9, -1.9, 0, 1.23, -4.4, -1.43, 0.9, -1.9, -0.89,
-          0.06, 2.7, 0.89, 0.06, 2.7, 0, 0.04, -3.5,
-        ],
-        [0, 1, 6, 0, 6, 5, 1, 2, 7, 1, 7, 6, 2, 3, 7, 3, 4, 7, 4, 0, 5, 4, 5, 7],
-      );
-      this.polygon(
-        boat,
-        0xe1dfcf,
-        [-1.48, 0.82, 3.2, 1.48, 0.82, 3.2, 1.43, 0.92, -1.9, 0, 1.24, -4.4, -1.43, 0.92, -1.9],
-        [0, 1, 2, 0, 2, 4, 2, 3, 4],
-      );
-      this.box(boat, 0xe6e0c7, 0, 1.12, -0.3, 1.75, 0.85, 1.9);
-      this.box(boat, 0x536d72, 0, 1.88, -0.5, 1.6, 0.74, 1.35);
-      this.box(boat, 0xf6edd4, 0, 2.32, -0.5, 2.5, 0.12, 2.36);
-      this.box(boat, 0x454c4b, 0, 0.76, 3.48, 0.58, 1.15, 0.49);
-      for (const s of [-1, 1]) {
-        this.box(boat, 0xa4a599, s * 0.94, 2.22, 1.94, 0.043, 3.4, 0.045).rotation.x = 0.34;
-        this.polygon(
-          boat,
-          0xc6e1d6,
-          [s * 0.99, 0.1, 3.2, s * 3.72, 0.08, 13, s * 2.91, 0.08, 11.8],
-          [0, 1, 2],
-        );
-      }
-      boat.scale.setScalar(j ? 1.5 : 2.1);
+    this.moving(crown, this.palm, this.materials.KeysMangroves).rotation.y = Math.PI - 0.36;
+    this.place(this.palm, 112, 11.13, -0.63, true);
+    this.root.add(this.palm, this.beach, this.island);
+
+    this.flag.map = banner;
+    this.moving(new CylinderGeometry(0.061, 0.08, 9.38, 8), this.island, this.steel).position.y =
+      4.69;
+    this.cloth.translate(1.62, 8.06, 0);
+    this.moving(this.cloth, this.island, this.flag).rotation.y = 0.76;
+    this.place(this.island, 2927, 20.77, 1.21);
+
+    // Both pines grow from the former road above adjacent piers. The
+    // fishing deck is narrower and starts beyond the last missing arch.
+    this.place(this.pine, 5802 + 41 * 13.1, railway, deck);
+    this.place(this.sapling, 5802 + 42 * 13.1, railway, deck);
+    this.sapling.scale.setScalar(0.46);
+    this.sapling.rotation.y -= 0.82;
+    this.place(this.rod, 7195, railway - 1.79, 7.62);
+    this.rod.rotation.y += Math.PI;
+    this.moving(new CylinderGeometry(0.047, 0.061, 3.14, 8), this.beach, this.steel).position.y =
+      1.57;
+    this.shade.position.y = 2.38;
+    this.beach.add(this.shade);
+    this.place(this.beach, 8037, -16.31, -0.21, true);
+
+    const hull = launch();
+    for (const scale of [1.68, 1.23]) {
+      const boat = this.moving(hull);
+      boat.scale.setScalar(scale);
       this.boats.push(boat);
-      this.root.add(boat);
     }
-    for (let j = 0; j < 4; j++) {
-      const body = new Group(),
-        left = new Group(),
-        right = new Group(),
-        dark = j === 0 ? 0x584f43 : 0x9b9b92;
-      this.box(body, j ? 0xe1e0d1 : 0x8a7b68, 0, 0, 0, 0.19, 0.18, j ? 0.64 : 1.02);
-      this.box(body, 0xd3b47d, 0, 0.03, -0.56, 0.083, 0.067, j ? 0.19 : 0.54);
-      for (const [side, wing] of [
-        [-1, left],
-        [1, right],
-      ] as const) {
-        this.polygon(
-          wing,
-          dark,
-          [
-            0,
-            0,
-            -0.18,
-            side * 0.64,
-            0.12,
-            -0.25,
-            side * 1.26,
-            0.055,
-            0.1,
-            side * 0.74,
-            0.07,
-            0.12,
-            0,
-            0,
-            0.2,
-          ],
-          [0, 1, 4, 1, 3, 4, 1, 2, 3],
-        );
-        body.add(wing);
-      }
+    const bird = pelicanBody(),
+      wing = pelicanWing();
+    for (let i = 0; i < 6; i++) {
+      const body = this.moving(bird);
+      const left = this.moving(wing, body),
+        right = this.moving(wing, body);
+      left.scale.x = -1;
+      body.scale.setScalar(i % 3 === 0 ? 1.63 : 1.12);
       this.birds.push({ body, left, right });
-      this.root.add(body);
     }
   }
+
   update(metres: number, time: number) {
     this.wave.value = time;
     this.palm.visible = metres < 310;
-    this.palm.rotation.z = 0.045 + 0.028 * Math.sin(time * 1.35);
+    this.palm.rotation.z = 0.055 + 0.035 * Math.sin(time * 1.35);
     this.readings.palmSway = this.palm.visible ? this.palm.rotation.z : null;
+
+    // One visible service at a time. Switch to the following service only
+    // while both are well outside the camera's range.
+    const first = 1625 - 2.7 * time;
+    const station = first + 1152 * Math.round((metres - first) / 1152);
+    this.tram.visible = station > 445 && station < 2980 && Math.abs(metres - station) < 380;
+    if (this.tram.visible) this.place(this.tram, station, railway - 0.51, deck + 0.015);
+    this.readings.tramTravel = this.tram.visible ? this.tram.position.x : null;
+
+    this.island.visible = Math.abs(metres - 2927) < 383;
+    if (this.island.visible) {
+      const position = this.cloth.attributes['position']!,
+        coord = this.cloth.attributes['uv']!;
+      for (let i = 0; i < position.count; i++) {
+        const x = coord.getX(i);
+        position.setZ(
+          i,
+          x *
+            (0.38 * Math.sin(x * 7 - time * 3.72) +
+              0.14 * Math.sin(x * 10 + coord.getY(i) * 2 - time * 5.13)),
+        );
+      }
+      position.needsUpdate = true;
+      this.readings.flagFold = position.getZ(16);
+    } else this.readings.flagFold = null;
+
     this.readings.boatTravel = null;
     for (const [i, boat] of this.boats.entries()) {
-      boat.visible = Math.abs(metres - 4440) < 390;
+      boat.visible = Math.abs(metres - 4482) < 516;
       if (!boat.visible) continue;
-      const phase = time * 0.049 + i * 2.7,
-        along = 4495 + 22 * Math.sin(phase),
-        lane = 124 + 15 * Math.cos(phase) + i * 34;
+      // The old draw opening and the timber fenders leave a clear run on both tracks.
+      const phase = (time - 30) * 0.038 + i * 2.42;
+      const along = 4482 - 16 * Math.cos(phase);
+      const lane = 62 + 117 * Math.sin(phase);
       const p = this.course.place(along, lane, this.p);
-      boat.position.set(p.x, 0.18 + 0.12 * Math.sin(time * 1.3 + i), p.z);
+      boat.position.set(p.x, 0.11 + 0.036 * Math.sin(time * 1.3 + i), p.z);
       boat.rotation.set(
         0,
-        p.heading + Math.atan2(-15 * Math.sin(phase), 22 * Math.cos(phase)),
-        0.043 * Math.sin(time + i),
+        p.heading - Math.atan2(117 * Math.cos(phase), 16 * Math.sin(phase)),
+        0.012 * Math.sin(time + i),
+        'YXZ',
       );
-      if (i === 0) this.readings.boatTravel = boat.position.x;
+      if (i === 0) this.readings.boatTravel = boat.position.z;
     }
     this.readings.pelicanWing = null;
     for (const [i, b] of this.birds.entries()) {
-      const base = i < 2 ? 6350 : 4470;
-      b.body.visible = Math.abs(metres - base) < 300;
+      const base = i < 3 ? 6337 : 4451;
+      b.body.visible = Math.abs(metres - base) < 286;
       if (!b.body.visible) continue;
-      const phase = time * 0.18 + i * 1.1,
-        p = this.course.place(
-          base + 22 * Math.sin(phase),
-          (i < 2 ? -28 : 29) + 11 * Math.cos(phase),
-          this.p,
-        );
-      b.body.position.set(p.x, 2.8 + i * 0.54 + 0.55 * Math.sin(phase), p.z);
-      b.body.rotation.y = p.heading - phase;
-      b.left.rotation.z = -0.2 + 0.28 * Math.sin(time * (i ? 4.1 : 2.6) + i);
+      const phase = time * 0.18 + i * 0.66 + 0.22;
+      const p = this.course.place(base + 16 * Math.sin(phase), 22 + 8 * Math.cos(phase), this.p);
+      b.body.position.set(p.x, 7.86 + i * 0.39 + 1.09 * Math.sin(phase), p.z);
+      b.body.rotation.y = p.heading + Math.atan2(8 * Math.sin(phase), 16 * Math.cos(phase));
+      b.left.rotation.z = -0.07 + 0.35 * Math.sin(time * 3.41 + i);
       b.right.rotation.z = -b.left.rotation.z;
       if (i === 0) this.readings.pelicanWing = b.left.rotation.z;
     }
+
+    this.pine.visible = this.sapling.visible = Math.abs(metres - 6340) < 685;
+    this.pine.rotation.x = 0.056 * Math.sin(time * 1.17) + 0.013 * Math.cos(2.48 * time);
+    this.sapling.rotation.x = 0.074 * Math.sin(time * 1.14 - 0.34);
+    this.readings.fredSway = this.pine.visible ? this.pine.rotation.x : null;
+
+    this.rod.visible = Math.abs(metres - 7195) < 288;
+    this.rod.rotation.z = -0.13 + 0.15 * Math.sin(time * 1.71);
+    this.readings.rodTilt = this.rod.visible ? this.rod.rotation.z : null;
+    this.beach.visible = Math.abs(metres - 8037) < 284;
+    this.shade.rotation.x = 0.045 * Math.sin(time * 1.9);
+    this.readings.sunshadeFold = this.beach.visible ? this.shade.rotation.x : null;
   }
+
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const s = views.find((s) => Math.abs(metres - s[0]) < 92);
-    if (!s) return;
-    const f = Math.min(1, (1 - Math.abs(metres - s[0]) / 92) * 1.45);
-    const rider = this.course.place(metres, 2.65, this.p),
-      t = this.course.place(s[1], s[2], this.q);
-    const dx = t.x - rider.x,
-      dz = t.z - rider.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    const height = s[0] === 80 || s[0] === 8020 ? t.y + s[3] : s[3];
-    const pitch = 2.38 + (19.2 * (height - rider.y - 2.38)) / (len + 5.2);
-    landmarkView(camera, ahead, rider, t, f, pitch, 0.58, false);
+    // A fixed target used to whip the camera round as the rider passed it.
+    // Keep the bearing ahead of the bicycle during the entire turn.
+    for (const [centre, radius, lane, lift, pitch, back] of views) {
+      const gap = Math.abs(metres - centre);
+      if (gap >= radius) continue;
+      const f = 1 - gap / radius;
+      const rider = this.course.place(metres, 2.65, this.p);
+      const target = this.course.place(metres + 42, lane, this.q);
+      roadView(camera, ahead, rider, target.x, target.z, f * f * (3 - 2 * f), lift, pitch, back);
+      return;
+    }
   }
   report() {
     return this.readings;
@@ -275,7 +403,9 @@ export class SevenMileChannel {
     this.root.clear();
     for (const item of [
       ...this.shapes,
-      ...this.paints.values(),
+      this.colours,
+      this.flag,
+      this.steel,
       ...Object.values(this.materials),
       ...this.textures,
     ])
