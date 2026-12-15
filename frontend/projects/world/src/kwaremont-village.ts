@@ -1,3 +1,4 @@
+import { holdsSign, KwaremontSupporters } from './kwaremont-supporters';
 import { roadView } from './road-view';
 import { mix, positionWorld, texture, uv, vertexColor } from 'three/tsl';
 import {
@@ -23,7 +24,7 @@ const position = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 })
 const routeViews = [
   { station: 80, lane: -6.2, rise: 0.7 },
   { station: 12840, lane: 1.8, rise: 0.35 },
-  { station: 13560, lane: 7, rise: 1.24 },
+  { station: 13560, lane: 1.85, rise: 1.85 },
   { station: 14120, lane: -4.9, rise: 1.05 },
   { station: 14650, lane: 2.4, rise: 0.8 },
   { station: 15280, lane: -5.6, rise: 0.7 },
@@ -64,6 +65,7 @@ export class KwaremontVillage {
     KwaremontFronts: this.front,
     KwaremontBars: this.bar,
   };
+  private readonly supporters: KwaremontSupporters;
   private readonly banner = supporterBanner();
   private readonly fanInk = new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42 });
   private readonly crowd: InstancedMesh<PlaneGeometry, MeshBasicMaterial>[] = [];
@@ -75,6 +77,7 @@ export class KwaremontVillage {
     kwaremontLion: null as number | null,
     clubBanner: null as number | null,
     marqueeFan: null as number | null,
+    signLift: null as number | null,
   };
 
   static async load(course: Course) {
@@ -105,6 +108,8 @@ export class KwaremontVillage {
     private readonly course: Course,
     private readonly images: Texture[],
   ) {
+    this.supporters = new KwaremontSupporters(course);
+    this.root.add(this.supporters.root);
     const [stones, grass, trees, fans, lion, front, bar] = images as [
       Texture,
       Texture,
@@ -127,10 +132,10 @@ export class KwaremontVillage {
     const grit = texture(stones, positionWorld.xz.mul(0.084)).r;
     const polished = vertexColor().g;
     this.setts.colorNode = stone.mul(polished.mul(1.22).add(0.52)).mul(grit.add(0.92));
-    this.setts.roughnessNode = stone.r.mul(-0.55).add(grit.mul(0.56)).add(0.36).clamp(0.23, 0.74);
-    this.gutters.colorNode = vertexColor().rgb.mul(
-      texture(stones, positionWorld.xz.mul(3.3)).r.mul(1.16).add(0.88),
-    );
+    this.setts.roughnessNode = stone.r.mul(-0.44).add(grit.mul(0.61)).add(0.57).clamp(0.46, 0.8);
+    this.gutters.colorNode = vertexColor()
+      .rgb.mul(grit.mul(0.39).add(0.88))
+      .mul(texture(stones, positionWorld.xz.mul(3.3)).r.mul(1.16).add(0.88));
     this.fields.colorNode = mix(
       texture(grass, positionWorld.xz.mul(0.3)).rgb.mul(vertexColor().rgb.mul(1.6).add(0.28)),
       vertexColor().rgb,
@@ -169,18 +174,22 @@ export class KwaremontVillage {
 
   update(metres: number, time: number) {
     const first = Math.floor((metres - 18) / 2.6);
+    this.drawn.signLift = this.supporters.update(metres, time);
     this.drawn.marqueeFan = null;
-    for (let v = 0; v < this.crowd.length; v++) {
-      const mesh = this.crowd[v]!;
-      let count = 0;
-      for (let n = 0; n < 64; n++) {
-        const index = first + n;
-        const station = index * 2.6;
-        if (station < 13270 || station > 14860 || ((index % 4) + 4) % 4 !== v % 4) continue;
-        const side = v < 4 ? -1 : 1;
-        const depth = station >= 13880 && station < 14760 ? 3 : 2;
+    for (const mesh of this.crowd) mesh.count = 0;
+    for (let n = 0; n < 64; n++) {
+      const index = first + n;
+      const station = index * 2.6;
+      if (station < 13270 || station > 14860) continue;
+      const depth = station >= 13880 && station < 14760 ? 3 : 2;
+      for (let side = -1; side <= 1; side += 2) {
         for (let row = 0; row < depth; row++) {
+          // Draw from both rows of the atlas on each side of the climb.
+          // Tie each choice to the seat, so it survives camera movement.
+          const v = (3 * index + 2 * Math.floor(index / 6) + 2 * row + (side > 0 ? 5 : 0)) % 8;
+          const mesh = this.crowd[v]!;
           const seat = station + 0.72 * row + 0.3 * Math.sin(index * 1.24 + row);
+          if (row === 0 && holdsSign(seat, side)) continue;
           // Every third hall has only one floor. In the others a row of
           // supporters stands on the level balcony instead of the sloping verge.
           const hall = Math.round((seat - 13942) / 22);
@@ -198,17 +207,21 @@ export class KwaremontVillage {
             side * (0.09 + 0.061 * Math.sin(time * (1.8 + v * 0.14) + index * 0.82 + row * 1.4));
           const floor = upstairs ? this.course.place(centre, 0, this.origin).y + 4.35 : p.y - 0.26;
           this.pose.position.set(p.x, floor, p.z);
-          this.pose.rotation.set(0, p.heading + 0.37 * side + 0.23 * Math.sin(index), lean, 'YXZ');
+          this.pose.rotation.set(
+            0,
+            p.heading - 0.56 * side + 0.22 * Math.sin(index + row),
+            lean,
+            'YXZ',
+          );
           const h = 1.85 + 0.16 * Math.sin(index * 1.51 + row * 2.87);
           this.pose.scale.set(h, h, 1);
           this.pose.updateMatrix();
-          mesh.setMatrixAt(count++, this.pose.matrix);
+          mesh.setMatrixAt(mesh.count++, this.pose.matrix);
           if (this.drawn.marqueeFan === null) this.drawn.marqueeFan = lean;
         }
       }
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
     }
+    for (const mesh of this.crowd) mesh.instanceMatrix.needsUpdate = mesh.count > 0;
     for (let kind = 0; kind < this.flags.length; kind++) {
       const mesh = this.flags[kind]!;
       const pos = mesh.geometry.getAttribute('position'),
@@ -230,7 +243,7 @@ export class KwaremontVillage {
         const side = i % 2 ? 1 : -1;
         const p = this.course.place(station, side * 3.84, this.sample);
         this.pose.position.set(p.x, p.y + 2.85, p.z);
-        this.pose.rotation.set(0, p.heading + side * 0.7, 0.05 * side);
+        this.pose.rotation.set(0, p.heading - side * 0.46, 0.05 * side);
         this.pose.scale.set(1, 1, 1);
         this.pose.updateMatrix();
         mesh.setMatrixAt(count++, this.pose.matrix);
@@ -268,6 +281,7 @@ export class KwaremontVillage {
     return this.drawn;
   }
   dispose() {
+    this.supporters.dispose();
     for (const flag of this.flags) {
       flag.material.dispose();
       flag.geometry.dispose();

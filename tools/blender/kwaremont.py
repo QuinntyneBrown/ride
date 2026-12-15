@@ -77,7 +77,6 @@ def surface(r, st, length, col, theme):
             kerb = abs(a + b) > 5.42
             stone = rough and not kerb
             out = setts if stone else channels
-            tone = 0x787365 if kerb else 0x727677
             if stone:
                 tone = 0x988F82 if abs(a + b) > 4 else 0x837B71 if a + b else 0x68685F
                 # Eight to nine stones across a tile, eleven rows along it.
@@ -88,7 +87,41 @@ def surface(r, st, length, col, theme):
                 end = t + (r.s[i + 1]["d"] - d) / 1.88
                 out.uvs.extend(((u, t), (u, end), (v, end), (v, t)))
             out.quad(edge(i, a), edge(i + 1, a), edge(i + 1, b), edge(i, b))
-            out.colours.extend([lin(tone)] * 4)
+            if kerb:
+                # The channels catch flecks of clay and water at the verge.
+                # Blend along the road to avoid square ends at the mesh seam.
+                edge_tones = []
+                for station, lane in (
+                    (d, a),
+                    (r.s[i + 1]["d"], a),
+                    (r.s[i + 1]["d"], b),
+                    (d, b),
+                ):
+                    stain = math.sin(station * 0.81 + lane * 6.1) + 0.58 * math.sin(
+                        station * 2.03
+                    )
+                    outside = abs(lane) > 2.9
+                    tone = (
+                        (0x503F2C if outside else 0x615E53)
+                        if stain < -0.52
+                        else (0x64583F if outside else 0x837E72)
+                    )
+                    edge_tones.append(lin(tone))
+                out.colours.extend(edge_tones)
+            elif stone:
+                out.colours.extend([lin(tone)] * 4)
+            else:
+                # Silt and run-off darken the tarmac ahead of each channel.
+                for lane in (a, a, b, b):
+                    out.colours.append(
+                        lin(
+                            0x504F47
+                            if abs(lane) > 2.6
+                            else 0x636361
+                            if abs(lane) > 1
+                            else 0x6B6C69
+                        )
+                    )
     setts.build(col)
     channels.build(col)
 
@@ -104,7 +137,7 @@ def terrain(r, col, theme, bc):
         )
         down = 48 * smooth(14100, 15200, p["d"]) * smooth(38, 235, off)
         cut = smooth(12782, 12833, p["d"]) * (1 - smooth(13150, 13240, p["d"]))
-        berm = 2.65 if off < 0 else 0.79
+        berm = 2.65 if off < 0 else 0.65
         return (
             p["z"]
             - 0.26
@@ -124,8 +157,12 @@ def terrain(r, col, theme, bc):
         return height(p, off)
 
     last = None
-    for i in range(0, len(r.s), 4):
-        p = r.s[i]
+    for i, p in enumerate(r.s):
+        d = p["d"]
+        if i % 4 and not (
+            d < 244 or 12764 < d < 13280 or 13420 < d < 13780 or 15196 < d < 15518
+        ):
+            continue
         row = []
         for off in (
             -1180,
@@ -137,7 +174,9 @@ def terrain(r, col, theme, bc):
             -63,
             -35,
             -15,
+            -9,
             -7,
+            -5.5,
             -4,
             -3,
             -2,
@@ -145,7 +184,9 @@ def terrain(r, col, theme, bc):
             2,
             3,
             4,
+            5.5,
             7,
+            9,
             15,
             35,
             63,
@@ -163,6 +204,22 @@ def terrain(r, col, theme, bc):
             tone = (0x829348, 0xA8A45A, 0x75924B, 0x887257, 0x91A958, 0x57734C)[patch]
             if abs(off) < 6:
                 tone = 0x574438
+            if 4 <= abs(off) <= 7:
+                tone = (0x617634, 0x8A904A, 0x708A40, 0x8D9134)[(i + int(off)) % 4]
+            if 12776 < d < 13240 and -10 < off < -4:
+                tone = 0x604D3E if off > -7 else 0x53662A
+            if 13290 < d < 14890 and abs(off) < 8:
+                tone = 0x7D6751 if i % 4 else 0x71614C
+            if (
+                (90 <= d <= 121 and off >= 6 and off < 22)
+                or (13572 <= d <= 13649 and abs(off) > 5 and abs(off) < 17)
+                or (15302 <= d <= 15329 and -14 < off < -3)
+            ):
+                tone = 0x9C8971
+            if (90 < d < 99 and 4 < off < 10) or (
+                13564 < d < 13634 and abs(off) >= 8 and abs(off) <= 11
+            ):
+                tone = 0x483F34
             row.append(((x, y, height(p, off)), lin(tone)))
         if last:
             for a, b, c, e in zip(last, last[1:], row[1:], row):
@@ -197,7 +254,9 @@ class Plot:
     def rod(self, a, b, width, tint):
         beam(self.art, self.p(*a), self.p(*b), width, width, lin(tint))
 
-    def panel(self, corners, tint):
+    def panel(self, corners, tint, reverse=False):
+        if reverse:
+            corners = corners[::-1]
         self.art.face([self.p(*c) for c in corners], [lin(tint)] * len(corners))
 
     def sign(self, text, x, y, z, height, span, tint):
@@ -229,6 +288,7 @@ def wheel(site, x, y, r, depth, tint):
                 edge(j + 1, r, -depth),
             ],
             0x292728 if j % 2 else 0x36362E,
+            True,
         )
         for sign in (1, -1):
             for scale, inner, shade in (
@@ -244,6 +304,7 @@ def wheel(site, x, y, r, depth, tint):
                         edge(j, inner * r, sign * depth),
                     ],
                     shade,
+                    sign < 0,
                 )
             site.panel(
                 [
@@ -252,11 +313,14 @@ def wheel(site, x, y, r, depth, tint):
                     (x, y + sign * depth, r),
                 ],
                 0x313438,
+                sign < 0,
             )
 
 
 def tractor(k, art):
-    site = Plot(k, art, 94, 6.7, 0.39)
+    site = Plot(k, art, 94, 7.43, -0.89)
+    # Seat the wheels in the verge on the slight downhill run to the yard.
+    site.z -= 0.041
     green = 0x688D38
     rubber = 0x262D30
     for sign in (-1, 1):
@@ -350,7 +414,7 @@ def farm(k, art):
     # the tractor from the road and face the long wing towards the lane.
     farmhouse(Plot(k, art, 111, 24), 26, 7.2, 3.68, LIME, TILE)
     farmhouse(Plot(k, art, 128, 15, math.pi / 2), 18, 7, 3.6, BRICK, TILE)
-    gate = Plot(k, art, 109, 10.5)
+    gate = Plot(k, art, 114, 7.76)
     for sign in (-1, 1):
         gate.box(sign * 6.08, 0, -1, 7.3, 0.7, 2.75, BRICK)
         gate.box(sign * 6.08, 0, 1.75, 7.5, 0.94, 0.12, SLATE)
@@ -364,9 +428,15 @@ def farm(k, art):
                 for t, size in ((a, 2.41), (b, 2.41), (b, 2.89), (a, 2.89))
             ],
             LIME if i in (0, 6, 7, 13) else BRICK,
+            reverse=True,
         )
     gate.box(0, 0, 3.80, 6.85, 1.9, 0.16, BRICK)
     gate.art.roof(gate.p(0, 0, 3.96), 6.31, 1.48, 0.81, gate.yaw, lin(TILE))
+    # A lower course of darker brick runs underneath the gate caps.
+    for sign in (-1, 1):
+        gate.box(sign * 6.08, 0, 0.2, 7.38, 0.83, 0.21, 0x5D3F32)
+        for z in (0.15, 2.46, 3.41):
+            gate.box(sign * 2.85, 0, z, 1.02, 1.35, 0.14, LIME)
     tractor(k, art)
     for d, side in (
         (57, -42),
@@ -430,7 +500,7 @@ def arch(site, x, y, z, width, straight, tint, turn=False):
     """A round-headed opening on the west wall or on a wall parallel to the road."""
 
     def point(a, h):
-        return (x + a, y, z + h) if turn else (x, y + a, z + h)
+        return (x - math.copysign(1, y) * a, y, z + h) if turn else (x, y - a, z + h)
 
     r = width / 2
     centre = point(0, straight)
@@ -453,7 +523,7 @@ def arch(site, x, y, z, width, straight, tint, turn=False):
 
 def church(k, art):
     """White nave, low churchyard wall and the older stone belfry facing the climb."""
-    site = Plot(k, art, 13599, -15.7, -0.28)
+    site = Plot(k, art, 13617, -17.4, -0.87)
     wall = 0xBCB5A0
     quoins = 0xACA894
     limewash = 0xF0EAD6
@@ -464,12 +534,13 @@ def church(k, art):
     art.tube(site.p(21, 0, -1), 4.31, 4.31, 9.51, lin(wall), lin(limewash), 12)
     art.tube(site.p(21, 0, 8.5), 4.55, 0, 3.7, lin(SLATE), lin(0x677286), 12)
     for x in (5, 8.5, 12, 15.5, 19):
-        arch(site, x, 5.445, 3, 1.95, 3.86, wall, True)
-        arch(site, x, 5.47, 3.21, 1.62, 3.65, GLASS, True)
-        site.box(x, 5.5, 3.23, 0.12, 0.1, 4.37, LIME)
-        for z in (4.3, 5.7, 6.88):
-            site.box(x, 5.5, z, 1.66, 0.09, 0.09, LIME)
-        site.box(x + 1.55, 5.4, -0.24, 0.34, 0.6, 8.83, wall)
+        for side in (-1, 1):
+            arch(site, x, side * 5.445, 3, 1.95, 3.86, wall, True)
+            arch(site, x, side * 5.47, 3.21, 1.62, 3.65, GLASS, True)
+            site.box(x, side * 5.5, 3.23, 0.12, 0.1, 4.37, LIME)
+            for z in (4.3, 5.7, 6.88):
+                site.box(x, side * 5.5, z, 1.66, 0.09, 0.09, LIME)
+            site.box(x + 1.55, side * 5.4, -0.24, 0.34, 0.6, 8.83, wall)
     # The corners and paired louvres are readable even with the crowd in front.
     site.box(0, 0, -4, 7.2, 7.2, 20.13, wall)
     for x in (-3.47, 3.47):
@@ -500,7 +571,7 @@ def church(k, art):
     for j in range(24):
 
         def arc(angle, r, x):
-            return (x, math.cos(angle) * r, 8.56 + math.sin(angle) * r)
+            return (x, -math.cos(angle) * r, 8.56 + math.sin(angle) * r)
 
         a, b = j * math.pi / 12, (j + 1) * math.pi / 12
         site.panel(
@@ -535,13 +606,13 @@ def church(k, art):
         p, q = k.road.pos(d, -7.6), k.road.pos(d + 4, -7.6)
         for z, h, col in ((-0.24, 1.87, BRICK), (0.76, 0.18, SLATE)):
             beam(art, (*p[:2], p[2] + z), (*q[:2], q[2] + z), 0.46, h, lin(col))
-    for d in (13558, 13572, 13584, 13614, 13629):
+    for d in (13566, 13580, 13593, 13631, 13639):
         pollard(k, art, d, -8.8, 3.1)
 
 
 def cafe(k, art):
     # A three-bay brick façade and glazed fanlight face the square.
-    site = Plot(k, art, 13579, 11.45)
+    site = Plot(k, art, 13589, 11.45)
     site.box(0, 0, -2, 12.6, 8.95, 6.56, BRICK)
     site.box(0, 0, -2.01, 12.74, 9.02, 2.48, SLATE)
     art.roof(site.p(0, 0, 4.56), 12.58, 8.96, 3.18, site.yaw, lin(TILE))
@@ -612,7 +683,7 @@ def village(k, art, fronts):
         ]
     ):
         for side in (1, -1) if 13315 <= d <= 13712 else ((-1,) if i % 2 else (1,)):
-            if (side == -1 and 13524 <= d <= 13650) or (
+            if (side == -1 and 13562 <= d <= 13650) or (
                 side == 1 and 13553 <= d <= 13598
             ):
                 continue
@@ -651,9 +722,11 @@ def village(k, art, fronts):
             variant = (i + side) % 4
             u = variant % 2 * 0.5
             v = variant // 2 * 0.5
+            # Orient the window and shop lettering as seen from the street.
+            half = w * side * 0.5
             picture(
                 fronts,
-                (at(-w / 2, -0.25), at(w / 2, -0.25), at(w / 2, h), at(-w / 2, h)),
+                (at(-half, -0.25), at(half, -0.25), at(half, h), at(-half, h)),
                 ((u, v), (u + 0.5, v), (u + 0.5, v + 0.5), (u, v + 0.5)),
             )
             # The rider sees the gable before the street front. Give its windows real reveals.
@@ -791,6 +864,7 @@ def marquee(k, art, bars, d, index):
                     roof(-10.48, j + 1),
                 ],
                 0xD6DCD9 if j % 2 else canvas,
+                True,
             )
             for x in (-10.48, 10.48):
                 site.panel(
@@ -837,7 +911,7 @@ def race_screen(k, art):
 
     for a in range(12800, 15000, 50):
         p, q = profile(a), profile(a + 50)
-        site.panel([p, q, (q[0], q[1], 3.8), (p[0], p[1], 3.8)], 0x3AAA96)
+        site.panel([q, p, (p[0], p[1], 3.8), (q[0], q[1], 3.8)], 0x3AAA96)
         site.rod(p, q, 0.069, 0xFFF4CE)
     x, y, z = profile(14140)
     site.box(x - 0.1, y, 3.8, 0.08, 0.061, 2.42, AMBER)
@@ -893,6 +967,41 @@ def ridge(k, art):
         line((0.43, 1.97 + nod), (0.62, 2.07 + nod), 0.226)
 
 
+def verge(k, art, station, off):
+    """Low spring colour beside the wet verge, away from the riding line."""
+    site = Plot(k, art, station, off)
+    site.z = k.height_at(site.x, site.y)
+    for i in range(13):
+        a = station * 1.79 + i * 2.57
+        x = 0.086 * i * math.cos(a)
+        y = 0.28 * math.sin(a)
+        stem = 0.19 + 0.11 * math.sin(a * 3.1)
+        # Fold the long leaves around the base of a cluster.
+        for j in (-1, 1):
+            site.panel(
+                [
+                    (x, y, -0.12),
+                    (x + 0.08 * j, y + j * 0.21, 0.11),
+                    (x, y - 0.03 * j, 0.035),
+                ],
+                0x65812D if i % 2 else 0x405724,
+                j > 0,
+            )
+        if stem < 0.176:
+            continue
+        site.rod((x, y, -0.08), (x + 0.056, y, stem), 0.015, 0x53652A)
+        art.tube(
+            site.p(x + 0.056, y, stem),
+            0.027,
+            0.049,
+            0.046,
+            lin(0xB88E1A),
+            lin(0xFFD74E),
+            6,
+            lin(0xF7D647),
+        )
+
+
 def roadside(k, art):
     """Join the channel lips to the pasture and draw water where the ditches flatten."""
     # Terrain is sampled much less often than the road. Skirts cover the drop
@@ -906,7 +1015,9 @@ def roadside(k, art):
             y = k.road.at(i + 1, 3.68 * side, -0.36)
             mud = lin(0x705239 if 12790 <= d < 15000 else 0x656138)
             grass = lin(0x667535)
-            art.face((a, b, y, x), (mud, mud, grass, grass))
+            art.face(
+                (a, b, y, x) if side > 0 else (b, a, x, y), (mud, mud, grass, grass)
+            )
     for start, count in (
         (30, 48),
         (12798, 158),
@@ -930,33 +1041,37 @@ def roadside(k, art):
                     for j in range(8):
                         a = math.tau * j / 8
                         strip.append(
-                            point(math.cos(a) * 1.34, m + 0.121 * math.sin(a), -0.023)
+                            point(
+                                math.cos(a) * 1.34,
+                                m + sign * 0.135 * math.sin(a),
+                                -0.016,
+                            )
                         )
                     wet = (0x83939B, 0xB1BCBF, 0x939D9D, 0x707875, 0x575C56)
                     for j in range(8):
                         art.face(
-                            [strip[j], strip[(j + 1) % 8], point(0.042, m, -0.023)],
+                            [strip[j], strip[(j + 1) % 8], point(0.042, m, -0.016)],
                             [lin(wet[j % 5]), lin(wet[(j + 1) % 5]), lin(0x8E938A)],
                         )
                 if 13300 < d < 14870:
                     continue
                 for j in range(6):
-                    shift = j * 0.41
+                    shift = j * 0.41 + 0.18 * math.sin(7 * d + j * 3.1)
                     u = 3.32 + 0.12 * math.sin(j + sign * d)
-                    height = 0.08 + 0.12 * math.sin(j * 0.7 + d)
+                    height = -0.05 + 0.09 * math.sin(j * 0.7 + d)
                     art.face(
                         [
-                            point(shift - 0.13, u, -0.27),
-                            point(shift + 0.14, u, -0.27),
-                            point(shift + 0.16, u + 0.08, height),
+                            point(shift - 0.035, u, -0.27),
+                            point(shift + 0.034, u, -0.27),
+                            point(shift + 0.078, u + 0.049, height),
                         ],
-                        [lin(0x46381D), lin(0x74682F), lin(0xACAE67)],
+                        [lin(0x46381D), lin(0x716138), lin(0x849147)],
                     )
     # Short drooping shoots mark the edge of the low bank. The T-junction
     # before the square opens up to a double avenue of pollards.
     for d in (
         60,
-        85,
+        86,
         143,
         12836,
         12849,
@@ -980,10 +1095,9 @@ def roadside(k, art):
     ):
         last = None
         for d in range(start, end, 4):
-            x, y, z = k.road.pos(d, lane)
+            x, y, _ = k.road.pos(d, lane)
             # The cut bank rises above the road on the right.
-            h = smooth(12782, 12833, d) * (1 - smooth(13150, 13240, d))
-            z += h * (2.33 if lane < 0 else 0.38) - 0.23
+            z = k.height_at(x, y)
             site = (x, y, z)
             art.box((x, y, z - 0.48), (0.16, 0.14, 1.57), heading(d), lin(0x675340))
             if last:
@@ -997,32 +1111,57 @@ def roadside(k, art):
                         lin(0x575553),
                     )
             last = site
-    for d in (
-        35,
-        52,
-        74,
-        103,
-        126,
-        149,
-        167,
-        194,
-        12831,
-        12854,
-        12877,
-        12900,
-        12923,
-        12946,
-        12969,
-        13010,
+    for d, lane in (
+        (81, 4.18),
+        (86, -4.19),
+        (91, 4.64),
+        (115, -4.16),
+        (132, 4.36),
+        (12843, 4.31),
+        (12853, 4.67),
+        (12886, 4.21),
+        (15286, -4.72),
+        (15289, 4.02),
+        (15305, -3.84),
+        (15336, 4.21),
     ):
-        x, y, z = k.road.pos(d, -9)
-        h = smooth(12782, 12833, d) * (1 - smooth(13150, 13240, d))
-        art.box(
-            (x, y, z - 1.6 + h * 2.53), (24.6, 1.88, 2.67), heading(d), lin(0x425832)
-        )
-        art.roof(
-            (x, y, z + 1.06 + h * 2.53), 24.17, 1.72, 0.32, heading(d), lin(0x6F823F)
-        )
+        verge(k, art, d, lane)
+    hedge(k, art, 29, 206, -9, 1.52)
+    hedge(k, art, 12813, 13028, -9, 1.61)
+    hedge(k, art, 13132, 13223, 9, 1.14)
+    hedge(k, art, 14610, 14776, -24, 1.29)
+    hedge(k, art, 15247, 15378, 14, 1.08)
+
+
+def hedge(k, art, start, end, lane, height):
+    """Shape the trimmed top and darker skirt to the field boundary."""
+    previous = None
+    for i, d in enumerate(range(start, end + 1)):
+        x, y, _ = k.road.pos(d, lane)
+        z = k.height_at(x, y)
+        h = height + 0.19 * math.cos(d / 3.2) + 0.12 * math.sin(d * 32)
+        spread = 0.78 + 0.11 * math.cos(d * 5.2)
+        tips = (0x657E32, 0x758D37, 0x768640, 0x88954A)[(i * 17 + i // 5) % 4]
+        row = []
+        for offset, rise, tone in (
+            (-0.74, -1, 0x312F1F),
+            (-1.0, h - 0.44, 0x3D532A),
+            (-0.69, h - 0.19, 0x586834),
+            (0, h, tips),
+            (0.68, h - 0.14, tips),
+            (1.0, h - 0.43, 0x485C2A),
+            (0.76, -1, 0x31331E),
+        ):
+            px, py, _ = k.road.pos(d, lane + spread * offset)
+            row.append(((px, py, z + rise), lin(tone)))
+        if previous:
+            for a, b, c, e in zip(previous, row, row[1:], previous[1:]):
+                art.face((a[0], b[0], c[0], e[0]), (a[1], b[1], c[1], e[1]))
+        if i == 0 or d == end:
+            cap = row if i == 0 else row[::-1]
+            for a, b in itertools.pairwise(cap[1:]):
+                art.face((cap[0][0], a[0], b[0]), (cap[0][1], a[1], b[1]))
+        previous = row
 
 
 def field_lines(k, art):
@@ -1030,7 +1169,7 @@ def field_lines(k, art):
     # green spring crops. Only the nearest strips need the individual furrows.
     for start, end, lane in (
         (16, 232, -13),
-        (12632, 12848, 8),
+        (12632, 12992, 13),
         (14584, 14824, 13),
         (15212, 15480, 9),
     ):
@@ -1047,9 +1186,9 @@ def field_lines(k, art):
                 strip = []
                 for edge in (-0.55, 0.55):
                     x, y, _ = k.road.pos(d, field + edge)
-                    strip.append((x, y, k.height_at(x, y) + 0.042))
+                    strip.append((x, y, k.height_at(x, y) + 0.12))
                 if last:
-                    art.face((*last, *reversed(strip)), (colour,) * 4)
+                    art.face((*strip, *reversed(last)), (colour,) * 4)
                 last = strip
     for d in range(25, 16350, 38):
         if 32 < d < 210 or 12726 < d < 14960 or 15205 < d < 15436:
@@ -1080,7 +1219,7 @@ def course_boards(k, art):
             stripe = []
             for a, u in ((-0.16, 0), (-0.16, 2.75), (0.16, 2.75), (0.16, 0)):
                 stripe.append(k.road.pos(d + a, u * sign, 0.116 - 0.024 * u))
-            art.face(stripe, (lin(0xE8CB42),) * 4)
+            art.face(stripe if sign < 0 else stripe[::-1], (lin(0xE8CB42),) * 4)
         yaw = heading(d)
         words(
             art,
