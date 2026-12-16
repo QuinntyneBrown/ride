@@ -117,10 +117,10 @@ export function glasgowCircuit(course: Course) {
   boards.colorSpace = SRGBColorSpace;
   const boardMaterial = new MeshBasicMaterial({ map: boards, side: DoubleSide });
   const civic = new MeshBasicMaterial({ map: chambers, side: DoubleSide, alphaTest: 0.55 });
-  const faceGeometry = new PlaneGeometry(98, 44);
+  const faceGeometry = new PlaneGeometry(98, 32.67);
   const face = new Mesh(faceGeometry, civic);
   const start = course.place(0);
-  face.position.set(start.x + 174.55, course.place(110).y + 22.14, -14);
+  face.position.set(start.x + 182.55, course.place(110).y + 16.47, -14);
   face.rotation.y = -Math.PI / 2;
   group.add(face);
   const finish = finishGantry();
@@ -132,7 +132,7 @@ export function glasgowCircuit(course: Course) {
     return Math.abs(projected.z) <= 1 ? projected.x : Infinity;
   }
   const geom = {
-    body: new SphereGeometry(1, 9, 7),
+    body: new SphereGeometry(1, 7, 5),
     post: new CylinderGeometry(1, 1, 1, 7),
     hood: umbrella(),
   };
@@ -157,6 +157,8 @@ export function glasgowCircuit(course: Course) {
     y: number;
     z: number;
     h: number;
+    rx: number;
+    rz: number;
     phase: number;
     height: number;
     cover: boolean;
@@ -177,17 +179,20 @@ export function glasgowCircuit(course: Course) {
         const station = (d + course.length) % course.length,
           lane = side * (6.47 + rng() * 1.18);
         const at = course.place(station, lane);
+        const h = at.heading + side * 1.51;
         people.push({
           station,
           x: at.x,
           y: at.y + 0.14,
           z: at.z,
-          h: at.heading + side * 1.51,
+          h,
+          rx: Math.cos(h),
+          rz: -Math.sin(h),
           phase: rng() * 6,
           height: 0.85 + 0.24 * rng(),
           cover: rng() > 0.25,
-          coat: [0x314456, 0x9c543e, 0x64806a, 0xc39b39, 0x56676b][Math.floor(rng() * 5)]!,
-          shade: [0x29364b, 0x833c49, 0xb8ad72, 0x486853, 0x52505a][Math.floor(rng() * 5)]!,
+          coat: [0x165c8e, 0xb13b32, 0x246b69, 0xe5af33, 0x393e5b][Math.floor(rng() * 5)]!,
+          shade: [0x164e92, 0xb63047, 0xe0b74e, 0x13726f, 0x3d4250][Math.floor(rng() * 5)]!,
           skin: [0xb68668, 0xce9f81, 0x967157][Math.floor(rng() * 3)]!,
         });
       }
@@ -205,7 +210,7 @@ export function glasgowCircuit(course: Course) {
     roll: number,
     tone: number,
   ) {
-    if (count[kind] >= sizes[kind]) return;
+    if (count[kind] >= sizes[kind]) return -1;
     const i = count[kind]++;
     scratch.position.set(x, y, z);
     scratch.rotation.set(0, yaw, roll, 'YXZ');
@@ -213,82 +218,219 @@ export function glasgowCircuit(course: Course) {
     scratch.updateMatrix();
     batches[kind].setMatrixAt(i, scratch.matrix);
     batches[kind].setColorAt(i, colour.setHex(tone));
+    return i;
   }
   const drops = new SphereGeometry(1, 5, 3),
     water = new MeshBasicMaterial({
       color: 0xc1cbd0,
       transparent: true,
-      opacity: 0.39,
+      opacity: 0.33,
       depthWrite: false,
     });
-  const spray = new InstancedMesh(drops, water, 28);
+  const spray = new InstancedMesh(drops, water, 54);
   spray.frustumCulled = false;
   group.add(spray);
-  const state = { umbrellaHeight: 0, sprayHeight: 0, gantryX: Infinity, chambersX: Infinity },
+  const state = {
+      umbrellaHeight: 0,
+      umbrellaGripGap: Infinity,
+      sprayHeight: 0,
+      gantryX: Infinity,
+      chambersX: Infinity,
+    },
     wheel = course.place(0);
+  const up = new Vector3(0, 1, 0),
+    axis = new Vector3();
+  const shoulder = new Vector3(),
+    elbow = new Vector3(),
+    hand = new Vector3(),
+    tip = new Vector3(),
+    heel = new Vector3();
+  // A sleeve is one half of a bent arm. The same operation stretches the
+  // umbrella shaft between the bottom of the handle and the ferrule.
+  function join(kind: 'body' | 'post', from: Vector3, to: Vector3, radius: number, tint: number) {
+    if (count[kind] >= sizes[kind]) return -1;
+    const i = count[kind]++;
+    axis.subVectors(to, from);
+    const length = axis.length();
+    scratch.position.lerpVectors(from, to, 0.5);
+    scratch.quaternion.setFromUnitVectors(up, axis.normalize());
+    scratch.scale.set(radius, kind === 'body' ? length * 0.5 + radius * 0.55 : length, radius);
+    scratch.updateMatrix();
+    batches[kind].setMatrixAt(i, scratch.matrix);
+    batches[kind].setColorAt(i, colour.setHex(tint));
+    return i;
+  }
+
+  // Work from the submitted transforms so that an undersized pole or a
+  // detached hand also shows up when following the spectator from the bike.
+  function gripGap(palm: number, pole: number) {
+    if (palm < 0 || pole < 0) return Infinity;
+    batches.body.getMatrixAt(palm, scratch.matrix);
+    hand.setFromMatrixPosition(scratch.matrix);
+    batches.post.getMatrixAt(pole, scratch.matrix);
+    tip.set(0, 0.5, 0).applyMatrix4(scratch.matrix);
+    heel.set(0, -0.5, 0).applyMatrix4(scratch.matrix);
+    axis.subVectors(tip, heel);
+    hand.sub(heel);
+    const fraction = Math.max(0, Math.min(1, hand.dot(axis) / axis.lengthSq()));
+    return hand.addScaledVector(axis, -fraction).length();
+  }
+  type Spectator = (typeof people)[number];
+
+  // Right and forward are relative to a person looking in at the road.
+  function joint(out: Vector3, p: Spectator, right: number, lift: number, forward: number) {
+    const { x, y, z, rx, rz, height: a } = p;
+    return out.set(
+      x + a * (rx * right + rz * forward),
+      y + lift * a,
+      z + a * (rz * right - rx * forward),
+    );
+  }
+
+  function fan(p: Spectator, time: number, reduced: boolean, measure: boolean, close: boolean) {
+    const { y, h, height: a, coat, skin, phase } = p;
+    const move = reduced ? 0 : Math.sin(time * 2 + phase);
+    const cheer = !p.cover && phase < 4.6;
+    const breeze = reduced ? 0 : Math.sin(time * 2.45 + phase);
+    for (const arm of [-1, 1]) {
+      joint(heel, p, 0.111 * arm, 0, 0);
+      part('post', heel.x, y + 0.39 * a, heel.z, 0.068 * a, 0.67 * a, 0.078 * a, h, 0, 0x334153);
+      joint(heel, p, 0.111 * arm, 0.063, 0.045);
+      part(
+        'body',
+        heel.x,
+        heel.y,
+        heel.z,
+        0.083 * a,
+        0.065 * a,
+        0.157 * a,
+        h,
+        -arm * 0.02,
+        0x242a33,
+      );
+
+      joint(shoulder, p, 0.191 * arm, 1.305, 0.061);
+      if (arm === 1 && p.cover) {
+        joint(elbow, p, 0.274, 1.033, 0.054);
+        joint(hand, p, 0.294, 1.22 + 0.042 * move, 0.262);
+      } else if (arm === -1 && cheer) {
+        joint(elbow, p, -0.43, 1.43, 0.11);
+        joint(hand, p, -0.48 + 0.102 * breeze, 1.715, 0.18 + 0.05 * move);
+      } else {
+        joint(elbow, p, 0.261 * arm, 1.052, 0.07);
+        joint(hand, p, 0.239 * arm, 0.836 + 0.024 * move, 0.198);
+      }
+      join('body', shoulder, elbow, 0.091 * a, coat);
+      join('body', elbow, hand, 0.079 * a, coat);
+      const palm = part(
+        'body',
+        hand.x,
+        hand.y,
+        hand.z,
+        0.068 * a,
+        0.082 * a,
+        0.063 * a,
+        h,
+        arm * 0.12,
+        skin,
+      );
+      if (arm !== 1 || !p.cover) continue;
+
+      const tilt = 0.11 + 0.08 * breeze;
+      axis.set(-p.rx * Math.sin(tilt), Math.cos(tilt), -p.rz * Math.sin(tilt));
+      tip.copy(hand).addScaledVector(axis, 1.075 * a);
+      heel.copy(hand).addScaledVector(axis, -0.159 * a);
+      const pole = join('post', heel, tip, 0.014 * a, 0x3d423f);
+      part('body', heel.x, heel.y, heel.z, 0.032 * a, 0.078 * a, 0.032 * a, h, tilt, 0x7a4d31);
+      part('body', tip.x, tip.y, tip.z, 0.029 * a, 0.057 * a, 0.029 * a, h, tilt, 0x393e44);
+      // The cloth starts at the rim and rises 32 cm to its central rib.
+      elbow.lerpVectors(hand, tip, 1 - 0.32 / 1.075);
+      part('hood', elbow.x, elbow.y, elbow.z, a, a, a, h, tilt, p.shade);
+      if (measure) {
+        state.umbrellaHeight = elbow.y;
+        state.umbrellaGripGap = gripGap(palm, pole);
+      }
+    }
+    joint(shoulder, p, 0, 1.05, 0.034);
+    part('body', shoulder.x, shoulder.y, shoulder.z, 0.24 * a, 0.407 * a, 0.17 * a, h, 0, coat);
+    joint(shoulder, p, 0, 0.842, 0.02);
+    part('body', shoulder.x, shoulder.y, shoulder.z, 0.228 * a, 0.154 * a, 0.166 * a, h, 0, coat);
+    joint(shoulder, p, 0, 1.392, 0.053);
+    part(
+      'body',
+      shoulder.x,
+      shoulder.y,
+      shoulder.z,
+      0.201 * a,
+      0.09 * a,
+      0.168 * a,
+      h,
+      0.06,
+      p.shade,
+    );
+    joint(shoulder, p, 0, 1.545, 0.079);
+    part('body', shoulder.x, shoulder.y, shoulder.z, 0.133 * a, 0.167 * a, 0.136 * a, h, 0, skin);
+    if (close) {
+      joint(shoulder, p, 0, 1.517, 0.2);
+      part('body', shoulder.x, shoulder.y, shoulder.z, 0.029 * a, 0.038 * a, 0.046 * a, h, 0, skin);
+      for (const sign of [-1, 1]) {
+        joint(shoulder, p, 0.048 * sign, 1.557, 0.203);
+        part(
+          'body',
+          shoulder.x,
+          shoulder.y,
+          shoulder.z,
+          0.016 * a,
+          0.012 * a,
+          0.014 * a,
+          h,
+          0,
+          0x382e2d,
+        );
+      }
+    }
+    joint(shoulder, p, 0, 1.652, 0.064);
+    part(
+      'body',
+      shoulder.x,
+      shoulder.y,
+      shoulder.z,
+      0.149 * a,
+      0.105 * a,
+      0.157 * a,
+      h,
+      0.091,
+      coat,
+    );
+    joint(shoulder, p, 0, 1.627, 0.188);
+    part(
+      'body',
+      shoulder.x,
+      shoulder.y,
+      shoulder.z,
+      0.138 * a,
+      0.028 * a,
+      0.101 * a,
+      h,
+      0.082,
+      coat,
+    );
+  }
+
   function update(time: number, metres: number, speed: number, reduced: boolean) {
     count.body = count.post = count.hood = 0;
     const s = ((metres % course.length) + course.length) % course.length;
     let nearest = Infinity;
+    state.umbrellaGripGap = Infinity;
     for (const person of people) {
-      const delta = Math.abs(person.station - s),
-        gap = Math.min(delta, course.length - delta);
-      if (gap > 123) continue;
-      const { x, y, z, h, height: a, coat, skin, phase } = person;
-      const move = reduced ? 0 : Math.sin(time * 2 + phase),
-        cy = y + 1.99 * a + 0.038 * move;
-      const dx = 0.105 * Math.cos(h),
-        dz = -0.105 * Math.sin(h);
-      for (const side of [-1, 1]) {
-        part(
-          'post',
-          x + side * dx,
-          y + 0.39 * a,
-          z + side * dz,
-          0.067,
-          0.73 * a,
-          0.08,
-          h,
-          0,
-          0x3d4548,
-        );
-        part(
-          'body',
-          x + side * dx * 2.15,
-          y + 1.13 * a,
-          z + side * dz * 2.15,
-          0.084,
-          0.234 * a,
-          0.095,
-          h,
-          side * 0.16,
-          coat,
-        );
-        part(
-          'body',
-          x + side * dx * 2.43,
-          y + 0.92 * a,
-          z + side * dz * 2.43,
-          0.071,
-          0.085,
-          0.076,
-          h,
-          0,
-          skin,
-        );
-        part('body', x + side * dx, y + 0.09, z + side * dz, 0.092, 0.08, 0.15, h, 0, 0x333334);
-      }
-      part('body', x, y + 1.04 * a, z, 0.247, 0.41 * a, 0.158, h, 0.022 * move, coat);
-      part('body', x, y + 1.53 * a, z, 0.145, 0.18, 0.135, h, 0, skin);
-      part('body', x, y + 1.66 * a, z, 0.151, 0.085, 0.143, h, 0, coat);
-      if (person.cover) {
-        part('post', x + dx, y + 1.52 * a, z + dz, 0.017, 0.89, 0.017, h, 0.027 * move, 0x584e46);
-        part('hood', x + dx, cy, z + dz, 1, 1, 1, h, 0.08 * move, person.shade);
-        if (gap < nearest) {
-          nearest = gap;
-          state.umbrellaHeight = cy;
-        }
-      }
+      let ahead = person.station - s;
+      if (ahead < -course.length / 2) ahead += course.length;
+      if (ahead > course.length / 2) ahead -= course.length;
+      if (ahead < -15 || ahead > 123) continue;
+      const gap = Math.abs(ahead);
+      const closest = person.cover && gap < nearest;
+      if (closest) nearest = gap;
+      fan(person, time, reduced, closest, gap < 30);
     }
     for (const kind of ['body', 'post', 'hood'] as const) {
       const batch = batches[kind];
@@ -301,15 +443,22 @@ export function glasgowCircuit(course: Course) {
       course.place(metres - 0.55, 0, wheel);
       spray.position.set(wheel.x, wheel.y + 0.035, wheel.z);
       spray.rotation.y = wheel.heading;
-      for (let i = 0; i < 28; i++) {
-        const phase = (time * 3.3 + i * 0.618) % 1;
+      // Tiny droplets leave the contact patch on different arcs and stretch
+      // in their direction of flight. Faster wheels throw a longer plume.
+      const pace = Math.min(1, speed / 40);
+      for (let i = 0; i < spray.count; i++) {
+        const phase = (time * (3.05 + 0.43 * Math.cos(i * 4.7)) + i * 0.618) % 1;
+        const spread = 0.093 + 0.042 * Math.sin(i * 2.31);
+        const lift = (0.66 + 0.29 * Math.sin(i * 3.7)) * (0.56 + pace * 0.68);
+        const trail = (0.59 + 0.38 * Math.cos(i * 1.48)) * (0.73 + 0.99 * pace);
+        const drop = 0.004 + 0.003 * (1 - phase) + 0.001 * Math.sin(i * 3.19);
         scratch.position.set(
-          Math.sin(i * 13.1) * phase * 0.17,
-          0.06 + phase * (1 - phase) * 1.42,
-          phase * (0.56 + Math.min(1, speed / 44) * 0.75),
+          Math.sin(i * 13.1) * phase * spread,
+          phase * (1 - phase) * lift,
+          phase * trail,
         );
-        scratch.scale.set(0.014 + phase * 0.011, 0.018 + 0.045 * (1 - phase), 0.02 + 0.027 * phase);
-        scratch.rotation.set(0, 0, 0);
+        scratch.scale.set(drop, drop * 2.31, drop);
+        scratch.rotation.set(Math.atan2(trail, lift * (1 - 2 * phase)), 0, 0);
         scratch.updateMatrix();
         spray.setMatrixAt(i, scratch.matrix);
         if (i === 0) state.sprayHeight = scratch.position.y;
