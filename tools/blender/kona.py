@@ -1,244 +1,504 @@
 """Queen Kaʻahumanu Highway, its coastal lava bench and the Aliʻi Drive finish."""
+
 import bisect
 import math
 import sys
+
 from worldkit import Painted, lin, smooth
 
 
 def bearing(d):
-    return (.085 * math.sin(d / 660) + .055 * math.cos(d / 210)
-            + .62 * (smooth(6100, 7040, d) - smooth(7520, 8490, d)))
+    return (
+        0.085 * math.sin(d / 660)
+        + 0.055 * math.cos(d / 210)
+        + 0.62 * (smooth(6100, 7040, d) - smooth(7520, 8490, d))
+    )
 
 
 def route(course, theme, bc):
-    stages = bc.stages(course['plan'])
-    length = stages[-1]['to']
-    mean = sum((s['to'] - s['from']) * s['level'] for s in stages) / length
+    stages = bc.stages(course["plan"])
+    length = stages[-1]["to"]
+    mean = sum((s["to"] - s["from"]) * s["level"] for s in stages) / length
     z = 125
     joins = []
     for stage in stages:
-        grade = (stage['level'] - mean) * .006
-        joins.append((stage['from'], stage['to'], z, grade))
-        z += grade * (stage['to'] - stage['from'])
+        grade = (stage["level"] - mean) * 0.006
+        joins.append((stage["from"], stage["to"], z, grade))
+        z += grade * (stage["to"] - stage["from"])
     rows = []
     x = y = 0
     for i in range(math.ceil((bc.LEAD_IN + length + bc.RUN_OUT) / bc.STEP) + 1):
         d = i * bc.STEP - bc.LEAD_IN
         a, b, base, grade = next((j for j in joins if d < j[1]), joins[-1])
-        rows.append(dict(x=x, y=y, z=base + grade * (max(a, min(b,d)) - a), h=bearing(d),
-                         k=bearing(d+.5)-bearing(d-.5), d=d, g=grade*100))
+        rows.append(
+            {
+                "x": x,
+                "y": y,
+                "z": base + grade * (max(a, min(b, d)) - a),
+                "h": bearing(d),
+                "k": bearing(d + 0.5) - bearing(d - 0.5),
+                "d": d,
+                "g": grade * 100,
+            }
+        )
         x += bc.STEP * math.cos(bearing(d + bc.STEP / 2))
         y += bc.STEP * math.sin(bearing(d + bc.STEP / 2))
-    return rows, stages, length, mean, .6
+    return rows, stages, length, mean, 0.6
 
 
 def surface(road, stages, length, col, theme):
     bc = sys.modules[type(road).__module__]
-    for name, mat, spans in (
-        ('Road', 'asphalt', [(-6.1, 6.1, 0, 0x545457)]),
-        ('RoadPaint', 'paint', [(-.16,-.045,.023,0xF2B928),(.045,.16,.023,0xF2B928),
-                                 (-3.68,-3.55,.02,0xE8E4D4),(3.55,3.68,.02,0xE8E4D4)])):
-        mesh = bc.Builder(name, mat)
-        mesh.colours = []
-        for i in range(len(road.s)-1):
-            for a,b,h,c in spans:
-                mesh.quad(road.at(i,a,h), road.at(i+1,a,h), road.at(i+1,b,h), road.at(i,b,h))
-                mesh.colours.extend([lin(c)] * 4)
-        mesh.build(col)
+    pavement = bc.Builder("Road", "asphalt")
+    paint = bc.Builder("RoadPaint", "paint")
+    pavement.colours = []
+    paint.colours = []
+    for i, p in enumerate(road.s[:-1]):
+
+        def strip(mesh, a, b, height, tone, i=i):
+            mesh.quad(
+                road.at(i, a, height),
+                road.at(i + 1, a, height),
+                road.at(i + 1, b, height),
+                road.at(i, b, height),
+            )
+            mesh.colours.extend([lin(tone)] * 4)
+
+        d = p["d"]
+        strip(pavement, -6.1, 6.1, 0, 0x494D56)
+        if d < 9496:
+            for side in (-1, 1):
+                for a, b, h, c in (
+                    (0.052, 0.167, 0.023, 0xF9BB23),
+                    (3.56, 3.70, 0.02, 0xF4EFD9),
+                    (5.91, 6.10, 0.014, 0x343338),
+                ):
+                    strip(paint, min(a * side, b * side), max(a * side, b * side), h, c)
+        else:
+            strip(paint, -4.38, 4.38, 0.023, 0x242737)
+            for side in (-1, 1):
+                a, b = sorted((side * 4.38, side * 5.80))
+                strip(paint, a, b, 0.023, 0xDA3037)
+                x = side * 4.38
+                tooth = [
+                    road.at(i, x, 0.032),
+                    road.at(i + 1, x, 0.032),
+                    road.pos(d + 2, side * 3.81, 0.032),
+                ]
+                paint.tri(*tooth[::-side])
+                paint.colours.extend([lin(0xDA3037)] * 3)
+    pavement.build(col)
+    return paint.build(col)
+
+
+def cove(d):
+    return smooth(5960, 7100, d)
+
+
+def town(d):
+    return max(smooth(4610, 4810, d) - smooth(5100, 5350, d), smooth(8970, 9290, d))
 
 
 def coast_distance(d):
-    return 190 - 156 * smooth(5600, 7090, d)
+    return 182 - 150 * cove(d) + (7 * math.sin(d / 23) + 3 * math.cos(d / 9)) * (1 - town(d))
+
+
+# Compress the relief of the waterline as well as the distances between bays.
+# Leave a shelf on either side of each cove for the beacon and the town.
+def bench(d, off, base):
+    t = town(d)
+    a = abs(off)
+    fold = (1 - t) * smooth(10, 30, a)
+    waves = (
+        1.4 * math.sin(d / 37 + off / 19)
+        + 0.86 * math.sin(d / 8 - off / 11)
+        + 0.56 * math.cos(d / 16 + off / 5)
+    )
+    z = base - 0.19 + fold * waves
+    if off < 0:
+        cut = smooth(1440, 1500, d) - smooth(1586, 1650, d)
+        z += cut * (smooth(7, 14, a) - smooth(17, 31, a)) * (4.7 + 0.26 * math.sin(d / 7))
+        z += smooth(26, 180, a) * (9 + 5 * math.sin(d / 97) + 4 * math.cos(d / 61)) * (1 - 0.62 * t)
+        z += smooth(110, 590, a) * (64 + 27 * math.sin(d / 162 + off / 94)) + smooth(250, 1620, a) * 90
+        return z
+    coast = coast_distance(d)
+    shelf = max(11, coast * 0.52)
+    hollow = smooth(6980, 7160, d) - smooth(7530, 7710, d)
+    fall = smooth(shelf * (1 - hollow) + 8.3 * hollow, coast * (1 - 0.29 * hollow), off)
+    return z + fall * (base - 7.3 - z)
 
 
 def land(road, col, theme, bc):
-    mesh = bc.Builder('KonaLava','terrain')
+    mesh = bc.Builder("KonaLava", "terrain")
     mesh.colours = []
-    sea_level = min(p['z'] for p in road.s) - 5
-    def height(d, off, base):
-        shoulder = smooth(6,21,abs(off))
-        folds = 1.8*math.sin(d/53+off/18) + .9*math.cos(d/8-off/14)
-        coast = coast_distance(d)
-        shore = smooth(coast * .57, coast, off)
-        return (base - .26 + shoulder*folds) * (1-shore) + (sea_level-1.2)*shore
-    centres = [p['x'] for p in road.s]
-    def height_at(x,y):
-        i = min(len(centres)-1, bisect.bisect_left(centres,x))
-        for _ in range(2):
-            p=road.s[i]
-            along=(x-p['x'])*math.cos(p['h'])+(y-p['y'])*math.sin(p['h'])
-            i=road.index(p['d']+along)
+    centres = [p["x"] for p in road.s]
+
+    def height_at(x, y):
+        i = min(len(centres) - 1, bisect.bisect_left(centres, x))
+        for _ in range(3):
+            p = road.s[i]
+            along = (x - p["x"]) * math.cos(p["h"]) + (y - p["y"]) * math.sin(p["h"])
+            i = road.index(p["d"] + along)
         p = road.s[i]
-        offset = (y-p['y'])*math.cos(p['h']) - (x-p['x'])*math.sin(p['h'])
-        return height(p['d'],offset,p['z'])
+        along = (x - p["x"]) * math.cos(p["h"]) + (y - p["y"]) * math.sin(p["h"])
+        offset = (y - p["y"]) * math.cos(p["h"]) - (x - p["x"]) * math.sin(p["h"])
+        return bench(p["d"] + along, offset, p["z"] + p["g"] * 0.01 * along)
+
     last = None
-    for i in range(0,len(road.s),2):
-        p=road.s[i]
-        coast=coast_distance(p['d'])
-        row=[]
-        for off in (-1250,-610,-250,-108,-54,-28,-14,-7,-5,5,7,12,coast*.73,coast,coast+9):
-            x,y,_ = road.at(i,off)
-            dark = math.sin(x/19+y/12)+math.cos(y/43-x/36)
-            tone = 0x554742 if dark>.5 else 0x453D40 if dark>-.43 else 0x39363A
-            row.append(((x,y,height(p['d'],off,p['z'])),lin(tone)))
+    for i in range(0, len(road.s), 2):
+        p = road.s[i]
+        d = p["d"]
+        coast = coast_distance(d)
+        row = []
+        for off in (
+            -1620,
+            -780,
+            -390,
+            -240,
+            -150,
+            -82,
+            -48,
+            -31,
+            -17,
+            -14,
+            -11,
+            -9,
+            -7,
+            -6,
+            6,
+            8,
+            11,
+            max(11.75, coast * 0.56),
+            coast * 0.79,
+            coast,
+            coast + 10,
+        ):
+            x, y, _ = road.at(i, off)
+            streak = math.sin(d / 45 + off / 14) + 0.5 * math.cos(d / 28 - off / 5)
+            pasture = (3610 < d < 5600 and abs(off) > 11) or town(d) > 0.5
+            if pasture:
+                tone = 0x7D923C if streak > 0.2 else 0xBCA762 if streak > -0.45 else 0x728343
+            else:
+                tone = 0x725348 if streak > 0.67 else 0x383440 if streak > -0.55 else 0x242330
+            if 1450 < d < 1640 and -21 < off < -6:
+                tone = 0x262332 if streak < 0.25 else 0x17192A
+            if off < -55:
+                tone = 0x665A4E if streak > 0.39 else 0x617046 if pasture else 0x504655
+            if off < -299:
+                tone = 0x637773 if streak > 0.11 else 0x495666
+            row.append(((x, y, bench(d, off, p["z"])), lin(tone)))
         if last:
-            for a,b,c,d in zip(last,last[1:],row[1:],row):
-                mesh.quad(a[0],d[0],c[0],b[0])
-                mesh.colours.extend((a[1],d[1],c[1],b[1]))
-        last=row
-    return mesh.build(col),height_at
+            for a, b, c, e in zip(last, last[1:], row[1:], row):
+                mesh.quad(a[0], e[0], c[0], b[0])
+                mesh.colours.extend((a[1], e[1], c[1], b[1]))
+        last = row
+    return mesh.build(col), height_at
 
 
-def roadside(k, art):
-    from bondi import words
-    dark = lin(0x39373A)
-    rust = lin(0x6F493D)
-    coral = lin(0xEEE5CB)
-    straw = lin(0xB5A577)
-    # Plates of smooth lava and jagged clinker alternate along both verges.
-    for d in range(0, 9160, 6):
-        basalt = math.sin(d/105) > -.15
-        side = k.rng.choice((-1,1))
-        off = side*k.rng.uniform(7.2,18)
-        x,y,z = k.road.pos(d,off)
-        z = k.height_at(x,y)-.06
-        r = k.rng.uniform(.35,1.7)
-        crown = (x+.2*r,y,z+(r*.72 if basalt else .17))
-        tone = rust if basalt and k.rng.random()<.32 else dark
-        rim = []
-        for j in range(6):
-            a=j*math.tau/6
-            radius=r*k.rng.uniform(.75,1.15)
-            rim.append((x+radius*math.cos(a),y+radius*.7*math.sin(a),z-.09))
-        for j in range(6):
-            art.face((rim[j],rim[(j+1)%6],crown),(dark,tone,tone))
-        if not basalt:
-            for n in range(3):
-                u=x+r*(n-1)*.22
-                art.face(((u-.07,y-r*.44,z+.11),(u+.05,y-r*.44,z+.10),
-                          (u+.18,y+r*.45,z+.12),(u+.06,y+r*.45,z+.13)),(lin(0x68605C),)*4)
-        if d%18 == 0:
-            for blade in range(7):
-                a=k.rng.uniform(0,math.tau)
-                bx,by=x+.6*math.cos(a),y+.42*math.sin(a)
-                tip=(bx+.3+ .3*math.cos(a),by+.38*math.sin(a),z+k.rng.uniform(.6,1.35))
-                art.face(((bx-.045,by,z),(bx+.045,by,z),tip),(lin(0x726A45),straw,straw))
-    # Each dot in these roadside messages is a separate piece of white coral.
-    alphabet={'K':('101','110','100','110','101'),'O':('111','101','101','101','111'),
-              'N':('1001','1101','1011','1001','1001'),'A':('010','101','111','101','101'),
-              'G':('111','100','101','101','111'),'I':('111','010','010','010','111')}
-    for start, message in ((1528,'GO'),(1544,'KONA'),(1570,'KAI')):
-        for j,char in enumerate(message):
-            for row,bits in enumerate(alphabet[char]):
-                for col,bit in enumerate(bits):
-                    if bit=='1':
-                        p=k.road.pos(start+j*2.8+col*.53,-7.2-row*.56)
-                        z=k.height_at(p[0],p[1])
-                        radius=k.rng.uniform(.20,.28)
-                        art.tube((p[0],p[1],z-.12),radius,radius*.65,.22,lin(0xACA58C),coral,5,coral)
-    from iten_landmarks import pictured, picture
-    crowd = pictured(k,'KonaFans')
-    def person(station,off,variant,volunteer):
-        yaw=bearing(station)+(.44 if off>0 else -.44)
-        x,y,z=k.road.pos(station,off)
-        size=k.rng.uniform(1.67,1.89)
-        dx,dy=-math.sin(yaw)*size*.50,math.cos(yaw)*size*.50
-        base=k.height_at(x,y)-.08
-        corners=[(x-dx,y-dy,base),(x+dx,y+dy,base),(x+dx,y+dy,base+size),(x-dx,y-dy,base+size)]
-        u=variant*.25
-        v=.5 if volunteer else 0
-        picture(crowd,corners,[(u,v),(u+.25,v),(u+.25,v+.5),(u,v+.5)])
-    for station in range(4868,5025,8):
-        p=k.road.pos(station,6.4)
-        person(station,6.6,k.rng.randrange(4),True)
-        for off in (4.85,5.5):
-            p=k.road.pos(station,off)
-            art.tube(p,.17,.035,.52,lin(0xD9532B),lin(0xF78245),8)
-            art.tube((p[0],p[1],p[2]+.23),.118,.09,.1,coral,coral,8)
-    for station in (9548,k.length-4):
-        yaw=bearing(station)
-        for off in (-6.4,6.4):
-            p=k.road.pos(station,off)
-            art.box(p,(1,1,5.9),yaw,lin(0x343B43))
-        x,y,z=k.road.pos(station,0)
-        art.box((x,y,z+4.8),(1.02,13.8,1.14),yaw,lin(0xB43B34))
-        right=(math.sin(yaw),-math.cos(yaw),0)
-        words(art,'ALIʻI DRIVE' if station==9548 else 'KONA   •   FINISH',(x-.54*math.cos(yaw),y-.54*math.sin(yaw),z+5.04),
-              right,(0,0,1),.77,11.9,0xFBF1CF)
-    for d in range(9410,int(k.length)+14,3):
-        for side in (-1,1):
-            off = side*k.rng.uniform(6.8,10.2)
-            p=k.road.pos(d,off)
-            person(d,off,k.rng.randrange(4),False)
-            if k.rng.random()<.7:person(d+1.4,off+side*1.1,k.rng.randrange(4),False)
+def island(k):
+    # Fragmented, narrow shelves and two bands of foam turn with the road.
+    ocean = Painted(k, "sea")
+    last = None
+    for d in range(-80, 10061, 8):
+        coast = coast_distance(d)
+        row = []
+        for radius, up, tone in (
+            (-9, 0, 0x23888C),
+            (-1, 0.17, 0xCCF8EF),
+            (1, 0, 0x65D3C4),
+            (6, 0.02, 0x29AFAE),
+            (18, 0, 0x138CAC),
+            (58, 0, 0x156196),
+            (175, 0, 0x135485),
+            (480, 0, 0x577F98),
+        ):
+            row.append((k.road.pos(d, coast + radius, up - 5.9), lin(tone)))
+        if last:
+            for a, b, c, e in zip(last, last[1:], row[1:], row):
+                ocean.face((a[0], e[0], c[0], b[0]), (a[1], e[1], c[1], b[1]))
+        last = row
+        if d > 6670:
+            for _ in range(3):
+                off = coast + k.rng.uniform(-2, 13)
+                x, y, z = k.road.pos(d + k.rng.uniform(-5, 5), off, -5.82)
+                r = k.rng.uniform(1, 5)
+                ocean.face(
+                    (
+                        (x - r, y, z),
+                        (x, y - r * 0.48, z + 0.18),
+                        (x + r, y, z + 0.05),
+                        (x + 0.7, y + 0.4, z + 0.34),
+                    ),
+                    tuple(map(lin, (0x1599AB, 0xF8FFFF, 0x3BBAAE, 0xC6F4EB))),
+                )
+                if off < coast + 6 and r > 2.8:
+                    ocean.tube(
+                        (x, y, z - 1),
+                        r * 0.65,
+                        r * 0.42,
+                        1.56,
+                        lin(0x151C28),
+                        lin(0x383543),
+                        6,
+                        lin(0x504950),
+                    )
+
+    # Three broad, fixed volcanic profiles. The nearer ridges hide part of the high plateau.
+    peaks = Painted(k, "peaks")
+    for cx, cy, rx, ry, h, tone in (
+        (7900, -2200, 3900, 2040, 770, 0x607383),
+        (11340, -4650, 7500, 3980, 1090, 0x8193A0),
+        (15200, -2600, 5200, 2820, 1530, 0x99A8B0),
+    ):
+        prev = None
+        for scale, up in (
+            (1.16, -0.27),
+            (1, 0),
+            (0.81, 0.18),
+            (0.62, 0.44),
+            (0.43, 0.68),
+            (0.27, 0.82),
+            (0.13, 0.94),
+            (0.045, 0.98),
+            (0.001, 1),
+        ):
+            ring = []
+            for j in range(84):
+                a = j * math.tau / 84
+                cut = 1 + 0.047 * math.sin(5 * a) + 0.022 * math.cos(9 * a) + 0.022 * math.sin(25 * a + up)
+                ring.append(
+                    (
+                        cx + rx * scale * cut * math.cos(a),
+                        cy + ry * scale * cut * math.sin(a),
+                        84 + h * (up + 0.03 * math.sin(7 * a) * scale + 0.012 * math.cos(28 * a + up)),
+                    )
+                )
+            if prev:
+                for j in range(84):
+                    n = (j + 1) % 84
+                    shape = (prev[j], prev[n], ring[n], ring[j])
+                    colours = []
+                    for x, y, z in shape:
+                        light = 0.91 + 0.07 * math.sin(x / 204 + y / 421) + 0.04 * math.cos(x / 62 - y / 94)
+                        shade = smooth(85, h * 0.85, z)
+                        colours.append(
+                            tuple(
+                                v * (1 - shade) + w * shade * light
+                                for v, w in zip(lin(0x768593)[:3], lin(tone)[:3])
+                            )
+                            + (1,)
+                        )
+                    peaks.face(shape, colours)
+            prev = ring
+
+
+def lava(k, art):
+    # Broken, angular clinker in the cut, overlapping ropes along the low shelves.
+    rng = k.rng
+    for d in range(0, 9200, 4):
+        if town(d) > 0.11 or 3650 < d < 5460:
+            continue
+        side = rng.choice((-1, 1))
+        if side < 0 and 1440 < d < 1640:
+            side = 1
+        off = side * rng.uniform(8.2, 18)
+        x, y, _ = k.road.pos(d, off)
+        z = k.height_at(x, y)
+        jagged = math.sin(d / 90 + off * 0.17) > -0.18
+        r = min((abs(off) - 6.3) * 0.82, rng.uniform(0.69, 3.1))
+        shade = lin(rng.choice((0x332D32, 0x413942, 0x342E37, 0x57362D)))
+        top = lin(rng.choice((0x62565A, 0x575055, 0x403B45, 0x93543E)))
+        p = []
+        for j in range(7):
+            a = j * math.tau / 7
+            rim = r * rng.uniform(0.65, 1.07)
+            bx, by = x + rim * math.cos(a), y + rim * 0.71 * math.sin(a)
+            h = r * (rng.uniform(0.11, 0.68) if jagged else rng.uniform(0.01, 0.09))
+            p.append(((bx, by, z - r * 0.5), (x + (bx - x) * 0.84, y + (by - y) * 0.86, z + h)))
+        cap = (x + r * 0.14, y - r * 0.11, z + r * (0.79 if jagged else 0.112))
+        for (a, b), (c, e) in zip(p, p[1:] + p[:1]):
+            art.face((a, c, e, b), (shade, shade, top, shade))
+            art.face((b, e, cap), (shade, top, top))
+        if not jagged:
+            for j in range(-2, 3):
+                u = x + j * r * 0.17
+                art.face(
+                    (
+                        (u - 0.09 * r, y - 0.32 * r, z + 0.103 * r),
+                        (u + 0.03 * r, y + 0.04 * r, z + 0.124 * r),
+                        (u - 0.09 * r, y + 0.36 * r, z + 0.11 * r),
+                        (u - 0.06 * r, y, z + 0.15 * r),
+                    ),
+                    (shade, top, shade, lin(0x847A74)),
+                )
+        if rng.random() < 0.46:
+            for _ in range(9):
+                a = rng.random() * math.tau
+                dx, dy = 0.56 * math.cos(a), 0.56 * math.sin(a)
+                ax, ay = x + r * 0.79 + dx, y + dy
+                art.face(
+                    (
+                        (ax - 0.11, ay, z - 0.4),
+                        (ax + 0.11, ay, z - 0.4),
+                        (ax + dx + 0.56, ay + dy, z + rng.uniform(0.32, 1.35)),
+                    ),
+                    (shade, lin(0x9A793D), lin(0xF0D28B)),
+                )
+
+
+def fragments(k, art):
+    # Gravelly toes of flows between the larger outcrops. Vary the spill direction
+    # and cluster size instead of lining the road with equally spaced boulders.
+    rng = k.rng
+    for d in range(18, 9180, 13):
+        if town(d) > 0.12 or 3670 < d < 5450:
+            continue
+        side = rng.choice((-1, 1))
+        if side < 0 and 1420 < d < 1650:
+            continue
+        off = rng.uniform(7.57, 14.1)
+        count = rng.randint(4, 12)
+        for j in range(count):
+            station = d + j * 0.83 + rng.uniform(-0.65, 0.54)
+            edge = side * (off + rng.uniform(-0.53, 1.28))
+            r = rng.uniform(0.16, 0.68)
+            x, y, _ = k.road.pos(station, edge)
+            z = k.height_at(x, y)
+            a = (x - r, y - r * 0.67, z - 0.33)
+            b = (x + r * 1.33, y - r * 0.7, z - 0.29)
+            c = (x + r * 0.72, y + r * 0.65, z - 0.26)
+            e = (x - r * 0.87, y + r * 0.52, z - 0.25)
+            p = (x - r * 0.52, y, z + r * rng.uniform(0.24, 0.81))
+            q = (x + r * 0.54, y + 0.042, z + r * rng.uniform(0.32, 0.74))
+            base = lin(0x1F1B27)
+            top = lin(rng.choice((0x564F56, 0x352D36, 0x55423C, 0x7D5E49)))
+            art.face((a, b, q, p), (base, base, top, top))
+            art.face((b, c, q), (base, base, top))
+            art.face((c, e, p, q), (base, base, top, top))
+            art.face((e, a, p), (base, base, top))
+
+
+def coral(k, art):
+    # Face the rider looking across the road. Each glyph is built from loose stones.
+    alphabet = {
+        "K": ("101", "110", "100", "110", "101"),
+        "O": ("111", "101", "101", "101", "111"),
+        "N": ("1001", "1101", "1011", "1001", "1001"),
+        "A": ("010", "101", "111", "101", "101"),
+        "G": ("111", "100", "101", "101", "111"),
+        "I": ("111", "010", "010", "010", "111"),
+    }
+    for end, message in ((1562, "GO"), (1550, "KONA"), (1528, "KAI")):
+        for j, char in enumerate(message):
+            for row, bits in enumerate(alphabet[char]):
+                for col, bit in enumerate(bits):
+                    if bit != "1":
+                        continue
+                    d = end - j * 4.35 - col * 0.936 + k.rng.uniform(-0.064, 0.064)
+                    off = -13.02 + row * 0.97 + k.rng.uniform(-0.091, 0.091)
+                    x, y, _ = k.road.pos(d, off)
+                    z = k.height_at(x, y)
+                    r = k.rng.uniform(0.41, 0.52)
+                    art.tube(
+                        (x, y, z - 0.62), r, r * 0.86, 0.78, lin(0xD6C7AB), lin(0xFFEFCC), 6, lin(0xFFF9DF)
+                    )
+                    art.tube(
+                        (x, y, z + 0.155),
+                        r * 0.86,
+                        r * 0.46,
+                        0.15,
+                        lin(0xF5E0BD),
+                        lin(0xFFF7E0),
+                        6,
+                        lin(0xFFFCED),
+                    )
+
+
+def coconut(art, rng, x, y, z, height):
+    # Shallow, ringed bend below the crown. A pair of long ribbons and a fringe of
+    # hanging leaflets give the high fronds a very different outline from the low ones.
+    rotation = rng.random() * math.tau
+    previous = None
+    for j in range(12):
+        t = j / 11
+        radius = 0.266 - 0.108 * t + 0.028 * (j % 2) + 0.093 * (j == 0)
+        cx = x + math.cos(rotation) * 1.32 * t * t
+        cy = y + math.sin(rotation) * 1.32 * t * t
+        crown = z + height * t
+        row = []
+        for k in range(7):
+            a = k * math.tau / 7
+            row.append((cx + math.cos(a) * radius, cy + math.sin(a) * radius, crown))
+        if previous:
+            for k in range(7):
+                n = (k + 1) % 7
+                shade = lin(0x664B3B if j % 2 else 0x675040)
+                light = lin(0xA88767 if j % 2 else 0x947055)
+                art.face((previous[k], previous[n], row[n], row[k]), (shade, shade, light, light))
+        previous = row
+
+    for n in range(13):
+        a = rotation + 2.4 * n
+        dx, dy = math.cos(a), math.sin(a)
+        reach = rng.uniform(3.45, 4.42) if n < 9 else rng.uniform(2.55, 3.24)
+        lift = 2.36 + 0.122 * n
+        bend = 4.84 - 0.277 * n
+        base = lin(0x16482B if n > 2 else 0x544326)
+        top = lin(rng.choice((0x84A644, 0x50893B, 0xA3B64D)) if n > 2 else 0x947135)
+        mid = lin(0x3A732A if n > 2 else 0x80612D)
+
+        def tip(u, lateral=0, drop=0, dx=dx, dy=dy, reach=reach, lift=lift, bend=bend):
+            return (
+                cx + dx * u * reach - dy * lateral,
+                cy + dy * u * reach + dx * lateral,
+                crown + lift * u - bend * u * u - drop,
+            )
+
+        for j in range(7):
+            u = j / 7
+            v = (j + 1) / 7
+            art.face((tip(u, -0.056), tip(v, -0.046), tip(v, 0.046), tip(u, 0.056)), (mid, top, top, mid))
+            spread = 0.51 * math.sin(math.pi * (0.07 + u * 0.86))
+            for side in (-1, 1):
+                width = spread * rng.uniform(0.82, 1.22)
+                fin = tip(min(1, v + 0.07), side * width, 0.14 + width * 0.56)
+                blade = (tip(u), tip(v), fin, tip(v - 0.073, side * width * 0.83, 0.21 + width * 0.46))
+                art.face(blade[::side], (base, mid, top, mid)[::side])
 
 
 def scenery(k):
-    art=Painted(k)
-    peaks=Painted(k,'peaks')
-    sea_level=min(p['z'] for p in k.road.s)-5
-    # The water extends to the horizon. Its surf line follows the same lava bench as the terrain.
-    ocean=Painted(k,'sea')
-    # Smooth tumbling breakers wash the dark rocks below the highway.
-    for d in range(6980,9920,9):
-        off=coast_distance(d)+k.rng.uniform(-3,6)
-        x,y,_=k.road.pos(d,off)
-        width=k.rng.uniform(2,6)
-        ocean.face(((x-width,y,sea_level+.10),(x,y-1.6,sea_level+.55),
-                    (x+width,y+.3,sea_level+.14),(x,y+.7,sea_level+.18)),
-                   (lin(0x74C1C1),lin(0xE3EEE4),lin(0x8BCACB),lin(0xCADFD9)))
-    last=None
-    for d in range(-100,int(k.length)+220,28):
-        coast=coast_distance(d)
-        row=[]
-        for edge,tone in ((coast-5,0x4EACAF),(coast+3,0xD8EEE4),(coast+6,0x5AB0B5),
-                          (coast+29,0x288FAD),(coast+140,0x187AA3),(coast+3500,0x225D8B)):
-            x,y,_=k.road.pos(d,edge)
-            row.append(((x,y,sea_level),lin(tone)))
-        if last:
-            for a,b,c,e in zip(last,last[1:],row[1:],row):
-                ocean.face((a[0],e[0],c[0],b[0]),(a[1],e[1],c[1],b[1]))
-        last=row
-    # Two independent profiles stay anchored to the island as riders travel the coast.
-    for cx,cy,rx,ry,h,tone in ((9200,-2900,4400,2450,840,0x76797C),
-                                (13500,-4200,6100,2900,1540,0x898693)):
-        previous=None
-        for scale,up in ((1.18,-.75),(1,0),(.75,.2),(.48,.49),(.23,.78),(.07,.96),(0,1)):
-            ring=[]
-            for j in range(40):
-                angle=j*math.tau/40
-                cut=1+.045*math.sin(5*angle)+.028*math.cos(9*angle)
-                ring.append((cx+rx*scale*cut*math.cos(angle),cy+ry*scale*cut*math.sin(angle),
-                             sea_level+h*(up+.025*scale*math.sin(7*angle))))
-            if previous:
-                for j in range(40):
-                    n=(j+1)%40
-                    peaks.face((previous[j],previous[n],ring[n],ring[j]),(lin(tone),)*4)
-            previous=ring
-    for d in range(9200, int(k.length), 29):
-        for side in (-1,1):
-            x,y,z=k.road.pos(d,side*k.rng.uniform(7.5,12))
-            k.palm(x,y,k.height_at(x,y)-.42)
-    for d in range(4860,5030,20):
-        for off in (7.8,11.3):
-            for shift in (0,4.4):
-                p=k.road.pos(d+shift,off)
-                art.tube(p,.05,.05,2.35,lin(0x7B8586),lin(0xCCD3C9),6)
-        x,y,z=k.road.pos(d+2.2,9.55)
-        yaw=bearing(d)
-        art.box((x,y,z+2.27),(5.3,4.3,.28),yaw,lin(0xCE593D))
-        art.roof((x,y,z+2.54),5.3,4.3,1.05,yaw,lin(0xF47745))
-        p=k.road.pos(d+2,7)
-        art.box(p,(3.8,.8,.8),yaw,lin(0xDFDFD5))
-        for n in range(7):
-            x,y,z=k.road.pos(d+.45+n*.43,7)
-            art.tube((x,y,z+.8),.048,.048,.21,lin(0xD4D7D0),lin(0xF6C654),8,lin(0xF6C654))
-    roadside(k, art)
-    return {'efforts':0}
+    from kona_shore import scenes
+
+    island(k)
+    art = Painted(k)
+    lava(k, art)
+    fragments(k, art)
+    coral(k, art)
+    scenes(k)
+    for start, end, gap in ((176, 426, 26), (4570, 4810, 22), (5088, 5240, 27), (9110, 9910, 22)):
+        for d in range(start, end, gap):
+            for side in (-1, 1):
+                if side < 0 and 9400 < d < 9510:
+                    continue
+                if side > 0 and 9700 < d < 9840:
+                    continue
+                off = side * (8.12 if side < 0 else 13.16)
+                x, y, _ = k.road.pos(d + k.rng.uniform(-6, 6), off)
+                coconut(art, k.rng, x, y, k.height_at(x, y) - 0.43, k.rng.uniform(8.7, 14))
+    return {"efforts": 0}
 
 
-THEME={'lay':route,'surface_builder':surface,'land_builder':land,'terrain':{'sea':False},
-       'land':{'mid':0x4D4241},'road_half_width':6.1,
-       'sky':[0xE0E4D9,0xC3D9DA,0x80BFDF,0x428AC0,0x2966A3],
-       'haze':0xB6CAD0,'light':[0xFFEDD1,1.7],'fill':[0xBFD9E2,0xB99E85],
-       'sun_altitude':.74,'sun_azimuth':1.0,'sun_radius':48}
+THEME = {
+    "lay": route,
+    "surface_builder": surface,
+    "land_builder": land,
+    "terrain": {"sea": False},
+    "land": {"mid": 0x4D4241},
+    "road_half_width": 6.1,
+    "sky": [0xF5EFD6, 0xC8E4F1, 0x77C8F6, 0x358BDC, 0x255DA1],
+    "haze": 0xBAD1DC,
+    "light": [0xFFEDD1, 2.12],
+    "fill": [0xBFD9E2, 0xB99E85],
+    "sun_altitude": 0.74,
+    "sun_azimuth": 1.0,
+    "sun_radius": 48,
+}

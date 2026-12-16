@@ -1454,6 +1454,16 @@ Use the course renderer from normal Map Select and Race Setup. The distance-weig
 
 Adapt Caribana’s three depths to the foreground cyclists, the mid-distance station or finish and the fixed inland shields and ocean. Batch bike frames, wheel rims, bottles and grass. Wind, distant optical shimmer and the pedalling motion use the race clock. The course owns and releases its instance buffers, original textures and materials. Preserve the full sourced reference folder.
 
+### Keāhole, Hāwī and the return to the pier
+
+The [visual study](../../../worlds/kona/README.md#from-keāhole-to-the-pier) follows the six mock views. Keep the seven-stage centreline, grades, music and UI. Model the following in metres relative to the road tangent.
+
+- Set the top-heavy airport cab on a cream shaft behind hangars. Shape the reddish ʻaʻā as broken plates with deep crevices. Raise the coral on a sloped face with the text running in road order. Keep rocks and grass outside the paved edge. Ground shoreline and road furniture using the same height function as the exported land.
+- Give the three moving cyclists deep front rims, a rear bottle and paired extensions. Keep the solid rear discs in the game brief. The town needs a row of shallow arcades with projecting cornices, striped cones against the lighter pavement, coolers and clustered bottle tops. Place the moving hands outside the shoulder lane.
+- Cut inlets into the lava. Group shallow water, broken foam and bare ledges together. Taper the concrete light to a platform with open rail and lantern. Drive its soft pulse, each volunteer’s reach and a staggered wave in the finish flags from absolute ride seconds. Bound the number of repeated parts and reuse buffers. Dispose with the course.
+- Set a white louvred belfry above dark stone, an open gallery and a busy stretch of shade. Lead the rider onto a dark carpet with red side panels, a framed clock and a spray of flowers. Bake rigid details into the course mesh.
+- Blend the sightline toward a point that travels ahead of the rider. Check the whole course including the last few metres with both camera modes. Compare the exports at 80, 1,530, 3,240, 4,920, 7,300 and 9,510 metres and check the final arch beyond the last mock.
+
 ## Koppenberg Cobbles (#2150)
 
 Load the native course from Map Select and Race Setup. Preserve the ten original stages of GCN Training’s Low Cadence Strength Builder and its three-second video offset. Base the long climbs on the hard stages, concentrating their ascent in short, signposted ramps where the terrain reaches 22%. Ease the settling grade between ramps. Sample that same line for the race profile and riders, spectators and cobbles.
