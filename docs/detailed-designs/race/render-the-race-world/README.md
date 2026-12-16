@@ -2082,18 +2082,20 @@ Use the gate for the first ride card and the meadow for the return. Keep the cyc
 
 ## Prague Old Town (#2191)
 
+Use the [Royal Way photo notes](../../../worlds/prague/README.md#from-the-powder-gate-to-hradčany) to place the landmarks. Let the camera turn into each view and return gradually. At the Orloj, turn six figures past each opening. On the bridge, leave views of the upstream weir and the downstream castle hill between statues. Keep the boat clear of the piers and the moving tram on a separate track below Nerudova. Stop secondary movement with the ride clock and in reduced motion.
+
 The Royal Way follows an extended sequence of central Prague streets for the historical class. The tower gate opens into medieval streets and squares. Charles Bridge spans the Vltava before the climbing streets reach Hradčany.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Powder Tower gateway, 0.08 km | Real 02, 03 and 13. Games 01 and 02. | The granite-sett road enters a pointed Gothic gateway beneath a steep dark roof and corner pinnacles. Pale stucco and mosaic pavements frame the portal. |
-| Old Town Square, 3.64 km | Real 04–08, 13 and 14. Games 02 and 03. | The lane opens onto the square. The two many-spired towers of Týn Church rise behind the arcades, the Jan Hus monument anchors the square and soap bubbles drift past sightseers. |
-| Astronomical Clock, 6.12 km | Real 04, 06, 13 and 14. Games 01 and 03. | The gold astrolabe and painted calendar dial read as two distinct faces on the Old Town Hall wall. The Gothic chapel window and copper roof rise above a knot of visitors. |
-| Charles Bridge, 10.84 km | Real 01, 03, 09–11 and 15. Games 02 and 04. | The bridge crosses the Vltava on stone arches. Paired rows of Baroque figures on plinths frame the Gothic bridge tower. A passenger boat passes a low weir and swans swim beside the bridge. |
-| Nerudova climb, 16.48 km | Real 02, 10, 14 and 15. Games 01, 03 and 05. | The road pitches uphill between tight pastel rows. Painted house signs stand over door portals, while a break in the roofline opens onto Malá Strana. |
-| Hradčany overlook, 21.18 km | Real 09–12, 14 and 15. Games 02, 04 and 05. | The St Vitus spires and a long palace wing stand above a terrace. Red tile roofs, a verdigris dome and the river remain visible below the final ramp. |
+| Powder Tower gateway, 0.08 km | Real 02, 03 and 13. Games 01 and 02. | The ribbed arch of the Powder Gate frames the cobbled lane. A steep slate roof, carved niches and projecting gallery rise beside the Municipal House with its curved balcony, half-round mosaic and green glass dome. |
+| Old Town Square, 3.64 km | Real 04–08, 13 and 14. Games 02 and 03. | The two spires of Týn Church rise behind stepped cream gables. Bubbles float above the square between the bronze Jan Hus group and a gilded figure on the Marian column. |
+| Astronomical Clock, 6.12 km | Real 04, 06, 13 and 14. Games 01 and 03. | Gold circles, a blue dial and a separate painted calendar fill the Orloj. Two windows above the dial reveal passing figures on either side of an angel. Visitors gather below the clock. |
+| Charles Bridge, 10.84 km | Real 01, 03, 09–11 and 15. Games 02 and 04. | Stone arches, thirty sculptures and warm lamps frame a view towards two unequal towers. The castle rises above the rooftops to the rider’s right. A dark glazed boat and swans pass below the parapet. A weir crosses the Vltava upstream. |
+| Nerudova climb, 16.48 km | Real 02, 10, 14 and 15. Games 01, 03 and 05. | Beyond a red and cream tram in Malá Strana, the rider follows dark lanterns, enamel street plates and carved house signs up a lane of granite setts. Two yellow gables rise above the sign of the Two Suns. |
+| Hradčany overlook, 21.18 km | Real 09–12, 14 and 15. Games 02, 04 and 05. | Above the terrace, a rose window and three pointed doors sit between the western towers of St Vitus. The copper crown of the south tower stands above the palace and rows of tiled roofs. |
 
-Use a fan-shaped granite sett pattern scaled to the lane and a finer mosaic on each pavement. Keep open arches under the deck, stone plinths between pedestrians and the parapet, and let the rider see the river on both sides. The cathedral is a fixed group of spires and nave, with palace wings and smaller roof rows below. Use ride time for the excursion boat, swan and drifting bubbles. Reuse materials and release all resources on leaving the course. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and docs/worlds/prague/SOURCES.md.
+Use a fan-shaped granite sett pattern scaled to the lane and a finer mosaic on each pavement. Keep open arches under the deck, stone plinths between pedestrians and the parapet, and let the rider see the river on both sides. The cathedral is a fixed group of spires and nave, with palace wings and smaller roof rows below. Use ride time for bubbles, the Orloj procession, the boat, swans, gulls, mill wheel and tram. Reuse materials and release all resources on leaving the course. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and docs/worlds/prague/SOURCES.md.
 
 ## The Poggio (#2190)
 

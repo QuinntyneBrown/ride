@@ -1,6 +1,8 @@
-import { aimAtLandmark } from './road-view';
+import { PragueModel } from './prague-model';
+import { praguePlates } from './prague-plates';
+import { procession, excursionBoat, riverSwan, gull, millWheel, tatra } from './prague-actors';
+import { roadView } from './road-view';
 import {
-  BoxGeometry,
   DoubleSide,
   Group,
   Mesh,
@@ -13,16 +15,22 @@ import {
   type Texture,
   type Vector3,
 } from 'three/webgpu';
-import { positionWorld, sin, texture, uniform, uv, vertexColor } from 'three/tsl';
+import { positionWorld, sin, texture, uniform, uv, vec2, vec3, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Station, falloff, forward/right components of a travelling sightline, eye, rise and follow.
 const views = [
-  [80, 117, 0, 7],
-  [3640, 3715, -25, 24],
-  [6120, 6144, -10.4, 5.3],
-  [10840, 10879, 5.4, 3.0],
-  [16480, 16507, 0, 2.9],
-  [21180, 21261, -57, 28],
+  [80, 61, 25, 4.1, 2.29, 5.55, 9.64],
+  [3640, 94, 29, -4.6, 2.81, 4.23, 8.58],
+  [6120, 61, 26, -8.5, 2.72, 4.21, 8.32],
+  [10514, 47, 18, -0.84, 2.58, 4.95, 8.73],
+  [10740, 49, 18, -12, 5.6, 1.42, 8.92],
+  [10840, 51, 22, 14, 8.25, 1.15, 10.67],
+  [10948, 51, 25, 17, 5.7, 2.03, 9.6],
+  [11075, 68, 16, -13, 8.57, -0.56, 9.57],
+  [14290, 87, 23, 5.72, 2.48, 2.33, 6.82],
+  [16480, 63, 18, -7.81, 2.35, 4.63, 8.21],
+  [21180, 93, 29, -12, 2.71, 4.67, 9.96],
 ] as const;
 export class VltavaVisitors {
   readonly root = new Group();
@@ -37,7 +45,7 @@ export class VltavaVisitors {
     GothicBelfry: new MeshBasicMaterial({ side: DoubleSide }),
     GothicTracery: new MeshBasicMaterial({ side: DoubleSide }),
     OldTownHall: new MeshBasicMaterial({ side: DoubleSide }),
-    HradcanyRoofs: new MeshBasicMaterial({
+    HradcanyRoofs: new MeshBasicNodeMaterial({
       side: DoubleSide,
       transparent: true,
       depthWrite: false,
@@ -47,13 +55,23 @@ export class VltavaVisitors {
   };
   private readonly phase = uniform(0);
   private readonly bubbles = new Group();
-  private readonly boat = new Group();
-  private readonly swans = new Group();
-  private readonly hull = new BoxGeometry();
   private readonly sphere = new SphereGeometry(1, 14, 10);
-  private readonly paint = new Map<number, MeshBasicMaterial>();
+  private readonly boat = excursionBoat();
+  private readonly swans = Array.from({ length: 5 }, () => riverSwan());
+  private readonly gull = new PragueModel(12, 2);
+  private readonly apostles = new PragueModel(80, 72, 24);
+  private readonly wheel = millWheel();
+  private readonly tram = tatra();
+  private readonly actors = [
+    this.boat,
+    ...this.swans,
+    this.gull,
+    this.apostles,
+    this.wheel,
+    this.tram,
+  ];
   private readonly film = new MeshBasicMaterial({
-    color: 0xb6d5dc,
+    color: 0x9bd6ec,
     transparent: true,
     opacity: 0.26,
     depthWrite: false,
@@ -68,10 +86,14 @@ export class VltavaVisitors {
     bubbleRise: null as number | null,
     boatTravel: null as number | null,
     swanGlide: null as number | null,
+    apostleTurn: null as number | null,
+    gullBank: null as number | null,
+    millAngle: null as number | null,
+    tramTravel: null as number | null,
     pragueStation: 0,
   };
   private readonly p = point();
-  private readonly q = point();
+
   static async load(course: Course) {
     const loader = new TextureLoader(),
       rs = await Promise.allSettled(
@@ -97,28 +119,6 @@ export class VltavaVisitors {
     }
     return new VltavaVisitors(course, textures);
   }
-  private part(
-    group: Group,
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    rounded = false,
-  ) {
-    let m = this.paint.get(c);
-    if (!m) {
-      m = new MeshBasicMaterial({ color: c });
-      this.paint.set(c, m);
-    }
-    const mesh = new Mesh(rounded ? this.sphere : this.hull, m);
-    mesh.position.set(x, y, z);
-    mesh.scale.set(w, h, d);
-    group.add(mesh);
-    return mesh;
-  }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
@@ -135,21 +135,65 @@ export class VltavaVisitors {
     this.materials.BohemianStone.map = stone!;
     this.materials.BridgeSaints.map = saints!;
     this.materials.PragueVisitors.map = visitors!;
-    this.materials.OrlojFace.map = clock!;
+    const plates = praguePlates(clock!);
+    this.textures.push(plates);
+    this.materials.OrlojFace.map = plates;
     this.materials.GothicBelfry.map = belfry!;
     this.materials.GothicTracery.map = tracery!;
     this.materials.OldTownHall.map = hall!;
-    this.materials.HradcanyRoofs.map = roofs!;
+    // The distant skyline and the soft shadows on the paving share
+    // Prague’s alpha-blended layer. UVs for the radial patch start at U=2.
+    const sky = texture(roofs!, uv());
+    const isPatch = uv().x.greaterThan(1.5);
+    const delta = uv().sub(vec2(2.5, 0.5));
+    this.materials.HradcanyRoofs.colorNode = isPatch.select(vec3(0.025, 0.016, 0.031), sky.rgb);
+    this.materials.HradcanyRoofs.opacityNode = isPatch.select(
+      delta.length().smoothstep(0.11, 0.5).oneMinus().mul(0.71),
+      sky.a,
+    );
     this.materials.PragueSetts.colorNode = texture(setts!, uv()).rgb.mul(
-      vertexColor().rgb.mul(0.38).add(0.67),
+      vertexColor().rgb.mul(0.51).add(0.58),
+    );
+    // Distort broad reflections with two slower cross currents before
+    // picking out individual glints. Everything stops on the ride clock.
+    const x = positionWorld.x,
+      z = positionWorld.z;
+    const flow = sin(x.mul(0.073).add(z.mul(0.113)).add(this.phase.mul(0.39)));
+    const bend = sin(x.mul(0.339).sub(z.mul(0.192)).sub(this.phase.mul(0.247)).add(flow.mul(2.4)));
+    const swell = sin(
+      x
+        .mul(0.219)
+        .sub(z.mul(0.78))
+        .add(this.phase.mul(1.1))
+        .add(bend.mul(3.14))
+        .add(flow.mul(2.76)),
     );
     const ripple = sin(
-      positionWorld.x.mul(0.46).add(positionWorld.z.mul(1.28)).add(this.phase.mul(1.75)),
+      positionWorld.x
+        .mul(1.147)
+        .add(positionWorld.z.mul(3.04))
+        .add(swell.mul(2.39))
+        .sub(this.phase.mul(1.47)),
     );
+    const crossing = sin(
+      positionWorld.x
+        .mul(4.33)
+        .sub(positionWorld.z.mul(1.641))
+        .add(ripple.mul(1.37))
+        .add(this.phase.mul(0.57)),
+    );
+    const flecks = sin(
+      positionWorld.z.mul(10.763).add(positionWorld.x.mul(9.323)).sub(crossing.mul(4.29)),
+    );
+    const glimmer = ripple
+      .add(swell.mul(0.4))
+      .add(crossing.mul(0.54))
+      .add(flecks.mul(0.47))
+      .smoothstep(1.49, 2.36);
     this.materials.VltavaWater.colorNode = vertexColor()
-      .rgb.add(ripple.smoothstep(0.79, 0.995).mul(0.083))
-      .mul(ripple.mul(0.027).add(0.98));
-    const p = this.course.place(3663, 4.4, this.p);
+      .rgb.mul(bend.mul(0.118).add(0.914).add(ripple.mul(0.079)).add(swell.mul(0.085)))
+      .add(glimmer.mul(0.196));
+    const p = this.course.place(3657, 5.3, this.p);
     this.bubbles.position.set(p.x, p.y, p.z);
     for (let i = 0; i < 17; i++) {
       const bubble = new Group(),
@@ -160,36 +204,35 @@ export class VltavaVisitors {
       bubble.add(shell, rim);
       this.bubbles.add(bubble);
     }
-    // Shallow-draft sightseeing boat with a glazed passenger cabin, open stern and pilothouse.
-    this.part(this.boat, 0x4b504d, 0, 0.52, 0, 2.56, 0.76, 9.36, true);
-    this.part(this.boat, 0xb9a484, 0, 1.04, 0, 4.52, 0.23, 15.1);
-    this.part(this.boat, 0xe9deca, 0, 1.31, -1.0, 4.23, 0.41, 11.32);
-    this.part(this.boat, 0x748d91, 0, 2.01, -1.0, 4.16, 1.13, 10.94);
-    for (let n = 0; n < 9; n++)
-      for (const x of [-2.11, 2.11])
-        this.part(this.boat, 0xf0e6d1, x, 2.03, -5.95 + 1.24 * n, 0.1, 1.14, 0.095);
-    this.part(this.boat, 0xdac8ad, 0, 2.65, -1.02, 4.5, 0.22, 11.66);
-    this.part(this.boat, 0xebe2ce, 0, 2.98, -4.43, 2.11, 0.64, 2.65);
-    this.part(this.boat, 0x667f84, 0, 3.09, -5.77, 1.85, 0.35, 0.08);
-    for (let n = 0; n < 5; n++)
-      this.part(this.boat, 0xc6aa80, 0, 1.39, 4.9 + n * 0.45, 3.2, 0.18, 0.16);
-    for (let i = 0; i < 5; i++) {
-      const swan = new Group();
-      this.part(swan, 0xe4e1cf, 0, 0.17, 0, 0.33, 0.23, 0.62, true);
-      const neck = this.part(swan, 0xf0e9d5, 0, 0.48, -0.32, 0.103, 0.32, 0.094, true);
-      neck.rotation.x = 0.21;
-      this.part(swan, 0xf1ead4, 0, 0.74, -0.43, 0.12, 0.14, 0.16, true);
-      this.part(swan, 0xbe8244, 0, 0.71, -0.6, 0.07, 0.046, 0.1, true);
-      this.swans.add(swan);
-    }
-    this.root.add(this.bubbles, this.boat, this.swans);
+    this.root.add(this.bubbles, ...this.actors);
+    this.apostles.place(course, 6143, -10.58, 9.99);
+    this.apostles.rotation.y -= Math.PI / 2;
+    this.wheel.place(course, 11089.74, -39);
+    this.wheel.position.y = 185.54;
+    this.wheel.rotation.y -= Math.PI / 2;
+    this.gull.scale.setScalar(1.46);
   }
   update(metres: number, time: number) {
-    this.readings.pragueStation = metres;
+    const r = this.readings;
+    r.pragueStation = metres;
     this.phase.value = time;
-    this.bubbles.visible = Math.abs(metres - 3663) < 165;
-    this.boat.visible = this.swans.visible = Math.abs(metres - 10840) < 375;
-    this.readings.bubbleRise = this.readings.boatTravel = this.readings.swanGlide = null;
+    this.bubbles.visible = Math.abs(metres - 3657) < 165;
+    this.apostles.visible = Math.abs(metres - 6143) < 145;
+    this.wheel.visible = Math.abs(metres - 11089) < 290;
+    this.tram.visible = Math.abs(metres - 14290) < 211;
+    this.boat.visible = this.gull.visible = Math.abs(metres - 10840) < 375;
+    for (const s of this.swans) s.visible = this.boat.visible;
+    r.bubbleRise = r.boatTravel = r.swanGlide = r.gullBank = r.millAngle = r.tramTravel = null;
+    r.apostleTurn = this.apostles.visible ? procession(this.apostles, time) : null;
+    if (this.tram.visible) {
+      const d = 14275 + 97 * Math.sin(0.051 * (time - 30) + Math.PI - 0.318);
+      this.tram.place(this.course, d, 7.56, 0.041, true);
+      r.tramTravel = d;
+    }
+    if (this.wheel.visible) {
+      this.wheel.rotation.z = time * 0.301;
+      r.millAngle = this.wheel.rotation.z;
+    }
     if (this.bubbles.visible) {
       for (const [i, b] of this.bubbles.children.entries()) {
         const t = (time * 0.18 + i / 17) % 1;
@@ -198,37 +241,65 @@ export class VltavaVisitors {
           0.91 + t * 4.86,
           i * 0.22 + Math.sin(i + t * 4) * 0.46,
         );
-        b.scale.setScalar(0.106 + 0.22 * t);
+        b.scale.setScalar(0.138 + 0.284 * t);
       }
       this.readings.bubbleRise = this.bubbles.children[0]!.position.y;
     }
     if (this.boat.visible) {
-      const t = time * 0.028,
-        p = this.course.place(10875 + 20 * Math.sin(t), 33 + 15 * Math.cos(t), this.p);
-      this.boat.position.set(p.x, 182.19 + 0.06 * Math.sin(time * 0.92), p.z);
-      this.boat.rotation.y = p.heading + 1.19 + 0.43 * Math.cos(t);
-      this.readings.boatTravel = p.x;
-      for (const [i, s] of this.swans.children.entries()) {
-        const angle = t * 0.86 + i * 0.47,
-          q = this.course.place(
-            10850 + i * 2.73 + 2.8 * Math.cos(angle),
-            14.8 + (i % 2) * 1.65 + 3.6 * Math.sin(angle),
-            this.p,
-          );
-        s.position.set(q.x, 182.12 + 0.043 * Math.sin(time * 1.32 + i), q.z);
-        s.rotation.y = q.heading + angle;
+      const a = (time - 30) * 0.052;
+      const d = 10887 + 28 * Math.sin(a),
+        lane = 72 - 20 * Math.cos(a);
+      this.boat.place(this.course, d, lane);
+      this.boat.position.y = 182.086 + 0.048 * Math.sin(time * 0.91);
+      this.boat.rotation.y -= Math.atan2(20 * Math.sin(a), 28 * Math.cos(a));
+      this.boat.rotation.x = 0.024 * Math.sin(time * 0.83);
+      r.boatTravel = d;
+      for (const [i, m] of this.swans.entries()) {
+        const b = (time - 30) * 0.082 + i * 0.52;
+        m.place(
+          this.course,
+          10869 + i * 3.58 + 3.7 * Math.sin(b),
+          34.51 + (i % 2) * 1.79 - 3.19 * Math.cos(b),
+        );
+        m.position.y = 182.063 + 0.031 * Math.sin(time * 1.2 + i);
+        m.rotation.y -= Math.atan2(3.19 * Math.sin(b), 3.7 * Math.cos(b));
       }
-      this.readings.swanGlide = this.swans.children[0]!.position.z;
+      r.swanGlide = this.swans[0]!.position.z;
+      const t = (time - 30) * 0.33;
+      this.gull.place(
+        this.course,
+        10870 + 15 * Math.sin(t),
+        33 - 13 * Math.cos(t),
+        3.67 + 1.84 * Math.sin(t * 2),
+      );
+      this.gull.rotation.y -= Math.atan2(13 * Math.sin(t), 15 * Math.cos(t));
+      gull(this.gull, time);
+      r.gullBank = this.gull.rotation.x;
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const s = views.find((v) => Math.abs(metres - v[0]) < 78);
-    if (!s) return;
-    const f = Math.min(1, (1 - Math.abs(metres - s[0]) / 78) * 1.58),
-      r = this.course.place(metres, 0, this.p),
-      t = this.course.place(s[1], s[2], this.q);
-    aimAtLandmark(camera, ahead, r, t, f, s[3], 2.44, 5.3, 19.1);
+    for (const [station, span, forward, right, eye, rise, follow] of views) {
+      const delta = Math.abs(metres - station);
+      if (delta >= span) continue;
+      const p = this.course.place(metres, 0, this.p);
+      const s = Math.sin(p.heading),
+        c = Math.cos(p.heading);
+      const t = Math.min(1, (span - delta) / (0.8 * span));
+      roadView(
+        camera,
+        ahead,
+        p,
+        p.x - forward * s + right * c,
+        p.z - forward * c - right * s,
+        t * t * (3 - 2 * t),
+        eye - 1.8,
+        rise + 14 * Math.sin(p.pitch),
+        follow,
+        'alongside',
+      );
+    }
   }
+
   report() {
     return this.readings;
   }
@@ -236,10 +307,9 @@ export class VltavaVisitors {
     this.root.clear();
     for (const resource of [
       this.sphere,
-      this.hull,
       this.film,
       this.glint,
-      ...this.paint.values(),
+      ...this.actors,
       ...this.textures,
       ...Object.values(this.materials),
     ])
