@@ -1,0 +1,9 @@
+{
+  "light": "dawn",
+  "side": "left",
+  "models": [
+    "raceflags",
+    "boulevard"
+  ],
+  "lap": 4000
+}
