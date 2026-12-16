@@ -1,0 +1,28 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "lantern",
+    "oak",
+    "hydrangea",
+    "bench"
+  ],
+  "widths": [
+    4.3,
+    4.3
+  ],
+  "skip": [
+    [
+      510,
+      2635
+    ],
+    [
+      4483,
+      6608
+    ],
+    [
+      7672,
+      9798
+    ]
+  ]
+}
