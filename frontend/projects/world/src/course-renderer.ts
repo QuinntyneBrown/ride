@@ -4822,6 +4822,7 @@ export class CourseRenderer implements WorldRenderer {
       this.canyon?.landmark(group, mesh);
       const ownSky = [
         this.landscape?.solar,
+        this.rush,
         this.seawall,
         this.mountain,
         this.caldera,
@@ -5476,9 +5477,9 @@ export class CourseRenderer implements WorldRenderer {
     this.monacoHarbour?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.maunaKeaSummit?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.urubambaGorge?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.rush?.sightline(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {
       this.mountain?.frameView(metres, this.camera.position, ahead);
-      this.rush?.sightline(metres, this.camera.position, ahead);
       this.vents?.sightline(metres, this.camera.position, ahead);
       this.broadway?.sightline(metres, this.camera.position, ahead);
       this.queenK?.sightline(metres, this.camera.position, ahead);

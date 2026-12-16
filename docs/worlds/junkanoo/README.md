@@ -1,4 +1,6 @@
 # Junkanoo, Nassau
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 Bay Street. A pre-dawn carnival rush through a thundering parade, weaving past giant costumes to the beat of drums and cowbells.
 
 ## 10 critical details

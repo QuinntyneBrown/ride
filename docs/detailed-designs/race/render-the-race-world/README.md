@@ -1417,6 +1417,12 @@ Preserve the 22-stage GCN class and the existing world soundtrack. Give the race
 
 Real 10 depicts the Harbour Island band and informs drum scale and carriage. Use the Nassau street photographs for local buildings. Compare the distant harbour and moving parade foreground with Caribana’s skyline and bands. Batch the paper, barriers and musicians, animate from race time and release geometry, materials and textures when the rider exits. Match six HUD-visible viewpoints and record submitted FPS, p95, longest interval, peak calls and distance through the two one-minute tablet rides.
 
+Use [the Nassau photographs and six rider views](../../../worlds/junkanoo/scenery/README.md) for the bleacher height, balcony openings, costume silhouettes and street light. Check that faces sit above the rails, shop names read left to right and upstairs shutters sit above the ground floor. Keep the shop and stand images upright when importing the Blender meshes.
+
+Build original folded and fringed panels around each performer. Let gaps in the fans show the lit crowd behind. Place the musicians beside the riding line. Carry the paving across Rawson Square. Separate the central clock and portico from the outer government buildings. Leave the approach to the harbour open enough to see through the amphitheatre ribs to the ship.
+
+Animate the hand fan from the wrist, the costume petals from their roots and the slide along the trombone’s tubes. Keep the flag attached to the pole, the dancer’s planted foot on the road and the launch at water level. Use ride time for the moving groups and hold every pose and the rear chase in reduced motion.
+
 ## Kīlauea Lava Road (#2147)
 
 The route compresses Crater Rim Drive, the vent fields and Nāhuku into the original class distance. Preserve the six GCN stages and existing soundtrack. A same-origin GLB and arc-length course load through the normal Map Select and Race Setup flow. Keep the existing violet sky, cool moonlight, volcanic haze and sun below the horizon as requested in rider feedback #936. Recoveries can descend while efforts climb. The map preview samples the same physical grade as the race.

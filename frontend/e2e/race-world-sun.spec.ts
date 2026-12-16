@@ -22,6 +22,7 @@ import {
   machupicchuCourseMap,
   lakeLouiseCourseMap,
   koppenbergCourseMap,
+  junkanooCourseMap,
   nottingHillCourseMap,
   overseasCourseMap,
   okinawaCourseMap,
@@ -288,6 +289,17 @@ for (const [map, samples] of [
       [3740, 35],
       [4900, 35],
       [5320, 35],
+    ],
+  ],
+  [
+    junkanooCourseMap,
+    [
+      [80, 0],
+      [2310, 0],
+      [4760, 0],
+      [7240, 0],
+      [9480, 0],
+      [12120, 0],
     ],
   ],
   [
