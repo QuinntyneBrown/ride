@@ -1702,7 +1702,11 @@ Anchor the rock formations in course coordinates and the La Sal skyline in the d
 
 ## Monaco Street Circuit (#2166)
 
-The class scene already has a race-weekend harbour and grade-aligned paint, as captured in Monaco iteration 061. The race catalogue lacks this class-length native course. Bind the maps API and the normal race entry to the original Non-Stop Sprinting intervals. Keep the course’s 30-degree bend rhythm and construct each road stripe and kerb against the road samples.
+Keep the 22 stages of Non-Stop Sprinting, the three-second offset and the original 30-degree bend rhythm. Build the kerbs, pit paint and gallery from the road samples.
+
+Use the [photo study and six rider views](../../../worlds/monaco/scenery/README.md) to stage this compressed harbour ride. The Yacht Club and its ferry frame Port Hercule. Assemble the Tabac stand from blue terraces, fans and silver stairs. At the Casino, model the canopy and flanking towers in relief around a working clock. Open the left side of the Louis II tunnel to the water between piers. An overhead timer, starter box and staggered grid mark the pit straight. End with a view of the palace across the quay.
+
+Sample moving parts from elapsed ride time. Use a single transform for each boat, including its fittings, and show the time on the gantry in whole seconds. Keep the skiff behind the tunnel piers and the safety car to the left of the rider. Draw the moving foreground only in the corresponding stretch. Freeze the motion and follow the road directly in reduced motion. Blend the normal chase towards a point that advances with the rider to avoid looking back at a fixed target. Leave the centreline samples and all class stages intact.
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
