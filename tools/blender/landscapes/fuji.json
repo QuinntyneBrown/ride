@@ -1,0 +1,9 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "fir",
+    "fern",
+    "basalt"
+  ]
+}
