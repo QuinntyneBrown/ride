@@ -2428,14 +2428,20 @@ Keep the thirteen-stage GCN class and use its resistance changes for the grade. 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Downtown parade, 0.12 km | Real 01–05 and 15. Games 01 and 03. | The red observation deck of Calgary Tower rises above sandstone façades and a kerb packed with white cowboy hats. Brass players march past bunting and a mounted parade rider. |
-| Western parade float, 2.23 km | Real 01–05 and 10. Games 01 and 02. | A decorated flatbed rolls past the crowd. Straw bales and split rails separate the riders from plaid shirts, boots and Smithbilt hats. |
-| Chuckwagon track, 4.54 km | Real 06, 07 and 13. Games 02 and 05. | Four horses in two pairs pull a canvas-topped wagon around a packed ochre oval. A low timber rail keeps the team outside the race lane. |
-| Grandstand and chutes, 6.91 km | Real 08, 09, 13 and 14. Games 01 and 04. | The long canopy shades two tiers of spectators; white numbered bucking chutes face the dusty infield. The tower and pale Rockies remain on the horizon. |
-| Elbow River Camp, 9.12 km | Real 02, 04 and 12. Games 03 and 05. | Tipis stand in a grassy clearing by the river. Participants and visitors gather along the footpath; the downtown towers remain visible beyond the trees. |
-| Stampede Park midway, 12.65 km | Real 10–13 and 15. Games 01 and 04. | A Ferris wheel turns over striped food booths and flags. The high prairie sun casts short shadows across the closing straight. |
+| Downtown parade, 0.12 km | Real 01–05 and 15. Games 01 and 03. | A line of white-hatted musicians in red plays under the Calgary Tower. A mallet strikes a bass drum beside the brass section. Sandstone arches, red flags and a glazed Plus 15 walkway frame the avenue. |
+| Parade float, 2.23 km | Real 01–05 and 10. Games 01 and 02. | A white cowboy hat with an upturned brim and red band tips to the spectators from a moving, gold-trimmed wagon. Rails and bleachers separate the float from the crowd. |
+| Chuckwagon track, 4.54 km | Real 06, 07 and 13. Games 02 and 05. | Two pairs of horses in bright blue harness pull the driver and a blue and cream covered wagon along the dirt track. A white rail separates the angled turn from the rider. |
+| Grandstand and chutes, 6.91 km | Real 08, 09, 13 and 14. Games 01 and 04. | Mounted flag bearers in red pass white numbered chutes below a scalloped roof. A glass clubhouse separates the shadowed upper seats from the sunlit crowd. |
+| Elbow River Camp, 9.12 km | See the park and bridge references in the course notes. Games 03 and 05. | Ripples pass beneath the dark steel arch of Weadick Crossing. A grassy circle of 26 plain canvas tipis stands across the water, with a paved path, trees and skyline beyond. |
+| Stampede Park midway, 12.65 km | Real 10–13 and 15. Games 01 and 04. | Turquoise two-seat chairs pass above the food stalls as the wheel turns with twenty upright gondolas. The curved Saddledome roof rises behind the midway. |
 
 Batch distant hats, railings and canopy supports; keep the four articulated horses and their wagon near the rider. Advance their legs, the float axle and the wheel on ride time. Bake dirt ruts, storefront wear and recessed shadows into the low-tier surfaces. Release section buffers, atlas textures and moving assemblies on exit. Compare six matching rider captures and measure one minute at each tablet station. See ADRs 0021, 0023, 0030, 0034 and 0035.
+
+Build the sandstone hotel frontage, steel and glass walkways, tower and stepped viewing areas in Blender. Reserve western shopfronts for the approach to the park. In the race, batch each instrument row separately from its moving mallets. Turn the hat on its own pivot over a rolling flatbed, leaving the cycle lane open. Follow the local grade through both views.
+
+Give the horses a four-beat stride with separate foreleg and hock motion. Put the two wheel horses behind the leaders. Keep the wagon beside the rider during the camera turn. Face the stands across a separate patch of dirt, leaving sightlines to the glass clubhouse and a moving row of mounted flags. Keep repeated details in batches.
+
+Place the camp across the Elbow River. Use the bridge survey proportions for its through arch. Keep the view on the public path, with canvas and lodge poles in a circle around the common lawn. Leave family paintings out. At the midway, keep the twenty gondolas upright as the rim turns. Move turquoise chairs in opposite directions on paired cables above head height. The two catalogue views use the opening band and the midway with an orange jersey.
 
 ## Stanley Park Seawall (#2215)
 
