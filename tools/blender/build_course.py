@@ -711,6 +711,8 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
             group, chunked = part.name, True
         elif part.name == 'PassEnamel':
             group, chunked = part.name, True
+        elif part.name == 'PaineDetails':
+            group, chunked = part.name, True
         elif part.name == 'RideauDragon':
             group, chunked = part.name, True
         elif part.name in ("SapucaiBeams", "ParadeShadows"):

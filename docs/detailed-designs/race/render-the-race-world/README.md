@@ -1978,14 +1978,14 @@ Map Select and Race Setup load the original GCN class and its local authored cou
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Pehoé gravel, 0.08 km | Real 01–02 and 11. Games 02 and 04. | Two wheel ruts and pale loose stone frame wind-bent tussocks on the golden steppe. Low shrubs and a layered lenticular cloud show the direction of the wind. |
-| Cuernos shore, 2.24 km | Real 03–05, 10 and 14. Games 01 and 03. | Across a blue-green bay, almost black Cuernos caps top lighter granite buttresses. Glacier ice and windblown snow collect in the cleft. |
-| Guanaco grazing ground, 4.57 km | Real 06, 09 and 12. Games 01–02. | Several tawny guanacos graze beside the gravel, one upright with alert ears. Their slender legs and cream undersides stand out above the bent grass. |
-| Salto Grande, 7.22 km | Real 07–08 and 15. Games 03–04. | A rocky lip carries turquoise upper water over a broken white curtain into the lower lake. Spray crosses the lip while the road follows the bank. |
-| Torres overlook, 9.82 km | Real 04, 11 and 13–14. Games 03 and 05. | Three steep granite towers stand separately above moraine benches. A hanging glacier and snow apron occupy the shaded basin beneath them. |
-| Lake Pehoé return, 12.54 km | Real 03, 05, 07, 10 and 15. Games 04–05. | Whitecaps cross turquoise Pehoé in streaks under layered cloud. The long slant of the tussocks and the dark foothill cast shadows across the gravel. |
+| Pehoé gravel, 0.08 km | Real 01–02 and 11. Games 02 and 04. | Pale gravel tracks cut through straw coirón and low cushions of yellow mata barrosa. Wind bows the grass below a slatted timber welcome sign. Lenticular clouds hang above the ridges. |
+| Cuernos shore, 2.24 km | Real 03–05, 10 and 14. Games 01 and 03. | A condor banks over turquoise water. Morning light catches pale granite between dark shale caps and a darker base. Snow gullies descend from Paine Grande on the left. |
+| Guanaco grazing ground, 4.57 km | Real 06, 09 and 12. Games 01–02. | A guanaco lowers its grey muzzle into the grass. A pale chulengo and an alert adult with pointed ears stand beside it, their cream bellies bright against the scrub. |
+| Salto Grande, 7.22 km | Real 07–08 and 15. Games 03–04. | The river breaks across dark stepped rock into a basin of blue foam. Bursts of spray cross the falls beyond the wooden rails of the mirador. |
+| Torres overlook, 9.82 km | Real 04, 11 and 13–14. Games 03 and 05. | The three warm granite blades of the Torres rise from a jade tarn and broken moraine. Wind lifts a veil of snow off the ridge. |
+| Lake Pehoé return, 12.54 km | Real 03, 05, 07, 10 and 15. Games 04–05. | A narrow trestle bridge leads to the red Pehoé lodge and its long window wall. A two-hulled passenger boat trails a white wake in the open water. |
 
-Merge the gravel, wheel ruts and tussocks into local sections. Keep both lake levels tied to the waterfall lip and banks. Animate the near guanacos, wind and spray from ride time. Dispose of shared geometry, textures and water materials on exit. Use the Caribana submitted-frame measurement in the opening and at Salto Grande. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/paine/SOURCES.md.
+Merge the gravel, wheel ruts and tussocks into local sections. Keep both lake levels tied to the waterfall lip and banks. Use the ride clock for the grass, the bank of the condor, the grazing neck, the spray, the snow plume and the boat. Tilt the wings into each turn. Keep the long views on an arc about the bike. Let the aim move on with the rider as each near subject passes. Keep the rear tyre above the route display. These viewpoints combine separate landscapes and walking routes into the workout. Dispose of shared geometry, textures and water materials on exit. Use the Caribana submitted-frame measurement in the opening and at Salto Grande. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/paine/SOURCES.md.
 
 ## The Palouse (#2185)
 
