@@ -16,6 +16,7 @@ import {
   graniteCourseMap,
   kwaremontCourseMap,
   napaCourseMap,
+  mountWashingtonCourseMap,
   nottingHillCourseMap,
   overseasCourseMap,
   okinawaCourseMap,
@@ -216,6 +217,17 @@ for (const [map, samples] of [
       [4630, 25],
       [6180, 25],
       [7840, 25],
+    ],
+  ],
+  [
+    mountWashingtonCourseMap,
+    [
+      [80, 25],
+      [3620, 25],
+      [6370, 25],
+      [8490, 25],
+      [10320, 25],
+      [12310, 25],
     ],
   ],
   [

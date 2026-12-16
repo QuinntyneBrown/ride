@@ -578,6 +578,8 @@ const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, numb
   silverstone: { CircuitBoards: 420 },
   // Distant groves need their underlying ridge on the Low tier as well.
   tamalpais: { MarinRidge: 1750, MuirRedwoods: 970, RedwoodBark: 970, PanoramicRoad: 960 },
+  // Keep the whole visible ridge until even Low is beyond the fog.
+  mountwashington: { PresidentialRange: 2400 },
 };
 /** The start lights are drawn until the rider is this many metres up the road. */
 const START_LIGHTS = 150;
@@ -5225,6 +5227,7 @@ export class CourseRenderer implements WorldRenderer {
   private get riderLane(): number {
     if (this.kouriLagoon) return -2.1;
     if (this.silveradoTrail) return this.silveradoTrail.lane;
+    if (this.washingtonSummit) return this.washingtonSummit.lane;
     return this.lasseterRoadTrain
       ? -1.45
       : this.sevenMileChannel
@@ -5454,6 +5457,7 @@ export class CourseRenderer implements WorldRenderer {
       const rider = course.place(metres, 0, this.here);
       roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
+    this.washingtonSummit?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.victoria?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.vienna?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
@@ -5492,7 +5496,6 @@ export class CourseRenderer implements WorldRenderer {
       this.montmartreSquare?.sightline(metres, this.camera.position, ahead);
       this.montrealFestival?.sightline(metres, this.camera.position, ahead);
       this.montRoyalPark?.sightline(metres, this.camera.position, ahead);
-      this.washingtonSummit?.sightline(metres, this.camera.position, ahead);
       this.muertosParade?.sightline(metres, this.camera.position, ahead);
       this.mulhollandOverlook?.sightline(metres, this.camera.position, ahead);
       this.huyClimb?.sightline(metres, this.camera.position, ahead);

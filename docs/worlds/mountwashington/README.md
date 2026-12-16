@@ -1,6 +1,8 @@
 # Mount Washington Auto Road
 The Auto Road. A relentless, grinding climb out of the forest and above the treeline into wind and cloud.
 
+[Ride the six views and compare the photographic references.](scenery/README.md)
+
 ## 10 critical details
 1. **The Auto Road** — narrow 7.6 mile road averaging 12%, winding up without guardrails on the drops.
 2. **Gravel and pavement mix** — mostly paved with patched sections, rough edges and loose shoulders.

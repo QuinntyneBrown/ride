@@ -446,6 +446,7 @@ const paving = new Map<string, Paving>([
   ['granite', crown(0.065, 0.01, 3.05)],
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
   ['napa', 0.025],
+  ['mountwashington', 0.025],
   ['nottinghill', 0.072],
   ['overseas', 0.039],
   ['okinawa', 0.03],
