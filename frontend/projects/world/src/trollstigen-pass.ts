@@ -7,12 +7,14 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
+  MeshLambertMaterial,
   PlaneGeometry,
   RepeatWrapping,
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
 import {
+  cameraPosition,
   color,
   mix,
   normalWorld,
@@ -26,17 +28,21 @@ import {
 import type { Course, CoursePlace } from './course';
 
 const views = [
-  [140, 188, 0, 3],
-  [2450, 2490, 95, -2],
-  [4980, 5060, 33, 10],
-  [7280, 7312, 1, 1.7],
-  [9450, 9488, -65, 23],
-  [11780, 11816, 24, 6],
+  // Distance, target distance, lane, target height and eye height.
+  [140, 155, -4.8, 2.52, 2.38],
+  [2450, 2490, -4, 3.2, 2.33],
+  [4980, 5048, 6, 9, 4.48],
+  [7280, 7306, -1.2, 1.37, 2.47],
+  [9450, 9535, -15, 15, 2.52],
+  [11780, 11801, -25, -3.6, 7.83],
 ] as const;
 
 export class TrollstigenPass {
   readonly root = new Group();
-  readonly materials: Record<string, MeshBasicMaterial | MeshBasicNodeMaterial>;
+  readonly materials: Record<
+    string,
+    MeshBasicMaterial | MeshBasicNodeMaterial | MeshLambertMaterial
+  >;
   private readonly time = uniform(0);
   private readonly geometries: BufferGeometry[] = [];
   private readonly paints: MeshBasicMaterial[] = [];
@@ -90,67 +96,93 @@ export class TrollstigenPass {
     const [heath, granite, peaks, fall, visitors, ...traffic] = maps;
     for (const map of [heath!, granite!]) map.wrapS = map.wrapT = RepeatWrapping;
     const xz = positionWorld.xz;
-    const stone = texture(granite!, xz.mul(0.075)).rgb.mul(
-      sin(xz.x.mul(0.021).add(xz.y.mul(0.034)))
-        .mul(0.17)
-        .add(0.87),
+    // Project steep faces from the side to keep the granite grain readable.
+    const normal = normalWorld.abs();
+    const mist = smoothstep(78, 810, positionWorld.sub(cameraPosition).length()).mul(0.19);
+    const haze = color(0x687f98);
+    const grain = positionWorld.mul(0.022).add(sin(positionWorld.mul(0.061)).mul(0.093));
+    const vertical = mix(
+      texture(granite!, grain.zy).rgb,
+      texture(granite!, grain.xy).rgb,
+      smoothstep(-0.35, 0.35, normal.z.sub(normal.x)),
     );
-    const moss = mix(
-      texture(heath!, xz.mul(0.12)).rgb,
-      color(0x667745),
-      sin(xz.x.mul(0.012)).mul(0.15).add(0.39),
+    const cracks = texture(granite!, grain.xz.mul(1.89)).rgb;
+    const detail = texture(heath!, xz.mul(0.087)).rgb;
+    const ledge = sin(xz.x.mul(0.061).add(xz.y.mul(0.128)))
+      .mul(0.14)
+      .add(sin(xz.x.mul(0.19).sub(xz.y.mul(0.121))).mul(0.095));
+    const moss = mix(color(0x364426), color(0x899345), detail.g.mul(1.85).add(ledge));
+    const graniteNode = new MeshBasicNodeMaterial({ side: DoubleSide });
+    const stone = mix(vertical, cracks, smoothstep(0.23, 0.79, normal.y)).mul(
+      ledge.mul(1.52).add(0.79),
     );
+    const frost = smoothstep(763, 1020, positionWorld.y).mul(
+      smoothstep(0.94, 1.13, normal.y.add(ledge).sub(cracks.r.mul(0.8))),
+    );
+    const windward = smoothstep(672, 848, positionWorld.y)
+      .mul(smoothstep(0.36, 0.62, normal.y.add(ledge.mul(1.5))))
+      .mul(smoothstep(0.09, 0.18, cracks.g));
+    graniteNode.colorNode = mix(mix(stone, color(0xdde6ec), windward), haze, mist);
     const slope = new MeshBasicNodeMaterial({ side: DoubleSide });
-    slope.colorNode = mix(
-      moss,
-      stone,
-      smoothstep(
-        0.13,
-        0.68,
-        normalWorld.y
-          .abs()
-          .oneMinus()
-          .add(sin(xz.x.mul(0.032)).mul(0.15)),
-      ),
-    );
+    const turf = mix(moss, stone, smoothstep(0.13, 0.75, normal.y.oneMinus().add(ledge)));
+    slope.colorNode = mix(mix(turf, color(0xe6ebef), frost), haze, mist);
     const floor = new MeshBasicNodeMaterial({ side: DoubleSide });
-    floor.colorNode = mix(
-      color(0x42494b),
-      color(0x656867),
-      texture(granite!, xz.mul(0.54)).r.mul(3.2),
-    );
+    const across = uv().x.abs();
+    const tyres = smoothstep(0.17, 0.32, across.sub(1.41).abs().sub(0.79).abs());
+    const wet = texture(granite!, xz.mul(0.47))
+      .r.mul(0.72)
+      .add(tyres.mul(0.14))
+      .add(sin(uv().y.mul(0.29)).mul(0.085).add(0.12));
+    const edge = smoothstep(0.057, 0.092, across.sub(2.58).abs()).oneMinus();
+    const stripe = smoothstep(-0.33, -0.24, sin(uv().y.mul(5.81))).mul(edge);
+    floor.colorNode = mix(mix(color(0x282e36), color(0x585f69), wet), color(0xf1ece2), stripe);
     const cascade = new MeshBasicNodeMaterial({
       side: DoubleSide,
       transparent: true,
       depthWrite: false,
     });
+    // Slip a second set of highlights down the rock while keeping the
+    // shoreline and the extremities locked to the authored channel.
     const sample = texture(fall!, uv());
+    const pulse = sin(uv().y.mul(53).sub(this.time.mul(4.3)).add(uv().x.mul(13)));
+    const spray = texture(fall!, uv().add(pulse.mul(0.019)));
     const flow = sin(
       uv()
         .y.mul(141)
         .sub(this.time.mul(5.7))
         .add(sin(uv().x.mul(15))),
     );
-    cascade.colorNode = sample.rgb.mul(flow.mul(0.17).add(0.98));
-    cascade.opacityNode = sample.a;
+    cascade.colorNode = mix(sample.rgb, spray.rgb, 0.27).mul(flow.mul(0.16).add(1.45));
+    cascade.opacityNode = mix(sample.a, spray.a, 0.34);
     const sky = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
     const cloud = sin(uv().x.mul(18).add(this.time.mul(0.037))).add(
       sin(uv().x.mul(44).sub(this.time.mul(0.021)).add(uv().y.mul(5))),
     );
-    sky.colorNode = mix(
-      texture(peaks!, uv()).rgb,
+    // Blend into low cloud across the far ends of the photograph.
+    const veil = smoothstep(0.26, 0.51, uv().x.sub(0.5).abs()).mul(0.87);
+    const distant = mix(texture(peaks!, uv()).rgb, color(0xa6b5c2), veil);
+    const clouds = mix(
+      distant,
       color(0xbac4c7),
       smoothstep(-0.96, 1.38, cloud)
         .mul(smoothstep(0.42, 0.77, uv().y.oneMinus()))
         .mul(0.35),
     );
+    sky.colorNode = mix(clouds, color(0x889da9), smoothstep(0.87, 1.33, uv().y.oneMinus()));
+    const hikers = new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.5 });
+    const coats = texture(visitors!, uv());
+    hikers.colorNode = coats.rgb;
+    hikers.opacityNode = coats.a.mul(
+      smoothstep(0.45, 0.68, coats.r.min(coats.g).min(coats.b)).oneMinus(),
+    );
     this.materials = {
+      Land: new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }),
       RaumaAsphalt: floor,
       RaumaSlope: slope,
       RaumaPeaks: sky,
       Stigfossen: cascade,
-      RaumaGranite: new MeshBasicMaterial({ map: granite, side: DoubleSide }),
-      RaumaVisitors: new MeshBasicMaterial({ map: visitors, side: DoubleSide, alphaTest: 0.42 }),
+      RaumaGranite: graniteNode,
+      RaumaVisitors: hikers,
     };
     const block = new BoxGeometry();
     this.geometries.push(block);
@@ -224,13 +256,25 @@ export class TrollstigenPass {
     }
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
+    for (const [at, to, lane, lift, eye] of views) {
       const gap = Math.abs(metres - at);
       if (gap > 50) continue;
       const r = this.course.place(metres, 0, this.point),
         p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (50 - gap) / 25);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.4, 4.8, 18.8);
+      const w = Math.min(1, (50 - gap) / 32, (to - metres) / 17);
+      if (w <= 0) continue;
+      aimAtLandmark(
+        camera,
+        ahead,
+        r,
+        p,
+        w * w * (3 - 2 * w),
+        lift,
+        eye,
+        4.8,
+        18.8,
+        at === 4980 ? 'alongside' : 'forward',
+      );
     }
   }
   report() {

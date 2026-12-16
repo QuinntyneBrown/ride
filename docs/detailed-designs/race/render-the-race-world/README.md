@@ -2741,6 +2741,8 @@ Use the Caribana tablet crowd batching and landmark silhouettes for the finish. 
 
 ## Trollstigen (#2235)
 
+Use the [six rider studies](../../../worlds/trollstigen/README.md#six-rider-studies) to separate the wooded valley, cliff cuts and exposed summit. Follow the road with the guard stones, retaining walls and wet shoulder markings. Leave an opening in the slope under the bridge. Split the torrent around ledges above the arch, then narrow it into a gorge. Tuck traffic into the passing bay. At the top, step the path down to a second lookout and fold the café roof above the water terraces. Keep the horizon continuous as the camera swings between traverses.
+
 The map catalogue and course renderer currently have no Trollstigen entry. Restore its historical class plan, expose the climb through Race and load its assets only after selection. Trace 12 km from Isterdalen to the summit. Lay eleven direction reversals into the route itself so riders encounter the same bridge, peaks and valley from different angles.
 
 | Rider view | References | Design |
