@@ -116,7 +116,9 @@ export function skyMaterial(
     sky,
     vec3(haze.r, haze.g, haze.b).mul(night ? 1.5 : 1),
     // Meet the terrain fog exactly on the horizon, then expose the course palette.
-    night ? height.mul(-9).exp().mul(0.75) : smoothstep(0, 0.19, height).oneMinus(),
+    night
+      ? height.mul(-9).exp().mul(0.75)
+      : smoothstep(0, desertTwilight ? 0.105 : 0.19, height).oneMinus(),
   );
 
   if (showSunDisc) {
@@ -167,7 +169,9 @@ export function skyMaterial(
     const sunset = desertTwilight
       ? mix(vec3(0.98, 0.46, 0.35), vec3(0.16, 0.1, 0.31), smoothstep(0, 0.43, height))
       : mix(vec3(1.0, 0.43, 0.16), vec3(0.12, 0.19, 0.39), smoothstep(0, 0.48, height));
-    const lowSun = toward.dot(vec3(0.945, 0.105, 0.31).normalize()).max(0);
+    // Keep the desert sunset behind the lookout, lighting the western face of Uluru.
+    const west = desertTwilight ? vec3(sun[0], 0.105, sun[2]) : vec3(0.945, 0.105, 0.31);
+    const lowSun = toward.dot(west.normalize()).max(0);
     const amber = sunset.add(
       vec3(1, 0.58, 0.18).mul(
         lowSun
