@@ -370,7 +370,7 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['glasgow', 4.25],
   ['glastonbury', 4.25],
   ['goldengate', 4.25],
-  ['grandcanyon', 4.25],
+  ['grandcanyon', 5.85],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
@@ -3089,6 +3089,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'grandcanyon') {
         const { desertViewDrive } = await import('./desert-view-drive');
         if (this.disposed) return false;
+        landmarkLens(this.camera, 61, 0.167);
         this.canyon = desertViewDrive(this.course);
         this.scene.add(this.canyon.group);
         this.disposables.push(this.canyon);
@@ -5298,7 +5299,9 @@ export class CourseRenderer implements WorldRenderer {
                             ? 2.1
                             : this.dam
                               ? 2.0
-                              : CAMERA_UP;
+                              : this.canyon
+                                ? 2.48
+                                : CAMERA_UP;
     // Leave the tyre and its contact patch above the route panel, including
     // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
     const tyreClearance = FOLLOW_DISTANCE.get(course.file.id);
@@ -5389,7 +5392,7 @@ export class CourseRenderer implements WorldRenderer {
         : 0;
     // On tight bends a long sightline turns past the rider before the bike reaches the apex.
     const steepBends = this.fells || this.harlechWeather || this.rivieraRace || this.stelvio;
-    const lookAhead = calobra ? 24 : this.arena || steepBends ? 7.5 : LOOK_AHEAD;
+    const lookAhead = calobra ? 24 : this.canyon ? 20 : this.arena || steepBends ? 7.5 : LOOK_AHEAD;
     const ahead = this.dam
       ? course.place(metres + 22, this.dam.lookAcross(metres), this.there)
       : this.malecon
@@ -5446,6 +5449,7 @@ export class CourseRenderer implements WorldRenderer {
     this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
+    if (this.canyon) ahead.y -= LOOK_UP - 1.12;
     if (this.zoncolan) ahead.y -= 0.85;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
