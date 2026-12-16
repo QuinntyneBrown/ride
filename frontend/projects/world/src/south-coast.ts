@@ -19,15 +19,22 @@ import {
   MeshBasicNodeMaterial,
   RepeatWrapping,
   TextureLoader,
+  Vector4,
 } from 'three/webgpu';
+
+function grazingPitch(seconds: number, rate: number) {
+  // The reduced-motion clock stays at zero, with muzzles in the grass.
+  return -0.4 - 0.49 * Math.cos(seconds * rate);
+}
 
 export function southCoast() {
   const grit = new TextureLoader().load('courses/iceland-basalt-grain.webp');
   grit.wrapS = grit.wrapT = RepeatWrapping;
   grit.anisotropy = 4;
   const clock = uniform(0);
-  const graze = uniform(0);
+  const pitch = uniform(new Vector4());
   const drift = uniform(0);
+  const swells = uniform(new Vector4());
   const material = () => new MeshBasicNodeMaterial({ side: DoubleSide });
   const horizon = new TextureLoader().load('courses/iceland-vatnajokull.webp');
   horizon.flipY = false;
@@ -54,12 +61,12 @@ export function southCoast() {
   const ground = texture(grit, planar.mul(0.21));
   const distant = texture(grit, planar.mul(0.018));
   land.colorNode = vertexColor()
-    .rgb.mul(ground.r.mul(0.64).add(0.72))
-    .mul(distant.g.mul(0.46).add(0.79));
+    .rgb.mul(ground.r.mul(1.03).add(0.5))
+    .mul(distant.g.mul(0.81).add(0.61));
   basalt.colorNode = vertexColor()
-    .rgb.mul(ground.b.mul(0.66).add(0.72))
-    .mul(distant.g.mul(0.5).add(0.73));
-  glacier.colorNode = vertexColor().rgb.mul(ground.g.mul(0.15).add(0.92));
+    .rgb.mul(ground.b.mul(1.17).add(0.43))
+    .mul(distant.g.mul(1.14).add(0.4));
+  glacier.colorNode = vertexColor().rgb.mul(ground.g.mul(0.32).add(0.83));
   const streaming = texture(
     grit,
     vec2(
@@ -84,12 +91,39 @@ export function southCoast() {
           .pow(7),
       ),
     );
+  // The position within a UV band is relative to a single block's
+  // waterline. Rotate that whole block, including its submerged foot.
+  const band = uv().x.mul(4);
+  const heave = band
+    .lessThan(2)
+    .select(
+      band.lessThan(1).select(swells.x, swells.y),
+      band.lessThan(3).select(swells.z, swells.w),
+    );
+  const x = band.fract().sub(0.5).mul(32);
+  const y = uv().y.sub(0.5).mul(32);
+  const roll = heave.mul(0.115);
+  const dx = x.mul(cos(roll).sub(1)).sub(y.mul(sin(roll)));
+  const dy = y.mul(cos(roll).sub(1)).add(x.mul(sin(roll)));
   ice.positionNode = positionLocal.add(
-    vec3(drift.mul(0.63), sin(clock.mul(0.53)).mul(0.11), drift.mul(0.21)).div(vec3(modelScale)),
+    vec3(drift.mul(0.63).add(dx), heave.add(dy), drift.mul(0.21)).div(vec3(modelScale)),
   );
-  ice.colorNode = vertexColor().rgb.mul(ground.g.mul(0.18).add(0.93));
+  ice.colorNode = vertexColor().rgb.mul(ground.g.mul(0.37).add(0.84));
+  // UV cells select one of eight bearings and four grazing rhythms.
+  // Within a cell the coordinates are the signed distances from the withers.
+  // Fixed vertices use the cell centre, which cancels the entire displacement.
+  const u = uv().x.mul(8);
+  const v = uv().y.mul(4);
+  const yaw = u.floor().mul(Math.PI / 4);
+  const angle = v
+    .lessThan(2)
+    .select(v.lessThan(1).select(pitch.x, pitch.y), v.lessThan(3).select(pitch.z, pitch.w));
+  const along = u.fract().sub(0.5).mul(4);
+  const above = v.fract().sub(0.5).mul(4);
+  const reach = along.mul(cos(angle).sub(1)).sub(above.mul(sin(angle)));
+  const lift = above.mul(cos(angle).sub(1)).add(along.mul(sin(angle)));
   stock.positionNode = positionLocal.add(
-    vec3(graze.mul(0.11), graze.mul(0.16), graze.mul(0.035)).div(vec3(modelScale)),
+    vec3(cos(yaw).mul(reach), lift, sin(yaw).mul(reach).negate()).div(vec3(modelScale)),
   );
   stock.colorNode = vertexColor().rgb;
   return {
@@ -105,14 +139,27 @@ export function southCoast() {
     },
     update(seconds: number) {
       clock.value = seconds;
-      graze.value = Math.cos(seconds * 0.88);
+      pitch.value.set(
+        grazingPitch(seconds, 0.71),
+        grazingPitch(seconds, 0.49),
+        grazingPitch(seconds, 0.92),
+        grazingPitch(seconds, 0.37),
+      );
       drift.value = Math.sin(seconds * 0.22);
+      swells.value.set(
+        0.108 * Math.sin(0.86 * seconds),
+        -0.081 * Math.sin(0.53 * seconds),
+        0.071 * Math.sin(0.64 * seconds),
+        -0.135 * Math.sin(1.13 * seconds),
+      );
     },
     report(groups: Record<string, number>) {
       return {
         fallsPhase: groups['Falls'] ? clock.value : null,
-        grazingAngle: groups['Grazers'] ? graze.value : null,
+        grazingAngle: groups['Grazers'] ? pitch.value.x : null,
         iceShift: groups['Icebergs'] ? drift.value : null,
+        iceRise: groups['Icebergs'] ? swells.value.x : null,
+        nextIceRise: groups['Icebergs'] ? swells.value.y : null,
       };
     },
     dispose() {

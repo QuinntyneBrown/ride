@@ -816,6 +816,8 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
                     key = (*key, *part.uvs[i])
                 elif group in ("Marl", "Garrigue", "PlateauShade"):
                     key = (*key, *part.uvs[i])
+                if group in ("Grazers", "Icebergs") and part.uvs is not None:
+                    key = (*key, *part.uvs[i])
                 if walled:
                     _, near, _ = road.tree.find((v[0], v[1], 0.0))
                     wall_uv = (v[0] * tx + v[1] * ty, v[2] - road.s[near]["z"] + kind * WALL_KIND_STEP) if upright else (v[0], v[1] % 400.0)
@@ -833,7 +835,7 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
                         mesh["uvs"].append(part.uvs[i])
                     if walled:
                         mesh["uvs"].append(wall_uv)
-                    if group in ("Ground", "GateWater", "ParadeShadows", "Marl", "Garrigue", "PlateauShade", "ParadeAvenue", "KwaremontSetts") and part.uvs is not None:
+                    if group in ("Ground", "GateWater", "ParadeShadows", "Marl", "Garrigue", "PlateauShade", "ParadeAvenue", "KwaremontSetts", "Grazers", "Icebergs") and part.uvs is not None:
                         mesh["uvs"].append(part.uvs[i])
                     elif group in ("Ground", "Pave", "FestivalPanels", "FestivalMud", "FestivalGrass", "ParkLawns"):
                         _, near, _ = road.tree.find((v[0], v[1], 0.0))
