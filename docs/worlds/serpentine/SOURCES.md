@@ -25,3 +25,29 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“The Greenway” Route Details (New York)](https://zwiftinsider.com/route/the-greenway/) (g0160) | © Zwift |
 | game-04.jpg | Zwift: [“The Double Borough” Route Details (New York)](https://zwiftinsider.com/route/the-double-borough/) (g0159) | © Zwift |
 | game-05.jpg | MyWhoosh: [Belgium_CDN_03](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2026/07/Belgium_CDN_03.jpg) (g0308) | © MyWhoosh |
+
+## Serpentine photo study
+
+The ride combines a late-summer afternoon with views from different years. It is a closed game course. Only [designated paths](https://www.royalparks.org.uk/visit/parks/hyde-park/faqs) allow cycling in the real park. The additions use original models and the game’s existing materials. No photographs or logos were added to the game.
+
+### North bank and deckchairs
+
+- [Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1000814) distinguishes the two boat stores and the hire centre. Compress the sequence to a jetty in front of one gable. Compare real 13, [Oxyman’s boathouse](https://www.geograph.org.uk/photo/1022555) and [Londonist](https://londonist.com/2016/09/hyde-park) for the black timbers, light panels, brick infill and steep roof.
+- Real 05 and [the hire centre](https://sportsandleisure.royalparks.org.uk/hyde-park/boating) show bright blue seats and hulls. [The dock](https://www.royalparks.org.uk/visit/parks/hyde-park/sport-leisure) and the [evening fleet](https://www.geograph.org.uk/photo/8419358) set the proportions and spacing.
+- For the [deckchairs](https://www.royalparks.org.uk/visit/parks/hyde-park/park-deck-chairs), use real 03 and 15 for the sag between wooden rails and real 07, 11 and 12 for loose groups on the slope. Separate the runners from the cyclist as at [Hyde Park](https://www.geograph.org.uk/photo/1019807). [Club photographs](https://www.serpentine.org.uk/news_44043/) suggest red and yellow running vests. The [side views](https://sifuentescoaching.com/resources/speedwork-and-your-form) show the bent heel and alternating arms at an easy pace.
+- [Serpentine Road’s listed lamps](https://historicengland.org.uk/listing/the-list/list-entry/1231383) have octagonal feet and crowned globes. Compare [the lakeside](https://www.geograph.org.uk/photo/8419336) and real 10.
+- [The Hyde Park management plan](https://www.royalparks.org.uk/sites/default/files/2023-06/220707_Hyde-Park-Mg-Plan-22-23_Final-WEB.pdf#page=56) describes the green slats and scrolling cast-iron supports used on many seats in the park. Place the benches under a broad crown as in real 03.
+
+### Lido and reed beds
+
+- Compare [Katy Walters](https://www.geograph.org.uk/photo/479176) and [Jim Osley](https://www.geograph.org.uk/photo/8263630) for the Lido’s white columns, red brick, slate roof and clock turret. [The terrace](https://www.colicci.co.uk/lido-garden) looks out over [the swimming area](https://sportsandleisure.royalparks.org.uk/hyde-park/swimming). The [green handrail](https://londonist.com/2010/07/love_your_lido_swimming_in_the_serp) dips into the water beside the platform.
+- Borrow the [bright swimming caps](https://www.londonmarathonevents.co.uk/swim-serpentine/article/swim-serpentine-returns-on-saturday-14-september-2024) from Swim Serpentine. [Swim England](https://www.swimming.org/openwater/maintain-front-crawl-stroke-length-open-water/) shows the elbow leading as each arm recovers. Keep the strokes inside a marked enclosure.
+- [The Royal Parks](https://www.royalparks.org.uk/visit/parks/hyde-park/wildlife) places herons in willows near the boats and reeds beside the café. [Planted beds](https://www.olympicaquaticengineers.co.uk/projects/hyde-park-london) and [the purple flowers](https://www.salixrw.com/wp-content/uploads/2014/09/142.jpg) break up the waterline.
+- See real 08 and 14 and [the local sightings](https://kensingtongardensandhydeparkbirds.blogspot.com/2026/04/the-first-mute-swan-eggs.html). Pair a [mute swan](https://www.rspb.org.uk/birds-and-wildlife/identifying-birds/uk-swan-identification) with a [black swan](https://birdlife.org.au/bird-profiles/black-swan/). The adult mute has an orange bill and a dark knob. The black bird has a red bill with a pale tip.
+
+### Serpentine Bridge and Long Water
+
+- [Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1217600) describes five segmental arches, two smaller footways, Bath stone, rounded cutwaters and a balustraded parapet. Compare [the London Museum photograph](https://www.londonmuseum.org.uk/collections/v/object-298000/kensington-gardens-the-serpentine-bridge/) and real 02 and 10 for the dark arch undersides and closely spaced brackets.
+- Real 04 and 09, [the Long Water view](https://www.geograph.org.uk/photo/4687387) and [the tower](https://www.geograph.org.uk/photo/8182890) show light vertical ribs crossing horizontal window bands and the narrower crown above the trees.
+- [Lewis Clarke’s birds](https://www.geograph.org.uk/photo/2053714) perch on weathered, chain-linked timber posts. [The RSPB](https://members.rspb.org.uk/how-to-identify-common-seabirds/) shows a drying cormorant’s extended wings, long neck and hooked bill.
+- [Royal Parks](https://sportsandleisure.royalparks.org.uk/boating) describes boat hire around Heron Island to the bridge. Compare [a numbered rowing boat](https://www.layersoflondon.org/map/records/the-serpentine-bridge/gallery/1) with [the fixed-seat sequence](https://www.kidlingtonseascouts.org.uk/index.php/nautical-skills/fixed-set-rowing-technique) and [British Rowing’s glossary](https://www.britishrowing.org/knowledge/rower-development/british-rowing-technique/glossary/) for the blades leaving the water before they feather.
