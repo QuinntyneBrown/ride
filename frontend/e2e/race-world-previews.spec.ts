@@ -7,6 +7,7 @@ import {
   caribanaCourseMap as map,
   ibizaCourseMap,
   veronaArenaCourseMap,
+  leeValleyCourseMap,
   victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
@@ -36,6 +37,7 @@ async function preview(image: Locator, src: string) {
 
 const refreshed = [
   veronaArenaCourseMap,
+  leeValleyCourseMap,
   victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,

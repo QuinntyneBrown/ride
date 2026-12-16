@@ -1,4 +1,3 @@
-import { aimAtLandmark } from './road-view';
 import type { BufferGeometry, Texture, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   BoxGeometry,
@@ -16,20 +15,12 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { PursuitBoard } from './pursuit-board';
+import { arenaPanels, LeeValleyDisplays } from './lee-valley-displays';
 import { CourseCyclistKit, type RiderModel } from './course-cyclist';
 import { RiderBody } from './rider-body';
 import type { Course, CoursePlace } from './course';
 
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
-const views = [
-  [510, 531, 1, 2],
-  [1580, 1598, 2, 2],
-  [3140, 3154, -10, 1.3],
-  [4690, 4712, 2, 8.4],
-  [6300, 6323, 9, 6.5],
-  [8510, 8500, -3.5, 2.4],
-] as const;
 export class LeeValleyTrack {
   readonly root = new Group();
   readonly materials: Record<
@@ -37,11 +28,11 @@ export class LeeValleyTrack {
     MeshBasicMaterial | MeshBasicNodeMaterial | MeshStandardMaterial
   >;
   private readonly geo = new Set<BufferGeometry>();
-  private readonly local: MeshBasicMaterial[] = [];
+  private readonly local: (MeshBasicMaterial | MeshStandardMaterial)[] = [];
   private readonly bell = new Group();
   private readonly warmup = new Group();
   private readonly roller = new Group();
-  private readonly timing = new PursuitBoard('LEE VALLEY · LONDON');
+  private readonly timing = new LeeValleyDisplays();
   private readonly cyclists: RiderModel[] = [];
   private readonly point = place();
   private readonly target = place();
@@ -90,19 +81,31 @@ export class LeeValleyTrack {
       m.anisotropy = 4;
     }
     const [pine, stands, team, banners] = maps;
+    const panels = arenaPanels(banners!);
+    maps.push(panels);
     pine!.wrapS = pine!.wrapT = RepeatWrapping;
     this.materials = {
       LeePine: new MeshBasicMaterial({ map: pine, side: DoubleSide }),
       LeeTeam: new MeshBasicMaterial({ map: team, alphaTest: 0.44, side: DoubleSide }),
-      LeeStands: new MeshBasicMaterial({ map: stands, alphaTest: 0.44, side: DoubleSide }),
+      LeeStands: new MeshBasicMaterial({
+        map: stands,
+        color: 0xbbcafa,
+        alphaTest: 0.44,
+        side: DoubleSide,
+      }),
       LeeGlass: new MeshBasicMaterial({
-        color: 0xa3c6d2,
+        color: 0x79c1dc,
         transparent: true,
         opacity: 0.16,
         depthWrite: false,
         side: DoubleSide,
       }),
-      LeeBanners: new MeshBasicMaterial({ map: banners, side: DoubleSide }),
+      LeeBanners: new MeshBasicMaterial({
+        map: panels,
+        side: DoubleSide,
+        color: new Color(3.1, 3.1, 3.1),
+        toneMapped: false,
+      }),
     };
     const unit = new BoxGeometry();
     this.geo.add(unit);
@@ -112,7 +115,12 @@ export class LeeValleyTrack {
       return m;
     };
     const iron = paint(0x41464c),
-      brass = paint(0xc59d52),
+      brass = new MeshStandardMaterial({
+        color: 0xeda31e,
+        roughness: 0.31,
+        metalness: 0.4,
+        side: DoubleSide,
+      }),
       silver = paint(0xc2c9c9),
       red = paint(0xb73c32);
     const box = (
@@ -130,42 +138,40 @@ export class LeeValleyTrack {
       mesh.scale.set(w, h, l);
       g.add(mesh);
     };
-    this.root.add(this.timing.group, this.warmup);
+    this.root.add(this.timing.screens, this.warmup);
     const rack = new Group();
-    const p = course.place(0, -3.5, this.point);
-    rack.position.set(p.x, p.y, p.z);
+    const p = course.place(0, -4.15, this.point);
+    rack.position.set(p.x, 0.81, p.z);
     rack.rotation.y = p.heading;
-    box(rack, 0, 0.96, 0, 0.1, 2.1, 0.1, iron);
-    box(rack, 0.35, 2.03, 0, 0.8, 0.1, 0.11, iron);
-    this.bell.position.set(0.68, 1.98, 0);
+    box(rack, 0, 0.84, 0, 0.08, 1.68, 0.08, iron);
+    box(rack, 0.25, 1.43, 0, 0.56, 0.06, 0.06, silver);
+    this.bell.position.set(0.48, 1.4, 0);
     const bellProfile = [
       [0.035, 0],
-      [0.075, -0.1],
+      [0.07, -0.03],
+      [0.082, -0.092],
+      [0.076, -0.107],
       [0.095, -0.19],
       [0.14, -0.32],
       [0.22, -0.4],
-      [0.23, -0.44],
+      [0.224, -0.41],
+      [0.24, -0.419],
+      [0.24, -0.447],
+      [0.21, -0.456],
     ];
     const bronze = new LatheGeometry(
       bellProfile.map(([x, y]) => new Vector2(x, y)),
       20,
     );
     this.geo.add(bronze);
+    this.local.push(brass);
     this.bell.add(new Mesh(bronze, brass));
     box(this.bell, 0, -0.44, 0, 0.07, 0.15, 0.07, iron);
-    // The ringside repeater shares the main scoreboard display and updates on the same lap.
-    const repeater = this.timing.group.children[0]!.clone();
-    repeater.position.set(-0.64, 1.55, 0);
-    repeater.rotation.set(0, Math.PI, 0);
-    repeater.scale.setScalar(0.25);
-    const opposite = repeater.clone();
-    opposite.rotation.y += Math.PI;
-    opposite.position.z += 0.035;
-    rack.add(repeater, opposite);
-    box(rack, -0.64, 0.74, 0, 0.11, 1.45, 0.12, iron);
-    rack.add(this.bell);
+    this.timing.counter.position.y = 1.78;
+    this.timing.counter.rotation.y = 0.38;
+    rack.add(this.bell, this.timing.counter);
     this.root.add(rack);
-    const wp = course.place(154, -10, this.point);
+    const wp = course.place(154, -8.2, this.point);
     this.warmup.position.set(wp.x, -0.42, wp.z);
     this.warmup.rotation.y = wp.heading;
     for (const x of [-0.37, 0.37]) box(this.warmup, x, 0.12, 0, 0.08, 0.22, 1.98, iron);
@@ -184,7 +190,7 @@ export class LeeValleyTrack {
     disc.rotateZ(Math.PI / 2);
     this.geo.add(disc);
     const carbon = paint(0x24282b);
-    for (const [i, hex] of [0x2a507b, 0x8c3749, 0xdcaa52, 0x41736e].entries()) {
+    for (const [i, hex] of [0xc82949, 0xb6214c, 0xd62d4e, 0x107b91].entries()) {
       const rider = kit.make(new Color(hex), i + 5);
 
       const rear = new Mesh(disc, carbon);
@@ -214,8 +220,8 @@ export class LeeValleyTrack {
         continue;
       }
       const p = this.course.place(
-        metres + 10.8 + i * 2.7 + 0.67 * Math.sin(t * 0.38),
-        1.4 + i * 0.07,
+        metres + 9.8 + i * 2.04 + 0.67 * Math.sin(t * 0.38),
+        1.15 + i * 0.05,
         this.point,
       );
       rider.group.position.set(p.x, p.y + 0.07, p.z);
@@ -226,16 +232,19 @@ export class LeeValleyTrack {
     this.kit.roll(metres);
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - metres);
-      if (gap > 50) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      if (at === 3140) p.y = -0.42;
-      const w = Math.min(1, (50 - gap) / 23);
-      const height = at === 3140 ? 2.9 : at === 4690 ? 3 : 2.15;
-      aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.8, 18.8);
-    }
+    // Backing straight away from a landmark puts the eye under the 42° banking.
+    // Follow the boards instead. Keep the aim level as the cross-slope changes.
+    const pens = glance(metres - 3140);
+    const roof = glance(metres - 4690);
+    const stands = glance(metres - 6300);
+    const bell = glance(metres - 8510);
+    const follow = 5.1 + 2.4 * pens + 2.1 * roof + 1.2 * stands + 11.5 * bell;
+    const back = this.course.place(metres - follow, 0, this.point);
+    const front = this.course.place(metres + 8, -4.7 * pens + 1.2 * stands, this.target);
+    camera.set(back.x, back.y + 1.9 + 1.1 * pens + 0.9 * bell, back.z);
+    ahead.x = front.x;
+    ahead.z = front.z;
+    ahead.y = back.y + 0.4 + 2.7 * roof + 0.9 * stands - 0.55 * pens;
   }
   report() {
     return this.poses;
@@ -255,4 +264,9 @@ export class LeeValleyTrack {
     ]))
       item.dispose();
   }
+}
+
+function glance(offset: number) {
+  const t = Math.max(0, 1 - Math.abs(offset) / 42);
+  return t * t * (3 - 2 * t);
 }
