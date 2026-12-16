@@ -52,6 +52,152 @@ function umbrella() {
   return geometry;
 }
 
+function flags(course: Course) {
+  const sites = (
+    [
+      [18, -1],
+      [92, 1],
+      [121, -1],
+      [1345, 1],
+      [1389, -1],
+      [1422, 1],
+      [1466, -1],
+      [3486, 1],
+      [3568, 1],
+      [3610, -1],
+      [6160, 1],
+      [6192, -1],
+      [6249, 1],
+      [9110, 1],
+      [9160, -1],
+      [9202, 1],
+      [9250, -1],
+      [9261, 1],
+      [9329, -1],
+      [12776, 1],
+      [12863, -1],
+      [12991, 1],
+      [13079, -1],
+    ] as const
+  ).map(([station, side]) => {
+    const { x, y, z, heading } = course.place(station, side * 8.42);
+    return { station, side, x, y: y + 0.14, z, rx: Math.cos(heading), rz: -Math.sin(heading) };
+  });
+
+  const print = document.createElement('canvas');
+  print.width = 320;
+  print.height = 192;
+  const ink = print.getContext('2d')!;
+  ink.fillStyle = '#1263b2';
+  ink.fillRect(0, 0, print.width, print.height);
+  ink.strokeStyle = '#fff';
+  ink.lineWidth = 38;
+  ink.beginPath();
+  ink.moveTo(0, 0);
+  ink.lineTo(print.width, print.height);
+  ink.moveTo(0, print.height);
+  ink.lineTo(print.width, 0);
+  ink.stroke();
+  const map = new CanvasTexture(print);
+  map.colorSpace = SRGBColorSpace;
+  const material = new MeshBasicMaterial({ map, vertexColors: true, side: DoubleSide });
+
+  // A single cloth mesh holds the nearby flags. The unchanging index and
+  // texture coordinates carry the diagonal bars over the folds.
+  const cloth = new BufferGeometry();
+  const panels = 14,
+    rows = 4,
+    stride = (panels + 1) * (rows + 1);
+  const vertices = new Float32BufferAttribute(new Float32Array(3 * stride * sites.length), 3);
+  const tint = new Float32BufferAttribute(new Float32Array(3 * stride * sites.length), 3);
+  const faces: number[] = [],
+    uv: number[] = [];
+  for (let index = 0; index < sites.length; index++) {
+    for (let column = 0; column <= panels; column++) {
+      for (let row = 0; row <= rows; row++) {
+        const v = index * stride + column * (rows + 1) + row;
+        uv.push(column / panels, 1 - row / rows);
+        if (column < panels && row < rows) {
+          const next = v + rows + 1;
+          faces.push(v, next, v + 1, next, next + 1, v + 1);
+        }
+      }
+    }
+  }
+  cloth.setAttribute('position', vertices);
+  cloth.setAttribute('color', tint);
+  cloth.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  cloth.setIndex(faces);
+  const mesh = new Mesh(cloth, material);
+  mesh.frustumCulled = false;
+
+  function billow(slot: number, mast: (typeof sites)[number], time: number) {
+    const { x, y, z, side, rx, rz, station } = mast;
+    const phase = station * 0.061 - time * 4.1;
+    let across = 0,
+      ahead = 0,
+      index = slot * stride;
+    for (let column = 0; column <= panels; column++) {
+      const u = column / panels;
+      // Integrate the heading of each strip to keep its width constant.
+      // Both lateral displacement and lift are zero at the hoist.
+      const angle =
+        0.21 + 0.57 * Math.sin(phase + u * 7.1) + 0.19 * Math.sin(phase * 1.34 + u * 14.8);
+      if (column > 0) {
+        across -= side * (2.44 / panels) * Math.cos(angle);
+        ahead += (2.44 / panels) * Math.sin(angle);
+      }
+      const light = 0.79 + 0.18 * Math.sin(phase + u * 7.1);
+      const lift = u * (0.154 * Math.cos(phase + u * 5.1) - 0.105);
+      for (let row = 0; row <= rows; row++) {
+        const v = row / rows;
+        const ripple = 0.066 * Math.sin(phase + v * 5 + u * 6) * u * v;
+        vertices.setXYZ(
+          index,
+          x + rx * across + rz * (ahead + ripple),
+          y + 4.85 + lift - v * 1.464,
+          z + rz * across - rx * (ahead + ripple),
+        );
+        tint.setXYZ(index, light, light, light);
+        index++;
+      }
+    }
+    return vertices.getY(index - rows - 1);
+  }
+
+  return {
+    mesh,
+    update(metres: number, time: number, staff: (x: number, y: number, z: number) => void) {
+      let active = 0,
+        nearest = Infinity,
+        corner = 0;
+      for (const site of sites) {
+        let ahead = site.station - metres;
+        if (ahead < -course.length / 2) ahead += course.length;
+        if (ahead > course.length / 2) ahead -= course.length;
+        if (ahead < -15 || ahead > 132) continue;
+        staff(site.x, site.y, site.z);
+        const height = billow(active++, site, time);
+        if (Math.abs(ahead) < nearest) {
+          nearest = Math.abs(ahead);
+          corner = height;
+        }
+      }
+      mesh.visible = active > 0;
+      if (active) {
+        cloth.setDrawRange(0, active * panels * rows * 6);
+        vertices.needsUpdate = tint.needsUpdate = true;
+      }
+      return corner;
+    },
+    dispose() {
+      map.dispose();
+      cloth.dispose();
+      material.dispose();
+    },
+  };
+}
+
 function finishGantry() {
   const group = new Group();
   const steel = new MeshLambertMaterial({ color: 0x4a5261 });
@@ -123,6 +269,8 @@ export function glasgowCircuit(course: Course) {
   face.position.set(start.x + 182.55, course.place(110).y + 16.47, -14);
   face.rotation.y = -Math.PI / 2;
   group.add(face);
+  const banners = flags(course);
+  group.add(banners.mesh);
   const finish = finishGantry();
   finish.group.position.set(start.x, start.y, start.z);
   group.add(finish.group);
@@ -220,6 +368,10 @@ export function glasgowCircuit(course: Course) {
     batches[kind].setColorAt(i, colour.setHex(tone));
     return i;
   }
+  function staff(x: number, y: number, z: number) {
+    part('post', x, y + 2.52, z, 0.039, 5.04, 0.039, 0, 0, 0x253640);
+    part('body', x, y + 5.04, z, 0.072, 0.096, 0.072, 0, 0, 0xc59855);
+  }
   const drops = new SphereGeometry(1, 5, 3),
     water = new MeshBasicMaterial({
       color: 0xc1cbd0,
@@ -232,6 +384,7 @@ export function glasgowCircuit(course: Course) {
   group.add(spray);
   const state = {
       umbrellaHeight: 0,
+      saltireHeight: 0,
       umbrellaGripGap: Infinity,
       sprayHeight: 0,
       gantryX: Infinity,
@@ -432,6 +585,7 @@ export function glasgowCircuit(course: Course) {
       if (closest) nearest = gap;
       fan(person, time, reduced, closest, gap < 30);
     }
+    state.saltireHeight = banners.update(s, reduced ? 0 : time, staff);
     for (const kind of ['body', 'post', 'hood'] as const) {
       const batch = batches[kind];
       batch.count = count[kind];
@@ -478,6 +632,7 @@ export function glasgowCircuit(course: Course) {
     boardMaterial,
     update,
     dispose() {
+      banners.dispose();
       finish.dispose();
       boards.dispose();
       boardMaterial.dispose();
