@@ -2988,6 +2988,10 @@ Trace the normal Race entry to its catalogue profile and lazily loaded GLB. Mode
 
 ### Yosemite Valley (#2252)
 
+Work from the six rider views below. Extend the valley beyond the landmarks with overlapping ridges in aerial perspective. Use the sky dome for drifting, rim-lit clouds. Bake the skyline and cliff profiles from irregular sections, separating the warm granite plane from cool gullies. Carry shadows across changes of material on the floor. Lay the centre and fog lines in road coordinates to keep them on the surface through bends. Blend grit into gravel, root clumps of grasses and wildflowers just beyond it, and break up the tree line with layered groves. Protect the clearings from foreground planting.
+
+At Swinging Bridge bring the bank into the rider’s sightline, look over the water toward the crossing and use rippled reflections in place of an extra scene pass. Align the three plunges with their rock ledges and feather the spray. Give the Northside shuttle a detailed rear and undercarriage. Let a small flock bank above the treetops. Fade slanting shafts into gaps in the forest on the approach to the clearings. Use the course sun direction and keep light away from the cyclist. Use fixed-size batches and course-local materials, with the same geography on Low. All animation samples ride time and holds at zero under reduced motion. Keep centre line, stages, HUD and controls unchanged. Check composition, surface continuity and depth against game references 03–05.
+
 Frame the granite with two uneven rows of ponderosa pine and incense cedar behind the meadow. Keep the trunks rooted in the terrain and leave a gap towards both waterfalls. The forest should extend across most of each panorama. Use the existing tree atlas and material. Break up repeated granite streaks with a second scale of stone, shade the base and vary the falling water along the length of the drop.
 
 At the six viewpoints, turn the camera on an arc around the bicycle and ease both ends of the turn. Keep the wheels clear of the route and the waterfall beside the rider. At the broadside views keep the eye within 3.5 m of the cyclist so the signposts, visitors and trees stay behind it. Follow the road at a constant distance with reduced motion, including the grid and finish. Check the opening, first acceleration and two-tier waterfall with the HUD visible.
@@ -3004,7 +3008,7 @@ Place the granite landmarks as separate, grounded masses rather than a single pi
 | El Capitan Meadow, 2.90 km | Real 04–06, 11, 12 and games 02, 03 | Split rails bound an open meadow under El Capitan’s sheer pale wall. Climbers appear as tiny flecks. |
 | Bridalveil Fall, 4.82 km | Real 06, 08, 11 and games 01, 04 | Across the valley a thin white fall bends from its lip toward the trees. |
 | Merced and Swinging Bridge, 6.91 km | Real 06, 10, 13, 14 and games 03, 05 | Green water and pale sand flank the bridge, below the high granite walls. |
-| Yosemite Falls, 9.64 km | Real 07, 12, 13 and games 01, 05 | Upper and lower falls are separated by a rock shelf. Spray hangs at their feet. |
+| Yosemite Falls, 9.64 km | Real 07, 12, 13 and games 01, 05 | Keep the spray and the rock shelf clear to the left of the rider. On the right, a timber shelter on granite piers marks the trail crossing. Leave the two travel lanes unobstructed. |
 | Half Dome outlook, 12.74 km | Real 03, 09, 11, 15 and games 02, 03 | The sliced face and curved crown of Half Dome glow above a meadow and shady pine foreground. |
 
 ### Winterlude, Ottawa (#2251)
