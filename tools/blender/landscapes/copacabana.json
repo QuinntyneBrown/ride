@@ -1,0 +1,9 @@
+{
+  "light": "marine",
+  "side": "right",
+  "models": [
+    "palm",
+    "resort",
+    "boardwalk"
+  ]
+}
