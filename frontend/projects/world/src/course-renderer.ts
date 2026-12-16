@@ -3113,7 +3113,8 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'greatocean') {
         const { shipwreckCoast } = await import('./shipwreck-coast');
         if (this.disposed) return false;
-        this.coastline = shipwreckCoast();
+        this.coastline = shipwreckCoast(this.course);
+        this.scene.add(this.coastline.flock);
         this.disposables.push(this.coastline);
       }
       if (this.course.file.id === 'haleakala') {
@@ -4098,7 +4099,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.joggers.mesh.visible) this.joggers.update(frame.reducedMotion ? 0 : frame.time);
     }
     this.northFace?.update(frame.reducedMotion ? 0 : frame.time);
-    this.coastline?.update(frame.reducedMotion ? 0 : frame.time);
+    this.coastline?.update(frame.reducedMotion ? 0 : frame.time, metres);
     this.summit?.update(frame.reducedMotion ? 0 : frame.time);
     this.river?.update(frame.reducedMotion ? 0 : frame.time, this.camera);
     this.fells?.update(frame.time, metres, frame.reducedMotion === true);
