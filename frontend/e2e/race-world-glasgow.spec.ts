@@ -1,5 +1,5 @@
 // L2-065. The umbrella crowd and the spray behind the bikes follow the ride clock.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { glasgowCourseMap } from './fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
@@ -56,3 +56,27 @@ test('the finish gantry frames City Chambers on the home straight', async ({
     .poll(async () => Math.abs((await worldRide.glasgowMotion('chambersX')) ?? Infinity))
     .toBeLessThan(0.48);
 });
+
+test('the spectator keeps a hand on the umbrella as it moves', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await enterCourse(glasgowCourseMap, 9240, { page, api, bluetooth, worldRide });
+  const grip = () => worldRide.coursePose('umbrellaGripGap');
+  const height = () => worldRide.glasgowMotion('umbrellaHeight');
+  await expect.poll(grip).not.toBeNull();
+  const initial = await height();
+  expect(await grip()).toBeLessThan(0.09);
+  if (initial === null) throw Error('Expected a nearby umbrella');
+  await expect
+    .poll(async () => Math.abs(((await height()) ?? initial) - initial))
+    .toBeGreaterThan(0.025);
+  expect(await grip()).toBeLessThan(0.09);
+});
+
+test(
+  'the free corner of the Saltire lifts above the umbrellas',
+  movingLandmarks(glasgowCourseMap, [['Saltire', 9240, 'saltireHeight']]),
+);
