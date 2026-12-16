@@ -450,6 +450,7 @@ const paving = new Map<string, Paving>([
   ['junkanoo', () => 0],
   ['iten', 0.037],
   ['hardknott', crown(0.014, -0.019, 2.7, 1.32)],
+  ['hoover', 0.015],
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
   ['napa', 0.025],
   ['mountwashington', 0.025],

@@ -3146,7 +3146,9 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'hoover') {
         const { blackCanyon } = await import('./black-canyon');
         if (this.disposed) return false;
+        landmarkLens(this.camera, 61, 0.167);
         this.dam = blackCanyon(this.course);
+        this.scene.add(this.dam.group);
         this.disposables.push(this.dam);
       }
       if (this.course.file.id === 'jaipur') {
@@ -4101,7 +4103,7 @@ export class CourseRenderer implements WorldRenderer {
     this.river?.update(frame.reducedMotion ? 0 : frame.time, this.camera);
     this.fells?.update(frame.time, metres, frame.reducedMotion === true);
     this.malecon?.update(frame.reducedMotion ? 0 : frame.time, this.camera, metres);
-    this.dam?.update(frame.reducedMotion ? 0 : frame.time);
+    this.dam?.update(frame.reducedMotion ? 0 : frame.time, metres);
     this.strip?.update(frame.reducedMotion ? 0 : frame.time);
     this.icelandCoast?.update(frame.reducedMotion ? 0 : frame.time);
     this.divide?.update(frame.reducedMotion ? 0 : frame.time, metres);
@@ -5039,7 +5041,6 @@ export class CourseRenderer implements WorldRenderer {
     this.river?.install(map, this.scene);
     this.fells?.install(map, this.scene);
     this.malecon?.install(map, this.scene);
-    this.dam?.install(map);
     // The map is some hundreds of chunks, and a frame draws a few dozen of them. A chunk that is only hidden is
     // still walked twice by every frame (to place it and to ask whether it is in view), so the chunks are taken out
     // of the map and only those near the camera are in the scene (`choose`). Each keeps its place in the world as
@@ -5292,7 +5293,7 @@ export class CourseRenderer implements WorldRenderer {
     );
     const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
-    const distance = this.malecon ? 5.5 : this.dam ? 4.9 : CAMERA_BACK;
+    const distance = this.malecon ? 5.5 : this.dam ? 5.85 : CAMERA_BACK;
     const eye = this.marinaBoats
       ? 2.55
       : this.street
@@ -5318,7 +5319,7 @@ export class CourseRenderer implements WorldRenderer {
                           : this.malecon
                             ? 2.1
                             : this.dam
-                              ? 2.0
+                              ? 2.48
                               : CAMERA_UP;
     // Leave the tyre and its contact patch above the route panel, including
     // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
@@ -5470,6 +5471,7 @@ export class CourseRenderer implements WorldRenderer {
     this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
     if (this.zoncolan) ahead.y -= 0.85;
+    if (this.dam) ahead.y -= 0.23;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.lakeLouise?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.cobbledBanks?.frameView(metres, this.camera.position, ahead, reducedMotion);
