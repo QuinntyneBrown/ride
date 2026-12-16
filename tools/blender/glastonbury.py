@@ -1,248 +1,374 @@
 """Worthy Farm's festival trackway, measured in metres along a closed centreline."""
-from bisect import bisect_right
+
+import itertools
 import math
+from bisect import bisect_right
+
+from glastonbury_camp import campsite
+from glastonbury_stages import stages
 from worldkit import Painted, lin
 
-LENGTH=10515
-PROFILE=((0,58),(700,64),(1570,88),(2500,66),(3450,60),(4630,80),(5620,65),
-         (6890,72),(7830,99),(8750,76),(9610,68),(10515,58))
+LENGTH = 10515
+PROFILE = (
+    (0, 58),
+    (700, 64),
+    (1570, 88),
+    (2500, 66),
+    (3450, 60),
+    (4630, 80),
+    (5620, 65),
+    (6890, 72),
+    (7830, 99),
+    (8750, 76),
+    (9610, 68),
+    (10515, 58),
+)
+
 
 def curve(t):
-    return (math.cos(t)+.17*math.sin(3*t)+.072*math.sin(6*t),
-            .75*math.sin(t)+.15*math.cos(2*t)+.055*math.sin(5*t))
+    return (
+        math.cos(t) + 0.17 * math.sin(3 * t) + 0.072 * math.sin(6 * t),
+        0.75 * math.sin(t) + 0.15 * math.cos(2 * t) + 0.055 * math.sin(5 * t),
+    )
 
-path=[curve(i*math.tau/8192) for i in range(8193)]
-chain=[0.]
-for a,b in zip(path,path[1:]):chain.append(chain[-1]+math.dist(a,b))
-scale=LENGTH/chain[-1]
+
+path = [curve(i * math.tau / 8192) for i in range(8193)]
+chain = [0.0]
+for a, b in itertools.pairwise(path):
+    chain.append(chain[-1] + math.dist(a, b))
+scale = LENGTH / chain[-1]
+
 
 def position(d):
-    s=d%LENGTH/scale
-    i=min(len(path)-2,bisect_right(chain,s)-1)
-    f=(s-chain[i])/(chain[i+1]-chain[i]);a,b=path[i:i+2]
-    return (scale*(a[0]+f*(b[0]-a[0])),scale*(a[1]+f*(b[1]-a[1])),
-            math.atan2(b[1]-a[1],b[0]-a[0]))
+    s = d % LENGTH / scale
+    i = min(len(path) - 2, bisect_right(chain, s) - 1)
+    f = (s - chain[i]) / (chain[i + 1] - chain[i])
+    a, b = path[i : i + 2]
+    return (
+        scale * (a[0] + f * (b[0] - a[0])),
+        scale * (a[1] + f * (b[1] - a[1])),
+        math.atan2(b[1] - a[1], b[0] - a[0]),
+    )
+
 
 def elevation(d):
-    d%=LENGTH
-    for (a,z),(b,h) in zip(PROFILE,PROFILE[1:]):
-        if d<=b:return z+(h-z)*(d-a)/(b-a)
+    d %= LENGTH
+    for (a, z), (b, h) in itertools.pairwise(PROFILE):
+        if d <= b:
+            return z + (h - z) * (d - a) / (b - a)
 
-def lay(course,theme,bc):
-    stages=bc.stages(course['plan']);samples=[]
-    for i in range(math.ceil((LENGTH+bc.LEAD_IN+bc.RUN_OUT)/bc.STEP)+1):
-        d=i*bc.STEP-bc.LEAD_IN;x,y,h=position(d)
-        turn=position(d+3)[2]-position(d-3)[2]
-        samples.append(dict(x=x,y=y,z=elevation(d),h=h,k=math.atan2(math.sin(turn),math.cos(turn))/6,
-                            d=d,g=100*(elevation(d+.5)-elevation(d-.5))))
-    return samples,stages,LENGTH,sum(s['level']*(s['to']-s['from']) for s in stages)/LENGTH,0
 
-def land(road,col,theme,bc):
-    def height(x,y):
-        _,i,gap=road.tree.find((x,y,0));s=road.s[i]
-        grade=min(1,max(0,(gap-6)/30))
-        return s['z']-.19+grade*(gap*.067+1.4*math.sin(x*.024+y*.018))
+def lay(course, theme, bc):
+    stages = bc.stages(course["plan"])
+    samples = []
+    for i in range(math.ceil((LENGTH + bc.LEAD_IN + bc.RUN_OUT) / bc.STEP) + 1):
+        d = i * bc.STEP - bc.LEAD_IN
+        x, y, h = position(d)
+        turn = position(d + 3)[2] - position(d - 3)[2]
+        samples.append(
+            {
+                "x": x,
+                "y": y,
+                "z": elevation(d),
+                "h": h,
+                "k": math.atan2(math.sin(turn), math.cos(turn)) / 6,
+                "d": d,
+                "g": 100 * (elevation(d + 0.5) - elevation(d - 0.5)),
+            }
+        )
+    return samples, stages, LENGTH, sum(s["level"] * (s["to"] - s["from"]) for s in stages) / LENGTH, 0
+
+
+def land(road, col, theme, bc):
+    def height(x, y):
+        _, i, gap = road.tree.find((x, y, 0))
+        s = road.s[i]
+        grade = min(1, max(0, (gap - 12) / 36))
+        return s["z"] - 0.19 + grade * (gap * 0.078 + 1.4 * math.sin(x * 0.024 + y * 0.018))
+
     # Follow the verge closely and broaden the spacing towards the distant fields.
-    mesh=bc.Builder('Somerset pasture','terrain');mesh.colours=[]
-    offsets=(-420,-270,-150,-85,-45,-24,-12,-7,-4,0,4,7,12,24,45,85,150,270,420)
-    def row(d):
-        x,y,h=position(d)
-        return [(x-math.sin(h)*v,y+math.cos(h)*v,height(x-math.sin(h)*v,y+math.cos(h)*v)) for v in offsets]
-    prev=row(0)
-    for d in range(10,LENGTH+10,10):
-        nxt=row(min(d,LENGTH))
-        for j,v in enumerate(offsets[:-1]):
-            mesh.quad(prev[j],nxt[j],nxt[j+1],prev[j+1])
-            noise=math.sin(d*.031+v)+.55*math.sin(d*.091-v*.43)
-            colour=(0x8F8657 if abs(v)<14 else 0x819052) if noise>0 else (0x82764C if abs(v)<14 else 0x78894F)
-            mesh.colours.extend([lin(colour)]*4)
-        prev=nxt
-    return mesh.build(col),height
+    mesh = bc.Builder("Somerset pasture", "terrain")
+    mesh.colours = []
+    mesh.uvs = []
+    offsets = (-420, -270, -150, -85, -45, -24, -12, -7, -4, 0, 4, 7, 12, 24, 45, 85, 150, 270, 420)
 
-def road_surface(road,st,length,col,bc):
-    panels=bc.Builder('Laid trackway panels','terrain');panels.colours=[]
-    shoulder=bc.Builder('Churned wheel ruts','terrain');shoulder.colours=[]
-    def pt(d,l,z):
-        x,y,h=position(d);return x-math.sin(h)*l,y+math.cos(h)*l,elevation(d)+z
-    def strip(batch,d,end,a,b,z,tone):
-        batch.quad(pt(d,a,z),pt(end,a,z),pt(end,b,z),pt(d,b,z));batch.colours.extend([lin(tone)]*4)
-    for i in range(math.ceil(length/3)):
-        d=i*3;end=min(d+3,length)
-        for side in (-1,1):
-            strip(shoulder,d,end,*sorted((side*3.8,side*(6.45+.28*math.sin(i*.27)))),.004,0x66513C)
-            strip(shoulder,d,end,*sorted((side*4.45,side*4.72)),.012,0x4D4036)
-            if i%21<7:
-                strip(shoulder,d,end,*sorted((side*5.02,side*(5.6+.12*math.sin(i)))),.027,0xA2A399)
+    def row(d):
+        x, y, h = position(d)
+        return [
+            (x - math.sin(h) * v, y + math.cos(h) * v, height(x - math.sin(h) * v, y + math.cos(h) * v))
+            for v in offsets
+        ]
+
+    prev = row(0)
+    for d in range(10, LENGTH + 10, 10):
+        nxt = row(min(d, LENGTH))
+        for j, v in enumerate(offsets[:-1]):
+            # The inside of the tight bend doubles back under the outer pasture.
+            # Keep the dense local verge there and discard the folded outer quads.
+            if min(abs(v), abs(offsets[j + 1])) >= 85 and any(
+                road.tree.find((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0))[2] < 55
+                for a, b in ((prev[j], prev[j + 1]), (nxt[j], nxt[j + 1]))
+                for t in (0, 0.25, 0.5, 0.75, 1)
+            ):
+                continue
+            mesh.quad(prev[j], nxt[j], nxt[j + 1], prev[j + 1])
+            e = min(d, LENGTH)
+            u = offsets[j + 1]
+            mesh.uvs.extend(((v, d - 10), (v, e), (u, e), (u, d - 10)))
+            noise = math.sin(d * 0.031 + v) + 0.55 * math.sin(d * 0.091 - v * 0.43)
+            colour = (
+                (0xA6945B if abs(v) < 14 else 0x8CA350)
+                if noise > 0
+                else (0x82764C if abs(v) < 14 else 0x72974C)
+            )
+            mesh.colours.extend([lin(colour)] * 4)
+        prev = nxt
+    return mesh.build(col), height
+
+
+def road_surface(road, st, length, col, bc):
+    panels = bc.Builder("Laid trackway panels", "terrain")
+    panels.colours = []
+    shoulder = bc.Builder("Churned wheel ruts", "terrain")
+    shoulder.colours = []
+    panels.uvs = []
+    shoulder.uvs = []
+
+    def pt(d, l, z):
+        x, y, h = position(d)
+        return x - math.sin(h) * l, y + math.cos(h) * l, elevation(d) + z
+
+    def strip(batch, d, end, a, b, z, tone):
+        batch.quad(pt(d, a, z), pt(end, a, z), pt(end, b, z), pt(d, b, z))
+        batch.colours.extend([lin(tone)] * 4)
+        # An integral number of repeats over the loop, even where the
+        # lead-in, start and run-out all share the same world position.
+        repeat = 1.55 / 1.5 if batch is panels else 2.4 / 2.5
+        batch.uvs.extend(((a, d * repeat), (a, end * repeat), (b, end * repeat), (b, d * repeat)))
+
+    for i in range(math.ceil(length / 3)):
+        d = i * 3
+        end = min(d + 3, length)
+        for side in (-1, 1):
+            strip(
+                shoulder,
+                d,
+                end,
+                *sorted(
+                    (
+                        side * 3.8,
+                        side * (7.38 if 1566 <= d <= 1596 and side > 0 else 6.45 + 0.28 * math.sin(i * 0.27)),
+                    )
+                ),
+                0.004,
+                0x66513C,
+            )
+            strip(shoulder, d, end, *sorted((side * 4.45, side * 4.72)), 0.012, 0x4D4036)
+            if i % 21 < 7:
+                strip(
+                    shoulder, d, end, *sorted((side * 5.02, side * (5.6 + 0.12 * math.sin(i)))), 0.027, 0xA2A399
+                )
         # Three parallel removable plates. The dark bedding remains visible at each joint.
-        strip(panels,d,end,-3.87,3.87,.025,0x494840)
+        strip(panels, d, end, -3.87, 3.87, 0.025, 0x494840)
         for j in range(3):
-            lo=-3.83+j*2.56;hi=lo+2.51
-            tone=(0x93968C,0xA1A397,0x8D928A,0xA8A99C,0x969A90)[(i*3+j*7)%5]
-            strip(panels,d+.035,end-.035,lo,hi,.049,tone)
-            for side in (-1,1):
-                u=lo+.11 if side<0 else hi-.19
-                strip(panels,d+.17,d+.28,u,u+.08,.055,0x474A46)
-    panels.build(col);shoulder.build(col)
+            lo = -3.83 + j * 2.56
+            hi = lo + 2.51
+            tone = (0x93968C, 0xA1A397, 0x8D928A, 0xA8A99C, 0x969A90)[(i * 3 + j * 7) % 5]
+            strip(panels, d + 0.035, end - 0.035, lo, hi, 0.049, tone)
+            for side in (-1, 1):
+                u = lo + 0.11 if side < 0 else hi - 0.19
+                strip(panels, d + 0.17, d + 0.28, u, u + 0.08, 0.055, 0x474A46)
+            # Cast pressed reinforcement beads at the front of selected plates.
+            if i % 7 == 0 or any(abs(d - key) < 62 for key in (80, 1570, 3450, 5620, 7830, 10380)):
+                strip(panels, d + 0.085, d + 0.103, lo + 0.08, hi - 0.08, 0.057, 0xC5C6AD)
+                strip(panels, d + 0.104, d + 0.143, lo + 0.08, hi - 0.08, 0.053, 0x75705F)
+    panels.build(col)
+    shoulder.build(col)
+
+
+class Festival:
+    """Use a lane-relative frame so the lamp animation can share a stage origin."""
+
+    def __init__(self, k):
+        self.k = k
+        self.art = Painted(k)
+        self.light = Painted(k, "glint")
+        self.rng = k.rng
+        self.prints = Painted(k, "paint")
+        self.prints.b.name = "FestivalPrint"
+        self.prints.b.uvs = []
+
+    def graphic(self, pts, region):
+        self.prints.face(pts, (lin(0xFFFFFF),) * 4)
+        left, top, right, bottom = region
+        self.prints.b.uvs.extend([(left, bottom), (right, bottom), (right, top), (left, top)])
+
+    def local(self, d, off):
+        x, y, h = position(d)
+        x -= off * math.sin(h)
+        y += off * math.cos(h)
+        return x, y, self.k.height_at(x, y), h
+
+    def frame(self, d, off, angle=0, deck=None):
+        x, y, z, h = self.local(d, off)
+        h += angle
+        if deck is not None:
+            z = elevation(d) + deck
+
+        def point(u, v, w):
+            return x + u * math.cos(h) - v * math.sin(h), y + u * math.sin(h) + v * math.cos(h), z + w
+
+        return point, h
+
+    def rig(self, d, off, angle, deck=0):
+        return self.frame(d, off, angle, deck)
+
+    def bar(self, a, b, width, tone, model=None):
+        model = model or self.art
+        # Square-section steel member, including the diagonal web of each truss.
+        dx, dy, dz = (b[i] - a[i] for i in range(3))
+        n = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if n < 0.001:
+            return
+        t = (dx / n, dy / n, dz / n)
+        r = math.hypot(t[0], t[1])
+        u = (-t[1] / r, t[0] / r, 0) if r > 0.001 else (1, 0, 0)
+        v = (t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0])
+
+        def ring(p):
+            return [
+                tuple(p[i] + width * (a * u[i] + b * v[i]) / 2 for i in range(3))
+                for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1))
+            ]
+
+        ends = list(map(ring, (a, b)))
+        for j in range(4):
+            m = (j + 1) % 4
+            model.face((ends[0][j], ends[0][m], ends[1][m], ends[1][j]), (tone,) * 4)
+
+
+def audience(field):
+    rng = field.rng
+    art = field.art
+    # Plant the crowd behind the fence in lines broadening across the fields.
+    cloth = list(map(lin, (0xAE2561, 0xFAC356, 0x228483, 0x5574BC, 0x98B757, 0x4C436D, 0xE95936, 0xFAE7C2)))
+    boots, cap = lin(0x293038), lin(0x472B28)
+    skin = list(map(lin, (0xAF8066, 0xD5AA86, 0x946A50, 0xEFCCA4)))
+    for station, side in ((214, -1), (3532, -1), (3578, 1), (5741, -1), (7936, 1)):
+        for row in range(13):
+            for col in range(16):
+                if rng.random() < 0.23:
+                    continue
+                d = station - 19 - 2.5 * row + rng.uniform(-0.74, 0.74)
+                if side == 1 and d < 3553 or station == 7936 and col < 4:
+                    continue
+                if station == 5741 and row < 3:
+                    continue
+                off = side * (9 + 1.83 * col + rng.uniform(-0.54, 0.54))
+                x, y, z, _h = field.local(d, off)
+                z -= 0.1
+                a = rng.uniform(0.83, 1.17)
+                top = rng.choice(cloth)
+                for step in (-1, 1):
+                    art.tube(
+                        (x + 0.084 * step, y + 0.07 * step, z - 0.12), 0.08, 0.11, 0.95 * a, boots, boots, 4
+                    )
+                art.tube((x, y, z + 0.71 * a), 0.24, 0.27, 0.73 * a, top, top, 5, top)
+                face = rng.choice(skin)
+                art.tube((x, y, z + 1.39 * a), 0.147, 0.16, 0.29 * a, face, face, 6, cap)
+                hat = top if rng.random() < 0.3 else cap
+                art.tube((x, y, z + 1.6 * a), 0.18, 0.13, 0.14 * a, hat, hat, 6, hat)
+                if rng.random() < 0.24:
+                    field.bar((x, y, z + 1.26 * a), (x + 0.1, y + 0.41, z + 1.9 * a), 0.115, top)
+                    art.tube((x + 0.1, y + 0.41, z + 1.9 * a), 0.074, 0.07, 0.16, face, face, 5, face)
+
 
 def scenery(k):
-    art=Painted(k);glow=Painted(k,'glint');rng=k.rng
-    steel=lin(0x677573);dark=lin(0x303B3D);silver=lin(0xA4AFA8)
-    fabric=(0x197789,0x46579B,0xB14C65,0xD69A3B,0x6D9768,0x6B457C,0xC7684D)
-    def local(d,off):
-        x,y,h=position(d);x-=off*math.sin(h);y+=off*math.cos(h)
-        return x,y,k.height_at(x,y),h
-    def frame(d,off,angle=0):
-        x,y,z,h=local(d,off);h+=angle
-        def point(u,v,w):return x+u*math.cos(h)-v*math.sin(h),y+u*math.sin(h)+v*math.cos(h),z+w
-        return point,h
-    def bar(a,b,width,tone,model=art):
-        # Square-section steel member, including the diagonal web of each truss.
-        dx,dy,dz=(b[i]-a[i] for i in range(3));n=math.sqrt(dx*dx+dy*dy+dz*dz)
-        if n<.001:return
-        t=(dx/n,dy/n,dz/n);r=math.hypot(t[0],t[1])
-        u=(-t[1]/r,t[0]/r,0) if r>.001 else (1,0,0)
-        v=(t[1]*u[2]-t[2]*u[1],t[2]*u[0]-t[0]*u[2],t[0]*u[1]-t[1]*u[0])
-        def ring(p):return [tuple(p[i]+width*(a*u[i]+b*v[i])/2 for i in range(3)) for a,b in ((1,1),(-1,1),(-1,-1),(1,-1))]
-        ends=list(map(ring,(a,b)))
-        for j in range(4):
-            m=(j+1)%4;model.face((ends[0][j],ends[0][m],ends[1][m],ends[1][j]),(tone,)*4)
-    prints=Painted(k,'paint');prints.b.name='FestivalPrint';prints.b.uvs=[]
-    def graphic(pts,region):
-        prints.face(pts,(lin(0xFFFFFF),)*4)
-        left,top,right,bottom=region
-        prints.b.uvs.extend([(left,bottom),(right,bottom),(right,top),(left,top)])
-    def stage(d,off,pyramid,label):
-        pt,h=frame(d,off,.36 if off<0 else -.36)
-        width=24 if pyramid else 18
-        art.box(pt(0,0,.1),(16,width*2,2),h,dark)
-        art.box(pt(7.8,0,2),(1.5,width*1.9,12.5),h,dark)
-        apex=pt(4,0,26)
-        if pyramid:
-            for sign in (-1,1):
-                corners=[apex,pt(-9,sign*width,2),pt(9,sign*width,2)]
-                art.face(corners,(silver,steel,dark))
-                bar(apex,pt(-9,sign*width,2),.60,silver)
-                bar(apex,pt(-8.3,sign*(width-2),2),.34,dark)
-                for i in range(12):
-                    f=i/12;g=(i+1)/12
-                    bar(pt(4-13*f,sign*width*f,26-24*f),
-                        pt(4-12.3*g,sign*(width-2)*g,26-24*g),.16,steel)
-            art.face([apex,pt(9,width,2),pt(9,-width,2)],(silver,steel,dark))
-        else:
-            art.box(pt(0,0,14.1),(18,width*2+3,1.35),h,steel)
-            for a in (-8,8):
-                for b in (-width,width):bar(pt(a,b,1),pt(a,b,14),.53,silver)
-        graphic([pt(6.9,-14,2.15),pt(6.9,14,2.15),pt(6.9,14,11.5),pt(6.9,-14,11.5)],(0,0,1,341/512))
-        graphic([pt(-8.1,-8,1.95),pt(-8.1,8,1.95),pt(-8.1,8,4.6),pt(-8.1,-8,4.6)],
-                (label/3,342/512,(label+1)/3,425/512))
-        for sign in (-1,1):
-            y=sign*(width+5)
-            art.box(pt(-5,y,1),(1.2,1.2,13),h,steel)
-            art.box(pt(-5,y,7),(1.4,8.7,6.7),h,dark)
-            for i in range(8):
-                colour=lin(fabric[(i+(0 if sign<0 else 3))%7])
-                glow.box(pt(-5.82,y+(i-3.5)*.91,7.8+1.15*math.sin(i)),(.14,.89,3.65),h,colour)
-        for i in range(13):
-            glow.box(pt(-2,(i-6)*1.95,11.8),(.65,.68,.66),h,lin((0xFDB481,0xFF8CB8,0xADDDF2)[i%3]))
-            graphic([pt(-5.85,y-3.55,7.45),pt(-5.85,y+3.55,7.45),pt(-5.85,y+3.55,13.45),pt(-5.85,y-3.55,13.45)],(.23,0,.66,341/512))
-        for i in range(5):
-            art.box(pt(-6,i*3-6,2.15),(1.15,1.65,1.25),h,dark)
-    stage(258,-34,True,0);stage(3620,-28,False,1);stage(3860,44,False,2)
-    # The four radial legs of the Arcadia spider carry the suspended industrial body.
-    pt,h=frame(5790,-27)
-    for i in range(6):
-        t=i*math.tau/6
-        def joint(r,z):return pt(math.cos(t)*r,math.sin(t)*r,z)
-        hip,knee,foot=joint(3.8,8),joint(11.8,15),joint(23,.25)
-        for a,b,w in ((hip,knee,1.45),(knee,foot,1.05)):
-            bar(a,b,w,steel);bar(tuple(x+.5 for x in a),tuple(x+.5 for x in b),.28,dark)
-        art.tube(knee,1.2,1.05,1.1,dark,silver,10)
-    art.tube(pt(0,0,6.3),3.3,5.8,3.7,dark,steel,12)
-    art.tube(pt(0,0,10),5.8,2.7,3.3,steel,dark,12)
-    for sign in (-1,1):glow.box(pt(-4.3,sign*1.7,9),(.9,1.3,.8),h,lin(0xF0A14E))
-    pt,h=frame(8020,18)
-    for i in range(16):
-        t=i*math.tau/16
-        bar(pt(2.7*math.cos(t),2.7*math.sin(t),.1),pt(2.7*math.cos(t),2.7*math.sin(t),18.5),.15,silver)
-        for j in range(12):
-            a=t+j*.061;b=a+.061
-            corners=(pt(3*math.cos(a),3*math.sin(a),5+j*1.05),pt(3*math.cos(a+.28),3*math.sin(a+.28),5+j*1.05),
-                     pt(3*math.cos(b+.28),3*math.sin(b+.28),6.05+j*1.05),pt(3*math.cos(b),3*math.sin(b),6.05+j*1.05))
-            art.face(corners,(lin(fabric[i%7]),)*4)
-    art.tube(pt(0,0,17.5),4.6,4.6,1.2,steel,silver,20)
-    art.tube(pt(0,0,18.7),5,.25,3,lin(0xB45C84),lin(0xE699AF),20)
-    # Four tent panels and their contrasting arched rainfly, pegged on each campsite slope.
-    for d in range(30,LENGTH,9):
-        for side in (-1,1):
-            if min(abs(d-s) for s in (140,3515,3720,5692,7901))<60:continue
-            groups=4 if 1050<d<2200 or 7100<d<8200 else 1 if rng.random()<.42 else 0
-            for row in range(groups):
-                pt,h=frame(d+rng.uniform(-3,3),side*(15+row*8+rng.uniform(0,6)),rng.uniform(-.75,.75))
-                tone=lin(rng.choice(fabric));fly=lin(rng.choice((0xBAC5AC,0x4A767B,0x899C81,0xA19692)))
-                last=None
-                for j in range(5):
-                    t=j*math.pi/8;r=max(.06,math.cos(t));z=1.75*math.sin(t)
-                    ring=[pt(2.1*r*math.cos(i*math.tau/8),1.6*r*math.sin(i*math.tau/8),z) for i in range(8)]
-                    if last:
-                        for i in range(8):
-                            n=(i+1)%8;art.face((last[i],last[n],ring[n],ring[i]),(fly if i in (1,5) else tone,)*4)
-                    last=ring
-    # Fields of fans around each stage, seen behind the nearer walkers.
-    for station,side in ((258,-1),(3620,-1),(3860,1),(5790,-1),(8020,1)):
-        for i in range(235):
-            d=station-rng.uniform(14,105);off=side*rng.uniform(9.5,39)
-            x,y,z,h=local(d,off);a=rng.uniform(.83,1.12)
-            top=lin(rng.choice(fabric));skin=lin(rng.choice((0xAF8066,0xD5AA86,0x946A50)))
-            art.tube((x,y,z),.18,.18,.73*a,dark,steel,5)
-            art.tube((x,y,z+.68*a),.25,.22,.64*a,top,top,6)
-            art.tube((x,y,z+1.32*a),.13,.14,.26*a,skin,skin,7)
-            if i%4==0:art.tube((x,y,z+1.55*a),.18,.13,.09,top,top,7)
+    field = Festival(k)
+    art, rng, bar, frame, local = field.art, field.rng, field.bar, field.frame, field.local
+    steel, dark = lin(0x677573), lin(0x303B3D)
+    stages(field)
+    campsite(field, LENGTH)
+    audience(field)
     # Hedgerows divide the campsites. The fixed Tor closes the long view behind them.
-    for d in range(0,LENGTH,17):
-        for side in (-1,1):
-            if (d//180)%5==0:continue
-            x,y,z,h=local(d,side*(70+9*math.sin(d/80)))
-            art.tube((x,y,z-.28),4.1,3.2,2.5,lin(0x546348),lin(0x6F8151),8)
-            if (d//17)%8==0:k.broadleaf(x,y,z,rng.uniform(.78,1.15))
-    pt,h=frame(1940,120)
+    for d in range(0, LENGTH, 17):
+        for side in (-1, 1):
+            if (d // 180) % 5 == 0:
+                continue
+            x, y, z, h = local(d, side * (70 + 9 * math.sin(d / 80)))
+            art.tube((x, y, z - 0.28), 4.1, 3.2, 2.5, lin(0x546348), lin(0x6F8151), 8)
+            if (d // 17) % 8 == 0:
+                k.broadleaf(x, y, z, rng.uniform(0.78, 1.15))
+    pt, h = frame(1875, 104)
+    art.tube(pt(0, 0, -9), 101, 98, 9, lin(0x556332), lin(0x697C42), 36)
     for i in range(8):
-        art.tube(pt(0,0,i*5.2),105-i*11,94-i*11,5.2,lin(0x71834D),lin(0x87965A),36)
-    art.box(pt(0,0,41),(6.5,5.4,13),h,lin(0x928878))
-    for x in (-3,3):
-        for y in (-2.5,2.5):art.box(pt(x,y,41),(.9,.9,15),h,lin(0xA19783))
+        r = 9.4 + 88.6 * (1 - i / 8) ** 1.39
+        art.tube(
+            pt(0, 0, i * 5.2), r, 9.4 + 88.6 * (1 - (i + 1) / 8) ** 1.39, 5.2, lin(0x71834D), lin(0x87965A), 36
+        )
+    art.tube(pt(0, 0, 41.6), 9.4, 6, 0.37, lin(0x71834D), lin(0x87965A), 36, lin(0x87965A))
+    art.box(pt(0, 0, 41), (6.5, 5.4, 13), h, lin(0x928878))
+    for x in (-3, 3):
+        for y in (-2.5, 2.5):
+            art.box(pt(x, y, 41), (0.9, 0.9, 15), h, lin(0xA19783))
+    for side in (-1, 1):
+        for y in (-1.4, 1.4):
+            art.box(pt(3.23 * side, y, 48.6), (0.14, 1.26, 3.82), h, dark)
+        art.box(pt(3.24 * side, 0, 41.62), (0.19, 2.93, 5.05), h, dark)
     # Patchwork pastures extend beyond the campsite. Taller ridges carry clumps of trees.
-    for d in range(0,LENGTH,78):
-        for side in (-1,1):
-            x,y,z,h=local(d,side*(220+45*math.sin(d/260)))
-            height=12+7*math.sin(d/180)+5*math.cos(d/81)
-            art.tube((x,y,z-7),78,40,height,lin(0x727D54),lin(0x889461),11)
-            art.tube((x,y,z-7+height),40,3,5,lin(0x889461),lin(0x889461),11)
-            if d%3==0:k.broadleaf(x,y,z-3+height,.86)
-    bulbs=Painted(k,'neon-amber');bulbs.b.name='FestivalBulbs'
-    for d in list(range(0,251,17))+list(range(3350,3610,17))+list(range(10160,10510,17)):
-        a,h=frame(d,-6.8);b,_=frame(d,6.8)
-        for end in (a,b):bar(end(0,0,0),end(0,0,6.4),.16,steel)
-        start=a(0,0,6.3);end=b(0,0,6.3);prev=start
-        for j in range(1,17):
-            f=j/16;cord=tuple(start[i]*(1-f)+end[i]*f-(.95*math.sin(math.pi*f) if i==2 else 0) for i in range(3))
-            bar(prev,cord,.055,dark);prev=cord
-            if j<16:
-                x,y,z=cord;bulbs.tube((x,y,z-.24),.092,.13,.21,lin(0xFFF4AE),lin(0xFFFFCD),7)
-    for d in range(0,LENGTH,32):
-        if min(abs(d-s) for s in (120,3400,5670,7810,10300))>185:continue
-        side=1 if d%3 else -1;pt,h=frame(d,side*12)
-        colour=lin(rng.choice(fabric))
-        art.box(pt(0,0,.15),(5,2.9,2.4),h,colour)
-        art.box(pt(0,-side*1.5,.92),(4.4,.12,1.18),h,dark)
-        graphic([pt(-2,-side*1.54,2.01),pt(2,-side*1.54,2.01),pt(2,-side*1.54,2.89),pt(-2,-side*1.54,2.89)],(0,427/512,1/3,1))
-        art.box(pt(0,-side*1.72,2.25),(5.4,1.24,.23),h,lin(0xE8C590))
-        for i in range(6):glow.box(pt(i*.78-1.99,-side*2.3,2.38),(.12,.12,.14),h,lin(0xFFDC94))
-        art.tube(pt(4,-side*2,0),.41,.48,1.05,dark,steel,9)
-        for u in (-6,6):bar(pt(u,-side*4,.08),pt(u,-side*4,1.32),.09,silver)
-        for z in (.4,1.22):bar(pt(-6,-side*4,z),pt(6,-side*4,z),.08,silver)
-    return {'efforts':0}
+    for d in range(0, LENGTH, 78):
+        for side in (-1, 1):
+            x, y, z, h = local(d, side * (220 + 45 * math.sin(d / 260)))
+            if k.road.tree.find((x, y, 0))[2] < 92:
+                continue
+            height = 12 + 7 * math.sin(d / 180) + 5 * math.cos(d / 81)
+            art.tube((x, y, z - 7), 78, 40, height, lin(0x727D54), lin(0x889461), 11)
+            art.tube((x, y, z - 7 + height), 40, 3, 5, lin(0x889461), lin(0x889461), 11)
+            if d % 3 == 0:
+                k.broadleaf(x, y, z - 3 + height, 0.86)
+    bulbs = Painted(k, "neon-amber")
+    bulbs.b.name = "FestivalBulbs"
+    for d in (
+        list(range(0, 81, 17))
+        + list(range(242, 291, 17))
+        + list(range(3240, 3450, 17))
+        + list(range(3540, 3610, 17))
+        + list(range(10160, 10380, 17))
+        + list(range(10440, 10510, 17))
+    ):
+        a, h = frame(d, -6.8)
+        b, _ = frame(d, 6.8)
+        for end in (a, b):
+            bar(end(0, 0, 0), end(0, 0, 6.4), 0.16, steel)
+        start = a(0, 0, 6.3)
+        end = b(0, 0, 6.3)
+        prev = start
+        for j in range(1, 17):
+            f = j / 16
+            cord = tuple(
+                start[i] * (1 - f) + end[i] * f - (0.95 * math.sin(math.pi * f) if i == 2 else 0)
+                for i in range(3)
+            )
+            bar(prev, cord, 0.055, dark)
+            prev = cord
+            if j < 16:
+                x, y, z = cord
+                bulbs.tube((x, y, z - 0.24), 0.092, 0.13, 0.21, lin(0xFFF4AE), lin(0xFFFFCD), 7)
+    return {"efforts": 0}
 
-THEME={'lay':lay,'land_builder':land,'road_builder':road_surface,'land':{'mid':0x80905A},
-       'terrain':{'sea':False},'wet':.46,'sky':[0xB0BBC5,0xD5BFA8,0xEACAA2,0xBFB6B1,0x9DABB5],
-       'haze':0xD5C6B0,'light':[0xFFE1B4,1.65],'fill':[0xD8E1E2,0x907D61],
-       'sun_altitude':.31,'sun_azimuth':2.45,'palette':{'asphalt':0x8C928B,'paint':0xE4DEBB}}
+
+THEME = {
+    "lay": lay,
+    "land_builder": land,
+    "road_builder": road_surface,
+    "land": {"mid": 0x80905A},
+    "terrain": {"sea": False},
+    "wet": 0.46,
+    "sky": [0xFF9541, 0xDC588F, 0x7C4DA6, 0x493886, 0x1C2561],
+    "haze": 0xF1A06C,
+    "light": [0xFFD794, 2.42],
+    "fill": [0xFFECE8, 0xA17186],
+    "sun_altitude": 0.31,
+    "sun_azimuth": 2.45,
+    "palette": {"asphalt": 0x8C928B, "paint": 0xE4DEBB},
+}
