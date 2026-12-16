@@ -176,3 +176,49 @@ test.describe('Giza Plateau chase camera', () => {
     );
   }
 });
+
+test.describe('Plateau Road skyline and turn', () => {
+  test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true });
+  test('the summit and crown clear the race bar at all three viewpoints', async ({
+    api,
+    page,
+    bluetooth,
+    worldRide,
+  }) => {
+    const race = await enterCourse(gizaCourseMap, 80, { api, page, bluetooth, worldRide });
+    const bar = await race.bar.boundingBox();
+    expect(bar).not.toBeNull();
+    for (const [at, peak] of [
+      [80, 'khafrePeak'],
+      [1430, 'khufuPeak'],
+      [4560, 'sphinxPeak'],
+    ] as const) {
+      await worldRide.startAt(at);
+      await expect.poll(() => worldRide.courseMetres(), { intervals: [16] }).toBeCloseTo(at, 0);
+      const y = await worldRide.coursePose(peak);
+      expect(y, peak).not.toBeNull();
+      expect.soft(y! * 768, peak).toBeGreaterThan(bar!.y + bar!.height + 8);
+      expect.soft(y! * 768, peak).toBeLessThan(300);
+    }
+  });
+  test('the outside wheel runs farther around the turnout, without skidding', async ({
+    api,
+    page,
+    bluetooth,
+    worldRide,
+  }) => {
+    const race = await enterCourse(gizaCourseMap, 6820, { api, page, bluetooth, worldRide });
+    await expect.poll(() => worldRide.coursePose('turnRadians')).toBeGreaterThan(0.05);
+    await race.pause.click();
+    await expect(race.resume).toBeVisible();
+    const angle = await worldRide.coursePose('turnRadians');
+    const inside = await worldRide.coursePose('innerRoll');
+    const outside = await worldRide.coursePose('outerRoll');
+    expect(inside).not.toBeNull();
+    expect(outside).not.toBeNull();
+    expect(outside!).toBeGreaterThan(inside!);
+    // Wheel travel in metres equals the arc length of its own rut.
+    expect(inside! * 0.52528).toBeCloseTo(angle! * 7.77, 3);
+    expect(outside! * 0.52528).toBeCloseTo(angle! * 9.03, 3);
+  });
+});
