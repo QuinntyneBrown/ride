@@ -5073,7 +5073,7 @@ export class CourseRenderer implements WorldRenderer {
           detail,
           this.course!.file.id === 'atlanticroad',
           this.evening,
-          this.bayfrontNight ? 0.085 : this.yosemite ? 0.54 : 1,
+          this.bayfrontNight || this.teide ? 0.085 : this.yosemite ? 0.54 : 1,
           this.muertosParade?.night,
           Boolean(this.wiesnParade),
           Boolean(this.lasseterRoadTrain),

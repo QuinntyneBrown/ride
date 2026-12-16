@@ -2626,14 +2626,14 @@ The existing Teide street supplies the summit, Roques, cable and sea of clouds. 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Canary pine approach, 0.12 km | Real 03, 05, 06 and 11. Games 01 and 03. | TF-21 climbs between Canary pines rooted in black scoria. White edge paint leads toward the snow-streaked brown summit. |
-| Above the cloud sea, 2.78 km | Real 06, 11, 12 and 15. Games 01 and 05. | A low stone wall gives way to a white inversion below the road. The western ridge and distant island break through the cloud. |
-| La Tarta, 5.31 km | Real 02, 03 and 07. Games 02 and 04. | Cream pumice separates dark basalt and red ash in the exposed cut. Three pro riders climb the bend past flowering tajinaste. |
-| Roques de García, 7.93 km | Real 01, 08–10, 13 and 14. Games 03 and 04. | Roque Cinchado balances an ochre cap on a narrow darker waist. Companion pinnacles and the Parador sit on the caldera floor. |
-| Llano de Ucanca, 10.48 km | Real 01, 08, 12–15. Games 02 and 05. | Frozen black lava tongues cross pale pumice beds beneath Pico del Teide. A cable car glides up the flank beyond retama and red flowers. |
-| Izaña observatory, 13.19 km | Real 03, 04, 06 and 15. Games 01 and 04. | White telescope domes, shutter seams, service buildings and the taller solar tower stand above the ridge against a deep blue sky. |
+| Canary pine approach, 0.12 km | Real 03, 05, 06 and 11. Games 01 and 03. | TF-21 threads between deep green Canary pines on dark scoria. Recessed rose stone blocks guard the bend under a clear blue sky. |
+| Above the cloud sea, 2.78 km | Real 06, 11, 12 and 15. Games 01 and 05. | A rust-coloured park marker stands at the timber rail. The inversion rolls below the shoulder into the blue distance without a visible edge. |
+| La Tarta, 5.31 km | Real 02, 03 and 07. Games 02 and 04. | A broad cream wedge dips between ochre ash and charcoal beds on the right. Timber follows the gravel toe beside three climbing riders and scarlet flower spikes. The camera keeps following the lane as the rider passes the cut. |
+| Roques de García, 7.93 km | Real 01, 08–10, 13 and 14. Games 03 and 04. | Roque Cinchado rises from a broken red rock spur opposite the ochre chapel and low Parador roofs. Guajara steps up behind the buildings. |
+| Llano de Ucanca, 10.48 km | Real 01, 08, 12–15. Games 02 and 05. | A blue and white cabin travels between steel lattice supports above black lava. Red tajinaste and pale flowering broom flank the road below the summit. |
+| Izaña observatory, 13.19 km | Real 03, 04, 06 and 15. Games 01 and 04. | A square VTT tower with a projecting gallery rises above the smaller domes. GREGOR and the round THEMIS cap step along the ridge under blue sky. |
 
-Use Caribana’s fixed skyline and moving near group as the reference for the volcano silhouette and training pack. Model the towers, domes, lava tongues and tajinaste at their roadside scale. Give the cloud deck bounded motion below the road, with the cable car on its own wire. Merge static details by section, keep the summit visible on low, and dispose of the actors, textures and materials on exit. Capture all six rider views. Advance distance while measuring submitted frames through both sixty-second benchmarks. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Maintain one daylight sky above the full length of the climb. Let the summit’s snow streaks show through gaps in the lower pines. Ground the rock spur and the observatory terraces on the same modelled slopes as the road. Set a late spring palette with pale broom and red tajinaste against the dark flow fronts. Keep the geometry out of the rider’s lane. See the [Teide field references](../../../worlds/teide/SOURCES.md). Model the towers, domes, lava tongues and tajinaste at their roadside scale. Give the cloud deck bounded motion below the road, with the cable car on its own wire. Merge static details by section, keep the summit visible on low, and dispose of the actors, textures and materials on exit. Capture all six rider views. Advance distance while measuring submitted frames through both sixty-second benchmarks. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Mount Tamalpais (#2226)
 
