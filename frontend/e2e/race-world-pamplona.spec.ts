@@ -1,54 +1,20 @@
 // L2-2186. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { pamplonaCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
-import type { Page } from '@playwright/test';
-import type { ApiFixture } from './fixtures/api';
-import type { FakeBluetooth } from './fixtures/fake-bluetooth';
-import type { WorldRideProbe } from './fixtures/world-ride-probe';
 
-async function enterPamplona(
-  metres: number,
-  page: Page,
-  api: ApiFixture,
-  bluetooth: FakeBluetooth,
-  worldRide: WorldRideProbe,
-) {
-  const race = await enterCourse(pamplonaCourseMap, metres, { page, api, bluetooth, worldRide });
-  return race;
-}
-
-for (const [actor, metres, part] of [
-  ['Santo Domingo runner', 80, 'runnerStride'],
-  ['Estafeta balcony scarf', 5020, 'scarfFold'],
-  ['Telefónica confetti', 7170, 'confettiDrop'],
-] as const) {
-  test(`the ${actor} moves and holds still on pause`, async ({
-    api,
-    bluetooth,
-    page,
-    worldRide,
-  }) => {
-    const race = await enterPamplona(metres, page, api, bluetooth, worldRide);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBeNull();
-    const first = await worldRide.coursePose(part);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(first);
-    await race.pause.click();
-    await expect(race.resume).toBeVisible();
-    const held = await worldRide.coursePose(part);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          ),
-        ),
-    );
-    expect(await worldRide.coursePose(part)).toBe(held);
-    await race.resume.click();
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(held);
-  });
-}
+test(
+  'moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(pamplonaCourseMap, [
+    ['Santo Domingo runner', 80, 'runnerStride'],
+    ['rolled newspaper', 80, 'paperSwing'],
+    ['Ayuntamiento flags', 1540, 'flagRipple'],
+    ['Mercaderes balcony wave', 3160, 'waveAngle'],
+    ['Estafeta balcony scarf', 5020, 'scarfFold'],
+    ['Telefónica confetti', 7170, 'confettiDrop'],
+    ['Plaza de Toros spectators', 9038, 'arenaWave'],
+  ]),
+);
 
 test('Calle Mercaderes turns right into Calle Estafeta', async ({
   page,
@@ -59,7 +25,7 @@ test('Calle Mercaderes turns right into Calle Estafeta', async ({
   const course = page.waitForResponse(
     (response) => response.url().endsWith('/courses/pamplona.course.json') && response.ok(),
   );
-  await enterPamplona(3160, page, api, bluetooth, worldRide);
+  await enterCourse(pamplonaCourseMap, 3160, { page, api, bluetooth, worldRide });
   const road = (await (await course).json()) as {
     startIndex: number;
     step: number;

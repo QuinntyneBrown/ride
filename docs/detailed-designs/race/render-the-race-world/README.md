@@ -2022,16 +2022,18 @@ At the last lookout, open a broad view down into the loess folds. Fields and sma
 
 ## San Fermín, Pamplona (#2186)
 
+Use the [photographic references](../../../worlds/pamplona/README.md#from-santo-domingo-to-the-toril) for the niche, clock and bell silhouette, market, wet stone bands, windows, tunnel and galleries. Use the same ride clock for each runner’s stride, arm swing, newspaper, flags, waving spectators, scarf and confetti. Keep the existing centreline and workout. Preserve the standard chase camera under reduced motion.
+
 Map Select and Race Setup bind the original class to the local authored-course renderer. Extend the real encierro sequence to the workout distance. Rebuild Mercaderes as an actual right-angle turn, widen Plaza Consistorial and align the final tunnel with the road. Keep the crowds behind the double barriers and the racing lane open.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Santo Domingo approach, 0.08 km | Real 01, 07–08 and 10. Games 01 and 02. | Double rows of timber barricades enclose the first sprint. Red pañuelos stand out against white shirts behind the rails. A medic and police officer occupy a fence opening. |
-| Plaza Consistorial, 1.54 km | Real 05–06 and 09–10. Games 04 and 05. | The narrow approach opens onto the baroque Ayuntamiento. A layered stone pediment, balconies and hanging flags stand above the crowd. |
-| Mercaderes turn, 3.16 km | Real 03–04, 07 and 15. Games 02–03. | The marked right-angle turn into Calle Estafeta follows the wall and its two street plaques. Timber barriers protect the outside of the corner. |
-| Calle Estafeta, 5.02 km | Real 02–04, 08 and 09. Games 01 and 03. | Four- and five-storey houses close around the wet stone street. Their iron balconies are packed with spectators and red scarves, with warm light reaching only the upper floors. |
-| Telefónica barriers, 7.17 km | Real 01, 07–08 and 12. Games 01 and 04. | Sashed runners pass waving spectators at the double fence. Damp setts and scattered fiesta confetti lead toward the bullring. |
-| Callejón entrance, 8.92 km | Real 10–11 and 14. Games 02 and 05. | The open entrance tunnel disappears beneath the brick and stone bullring. A glimpse of the ochre arena and the rings of red-and-white spectators draws the rider forward. |
+| Santo Domingo approach, 0.08 km | Real 01, 07–08 and 10. Games 01 and 02. | Three weathered rails lead uphill past the stone niche of San Fermín on the right. Runners hold rolled newspapers under a row of raised scarves. A medic and police officer stand between two numbered fences. The market ahead has arched iron fans and a red inscription. |
+| Plaza Consistorial, 1.54 km | Real 05–06 and 09–10. Games 04 and 05. | In Plaza Consistorial the clock shows eight beneath three bells. A trumpeter stands between the two crests. Tall flags wave above the iron balconies and paired columns flank the central arch. The red and white crowd leaves the road clear. |
+| Mercaderes turn, 3.16 km | Real 03–04, 07 and 15. Games 02–03. | The ochre Mercaderes corner forces a right turn into Estafeta. White enamel street plates, a red direction sign and a timber wall with a small camera opening mark the outside. People watch from rows of iron balconies above the bend. |
+| Calle Estafeta, 5.02 km | Real 02–04, 08 and 09. Games 01 and 03. | Pairs of pale stone bands cross the dark, damp paving. A hanging scarf stirs over the runners. Sashes, balconies full of spectators, glazed galleries and shop shutters line the long street, with warm morning light on the upper storeys. |
+| Telefónica barriers, 7.17 km | Real 01, 07–08 and 12. Games 01 and 04. | The street widens beside the Telefónica building. Its grid of tall windows overlooks the turn towards the plane trees. Spectators lean over the outer fence as red and white confetti tumbles past staff in the passage between rails. |
+| Callejón entrance, 8.92 km | Real 10–11 and 14. Games 02 and 05. | The Callejón narrows under a low white ceiling. Red wooden gates frame the patch of sand ahead. Three tiers of spectators, crimson drapes with gold borders, a covered gallery and the opposite toril enclose the ring. |
 
 Model the urban canyon, cross-street openings, balconies, town hall and the bullring portal in three dimensions. Bake the contrast between blue street shade and sunlit cornices into the building materials. Render the repeated crowds and timber sections in bounded sections. Update runner, hanging scarf and light confetti from ride time, and dispose of their textures, geometries and materials with the route. Compare the opening and packed street with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/pamplona/SOURCES.md.
 
