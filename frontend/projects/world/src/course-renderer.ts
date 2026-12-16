@@ -5440,6 +5440,7 @@ export class CourseRenderer implements WorldRenderer {
       const rider = course.place(metres, 0, this.here);
       roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
+    this.park?.frameView(metres, this.camera.position, ahead, reducedMotion, this.riderLane);
     this.victoria?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.vienna?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
