@@ -7,7 +7,11 @@ test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(nueveDeJulioCourseMap, [
     ['Buenos Aires taxi', 80, 'taxiTravel'],
-    ['Metrobus colectivo', 3210, 'busTravel'],
+    ['turning taxi wheels', 80, 'taxiRoll'],
+    ['motorcycle courier', 80, 'motoTravel'],
+    ['northbound 59', 3210, 'busTravel'],
+    ['southbound 67', 3210, 'southboundTravel'],
     ['island pedestrian', 13620, 'crossingStride'],
+    ['crossing countdown', 13620, 'crossingCountdown'],
   ]),
 );
