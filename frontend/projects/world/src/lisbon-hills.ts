@@ -1,4 +1,4 @@
-import { landmarkView, roadView } from './road-view';
+import { roadView } from './road-view';
 import { mix, positionWorld, texture, uniform, vec2, vertexColor } from 'three/tsl';
 import {
   BoxGeometry,
@@ -19,16 +19,21 @@ import {
   type Vector3,
 } from 'three/webgpu';
 import type { Course, CoursePlace } from './course';
+import { LisbonAlfama } from './lisbon-alfama';
+import { LisbonBelfry } from './lisbon-belfry';
+import { LisbonPeacock } from './lisbon-peacock';
+import { LisbonVarino } from './lisbon-varino';
 import { LisbonTram } from './lisbon-tram';
 
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const stops = [
-  [80, 116, -1.5, 1.65],
-  [1040, 1104, 15, 2.9],
-  [2180, 2211, 3.8, 2.5],
-  [3360, 3398, -66, -1.1],
-  [4700, 4806, -72, 0.38],
-  [6020, 6096, -22, 2.8],
+  // Station, turn in radians, sightline rise, following distance, extra look right.
+  [80, 0.044, 1.28, 5.75, 0.35],
+  [1040, 0.082, 2.38, 6.42, 3.31],
+  [2180, 0.144, 1.021, 5.34, 2.78],
+  [3360, -0.838, 0.355, 5.92, 0],
+  [4700, -0.845, -1.631, 6.17, 0],
+  [6020, -0.194, 1.44, 5.34, 0.649],
 ] as const;
 const fabrics = [0xe7dfcd, 0x96b2b8, 0xc5a18c, 0xd7c7a7, 0xaeb9a2, 0xdbc1be].map(
   (value) => new Color(value),
@@ -79,6 +84,10 @@ export class LisbonHills {
   };
   private readonly time = uniform(0);
   private readonly trams: LisbonTram;
+  private readonly belfry: LisbonBelfry;
+  private readonly alfama: LisbonAlfama;
+  private readonly bird: LisbonPeacock;
+  private readonly boat: LisbonVarino;
   private readonly pegInk = new MeshBasicMaterial({ side: DoubleSide });
   private readonly wireInk = new MeshBasicMaterial({ color: 0x5d6057 });
   private readonly pegged = new InstancedMesh(shirt(), this.pegInk, 30);
@@ -91,6 +100,14 @@ export class LisbonHills {
   private readonly drawn = {
     acrossAlfama: 0,
     tramStation: null as number | null,
+    tramWheel: null as number | null,
+    bellSwing: null as number | null,
+    clapperSwing: null as number | null,
+    varinoCrossing: null as number | null,
+    crestLift: null as number | null,
+    fanSpread: null as number | null,
+    guitarPick: null as number | null,
+    flowerSway: null as number | null,
     laundryLift: null as number | null,
     residentStride: null as number | null,
   };
@@ -168,8 +185,13 @@ export class LisbonHills {
       .add(this.time.mul(0.47))
       .sin();
     this.water.colorNode = vertexColor().rgb.mul(ripples.mul(0.03).add(1));
-    this.trams = new LisbonTram(tram);
-    this.root.add(...this.trams.cars, this.pegged, this.lines);
+    this.trams = new LisbonTram(tram, course);
+    this.belfry = new LisbonBelfry(course);
+    this.alfama = new LisbonAlfama(course);
+    this.bird = new LisbonPeacock(course);
+    this.boat = new LisbonVarino(course);
+    this.root.add(this.boat.root, this.bird.root);
+    this.root.add(this.trams.car, this.belfry.root, this.alfama.root, this.pegged, this.lines);
     this.pegged.frustumCulled = this.lines.frustumCulled = false;
     for (let v = 0; v < 8; v++) {
       const g = new PlaneGeometry(1, 1);
@@ -185,32 +207,20 @@ export class LisbonHills {
   }
   update(metres: number, time: number) {
     this.time.value = time;
-    this.drawn.tramStation = null;
-    for (let side = 0; side < 2; side++) {
-      const speed = side === 0 ? -2.72 : 3.18;
-      const spacing = side === 0 ? 390 : 490;
-      const drift = (side === 0 ? 126 : 315) + time * speed;
-      const first = Math.floor((metres + 125 - drift) / spacing);
-      for (let j = 0; j < 2; j++) {
-        const car = this.trams.cars[2 * side + j]!;
-        const station = (first - j) * spacing + drift;
-        car.visible =
-          station >= 0 &&
-          station < this.course.file.lengthMetres &&
-          station >= metres - 23 &&
-          station <= metres + 125;
-        if (!car.visible) continue;
-        const p = this.course.place(station, side === 0 ? -1.5 : 1.5, this.p);
-        car.position.set(p.x, p.y, p.z);
-        car.rotation.set(
-          side === 0 ? -p.pitch : p.pitch,
-          p.heading + (side === 0 ? Math.PI : 0),
-          0,
-          'YXZ',
-        );
-        if (this.drawn.tramStation === null) this.drawn.tramStation = station;
-      }
-    }
+    this.trams.update(metres, time);
+    this.drawn.tramStation = this.trams.station;
+    this.drawn.tramWheel = this.trams.roll;
+    this.alfama.update(metres, time);
+    this.drawn.guitarPick = this.alfama.pick;
+    this.drawn.flowerSway = this.alfama.sway;
+    this.bird.update(metres, time);
+    this.boat.update(metres, time);
+    this.drawn.varinoCrossing = this.boat.crossing;
+    this.drawn.crestLift = this.bird.lift;
+    this.drawn.fanSpread = this.bird.spread;
+    this.belfry.update(metres, time);
+    this.drawn.bellSwing = this.belfry.swing;
+    this.drawn.clapperSwing = this.belfry.striker;
     this.drawn.laundryLift = null;
     let pieces = 0,
       wires = 0;
@@ -271,18 +281,33 @@ export class LisbonHills {
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const stop = stops.find((s) => Math.abs(metres - s[0]) < 78);
-    if (!stop) return;
-    const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 78) * 1.7);
-    const p = this.course.place(metres, 0, this.origin),
-      t = this.course.place(stop[1], stop[2], this.p);
-    const terrace = stop[0] === 3360 || stop[0] === 4700;
-    if (terrace) {
-      // On the opposite side of the tram tracks balconies reach within 5 m of the centre.
-      // Keep the entire arc inside them, including the swing back to the road.
-      roadView(camera, ahead, p, t.x, t.z, blend, 0.4, stop[3], 4.8);
-    } else {
-      landmarkView(camera, ahead, p, t, blend, stop[3], 0.32);
+    // Ease into a local bearing through each bend. A fixed target behind the
+    // bike can reverse the sightline in a single step when we draw level.
+    for (const [at, bearing, rise, reach, lead] of stops) {
+      const distance = Math.abs(metres - at);
+      if (distance >= 132) continue;
+      const t = Math.min(1, (132 - distance) / 112);
+      const ease = t * t * (3 - 2 * t);
+      const p = this.course.place(metres, 0, this.origin);
+      const h = p.heading - bearing,
+        grade = Math.tan(p.pitch);
+      roadView(
+        camera,
+        ahead,
+        p,
+        p.x - 14 * Math.sin(h),
+        p.z - 14 * Math.cos(h),
+        ease,
+        (at === 4700 ? 1.717 : 0.23) - reach * grade,
+        14 * grade + rise,
+        reach,
+        'panorama',
+      );
+      // Look through the frame to the right without swinging the camera
+      // into the live track on the left.
+      ahead.x += Math.cos(h) * lead * ease;
+      ahead.z -= Math.sin(h) * lead * ease;
+      return;
     }
   }
   report(metres: number, camera: Vector3) {
@@ -295,6 +320,10 @@ export class LisbonHills {
   dispose() {
     this.root.clear();
     this.trams.dispose();
+    this.bird.dispose();
+    this.boat.dispose();
+    this.belfry.dispose();
+    this.alfama.dispose();
     for (const b of this.crowd) {
       b.geometry.dispose();
       b.dispose();

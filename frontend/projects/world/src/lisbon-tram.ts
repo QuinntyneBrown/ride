@@ -1,124 +1,112 @@
 import {
-  BoxGeometry,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
+  CircleGeometry,
   DoubleSide,
-  Float32BufferAttribute,
   Group,
   Mesh,
   MeshBasicMaterial,
-  Object3D,
   type Texture,
 } from 'three/webgpu';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Course } from './course';
+import { axle, carriage, enamel } from './lisbon-carriage';
 
-/** Rounded Remodelado vestibules wrap the original 28E panels, with the bow collector at wire height. */
+const lane = -2.38;
+const wheelbase = 1.981;
+const radius = 0.35;
+const spacing = 390;
+
+/** Oncoming 28E service. The two axles ride the left-hand rails. Keep the other
+ * pair clear of traffic where the camera turns out over the Alfama terraces. */
 export class LisbonTram {
-  private readonly panels = new BufferGeometry();
-  private readonly trim: BufferGeometry;
-  private readonly ink: MeshBasicMaterial;
-  private readonly solid = new MeshBasicMaterial({ vertexColors: true });
-  readonly cars: Group[] = [];
-  constructor(atlas: Texture) {
-    this.ink = new MeshBasicMaterial({ map: atlas, side: DoubleSide });
-    const positions: number[] = [],
-      uv: number[] = [],
-      indices: number[] = [];
-    const face = (a: number[], b: number[], u0: number, u1: number) => {
-      const n = positions.length / 3;
-      positions.push(
-        a[0]!,
-        0.64,
-        a[1]!,
-        b[0]!,
-        0.64,
-        b[1]!,
-        b[0]!,
-        2.97,
-        b[1]!,
-        a[0]!,
-        2.97,
-        a[1]!,
-      );
-      uv.push(u0, 0.003, u1, 0.003, u1, 0.997, u0, 0.997);
-      indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
-    };
-    for (const side of [-1, 1]) face([side * 1.12, -3.06], [side * 1.12, 3.06], 0.003, 0.497);
-    for (const end of [-1, 1]) {
-      for (let j = 0; j < 6; j++) {
-        const point = (i: number) => {
-          const angle = (i * Math.PI) / 6;
-          return [-1.12 * Math.cos(angle), end * (3.06 + 0.74 * Math.sin(angle))];
-        };
-        const left = end === 1 ? j : 6 - j,
-          right = end === 1 ? j + 1 : 5 - j;
-        face(point(left), point(right), 0.503 + (0.494 * j) / 6, 0.503 + (0.494 * (j + 1)) / 6);
-      }
-    }
-    this.panels.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    this.panels.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    this.panels.setIndex(indices);
-    const pieces: BufferGeometry[] = [],
-      cube = new BoxGeometry(1, 1, 1),
-      round = new CylinderGeometry(1, 1, 1, 16);
-    const pose = new Object3D();
-    const add = (
-      base: BufferGeometry,
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      l: number,
-      tint: number,
-      rx = 0,
-      rz = 0,
-    ) => {
-      const part = base.clone();
-      pose.position.set(x, y, z);
-      pose.scale.set(w, h, l);
-      pose.rotation.set(rx, 0, rz);
-      pose.updateMatrix();
-      part.applyMatrix4(pose.matrix);
-      const paint = new Color(tint);
-      const colors = new Float32Array(part.getAttribute('position').count * 3);
-      for (let i = 0; i < colors.length; i += 3) paint.toArray(colors, i);
-      part.setAttribute('color', new Float32BufferAttribute(colors, 3));
-      pieces.push(part);
-    };
-    add(cube, 0, 0.52, 0, 2.14, 0.28, 6.45, 0x493e36);
-    add(cube, 0, 3.01, 0, 2.32, 0.17, 6.13, 0xe3dfd2);
-    add(cube, 0, 3.14, 0, 1.98, 0.2, 5.74, 0x898e88);
-    for (const end of [-1, 1]) {
-      add(round, 0, 3.01, end * 3.04, 1.16, 0.17, 0.82, 0xe3dfd2);
-      add(round, 0, 0.59, end * 3.02, 1.15, 0.14, 0.83, 0x574637);
-      add(cube, 0, 0.41, end * 3.79, 1.6, 0.095, 0.15, 0x444541);
-      for (const side of [-1, 1])
-        add(round, side * 0.48, 0.38, end * 1.36, 0.36, 0.13, 0.36, 0x3a3d3e, 0, Math.PI / 2);
-    }
-    for (const x of [-1.14, 1.14]) add(cube, x, 1.51, 0, 0.04, 0.055, 6.1, 0x624634);
-    add(cube, 0, 3.36, 0.31, 0.82, 0.18, 1.22, 0x686862);
-    for (const side of [-1, 1]) {
-      add(cube, side * 0.22, 3.94, 0.37, 0.056, 1.3, 0.058, 0x4a4b48, 0.54);
-      add(cube, side * 0.22, 4.94, 0.41, 0.049, 1.3, 0.048, 0x555650, -0.54);
-    }
-    add(cube, 0, 5.48, 0.12, 0.72, 0.064, 0.09, 0x4f514d);
-    this.trim = mergeGeometries(pieces);
-    for (const p of pieces) p.dispose();
-    cube.dispose();
-    round.dispose();
-    for (let i = 0; i < 4; i++) {
-      const g = new Group();
-      g.add(new Mesh(this.panels, this.ink), new Mesh(this.trim, this.solid));
-      this.cars.push(g);
+  readonly car = new Group();
+  private readonly trim = carriage();
+  private readonly windows = enamel();
+  private readonly bogie = axle();
+  private readonly body = new MeshBasicMaterial({ vertexColors: true });
+  private readonly panels = new MeshBasicMaterial({ side: DoubleSide });
+  private readonly shade = new Mesh(
+    new CircleGeometry(1, 22).scale(1.28, 3.79, 1).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ color: 0x271d1d, transparent: true, opacity: 0.33, depthWrite: false }),
+  );
+  private readonly front = new Mesh(this.bogie, this.body);
+  private readonly rear = new Mesh(this.bogie, this.body);
+  private readonly start = { x: 0, y: 0, z: 0, pitch: 0, heading: 0 };
+  private readonly end = { ...this.start };
+  private readonly track: Float64Array;
+  station: number | null = null;
+
+  constructor(
+    atlas: Texture,
+    private readonly course: Course,
+  ) {
+    this.panels.map = atlas;
+    this.front.position.set(0, radius, -wheelbase / 2);
+    this.rear.position.set(0, radius, wheelbase / 2);
+    this.shade.position.y = 0.036;
+    this.car.add(
+      this.shade,
+      new Mesh(this.trim, this.body),
+      new Mesh(this.windows, this.panels),
+      this.front,
+      this.rear,
+    );
+    const { step, lengthMetres } = course.file;
+    // The inside rail travels less far than the centre line on a bend. Store
+    // cumulative lengths, including a sample each side of the start and finish.
+    this.track = new Float64Array(Math.ceil(lengthMetres / step) + 3);
+    const p = this.start,
+      q = this.end;
+    course.place(-step, lane, p);
+    for (let i = 1; i < this.track.length; i++) {
+      course.place((i - 1) * step, lane, q);
+      this.track[i] = this.track[i - 1]! + Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+      p.x = q.x;
+      p.y = q.y;
+      p.z = q.z;
     }
   }
+
+  private alongTrack(at: number, i: number) {
+    if (at < this.track[i]!) i--;
+    else if (at > this.track[i + 1]!) i++;
+    const fraction = (at - this.track[i]!) / (this.track[i + 1]! - this.track[i]!);
+    return (i - 1 + fraction) * this.course.file.step;
+  }
+
+  private place(station: number) {
+    const sample = station / this.course.file.step + 1;
+    const i = Math.floor(sample);
+    const arc = this.track[i]! + (this.track[i + 1]! - this.track[i]!) * (sample - i);
+    const a = this.course.place(this.alongTrack(arc - wheelbase / 2, i), lane, this.start);
+    const b = this.course.place(this.alongTrack(arc + wheelbase / 2, i), lane, this.end);
+    const dx = b.x - a.x,
+      dz = b.z - a.z;
+    this.car.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 0.028, (a.z + b.z) / 2);
+    this.car.rotation.set(Math.atan2(a.y - b.y, Math.hypot(dx, dz)), Math.atan2(dx, dz), 0, 'YXZ');
+    this.front.rotation.x = this.rear.rotation.x = arc / radius;
+  }
+
+  update(metres: number, seconds: number) {
+    const drift = 169 - 2.72 * seconds;
+    const station = drift + spacing * Math.floor((metres + 145 - drift) / spacing);
+    this.car.visible =
+      station >= 0 && station < this.course.file.lengthMetres && station >= metres - 26;
+    this.station = this.car.visible ? station : null;
+    if (this.car.visible) this.place(station);
+  }
+  get roll() {
+    return this.car.visible ? this.front.rotation.x : null;
+  }
   dispose() {
-    for (const g of this.cars) g.clear();
-    this.panels.dispose();
-    this.trim.dispose();
-    this.ink.dispose();
-    this.solid.dispose();
+    this.car.clear();
+    for (const item of [
+      this.trim,
+      this.windows,
+      this.bogie,
+      this.panels,
+      this.body,
+      this.shade.geometry,
+      this.shade.material,
+    ])
+      item.dispose();
   }
 }
