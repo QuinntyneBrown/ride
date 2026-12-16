@@ -1,4 +1,6 @@
 # Grand Canyon South Rim
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 Desert View Drive. A fast rolling rim road where the canyon drops away dizzyingly at every overlook bend.
 
 ## 10 critical details
