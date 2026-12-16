@@ -1,0 +1,10 @@
+{
+  "light": "marine",
+  "side": "both",
+  "models": [
+    "harbour",
+    "hydrangea",
+    "lantern"
+  ],
+  "lap": 2400
+}
