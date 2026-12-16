@@ -1638,6 +1638,22 @@ The original class assignment at commit a881e993d pairs this world with GCN Trai
 
 Use Caribana’s bounded parade animation and repeated crowd geometry. Place the St. Charles streetcar on a separate grassy track, with a trolley pole and a shared overhead wire. Keep the band’s instrument silhouettes and float deck moving independently, linked to race time. Bake iron gallery shadows and small throws along the kerb. Release course-owned textures, geometry and materials on exit. Reference credits are in docs/worlds/mardigras/SOURCES.md.
 
+### From the neutral ground to Canal
+
+Keep the class and centreline intact. Compress the neighbourhoods as a progression through the evening. Put the streetcar in the opening section before parade time. Widen the grass, move lamps and planters clear of the rails and give the parade its own lane on the left. A ladder and its crowd should be on the same side of a barrier.
+
+| Distance | Rider view |
+| --- | --- |
+| 80 m | A round-roofed olive car approaches beneath a braced span wire. Lit windows sit between iron-red doors. |
+| 1,560 m | Look between the spreading oaks at a double gallery, with beads in the branches, dark shutters and a stair rising behind the fence. |
+| 3,180 m | A drum major leads a marching band in staggered rows. Show the high step, snare sticks and sousaphone bells in silhouette. |
+| 4,740 m | The masked krewe tosses beads from a jester float. Show a tiered skirt, painted trim, clusters of flowers, a visible undercarriage and light on the pavement. |
+| 6,240 m | Carriers lift the flambeaux above the dancers. Flicker on the backplates and on the road beneath them follows the same clock. |
+| 6,800 to 7,600 m | Pass below the expressway, look across the steps to the column at Harmony Circle and pass the reviewing stand at Gallier Hall. |
+| 7,960 m | A second float reaches the iron galleries, shopfronts and palms at Canal Street. |
+
+Build the road, wires, houses, galleries, civic landmarks and curbside debris in Blender. Reuse the existing texture sheets for small cutouts, painted scenery and parade artwork. Give the moving parade its own geometry. Instance the moving parts, use a bounded set of actors around each stop and release every resource with the world. Compute movement from elapsed ride time so that seeking and pausing need no simulation history. Ease camera angles in and out over distance, keeping the bike in view through each pass. See the [photographic references](../../../worlds/mardigras/README.md#st-charles-at-dusk).
+
 ## Mauna Kea (#2162)
 
 The original 60 Minutes of Brutal Power intervals set the distance of each stage. Place the Onizuka visitor stop at 2,800 m and the summit at 4,207 m. Use a distance-dependent background grade plus the resistance deviation within each section, preserving both landmarks' elevations. Preserve the 4WD gravel transition and the return to black tarmac near the observatories.

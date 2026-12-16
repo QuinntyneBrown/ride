@@ -687,7 +687,7 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
             group, chunked = part.name, False
         elif part.name in ('MedinaBulbs','MedinaPaving','JemaaSquare','SoukGoods','MedinaFacades','SoukLanterns','SquareFamilies'):
             group, chunked = part.name, True
-        elif part.name in ('ParadeAvenue', 'GardenDistrict', 'KreweCrowd'):
+        elif part.name in ('ParadeAvenue', 'GardenDistrict', 'KreweCrowd', 'Civic'):
             group, chunked = part.name, True
         elif part.name in ('RondaMeadow','RondaRoad'):
             group, chunked = part.name, True
@@ -831,7 +831,7 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
                         mesh["uvs"].append(part.uvs[i])
                     if walled:
                         mesh["uvs"].append(wall_uv)
-                    if group in ("Ground", "GateWater", "ParadeShadows", "Marl", "Garrigue", "PlateauShade") and part.uvs is not None:
+                    if group in ("Ground", "GateWater", "ParadeShadows", "Marl", "Garrigue", "PlateauShade", "ParadeAvenue") and part.uvs is not None:
                         mesh["uvs"].append(part.uvs[i])
                     elif group in ("Ground", "Pave", "FestivalPanels", "FestivalMud", "FestivalGrass", "ParkLawns"):
                         _, near, _ = road.tree.find((v[0], v[1], 0.0))
