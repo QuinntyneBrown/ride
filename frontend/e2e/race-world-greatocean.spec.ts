@@ -92,7 +92,5 @@ test('spray rises above the Apostles foam and settles on the rock', async ({
 
 test(
   'shearwaters skim the open mouth of Loch Ard Gorge',
-  movingLandmarks(greatoceanCourseMap, [
-    ['the nearest shearwater', 6550, 'shearwaterBank'],
-  ]),
+  movingLandmarks(greatoceanCourseMap, [['the lead shearwater', 6550, 'shearwaterBank']]),
 );

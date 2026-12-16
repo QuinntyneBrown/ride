@@ -19,7 +19,11 @@ import {
   Box3,
   type Camera,
   DoubleSide,
-  type Mesh,
+  Mesh,
+  BufferAttribute,
+  BufferGeometry,
+  DynamicDrawUsage,
+  Sphere,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MirroredRepeatWrapping,
@@ -27,9 +31,131 @@ import {
   TextureLoader,
   Vector3,
 } from 'three/webgpu';
+import type { Course } from './course';
 import { canvasTexture } from './world-kit';
 
-export function shipwreckCoast() {
+// A single moving silhouette batch over the Loch Ard inlet. Local +X faces
+// right across the road and -Z follows the view out to sea.
+function shearwaters(course: Course) {
+  const count = 9;
+  const geometry = new BufferGeometry();
+  const positions = new BufferAttribute(new Float32Array(count * 12 * 3), 3);
+  positions.setUsage(DynamicDrawUsage);
+  geometry.setAttribute('position', positions);
+  const faces: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const base = i * 12;
+    // Bill, shoulders, breast, rump, tail, then two swept wings.
+    const body = [0, 1, 2, 0, 1, 3, 0, 2, 3, 1, 2, 4, 1, 3, 4, 2, 3, 4, 1, 5, 4, 2, 5, 4];
+    faces.push(...body.map((n) => n + base));
+    for (const [shoulder, wrist] of [
+      [1, 6],
+      [2, 9],
+    ] as const) {
+      const wing = [
+        shoulder,
+        4,
+        wrist + 1,
+        shoulder,
+        wrist + 1,
+        wrist,
+        wrist,
+        wrist + 2,
+        wrist + 1,
+      ];
+      faces.push(...wing.map((n) => n + base));
+    }
+  }
+  geometry.setIndex(faces);
+  geometry.boundingSphere = new Sphere(new Vector3(), 30);
+  const feathers = new MeshBasicMaterial({ color: 0x302c2b, side: DoubleSide });
+  const flock = new Mesh(geometry, feathers);
+  const view = course.place(6550, -13);
+  flock.rotation.y = view.heading;
+  flock.position.set(view.x, 26.4, view.z);
+  flock.translateZ(-90);
+  let bank = 0;
+  let lastTime = -1;
+
+  let cursor = 0,
+    x = 0,
+    y = 0,
+    z = 0,
+    forwardX = 0,
+    forwardZ = 0,
+    c = 0,
+    s = 0;
+  function vertex(forward: number, right: number, up: number) {
+    const span = c * right + s * up;
+    positions.setXYZ(
+      cursor++,
+      x + forwardX * forward - forwardZ * span,
+      y + c * up - s * right,
+      z + forwardZ * forward + forwardX * span,
+    );
+  }
+
+  function update(seconds: number, metres: number) {
+    flock.visible = metres > 6100 && metres < 6850;
+    if (!flock.visible || lastTime === seconds) return;
+    lastTime = seconds;
+    cursor = 0;
+    for (let i = 0; i < count; i++) {
+      const a = 16 + i * 0.46,
+        b = 12 + (i % 3),
+        omega = 0.65;
+      const phase = omega * seconds + (2 * Math.PI * i) / count + 0.18 * Math.sin(i * 4);
+      x = a * Math.cos(phase);
+      z = b * Math.sin(phase);
+      // Follow the rising air on the seaward leg, then dip back towards the inlet.
+      y = 0.57 * Math.sin(i * 9) + 0.23 * Math.cos(phase) - 0.094 * z;
+      const dx = -a * Math.sin(phase),
+        dz = b * Math.cos(phase);
+      const step = Math.hypot(dx, dz);
+      // Bank into the turn using the lateral acceleration of this ellipse.
+      const roll = Math.atan((a * b * omega * omega) / (9.81 * step));
+      if (i === 0) bank = roll;
+      c = Math.cos(roll);
+      s = Math.sin(roll);
+      forwardX = dx / step;
+      forwardZ = dz / step;
+      vertex(0.27, 0, 0.04);
+      vertex(0.08, -0.078, 0.02);
+      vertex(0.08, 0.078, 0.02);
+      vertex(0, 0, -0.065);
+      vertex(-0.14, 0, 0);
+      vertex(-0.29, 0, 0.035);
+      // Bouts of flapping alternate with glides. The outer wing trails the wrist.
+      const beating = Math.max(0, Math.sin(seconds * 1.43 + i * 1.18)) * Math.min(1, seconds * 4);
+      const beat = seconds * 23 + i * 2.6;
+      const elbow = 0.15 + beating * 0.52 * Math.sin(beat);
+      const tip = elbow - 0.25 + beating * 0.39 * Math.sin(beat - 0.84);
+      for (let side = -1; side <= 1; side += 2) {
+        const wrist = 0.31 * Math.cos(elbow),
+          lift = 0.31 * Math.sin(elbow);
+        vertex(0.14, side * wrist, lift);
+        vertex(-0.054, side * wrist, lift);
+        vertex(-0.1, side * (wrist + 0.28 * Math.cos(tip)), lift + 0.28 * Math.sin(tip));
+      }
+    }
+    positions.needsUpdate = true;
+  }
+  return {
+    flock,
+    update,
+    get bank() {
+      return flock.visible ? bank : null;
+    },
+    dispose() {
+      flock.removeFromParent();
+      geometry.dispose();
+      feathers.dispose();
+    },
+  };
+}
+
+export function shipwreckCoast(course: Course) {
+  const birds = shearwaters(course);
   const time = uniform(0),
     sunlight = uniform(0.9);
   const limestone = new TextureLoader().load('courses/greatocean-limestone.webp');
@@ -212,6 +338,7 @@ export function shipwreckCoast() {
   }
   return {
     landmark,
+    flock: birds.flock,
     materials: {
       Clifftop: heath,
       SaltSpray: spray,
@@ -224,7 +351,8 @@ export function shipwreckCoast() {
       MemorialArch: timber,
       SouthernOcean: ocean,
     },
-    update(seconds: number) {
+    update(seconds: number, metres: number) {
+      birds.update(seconds, metres);
       time.value = (seconds % 2400) * 0.85;
       // A breaking lip reaches the leading face before wash wraps round the back.
       surge.value = height(time.value + 1.22);
@@ -237,6 +365,7 @@ export function shipwreckCoast() {
           0.64 * Math.sin(time.value + 1.5) +
           0.14 * Math.sin(5177.4 * 0.075 + 90 * 0.13 - time.value * 0.76),
         sprayRise: surge.value,
+        shearwaterBank: birds.bank,
         coastalLight: sunlight.value,
         archX: screenX('MemorialArch', camera),
         apostleX: screenX('Apostle', camera),
@@ -244,6 +373,7 @@ export function shipwreckCoast() {
       };
     },
     dispose() {
+      birds.dispose();
       wash.dispose();
       spray.dispose();
       spindrift.dispose();
