@@ -1,0 +1,9 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "basalt",
+    "agave",
+    "tussock"
+  ]
+}
