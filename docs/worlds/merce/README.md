@@ -14,3 +14,12 @@ Via Laietana. A wild festival-night race down Barcelona's grand avenue, weaving 
 10. **Warm September night** — sodium streetlights, smoke haze and orange firelight on the stone.
 
 Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh); credits in [SOURCES.md](SOURCES.md).
+
+## Rider views
+
+- [80 m](scenery/after-80.jpg) — A gold flag with four red stripes ripples over the avenue. A cycle strip and arched ground floors lead past a corner tower.
+- [2,240 m](scenery/after-2240.jpg) — Behind the capgrossos, a pair of giants turn in a red barretina and a fringed shawl. Their carriers step beneath the hems.
+- [4,580 m](scenery/after-4580.jpg) — Hooded runners gather under a curved lamp. Sparks from a blue dragon trail into the smoke and cast amber light across the paving.
+- [6,760 m](scenery/after-6760.jpg) — A red-shirted tower rises above the pinya. A hand goes up at the top between the columned Ajuntament and the tiled dome of the Palau.
+- [9,320 m](scenery/after-9320.jpg) — The lane opens onto the Cathedral steps. A circle of dancers joins hands below the pointed portal and central spire.
+- [12,260 m](scenery/after-12260.jpg) — Coloured jets rise around the Magic Fountain. Fireworks and a fan of searchlights spread above the Palau Nacional.
