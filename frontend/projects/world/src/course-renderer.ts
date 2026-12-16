@@ -3176,6 +3176,7 @@ export class CourseRenderer implements WorldRenderer {
         (paving ?? parisPaving ?? chicagoPaving ?? chichenPaving)?.material,
         gizaMaterials,
       );
+      this.silverstone?.addTrainers(this.kit!, this.riderBatch!);
       this.stelvio?.addClimbers(this.kit!, this.riderBatch!);
       this.strade?.addRiders(this.kit!, this.riderBatch!);
       this.maple?.addDelivery(this.kit!, this.riderBatch!);
@@ -3860,6 +3861,7 @@ export class CourseRenderer implements WorldRenderer {
     this.bunch?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.parkTraffic?.update(frame.reducedMotion ? 0 : frame.time, metres);
     this.champsParade?.update(frame.time, metres, frame.reducedMotion);
+    this.silverstone?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.riderBatch?.follow();
     if (this.pinned) this.drawn.metres = metres;
     this.visitors?.follow(metres);
@@ -3879,7 +3881,6 @@ export class CourseRenderer implements WorldRenderer {
     this.downs?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.sanFrancisco?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.tokyo?.update(metres, frame.reducedMotion ? 0 : frame.time);
-    this.silverstone?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.skye?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.boardwalk?.place(metres, frame.reducedMotion ? 0 : frame.time);
     if (this.evening) {
