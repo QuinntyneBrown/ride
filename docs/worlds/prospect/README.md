@@ -1,4 +1,6 @@
 # Prospect Park
+
+[Compare six rider views and see the field notes](scenery/README.md)
 The park drive. A fast, sociable weekend loop race through Brooklyn's leafy park, swapping pulls past the lake, the meadow and the market crowds.
 
 ## 10 critical details

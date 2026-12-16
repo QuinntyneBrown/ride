@@ -240,7 +240,18 @@ for (const [map, samples] of [
   ],
   [pragueCourseMap, [[80, 80]]],
   [prairieCourseMap, [[80, 60]]],
-  [prospectCourseMap, [[80, 60]]],
+  [
+    prospectCourseMap,
+    [
+      [80, 60],
+      [1240, 60],
+      [2860, 60],
+      [4060, 60],
+      [5130, 60],
+      [6200, 60],
+      [11920, 60],
+    ],
+  ],
   [provenceCourseMap, [[80, 65]]],
   [pueblosCourseMap, [[80, 64]]],
   [
