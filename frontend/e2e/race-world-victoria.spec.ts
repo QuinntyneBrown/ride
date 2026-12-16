@@ -20,7 +20,7 @@ test.describe('Victoria Harbour on a touch tablet', () => {
     hasTouch: true,
     deviceScaleFactor: 1,
   });
-  test('Victoria Harbour shows lamplight on the tiles and a dark sky above the ferry', async ({
+  test('Victoria Harbour shows lamplight, harbour reflections and rooftop lasers', async ({
     page,
     api,
     bluetooth,
@@ -59,13 +59,57 @@ test.describe('Victoria Harbour on a touch tablet', () => {
         }
         for (let y = 8; y < 28; y++)
           for (let x = 220; x < 420; x++) sky += pixels[4 * (640 * y + x)]!;
-        return { warmth: warmth / 4000, sky: sky / 4000 };
+        // Look above the cyclist for floodlit sandstone and the amber arbour ribs.
+        let masonry = 0,
+          arbour = 0;
+        for (let y = 25; y < 153; y++) {
+          for (let x = 240; x < 640; x++) {
+            const i = 4 * (640 * y + x);
+            if (pixels[i]! > 168 && pixels[i]! - pixels[i + 2]! > 55) {
+              if (x < 390) masonry++;
+              if (x > 415) arbour++;
+            }
+          }
+        }
+        // Count scarlet light below the sail line, away from the rider's tail light.
+        let reflected = 0;
+        for (let y = 175; y < 225; y++) {
+          for (let x = 130; x < 510; x++) {
+            if (x > 295 && x < 345) continue;
+            const i = 4 * (640 * y + x);
+            if (
+              pixels[i]! > 120 &&
+              pixels[i]! > 1.8 * pixels[i + 1]! &&
+              pixels[i]! > 1.8 * pixels[i + 2]!
+            )
+              reflected++;
+          }
+        }
+        let rays = 0,
+          rim = 0;
+        for (let y = 0; y < 166; y++) {
+          for (let x = 0; x < 640; x++) {
+            const i = 4 * (640 * y + x);
+            const r = pixels[i]!,
+              g = pixels[i + 1]!,
+              b = pixels[i + 2]!;
+            if (y < 94 && g > 120 && g - r > 65 && g - b > 18) rays++;
+            if (y > 120 && r > 165 && r - g > 80 && r - b > 36) rim++;
+          }
+        }
+        return { warmth: warmth / 4000, sky: sky / 4000, masonry, arbour, reflected, rays, rim };
       }, frame.toString('base64'));
     };
     const lamp = await sample(17);
     const between = await sample(32);
     expect.soft(lamp.warmth - between.warmth, 'pool of lamplight').toBeGreaterThan(12);
     expect.soft((await sample(1720)).sky, 'night sky above the ferry').toBeLessThan(38);
+    expect.soft((await sample(90)).masonry, 'floodlit clock tower').toBeGreaterThan(150);
+    expect.soft((await sample(3380)).arbour, 'Avenue of Stars canopy').toBeGreaterThan(150);
+    expect.soft((await sample(5160)).reflected, 'red light below the junk').toBeGreaterThan(70);
+    const night = await sample(9180);
+    expect.soft(night.rays, 'green laser fans above the roofs').toBeGreaterThan(70);
+    expect.soft(night.rim, 'scarlet observation wheel').toBeGreaterThan(12);
   });
 });
 
