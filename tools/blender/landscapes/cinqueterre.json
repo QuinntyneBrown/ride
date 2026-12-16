@@ -1,0 +1,10 @@
+{
+  "light": "marine",
+  "side": "left",
+  "models": [
+    "olive",
+    "lavender",
+    "lantern",
+    "sandstone"
+  ]
+}
