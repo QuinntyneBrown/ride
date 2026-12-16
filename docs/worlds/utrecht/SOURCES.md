@@ -25,3 +25,24 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [MicrosoftTeams-image (4)](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2022/12/MicrosoftTeams-image-4.png) (g0897) | © MyWhoosh |
 | game-04.jpg | MyWhoosh: [MYWHOOSH POLICE](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2024/03/MYWHOOSH-POLICE.jpg) (g0743) | © MyWhoosh |
 | game-05.jpg | MyWhoosh: [Gameplay-ScreenShot-for-web](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2022/08/Gameplay-ScreenShot-for-web.jpeg) (g0937) | © MyWhoosh |
+
+## Photo study for the revised rider views
+
+The links below informed the proportions, materials and lighting of the procedural scenery.
+These photographs are reference material only. The course reuses its existing local texture
+sheets and adds no web requests, logos or photographic downloads.
+
+| Rider distance | What to look for | References |
+| --- | --- | --- |
+| 140 m | Lower café furniture, square parasols, cellar stairs and paired rails above the water | [Bistro aan de Werf](https://www.debuik.nl/utrecht/restaurant/bistro-aan-de-werf), [canal at water level](https://kanokaartutrecht.nl/oudegracht.html), [city hanging baskets](https://ondernemersfondsutrecht.nl/hanging-baskets-laat-utrecht-bloeien/) |
+| 4,250 m | The two square stages, corner buttresses, open octagon, gold clock and passage beneath | [Dom survey and elevations](https://www.dbnl.org/tekst/hasl001domv01_01/hasl001domv01_01_0006.php), [restoration](https://rothuizen-architecten.nl/project/restauratie-domtoren/), [clock details](https://oud-utrecht.nl/nieuws/1304-restauratie-uurwerk-wijzerplaten-en-wijzers-van-de-domtoren), [archway](https://www.duic.nl/algemeen/algemeen/53027/onderdoorgang-domtoren-utrecht-heeft-eigen-straatnaam-gekregen-jacob-van-eyckpassage) |
+| 8,360 m | Distinguish the scalloped station square roof from the wavy glass hall. Keep the red approach clear of the old divider. | [Ector Hoogstad](https://www.ectorhoogstad.com/en/project/utrecht-station-square), [steel canopy](https://www.nationalestaalprijs.nl/project/luifel-stationsplein), [station hall](https://www.benthemcrouwel.com/projects/utrecht-central-station), [updated entrance](https://bicycledutch.wordpress.com/2022/10/05/minor-upgrades-to-the-worlds-largest-bicycle-parking-garage-in-utrecht/), [cycle racks](https://www.utrecht.nl/city-of-utrecht/mobility/cycling/bicycle-parking/bicycle-parking-stationsplein) |
+| 12,320 m | A busy Vredenburg crossing with signals, guide blocks, a painted pedestrian strip and dotted façade | [Bicycle Dutch aerial](https://bicycledutch.wordpress.com/2019/05/29/cycling-increased-again-in-utrecht/), [rainbow crossing](https://streetartcities.com/markers/15696), [TivoliVredenburg façade](https://www.hollandcomposites.nl/en/projects/composite-facade-tivoli-vredenburg/), [bicycle parking signs](https://oranjeflamingo.wordpress.com/2016/10/24/large-scale-bicycle-parking/) |
+| 16,780 m | Spacing of the lime avenue, segmental brickwork seen from water level and decorative iron X braces | [Municipal wharf tree study](https://www.utrecht.nl/fileadmin/uploads/documenten/wonen-en-leven/bouwprojecten-en-stedelijke-ontwikkeling/bouwprojecten/herstel-werven/2012-02-bomenvisie-utrechtse-werven.pdf#page=18), [Quintijnsbrug](https://kanokaartutrecht.nl/quintijnsbrug.html), [Brigittenbrug](https://kanokaartutrecht.nl/brigittenbrug.html) |
+| 22,320 m | Oudaen’s slate towers, light inside the two unequal arches and warm café reflections | [Oudaen](https://www.oudaen.nl/750jaarhistorie/), [five illuminated bridges](https://www.ontdek-utrecht.nl/locatie/5-bruggen), [Bakkerbrug at dusk](https://donkerutrecht.nl/foto/oudegracht-tussen-jansbrug-en-bakkerbrug/), [Tux Photography](https://www.werkaandemuur.nl/nl/werk/Domtoren-Bakkerbrug-en-Oudegracht-in-Utrecht-in-de-avond/144741) |
+
+Distances follow the existing workout. The passage is wider than the surveyed 4.13 m
+to let the full 5.7 m cycle lane through. Stationsplein compresses the upper square
+and the garage entrance into one view, and the Vredenburg crossing combines details
+from nearby approaches. The tour boat is a reminder of the Oudegracht even on the
+narrower Nieuwegracht section.
