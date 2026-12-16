@@ -1,0 +1,13 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "basalt",
+    "tussock",
+    "chevron"
+  ],
+  "widths": [
+    6.1,
+    6.1
+  ]
+}
