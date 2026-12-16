@@ -367,7 +367,7 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['galibier', 4.85],
   ['gardena', 4.85],
   ['ghent', 5.4],
-  ['giza', 4.25],
+  ['giza', 5.66],
   ['glasgow', 4.25],
   ['glastonbury', 4.25],
   ['goldengate', 4.25],
@@ -886,7 +886,7 @@ export class CourseRenderer implements WorldRenderer {
   private barrio: Awaited<ReturnType<typeof comunaStreets>> | null = null;
   private arena: Awaited<ReturnType<typeof ghentArena>> | null = null;
   private panorama: ReturnType<typeof gizaPanorama> | null = null;
-  private readonly monuments: { key: string; centre: Vector3 }[] = [];
+  private readonly monuments: { key: string; centre: Vector3; peak: Vector3 }[] = [];
   private readonly projected = new Vector3();
   private championship: ReturnType<typeof glasgowCircuit> | null = null;
   private frames = 0;
@@ -3615,12 +3615,25 @@ export class CourseRenderer implements WorldRenderer {
         if (this.disposed) return false;
         if (this.pinned) {
           for (const name of ['Khafre', 'Khufu', 'Sphinx']) {
-            const centre = new Box3()
-              .setFromObject(gltf.scene.getObjectByName(name)!, true)
-              .getCenter(new Vector3());
-            this.monuments.push({ key: name.toLowerCase() + 'ScreenX', centre });
+            const monument = gltf.scene.getObjectByName(name)!;
+            const centre = new Box3().setFromObject(monument, true).getCenter(new Vector3());
+            // The highest part of the Sphinx is over the chest, away from the
+            // centre of its enclosure. Use the top vertex for all three sites.
+            const peak = new Vector3(0, -Infinity, 0);
+            monument.traverse((node) => {
+              if (!(node instanceof Mesh)) return;
+              const vertices = node.geometry.getAttribute('position');
+              for (let i = 0; i < vertices.count; i++) {
+                const vertex = this.projected
+                  .fromBufferAttribute(vertices, i)
+                  .applyMatrix4(node.matrixWorld);
+                if (vertex.y > peak.y) peak.copy(vertex);
+              }
+            });
+            this.monuments.push({ key: name.toLowerCase(), centre, peak });
           }
         }
+        landmarkLens(this.camera, 64, 0.122);
         this.panorama = gizaPanorama(this.course);
         this.scene.add(this.panorama.group);
         this.disposables.push(this.panorama);
@@ -4174,6 +4187,7 @@ export class CourseRenderer implements WorldRenderer {
     this.timing = null;
     this.arena = null;
     this.panorama = null;
+    this.monuments.length = 0;
     this.championship = null;
     this.funivia = null;
     this.glider = null;
@@ -5322,7 +5336,7 @@ export class CourseRenderer implements WorldRenderer {
                       ? 2.2
                       : this.gardena
                         ? 2.2
-                        : this.arena
+                        : this.arena || this.panorama
                           ? 2.15
                           : this.malecon
                             ? 2.1
@@ -5439,6 +5453,9 @@ export class CourseRenderer implements WorldRenderer {
               3.3 * lagoon,
             this.there,
           );
+    // Keep both limestone summits above the horizon and below the race bar.
+    // The longer Khufu face needs another 1.32 metres of lift at the gaze point.
+    if (this.panorama) ahead.y += 0.46 + 1.32 * Math.exp(-(((metres - 1431) / 115) ** 2));
     if (this.rivieraRace || this.downs || (this.silveradoTrail && reducedMotion)) {
       // Hairpins, winding grades and Napa's offset bike lane all change
       // the horizontal chord relative to the station interval.
@@ -6203,10 +6220,12 @@ export class CourseRenderer implements WorldRenderer {
       });
     }
     if (this.panorama) {
-      Object.assign(drawn, this.panorama.state);
-      for (const { key, centre } of this.monuments) {
+      Object.assign(drawn, this.panorama.state, this.panorama.landmarks.report());
+      for (const { key, centre, peak } of this.monuments) {
         const screen = this.projected.copy(centre).project(this.camera);
-        (drawn as Record<string, unknown>)[key] = screen.z < 1 ? screen.x : Infinity;
+        (drawn as Record<string, unknown>)[key + 'ScreenX'] = screen.z < 1 ? screen.x : Infinity;
+        const top = this.projected.copy(peak).project(this.camera);
+        (drawn as Record<string, unknown>)[key + 'Peak'] = top.z < 1 ? (1 - top.y) / 2 : null;
       }
     }
     if (this.championship) Object.assign(drawn, this.championship.measure(this.camera));

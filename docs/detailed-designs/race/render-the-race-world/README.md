@@ -1172,6 +1172,12 @@ The class scene repeats a 400 m roadside with a moving camel caravan, mastabas a
 
 Bake the pyramids and Sphinx in world coordinates so the rider sees different faces through the turns. Separate sand, roadside stone and distant city by scale and contrast. Batch repeated tomb blocks and shaded awnings. Use a small number of articulated animals at the turnout with shared materials and deterministic motion on ride time. Release their graphics resources on exit. Measure the opening and turnout through the simulated ride after nine seconds of warm-up. Compare six HUD captures from the same entry and cadence.
 
+Use the [Plateau Road photographs and six rider views](../../../worlds/giza/scenery/README.md) for the shapes of the surviving stone, the modern walkways and the skyline. Make the bright casing at the top of Khafre a broken line. Leave the stepped blocks of Khufu visible behind the visitor at the entrance. Cut the rows of mastabas into a sandy slope and vary the heights of the queens’ pyramids. Keep the forepaws and the red stone between them distinct from the sunlit wall below the causeway.
+
+Keep the road open between the stone kerbs. Place the shelter well back from the line of sight to the Sphinx and separate the horse cart, camels and handler from the riding line at Panorama Point. Use the ride clock for the six movements and the two existing animal animations. Anchor the flock to the far side of the road, the shuttle door to its housing and the flag to its hoist.
+
+Give the cart a level circular path inside the turnout. Take its heading from the tangent, keep its axle normal to the direction of travel and rotate the outer wheel farther than the inner one. A planted hoof holds the same patch of sand until the leg swings forward. Give the harness enough clearance for the horse’s shoulders and leave a gap between the outer rut and the parked camels.
+
 ## Glasgow World Championships (#2127)
 
 The class already draws wet tarmac, grey air and short sightlines. Its generic bending street has no identifiable City Chambers or fixed sequence of championship corners. The race takes its sixteen stages from GCN Training’s *VO2 Max Race Simulation*. Fit George Square, the Merchant City grid and their approaches to the 13.1 km race. Restore the fifteen photographs, five game views and their credits from repository history. Real 12 depicts Calgary and informs wet-surface response only.
