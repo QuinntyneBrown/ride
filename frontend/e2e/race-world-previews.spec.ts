@@ -33,6 +33,7 @@ import {
   stampedeCourseMap,
   southbeachCourseMap,
   skyeCourseMap,
+  songkranCourseMap,
   victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
@@ -88,6 +89,7 @@ const refreshed = [
   stampedeCourseMap,
   southbeachCourseMap,
   skyeCourseMap,
+  songkranCourseMap,
   victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
@@ -154,7 +156,10 @@ test.describe('cached race', () => {
       await bluetooth.remember(echelonBike);
       await new MapSelectPage(page).open();
       await appCached(page);
-      const road = '/courses/brickyard-asphalt.webp';
+      const road =
+        course.world === 'songkran'
+          ? '/courses/songkran-wet.webp'
+          : '/courses/brickyard-asphalt.webp';
       let roadLoads = 0;
       page.on('response', (response) => {
         if (response.ok() && new URL(response.url()).pathname === road) roadLoads++;
@@ -176,7 +181,11 @@ test.describe('cached race', () => {
       await stepUntil(page, () => expect(race.backend).toBeVisible({ timeout: 50 }));
       await expect.poll(cached).toEqual([true, true]);
       expect(roadLoads).toBe(
-        ['brickyard', 'vienna', 'westminster', 'wicklow', 'winnats'].includes(course.world) ? 1 : 0,
+        ['brickyard', 'songkran', 'vienna', 'westminster', 'wicklow', 'winnats'].includes(
+          course.world,
+        )
+          ? 1
+          : 0,
       );
       await context.setOffline(true);
       api.offline();

@@ -2398,14 +2398,14 @@ The four-lap race uses one original 2.9375 km district loop to cover the full 11
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Khao San shopfronts, 0.10 km | Real 05, 07, 08 and 10. Games 01 and 05. | Hostel balconies, projecting guesthouse signs and awnings squeeze the view down the wet street. The rider has a clear lane between the two lines of revellers. |
-| Songkran water fight, 0.48 km | Real 01–04, 06, 11 and 13. Games 01 and 04. | Festivalgoers in floral shirts lean from the kerbs. A bucket tips, a hose arcs and bright water toys send streams into the wet street. Chalk paste is visible on cheeks. |
-| Pad thai and fruit carts, 0.96 km | Real 07–10 and 14. Games 02 and 03. | Stainless carts with woks, fruit trays, umbrella shades and warm bulbs stand against the shopfronts. Puddle reflections break around tyre marks. |
-| Tuk-tuk rank, 1.42 km | Real 02, 08, 10 and 14. Games 03 and 05. | A three-wheel taxi with a curved blue canopy and chrome passenger rails noses forward from the kerb. Parked tuk-tuks and overhead shop signs mark the rank. |
-| Wat Chana Songkhram approach, 2.34 km | Real 07–10 and 15. Games 02 and 04. | Layered red temple roofs with golden chofa finials rise past a pale gate at the end of the street. The surrounding shophouses stay below the roofline. |
-| Evening on Khao San, 9.31 km | Real 05, 06, 09, 11–13. Games 01 and 05. | On the final lap, neon Thai signs and warm stall lamps reflect on the tarmac. Overhead bulbs trace the narrow street above the water fight. |
+| Khao San shopfronts, 0.10 km | Real 05, 07, 08 and 10. Games 01 and 05. | The blue Thanon Khao San plate and a white distance marker flank a festival truss. Above the soaked granite, banners sway over a clear riding lane between hostel signs and awnings. |
+| Songkran water fight, 0.48 km | Real 01–04, 06, 11 and 13. Games 01 and 04. | Bright drops break away from a water arc between blue refill drums and the lane. A bucket tips beside festivalgoers in floral shirts with white chalk paste on their cheeks. |
+| Pad thai and fruit carts, 0.96 km | Real 07–10 and 14. Games 02 and 03. | Steam rises from a dark wok. Shaded pushcarts carry stacks of mangoes and bottles behind small menu boards. Light catches the metal rails and spoked wheels. |
+| Tuk-tuk rank, 1.42 km | Real 02, 08, 10 and 14. Games 03 and 05. | A three-wheel taxi rolls past the rank. Other tuk-tuks face the rider with three round lamps, colored seats, arched canopies and polished passenger rails. |
+| Wat Chana Songkhram approach, 2.34 km | Real 07–10 and 15. Games 02 and 04. | The maroon and gold nameplate marks Wat Chana Songkhram. White chedis and a bell tower rise beside the red tiled gables above a walled courtyard. |
+| Evening on Khao San, 9.31 km | Real 05, 06, 09, 11–13. Games 01 and 05. | On the last lap, colored lamps chase across the truss. Thai signs and warm bulbs shine above the spray and cast broken bands of color onto wet granite. |
 
-Use original daylit shophouse fronts and transparent festival portraits alongside fixed roof and cart geometry. Keep riders clear of the kerb activities. One clock drives the falling water and tuk-tuk. The evening transition uses course progression to strengthen emissive signs and reflections. Batch repeating facades and people by street block. Dispose the course materials, vehicles and water meshes on exit, following ADRs 0021, 0023, 0030, 0034 and 0035.
+Read the [Bangkok photo notes](../../../worlds/songkran/SOURCES.md#khao-san-street-study) alongside the original references. Match the handedness of each shophouse to the side of the road. Repeat signs and stalls in small clusters with open sight lines between them. Keep the brightest reflected strips near the gutters to preserve contrast behind the rider. Batch the static art and street fronts by block. The ride clock drives banners, water, taxi wheels, steam and festival lamps. Reduced motion holds them still while distance sets the transition to evening. Loading remains local to this course. Dispose of course textures, merged vehicle geometry and water meshes on exit (ADRs 0021, 0023, 0030, 0034 and 0035).
 
 ## South Beach Sunrise (#2213)
 
