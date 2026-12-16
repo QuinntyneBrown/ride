@@ -41,22 +41,22 @@ export function desertViewDrive(course: Course) {
   const shadowOffset = uniform(0),
     cliff = new MeshBasicNodeMaterial({ side: DoubleSide, fog: false });
   const light = sin(positionWorld.x.mul(0.0028).add(positionWorld.z.mul(0.004)).add(shadowOffset))
-    .mul(0.18)
-    .add(0.88);
+    .mul(0.216)
+    .add(0.886);
   const sunlight = normalWorld
     .dot(vec3(-0.71, 0.55, -0.43))
-    .mul(0.48)
-    .add(0.85);
+    .mul(0.568)
+    .add(0.797);
   const relief = texture(grain)
-    .rgb.mul(1.87)
-    .add(0.085)
+    .rgb.mul(2.065)
+    .add(0.077)
     .mul(vertexColor().rgb)
     .mul(light)
     .mul(sunlight);
   cliff.colorNode = mix(
     relief,
-    vec3(0.56, 0.39, 0.39),
-    smoothstep(520, 3650, distance(cameraPosition, positionWorld)).mul(0.59),
+    vec3(0.347, 0.204, 0.206),
+    smoothstep(590, 4850, distance(cameraPosition, positionWorld)).mul(0.343),
   );
   owned.push(grain, cliff);
   const photograph = new TextureLoader().load('courses/grandcanyon-north-rim.webp');
@@ -64,7 +64,7 @@ export function desertViewDrive(course: Course) {
   photograph.wrapS = MirroredRepeatWrapping;
   photograph.anisotropy = 4;
   const far = new MeshBasicMaterial({ map: photograph, fog: false, side: DoubleSide });
-  const stone = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  const stone = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, fog: false });
   const river = new MeshBasicMaterial({ vertexColors: true, fog: false, side: DoubleSide });
   owned.push(photograph, far, stone, river);
   const marks = new Map<string, Vector3>(),
@@ -102,12 +102,13 @@ export function desertViewDrive(course: Course) {
   });
   const vapour = new MeshBasicMaterial({
     map: cloudTexture,
+    opacity: 0.29,
     side: DoubleSide,
     transparent: true,
     depthWrite: false,
     fog: false,
   });
-  const cloudGeometry = new PlaneGeometry(870, 173);
+  const cloudGeometry = new PlaneGeometry(735, 157);
   owned.push(cloudTexture, vapour, cloudGeometry);
   const banks = Array.from({ length: 10 }, (_, i) => {
     const anchor = course.place(650 + i * 1340, -660 - (i % 3) * 130);
@@ -131,7 +132,7 @@ export function desertViewDrive(course: Course) {
     for (const { mesh, anchor, phase } of banks) {
       mesh.position.set(
         anchor.x + 19 * Math.sin(t * 0.02 + phase),
-        anchor.y + 97 + 15 * Math.sin(phase),
+        anchor.y + 152 + 15 * Math.sin(phase),
         anchor.z,
       );
     }

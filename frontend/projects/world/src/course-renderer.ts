@@ -549,7 +549,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
   Land: 950,
   Pave: 180,
   Foliage: 110,
-  CanyonStrata: 5800,
+  CanyonStrata: 14500,
   GrandviewTemple: 5800,
   ColoradoBend: 13900,
   FarRim: 13800,
@@ -3089,7 +3089,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'grandcanyon') {
         const { desertViewDrive } = await import('./desert-view-drive');
         if (this.disposed) return false;
-        landmarkLens(this.camera, 61, 0.167);
+        landmarkLens(this.camera, 60, 0.155);
         this.canyon = desertViewDrive(this.course);
         this.scene.add(this.canyon.group);
         this.disposables.push(this.canyon);
@@ -5449,7 +5449,7 @@ export class CourseRenderer implements WorldRenderer {
     this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
-    if (this.canyon) ahead.y -= LOOK_UP - 1.12;
+    if (this.canyon) ahead.y -= LOOK_UP - 1.72;
     if (this.zoncolan) ahead.y -= 0.85;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);

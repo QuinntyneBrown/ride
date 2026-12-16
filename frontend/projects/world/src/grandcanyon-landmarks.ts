@@ -268,14 +268,22 @@ function shuttles(root: Group, course: Course, paint: MeshLambertMaterial) {
   const centre = course.place(10163, 23.65);
   const sin = Math.sin(centre.heading),
     cos = Math.cos(centre.heading);
-  // Arc length along the ellipse by midpoint integration, shared with all
-  // four hubs. A lookup makes their spin deterministic even when seeking.
-  const n = 256,
-    length = [0];
-  for (let i = 0; i < n; i++) {
-    const a = (TAU * (i + 0.5)) / n;
-    length.push(length[i]! + (TAU / n) * Math.hypot(21 * Math.sin(a), 15 * Math.cos(a)));
-  }
+  // Each wheel has its own track on the elliptical turnout. Integrate
+  // distance once per lap so the wheels keep rolling through a seek.
+  const n = 1024;
+  const tracks = turning.wheels.map((wheel) => {
+    const { x, z } = wheel.position;
+    const length = [0];
+    for (let i = 0; i < n; i++) {
+      const a = (TAU * (i + 0.5)) / n;
+      const path = Math.hypot(21 * Math.sin(a), 15 * Math.cos(a));
+      // Change in the shuttle heading per radian around the ellipse.
+      const yaw = -(21 * 15) / (path * path);
+      const rate = Math.hypot(path - x * yaw, z * yaw);
+      length.push(length[i]! + (TAU / n) * rate);
+    }
+    return { wheel, x, z, length };
+  });
   return {
     stopped,
     turning,
@@ -306,9 +314,14 @@ function shuttles(root: Group, course: Course, paint: MeshLambertMaterial) {
           lap = Math.floor(turns),
           index = (turns - lap) * n,
           j = Math.min(n - 1, Math.floor(index));
-        const distance =
-          length[n]! * lap + length[j]! + (index - j) * (length[j + 1]! - length[j]!);
-        for (const wheel of turning.wheels) wheel.rotation.x = distance / 0.49;
+        const path = Math.hypot(21 * Math.sin(arc), 15 * Math.cos(arc));
+        const yaw = -(21 * 15) / (path * path);
+        for (const { wheel, x, z, length } of tracks) {
+          const distance =
+            length[n]! * lap + length[j]! + (index - j) * (length[j + 1]! - length[j]!);
+          // Orient the wheel along the instantaneous travel of its hub.
+          wheel.rotation.set(distance / 0.49, Math.atan2(z * yaw, path - x * yaw), 0, 'YXZ');
+        }
       }
     },
     dispose() {
@@ -552,9 +565,74 @@ export function rimVisitors(course: Course, root: Group) {
     g.rotation.y = p.heading + yaw;
     return g;
   }
+  // Keep lettering on the wooden boards legible at handlebar height. The
+  // post, case and shelter are static parts of the exported terrain.
+  function sign(
+    station: number,
+    lane: number,
+    rise: number,
+    turn: number,
+    height: number,
+    width: number,
+    label: string,
+    arrow: boolean,
+  ) {
+    const map = canvasTexture(1024, 232, (g) => {
+      g.fillStyle = arrow ? '#553322' : '#193a2a';
+      g.fillRect(0, 0, 1024, 232);
+      g.strokeStyle = g.fillStyle = '#fff6db';
+      g.lineWidth = 6;
+      g.strokeRect(9, 9, 1006, 214);
+      g.font = arrow ? 'bold 104px sans-serif' : 'bold 96px sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(label, arrow ? 442 : 512, 121, arrow ? 765 : 937);
+      if (arrow) {
+        g.lineWidth = 20;
+        g.beginPath();
+        g.moveTo(927, 177);
+        g.lineTo(927, 53);
+        g.moveTo(875, 111);
+        g.lineTo(927, 53);
+        g.lineTo(979, 111);
+        g.stroke();
+      }
+    });
+    map.anisotropy = 4;
+    const panel = new Mesh(new PlaneGeometry(width, height), new MeshBasicMaterial({ map }));
+    const at = place(label, station, lane, rise, turn);
+    panel.position.z = 0.174;
+    at.add(panel);
+    return { at, panel, station };
+  }
+  const signs = [
+    sign(2065.8, -8.43, 2.114, 0.42, 0.251, 2.186, 'GRANDVIEW TRAIL', false),
+    sign(10180, -6.88, 2.392, 0.24, 0.84, 3.708, 'Desert View', true),
+  ];
   const hiker = place('TrailHiker', 2063.25, -6.45, 0.13, 0.934);
   const photographer = place('NavajoPhotographer', 10172.4, -6.25, 0.13, -1.876);
-  const ranger = place('DesertViewRanger', 13254.8, 7.19, 0.13, -0.47);
+  const ranger = place('DesertViewRanger', 13254.8, 7.19, 0.13, 0.47);
+  // The buses and visitors can be far outside the rider's contact-shadow
+  // pass. Their soft contact follows each pavement and each chassis.
+  const footprint = canvasTexture(128, 128, (ctx) => {
+    ctx.clearRect(0, 0, 128, 128);
+    const shade = ctx.createRadialGradient(64, 64, 1, 64, 64, 64);
+    shade.addColorStop(0, 'rgba(21,14,19,.76)');
+    shade.addColorStop(0.47, 'rgba(31,20,25,.63)');
+    shade.addColorStop(0.74, 'rgba(19,14,21,.38)');
+    shade.addColorStop(1, 'rgba(14,10,16,0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, 128, 128);
+  });
+  const contact = new MeshBasicMaterial({ map: footprint, transparent: true, depthWrite: false });
+  function shade(parent: Group, width: number, length: number, y: number) {
+    const mesh = new Mesh(new PlaneGeometry(width, length), contact);
+    mesh.rotation.x = -Math.PI * 0.5;
+    mesh.position.y = y;
+    parent.add(mesh);
+  }
+  for (const { bus } of [buses.turning, buses.stopped]) shade(bus, 4.04, 12.14, 0.021);
+  for (const actor of [hiker, ranger, photographer]) shade(actor, 0.933, 1.16, 0.017);
   const mapAngle = visitor(hiker, paint, 'hiker'),
     phoneLift = visitor(photographer, paint, 'photographer'),
     talkGesture = visitor(ranger, paint, 'ranger');
@@ -576,6 +654,7 @@ export function rimVisitors(course: Course, root: Group) {
     talkGesture,
     update(t: number, metres: number) {
       buses.update(t, metres);
+      for (const sign of signs) sign.at.visible = Math.abs(metres - sign.station) < 248;
       hiker.visible = Math.abs(metres - 2063.25) < 242;
       moran.visible = Math.abs(metres - 4505.7) < 282;
       lipan.visible = Math.abs(metres - 7246.35) < 291;
@@ -604,6 +683,12 @@ export function rimVisitors(course: Course, root: Group) {
         if (node instanceof Mesh) resources.add(node.geometry);
       });
       for (const geo of resources) geo.dispose();
+      for (const { panel } of signs) {
+        panel.material.map?.dispose();
+        panel.material.dispose();
+      }
+      contact.dispose();
+      footprint.dispose();
       paint.dispose();
       buses.dispose();
     },
