@@ -1,0 +1,9 @@
+{
+  "light": "festival",
+  "side": "both",
+  "models": [
+    "festival",
+    "planter",
+    "lantern"
+  ]
+}
