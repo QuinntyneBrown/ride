@@ -6090,7 +6090,7 @@ export class CourseRenderer implements WorldRenderer {
     drawn.pickupZ = this.daytonaBoardwalk?.pickupZ ?? null;
     drawn.gondolaY = this.daytonaBoardwalk?.gondolaY ?? null;
     drawn.mirageOpacity = this.desertBasin?.mirageOpacity ?? null;
-    drawn.ravenHeading = this.desertBasin?.ravenHeading ?? null;
+    drawn.ravenHeading = this.desertBasin?.ravenHeading ?? this.climbers?.ravenHeading ?? null;
     drawn.taxiZ = this.festival?.taxiZ ?? null;
     drawn.sparkY = this.festival?.sparkY ?? null;
     drawn.villageFronts = this.shore?.villageFronts ?? 0;
