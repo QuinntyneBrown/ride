@@ -711,6 +711,9 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
             group, chunked = part.name, True
         elif part.name == 'RideauDragon':
             group, chunked = part.name, True
+        elif part.name in ("SapucaiBeams", "ParadeShadows"):
+            # Preserve the additive light and transparent footprints as separate passes.
+            group, chunked = part.name, False
         elif part.name == 'LandmarkLights':
             group, chunked = 'Glow', False
         elif part.name == 'Manx uplands':
@@ -811,6 +814,8 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
                     _, near, _ = road.tree.find((v[0], v[1], 0.0))
                     wall_uv = (v[0] * tx + v[1] * ty, v[2] - road.s[near]["z"] + kind * WALL_KIND_STEP) if upright else (v[0], v[1] % 400.0)
                     key = (*key, kind, round(wall_uv[0], 3), round(wall_uv[1], 3))
+                if group == "ParadeShadows":
+                    key = (*key, *part.uvs[i])
                 at = mesh["index"].get(key)
                 if at is None:
                     at = mesh["index"][key] = len(mesh["verts"])
@@ -820,7 +825,7 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
                         mesh["uvs"].append(part.uvs[i])
                     if walled:
                         mesh["uvs"].append(wall_uv)
-                    if group in ("Ground","GateWater") and part.uvs is not None:
+                    if group in ("Ground", "GateWater", "ParadeShadows") and part.uvs is not None:
                         mesh["uvs"].append(part.uvs[i])
                     elif group in ("Ground", "Pave", "FestivalPanels", "FestivalMud", "FestivalGrass", "ParkLawns"):
                         _, near, _ = road.tree.find((v[0], v[1], 0.0))

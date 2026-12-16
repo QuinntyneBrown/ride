@@ -1,5 +1,5 @@
 // L2-2201. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { sambadromeCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 import type { Page } from '@playwright/test';
@@ -49,6 +49,22 @@ for (const [actor, metres, part] of [
     await expect.poll(() => worldRide.coursePose(part)).not.toBe(held);
   });
 }
+
+test(
+  'the baiana and macaw turn with the ride clock',
+  movingLandmarks(sambadromeCourseMap, [
+    ['spinning baiana', 210, 'skirtSpin'],
+    ['blue and gold macaw', 340, 'macawLift'],
+  ]),
+);
+
+test(
+  'the surdo palm and mestre-sala salute stop on pause',
+  movingLandmarks(sambadromeCourseMap, [
+    ['surdo damping hand', 2340, 'surdoPalm'],
+    ['mestre-sala presenting the flag', 4290, 'escortSalute'],
+  ]),
+);
 
 test('four 700 metre parade passes share the Apoteose finish', async ({
   page,
