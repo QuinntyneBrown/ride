@@ -6284,10 +6284,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.valensoleFields) Object.assign(drawn, this.valensoleFields.report());
     if (this.andalusianRoad && this.course) {
       Object.assign(drawn, this.andalusianRoad.report());
-      // The Zahara crag and keep in tools/blender/pueblos.py rise 87.5 m above the road.
-      const keep = this.course.place(3473, -94, this.here);
-      this.projected.set(keep.x, keep.y + 87.5, keep.z).project(this.camera);
-      drawn.zaharaRoofY = (1 - this.projected.y) / 2;
+      drawn.zaharaRoofY = this.andalusianRoad.zaharaRoofY(this.camera);
     }
     if (this.quebecTerrace) Object.assign(drawn, this.quebecTerrace.report());
     if (this.ardennesRoadside) Object.assign(drawn, this.ardennesRoadside.report());
