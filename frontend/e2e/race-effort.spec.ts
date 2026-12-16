@@ -315,6 +315,7 @@ for (const [, map, , , offset, points] of effortCourses) {
         const shoulders = [
           'hardknott',
           'hoover',
+          'okinawa',
           'overseas',
           'palouse',
           'sfhills',

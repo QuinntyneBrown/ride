@@ -1886,14 +1886,22 @@ The island course retains the original twenty-degree bends over 120 metres outsi
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Route 58, 0.08 km | Real 01, 05, 06 and 15. Games 01 and 03. | An orange centre line curves between the coral seawall and subtropical greenery. A Japanese route shield stands at the edge of the village. |
-| Shisa village, 2.76 km | Real 01, 05 and 06. Games 01–03. | A pair of shisa guard the red-tiled house and coral-stone gate. Pandanus and cycads break up the roofline against Yanbaru’s green hills. |
-| Kouri Bridge, 5.47 km | Real 02–04, 07 and 14. Games 01 and 04. | The bridge carries the road on a long low deck above clear shallows. Repeated piers and the distant island reveal the full crossing. |
-| Mushroom islets, 8.91 km | Real 09, 12 and 13. Games 02 and 05. | Limestone islets with narrow eroded feet stand in pale aqua water. Dark reef patches remain visible in the lagoon around their bases. |
-| Coral beach, 11.83 km | Real 08, 11–13 and 15. Games 03–05. | Fine white sand slopes into the lagoon. Parasols and swimmers sit below the road and the water deepens from pale aqua to blue. |
-| Cape Manzamo, 16.19 km | Real 05, 09, 10 and 15. Games 02 and 05. | The grass-covered headland ends in a limestone elephant trunk. Deep water and pale foam show through the opening beneath its arch. |
+| Route 58, 0.08 km | Real 01, 05, 06 and 15. Games 01 and 03. | The Hentona bus approaches on the far side of the orange line. A tiled shelter and yellow bus stop stand beside the sea. The rider keeps left. |
+| Shisa village, 2.76 km | Real 01, 05 and 06. Games 01–03. | The shop banner moves beside turquoise awnings and a bank of drinks. Shisa watch the coral gate and the screened courtyard under a red-tiled roof. |
+| Kouri Bridge, 5.47 km | Real 02–04, 07 and 14. Games 01 and 04. | The bridge crosses pale reef patches. A blue-canopied boat passes the raised footway. The road leads toward Kouri Island and its observation tower. |
+| Mushroom islets, 8.91 km | Real 09, 12 and 13. Games 02 and 05. | Two undercut limestone stacks rise from the same shallow reef. One splits into uneven peaks. The other spreads into a broad ledge above a dark, narrow stem. |
+| Coral beach, 11.83 km | Real 08, 11–13 and 15. Games 03–05. | Blue parasols line the pale crescent. A lifeguard stand overlooks a swimmer inside the floats and a pedal trike farther out. Stepped white terraces wrap the point. |
+| Cape Manzamo, 16.19 km | Real 05, 09, 10 and 15. Games 02 and 05. | A grass path runs to the elephant-trunk cliff. Foam breaks beneath the arch. A white sightseeing boat follows the edge of the darker reef. |
 
 Build the bridge deck, parapet, pier caps and regularly spaced supports in metres. The two eroded limestone landmarks need distinct silhouettes. Keep the opening in Cape Manzamo’s trunk visible to the riding camera. Give the village greenery, swimming figures and cresting foam bounded movement on race time. Compare the village and bridge with Caribana. Credits are in docs/worlds/okinawa/SOURCES.md.
+
+### Left-hand traffic and shoreline views
+
+Use the [photo study](../../../worlds/okinawa/scenery/README.md) for the six views. This ride connects parts of northern Okinawa in 16.88 km and brings beach trails and the cliff close to the road. Preserve the existing route, climb, cadence and resistance. Place the rider in the left lane and bring the chase and shadow to the same lane. The asphalt is 30 mm above the route. Keep the blue-striped Hentona bus to the rider's right in its own lane.
+
+Bake the Route 58 walls and stop, vending machines, red tiles, limestone gate, privacy screen and shop into the verge. On the 1,960 m bridge, keep the raised walkway on the left, beyond the white line. Use 24 piers, a 60 m span at each end and 80 m between piers. Give the two stacks on Thinu Beach different profiles. Set the hotel on a point beyond the swimmers at Manza Beach. Join the elephant's trunk to a headland and show the arch against deep water.
+
+Keep small moving models local to their part of the course. Use the ride clock for travel, cloth and wheels. Reuse geometry, share materials and drop each model's pose when out of range. Route reduced motion through the existing fixed clock and straight chase. Ease into and out of each turn around the bike, following a point ahead as the rider passes. Keep the screen clear for cadence and standings. Refresh both preview crops from a Low ride.
 
 ## Oktoberfest, Munich (#2179)
 
