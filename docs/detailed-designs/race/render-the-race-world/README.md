@@ -1195,6 +1195,12 @@ Start on the Pyramid field at 58 m. Follow metal and plastic panels uphill to th
 
 Render nearby flags and spectators from deterministic instance buffers. Use ride time for cloth and crowd motion, including pause and resume. Bake stage trusses, stall fittings and lamp colour into static sections. Use pooled bulbs for evening strings and keep the screens visible on Low. Dispose buffers and materials on exit. Review the six matched normal-entry views and measure rollout and finish crowd at 1024 × 768, DPR 1, 4× CPU throttle.
 
+Make the two main stages different at riding height. At 80 m use a silver triangular front, a central sun, twin screen towers and black curved speaker arrays. A fan of gold and peach light sweeps from the rig. At 3,450 m the lower West Holts canopy has rounded ribs, a rhythm of bright vertical bars and tall striped field banners. Leave long diagonal views between crowd blocks. Performers are original figures. Keep the Other Stage across the lane.
+
+At 1,570 m a camper with boots and a loaded trolley passes between the muddy verge and the camp. Tie wheel rotation to distance travelled. The crest opens onto cream bell tents and the Tor. At 5,620 m three high knees support an original industrial spider with moving lights under its central pod. At 7,830 m irregular strips hang from the flared deck below a woven lookout. At 10,380 m look for the spinning pinwheel over the blue double-decker at the end of the food stalls. Keep the bus on a level pad outside the running lane. Painted drum bins, booted walkers, track joints and sloped hedges link the six places. The [photograph notes](../../../worlds/glastonbury/scenery/NOTES.md) identify the references.
+
+Keep the moving pieces in the course's lazy-loaded festival group. Drive movement from ride seconds, use the same held pose on reduced motion and keep the existing flag, walker and bulb updates. Retain the authored route, 35 stages, grade and music. Free generated buffers and materials with the group. Test all six places from the chase view on High and Low, then check rider clearance and both catalogue crops.
+
 [pyramid](../../../mocks/pages/race/glastonbury-pyramid.html) · [camp](../../../mocks/pages/race/glastonbury-camp.html) · [west-holts](../../../mocks/pages/race/glastonbury-west-holts.html) · [arcadia](../../../mocks/pages/race/glastonbury-arcadia.html) · [ribbon](../../../mocks/pages/race/glastonbury-ribbon.html) · [lights](../../../mocks/pages/race/glastonbury-lights.html)
 
 ## Golden Gate Park (#2129)

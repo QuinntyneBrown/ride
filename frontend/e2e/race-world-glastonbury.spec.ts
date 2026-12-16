@@ -4,6 +4,12 @@ import { glastonburyCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 
 for (const [actor, metres, part] of [
+  ['Pyramid Stage fan', 80, 'fanAngle'],
+  ['loaded trolley', 1570, 'wheelTurn'],
+  ['West Holts light bar', 3450, 'eqHeight'],
+  ['Arcadia truss light', 5620, 'spiderPan'],
+  ['Ribbon Tower streamer', 7830, 'ribbonEdge'],
+  ['cider bus pinwheel', 10380, 'vaneAngle'],
   ['fairy light at dusk', 10380, 'lampLevel'],
   ['flag beside the Pyramid Stage', 80, 'flagTip'],
   ['festivalgoer walking past West Holts', 3450, 'walkerPosition'],
