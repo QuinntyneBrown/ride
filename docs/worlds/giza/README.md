@@ -1,4 +1,6 @@
 # Giza Plateau
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 Plateau Road. A sunrise desert circuit round the pyramids, efforts stacking and falling away like courses of stone.
 
 ## 10 critical details
