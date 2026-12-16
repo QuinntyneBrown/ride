@@ -449,6 +449,7 @@ const paving = new Map<string, Paving>([
   // Bay Street's pavers are level across the entire road.
   ['junkanoo', () => 0],
   ['iten', 0.037],
+  ['hardknott', crown(0.014, -0.019, 2.7, 1.32)],
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
   ['napa', 0.025],
   ['mountwashington', 0.025],
@@ -538,6 +539,21 @@ export class Course {
   pavedPlace(metres: number, lane: number, into: CoursePlace): CoursePlace {
     const p = this.place(metres, lane, into);
     p.y += typeof this.pavement === 'number' ? this.pavement : this.pavement(Math.abs(lane));
+    if (this.file.id === 'hardknott') {
+      // Match the quadratic vertical curves in hardknott.py. The sampled
+      // centre line still determines the workout grade and the race clock.
+      const { step, startIndex } = this.file;
+      const sample = metres / step + startIndex;
+      const i = Math.round(sample);
+      if (i > 0 && i < this.count - 1) {
+        const k = i * 3 + 1;
+        const riseIn = this.points[k]! - this.points[k - 3]!;
+        const riseOut = this.points[k + 3]! - this.points[k]!;
+        const t = sample - i;
+        p.y += 0.5 * (riseOut - riseIn) * (0.5 - Math.abs(t)) ** 2;
+        p.pitch = Math.atan2(riseIn + (riseOut - riseIn) * (t + 0.5), step);
+      }
+    }
     if (this.file.id === 'winnats') {
       // The tops of the two 3.7 m cattle grids are 81 mm above the tarmac.
       const gap = Math.min(Math.abs(metres - 4853), Math.abs(metres - 7878));
