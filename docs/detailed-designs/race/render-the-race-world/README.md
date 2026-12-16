@@ -2550,14 +2550,19 @@ The register of the street changes from a straight tree tunnel to gently curved 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Maple canopy, 0.12 km | Real 01–04 and 10. Games 01 and 04. | Warm dawn light catches mature maple leaves above the narrow lane. Parked family cars, long tree shadows and overhead wires frame the rider. |
-| Porch row, 1.19 km | Real 05–08 and 12. Games 02 and 03. | Two-storey clapboard houses sit back from the curb behind mown lawns. Three wooden steps lead to each columned porch; a mailbox stands at a driveway. |
-| Lawn sprinklers, 2.46 km | Real 04, 07, 13 and 14. Games 01 and 03. | Small sprinklers sweep glittering arcs of droplets across a dewy lawn and adjoining concrete sidewalk. The grass strip breaks at a driveway. |
-| Newspaper delivery, 3.73 km | Real 01, 03, 06 and 12. Games 02 and 04. | A delivery cyclist follows the curb with a stack of folded papers. One rolled paper arcs from the moving rider toward a porch lawn. |
-| The waking block, 4.91 km | Real 05, 08, 11 and 12. Games 03 and 05. | A neighbour raises a coffee cup and waves from a porch. A jogger and dog walker pass a fire hydrant and a basketball hoop farther along the sidewalk. |
-| Cul-de-sac loop, 6.35 km | Real 08–10, 14 and 15. Games 01 and 05. | The pavement widens and the course bends around the end of the cul-de-sac. Cars, stop signs and wooden poles outline the return under a pink-orange sky. |
+| Maple canopy, 0.12 km | Real 01–04 and 10. Games 01 and 04. | At dawn, gold maple branches arch over the rider and cast long broken shadows. Paired globe lamps and parked family cars frame the street. |
+| Porch row, 1.19 km | Real 05–08 and 12. Games 02 and 03. | A dormer crowns a two-storey home. Warm windowpanes, porch rails, painted columns and flowerpots face the sidewalk. |
+| Lawn sprinklers, 2.46 km | Real 04, 07, 13 and 14. Games 01 and 03. | Bright jets fan out from a hose-fed sprinkler and break into drops over the lawn beside the sidewalk. |
+| Newspaper delivery, 3.73 km | Real 01, 03, 06 and 12. Games 02 and 04. | A courier with a cream canvas bag cycles past the mailboxes. A rolled paper with a red band arcs toward a front walk. |
+| The waking block, 4.91 km | Real 05, 08, 11 and 12. Games 03 and 05. | A neighbour in blue waves from the porch with a mug in hand. A jogger passes a dog walker holding a red leash. |
+| Cul-de-sac loop, 6.35 km | Real 08–10, 14 and 15. Games 01 and 05. | The road curves around a green with an octagonal bandstand. Cream crossed rails stand out against the teal woodwork. |
 
 Keep distant trees stationary behind the near maple branches and the delivery cyclist. Cast long dawn shadows along the road and grass strips. Set porch steps, driveways and moving actors on the course grade. Share geometry for cars and street furniture and bound the moving water droplets and paper. Dispose of their meshes and textures on exit. Capture six rider views and measure the opening and delivery scenes. See ADRs 0021, 0023, 0030, 0034 and 0035.
+
+[Ontario reference photos and visual decisions](../../../worlds/suburbia/README.md) supplement the original sources. Keep the neighbourhood fictional.
+
+1. Given a rider on Low, when Maple Avenue opens, reaches the porch row and rounds the green, then the crowns close above the rider, lit panes show between porch posts and the teal skirt and crossed rails identify the bandstand. Keep the branch shadows on the pavement. Keep trunks and parked cars outside the riding line.
+2. Given a moving ride, when the rider passes the sprinkler, delivery and porch, then the spray breaks into drops, the banded paper leaves a visible canvas bag and the dog steps with its walker. Pause freezes the poses. Resume restarts them. Home, Map Select and Race Setup show the same avenue and framed rider when online and cached.
 
 ## Surfers Paradise (#2223)
 
