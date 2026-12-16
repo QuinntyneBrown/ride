@@ -4412,6 +4412,7 @@ export class CourseRenderer implements WorldRenderer {
       this.evening = eveningUniform();
     const clearValley = [
       'engadin',
+      'lakelouise',
       'tempelhof',
       'teotihuacan',
       'timessquare',
@@ -5077,7 +5078,7 @@ export class CourseRenderer implements WorldRenderer {
           detail,
           this.course!.file.id === 'atlanticroad',
           this.evening,
-          this.bayfrontNight || this.teide ? 0.085 : this.yosemite ? 0.54 : 1,
+          this.bayfrontNight || this.teide ? 0.085 : this.yosemite ? 0.54 : this.lakeLouise ? 0.226 : 1,
           this.muertosParade?.night,
           Boolean(this.wiesnParade),
           Boolean(this.lasseterRoadTrain),
@@ -5466,6 +5467,7 @@ export class CourseRenderer implements WorldRenderer {
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
     if (this.zoncolan) ahead.y -= 0.85;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
+    this.lakeLouise?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.sanFrancisco?.frameView(metres, this.camera.position, ahead, reducedMotion, follow);
     this.harlechWeather?.frameView(metres, this.camera.position, ahead, reducedMotion);
@@ -5483,7 +5485,6 @@ export class CourseRenderer implements WorldRenderer {
       this.kwaremontVillage?.sightline(metres, this.camera.position, ahead);
       this.hanami?.sightline(metres, this.camera.position, ahead);
       this.chicagoShore?.sightline(metres, this.camera.position, ahead);
-      this.lakeLouise?.sightline(metres, this.camera.position, ahead);
       this.stCharlesParade?.sightline(metres, this.camera.position, ahead);
       this.letras?.sightline(metres, this.camera.position, ahead);
       this.lisbonHills?.sightline(metres, this.camera.position, ahead);

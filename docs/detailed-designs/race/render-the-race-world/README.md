@@ -1541,6 +1541,10 @@ The 8 km ride compresses the lakeshore and two nearby mountain roads into thirte
 
 Use Caribana’s separate skyline and instanced foreground for the mountain profiles, groups of spruce, visitors and moving boats. The shoreline walls and benches follow the gravel path. Animate canoe paddles, hulls, hikers and cyclists on the race clock. Release the course-owned textures, instance buffers and materials on exit. The Lake Louise issue-title search returned #2154.
 
+Use [six views from the shore and the road](../../../worlds/lakelouise/scenery/README.md) to frame the Château’s two wings, the floating dock, the shallow glacial flats, a forest creek crossing, a lookout and the high road. Keep the bicycle on the course beside the boardwalk and footbridge. Give the Bow Valley road two yellow lines and the Moraine Lake bend one. Change the shoulder from loose stone along the water to gravel and fireweed at the top.
+
+Share the ride clock across the three existing movements and six new details. Pin the leading edge of the flag to the pole. Keep the dock attendant on the boards, the nutcracker high over the verge and the foam in the channel. Put the camera in the visitor’s hands and bend the flowers from their roots. Hold the last pose on pause and use steady poses and a rear chase in reduced motion.
+
 ## Alto de Letras (#2155)
 
 Use the original twenty-seven stages of GCN Training’s Hank’s Hardest Training Session on a 22.150 km interpretation of Ruta 50. The lower bends cross coffee country before Fresno. Exposed ridges carry wax palms. Padua marks the transition to cloud forest and the final páramo. Model the distant switchbacks in the same elevation system as the rider and keep tall palms, town façades and rising traffic legible from a moving bike.

@@ -453,6 +453,8 @@ const paving = new Map<string, Paving>([
   ['maunakea', () => 0],
   // Paving lies exactly at road level. Keep the wheel in contact through the switchbacks.
   ['machupicchu', () => 0],
+  // Louise is paved on the centre line. A numeric zero means an unknown surface.
+  ['lakelouise', () => 0],
   ['nottinghill', 0.072],
   ['overseas', 0.039],
   ['okinawa', 0.03],
