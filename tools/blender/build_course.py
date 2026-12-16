@@ -742,6 +742,9 @@ def assemble(road: "Road", col, wider: dict | None = None) -> dict:
         elif part.name in ("PassWarning","PassPlate","CaravanPlate","HerdwickHead","FortGate","FellGround","FellMist","FellVerge","FellFar","ScafellRange","EskdaleVale","ScafellPikes","HerdwickCross"):
             group = part.name
             chunked = group not in ("PassWarning","PassPlate","CaravanPlate","FortGate","FellMist","FellFar","ScafellRange","EskdaleVale","ScafellPikes","HerdwickCross")
+        elif part.name in ("Seouldal", "SeoulCable", "WaterStage", "HangangBus", "TowerSignal", "WishBoats"):
+            # The Seoul balloon, tether, floating stage, river bus, beacon and boats move as whole assemblies.
+            group, chunked = part.name, False
         elif part.name in ("YeouidoCity", "BanpoJets", "BanpoNear", "HanCyclists", "HanReflections", "HanWater", "NamsanTower"):
             group = part.name
             chunked = group not in ("YeouidoCity", "HanWater", "NamsanTower", "BanpoNear", "HanCyclists")
