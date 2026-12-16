@@ -2158,12 +2158,14 @@ Set the lower town at the foot of a fixed château cliff. Two circuits climb to 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Place Royale, 0.08 km | Real 01, 12, 13 and 15. Games 01 and 04. | Fieldstone houses with steep dormered roofs frame the cobbled square. A clear gap above the eaves places the copper-roofed château on the cliff. |
-| Petit-Champlain and the steps, 1.08 km | Real 04–07 and 12. Games 01, 02 and 04. | Shop signs, iron globe lamps, flower boxes and café tables line the tight lane. The Escalier Casse-Cou climbs between the façades beside the rider. |
-| Côte de la Montagne, 2.26 km | Real 01, 02, 04, 08 and 14. Games 02 and 03. | The twisting cobbled road climbs sharply between the stone wall and houses. Château Frontenac shows its brick wings, tall central tower and oxidized copper roofs above the bend. |
-| Porte Saint-Louis, 3.39 km | Real 03, 04 and 09. Games 02 and 04. | The road passes beneath the grey limestone gate. A round turret, crenellations and the grass-topped wall read against autumn maples. |
-| Terrasse Dufferin, 4.63 km | Real 08, 10, 11, 14 and 15. Games 03 and 05. | The iron rail and boardwalk run above the St. Lawrence. Green-and-white gazebos, globe lamps, flags and a moving ferry share the view with the far shore. |
-| Porte Kent and the ramparts, 12.17 km | Real 03, 08, 09 and 15. Games 01, 04 and 05. | A second castellated opening and the long grassy glacis carry the penultimate descent. Historic cannon carriages sit along the wall under red and gold maples. |
+| Place Royale, 0.08 km | Real 01, 12, 13 and 15. Games 01 and 04. | Two blue oculi shine above the doors of Notre-Dame-des-Victoires. The stone square meets a row of dormers, shuttered windows and autumn planters. |
+| Petit-Champlain and the steps, 1.08 km | Real 04–07 and 12. Games 01, 02 and 04. | Twin glass funicular cars pass above the yellow frames of Maison Louis-Jolliet. Red café umbrellas and round lamps climb the green rails of the Escalier Casse-Cou beside the shops. |
+| Côte de la Montagne, 2.26 km | Real 01, 02, 04, 08 and 14. Games 02 and 03. | A stone retaining wall and tall, narrow houses frame the climb. The brick wings, dormers and copper spires of Château Frontenac rise above the trees. |
+| Porte Saint-Louis, 3.39 km | Real 03, 04 and 09. Games 02 and 04. | A round turret overlaps a square tower at Porte Saint-Louis. Pale limestone outlines the wide road arch and a separate footway under the battlements. |
+| Terrasse Dufferin, 4.63 km | Real 08, 10, 11, 14 and 15. Games 03 and 05. | Iron arches carry the striped roof of the Victoria kiosk above the timber deck. The blue and white ferry moves below a wooded bluff and the skyline of Lévis. |
+| Porte Kent and the ramparts, 12.17 km | Real 03, 08, 09 and 15. Games 01, 04 and 05. | A square tower with a steep copper roof straddles the footway at Porte Kent. A projecting stone balcony faces the tower across the low road arch, framed by gold and red maples. |
+
+Join the five landmarks that move to the ride clock. Keep the cars level on parallel 45° guideways and ease each independently at both stops. Use the yellow windows and lettering of Maison Louis-Jolliet as the lower station. Compress the incline, crossing and skyline to fit the circuit. Keep the road, video, splits and target resistance unchanged.
 
 Frame the single central tower from each bend with low roofs and clearings in the maples. Make the gate openings and boardwalk plane actual geometry. Place the ferry below the terrace on the river. Merge distant stone frontages, limit moving flags and signs to their local groups and release their resources when leaving the race. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/quebec/SOURCES.md.
 
