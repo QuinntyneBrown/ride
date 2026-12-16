@@ -159,7 +159,18 @@ export class WorldRideProbe {
   }
 
   async riverMotion(
-    part: 'fountainFlow' | 'cyclePhase' | 'banpoX' | 'towerX' | 'towerTopY',
+    part:
+      | 'balloonLift'
+      | 'domeGlow'
+      | 'busPosition'
+      | 'jetPitch'
+      | 'beaconLight'
+      | 'boatDrift'
+      | 'fountainFlow'
+      | 'cyclePhase'
+      | 'banpoX'
+      | 'towerX'
+      | 'towerTopY',
   ): Promise<number | null> {
     return this.page.evaluate(
       (name) =>

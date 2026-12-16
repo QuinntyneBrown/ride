@@ -1,5 +1,5 @@
 // L2-2148. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { knicksCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 import type { Page } from '@playwright/test';
@@ -59,9 +59,35 @@ test('the Broadway championship float advances continuously at parade pace', asy
   await enterParade(1420, page, api, bluetooth, worldRide);
   await expect.poll(() => worldRide.broadwayFloat()).not.toBeNull();
   const from = (await worldRide.broadwayFloat())!;
+  // The entire trailer must be in front of the rider, even just after joining.
+  expect(from.station).toBeGreaterThan(1426);
   await expect
     .poll(async () => (await worldRide.broadwayFloat())?.seconds ?? -1)
     .toBeGreaterThan(from.seconds + 0.18);
   const to = (await worldRide.broadwayFloat())!;
   expect(to.station - from.station).toBeCloseTo((to.seconds - from.seconds) * 2.2, 3);
 });
+
+test(
+  'Parade moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(knicksCourseMap, [
+    ['Bowling Green flag', 80, 'bowlingGreenFlag'],
+    ['tractor wheel', 1420, 'floatWheelAngle'],
+  ]),
+);
+
+test(
+  'Wall Street moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(knicksCourseMap, [
+    ['Trinity clock', 2650, 'trinityClockHand'],
+    ['upper-deck fan', 3880, 'busWave'],
+  ]),
+);
+
+test(
+  'City Hall moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(knicksCourseMap, [
+    ['Fulton Street pennant', 5270, 'fultonPennant'],
+    ['park fountain', 6690, 'parkSpray'],
+  ]),
+);

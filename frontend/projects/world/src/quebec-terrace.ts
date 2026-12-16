@@ -1,6 +1,6 @@
 import { aimAtLandmark } from './road-view';
+import { ferryWake, funicularCabin, levisFerry, signBracket, signFrame } from './quebec-vehicles';
 import {
-  BoxGeometry,
   DoubleSide,
   Group,
   Mesh,
@@ -8,7 +8,6 @@ import {
   MeshBasicNodeMaterial,
   PlaneGeometry,
   RepeatWrapping,
-  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
   type Texture,
@@ -19,15 +18,22 @@ import type { Course, CoursePlace } from './course';
 
 const lapLength = 6612.5;
 const views = [
-  [80, 118, 17, 4.6],
-  [1080, 1108, -8, 3.7],
+  [80, 115, 14.7, 6.04],
+  [1080, 1112, -10.44, 7.88],
   [2260, 2450, -57, 63],
-  [3390, 3420, 0, 6.8],
-  [4630, 4644, -4.86, 4.4],
-  [5557.5, 5580, 0, 6.1],
+  [3390, 3420, -1.3, 7.9],
+  [4630, 4644, -7.31, 4.4],
+  [5557.5, 5580, 1.15, 7.4],
 ] as const;
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const surface = () => new MeshBasicMaterial({ side: DoubleSide });
+// One leg per unit phase. Independent departures let the cars pass at different
+// points on successive trips. Clamp only at the doors for a short boarding stop.
+function rise(phase: number) {
+  const progress = Math.min(1, Math.max(0, Math.abs((phase % 2) - 1) * 1.04 - 0.02));
+  return 5.7 + 15.7 * progress * progress * (3 - 2 * progress);
+}
+
 export class QuebecTerrace {
   readonly root = new Group();
   readonly materials = {
@@ -45,18 +51,27 @@ export class QuebecTerrace {
   private readonly sign = new Group();
   private readonly flag = new Group();
   private readonly ferry = new Group();
-  private readonly box = new BoxGeometry();
-  private readonly oval = new SphereGeometry(1, 14, 7);
-  private readonly shop = new PlaneGeometry(2.05, 1.02);
+  private readonly incline = new Group();
+  private readonly paint = new MeshBasicMaterial({ vertexColors: true });
+  private readonly riverPaint = new MeshBasicMaterial({ vertexColors: true, fog: false });
+  private readonly carriage = funicularCabin();
+  private readonly first = new Mesh(this.carriage, this.paint);
+  private readonly second = new Mesh(this.carriage, this.paint);
+  private readonly vessel = new Mesh(levisFerry(), this.riverPaint);
+  private readonly wake = new Mesh(ferryWake(), this.riverPaint);
+  private readonly bracket = new Mesh(signBracket(), this.paint);
+  private readonly surround = new Mesh(signFrame(), this.paint);
+  private readonly shop = new PlaneGeometry(1.82, 0.91);
   private readonly cloth = new PlaneGeometry(2.15, 1.07, 9, 3);
   private readonly signPaint = surface();
   private readonly flagPaint = surface();
-  private readonly colors = new Map<number, MeshBasicMaterial>();
   private readonly p = point();
   private readonly q = point();
   private readonly readings = {
     quebecStation: 0,
     shopSignSwing: null as number | null,
+    funicularRise: null as number | null,
+    funicularReturn: null as number | null,
     flagFold: null as number | null,
     ferryTravel: null as number | null,
   };
@@ -75,35 +90,15 @@ export class QuebecTerrace {
     }
     return new QuebecTerrace(course, textures);
   }
-  private part(
-    group: Group,
-    color: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    shape = this.box as BoxGeometry | SphereGeometry,
-  ) {
-    let material = this.colors.get(color);
-    if (!material) {
-      material = new MeshBasicMaterial({ color, fog: group !== this.ferry });
-      this.colors.set(color, material);
-    }
-    const mesh = new Mesh(shape, material);
-    mesh.position.set(x, y, z);
-    mesh.scale.set(w, h, d);
-    group.add(mesh);
-    return mesh;
-  }
   private constructor(
     private readonly course: Course,
     private readonly textures: Texture[],
   ) {
     for (const [i, t] of textures.entries()) {
       t.colorSpace = SRGBColorSpace;
-      t.flipY = false;
+      // Blender carries its own UV convention. The sign and flag are made
+      // here with Three.js planes and read the artwork from the other edge.
+      t.flipY = i === 6 || i === 7;
       if (i >= 2 && i <= 5) {
         t.wrapS = t.wrapT = RepeatWrapping;
         t.anisotropy = 4;
@@ -122,48 +117,53 @@ export class QuebecTerrace {
     ].forEach((material, i) => (material.map = textures[i]!));
     m.FrontenacElevation.map = textures[8]!;
     m.RoyalePaving.map = textures[5]!;
-    const waves = sin(positionWorld.z.mul(0.95).add(sin(positionWorld.x.mul(1.07)).mul(2.1)))
-      .add(sin(positionWorld.z.mul(3.1).add(positionWorld.x.mul(0.32))))
+    const waves = sin(positionWorld.x.mul(0.63).add(sin(positionWorld.z.mul(0.39)).mul(2.1)))
+      .add(sin(positionWorld.z.mul(0.2).add(positionWorld.x.mul(0.87))))
       .smoothstep(0.33, 1.68);
-    m.SaintLawrence.colorNode = vertexColor().rgb.mul(waves.mul(0.23).add(0.89));
-    const p = this.course.place(1093, -5.6, this.p);
+    m.SaintLawrence.colorNode = vertexColor().rgb.mul(waves.mul(0.23).add(0.88));
+    const p = this.course.place(1087, -7.58, this.p);
     const frame = new Group();
-    frame.position.set(p.x, p.y + 3.25, p.z);
+    frame.position.set(p.x, p.y + 4.15, p.z);
     frame.rotation.y = p.heading;
-    this.part(frame, 0x344941, 1.04, 0.18, 0, 2.25, 0.1, 0.11);
-    this.part(frame, 0x344941, 2.1, -0.37, 0, 0.098, 1.19, 0.11);
     const placard = new Mesh(this.shop, this.signPaint);
-    placard.position.y = -0.63;
-    this.sign.add(placard);
-    for (const side of [-1, 1])
-      this.part(this.sign, 0x4a4e45, side * 0.76, -0.095, 0, 0.043, 0.25, 0.04);
-    frame.add(this.sign);
+    placard.position.set(0, -0.707, 0.076);
+    this.sign.position.x = 1.09;
+    this.sign.add(this.surround, placard);
+    frame.add(this.bracket, this.sign);
     this.root.add(frame);
-    const flagpole = this.course.place(4644, -4.86, this.p);
+    // The two guideways in quebec_streets.station are 3.74 m apart.
+    // Positive local Z faces down the incline. Neither car tilts as it climbs.
+    const lower = this.course.place(1112, -17, this.p);
+    this.incline.position.set(lower.x, lower.y + 0.14, lower.z);
+    this.incline.rotation.y = lower.heading + 0.56;
+    this.incline.add(this.first, this.second);
+    this.root.add(this.incline);
+    const flagpole = this.course.place(4644, -7.31, this.p);
     this.flag.position.set(flagpole.x, flagpole.y + 7.58, flagpole.z);
     this.flag.rotation.y = flagpole.heading + 0.15;
     this.cloth.translate(1.075, -0.46, 0);
     const fabric = new Mesh(this.cloth, this.flagPaint);
     this.flag.add(fabric);
     this.root.add(this.flag);
-    this.part(this.ferry, 0x485966, 0, 0.45, 0, 4.2, 1.2, 15.3, this.oval);
-    this.part(this.ferry, 0xdbdfd8, 0, 1.55, 0, 6.3, 1.42, 20.2);
-    this.part(this.ferry, 0xeff0e6, 0, 2.9, -0.17, 5.2, 1.47, 15.9);
-    for (let j = -3; j <= 3; j++)
-      for (const side of [-1, 1])
-        this.part(this.ferry, 0x416478, side * 2.63, 3.04, j * 1.93, 0.09, 0.64, 1.3);
-    this.part(this.ferry, 0x687878, 0, 3.73, 0, 5.56, 0.22, 17.1);
-    this.part(this.ferry, 0xd6dcd7, 0, 4.41, 3.8, 3.65, 1.36, 4.52);
-    this.part(this.ferry, 0x92463a, 0, 4.71, -2.5, 1.36, 1.86, 1.51);
-    this.part(this.ferry, 0x334c57, 0, 4.67, 6.09, 2.9, 0.52, 0.1);
-    this.ferry.scale.setScalar(1.8);
+    this.ferry.add(this.vessel, this.wake);
     this.root.add(this.ferry);
   }
   update(metres: number, time: number) {
     const d = ((metres % lapLength) + lapLength) % lapLength;
     this.readings.quebecStation = metres;
     this.readings.shopSignSwing = this.readings.flagFold = this.readings.ferryTravel = null;
-    this.sign.visible = Math.abs(d - 1093) < 140;
+    this.incline.visible = Math.abs(d - 1112) < 170;
+    if (this.incline.visible) {
+      const up = rise(time / 15.2 + 0.45),
+        down = rise(time / 16.7 + 1.82);
+      this.first.position.set(-1.87, up + 0.18, -up);
+      this.second.position.set(1.87, down + 0.18, -down);
+      this.readings.funicularRise = this.first.position.y;
+      this.readings.funicularReturn = this.second.position.y;
+    } else {
+      this.readings.funicularRise = this.readings.funicularReturn = null;
+    }
+    this.sign.visible = Math.abs(d - 1087) < 140;
     if (this.sign.visible) {
       this.sign.rotation.x = 0.19 * Math.sin(time * 1.54);
       this.readings.shopSignSwing = this.sign.rotation.x;
@@ -183,12 +183,16 @@ export class QuebecTerrace {
     }
     this.ferry.visible = Math.abs(d - 4630) < 345;
     if (this.ferry.visible) {
-      this.ferry.position.set(
-        1280 + 12 * Math.sin(time * 0.048),
-        6.12 + 0.09 * Math.sin(time * 0.82),
-        266 + 35 * Math.sin(time * 0.057),
-      );
-      this.ferry.rotation.y = 0.38 + 0.29 * Math.cos(time * 0.057);
+      // The double-ended ferry reverses with the wake on its trailing end.
+      const phase = time * 0.024;
+      const along = Math.sin(phase);
+      const speed = Math.cos(phase);
+      this.ferry.position.set(1368 + 59 * along, 5.07, 115 - 87 * along);
+      this.ferry.rotation.y = -0.596;
+      this.vessel.position.y = 0.071 * Math.sin(time * 0.91);
+      this.wake.position.z = speed > 0 ? 30 : -30;
+      this.wake.scale.z = speed;
+      this.wake.visible = Math.abs(speed) > 0.07;
       this.readings.ferryTravel = this.ferry.position.z;
     }
   }
@@ -196,10 +200,15 @@ export class QuebecTerrace {
     const d = ((metres % lapLength) + lapLength) % lapLength;
     const view = views.find((v) => Math.abs(d - v[0]) < 65);
     if (!view) return;
-    const f = Math.min(1, (1 - Math.abs(d - view[0]) / 65) * 1.6);
+    // Ease out along the approach, before the sightline can point behind
+    // the rider or the chase camera can cross a shopfront at the turn.
+    const terrace = view[0] === 4630;
+    const span = d < view[0] ? 52 : terrace ? 43 : Math.min(48, view[1] - view[0] - 7);
+    const progress = Math.max(0, 1 - Math.abs(d - view[0]) / span);
+    const f = progress * progress * (3 - 2 * progress);
+    if (f === 0) return;
     const r = this.course.place(metres, 0, this.p),
       t = this.course.place(view[1], view[2], this.q);
-    const terrace = view[0] === 4630;
     const eye = terrace ? 5.8 : 2.26;
     if (terrace) {
       t.x = 1280;
@@ -216,11 +225,15 @@ export class QuebecTerrace {
     for (const item of [
       this.shop,
       this.cloth,
-      this.box,
-      this.oval,
+      this.carriage,
+      this.vessel.geometry,
+      this.wake.geometry,
+      this.bracket.geometry,
+      this.surround.geometry,
+      this.paint,
+      this.riverPaint,
       this.signPaint,
       this.flagPaint,
-      ...this.colors.values(),
       ...Object.values(this.materials),
       ...this.textures,
     ])

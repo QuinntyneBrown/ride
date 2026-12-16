@@ -1,4 +1,6 @@
 # Iten, Kenya
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 The red-dirt road. A thin-air training ride on the roads of champions, holding rhythm over red murram above the Kerio Valley.
 
 ## 10 critical details

@@ -1,5 +1,20 @@
 # Sources
 
+## From Chapultepec to the Zócalo
+
+The route compresses a season of street celebrations into a single dusk ride. The [city programme](https://mexicocity.cdmx.gob.mx/wp-content/uploads/2025/10/corazon_con_tradicion_especial_dia_de_muertos.pdf#page=44) and [2025 photo album](https://www.flickr.com/photos/culturacdmx/albums/72177720330129141/page2) follow the Gran Desfile. The [Catrina gathering](https://elpais.com/mexico/2023-10-23/la-megaprocesion-de-catrinas-toma-las-calles-del-centro-de-ciudad-de-mexico.html) and [museum’s alebrije parade](https://www.map.cdmx.gob.mx/storage/app/uploads/public/684/37e/d5b/68437ed5bdb2f750138330.pdf#page=1) are separate events. The figures, costumes and light displays here are original. These images informed the models and stay outside the ride.
+
+| Metres | What to look for |
+| --- | --- |
+| 80 | [Paired lions](https://mexicocity.cdmx.gob.mx/venues/leones-chapultepec/) above the entrance to Chapultepec and the [translucent panels of the Estela de Luz](https://avantg.com.mx/proyectos/estela-de-luz.html) establish the crossing. The [concrete folds of Torre Reforma](https://www.lbrarquitectos.com/?proyectos=torre-reforma) rise above rows of [cempasúchil](https://esimagen.mx/media_album/950705/). |
+| 1,440 | Compare the [giant Catrina silhouettes](https://www.travesiasdigital.com/destinos/catrinas-gigantes-en-reforma-y-otros-planes-para-pasar-el-dia-de-muertos-en-la-cdmx/) with [the carriers inside a mojiganga](https://santiagolopezstudio.com/2025/09/03/mojigangas-the-towering-tradition/). A broad brim and a bell skirt frame the moving arms. [Drummers](https://www.cronica.com.mx/metropoli/calaveras-catrines-orquestas-abrieron-paso-almas-desfile-dia-muertos.html) wear bone patterns against dark clothes. |
+| 2,680 | The [parade photographs](https://cnnespanol.cnn.com/2023/11/04/fotos-desfile-dia-de-muertos-mexico-2023-orix) show ranks of moving fabric. The [adult monarch](https://www.fws.gov/species/monarch-danaus-plexippus) has orange cells separated by black veins and paired white spots along the margins. |
+| 3,960 | The [Ángel](https://mexicocity.cdmx.gob.mx/venues/el-angel-independencia/) has a tiered base, dark bronze figures and a column with a ringed capital. The [winged Victory](https://www.inah.gob.mx/foto-del-dia/luz-libertad-e-identidad-la-victoria-alada-de-reforma) holds a wreath in her right hand and broken links in her left. |
+| 5,520 | The [museum guidelines](https://www.map.cdmx.gob.mx/storage/app/uploads/public/684/37e/db2/68437edb2c054818290169.pdf#page=2) describe low, wheeled platforms. Compare [street-level views](https://www.tusbuenasnoticias.com/noticias/mexico/2025/10/15/51852-desfile-de-alebrijes-monumentales-en-la-cdmx-2025-horario) and [an artist’s workshop](https://alebrijesfelipelinares.com/artesanos/felipe-linares-vargas/) for painted spots, patterned ribs and the curved outline of a large paper figure against the sky. |
+| 7,470 | [Huixcolotla artisans](https://www.pueblamagazine.com.mx/post/papel-picado-artesanal-as%C3%AD-lo-elaboran-en-huixcolotla-puebla) cut stacks of tissue into scallops, leaves and circles. See the [finished papel picado](https://sadr.puebla.gob.mx/images/site/convocatoria/CATaLOGODiADEMUERTOS2025-new.pdf#page=11) and the [geometric lights](https://www.chilango.com/que-hacer/encienden-alumbrado-dia-de-muertos-zocalo-cdmx-fotos/) and [tiers of offerings](https://elpais.com/mexico/2024-11-01/esqueletos-luces-y-una-ofrenda-monumental-el-zocalo-de-ciudad-de-mexico-se-transforma-para-el-dia-de-muertos.html) in the historic square. |
+
+## Local image credits
+
 Reference only. Real photos are from Wikimedia Commons under the licences listed; game screenshots
 are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference and not for shipping.
 

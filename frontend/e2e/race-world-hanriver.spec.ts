@@ -4,6 +4,12 @@ import { hanRiverCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 
 for (const [actor, metres, part] of [
+  ['Evening flight', 80, 'balloonLift'],
+  ['Floating stage', 1480, 'domeGlow'],
+  ['Hangang Bus', 3020, 'busPosition'],
+  ['Nozzle wave', 4620, 'jetPitch'],
+  ['Namsan beacon', 6390, 'beaconLight'],
+  ['Wishing boat', 8450, 'boatDrift'],
   ['Banpo fountain', 4620, 'fountainFlow'],
   ['evening park cyclist', 1480, 'cyclePhase'],
 ] as const) {

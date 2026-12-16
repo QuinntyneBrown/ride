@@ -14,3 +14,9 @@ The Côte de la Montagne. A punchy, cobbled climb through North America's walled
 10. **Seasonal light** — autumn maples in red and gold, or snow banks lit warm at dusk.
 
 Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh); credits in [SOURCES.md](SOURCES.md).
+
+## What changes on the second lap?
+
+The streets repeat after 6,612.5 metres. The ride clock keeps advancing. A car that climbed past Maison Louis-Jolliet on the first lap can be descending on the second, and the ferry may be closer to Lévis. Both cars, the shop sign, flag and ferry hold still on pause and in reduced motion.
+
+Look for the two blue windows of Notre-Dame-des-Victoires at the start. Red café umbrellas climb the steps beside the funicular. Above the hill, the round and square towers mark Porte Saint-Louis. The striped kiosk at Terrasse Dufferin overlooks the ferry. One square tower marks Porte Kent on the way back to Place Royale.

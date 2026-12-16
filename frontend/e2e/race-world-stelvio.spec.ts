@@ -1,5 +1,5 @@
 // L2-2217. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { stelvioCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 import type { Page } from '@playwright/test';
@@ -64,3 +64,12 @@ for (const [metres, number] of [
     await expect.poll(() => worldRide.coursePose('tornanteNumber')).toBe(number);
   });
 }
+
+test(
+  'Stelvio flags and cable car follow the ride clock from Trafoi to the pass',
+  movingLandmarks(stelvioCourseMap, [
+    ['Bella Vista flag', 100, 'trafoiFlag'],
+    ['Giro supporters', 6730, 'giroTricolore'],
+    ['Trincerone cable car', 8050, 'trinceroneCabin'],
+  ]),
+);

@@ -1,5 +1,5 @@
 // L2-2145. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { jouvertCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 import type { Page } from '@playwright/test';
@@ -66,3 +66,27 @@ for (const [metres, sprint] of [
     else await clearance.toBeLessThan(2.3);
   });
 }
+
+test(
+  'Mas moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(jouvertCourseMap, [
+    ['gallery valance', 80, 'frederickHem'],
+    ['biscuit tin drummer', 1430, 'biscuitStick'],
+  ]),
+);
+
+test(
+  'Music moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(jouvertCourseMap, [
+    ['truck hub', 2680, 'socaHub'],
+    ['second pan mallet', 3670, 'tenorStrike'],
+  ]),
+);
+
+test(
+  'Daybreak moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(jouvertCourseMap, [
+    ['Trinidad and Tobago flag', 4820, 'parliamentTip'],
+    ['birds above the promenade', 5930, 'dawnWing'],
+  ]),
+);

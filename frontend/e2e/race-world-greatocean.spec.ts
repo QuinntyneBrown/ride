@@ -1,5 +1,5 @@
 // L2-065. Southern Ocean surf and passing cloud light follow the ride clock.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { greatoceanCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 
@@ -59,3 +59,38 @@ for (const [feature, metres, point] of [
     },
   );
 }
+
+test('spray rises above the Apostles foam and settles on the rock', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  const race = await enterCourse(greatoceanCourseMap, 5050, {
+    api,
+    bluetooth,
+    page,
+    worldRide,
+  });
+  const lift = () => worldRide.coursePose('sprayRise');
+  await expect.poll(lift).not.toBeNull();
+  await expect.poll(lift, { timeout: 8_000 }).toBeGreaterThan(1.2);
+  await expect.poll(lift, { timeout: 8_000 }).toBeLessThan(0.2);
+  await race.pause.click();
+  await expect(race.resume).toBeVisible();
+  const still = await lift();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  expect(await lift()).toBe(still);
+  await race.resume.click();
+  await expect.poll(lift).not.toBe(still);
+});
+
+test(
+  'shearwaters skim the open mouth of Loch Ard Gorge',
+  movingLandmarks(greatoceanCourseMap, [['the lead shearwater', 6550, 'shearwaterBank']]),
+);

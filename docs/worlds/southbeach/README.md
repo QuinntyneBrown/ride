@@ -1,4 +1,7 @@
 # South Beach Sunrise
+
+[Compare six rider views and inspect the visual references](scenery/README.md)
+
 Ocean Drive. Short, punchy sprints down a glowing pastel strip, chasing the rising sun toward the deco tower at the end.
 
 ## 10 critical details

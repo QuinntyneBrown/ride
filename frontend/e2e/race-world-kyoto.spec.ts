@@ -11,3 +11,27 @@ test(
     ['hanami visitor', 5420, 'hanamiStation'],
   ]),
 );
+
+test(
+  'Approach moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(kyotoCourseMap, [
+    ['Sanmon visitor', 80, 'parasolTurn'],
+    ['spot-billed ducks', 1540, 'duckStation'],
+  ]),
+);
+
+test(
+  'Crossing moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(kyotoCourseMap, [
+    ['calico cat', 3280, 'catTurn'],
+    ['hanami photographer', 5420, 'cameraLift'],
+  ]),
+);
+
+test(
+  'Garden moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(kyotoCourseMap, [
+    ['indigo curtain', 7460, 'norenLift'],
+    ['grey heron', 10040, 'heronTurn'],
+  ]),
+);

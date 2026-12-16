@@ -1,4 +1,5 @@
-import { landmarkView } from './road-view';
+import { SanremoRegatta, ViaRomaClock } from './riviera-landmarks';
+import { aimAtLandmark } from './road-view';
 import {
   BufferGeometry,
   CylinderGeometry,
@@ -20,11 +21,11 @@ import type { Course, CoursePlace } from './course';
 
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
-  [80, 118, -3.4, 1.45],
-  [1840, 1889, -2, 3.4],
-  [4820, 4843, -12, 1.55],
-  [7150, 7186, -18, 6],
-  [8380, 8423, -19, 3.8],
+  [80, 119, -18, -1.35],
+  [1840, 1903, 3, 7.2],
+  [4820, 4854, -9, 2.1],
+  [7150, 7186, -17, 5],
+  [8380, 8423, -16, 3.8],
   [11410, 11458, 0, 3.3],
 ] as const;
 
@@ -52,10 +53,14 @@ export class RivieraRace {
     RivieraSigns: new MeshBasicMaterial({ side: DoubleSide }),
   };
   private readonly phase = uniform(0);
+  private readonly regatta = new SanremoRegatta();
+  private readonly clock = new ViaRomaClock();
   private readonly surf = new Group();
   private readonly summit = new Group();
   private readonly finish = new Group();
   private readonly readings = {
+    regattaReach: null as number | null,
+    finishSeconds: null as number | null,
     surfRise: null as number | null,
     summitFold: null as number | null,
     finishFold: null as number | null,
@@ -166,14 +171,26 @@ export class RivieraRace {
     const swell = sin(
       positionWorld.x.mul(0.28).add(positionWorld.z.mul(0.77)).add(this.phase.mul(1.34)),
     );
+    // Break the long swell with crossing ripples. Glints gather where the two crests meet.
+    const ripple = sin(
+      positionWorld.x
+        .mul(2.31)
+        .sub(positionWorld.z.mul(1.14))
+        .sub(this.phase.mul(1.8))
+        .add(swell.mul(1.6)),
+    );
+    const glints = swell.add(ripple).smoothstep(1.68, 1.98);
     this.materials.LigurianSea.colorNode = vertexColor()
-      .rgb.add(swell.smoothstep(0.86, 0.99).mul(0.12))
-      .mul(swell.mul(0.055).add(0.99));
+      .rgb.mul(swell.mul(0.095).add(ripple.mul(0.055)).add(1))
+      .add(glints.mul(0.24));
+    this.fixed(this.regatta, 125, -26);
+    this.regatta.position.y = 0;
+    this.fixed(this.clock, 11458, 0);
     this.fixed(this.summit, 7176, -4.9);
     this.flag(this.summit, 3.85, 2.02, 0.96);
     this.fixed(this.finish, 11449, 5.18);
     this.flag(this.finish, 4.64, 2.73, 1.21);
-    this.fixed(this.surf, 1867, -83);
+    this.fixed(this.surf, 1867, -18);
     this.surf.position.y = 0.22;
     const bead = new SphereGeometry(1, 9, 4);
     this.geo.add(bead);
@@ -183,7 +200,7 @@ export class RivieraRace {
       m.scale.set(1.0, 0.22, 1.28);
       this.surf.add(m);
     }
-    this.root.add(this.surf, this.summit, this.finish);
+    this.root.add(this.regatta, this.clock, this.surf, this.summit, this.finish);
   }
   private fold(group: Group, index: number, time: number) {
     const attr = this.flagGeo[index]!.getAttribute('position');
@@ -201,6 +218,15 @@ export class RivieraRace {
   update(metres: number, time: number) {
     this.phase.value = time;
     this.readings.rivieraStation = metres;
+    // The headland is only visible from the ridge. Fade it into the haze
+    // before the return road crosses beneath its lower edge.
+    const capes = this.materials.LigurianCapes;
+    capes.opacity = Math.max(0, Math.min(1, (360 - Math.abs(metres - 8380)) / 180));
+    capes.visible = capes.opacity > 0;
+    this.regatta.visible = metres < 340;
+    this.clock.visible = metres > 11200;
+    this.readings.regattaReach = this.regatta.visible ? this.regatta.update(time) : null;
+    this.readings.finishSeconds = this.clock.visible ? this.clock.update(time) : null;
     this.surf.visible = Math.abs(metres - 1867) < 305;
     this.summit.visible = Math.abs(metres - 7176) < 170;
     this.finish.visible = Math.abs(metres - 11449) < 185;
@@ -222,20 +248,32 @@ export class RivieraRace {
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
     const s = views.find((v) => Math.abs(metres - v[0]) < 73);
     if (!s) return;
-    const f = Math.min(1, (1 - Math.abs(metres - s[0]) / 73) * 1.6),
-      r = this.course.place(metres, 0, this.p),
-      t = this.course.place(s[1], s[2], this.q);
-    const dx = t.x - r.x,
-      dz = t.z - r.z,
-      len = Math.max(1, Math.hypot(dx, dz));
-    const pitch = 2.38 + (18.9 * (t.y + s[3] - r.y - 2.38)) / (len + 5.3);
-    landmarkView(camera, ahead, r, t, f, pitch, 0.58, false);
+    // Ease out before the bike passes the target. Looking straight through the
+    // gallery used to snap the camera around in a single half-metre step.
+    const t = Math.max(
+      0,
+      Math.min(1, (73 - Math.abs(metres - s[0])) / 56, (s[1] - metres - 9) / (s[1] - s[0] - 9)),
+    );
+    if (!t) return;
+    aimAtLandmark(
+      camera,
+      ahead,
+      this.course.place(metres, 0, this.p),
+      this.course.place(s[1], s[2], this.q),
+      t * t * (3 - 2 * t),
+      s[3],
+      s[0] === 80 ? 4.1 : 2.38,
+      5.3,
+      18.9,
+    );
   }
   report() {
     return this.readings;
   }
   dispose() {
     this.root.clear();
+    this.regatta.dispose();
+    this.clock.dispose();
     for (const resource of [
       ...this.geo,
       ...Object.values(this.materials),

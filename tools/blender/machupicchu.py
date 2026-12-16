@@ -1,182 +1,357 @@
 """Hiram Bingham road from the Urubamba to the citadel saddle."""
+
 import math
-from bondi import beam
-from iten_landmarks import picture, pictured, site
+from itertools import pairwise
+
+from iten_landmarks import picture, pictured
+from machupicchu_pass import ascent, crossing, understory
+from machupicchu_saddle import overlooks
 from worldkit import Painted, lin, smooth
 
 
 def heading(distance):
     # scene-bend.ts counts clockwise, while Blender counts anticlockwise from +X.
-    return -math.radians(60)*math.sin(distance/48)*math.cos(distance/(2.7*48)+1)
+    return -math.radians(60) * math.sin(distance / 48) * math.cos(distance / (2.7 * 48) + 1)
 
 
-def route(course,theme,bc):
-    stages=bc.stages(course['plan']);length=stages[-1]['to']
-    mean=sum((s['to']-s['from'])*s['level'] for s in stages)/length
-    x=y=0;z=2040;rows=[]
-    for i in range(math.ceil((length+bc.LEAD_IN+bc.RUN_OUT)/bc.STEP)+1):
-        d=i*bc.STEP-bc.LEAD_IN;s=next((s for s in stages if d<s['to']),stages[-1])
-        grade=.033+(s['level']-mean)*.007 if 0<=d<length else 0
-        rows.append(dict(d=d,x=x,y=y,z=z,h=heading(d),k=heading(d+.5)-heading(d-.5),g=100*grade))
-        turn=heading(d+bc.STEP/2);x+=bc.STEP*math.cos(turn);y+=bc.STEP*math.sin(turn);z+=bc.STEP*grade
-    return rows,stages,length,mean,.7
+def route(course, theme, bc):
+    stages = bc.stages(course["plan"])
+    length = stages[-1]["to"]
+    mean = sum((s["to"] - s["from"]) * s["level"] for s in stages) / length
+    x = y = 0
+    z = 2040
+    rows = []
+    for i in range(math.ceil((length + bc.LEAD_IN + bc.RUN_OUT) / bc.STEP) + 1):
+        d = i * bc.STEP - bc.LEAD_IN
+        s = next((s for s in stages if d < s["to"]), stages[-1])
+        grade = 0.033 + (s["level"] - mean) * 0.007 if 0 <= d < length else 0
+        rows.append(
+            {
+                "d": d,
+                "x": x,
+                "y": y,
+                "z": z,
+                "h": heading(d),
+                "k": heading(d + 0.5) - heading(d - 0.5),
+                "g": 100 * grade,
+            }
+        )
+        turn = heading(d + bc.STEP / 2)
+        x += bc.STEP * math.cos(turn)
+        y += bc.STEP * math.sin(turn)
+        z += bc.STEP * grade
+    return rows, stages, length, mean, 0.7
 
 
-def surface(road,st,length,col,bc):
-    b=bc.Builder('HiramRoad','terrain');b.colours=[]
-    for i,p in enumerate(road.s[:-1]):
-        t=0x807669 if math.sin(p['d']/83)+math.sin(p['d']/41)>.73 else 0xA99173
-        for a,c,tint in ((-3.45,-3.02,0x958674),(-3.02,3.02,t),(3.02,3.45,0x958674)):
-            b.quad(road.at(i,a),road.at(i+1,a),road.at(i+1,c),road.at(i,c));b.colours.extend([lin(tint)]*4)
+def surface(road, st, length, col, bc):
+    b = bc.Builder("HiramRoad", "terrain")
+    b.colours = []
+    for i, p in enumerate(road.s[:-1]):
+        d = p["d"]
+        t = 0x948475 if math.sin(d / 83) + math.sin(d / 41) > 0.73 else 0xBB956F
+        if 40 <= d < 128:
+            t = 0x545658
+        if 3856 <= d < 3952:
+            t = 0xEFDFB4
+        # The slope at the centre line is the same for dirt, cobbles and deck.
+        for a, c, tint in ((-3.45, -3.02, 0xAA9B86), (-3.02, 3.02, t), (3.02, 3.45, 0xAA9B86)):
+            b.quad(road.at(i, a), road.at(i + 1, a), road.at(i + 1, c), road.at(i, c))
+            b.colours.extend([lin(tint)] * 4)
     b.build(col)
 
 
 def water_level(d):
-    return 2028+.018*min(max(0,d),2150)
+    # The Urubamba falls away from the road as the road climbs.
+    return 2028 - 0.0028 * min(max(0, d), 2870)
 
 
-def bank(p,v):
-    bridge=smooth(34,60,p['d'])*(1-smooth(110,134,p['d']))
-    near=32+13*math.sin(p['d']/176)
-    depth=p['z']-.27+max(0,-v-4)*.75
-    bottom=water_level(p['d'])-2.5
-    gorge=smooth(4,near+4,v)
-    channel=gorge+(1-gorge)*bridge
-    return depth+(bottom-depth)*channel
+def bank(p, v):
+    d = p["d"]
+    span = smooth(27, 54, d) * (1 - smooth(114, 145, d))
+    across = v + (38.5 * span)
+    bed = water_level(d) - 2.3
+    shoulder = p["z"] - 0.076
+    if v < 0:
+        # A shelf cut into the uphill bank carries the trail steps.
+        steps = smooth(3871, 3884, d) * (1 - smooth(3908, 3927, d))
+        shops = 1 - smooth(464, 505, d)
+        setback = 5.3 + 8.4 * steps + 11 * shops
+        opening = max(smooth(8110, 8270, d) * (1 - smooth(8570, 8760, d)), smooth(10145, 10269, d))
+        height = 0.789 + 0.273 * math.cos(d / 20) + 0.158 * math.sin(d / 6)
+        # The cut opens onto grass banks at the summit. Drop away behind
+        # the crest rather than stretching a solid wall above the treeline.
+        hill = max(0, -v - setback)
+        earth = shoulder + min(hill, 52) * height * (1 - 0.967 * opening) - max(0, hill - 59) * 0.336
+        return earth + (bed - earth) * smooth(3, 19, across)
+    # Scour the channel near the foot of the climb. Higher up open up
+    # the canyon, then lower the far ridge to reveal Huayna Picchu.
+    near = 14 + 2 * math.cos(d / 89)
+    deep = bed + (p["z"] - bed - 101) * smooth(2300, 3200, d)
+    drop = deep + (shoulder - deep) * (1 - smooth(5.8, near + 24 * smooth(2300, 3200, d), across))
+    opening = smooth(7800, 8150, d)
+    wall = max(0, v - 83 + 11 * math.cos(d / 74)) * (0.89 + 0.18 * math.sin(d / 52) + 0.12 * math.cos(d / 19))
+    ridge = 68 + 14 * math.cos(d / 39) + 6 * math.cos(d / 11) + 2.8 * math.sin(d / 7)
+    return drop + min(ridge, wall) * (1 - 0.91 * opening) - max(0, v - 150) * 0.241
 
 
-def land(r,col,theme,bc):
-    b=bc.Builder('VilcanotaForest','terrain');b.colours=[]
-    def height(x,y):
-        _,i,_=r.tree.find((x,y,0));p=r.s[i]
-        across=-(x-p['x'])*math.sin(p['h'])+(y-p['y'])*math.cos(p['h'])
-        return bank(p,across)
-    previous=None
-    for i in range(0,len(r.s),2):
-        p=r.s[i];row=[]
-        # Far profiles stay parallel to the valley and cannot fold back through a hairpin.
-        for v,c in ((-680,0x48614E),(-160,0x38573D),(-38,0x4B6747),(-11,0x756F5B),(-3.4,0x998970),(3.4,0x8D8162),(12,0x4D673F),(35,0x425C3B),(160,0x536D4E),(700,0x597563)):
-            x,y,_=r.at(i,v)
-            blend=smooth(12,58,abs(v));x+=(p['x']-x)*blend;y+=(p['y']+v-y)*blend
-            row.append(((x,y,bank(p,v)),lin(c)))
+# For the first six metres the profile is perpendicular to the road. Keep
+# the rest parallel to the gorge. Long radial profiles would cross in bends.
+def ground(p, v):
+    reach = max(-6, min(6, v))
+    return p["x"] - reach * math.sin(p["h"]), p["y"] + v + reach * (math.cos(p["h"]) - 1), bank(p, v)
+
+
+def land(r, col, theme, bc):
+    b = bc.Builder("VilcanotaForest", "terrain")
+    b.colours = []
+
+    def height(x, y):
+        _, i, _ = r.tree.find((x, y, 0))
+        p = r.s[i]
+        across = -(x - p["x"]) * math.sin(p["h"]) + (y - p["y"]) * math.cos(p["h"])
+        return bank(p, across)
+
+    previous = None
+    for p in r.s:
+        row = []
+        for v, c in (
+            (-595, 0x35574D),
+            (-144, 0x2A543A),
+            (-50, 0x315E3A),
+            (-24, 0x3C6043),
+            (-12, 0x526844),
+            (-6, 0x80863D),
+            (-3.38, 0xA5835C),
+            (3.38, 0x927456),
+            (6, 0x6E7D43),
+            (12, 0x456738),
+            (22, 0x335537),
+            (45, 0x396544),
+            (73, 0x545542),
+            (93, 0x476449),
+            (145, 0x2E573F),
+            (380, 0x31604D),
+            (700, 0x3C6750),
+        ):
+            row.append((ground(p, v), lin(c)))
         if previous:
-            for a,c,e,f in zip(previous,previous[1:],row[1:],row):
-                b.quad(a[0],f[0],e[0],c[0]);b.colours.extend((a[1],f[1],e[1],c[1]))
-        previous=row
+            for a, c, e, f in zip(previous, previous[1:], row[1:], row):
+                b.quad(a[0], f[0], e[0], c[0])
+                b.colours.extend((a[1], f[1], e[1], c[1]))
+        previous = row
     b.build(col)
-    return None,height
+    return None, height
 
 
-def peak(art,x,y,z,width,depth,rise,seed):
-    rings=[]
-    for j,(fraction,radius) in enumerate(((0,1),(.26,.83),(.50,.55),(.69,.42),(.85,.25),(.97,.10),(1,.018))):
-        ring=[]
-        for n in range(32):
-            a=n*math.tau/32
-            ripple=1+.18*math.cos(3*a+seed)+.11*math.sin(7*a+seed)+.065*math.cos(11*a+.46*j)
-            ring.append((x+width*(math.cos(a)*radius*ripple+.23*fraction),y+depth*math.sin(a)*radius*ripple,z+rise*(fraction+.014*radius*math.sin(5*a+seed))))
+def river(k, water):
+    previous = None
+    for d in range(-76, 2880, 4):
+        x, y, _ = k.road.pos(d)
+        overpass = 47 * smooth(20, 45, d) * (1 - smooth(120, 144, d))
+        left = 7 + 2 * math.cos(d / 89) - overpass
+        row = []
+        for v, t in ((left, 0x855B36), (left + 11, 0x956544), (34, 0x785139), (62, 0x916348), (102, 0x815838)):
+            row.append(((x, y + v, water_level(d)), lin(t)))
+        if previous:
+            for a, b, c, e in zip(previous, previous[1:], row[1:], row):
+                water.face((a[0], e[0], c[0], b[0]), (a[1], e[1], c[1], b[1]))
+        previous = row
+
+
+def peak(art, x, y, z, width, depth, rise, seed):
+    rings = []
+    for j, (fraction, radius) in enumerate(
+        ((0, 1), (0.26, 0.83), (0.50, 0.55), (0.69, 0.42), (0.85, 0.25), (0.97, 0.10), (1, 0.018))
+    ):
+        ring = []
+        for n in range(21):
+            a = n * math.tau / 21
+            ripple = (
+                1
+                + 0.18 * math.cos(3 * a + seed)
+                + 0.11 * math.sin(7 * a + seed)
+                + 0.065 * math.cos(11 * a + 0.46 * j)
+            )
+            ring.append(
+                (
+                    x + width * (math.cos(a) * radius * ripple + (0.17 + 0.27 * math.sin(seed)) * fraction),
+                    y + depth * math.sin(a) * radius * ripple,
+                    z + rise * (fraction + 0.142 * radius * math.sin(5 * a + seed + j * 0.3)),
+                )
+            )
         rings.append(ring)
-    for j,(bottom,top) in enumerate(zip(rings,rings[1:])):
-        for n in range(32):
-            m=(n+1)%32
-            palette=(0x617D65,0x496850,0x63766B,0x526859,0x769080)
-            base=lin(palette[(n//3+j//3+seed)%5]);upper=lin(palette[(n//3+seed+1)%5])
-            art.face((bottom[n],bottom[m],top[m],top[n]),(base,base,upper,upper))
+    for j, (bottom, top) in enumerate(pairwise(rings)):
+        for n in range(21):
+            m = (n + 1) % 21
+            palette = (0x315D4A, 0x1A4A3A, 0x335C4C, 0x193F39, 0x295749)
+            base = lin(palette[(n // 3 + j // 3 + seed) % 5])
+            upper = lin(palette[(n // 3 + seed + 1) % 5])
+            art.face((bottom[n], bottom[m], top[m], top[n]), (base, base, upper, upper))
 
 
-def ruins(k,art,d,side):
-    at,h=site(k,d,side);grass=lin(0x8A9B5C);stone=lin(0xABAC96)
-    # Terraces face downhill toward the rider; buildings occupy the crown.
-    ground=Painted(k)
-    slope=lin(0x738475);lichen=lin(0x949B79)
-    def flank(u,v1,v2,z,direction):
-        a,b=at(u,v1,z),at(u,v2,z)
-        edge=u+direction*(8+.2*(v1+20))
-        c,e=at(edge,v2,z-6.5),at(edge,v1,z-6.2)
-        ground.face((a,b,c,e),(grass,grass,lichen,slope))
-        low1,low2=at(edge+direction*36,v1+13,-85),at(edge+direction*36,v2+13,-85)
-        ground.face((e,c,low2,low1),(slope,lichen,slope,slope))
-    terrace_height=1.02
-    for j in range(9):
-        v=-20+j*3.12;z=-7.6+j*terrace_height;wide=51-j*1.4
-        for sign in (-1,1):flank(4+sign*wide/2,v-1.56,v+1.56,z,sign)
-        if j==0:
-            ground.face((at(4-wide/2,v-1.56,z-1),at(4+wide/2,v-1.56,z-1),at(4+wide/2+5,v-3.2,-12),at(4-wide/2-5,v-3.2,-12)),(slope,slope,lichen,lichen))
-        art.box(at(4,v-1.51,z-terrace_height), (wide,.21,terrace_height),h,stone)
-        ground.box(at(4,v,z),(wide,3.12,.10),h,grass)
-        for n in range(5):
-            ground.box(at(-10+.17*j,v-1.55+n*.59,z-.83+n*.21),(1.33,.63,.23),h,stone)
-    ground.box(at(4,13,1.38),(48,13,.23),h,grass)
-    for sign in (-1,1):flank(4+sign*24,6.50,19.5,1.61,sign)
-    ground.face((at(-20,19.5,1.61),at(28,19.5,1.61),at(54,68,-82),at(-50,68,-82)),(grass,grass,slope,slope))
-    original=at
-    def at(u,v,w=0):return original(u,v+12,w+1.67)
-    for u,v,w,l in ((-19,1,6,9),(-8,0,5,7),(5,1,7,10),(18,2,6,8),(25,8,4,5)):
-        for side in (-1,1):
-            art.box(at(u,v+side*w/2,-.58),(l,.58,3.02),h,stone)
-            gable=[at(u+side*l/2,v-w/2,2.42),at(u+side*l/2,v+w/2,2.42),at(u+side*l/2,v,4.57)]
-            art.face(gable,(stone,stone,lin(0xBCC0A9)))
-        art.box(at(u-l/2,v,-.58),(.6,w,3),h,stone)
-        for side in (-1,1):art.box(at(u+l/2,v+side*w*.33,-.58),(.60,w*.34,3),h,stone)
+def summit(k):
+    # Follow the final curve as a short arc. The ends of the transparent
+    # silhouette meet the folded valley slopes below the sightline.
+    x, y, z = k.road.pos(10370)
+    tx, ty, _ = k.road.pos(10414, 25)
+    azimuth = math.atan2(ty - y, tx - x)
+    image = pictured(k, "HuaynaPicchu")
+
+    def column(index):
+        u = index / 28
+        angle = azimuth + (0.54 - u) * 1.183
+        span = 534 + 55 * abs(0.5 - u)
+        edge = 1 - smooth(0, 0.157, min(u, 1 - u))
+        xx = x + span * math.cos(angle)
+        yy = y + span * math.sin(angle)
+        return ((xx, yy, z - 164 - 118 * edge), (xx, yy, z + 211 - 119 * edge), u)
+
+    a, b, u = column(0)
+    for n in range(1, 29):
+        c, d, v = column(n)
+        picture(image, (a, c, d, b), ((u, 0), (v, 0), (v, 1), (u, 1)))
+        a, b, u = c, d, v
+
+
+def forest(k, plants):
+    rng = k.rng
+
+    def plant(p, side, variety, high):
+        x, y, z = ground(p, side)
+        width = high * (0.86 if variety < 2 else 1.14)
+        # Protect the riding corridor even at the ends of the crossed leaves.
+        if k.road.tree.find((x, y, 0))[2] < 4.28 + 0.5 * width:
+            return
+        z -= max(0.23, high * 0.11)
+        u = (variety % 2) * 0.5
+        v = (1 - variety // 2) * 0.5
+        yaw = rng.random() * math.pi
+        for turn in (yaw, yaw + math.pi / 2):
+            dx = width * 0.5 * math.cos(turn)
+            dy = width * 0.5 * math.sin(turn)
+            picture(
+                plants,
+                ((x - dx, y - dy, z), (x + dx, y + dy, z), (x + dx, y + dy, z + high), (x - dx, y - dy, z + high)),
+                ((u + 0.004, v + 0.004), (u + 0.496, v + 0.004), (u + 0.496, v + 0.496), (u + 0.004, v + 0.496)),
+            )
+
+    for p in k.s:
+        d = p["d"]
+        if 8220 < d < 8580 or d > 10160:
+            plant(p, -rng.uniform(5.5, 8), 3 if d % 12 else 2, rng.uniform(0.84, 1.59))
+            if d % 8 == 0:
+                plant(p, -rng.uniform(11, 16), 1, rng.uniform(2.33, 4.6))
+                plant(p, -rng.uniform(22, 44), 0, rng.uniform(5.6, 9.88))
+            if d % 16 == 0 and (d < 10330 or d > 10480):
+                plant(p, 6.714, 3, 1.64)
+            continue
+        if 25 < d < 150:
+            if d % 8 == 0:
+                plant(p, -rng.uniform(8.25, 15.91), 0, rng.uniform(22, 27))
+            plant(p, -rng.uniform(39, 49), 0, rng.uniform(15, 24))
+            plant(p, rng.uniform(84, 106), 0, rng.uniform(16, 23))
+            continue
+        for sign in (-1, 1):
+            if sign == 1 and (1630 < d < 1860 or 3838 < d < 3975):
+                if 3875 < d < 3940 and d % 8 == 0:
+                    plant(p, sign * 9.58, 0, rng.uniform(7.43, 10.4))
+                continue
+            if sign < 0 and d < 462:
+                continue
+            if not (3850 < d < 3937 or 6170 < d < 6258):
+                plant(p, sign * rng.uniform(5.45, 6.5), rng.choice((2, 3, 3)), rng.uniform(0.92, 2.24))
+            if 3880 < d < 3915 and sign < 0:
+                continue
+            if d % 16 != 0:
+                plant(p, sign * rng.uniform(6, 11.5), rng.choice((1, 1, 3, 2)), rng.uniform(2.42, 5.41))
+            if d < 2750 and sign == 1:
+                continue
+            plant(p, sign * rng.uniform(10, 29), rng.choice((0, 0, 0, 1)), rng.uniform(8, 19))
+            if 5830 < d < 6550 or d % 8 == 0:
+                plant(p, sign * rng.uniform(23, 39), 0, rng.uniform(13, 26))
+                plant(p, sign * rng.uniform(37, 54), 0, rng.uniform(17, 31))
+            if 6030 < d < 6400:
+                plant(p, sign * rng.uniform(8.6, 13.84), 0, rng.uniform(7, 14))
+                plant(p, sign * rng.uniform(7.41, 9.14), 1, rng.uniform(3.4, 6.6))
+        if d < 2970:
+            plant(p, rng.uniform(89, 112), 0, rng.uniform(12, 20))
 
 
 def scenery(k):
-    art=Painted(k);far=Painted(k,'peaks');water=Painted(k,'sea')
-    for d in range(-70,10890,610):
-        x,y,z=k.road.pos(d)
-        for side in (-1,1):
-            peak(far,x,y+side*(1220+95*math.cos(d/287)),z-380,790,490,610+160*math.cos(d/514+side),d%17)
-    x,y,z=k.road.pos(10500)
-    # Fix the mountain behind the citadel, perpendicular to its real rider sightline.
-    sx,sy,sz=k.road.pos(10370);tx,ty,_=k.road.pos(10428,30)
-    norm=math.hypot(tx-sx,ty-sy);fx,fy=(tx-sx)/norm,(ty-sy)/norm
-    cx,cy=sx+fx*550,sy+fy*550
-    summit=pictured(k,'HuaynaPicchu')
-    outline=[]
-    for w,up in ((-290,-95),(290,-95),(290,225),(-290,225)):
-        outline.append((cx+fy*w,cy-fx*w,sz+up))
-    picture(summit,outline,((0,0),(1,0),(1,1),(0,1)))
-    last=None
-    for d in range(-75,11070,12):
-        x,y,_=k.road.pos(d);margin=34+13*math.sin(d/176)-96*smooth(34,60,d)*(1-smooth(110,134,d));row=[]
-        for offset,t in ((0,0x98816A),(3,0xA48B70),(12,0x8F745E),(30,0x947A63),(45,0xA58C70)):
-            row.append(((x,y+margin+offset,water_level(d)),lin(t)))
-        if last:
-            for a,b,c,e in zip(last,last[1:],row[1:],row):water.face((a[0],e[0],c[0],b[0]),(a[1],e[1],c[1],b[1]))
-        last=row
-        if d%36==9 and d<2800:
-            xx,yy,zz=row[2][0];art.tube((xx,yy,zz-.45),2.6,1.35,1.3,lin(0x696858),lin(0x96927C),7,lin(0x938F79))
-    for d in range(-35,455,13):
-        at,h=site(k,d,-9);w=k.rng.uniform(6.8,10.2);hi=k.rng.uniform(4.5,9.8)
-        art.box(at(0,0,0),(w,6.3,hi),h,lin(k.rng.choice((0xBD977B,0xD0AB92,0xB9B6A0,0xA68E7E))))
-        art.roof(at(0,0,hi),w+.5,6.8,1.4,h,lin(0x996E59))
-        for j in (-2,0,2):art.box(at(j,3.18,hi-2),(.90,.07,1.23),h,lin(0x4B5651))
-    for side in (-3.55,3.55):
-        for d in range(42,122,6):
-            at,h=site(k,d,side);steel=lin(0x66766F)
-            beam(art,at(0,0,0),at(0,0,4.8),.17,.18,steel)
-            beam(art,at(0,0,4.7),k.road.pos(d+6,side,4.7),.22,.21,steel)
-            beam(art,at(0,0,.26),k.road.pos(d+6,side,4.70),.17,.17,steel)
-    stone=Painted(k);stone.b=type(k.B['terrain'])('IncaAshlar','terrain');stone.b.colours=[];k.B['IncaAshlar']=stone.b
-    for d in (8440,8550,10428,10530):ruins(k,stone,d,28)
-    plants=pictured(k,'YungasPlants')
-    for d in range(118,10935,5):
-        for j in range(3):
-            if (8150<d<8730 or d>10170) and (d+j)%2:
-                if j or d%5:continue
-            side=(-1,1)[(d+j)%2]
-            off=side*k.rng.uniform(4.1+j*2,8+j*5)
-            x,y,_=k.road.pos(d+k.rng.uniform(-2,2),off);z=k.height_at(x,y)-.12
-            variety=k.rng.choice((0,0,1,1,2,3)) if j else k.rng.choice((1,2,3,3))
-            high=k.rng.uniform(6,13) if variety==0 else k.rng.uniform(3.6,6.9) if variety==1 else k.rng.uniform(.7,1.65)
-            width=high*(.78 if variety<2 else 1.12)
-            u=(variety%2)*.5;v=(1-variety//2)*.5;yaw=k.rng.random()*math.pi
-            for turn in (yaw,yaw+math.pi/2):
-                dx=width*.5*math.cos(turn);dy=width*.5*math.sin(turn)
-                picture(plants,((x-dx,y-dy,z),(x+dx,y+dy,z),(x+dx,y+dy,z+high),(x-dx,y-dy,z+high)),((u+.002,v+.002),(u+.498,v+.002),(u+.498,v+.498),(u+.002,v+.498)))
-    return {'efforts':0}
+    art = Painted(k)
+    far = Painted(k, "peaks")
+    stone = Painted(k)
+    stone.b = type(k.B["terrain"])("IncaAshlar", "terrain")
+    stone.b.colours = []
+    k.B["IncaAshlar"] = stone.b
+    for d in range(-70, 10890, 610):
+        x, y, z = k.road.pos(d)
+        for side in (-1, 1):
+            peak(
+                far,
+                x,
+                y + side * (1220 + 95 * math.cos(d / 287)),
+                z - 380,
+                790,
+                490,
+                636 + 156 * math.cos(d / 514 + side),
+                d % 17,
+            )
+    # Forested granite shoulders on alternate spurs recede into low clouds.
+    for d in range(-84, 11500, 264):
+        x, y, z = k.road.pos(d)
+        for s in (-1, 1):
+            rise = 331 + 62 * math.cos(d / 108 + s) + 39 * math.sin(d / 49)
+            if d > 7800:
+                rise *= 0.739
+            if d > 10100 and s == 1:
+                continue
+            peak(
+                far,
+                x,
+                y + s * (426 + 56 * math.sin(d / 189)),
+                z - 185,
+                159 + 38 * math.cos(d / 96),
+                151,
+                rise,
+                d % 13,
+            )
+    for i in range(-3, 4):
+        # A lower spur on the approach side closes the mountain's western slope.
+        x, y, z = k.road.pos(10370)
+        peak(
+            far,
+            x + 65 + 74 * i,
+            y + 390 + 12 * math.sin(i * 2),
+            z - 182,
+            217,
+            124,
+            289 + 32 * math.sin(i * 1.78),
+            46 + i,
+        )
+    river(k, Painted(k, "sea"))
+    summit(k)
+    plants = pictured(k, "YungasPlants")
+    crossing(k, art, stone, water_level, plants, far)
+    ascent(k, art, stone)
+    overlooks(k, art, stone)
+    forest(k, plants)
+    understory(k, art, plants)
+    return {"efforts": 0}
 
 
-THEME={'lay':route,'land_builder':land,'road_builder':surface,'terrain':{'sea':False},
-       'land':{'mid':0x536C4E},'road_half_width':3.15,'sky':[0xD5DEDC,0xB8CBCB,0x98B6BC,0x88A6B0,0x769AA6],
-       'haze':0xC1CCCC,'light':[0xE6E8D9,1.6],'fill':[0xD5E1E1,0x8A947B],'sun_radius':17,'sun_altitude':.89,'sun_azimuth':.47}
+THEME = {
+    "lay": route,
+    "land_builder": land,
+    "road_builder": surface,
+    "terrain": {"sea": False},
+    "land": {"mid": 0x416041},
+    "road_half_width": 3.15,
+    "sky": [0xF9F1D4, 0xB5DAD8, 0x87C3CF, 0x478FBC, 0x186795],
+    "haze": 0xADCFCF,
+    "light": [0xFFF1CA, 2.06],
+    "fill": [0xCFEEFF, 0x9DB76E],
+    "sun_radius": 17,
+    "sun_altitude": 0.89,
+    "sun_azimuth": 0.47,
+}

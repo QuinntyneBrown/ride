@@ -14,3 +14,13 @@ The Tremola. A rhythmic, rattling cobbled climb, hairpin after hairpin stacked u
 10. **Cyclists, postbus and classic cars** — riders grinding up, a yellow PostAuto and vintage cars on the cobbles.
 
 Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh); credits in [SOURCES.md](SOURCES.md).
+
+## Compare the chase views
+
+Compare the [photo study](SOURCES.md#rebuilding-the-south-ramp-from-photographs) with these six Race views.
+
+| First cobbles | Switchbacks | Ticino |
+| --- | --- | --- |
+| ![Rose centre course](scenery/after-140.jpg) | ![Terraces](scenery/after-2340.jpg) | ![Stone arch](scenery/after-4610.jpg) |
+| Leventina | PostAuto | Lago della Piazza |
+| ![Airolo](scenery/after-6550.jpg) | ![Historic coach](scenery/after-8460.jpg) | ![Hospice and hotel](scenery/after-10690.jpg) |

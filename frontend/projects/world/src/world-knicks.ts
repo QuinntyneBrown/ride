@@ -6,6 +6,7 @@
 // It follows Old Town's pattern (world-oldtown.ts): `build`, `lay` and `place`, seeded detail,
 // canvas textures and a loop that recycles the street, with the shared crowd, figures, barriers,
 // banners and road paint of world-kit.ts.
+import { ParadeGuests, ParadeWheels, onAxles, PARADE_SPEED } from './broadway-fleet';
 import {
   BatchedMesh,
   BoxGeometry,
@@ -34,10 +35,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   barrierBannerTexture,
   type BannerPanel,
-  bob,
   canvasTexture,
   Crowd,
-  Figures,
   hazedMaterial,
   loopFade,
   loopMetres,
@@ -72,14 +71,15 @@ const STOREY = 3.6;
 /** Parade floats roll up the outer lanes at walking pace, FLOATS to a loop, CREW aboard each. */
 const FLOATS = 6;
 const FLOAT_X = 5.8;
-const FLOAT_SPEED = 2.2;
+const AXLES = [-7.52, -4.78, 3.42, 4.65] as const;
 const DECK = 1.6;
 const CREW = 5;
 /** Ticker tape and streamers fill the canyon for TAPE_SPAN metres ahead, falling from TAPE_TOP. */
-const TAPE = 640;
-const STREAMERS = 120;
-const TAPE_SPAN = 125;
-const TAPE_TOP = 44;
+// Keep the 900-piece budget in the near canyon where individual scraps read.
+const TAPE = 808;
+const STREAMERS = 92;
+const TAPE_SPAN = 86;
+const TAPE_TOP = 24;
 const SPIN_PRESETS = 16;
 /** The Woolworth Building closes the canyon ahead, hazed by hand. */
 const WOOLWORTH_AHEAD = 600;
@@ -276,6 +276,8 @@ function collectShadowMeshes(root: Group): Mesh[] {
 export class KnicksStreet implements SceneStreet {
   readonly group = new Group();
   private readonly ribbons: Ribbons;
+  private readonly rails: Ribbons;
+  private readonly railProfile: { metres: number; height: number }[] = [];
   private readonly crowd: Crowd;
   private readonly canyonBlocks: { center: number; slots: BlockBatchSlot[] }[] = [];
   private readonly blockTextures: DataTexture[] = [];
@@ -289,8 +291,7 @@ export class KnicksStreet implements SceneStreet {
     vis: number;
   }[] = [];
   private readonly floats: { group: Group; shadowMeshes: Mesh[]; lastCast?: boolean }[] = [];
-  /** The players riding the floats, built on the kit's figures. */
-  private crew: Figures | null = null;
+  private crew: ParadeGuests | null = null;
   private readonly woolworth = new Group();
   private readonly skyline = new Group();
   private tape: InstancedMesh | null = null;
@@ -306,6 +307,7 @@ export class KnicksStreet implements SceneStreet {
   private time = 0;
   private readonly unit = new BoxGeometry(1, 1, 1);
   private readonly solidMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  private readonly wheels = new ParadeWheels(FLOATS * AXLES.length * 2, this.solidMat);
   private readonly hazedSolidMat = new MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.85,
@@ -326,11 +328,13 @@ export class KnicksStreet implements SceneStreet {
     private readonly disposables: { dispose(): void }[],
   ) {
     this.ribbons = new Ribbons(this.group, disposables);
+    this.rails = new Ribbons(this.group, disposables);
     this.crowd = new Crowd(this.group, disposables, {
       loop: LOOP,
       near: CROWD_NEAR,
       far: CROWD_FAR,
-      spacing: 0.55,
+      spacing: 0.77,
+      armsUp: 0.39,
       wardrobe: { tops: TOPS, bottoms: BOTTOMS, skins: SKINS },
       flags: this.flagMaterials,
       flagShare: 0.26,
@@ -367,6 +371,8 @@ export class KnicksStreet implements SceneStreet {
     this.addBunting();
     this.addRoadPaint();
     this.addFloats();
+    this.group.add(this.wheels.mesh);
+    this.disposables.push(this.wheels.mesh.geometry);
     this.addTickerTape();
     this.addSkyline();
     this.addWoolworth();
@@ -375,11 +381,29 @@ export class KnicksStreet implements SceneStreet {
   /** The first float and a visible piece of paper in the submitted instance buffer. */
   paradePose(
     metres: number,
-    into: { paradeFloatStation: number | null; tickerHeight: number | null },
+    into: {
+      paradeFloatStation: number | null;
+      floatWheelAngle: number | null;
+      tickerHeight: number | null;
+    },
   ) {
-    const float = this.floats[0]?.group;
-    into.paradeFloatStation = float?.visible ? metres - float.position.z : null;
+    // Skip trailers behind the camera. Follow the closest complete float
+    // ahead and read a wheel on that same axle group.
+    into.paradeFloatStation = null;
+    into.floatWheelAngle = null;
     into.tickerHeight = null;
+    let firstWheel = 0;
+    let closest = Infinity;
+    for (const { group } of this.floats) {
+      if (!group.visible) continue;
+      const ahead = -group.position.z;
+      if (ahead > 6 && ahead < closest) {
+        closest = ahead;
+        into.paradeFloatStation = metres + ahead;
+        into.floatWheelAngle = this.wheels.angleAt(firstWheel);
+      }
+      firstWheel += AXLES.length * 2;
+    }
     if (!this.tape) return;
     const values = this.tape.instanceMatrix.array;
     for (let i = 0; i < this.tape.count; i++) {
@@ -403,6 +427,30 @@ export class KnicksStreet implements SceneStreet {
   /** Lays the outer lanes, kerbs, pavements and barricades over the road's points. */
   lay(points: readonly StreetPoint[], s: number): void {
     this.ribbons.lay(points, s);
+
+    // Anchor each section to the road rather than the rider. End the two
+    // strips vertically at the gates, leaving the stone walkways accessible.
+    const spacing = points[1]!.metres - points[0]!.metres;
+    const phase = Math.floor(s / spacing) * spacing - s;
+    for (let i = 0; i < points.length; i++) {
+      const first = points[i]!;
+      const before = points[Math.max(i - 1, 0)]!;
+      const next = points[Math.min(i + 1, points.length - 1)]!;
+      const left = (this.railProfile[2 * i] ??= { metres: 0, height: 0 });
+      const right = (this.railProfile[2 * i + 1] ??= { metres: 0, height: 0 });
+      left.metres = first.metres + phase;
+      right.metres = left.metres + spacing - 0.01;
+      const mid = s + left.metres + spacing * 0.5;
+      const gap =
+        Math.abs(mid - 94) < 12 ||
+        Math.abs(mid - 2687) < 17 ||
+        Math.abs(mid - 5300) < 16 ||
+        Math.abs(mid - 6710) < 14;
+      const floor = first.height - (gap ? 1.47 : 0);
+      left.height = floor + ((first.height - before.height) * phase) / spacing;
+      right.height = floor + (next.height - first.height) * (1 + phase / spacing);
+    }
+    this.rails.lay(this.railProfile, s);
   }
 
   /** Moves the street with the rider: `heightAt` gives the road's height `metres` ahead. */
@@ -456,11 +504,22 @@ export class KnicksStreet implements SceneStreet {
     }
     for (const tex of this.blockTextures) tex.needsUpdate = true;
     this.placeRoadPaint(heightAt, along);
-    this.crowd.place(this.time, heightAt, along, KERB);
-    this.placeLampsAndBunting(heightAt, along);
+    // Leave the same space for the forecourt in the crowd and in the street furniture.
+    const publicPavement = (offset: number, every: number) => {
+      const ahead = along(offset, every);
+      const at = s + ahead;
+      return Math.abs(at - 96) < 20 ||
+        Math.abs(at - 2687) < 26 ||
+        Math.abs(at - 5300) < 27 ||
+        Math.abs(at - 6710) < 26
+        ? LOOP
+        : ahead;
+    };
+    this.crowd.place(this.time, heightAt, publicPavement, KERB);
+    this.placeLampsAndBunting(heightAt, publicPavement);
     const far = heightAt(1e6);
     this.woolworth.position.set(
-      0,
+      -5.5,
       (crownAhead === undefined ? far : heightAt(crownAhead)) - 4,
       -(crownAhead ?? WOOLWORTH_AHEAD),
     );
@@ -586,14 +645,17 @@ export class KnicksStreet implements SceneStreet {
     heightAt: (metres: number) => number,
   ): void {
     const crew = this.crew;
-    let crewSlot = 0;
+    crew?.clear();
+    this.wheels.start(this.time);
     for (let i = 0; i < this.floats.length; i++) {
       const entry = this.floats[i]!;
       const float = entry.group;
-      const metres = along(40 + i * (LOOP / FLOATS) + this.time * FLOAT_SPEED, LOOP);
-      const y = heightAt(Math.max(metres, 0));
+      // Stagger the lanes so the rear of one trailer clears the next approach.
+      const interval = i % 2 ? 176 : 160;
+      const start = Math.floor(i / 2) * interval + BEHIND - 38;
+      const metres = along(start + this.time * PARADE_SPEED, (interval * FLOATS) / 2);
       const x = i % 2 ? FLOAT_X : -FLOAT_X;
-      float.position.set(x, y, -metres);
+      onAxles(float, heightAt, metres, x, AXLES[0], AXLES[3]);
       const visible = metres > PROP_BEHIND_CULL && metres <= PROP_HORIZON_CULL;
       float.visible = visible;
       if (!visible) continue;
@@ -605,30 +667,18 @@ export class KnicksStreet implements SceneStreet {
         }
       }
       // A float dwindles away at the far end of the loop and grows back there (#900).
-      const shown = loopFade(metres, LOOP, BEHIND);
+      const shown = wrapFade(metres, -Infinity, PROP_HORIZON_CULL, 28);
       float.scale.setScalar(shown);
+      this.wheels.fit(float, AXLES, 1.12);
       if (!crew) continue;
-      const scale = 1.05 * shown;
       for (let k = 0; k < FLOAT_CREW_SPOTS.length; k++) {
         const [dx, dz] = FLOAT_CREW_SPOTS[k]!;
-        const sgn = dx === 0 ? (x > 0 ? -1 : 1) : dx > 0 ? -1 : 1;
-        const jump = bob(this.time * 4 + i * 1.3 + k) * 0.22;
-        crew.setYawScaled(
-          crewSlot++,
-          x + dx * shown,
-          y + DECK * shown,
-          -metres + dz * shown,
-          0,
-          sgn * scale,
-          scale,
-          jump * shown,
-        );
+        const yaw = dx === 0 ? Math.PI : dx > 0 ? -Math.PI / 2 : Math.PI / 2;
+        const wave = 0.47 * Math.sin(3.4 * this.time + 1.3 * i + k) - 0.19;
+        crew.put(i * CREW + k, float, dx, DECK, dz, yaw, wave);
       }
     }
-    if (crew) {
-      crew.setCount(crewSlot);
-      crew.commit();
-    }
+    crew?.submit();
   }
 
   /** Each piece of tape falls, flutters and tumbles; the cloud travels with the street. */
@@ -661,7 +711,15 @@ export class KnicksStreet implements SceneStreet {
       const ground = heightAt(metres > 0 ? metres : 0);
       const drop = (p.phase * TAPE_TOP + t * p.fall) % TAPE_TOP;
       const sc = wrapFade(drop, 0, TAPE_TOP, 1.5) * loopFade(metres, TAPE_SPAN, 12);
-      const px = p.x + (s09 * p.cosP20 + c09 * p.sinP20) * 0.6;
+      // Start at the office windows and drift into the avenue as the strip drops.
+      const fallFraction = drop / TAPE_TOP;
+      const edge = p.x > 0 ? 1 : -1;
+      const opened = Math.min(1, fallFraction * 1.25);
+      const px =
+        edge * (FRONTAGE - 0.65) * (1 - opened) +
+        p.x * opened +
+        (s09 * p.cosP20 + c09 * p.sinP20) * 0.63;
+
       const py = ground + TAPE_TOP - drop;
       const pz = -metres;
       const r6 = p.spinPreset * 6;
@@ -703,7 +761,6 @@ export class KnicksStreet implements SceneStreet {
     const r = roadHalf;
     const asphalt = this.material({ map: this.repeat(asphaltTexture(), 4, 4), roughness: 0.9 });
     const concrete = this.material({ map: this.repeat(concreteTexture(), 3, 3), roughness: 0.9 });
-    const granite = this.material({ color: 0x8e8c88, roughness: 0.8 });
     this.ribbons.add(points, asphalt, [
       [-r, 0.004],
       [-LANE, 0.004],
@@ -712,16 +769,19 @@ export class KnicksStreet implements SceneStreet {
       [LANE, 0.004],
       [r, 0.004],
     ]);
-    this.ribbons.add(points, granite, [
+    // Both kerbs share the fleet’s solid material. Tint the merged strip once,
+    // after both profiles have allocated their vertices.
+    this.ribbons.add(points, this.solidMat, [
       [-LANE, 0.004],
       [-LANE - 0.05, KERB],
       [-LANE - 0.35, KERB],
     ]);
-    this.ribbons.add(points, granite, [
+    const kerbs = this.ribbons.add(points, this.solidMat, [
       [LANE + 0.35, KERB],
       [LANE + 0.05, KERB],
       [LANE, 0.004],
     ]);
+    tintGeometry(kerbs.geometry, 0x8e8c88);
     this.ribbons.add(points, concrete, [
       [-LANE - 0.35, KERB],
       [-FRONTAGE - 3, KERB],
@@ -753,6 +813,20 @@ export class KnicksStreet implements SceneStreet {
       polygonOffset: true,
       polygonOffsetFactor: -3,
     });
+    const pieces = this.material({
+      map: this.repeat(litterTexture(), 1.62, 2.4),
+      alphaTest: 0.5,
+      roughness: 0.9,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    });
+    for (const side of [-1, 1]) {
+      const edge = side * (LANE - 0.58);
+      this.ribbons.add(points, pieces, [
+        [edge + 0.57, 0.016],
+        [edge - 0.57, 0.016],
+      ]);
+    }
     this.ribbons.add(points, litter, [
       [LANE, 0.012],
       [-LANE, 0.012],
@@ -764,11 +838,11 @@ export class KnicksStreet implements SceneStreet {
       texture.repeat.set(-1, -side / 24);
       const banner = this.material({ map: texture, alphaTest: 0.5, roughness: 0.5 });
       const x = side * BARRIER;
-      this.ribbons.add(points, banner, [
+      this.rails.add(points * 2, banner, [
         [x, KERB + 0.08],
         [x, KERB + 1.05],
       ]);
-      this.ribbons.add(points, rail, [
+      this.rails.add(points * 2, rail, [
         [x, KERB + 1.05],
         [x + 0.05, KERB + 1.12],
         [x - 0.05, KERB + 1.12],
@@ -1208,7 +1282,12 @@ export class KnicksStreet implements SceneStreet {
       tempMats.push(m);
       return m;
     };
-    const cab = tempSolid(BLUE);
+    const cab = tempSolid(0xf3eee2);
+    const enamel = tempSolid(BLUE);
+    const alloy = tempSolid(0xaea99e);
+    const safety = tempSolid(ORANGE);
+    const brake = tempSolid(0xd34b2c);
+    const light = tempSolid(0xffefb9);
     const glass = tempSolid(0x1c2630);
     const deck = tempSolid(0xf2efe6);
     const chassis = tempSolid(0x15171b);
@@ -1216,7 +1295,7 @@ export class KnicksStreet implements SceneStreet {
     const balloons = [ORANGE, BLUE, '#ffffff'].map((c) => tempSolid(c));
     const ball = this.material({ map: this.track(ballTexture()), roughness: 0.75 });
     const skirtGeos = [0, 1].map((k) => {
-      const g = bannerAtlasPlane(11.6, 1.3, STREET_BANNERS.length + k);
+      const g = bannerAtlasPlane(11.6, 0.68, STREET_BANNERS.length + k);
       this.disposables.push(g);
       return g;
     });
@@ -1248,21 +1327,50 @@ export class KnicksStreet implements SceneStreet {
         float.add(mesh);
         return mesh;
       };
-      box(cab, 2.5, 2.4, 2.6, 0, 0.5, -7.4);
-      box(glass, 2.3, 0.9, 0.05, 0, 1.9, -8.72);
-      box(chassis, 2.6, 0.6, 14.4, 0, 0.1, -1.2);
-      box(deck, 2.8, 0.25, 11.6, 0, DECK - 0.25, 0);
+      // White parade tractor, cab steps and wraparound glazing.
+      box(chassis, 1.76, 0.28, 14.43, 0, 0.63, -1.64);
+      for (const z of AXLES) box(chassis, 2.2, 0.21, 0.23, 0, 0.41, z);
+      box(cab, 2.44, 1.06, 2.65, 0, 1.02, -7.65);
+      box(glass, 2.41, 0.85, 2.58, 0, 2.08, -7.65);
+      box(cab, 2.52, 0.18, 2.8, 0, 2.93, -7.65);
+      box(cab, 0.09, 0.83, 0.08, 0, 2.08, -8.95);
+      box(glass, 1.65, 0.68, 0.08, 0, 1.12, -8.99);
+      for (let k = 0; k < 6; k++) box(alloy, 1.57, 0.045, 0.08, 0, 1.18 + 0.1 * k, -9.04);
+      box(alloy, 2.45, 0.25, 0.18, 0, 0.77, -8.98);
+      box(enamel, 2.4, 0.13, 0.12, 0, 1.82, -8.98);
+      box(deck, 2.8, 0.28, 11.6, 0, DECK - 0.28, 0);
+      box(enamel, 2.7, 0.25, 11.1, 0, DECK - 0.53, 0);
+      box(chassis, 2.6, 0.36, 0.13, 0, 0.94, 5.78);
+      box(alloy, 2.67, 0.11, 0.12, 0, 0.37, 5.76);
       for (const side of [-1, 1]) {
+        box(cab, 0.1, 0.9, 0.15, side * 1.17, 2.06, -8.85);
+        box(cab, 0.1, 0.9, 0.7, side * 1.17, 2.06, -6.64);
+        box(enamel, 0.05, 0.135, 2.62, side * 1.225, 1.82, -7.65);
+        box(alloy, 0.23, 0.08, 1.03, side * 1.11, 0.68, -6.47);
+        box(glass, 0.15, 0.4, 0.2, side * 1.39, 2.24, -8.75);
+        box(alloy, 0.29, 0.055, 0.06, side * 1.29, 2.36, -8.75);
+        box(light, 0.26, 0.17, 0.08, side * 1.02, 1.21, -9);
+        box(safety, 0.095, 0.15, 0.095, side * 1.18, 1.24, -9);
+        box(brake, 0.34, 0.19, 0.08, side * 1.04, 1, 5.875);
+        box(chassis, 0.11, 0.7, 0.09, side * 1.09, 0.44, 5.73);
+        for (let k = 0; k < 7; k++)
+          box(alloy, 0.052, 1.04, 0.052, side * 1.32, DECK, k * 1.88 - 5.64);
+        for (const rail of [0.49, 0.99]) {
+          box(alloy, 0.065, 0.055, 11.36, side * 1.32, DECK + rail, 0);
+          box(alloy, 2.66, 0.055, 0.065, 0, DECK + rail, side * 5.64);
+        }
         const s = new Mesh(skirtGeos[i % skirtGeos.length]!, this.clothAtlasMat!);
-        s.position.set(side * 1.42, DECK - 0.8, 0);
+        s.position.set(side * 1.42, DECK - 0.25, 0);
         s.rotation.y = side * (Math.PI / 2);
         float.add(s);
       }
-      const kind = i % 3;
+      const kind = i === 5 ? 0 : i % 3;
       if (kind === 0) {
         const b = new Mesh(sphere, ball);
-        b.scale.setScalar(2.1);
-        b.position.set(0, DECK + 2.1, 0.6);
+        b.scale.setScalar(1.79);
+        b.position.set(0, DECK + 2.36, 0.6);
+        box(enamel, 1.87, 0.57, 1.87, 0, DECK, 0.6);
+        box(safety, 2, 0.1, 2, 0, DECK + 0.46, 0.6);
         b.rotation.set(0.4, 0.8, 0.2);
         b.castShadow = true;
         float.add(b);
@@ -1280,17 +1388,23 @@ export class KnicksStreet implements SceneStreet {
         trophy.traverse((o) => (o.castShadow = true));
         float.add(trophy);
       } else {
-        const s = new Mesh(sign, this.clothAtlasMat!);
-        s.position.set(0, DECK + 2.2, 0.4);
-        s.rotation.y = Math.PI / 2;
-        float.add(s);
+        for (const side of [-1, 1]) {
+          const s = new Mesh(sign, this.clothAtlasMat!);
+          s.position.set(side * 0.09, DECK + 2.2, 0.4);
+          s.rotation.y = (side * Math.PI) / 2;
+          float.add(s);
+        }
         box(chassis, 0.15, 1.1, 0.15, 0, DECK, -3.6);
         box(chassis, 0.15, 1.1, 0.15, 0, DECK, 4.4);
       }
       for (let k = 0; k < 7; k++) {
         const b = new Mesh(sphere, balloons[k % balloons.length]!);
         b.scale.set(0.38, 0.46, 0.38);
-        b.position.set((random() - 0.5) * 2.2, DECK + 4.4 + random() * 1.6, (random() - 0.5) * 9);
+        const x = (k % 2 ? 1 : -1) * 1.17;
+        const z = (k < 4 ? 1 : -1) * (2.63 + Math.floor((k % 4) / 2) * 1.25);
+        const y = DECK + 3.48 + random() * 1.94;
+        b.position.set(x, y, z);
+        box(deck, 0.016, y - DECK, 0.016, x, DECK, z);
         float.add(b);
       }
       mergeStaticGroup(float, this.disposables, undefined, this.solidMat);
@@ -1298,15 +1412,7 @@ export class KnicksStreet implements SceneStreet {
       this.floats.push({ group: float, shadowMeshes: collectShadowMeshes(float) });
     }
     for (const m of tempMats) m.dispose();
-    this.crew = new Figures(
-      this.group,
-      this.disposables,
-      FLOATS * CREW,
-      { tops: [BLUE, ORANGE, '#ffffff'], bottoms: [BLUE, '#ffffff', ORANGE], skins: SKINS },
-      131,
-      false,
-      this.solidMat,
-    );
+    this.crew = new ParadeGuests(this.group, FLOATS * CREW, this.solidMat, this.disposables);
   }
 
   /** Ticker tape and streamers falling through the canyon, white with the parade's colours. */
@@ -1411,7 +1517,26 @@ export class KnicksStreet implements SceneStreet {
       emissiveIntensity: 0.35,
     });
     const w = this.woolworth;
-    const stage = (width: number, height: number, depth: number, y: number) => {
+    const ledge = (
+      x: number,
+      y: number,
+      z: number,
+      width: number,
+      height: number,
+      depth: number,
+    ) => {
+      const trim = new Mesh(this.unit, plain);
+      trim.scale.set(width, height, depth);
+      trim.position.set(x, y, z);
+      w.add(trim);
+    };
+    const stage = (
+      width: number,
+      height: number,
+      depth: number,
+      y: number,
+      bays: readonly number[],
+    ) => {
       const geometry = new BoxGeometry(width, height, depth);
       for (const face of [0, 1]) scaleFaceUv(geometry, face, depth / 8, height / 8);
       for (const face of [4, 5]) scaleFaceUv(geometry, face, width / 8, height / 8);
@@ -1419,6 +1544,35 @@ export class KnicksStreet implements SceneStreet {
       const mesh = new Mesh(geometry, [cream, cream, plain, plain, cream, cream]);
       mesh.position.set(0, y + height / 2, 0);
       w.add(mesh);
+      // The front groups 2–3–2 bays between wider pairs of piers,
+      // stepping to 1–3–1 below the crown. Project the piers beyond the glazing.
+      const count = bays.reduce((a, b) => a + b);
+      let start = 0;
+      for (const size of bays) {
+        for (let i = 0; i < size; i++) {
+          const column = start + i;
+          const x = width * (column / count - 0.5);
+          ledge(
+            x,
+            y + height * 0.5,
+            depth * 0.5,
+            i === 0 ? 1.24 : 0.53,
+            height + 0.67,
+            i === 0 ? 2.2 : 1.1,
+          );
+        }
+        start += size;
+      }
+      ledge(width * 0.5, y + height * 0.5, depth * 0.5, 1.24, height + 0.67, 2.2);
+      for (let j = 0; j < 3; j++)
+        ledge(
+          0,
+          y + height - 2.9 + j * 1.19,
+          0,
+          width + 0.85 + j * 0.62,
+          0.54 + j * 0.15,
+          depth + 1.61 + j * 0.54,
+        );
     };
     const pinnacle = new CylinderGeometry(0.9, 1.1, 7, 8);
     pinnacle.translate(0, 3.5, 0);
@@ -1442,23 +1596,36 @@ export class KnicksStreet implements SceneStreet {
         w.add(p, q);
       }
     };
-    stage(64, 100, 40, 0);
+    stage(64, 100, 40, 0, [3, 2, 3, 2, 3]);
     for (const x of [-29, 29]) {
       const cap = new Mesh(pyramid, copper);
       cap.scale.set(7, 9, 7);
       cap.position.set(x, 100, 16);
       w.add(cap);
     }
-    stage(30, 60, 30, 100);
+    stage(30, 60, 30, 100, [2, 3, 2]);
     corners(15, 160);
-    stage(26, 22, 26, 160);
+    stage(26, 22, 26, 160, [2, 3, 2]);
     corners(13, 182);
-    stage(21, 16, 21, 182);
+    stage(21, 16, 21, 182, [1, 3, 1]);
     corners(10.5, 198);
     const crown = new Mesh(pyramid, copper);
     crown.scale.set(21, 26, 21);
     crown.position.y = 198;
     w.add(crown);
+    // Two rows of paired dormers break the silhouette of the copper roof.
+    for (let row = 0; row < 2; row++) {
+      const width = 7.78 - row * 2.57;
+      for (let i = -1; i <= 1; i++) {
+        const x = i * width * 0.77;
+        const y = 204 + row * 7;
+        ledge(x, y, width, 2.15, 3.36, 2.61);
+        const tip = new Mesh(pyramid, copper);
+        tip.scale.set(2.79, 3.47, 3.17);
+        tip.position.set(x, y + 1.49, width);
+        w.add(tip);
+      }
+    }
     const lantern = new Mesh(this.unit, plain);
     lantern.scale.set(5, 7, 5);
     lantern.position.y = 225.5;
@@ -1468,7 +1635,7 @@ export class KnicksStreet implements SceneStreet {
     w.add(lantern, spire);
     mergeStaticGroup(w, this.disposables, undefined, this.hazedSolidMat);
     plain.dispose();
-    w.scale.setScalar(1.25);
+    w.scale.setScalar(0.85);
     this.group.add(w);
   }
 
@@ -1564,6 +1731,19 @@ function facadeAtlasTexture(): CanvasTexture {
             g.fillRect(x + 9, y + 31, 14, 2);
             g.fillStyle = 'rgba(0,0,0,0.28)';
             g.fillRect(x + 7, y + 56, 18, 2.5);
+            if ((row + bay + col * 2) % 5 === 0) {
+              g.fillStyle = '#1e272d';
+              g.fillRect(x + 9, y + 30, 14, 22);
+              for (let j = 0; j < 2; j++) {
+                const head = x + 12 + j * 6;
+                g.fillStyle = j ? ORANGE : BLUE;
+                g.fillRect(head - 2, y + 46, 4, 6);
+                g.fillStyle = j ? '#cd8b57' : '#efd6b5';
+                g.fillRect(head - 1.5, y + 42, 3, 4);
+                g.fillStyle = '#eee4cc';
+                g.fillRect(head + 1, y + 38 + j * 2, 2, 3);
+              }
+            }
           }
           g.restore();
         }

@@ -25,3 +25,14 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“One Ride To Rule Them All” Route Details (Watopia)](https://zwiftinsider.com/route/one-ride-to-rule-them-all/) (g0113) | © Zwift |
 | game-04.jpg | Zwift: [“Power to the Tower” Route Details (Watopia)](https://zwiftinsider.com/route/power-to-the-tower/) (g0121) | © Zwift |
 | game-05.jpg | Zwift: [“Zwift Medio Fondo 2022” Route Details (Watopia)](https://zwiftinsider.com/route/zwift-medio-fondo-2022/) (g0195) | © Zwift |
+
+## Visual references for the D974
+
+The six views compress the Bédoin approach into the existing 8,395 m course. Research informed the geometry, materials and signs. The new lettering and scenery are original, and the bronze portrait and summit board come from the existing Ventoux marker atlas. No new reference photographs ship with the course.
+
+| Stretch | What to look for in the references |
+| --- | --- |
+| Forest and fork | [ONF forest history](https://www.onf.fr/vivre-la-foret/que-faire-en-foret/balade-activites-en-foret/%2B/bad%3A%3Ale-mont-ventoux-une-epopee-forestiere.html), [Bédoin photographs](https://www.dekaleberg.nl/de-klim/bedoin) and the [Chalet Reynard terrace](https://www.seeprovence.com/restaurants/chalet-reynard-restaurant-mont-ventoux-697702) show the canopy opening onto a broad pull-off and the low building behind a projecting awning. |
+| Traverse | [Provence à Vélo](https://www.provence-a-velo.fr/equipements/mont-ventoux/a-ascension-du-mont-ventoux-depuis-bedoin/provence-5361302-1.html) places the [Fontaine de la Grave](https://commons.wikimedia.org/wiki/File:Fontaine_de_la_Grave.JPG) beyond the fork. [Climbfinder](https://climbfinder.com/en/climbs/mont-ventoux-bedoin) shows how the yellow and black poles mark the valley side. [Decathlon Outdoor](https://www.decathlon-outdoor.com/fr-fr/explore/france/ascension-du-mont-ventoux-depuis-bedoin-6639c7fe46975) shows the yellow caps on the white roadside milestones. |
+| Simpson steps | The [restoration story](https://servicekoers.be/en/stories/stairway-to-heaven) and [climb photography](https://jipai.over-blog.com/2018/08/tom-simpson.html) show the three-piece granite treads leading to the tablet and riders’ tributes. |
+| Summit | [TDF](https://www.tdf.fr/le-groupe-tdf/histoire-de-tdf/site-emetteur-mont-ventoux/) and the [summit photograph](https://www.photo-alsace.com/photo-ref-210826-054.html) inform the tall square shaft, wide red shroud and slender tip. Compare the [separate timber tower](https://www.dekaleberg.nl/encyclopedie/bruine-toren) and [public plaza](https://press.provenceguide.com/the-reorganisation-of-the-summit-of-mont-ventoux/). |

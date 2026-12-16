@@ -2,6 +2,7 @@ import { aimAtLandmark } from './road-view';
 import type { BufferGeometry, Texture } from 'three/webgpu';
 import {
   BoxGeometry,
+  CanvasTexture,
   Color,
   DoubleSide,
   Group,
@@ -16,19 +17,71 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from 'three/webgpu';
-import { color, mix, normalWorld, positionWorld, smoothstep, texture } from 'three/tsl';
+import { color, mix, normalWorld, positionWorld, smoothstep, texture, uv } from 'three/tsl';
 import { caribanaCyclists, type SceneRider } from './caribana-cyclists';
 import type { Course, CoursePlace } from './course';
 type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 const views = [
   [140, 169, -0.8, 2.1],
-  [1720, 1758, 16, 4.0],
-  [3320, 3360, 0.4, 2.7],
+  [1720, 1750, 9.2, 3.8],
+  [3320, 3345, 4.3, 2.9],
   [4940, 4974, -4.5, 3.4],
-  [6830, 6860, -7.4, 2.1],
-  [8220, 8325, -16, 26],
+  [6830, 6860, 3.8, 3.4],
+  [8220, 8325, -6.4, 29],
 ] as const;
+/** The upper half keeps the authored bronze and summit boards. Bake all of the
+ * local lettering once, including the countdown on the nine separate stones. */
+function roadSigns(source: Texture) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1536;
+  canvas.height = 1024;
+  const g = canvas.getContext('2d')!;
+  g.drawImage(source.image as HTMLImageElement, 0, 0, 1536, 512);
+  // Deepen the two bronze recesses so they stay distinct from the pale granite
+  // after the marker has been filtered down to a few pixels.
+  g.save();
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = '#997e68';
+  g.fillRect(615, 69, 133, 156);
+  g.fillRect(591, 249, 183, 41);
+  g.restore();
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  for (let i = 0; i < 9; i++) {
+    const x = i * 160;
+    g.fillStyle = '#f3eee0';
+    g.fillRect(x, 512, 160, 256);
+    g.fillStyle = '#ffd140';
+    g.fillRect(x, 512, 160, 65);
+    g.fillStyle = '#1f2224';
+    g.font = 'bold 41px sans-serif';
+    g.fillText('D 974', x + 80, 547);
+    g.font = 'bold 25px sans-serif';
+    g.fillText('SOMMET', x + 80, 628);
+    g.font = 'bold 49px sans-serif';
+    g.fillText(i === 8 ? '500 m' : 8 - i + ' km', x + 80, 690, 148);
+  }
+  const boards = [
+    ['LE CHALET REYNARD', '#9c251a', '#fff5e2'],
+    ['BAR   •   TERRASSE', '#9c251a', '#fff5e2'],
+    ['FONTAINE DE LA GRAVE', '#c7bdae', '#443f39'],
+    ['COL DES TEMPÊTES', '#302f2a', '#fff7e5'],
+    ['←  MONT VENTOUX', '#f9f6ec', '#161819'],
+    ['SAULT   →', '#f9f6ec', '#161819'],
+  ] as const;
+  for (const [i, [title, bg, fg]] of boards.entries()) {
+    const x = (i % 2) * 768,
+      y = 768 + Math.floor(i / 2) * 80;
+    g.fillStyle = bg;
+    g.fillRect(x, y, 768, 80);
+    g.fillStyle = fg;
+    g.font = 'bold 62px sans-serif';
+    g.fillText(title, x + 384, y + 42, 726);
+  }
+  return new CanvasTexture(canvas);
+}
+
 export class VentouxSummit {
   readonly root = new Group();
   readonly materials: Record<
@@ -51,7 +104,7 @@ export class VentouxSummit {
     const loader = new TextureLoader();
     const plain = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true });
     const res = await Promise.allSettled(
-      ['scree', 'panorama', 'chalet', 'markers', 'cedars', 'fans', 'chalk'].map((n) =>
+      ['scree', 'panorama', 'markers', 'cedars', 'fans', 'chalk'].map((n) =>
         loader.loadAsync('courses/ventoux-' + n + '.webp'),
       ),
     );
@@ -83,20 +136,26 @@ export class VentouxSummit {
       m.colorSpace = SRGBColorSpace;
       m.anisotropy = 4;
     }
-    const [scree, panorama, chalet, markers, cedars, fans, chalk] = maps;
+    const [scree, panorama, source, cedars, fans, chalk] = maps;
+    const markers = roadSigns(source!);
+    markers.flipY = false;
+    markers.colorSpace = SRGBColorSpace;
+    markers.anisotropy = 4;
+    maps.push(markers);
     scree!.wrapS = scree!.wrapT = RepeatWrapping;
     const world = positionWorld.xz;
-    const limestone = texture(scree!, world.mul(0.39)).rgb.mul(
-      normalWorld.y.abs().mul(0.26).add(0.78),
-    );
+    // The coarse texture resolves angular fragments at cycling speed. The mesh's
+    // second weight carries broad, much softer shadow across the folds above it.
+    const fragments = texture(scree!, world.mul(0.092)).rgb;
+    const chips = fragments.sub(0.52).mul(1.92).add(0.55).max(0.08);
     const land = new MeshBasicNodeMaterial({ side: DoubleSide });
-    land.colorNode = mix(
-      limestone.mul(color(0x746d45)),
-      limestone,
-      smoothstep(1414, 1431, positionWorld.y),
-    );
+    const limestone = chips.mul(uv().y).mul(normalWorld.y.abs().mul(0.48).add(0.56));
+    land.colorNode = mix(limestone, limestone.mul(color(0x5a6038)), uv().x);
     const road = new MeshBasicNodeMaterial({ side: DoubleSide });
-    road.colorNode = mix(color(0x363739), color(0x767574), texture(scree!, world.mul(1.15)).r);
+    const asphalt = mix(color(0x292c30), color(0x686665), texture(scree!, world.mul(0.92)).r);
+    const needles = texture(scree!, world.mul(0.014)).r;
+    const shade = smoothstep(0.39, 0.8, needles).mul(0.47).add(0.38);
+    road.colorNode = asphalt.mul(mix(shade, 1, smoothstep(1392, 1420, positionWorld.y)));
     const cut = (m: Texture) =>
       new MeshBasicMaterial({ map: m, alphaTest: 0.48, side: DoubleSide });
     this.materials = {
@@ -104,9 +163,13 @@ export class VentouxSummit {
       D974Tarmac: road,
       Vaucluse: new MeshBasicMaterial({ map: panorama, fog: false, side: DoubleSide }),
       VentouxStation: new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }),
-      VentouxCedars: cut(cedars!),
-      ReynardFacade: cut(chalet!),
-      VentouxMarkers: cut(markers!),
+      VentouxCedars: new MeshBasicMaterial({
+        map: cedars!,
+        color: 0x89a37e,
+        alphaTest: 0.48,
+        side: DoubleSide,
+      }),
+      VentouxMarkers: cut(markers),
       VentouxChalk: cut(chalk!),
       VentouxFans: cut(fans!),
     };
@@ -157,19 +220,38 @@ export class VentouxSummit {
     }
     const supporter = new Group();
     const at = course.place(8246, 4.25, this.point);
-    supporter.position.set(at.x, at.y, at.z);
-    supporter.rotation.y = at.heading + 0.32;
-    for (const side of [-1, 1]) box(supporter, side * 0.15, 0.44, 0, 0.19, 0.82, 0.31, iron);
-    box(supporter, 0, 1.12, 0, 0.53, 0.66, 0.32, red);
-    const head = new SphereGeometry(0.17, 10, 8);
-    this.geo.add(head);
-    const face = new Mesh(head, skin);
-    face.position.y = 1.62;
-    supporter.add(face);
-    box(supporter, -0.32, 1.14, 0, 0.12, 0.56, 0.13, skin);
-    this.arm.position.set(0.27, 1.38, 0);
-    box(this.arm, 0.13, 0.22, -0.02, 0.13, 0.49, 0.14, skin);
-    box(this.arm, 0.25, 0.45, -0.02, 0.23, 0.12, 0.13, skin);
+    supporter.position.set(at.x, at.y - 0.075, at.z);
+    supporter.rotation.y = at.heading - 0.38;
+    const round = new SphereGeometry(1, 10, 8);
+    this.geo.add(round);
+    const oval = (
+      group: Group,
+      material: MeshBasicMaterial,
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      d: number,
+      tilt = 0,
+    ) => {
+      const mesh = new Mesh(round, material);
+      mesh.position.set(x, y, 0);
+      mesh.scale.set(w, h, d);
+      mesh.rotation.z = tilt;
+      group.add(mesh);
+    };
+    for (const side of [-1, 1]) {
+      oval(supporter, iron, side * 0.14, 0.5, 0.115, 0.52, 0.142, side * 0.094);
+      box(supporter, side * 0.18, 0.067, 0.034, 0.154, 0.13, 0.33, white);
+    }
+    oval(supporter, red, 0, 1.15, 0.275, 0.46, 0.184);
+    oval(supporter, skin, 0, 1.66, 0.15, 0.192, 0.153);
+    oval(supporter, blue, 0, 1.772, 0.17, 0.105, 0.176);
+    box(supporter, 0, 1.753, 0.123, 0.24, 0.031, 0.239, blue);
+    oval(supporter, skin, -0.289, 1.14, 0.084, 0.31, 0.095, -0.13);
+    this.arm.position.set(0.195, 1.395, 0);
+    oval(this.arm, skin, 0.119, 0.228, 0.077, 0.31, 0.082, -0.48);
+    oval(this.arm, skin, 0.25, 0.5, 0.078, 0.126, 0.072, -0.08);
     supporter.add(this.arm);
     this.root.add(supporter);
     for (const [i, hex] of [0xb64d40, 0x475f92].entries()) {
@@ -217,7 +299,8 @@ export class VentouxSummit {
       const gap = Math.abs(at - metres);
       if (gap > 50) continue;
       const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
+        // Keep the horizon in front of the rider while passing a near landmark.
+        p = this.course.place(to + Math.max(0, metres - at), lane, this.target);
       const w = Math.min(1, (50 - gap) / 23);
       const height = at === 3320 ? 3.3 : 2.35;
       aimAtLandmark(camera, ahead, r, p, w, lift, height, 4.8, 18.8);

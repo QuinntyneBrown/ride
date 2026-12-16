@@ -6,6 +6,13 @@ import { expect, test } from './fixtures/test';
 test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(romeCourseMap, [
+    ['Photograph at Constantine’s arch', 1370, 'phoneLift'],
+    ['Leaning round the service road', 2210, 'scooterBank'],
+    ['Starlings over the avenue', 910, 'flockHeight'],
+    ['Guide pointing into the arcade', 11150, 'guideHand'],
+    ['Vittoriano flag', 80, 'tricolourTip'],
+    ['Parade rider on the second lap', 5074, 'pedalHeight'],
+    ['Market violinist', 520, 'bowPosition'],
     ['Forum guide on lap three', 11150, 'guideUmbrella'],
     ['Palatine Vespa', 2210, 'vespaTravel'],
     ['San Gregorio taxi', 2210, 'taxiTravel'],

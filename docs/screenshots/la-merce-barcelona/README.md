@@ -1,5 +1,7 @@
 # La Mercè, Barcelona from the saddle
 
+For the current course, see the [six updated rider views](../../worlds/merce/README.md#rider-views) and [visual references](../../worlds/merce/SOURCES.md#rider-view-study). The HUD captures and tablet readings below document the earlier course.
+
 GCN Training’s 90 On 30 Off Intervals retains 24 stages over 29:55 and 12.817 km. The course climbs 21 m and the video starts with the workout. The six matched comparisons keep the simulated bike at 90 rpm and the HUD visible.
 
 | Viewpoint | Original | Revised | References and details |

@@ -1,4 +1,6 @@
 # Monaco Street Circuit
+
+[Ride the six views and compare the photographic references.](scenery/README.md)
 The harbour straight. A glamorous race-weekend sprint session between the barriers, superyachts on one side and packed grandstands on the other.
 
 ## 10 critical details

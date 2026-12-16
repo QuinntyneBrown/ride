@@ -60,6 +60,7 @@ import { pass, uniform } from 'three/tsl';
 import {
   AdditiveBlending,
   AgXToneMapping,
+  ACESFilmicToneMapping,
   type CanvasTexture,
   Box3,
   Color,
@@ -370,7 +371,7 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['glasgow', 4.25],
   ['glastonbury', 4.25],
   ['goldengate', 4.25],
-  ['grandcanyon', 4.25],
+  ['grandcanyon', 5.85],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
@@ -499,6 +500,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
   MuirRedwoods: 1800,
   SierraRim: 62000,
   TahoePines: 1800,
+  ShoreGranite: 1800,
   WesternSky: 62000,
   TelAvivHotels: 1800,
   BerlinHorizon: 62000,
@@ -549,7 +551,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
   Land: 950,
   Pave: 180,
   Foliage: 110,
-  CanyonStrata: 5800,
+  CanyonStrata: 14500,
   GrandviewTemple: 5800,
   ColoradoBend: 13900,
   FarRim: 13800,
@@ -571,8 +573,13 @@ const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, numb
   bathsheba: { Land: 400, Foliage: 400 },
   winterlude: { RideauDragon: 175, Land: 440 },
   southbeach: { OceanDrive: 330 },
+  overseas: { KeysFlats: 3600, StraitsCumulus: 3400, KeysMarkers: 520, KeysMangroves: 1000 },
   serpentine: { ParkVisitors: 195 },
   silverstone: { CircuitBoards: 420 },
+  // Distant groves need their underlying ridge on the Low tier as well.
+  tamalpais: { MarinRidge: 1750, MuirRedwoods: 970, RedwoodBark: 970, PanoramicRoad: 960 },
+  // Keep the whole visible ridge until even Low is beyond the fog.
+  mountwashington: { PresidentialRange: 2400 },
 };
 /** The start lights are drawn until the rider is this many metres up the road. */
 const START_LIGHTS = 150;
@@ -937,6 +944,7 @@ export class CourseRenderer implements WorldRenderer {
     backend: '' as string,
     chaseDistance: 0,
     tyreAboveRoute: 0,
+    riderOffset: 0,
     shadowAboveRoute: 0,
     shadowFigures: 0,
     shadowReach: 0,
@@ -1165,7 +1173,8 @@ export class CourseRenderer implements WorldRenderer {
         ? 'webgpu'
         : 'webgl2';
       renderer.outputColorSpace = SRGBColorSpace;
-      renderer.toneMapping = AgXToneMapping;
+      renderer.toneMapping =
+        this.path === 'courses/yosemite' ? ACESFilmicToneMapping : AgXToneMapping;
       renderer.toneMappingExposure = 1.15;
 
       const [file, gltf, body, clinker, fronts, foliage] = await Promise.all([
@@ -1401,12 +1410,13 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'independence') {
         const { independencePass } = await import('./independence-pass');
         if (this.disposed) return false;
-        const divide = await independencePass();
+        const divide = await independencePass(this.course);
         if (this.disposed) {
           divide.dispose();
           return false;
         }
         this.divide = divide;
+        this.scene.add(divide.root);
         this.disposables.push(divide);
       }
       if (this.course.file.id === 'isleofman') {
@@ -3089,6 +3099,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'grandcanyon') {
         const { desertViewDrive } = await import('./desert-view-drive');
         if (this.disposed) return false;
+        landmarkLens(this.camera, 60, 0.155);
         this.canyon = desertViewDrive(this.course);
         this.scene.add(this.canyon.group);
         this.disposables.push(this.canyon);
@@ -3103,7 +3114,8 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'greatocean') {
         const { shipwreckCoast } = await import('./shipwreck-coast');
         if (this.disposed) return false;
-        this.coastline = shipwreckCoast();
+        this.coastline = shipwreckCoast(this.course);
+        this.scene.add(this.coastline.flock);
         this.disposables.push(this.coastline);
       }
       if (this.course.file.id === 'haleakala') {
@@ -3136,7 +3148,9 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'hoover') {
         const { blackCanyon } = await import('./black-canyon');
         if (this.disposed) return false;
+        landmarkLens(this.camera, 61, 0.167);
         this.dam = blackCanyon(this.course);
+        this.scene.add(this.dam.group);
         this.disposables.push(this.dam);
       }
       if (this.course.file.id === 'jaipur') {
@@ -3171,6 +3185,7 @@ export class CourseRenderer implements WorldRenderer {
         (paving ?? parisPaving ?? chicagoPaving ?? chichenPaving)?.material,
         gizaMaterials,
       );
+      this.silverstone?.addTrainers(this.kit!, this.riderBatch!);
       this.stelvio?.addClimbers(this.kit!, this.riderBatch!);
       this.strade?.addRiders(this.kit!, this.riderBatch!);
       this.maple?.addDelivery(this.kit!, this.riderBatch!);
@@ -3855,6 +3870,7 @@ export class CourseRenderer implements WorldRenderer {
     this.bunch?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.parkTraffic?.update(frame.reducedMotion ? 0 : frame.time, metres);
     this.champsParade?.update(frame.time, metres, frame.reducedMotion);
+    this.silverstone?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.riderBatch?.follow();
     if (this.pinned) this.drawn.metres = metres;
     this.visitors?.follow(metres);
@@ -3874,7 +3890,6 @@ export class CourseRenderer implements WorldRenderer {
     this.downs?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.sanFrancisco?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.tokyo?.update(metres, frame.reducedMotion ? 0 : frame.time);
-    this.silverstone?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.skye?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.boardwalk?.place(metres, frame.reducedMotion ? 0 : frame.time);
     if (this.evening) {
@@ -3944,7 +3959,7 @@ export class CourseRenderer implements WorldRenderer {
     this.muertosParade?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.mulhollandOverlook?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.huyClimb?.update(metres, frame.reducedMotion ? 0 : frame.time);
-    this.silveradoTrail?.update(metres, frame.reducedMotion ? 0 : frame.time);
+    this.silveradoTrail?.update(metres, frame.reducedMotion ? 0 : frame.time, frame.reducedMotion);
     this.northShoreSurf?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.londonCarnival?.update(metres, frame.reducedMotion ? 0 : frame.time);
     this.buenosAiresTraffic?.update(metres, frame.reducedMotion ? 0 : frame.time);
@@ -4085,15 +4100,15 @@ export class CourseRenderer implements WorldRenderer {
       if (this.joggers.mesh.visible) this.joggers.update(frame.reducedMotion ? 0 : frame.time);
     }
     this.northFace?.update(frame.reducedMotion ? 0 : frame.time);
-    this.coastline?.update(frame.reducedMotion ? 0 : frame.time);
+    this.coastline?.update(frame.reducedMotion ? 0 : frame.time, metres);
     this.summit?.update(frame.reducedMotion ? 0 : frame.time);
     this.river?.update(frame.reducedMotion ? 0 : frame.time, this.camera);
-    this.fells?.update(frame.reducedMotion ? 0 : frame.time);
+    this.fells?.update(frame.time, metres, frame.reducedMotion === true);
     this.malecon?.update(frame.reducedMotion ? 0 : frame.time, this.camera, metres);
-    this.dam?.update(frame.reducedMotion ? 0 : frame.time);
+    this.dam?.update(frame.reducedMotion ? 0 : frame.time, metres);
     this.strip?.update(frame.reducedMotion ? 0 : frame.time);
     this.icelandCoast?.update(frame.reducedMotion ? 0 : frame.time);
-    this.divide?.update(frame.reducedMotion ? 0 : frame.time);
+    this.divide?.update(frame.reducedMotion ? 0 : frame.time, metres);
     if (!frame.reducedMotion) this.animate(frame.time);
     this.render();
     this.judge();
@@ -4402,6 +4417,8 @@ export class CourseRenderer implements WorldRenderer {
       this.evening = eveningUniform();
     const clearValley = [
       'engadin',
+      'lakelouise',
+      'hardknott',
       'tempelhof',
       'teotihuacan',
       'timessquare',
@@ -4446,6 +4463,7 @@ export class CourseRenderer implements WorldRenderer {
       this.bathsheba || this.winterlude
         ? new Fog(look.haze, 75, 350)
         : new Fog(look.haze, fogRange[0], fogRange[1]);
+    if (this.yosemite) this.scene.fog = new Fog(look.haze, 440, 6250);
     this.scene.background = new Color(look.haze);
     this.sun.color.setHex(look.light.colour);
     this.sun.intensity = look.light.intensity;
@@ -4639,7 +4657,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.zoncolan) Object.assign(materials, this.zoncolan.materials);
     if (this.yosemite) Object.assign(materials, this.yosemite.materials);
     if (this.winterlude) Object.assign(materials, this.winterlude.materials);
-    if (this.mountain) materials['ManxMoor'] = this.mountain.moor;
+    if (this.mountain) materials['ManxMoor'] = this.mountain.pasture(detail);
     if (this.rush) Object.assign(materials, this.rush.materials);
     if (this.caldera) Object.assign(materials, this.caldera.materials);
     if (this.broadway) Object.assign(materials, this.broadway.materials);
@@ -4773,6 +4791,8 @@ export class CourseRenderer implements WorldRenderer {
     if (this.canyon) Object.assign(materials, this.canyon.materials);
     // Moving meshes share the original vertex paint. World-space grit belongs on static terrain.
     const vehiclePaint = materials['Land'];
+    this.yosemite?.pave(detail);
+    this.yosemite?.river(detail);
     this.landscape?.surface(materials, detail);
     // Only the shared daylight road and explicitly supported custom surfaces
     // participate. Animated light and street lamps already own their shadows.
@@ -4808,6 +4828,7 @@ export class CourseRenderer implements WorldRenderer {
       this.canyon?.landmark(group, mesh);
       const ownSky = [
         this.landscape?.solar,
+        this.rush,
         this.seawall,
         this.mountain,
         this.caldera,
@@ -4907,6 +4928,7 @@ export class CourseRenderer implements WorldRenderer {
         group === 'Ground' ||
         group === 'Pave' ||
         group === 'GrandviewTemple' ||
+        group === 'ShoreGranite' ||
         group === 'CanyonStrata'
       )
         mesh.geometry.computeVertexNormals();
@@ -5021,7 +5043,6 @@ export class CourseRenderer implements WorldRenderer {
     this.river?.install(map, this.scene);
     this.fells?.install(map, this.scene);
     this.malecon?.install(map, this.scene);
-    this.dam?.install(map);
     // The map is some hundreds of chunks, and a frame draws a few dozen of them. A chunk that is only hidden is
     // still walked twice by every frame (to place it and to ask whether it is in view), so the chunks are taken out
     // of the map and only those near the camera are in the scene (`choose`). Each keeps its place in the world as
@@ -5063,7 +5084,13 @@ export class CourseRenderer implements WorldRenderer {
           detail,
           this.course!.file.id === 'atlanticroad',
           this.evening,
-          this.bayfrontNight ? 0.085 : 1,
+          this.bayfrontNight || this.teide
+            ? 0.085
+            : this.yosemite
+              ? 0.54
+              : this.lakeLouise
+                ? 0.226
+                : 1,
           this.muertosParade?.night,
           Boolean(this.wiesnParade),
           Boolean(this.lasseterRoadTrain),
@@ -5211,6 +5238,9 @@ export class CourseRenderer implements WorldRenderer {
   }
 
   private get riderLane(): number {
+    if (this.kouriLagoon) return -2.1;
+    if (this.silveradoTrail) return this.silveradoTrail.lane;
+    if (this.washingtonSummit) return this.washingtonSummit.lane;
     return this.lasseterRoadTrain
       ? -1.45
       : this.sevenMileChannel
@@ -5271,7 +5301,7 @@ export class CourseRenderer implements WorldRenderer {
     );
     const close = reducedMotion ? 0 : near * near * (3 - 2 * near);
     const calobra = course.file.id === 'calobra';
-    const distance = this.malecon ? 5.5 : this.dam ? 4.9 : CAMERA_BACK;
+    const distance = this.malecon ? 5.5 : this.dam ? 5.85 : CAMERA_BACK;
     const eye = this.marinaBoats
       ? 2.55
       : this.street
@@ -5297,8 +5327,10 @@ export class CourseRenderer implements WorldRenderer {
                           : this.malecon
                             ? 2.1
                             : this.dam
-                              ? 2.0
-                              : CAMERA_UP;
+                              ? 2.48
+                              : this.canyon
+                                ? 2.48
+                                : CAMERA_UP;
     // Leave the tyre and its contact patch above the route panel, including
     // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
     const tyreClearance = FOLLOW_DISTANCE.get(course.file.id);
@@ -5375,9 +5407,10 @@ export class CourseRenderer implements WorldRenderer {
         Math.exp(-Math.pow((metres - centre) / width, 4));
       shoulder = 4.1 * glance(5650, 100) - 4.3 * glance(9320, 110) + 2.2 * glance(17905, 54);
     }
+    // Ease back before the steep return turns the lake behind the camera.
     const overlook =
-      this.divide && !reducedMotion && metres > 11780 && metres < 12380
-        ? Math.sin(((metres - 11780) * Math.PI) / 600) ** 2
+      this.divide && !reducedMotion && metres > 11972 && metres < 12132
+        ? Math.sin(((metres - 11972) * Math.PI) / 160) ** 2
         : 0;
     const summit =
       this.divide && metres > 15020 && metres < 15279
@@ -5389,7 +5422,7 @@ export class CourseRenderer implements WorldRenderer {
         : 0;
     // On tight bends a long sightline turns past the rider before the bike reaches the apex.
     const steepBends = this.fells || this.harlechWeather || this.rivieraRace || this.stelvio;
-    const lookAhead = calobra ? 24 : this.arena || steepBends ? 7.5 : LOOK_AHEAD;
+    const lookAhead = calobra ? 24 : this.canyon ? 20 : this.arena || steepBends ? 7.5 : LOOK_AHEAD;
     const ahead = this.dam
       ? course.place(metres + 22, this.dam.lookAcross(metres), this.there)
       : this.malecon
@@ -5406,10 +5439,10 @@ export class CourseRenderer implements WorldRenderer {
               3.3 * lagoon,
             this.there,
           );
-    if (this.rivieraRace || this.downs) {
-      // The Poggio hairpins shorten the chord. On Seven Sisters the road
-      // winds across the downs, stretching it beyond the station interval.
-      const rider = course.place(metres, 0, this.here);
+    if (this.rivieraRace || this.downs || (this.silveradoTrail && reducedMotion)) {
+      // Hairpins, winding grades and Napa's offset bike lane all change
+      // the horizontal chord relative to the station interval.
+      const rider = course.place(metres, this.silveradoTrail?.lane ?? 0, this.here);
       const eye = this.camera.position;
       const dx = eye.x - rider.x;
       const dz = eye.z - rider.z;
@@ -5440,42 +5473,49 @@ export class CourseRenderer implements WorldRenderer {
       const rider = course.place(metres, 0, this.here);
       roadView(this.camera.position, ahead, rider, lakeX, lakeZ, overlook, 1.7, -1.4, 6.4);
     }
+    this.washingtonSummit?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.park?.frameView(metres, this.camera.position, ahead, reducedMotion, this.riderLane);
     this.victoria?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.vienna?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.westminster?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
+    if (this.canyon) ahead.y -= LOOK_UP - 1.72;
     if (this.zoncolan) ahead.y -= 0.85;
+    if (this.dam) ahead.y -= 0.23;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);
+    this.lakeLouise?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.cobbledBanks?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.winterlude?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.sanFrancisco?.frameView(metres, this.camera.position, ahead, reducedMotion, follow);
+    this.harlechWeather?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.estafetaFestival?.sightline(metres, this.camera.position, ahead, reducedMotion, distance);
+    this.monacoHarbour?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.maunaKeaSummit?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.urubambaGorge?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.rush?.sightline(metres, this.camera.position, ahead, reducedMotion);
+    this.mountain?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.fells?.frameView(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {
-      this.mountain?.frameView(metres, this.camera.position, ahead);
-      this.rush?.sightline(metres, this.camera.position, ahead);
       this.vents?.sightline(metres, this.camera.position, ahead);
       this.broadway?.sightline(metres, this.camera.position, ahead);
       this.queenK?.sightline(metres, this.camera.position, ahead);
-      this.cobbledBanks?.sightline(metres, this.camera.position, ahead);
       this.kwaremontVillage?.sightline(metres, this.camera.position, ahead);
       this.hanami?.sightline(metres, this.camera.position, ahead);
       this.chicagoShore?.sightline(metres, this.camera.position, ahead);
-      this.lakeLouise?.sightline(metres, this.camera.position, ahead);
       this.stCharlesParade?.sightline(metres, this.camera.position, ahead);
       this.letras?.sightline(metres, this.camera.position, ahead);
       this.lisbonHills?.sightline(metres, this.camera.position, ahead);
       this.loireRiver?.sightline(metres, this.camera.position, ahead);
-      this.urubambaGorge?.sightline(metres, this.camera.position, ahead);
       this.bayfrontNight?.sightline(metres, this.camera.position, ahead);
       this.jemaaSquare?.sightline(metres, this.camera.position, ahead);
-      this.maunaKeaSummit?.sightline(metres, this.camera.position, ahead);
       this.merceFestival?.sightline(metres, this.camera.position, ahead);
       this.oceanDrive?.sightline(metres, this.camera.position, ahead);
       this.moabTrail?.sightline(metres, this.camera.position, ahead);
-      this.monacoHarbour?.sightline(metres, this.camera.position, ahead);
       this.montmartreSquare?.sightline(metres, this.camera.position, ahead);
       this.montrealFestival?.sightline(metres, this.camera.position, ahead);
       this.montRoyalPark?.sightline(metres, this.camera.position, ahead);
-      this.washingtonSummit?.sightline(metres, this.camera.position, ahead);
       this.muertosParade?.sightline(metres, this.camera.position, ahead);
       this.mulhollandOverlook?.sightline(metres, this.camera.position, ahead);
       this.huyClimb?.sightline(metres, this.camera.position, ahead);
@@ -5492,8 +5532,6 @@ export class CourseRenderer implements WorldRenderer {
       this.sevenMileChannel?.sightline(metres, this.camera.position, ahead);
       this.pehoeWind?.sightline(metres, this.camera.position, ahead);
       this.palouseHarvest?.sightline(metres, this.camera.position, ahead);
-      this.estafetaFestival?.sightline(metres, this.camera.position, ahead);
-      this.harlechWeather?.sightline(metres, this.camera.position, ahead);
       this.elliottMarket?.sightline(metres, this.camera.position, ahead);
       this.parkActivity?.sightline(metres, this.camera.position, ahead);
       this.vltavaVisitors?.sightline(metres, this.camera.position, ahead);
@@ -5513,7 +5551,6 @@ export class CourseRenderer implements WorldRenderer {
       this.sellaRonda?.frameView(metres, this.camera.position, ahead);
       this.serpentine?.frameView(metres, this.camera.position, ahead);
       this.downs?.frameView(metres, this.camera.position, ahead);
-      this.sanFrancisco?.frameView(metres, this.camera.position, ahead);
       this.tokyo?.frameView(metres, this.camera.position, ahead);
       this.silverstone?.frameView(metres, this.camera.position, ahead);
       this.skye?.frameView(metres, this.camera.position, ahead);
@@ -5552,7 +5589,7 @@ export class CourseRenderer implements WorldRenderer {
       this.ventoux?.frameView(metres, this.camera.position, ahead);
       this.verona?.frameView(metres, this.camera.position, ahead);
     }
-    this.trainingHighlands?.sightline(metres, this.camera.position, ahead);
+    this.trainingHighlands?.sightline(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion && this.holi && Math.abs(metres - 2920) < 100) {
       const palace = Math.max(0, 1 - Math.abs(metres - 2920) / 100);
       const facade = course.place(2992, -38);
@@ -5953,6 +5990,11 @@ export class CourseRenderer implements WorldRenderer {
     if (this.you) {
       const centre = this.course!.place(drawn.metres, this.riderLane, this.here);
       drawn.tyreAboveRoute = this.you.group.position.y - centre.y;
+      // Signed distance of the rendered bike from the road's centre.
+      const axis = this.course!.place(drawn.metres, 0, this.here);
+      drawn.riderOffset =
+        (this.you.group.position.x - axis.x) * Math.cos(axis.heading) -
+        (this.you.group.position.z - axis.z) * Math.sin(axis.heading);
       drawn.chaseDistance = Math.hypot(
         this.camera.position.x - this.you.group.position.x,
         this.camera.position.z - this.you.group.position.z,
@@ -6025,6 +6067,7 @@ export class CourseRenderer implements WorldRenderer {
     drawn.panMallet = this.jouvert?.panMallet ?? null;
     drawn.speakerTruck = this.jouvert?.speakerTruck ?? null;
     drawn.crowdClearance = this.jouvert?.crowdClearance ?? null;
+    if (this.jouvert) Object.assign(drawn, this.jouvert.report());
     drawn.handHeight = this.climbers?.handHeight ?? null;
     drawn.belayHand = this.climbers?.belayHand ?? null;
     drawn.mistPosition = this.yard?.mistPosition ?? null;
@@ -6067,7 +6110,7 @@ export class CourseRenderer implements WorldRenderer {
     drawn.pickupZ = this.daytonaBoardwalk?.pickupZ ?? null;
     drawn.gondolaY = this.daytonaBoardwalk?.gondolaY ?? null;
     drawn.mirageOpacity = this.desertBasin?.mirageOpacity ?? null;
-    drawn.ravenHeading = this.desertBasin?.ravenHeading ?? null;
+    drawn.ravenHeading = this.desertBasin?.ravenHeading ?? this.climbers?.ravenHeading ?? null;
     drawn.taxiZ = this.festival?.taxiZ ?? null;
     drawn.sparkY = this.festival?.sparkY ?? null;
     drawn.villageFronts = this.shore?.villageFronts ?? 0;
@@ -6274,10 +6317,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.valensoleFields) Object.assign(drawn, this.valensoleFields.report());
     if (this.andalusianRoad && this.course) {
       Object.assign(drawn, this.andalusianRoad.report());
-      // The Zahara crag and keep in tools/blender/pueblos.py rise 87.5 m above the road.
-      const keep = this.course.place(3473, -94, this.here);
-      this.projected.set(keep.x, keep.y + 87.5, keep.z).project(this.camera);
-      drawn.zaharaRoofY = (1 - this.projected.y) / 2;
+      drawn.zaharaRoofY = this.andalusianRoad.zaharaRoofY(this.camera);
     }
     if (this.quebecTerrace) Object.assign(drawn, this.quebecTerrace.report());
     if (this.ardennesRoadside) Object.assign(drawn, this.ardennesRoadside.report());

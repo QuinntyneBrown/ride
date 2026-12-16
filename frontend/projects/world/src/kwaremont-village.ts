@@ -1,5 +1,6 @@
+import { holdsSign, KwaremontSupporters } from './kwaremont-supporters';
 import { roadView } from './road-view';
-import { mix, positionWorld, texture, vertexColor } from 'three/tsl';
+import { mix, positionWorld, texture, uv, vertexColor } from 'three/tsl';
 import {
   DoubleSide,
   Group,
@@ -7,7 +8,7 @@ import {
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MeshStandardNodeMaterial,
-  MirroredRepeatWrapping,
+  RepeatWrapping,
   Object3D,
   PlaneGeometry,
   SRGBColorSpace,
@@ -19,11 +20,14 @@ import { canvasTexture } from './world-kit';
 import type { Course, CoursePlace } from './course';
 
 const position = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Scene centres are metres along the road. Positive lanes look to the rider's right.
 const routeViews = [
-  { station: 80, target: 120, lane: -9, rise: 1 },
-  { station: 13560, target: 13588, lane: 8.4, rise: 1.3 },
-  { station: 14120, target: 14151, lane: -10, rise: 1.25 },
-  { station: 15280, target: 15355, lane: -43, rise: -0.2 },
+  { station: 80, lane: -6.2, rise: 0.7 },
+  { station: 12840, lane: 1.8, rise: 0.35 },
+  { station: 13560, lane: 1.85, rise: 1.85 },
+  { station: 14120, lane: -4.9, rise: 1.05 },
+  { station: 14650, lane: 2.4, rise: 0.8 },
+  { station: 15280, lane: -5.6, rise: 0.7 },
 ];
 
 function supporterBanner() {
@@ -61,6 +65,7 @@ export class KwaremontVillage {
     KwaremontFronts: this.front,
     KwaremontBars: this.bar,
   };
+  private readonly supporters: KwaremontSupporters;
   private readonly banner = supporterBanner();
   private readonly fanInk = new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42 });
   private readonly crowd: InstancedMesh<PlaneGeometry, MeshBasicMaterial>[] = [];
@@ -72,6 +77,7 @@ export class KwaremontVillage {
     kwaremontLion: null as number | null,
     clubBanner: null as number | null,
     marqueeFan: null as number | null,
+    signLift: null as number | null,
   };
 
   static async load(course: Course) {
@@ -102,6 +108,8 @@ export class KwaremontVillage {
     private readonly course: Course,
     private readonly images: Texture[],
   ) {
+    this.supporters = new KwaremontSupporters(course);
+    this.root.add(this.supporters.root);
     const [stones, grass, trees, fans, lion, front, bar] = images as [
       Texture,
       Texture,
@@ -115,19 +123,23 @@ export class KwaremontVillage {
       image.colorSpace = SRGBColorSpace;
     });
     for (const tile of [stones, grass]) {
-      tile.wrapS = tile.wrapT = MirroredRepeatWrapping;
+      tile.wrapS = tile.wrapT = RepeatWrapping;
       tile.anisotropy = 4;
     }
-    const stone = texture(stones, positionWorld.xz.mul(0.34)).rgb;
-    this.setts.colorNode = mix(stone, vertexColor().rgb, 0.15);
-    this.setts.roughnessNode = stone.r.mul(-0.5).add(0.59);
-    this.gutters.colorNode = vertexColor().rgb.mul(
-      texture(stones, positionWorld.xz.mul(4.8)).r.mul(0.8).add(0.79),
-    );
+    // Mesh UVs turn each row of granite with the road. Finer, world-space
+    // variations keep the wheel tracks darker without repeating the wet patches.
+    const stone = texture(stones, uv()).rgb;
+    const grit = texture(stones, positionWorld.xz.mul(0.084)).r;
+    const polished = vertexColor().g;
+    this.setts.colorNode = stone.mul(polished.mul(1.22).add(0.52)).mul(grit.add(0.92));
+    this.setts.roughnessNode = stone.r.mul(-0.44).add(grit.mul(0.61)).add(0.57).clamp(0.46, 0.8);
+    this.gutters.colorNode = vertexColor()
+      .rgb.mul(grit.mul(0.39).add(0.88))
+      .mul(texture(stones, positionWorld.xz.mul(3.3)).r.mul(1.16).add(0.88));
     this.fields.colorNode = mix(
-      texture(grass, positionWorld.xz.mul(0.3)).rgb.mul(vertexColor().rgb.mul(1.2).add(0.4)),
+      texture(grass, positionWorld.xz.mul(0.3)).rgb.mul(vertexColor().rgb.mul(1.6).add(0.28)),
       vertexColor().rgb,
-      0.3,
+      0.54,
     );
     for (const image of [trees, front, bar]) image.flipY = false;
     this.front.map = front;
@@ -162,34 +174,54 @@ export class KwaremontVillage {
 
   update(metres: number, time: number) {
     const first = Math.floor((metres - 18) / 2.6);
+    this.drawn.signLift = this.supporters.update(metres, time);
     this.drawn.marqueeFan = null;
-    for (let v = 0; v < this.crowd.length; v++) {
-      const mesh = this.crowd[v]!;
-      let count = 0;
-      for (let n = 0; n < 64; n++) {
-        const index = first + n;
-        const station = index * 2.6;
-        if (station < 13270 || station > 14860 || ((index % 4) + 4) % 4 !== v % 4) continue;
-        const side = v < 4 ? -1 : 1;
-        const depth = station >= 13880 && station < 14760 ? 3 : 2;
+    for (const mesh of this.crowd) mesh.count = 0;
+    for (let n = 0; n < 64; n++) {
+      const index = first + n;
+      const station = index * 2.6;
+      if (station < 13270 || station > 14860) continue;
+      const depth = station >= 13880 && station < 14760 ? 3 : 2;
+      for (let side = -1; side <= 1; side += 2) {
         for (let row = 0; row < depth; row++) {
+          // Draw from both rows of the atlas on each side of the climb.
+          // Tie each choice to the seat, so it survives camera movement.
+          const v = (3 * index + 2 * Math.floor(index / 6) + 2 * row + (side > 0 ? 5 : 0)) % 8;
+          const mesh = this.crowd[v]!;
           const seat = station + 0.72 * row + 0.3 * Math.sin(index * 1.24 + row);
-          const lane = side * (3.9 + row * 0.96 + 0.22 * Math.cos(index * 2.11));
+          if (row === 0 && holdsSign(seat, side)) continue;
+          // Every third hall has only one floor. In the others a row of
+          // supporters stands on the level balcony instead of the sloping verge.
+          const hall = Math.round((seat - 13942) / 22);
+          const centre = 13942 + hall * 22;
+          const upstairs =
+            side < 0 &&
+            row === 2 &&
+            hall >= 0 &&
+            hall < 16 &&
+            hall % 3 !== 1 &&
+            Math.abs(seat - centre) < 9.35;
+          const lane = upstairs ? -7.02 : side * (3.9 + row * 0.91 + 0.2 * Math.cos(index * 2.11));
           const p = this.course.place(seat, lane, this.sample);
           const lean =
             side * (0.09 + 0.061 * Math.sin(time * (1.8 + v * 0.14) + index * 0.82 + row * 1.4));
-          this.pose.position.set(p.x, p.y - 0.26, p.z);
-          this.pose.rotation.set(0, p.heading + 0.37 * side + 0.23 * Math.sin(index), lean, 'YXZ');
+          const floor = upstairs ? this.course.place(centre, 0, this.origin).y + 4.35 : p.y - 0.26;
+          this.pose.position.set(p.x, floor, p.z);
+          this.pose.rotation.set(
+            0,
+            p.heading - 0.56 * side + 0.22 * Math.sin(index + row),
+            lean,
+            'YXZ',
+          );
           const h = 1.85 + 0.16 * Math.sin(index * 1.51 + row * 2.87);
           this.pose.scale.set(h, h, 1);
           this.pose.updateMatrix();
-          mesh.setMatrixAt(count++, this.pose.matrix);
+          mesh.setMatrixAt(mesh.count++, this.pose.matrix);
           if (this.drawn.marqueeFan === null) this.drawn.marqueeFan = lean;
         }
       }
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
     }
+    for (const mesh of this.crowd) mesh.instanceMatrix.needsUpdate = mesh.count > 0;
     for (let kind = 0; kind < this.flags.length; kind++) {
       const mesh = this.flags[kind]!;
       const pos = mesh.geometry.getAttribute('position'),
@@ -211,7 +243,7 @@ export class KwaremontVillage {
         const side = i % 2 ? 1 : -1;
         const p = this.course.place(station, side * 3.84, this.sample);
         this.pose.position.set(p.x, p.y + 2.85, p.z);
-        this.pose.rotation.set(0, p.heading + side * 0.7, 0.05 * side);
+        this.pose.rotation.set(0, p.heading - side * 0.46, 0.05 * side);
         this.pose.scale.set(1, 1, 1);
         this.pose.updateMatrix();
         mesh.setMatrixAt(count++, this.pose.matrix);
@@ -225,17 +257,31 @@ export class KwaremontVillage {
   }
 
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const view = routeViews.find((v) => Math.abs(v.station - metres) < 82);
+    const view = routeViews.find((v) => Math.abs(v.station - metres) < 94);
     if (!view) return;
-    const share = Math.min(1, (1 - Math.abs(view.station - metres) / 82) * 1.6);
+    const fade = Math.min(1, (94 - Math.abs(view.station - metres)) / 78);
     const rider = this.course.place(metres, 0, this.origin);
-    const goal = this.course.place(view.target, view.lane, this.sample);
-    roadView(camera, ahead, rider, goal.x, goal.z, share, 0.55, view.rise, 5.85);
+    // Track a point ahead of the front wheel. A fixed goal swung the camera
+    // broadside as the rider passed the farm, the square and the pavilions.
+    const goal = this.course.place(metres + 34, view.lane, this.sample);
+    const grade = Math.tan(rider.pitch);
+    roadView(
+      camera,
+      ahead,
+      rider,
+      goal.x,
+      goal.z,
+      fade * fade * (3 - 2 * fade),
+      0.44 - 5.7 * grade,
+      view.rise + 14 * grade,
+      5.7,
+    );
   }
   report() {
     return this.drawn;
   }
   dispose() {
+    this.supporters.dispose();
     for (const flag of this.flags) {
       flag.material.dispose();
       flag.geometry.dispose();
