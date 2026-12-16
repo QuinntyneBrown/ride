@@ -1,0 +1,11 @@
+{
+  "light": "mist",
+  "side": "both",
+  "widths": [3.4, 3.4],
+  "skip": [[0, 265], [2880, 4120], [10768, 11367], [13584, 13848]],
+  "models": [
+    "hydrangea",
+    "lantern",
+    "granite"
+  ]
+}

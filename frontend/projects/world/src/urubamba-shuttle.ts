@@ -50,6 +50,10 @@ export function makeShuttle(green: boolean, material: MeshLambertMaterial) {
   box(0, 1.89, -4.22, 0.065, 0.87, 0.08, 0xa5aea6);
   box(0, 0.76, -4.28, 2.24, 0.18, 0.13, 0x636c65);
   box(0, 1.09, -4.29, 0.85, 0.2, 0.04, 0x404a45);
+  // A ventilated engine cover sits below the shuttle's rear glass.
+  box(0, 1.34, 4.276, 1.47, 0.764, 0.056, 0x243536);
+  for (let n = 0; n < 6; n++) box(0, 1.014 + 0.125 * n, 4.315, 1.426, 0.048, 0.051, body);
+  box(0, 0.765, 4.282, 2.21, 0.112, 0.116, 0x627978);
   const merged = mergeGeometries(panels);
   for (const g of panels) g.dispose();
   return new Mesh(merged, material);

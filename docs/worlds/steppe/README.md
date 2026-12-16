@@ -1,4 +1,7 @@
 # Mongolian Steppe
+
+[Compare the six rider views and field references.](scenery/README.md)
+
 The steppe track. Racing should feel like flying across an endless green ocean of grass, horizon wide open, wild horses running alongside.
 
 ## 10 critical details

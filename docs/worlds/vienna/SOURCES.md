@@ -1,5 +1,15 @@
 # Sources
 
+The Ring study uses photographs for observation. No new photographs are distributed with the course.
+
+- [The Opera exterior](https://www.wiener-staatsoper.at/en/architecture/from-the-outside/), [tram stop](https://www.wiener-staatsoper.at/en/getting-here/) and [Opernring at dusk](https://www.euronews.com/next/2024/10/20/we-drive-five-times-around-the-world-everyday-what-to-know-about-viennas-public-transport) informed the side fountains, copper roof, divided tram beds and lamps.
+- [Museum axis](https://www.airpano.com/gallery.php?gallery=107&photo=2266), [dome](https://www.nhm.at/presse/hintergrundinfos/architektur) and [federal gardens](https://www.bundesgaerten.at/hofburggaerten/Maria-Theresien-Platz.html) show two entrances facing one another across a shared garden.
+- [Parliament from the Ring](https://www.parlament.gv.at/aktuelles/mediathek/fotos/architektur/fotoalbum-parlamentsgebaeude-aussenansichten) and [Pallas Athena](https://www.parlament.gv.at/aktuelles/news/archiv/j2022/038pallasathene) show the raised central porch, paired columns, pale robes and gilding.
+- [Rathaus from the theatre](https://presse.wien.gv.at/bilder/2005/08/19/rathaus-vom-burgtheater), [banners](https://www.meinbezirk.at/wien/c-lokales/sanierung-der-fassade-des-wiener-rathauses-fertig_a6277833) and [park plan](https://www.wien.gv.at/freizeit/rathauspark) locate the broad central plaza and marble figures.
+- [Restored spires](https://wien.orf.at/stories/3234020/) and [red deckchairs](https://commons.wikimedia.org/wiki/File:Wien_09_Sigmund-Freud-Park_r.jpg) informed the approach over Sigmund-Freud-Park.
+- [Tree rows](https://www.wien.gv.at/freizeit/ringstrasse-park), [cycle path](https://kurier.at/chronik/wien/wiener-ringstrasse-umgestaltung-autos-fahrspuren/403131838), [park plan](https://www.wien.gv.at/pdf/ma42/stadtparkplan.pdf) and [floral clock](https://www.euxus.de/wien-stadtpark.html) informed the return through Stadtpark.
+
+
 Reference only. Real photos are from Wikimedia Commons under the licences listed; game screenshots
 are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference and not for shipping.
 

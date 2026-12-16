@@ -1,5 +1,5 @@
-import { landmarkView } from './road-view';
-import { mix, positionWorld, texture, uniform, vec3, vertexColor } from 'three/tsl';
+import { roadView } from './road-view';
+import { cameraPosition, mix, positionWorld, texture, uniform, vec3, vertexColor } from 'three/tsl';
 import {
   Color,
   DoubleSide,
@@ -21,34 +21,40 @@ import {
 } from 'three/webgpu';
 import { CourseCyclistKit, type RiderModel } from './course-cyclist';
 import type { Course, CoursePlace } from './course';
+import { LetrasHarvest } from './letras-harvest';
 import { LetrasTraffic } from './letras-traffic';
 import type { RiderBody } from './rider-body';
 import { canvasTexture } from './world-kit';
 
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Station, sightline across the road, camera height and height of the look-ahead over the grade.
 const stops = [
-  [80, 126, 2, 1.7],
-  [3620, 3653, 6, 1.7],
-  [7680, 7712, -11, 3.8],
-  [11840, 11878, 4, 1.6],
-  [16920, 17011, -15, 1.9],
-  [21490, 21523, -3.5, 1.7],
+  [80, 5, 2.09, 1.24],
+  [3620, -2.1, 2.05, 2.2],
+  [7680, -13, 2.32, 2.68],
+  [11840, -1.8, 2.18, 2.27],
+  [16920, -6.2, 2.58, 1.88],
+  [21490, 5.2, 2.07, 1.64],
 ] as const;
-
 export class AltoDeLetras {
   readonly root = new Group();
-  private readonly skyline = new MeshBasicMaterial({
+  private readonly skyline = new MeshBasicNodeMaterial({
     side: DoubleSide,
-    alphaTest: 0.42,
+    transparent: true,
+    depthWrite: false,
     fog: false,
     color: 0xd3dcd0,
   });
   private readonly leaves = new MeshBasicMaterial({
     side: DoubleSide,
     alphaTest: 0.46,
-    color: 0xd6dcb7,
+    color: 0xccd69b,
   });
-  private readonly canopy = new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.45 });
+  private readonly canopy = new MeshBasicMaterial({
+    color: 0xaccaaa,
+    side: DoubleSide,
+    alphaTest: 0.45,
+  });
   private readonly soil = new MeshBasicNodeMaterial({ side: DoubleSide });
   private readonly disc = new MeshBasicMaterial({ side: DoubleSide, fog: false, color: 0xffefca });
   private readonly walls = new MeshBasicMaterial({ side: DoubleSide });
@@ -72,12 +78,14 @@ export class AltoDeLetras {
     Sky: this.sky,
   };
   private readonly mistMap = canvasTexture(256, 96, (g) => {
-    for (let i = 0; i < 17; i++) {
-      const x = 20 + ((i * 43) % 216),
-        y = 29 + ((i * 19) % 35),
-        r = 18 + ((i * 7) % 18);
+    // A broad bank with scalloped edges, fading to zero inside the plane.
+    g.scale(2.4, 1);
+    for (let i = 0; i < 35; i++) {
+      const x = 32 + ((i * 43) % 42),
+        y = 33 + ((i * 19) % 25),
+        r = 19 + ((i * 7) % 11);
       const grad = g.createRadialGradient(x, y, 0, x, y, r);
-      grad.addColorStop(0, 'rgba(231,235,227,.38)');
+      grad.addColorStop(0, 'rgba(225,233,227,.081)');
       grad.addColorStop(1, 'rgba(224,231,224,0)');
       g.fillStyle = grad;
       g.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -90,10 +98,11 @@ export class AltoDeLetras {
     side: DoubleSide,
     fog: false,
   });
-  private readonly clouds = new InstancedMesh(new PlaneGeometry(1, 1), this.haze, 8);
+  private readonly clouds = new InstancedMesh(new PlaneGeometry(1, 1), this.haze, 16);
   private readonly kit: CourseCyclistKit;
   private readonly riders: RiderModel[];
   private readonly plain = new MeshLambertMaterial({ vertexColors: true });
+  private readonly harvest: LetrasHarvest;
   private readonly vehicles: LetrasTraffic[];
   private readonly vehicleMap: Texture;
   private readonly pose = new Object3D();
@@ -105,6 +114,11 @@ export class AltoDeLetras {
     lorryStation: null as number | null,
     localCyclist: null as number | null,
     cloudDrift: null as number | null,
+    pickingHeight: null as number | null,
+    wingAngle: null as number | null,
+    tyreAngle: null as number | null,
+    vehicleLane: null as number | null,
+    nearestCyclistLane: null as number | null,
   };
   static async load(course: Course, body: RiderBody) {
     const loader = new TextureLoader();
@@ -157,9 +171,11 @@ export class AltoDeLetras {
       texture(tussocks, groundUv).rgb,
       positionWorld.y.sub(3280).div(255).clamp(0, 1),
     );
-    this.soil.colorNode = mix(underfoot, vertexColor().rgb, 0.28);
+    this.soil.colorNode = vertexColor().rgb.mul(underfoot.mul(2.64).add(0.43));
     this.sky.colorNode = mix(vertexColor().rgb, vec3(0.64, 0.68, 0.68), this.overcast);
     this.skyline.map = ridge;
+    // Fade the blue upper edge of the panorama into the changing weather above.
+    this.skyline.opacityNode = positionWorld.y.mul(-1).add(5830).div(1880).clamp(0, 1);
     this.leaves.map = plants;
     this.walls.map = facades;
     this.vehicleMap = facades.clone();
@@ -173,99 +189,133 @@ export class AltoDeLetras {
     grain.wrapS = grain.wrapT = MirroredRepeatWrapping;
     grain.anisotropy = 4;
     const grit = texture(grain, positionWorld.xz.mul(2.9)).r;
-    this.tarmac.colorNode = vertexColor().rgb.mul(grit.mul(0.56).add(0.72));
+    const patches = texture(grain, positionWorld.xz.mul(0.137)).r;
+    const glaze = positionWorld.sub(cameraPosition).normalize().y.abs().oneMinus().pow(8);
+    this.tarmac.colorNode = vertexColor()
+      .rgb.mul(grit.mul(0.51).add(patches.mul(0.5)).add(0.55))
+      .add(vec3(0.043, 0.06, 0.079).mul(glaze).mul(this.overcast).mul(patches));
     this.kit = new CourseCyclistKit(this.plain, body, false, true);
     this.riders = [0xf2bd32, 0x3485ad, 0xd94e44].map((color, i) =>
       this.kit.make(new Color(color), 21 + i * 13, false, 0.58),
     );
     for (const rider of this.riders) this.root.add(rider.group);
+    this.harvest = new LetrasHarvest(course);
+    this.root.add(this.harvest.group);
     this.clouds.frustumCulled = false;
     this.root.add(this.clouds);
   }
   update(metres: number, time: number, sun: DirectionalLight, fog: Fog | FogExp2 | null) {
     const cold = Math.min(1, Math.max(0, (metres - 8800) / 11300));
-    this.overcast.value = 0.77 * cold;
-    this.skyline.color.setRGB(0.75 + 0.09 * cold, 0.81 + 0.02 * cold, 0.72 + 0.11 * cold);
+    this.overcast.value = 0.88 * cold;
+    this.skyline.color.setRGB(0.91 - 0.27 * cold, 0.91 - 0.18 * cold, 0.8 - 0.02 * cold);
     sun.intensity = 1.7 - 0.57 * cold;
     sun.color.setRGB(0.99 - 0.14 * cold, 0.89, 0.67 + 0.26 * cold);
     if (fog instanceof Fog) {
       fog.color.set(0xc5d3c1).lerp(this.dusk, cold);
-      fog.far = 1560 - 915 * cold;
+      fog.far = 1450 - 1080 * cold;
     }
-    this.drawn.chivaStation = this.drawn.lorryStation = null;
-    for (let i = 0; i < 2; i++) {
-      const vehicle = this.vehicles[i]!.body;
-      const anchor = i === 0 ? 3658 : 11904;
-      // A loop along the town frontage slows the vehicles at either end as they turn.
-      const phase = time * (i === 0 ? 0.049 : 0.041) + i * 0.7;
-      const radius = 17;
-      const station = anchor + radius * Math.sin(phase);
-      vehicle.visible = Math.abs(station - metres) < 195;
-      if (!vehicle.visible) continue;
-      const lane = i === 0 ? -1.65 * Math.cos(phase) : -2.7 + 0.48 * Math.cos(phase);
-      const p = this.course.place(station, lane, this.p);
-      vehicle.position.set(p.x, p.y, p.z);
-      vehicle.rotation.set(
-        p.pitch * Math.cos(phase),
-        p.heading + Math.atan2(1.73 * Math.sin(phase), radius * Math.cos(phase)),
-        0,
-        'YXZ',
-      );
-      if (i === 0) this.drawn.chivaStation = station;
-      else this.drawn.lorryStation = station;
+    const drawn = this.drawn;
+    drawn.pickingHeight = drawn.wingAngle = null;
+    this.harvest.update(metres, time, drawn);
+    drawn.vehicleLane = drawn.tyreAngle = drawn.chivaStation = drawn.lorryStation = null;
+    for (let i = 0; i < this.vehicles.length; i++) {
+      const vehicle = this.vehicles[i]!;
+      // The bus and lorry climb at 12 km/h. A new vehicle comes into view up the road
+      // after the last has passed well behind the camera. Neither reverses on the climb.
+      const anchor = i === 0 ? 3629 : 11851;
+      const interval = i === 0 ? 206 : 219;
+      const travel = time * (10 / 3);
+      const first = anchor + travel;
+      const station = first + interval * Math.ceil((metres - 22 - first) / interval);
+      vehicle.body.visible = Math.abs(station - anchor) < 295;
+      if (!vehicle.body.visible) continue;
+      const lane = 2.17;
+      const p = this.course.pavedPlace(station, lane, this.p);
+      vehicle.body.position.set(p.x, p.y, p.z);
+      vehicle.body.rotation.set(p.pitch, p.heading, 0, 'YXZ');
+      drawn.tyreAngle = vehicle.roll(travel);
+      drawn.vehicleLane = lane;
+      if (i === 0) drawn.chivaStation = station;
+      else drawn.lorryStation = station;
     }
-    this.drawn.localCyclist = null;
+    drawn.nearestCyclistLane = drawn.localCyclist = null;
     for (let i = 0; i < this.riders.length; i++) {
       const model = this.riders[i]!;
-      const speed = 4.1 + i * 0.22;
-      const offset = time * speed + i * 20;
-      const station = Math.ceil((metres - 12 - offset) / 114) * 114 + offset;
+      const offset = 7686 + time * 4.225 + i * 4.1;
+      const station = Math.ceil((metres - 14 - offset) / 161) * 161 + offset;
       model.group.visible = station >= 0 && station < this.course.file.lengthMetres;
       if (!model.group.visible) continue;
-      const p = this.course.place(station, 0.95 + (i % 2) * 0.9, this.p);
+      const lane = -1.28 - (i % 2) * 0.97 - i * 0.11;
+      const p = this.course.pavedPlace(station, lane, this.p);
       model.group.position.set(p.x, p.y, p.z);
-      model.group.rotation.set(p.pitch, p.heading, 0.025 * Math.sin(time * 4.6 + i), 'YXZ');
-      model.pose(time * (5.6 + i * 0.25) + i);
-      if (this.drawn.localCyclist === null) this.drawn.localCyclist = station;
+      model.group.rotation.set(p.pitch, p.heading, 0.027 * Math.sin(time * 7.5 + i), 'YXZ');
+      model.pose(time * (7.3 + i * 0.18) + i);
+      if (drawn.localCyclist === null) drawn.localCyclist = station;
+      drawn.nearestCyclistLane = Math.max(drawn.nearestCyclistLane ?? -Infinity, lane);
     }
     this.drawn.cloudDrift = null;
-    this.clouds.visible = metres > 8900;
+    this.clouds.visible = metres > 8750;
     if (this.clouds.visible) {
-      const first = Math.floor(metres / 54) - 1;
-      for (let i = 0; i < 8; i++) {
+      const first = Math.floor(metres / 37) - 1;
+      for (let i = 0; i < 16; i++) {
         const j = first + i,
-          station = j * 54;
-        const drift = 19 * Math.sin(time * 0.17 + j);
-        const across = j % 3 === 0 ? drift : -53 + drift;
+          station = j * 37;
+        const drift = 20 * Math.sin(time * 0.12 + j);
+        const across = j % 4 === 0 ? drift : -55 + drift - (j % 4) * 13;
         const p = this.course.place(station, across, this.p);
         this.pose.position.set(
           p.x,
-          p.y + (j % 3 === 0 ? 4 : -13) + 1.4 * Math.sin(j + time * 0.12),
+          p.y + (j % 4 === 0 ? 4.9 : -9.3) + 1.4 * Math.sin(j + time * 0.12),
           p.z,
         );
         this.pose.rotation.set(0, p.heading + 0.19 * Math.sin(j), 0);
-        this.pose.scale.set(75, 11 + 6 * (j % 3), 1);
+        // Let the rider emerge before the next cloud. A plane at the near
+        // clip would otherwise form a straight line across the foreground.
+        const far = Math.min(1, Math.max(0, (station - metres - 14) / 34));
+        this.pose.scale.set(
+          j % 4 === 0 ? 101 * far : 184,
+          j % 4 === 0 ? 32 * far : 49 + 9 * (j % 3),
+          1,
+        );
         this.pose.updateMatrix();
         this.clouds.setMatrixAt(i, this.pose.matrix);
         if (i === 2) this.drawn.cloudDrift = this.pose.position.x;
       }
       this.clouds.instanceMatrix.needsUpdate = true;
-      this.haze.opacity = 0.56 + 0.38 * cold;
+      this.haze.opacity = 0.58 + 0.33 * cold;
     }
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const s = stops.find((v) => Math.abs(metres - v[0]) < 86);
-    if (!s) return;
-    const fraction = Math.min(1, (1 - Math.abs(metres - s[0]) / 86) * 1.65);
-    const p = this.course.place(metres, 0, this.rider),
-      t = this.course.place(s[1], s[2], this.p);
-    landmarkView(camera, ahead, p, t, fraction, s[3], 0.58);
+    // A moving target stays ahead as the rider passes the landmark. The old fixed
+    // point could swing through a right angle in the last metres before a turn.
+    for (const [at, offset, height, rise] of stops) {
+      const gap = metres - at;
+      const u = 1 - Math.abs(gap) / (gap < 0 ? 96 : 72);
+      if (u <= 0) continue;
+      const rider = this.course.place(metres, 0, this.rider);
+      const target = this.course.place(metres + 34, offset, this.p);
+      const grade = Math.tan(rider.pitch);
+      const follow = 6.4;
+      roadView(
+        camera,
+        ahead,
+        rider,
+        target.x,
+        target.z,
+        u * u * (3 - 2 * u),
+        height - 1.8 - follow * grade,
+        rise + 14 * grade,
+        follow,
+      );
+      break;
+    }
   }
   report() {
     return this.drawn;
   }
   dispose() {
     this.root.clear();
+    this.harvest.dispose();
     for (const v of this.vehicles) v.dispose();
     for (const rider of this.riders) for (const item of rider.owned) item.dispose();
     this.kit.dispose();

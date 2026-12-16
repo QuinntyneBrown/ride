@@ -34,3 +34,23 @@ for (const [actor, metres, part] of [
     await expect.poll(() => worldRide.mountainDetail(part)).not.toBe(held);
   });
 }
+
+test('reduced motion keeps the tram still as the rider crosses both tracks', async ({
+  api,
+  bluetooth,
+  page,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(isleofmanCourseMap, 3540, { api, bluetooth, page, worldRide });
+  const position = () => worldRide.mountainDetail('tramPosition');
+  await expect.poll(position).not.toBeNull();
+  const held = await position();
+  for (const metres of [3576, 3592, 3596, 3650]) {
+    await worldRide.startAt(metres);
+    await expect.poll(() => worldRide.courseMetres()).toBeCloseTo(metres, 0);
+    expect(await position()).toBe(held);
+  }
+  await worldRide.startAt(4410);
+  await expect.poll(position).toBeNull();
+});

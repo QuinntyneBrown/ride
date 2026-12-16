@@ -1,4 +1,7 @@
 # Shibuya Crossing
+
+[Compare six matched rider views and the street photographs that informed them.](scenery/README.md)
+
 Dogenzaka. A rain-slick neon night sprint, high-cadence spinning through the scramble under giant video screens.
 
 ## 10 critical details

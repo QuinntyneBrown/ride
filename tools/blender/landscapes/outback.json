@@ -1,0 +1,43 @@
+{
+  "light": "desert",
+  "side": "both",
+  "models": [
+    "eucalyptus",
+    "sandstone",
+    "tussock"
+  ],
+  "widths": [
+    7.1,
+    7.1
+  ],
+  "until": {
+    "eucalyptus": 6940,
+    "sandstone": 5140
+  },
+  "skip": [
+    [
+      22,
+      149
+    ],
+    [
+      1600,
+      1790
+    ],
+    [
+      3538,
+      3700
+    ],
+    [
+      5338,
+      5559
+    ],
+    [
+      7760,
+      8015
+    ],
+    [
+      10099,
+      10355
+    ]
+  ]
+}

@@ -1,5 +1,7 @@
 # The Poggio from the saddle
 
+These HUD comparisons record the earlier scenery pass. See [the revised course views](../../worlds/poggio/README.md) for current rider cameras.
+
 GCN Training’s Tempo Efforts With Sprint Finishes retains 15 stages over 28:30 with zero video offset. The 11.55 km course climbs 179 m. The six matched comparisons keep the simulated bike at 90 rpm and the HUD visible.
 
 | Viewpoint | Original | Revised | References and details |

@@ -1,4 +1,7 @@
 # Rio Sambadrome
+
+Compare [the six rider views and photo references](scenery/README.md).
+
 The Sambadrome runway. Racing should feel like charging down a 700-metre stage of light and drums, the samba schools parading around you.
 
 ## 10 critical details

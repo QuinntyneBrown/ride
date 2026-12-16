@@ -25,3 +25,16 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [iTT](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2024/07/iTT-scaled.jpg) (g0698) | © MyWhoosh |
 | game-04.jpg | MyWhoosh: [Hill_Climb_optimized](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2024/07/Hill_Climb_optimized.png) (g0704) | © MyWhoosh |
 | game-05.jpg | Zwift: [“Zwift Gran Fondo 2022” Route Details (Watopia)](https://zwiftinsider.com/route/zwift-gran-fondo-2022/) (g0194) | © Zwift |
+
+## Rebuilding the south ramp from photographs
+
+The [federal survey of the old road](https://data.geo.admin.ch/ch.astra.ivs-nat/PDF/TI00060202.pdf) records a 6–7 m pavement of bowed granite courses, a single contrasting row of porphyry, the wall profiles and the arch spans. The ride keeps its existing workout alignment. The masonry, relief, water, vehicles and buildings interpret these photographs at the scale of that route. No new photograph is distributed in the app.
+
+| View | What to look for |
+| --- | --- |
+| First cobbles | The [pink centre course](https://www.swiss-cycling.ch/de/bergankunft-auf-dem-gotthardpass/), the [tapered edge stones](https://commons.wikimedia.org/wiki/File:Tessin_Gotthardpass_08.JPG) and the [red cap of a granite distance marker](https://www.ronreizen.nl/reisverhaal/fietsen-over-zwitserse-keien). |
+| Switchbacks | [Patryk Hejduk’s view](https://commons.wikimedia.org/wiki/File:Old_Tremola_Road.jpg) shows how tight the returns are around a projecting rock face. The [roadside view](https://commons.wikimedia.org/wiki/File:Tessin_Gotthardpass_20.JPG) shows a continuous gallery above broken scree and grass. |
+| Ticino | The [abandoned crossing](https://commons.wikimedia.org/wiki/File:Tessin_Gotthardpass_28_Br%C3%BCcke.JPG) and its [dressed arch stones](https://commons.wikimedia.org/wiki/Category:Ponte_della_Tremola), [low railing beside the new crossing](https://commons.wikimedia.org/wiki/File:Tessin_Gotthardpass_25.JPG) and [split cascades](https://commons.wikimedia.org/wiki/File:Tessin_Gotthardpass_22.JPG). |
+| Leventina | The [valley above Airolo](https://commons.wikimedia.org/wiki/File:Airolo_1.jpg) and [town from the hillside](https://wandern.post.ch/de/airolo) put the [tall campanile](https://bnb.ch/en/bb-gottardo-479/) between slate roofs and conifer stands. The [rider’s approach](https://www.1001puertos.com/2013/08/passo-san-gottardo-gotthardpass-por.html) shows the shallow concrete arch under a long curved deck. |
+| Postal coach | The [historic tour](https://unterwegs.sob.ch/fr/products/train-decouverte-et-la-tremola-en-car-postal-a-partier-de-goeschenen-2) shows how far the bonnet and fenders project from the upright cab. |
+| Lago della Piazza | [Summit buildings](https://www.passosangottardo.ch/de/gastronomie) distinguish the pink hotel from the [pale hospice with its steep folded roof and bellcote](https://divisare.com/projects/303603-miller-maranta-ruedi-walti-renovation-and-extention-old-hospice-st-gotthard). |

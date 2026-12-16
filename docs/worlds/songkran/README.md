@@ -4,7 +4,7 @@ Khao San Road. A soaked, chaotic street sprint through the world's biggest water
 ## 10 critical details
 1. **Khao San Road** — the narrow backpacker street with neon signs, hostels and bars on both sides.
 2. **Water guns and buckets** — revellers blasting riders with super-soakers, hoses and buckets.
-3. **Soaked wet street** — glistening, puddled tarmac and spray in the air everywhere.
+3. **Soaked wet street** — glistening, puddled granite paving and spray in the air everywhere.
 4. **Packed crowds** — dense, cheering crowds in Hawaiian shirts dancing in the street.
 5. **Talcum-powder faces** — white chalk paste smeared on cheeks, a Songkran tradition.
 6. **Neon and hanging signs** — dense overhead signage and lights crossing the street.

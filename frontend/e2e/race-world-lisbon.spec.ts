@@ -11,3 +11,29 @@ test(
     ['Santa Luzia pedestrian', 3360, 'residentStride'],
   ]),
 );
+
+test(
+  'Approach moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(lisbonCourseMap, [
+    ['Remodelado wheel', 80, 'tramWheel'],
+    ['Sé bell', 1040, 'bellSwing'],
+    ['Sé clapper', 1040, 'clapperSwing'],
+  ]),
+);
+
+test(
+  'Alfama moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(lisbonCourseMap, [
+    ['Beco guitarist', 2180, 'guitarPick'],
+    ['Santa Luzia bougainvillea', 3360, 'flowerSway'],
+  ]),
+);
+
+test(
+  'River and castle moving landmarks follow the ride clock and hold on pause',
+  movingLandmarks(lisbonCourseMap, [
+    ['Portas do Sol varino', 4700, 'varinoCrossing'],
+    ['Castelo peacock display', 6020, 'fanSpread'],
+    ['Castelo peacock head', 6020, 'crestLift'],
+  ]),
+);

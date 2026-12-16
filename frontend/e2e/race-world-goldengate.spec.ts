@@ -1,5 +1,5 @@
 // L2-065. The grazing herd and the model yachts follow the ride clock.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { goldengateCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 
@@ -57,4 +57,42 @@ for (const [feature, metres, point] of [
       .poll(async () => Math.abs((await worldRide.goldengateMotion(point)) ?? Infinity))
       .toBeLessThan(0.47);
   });
+}
+
+test(
+  'the pedal boat, mill and breakers use ride time',
+  movingLandmarks(goldengateCourseMap, [
+    ['pedal boat beside Rustic Bridge', 1750, 'parkPedalBoat'],
+    ['lattice sails above the gallery', 5620, 'parkMillAngle'],
+    ['foam at the sea wall', 6250, 'parkBreaker'],
+  ]),
+);
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(
+    'the lakeside skater clears the lamp and walking line with ' + reducedMotion,
+    async ({ api, bluetooth, page, worldRide }) => {
+      await page.emulateMedia({ reducedMotion });
+      await enterCourse(goldengateCourseMap, 1683, { api, bluetooth, page, worldRide });
+      const wheels = () => worldRide.coursePose('bridgeSkateWheel');
+      await expect.poll(wheels).not.toBeNull();
+      const initial = await wheels();
+      const distance = () => worldRide.coursePose('bridgeSkaterGap');
+      await expect.poll(distance).toBeGreaterThan(0.8);
+      if (reducedMotion === 'reduce') {
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+              ),
+            ),
+        );
+        expect(await wheels()).toBe(initial);
+      } else {
+        await expect.poll(wheels).not.toBe(initial);
+      }
+      expect(await distance()).toBeGreaterThan(0.8);
+    },
+  );
 }

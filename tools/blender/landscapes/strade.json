@@ -1,0 +1,17 @@
+{
+  "light": "harvest",
+  "side": "both",
+  "models": ["poppies", "vines", "cypress"],
+  "widths": [8, 9],
+  "skip": [
+    [0, 256],
+    [1250, 1900],
+    [2700, 3690],
+    [4210, 4840],
+    [6100, 8251]
+  ],
+  "until": {
+    "vines": 5700,
+    "cypress": 5320
+  }
+}

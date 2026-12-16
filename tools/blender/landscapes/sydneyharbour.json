@@ -1,0 +1,14 @@
+{
+  "light": "night",
+  "side": "both",
+  "models": [
+    "harbour",
+    "neon"
+  ],
+  "skip": [
+    [
+      6270,
+      7240
+    ]
+  ]
+}

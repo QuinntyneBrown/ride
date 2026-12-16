@@ -1,39 +1,74 @@
-import { aimAtLandmark } from './road-view';
+import { BeachWalk } from './south-beach-walk';
+import { landmarkView } from './road-view';
 import {
-  BoxGeometry,
-  CylinderGeometry,
+  DataTexture,
+  Float32BufferAttribute,
   DoubleSide,
   Group,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
+  PlaneGeometry,
   RepeatWrapping,
-  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
-  type BufferGeometry,
   type Texture,
   type Vector3,
 } from 'three/webgpu';
-import { positionWorld, smoothstep, texture, uv } from 'three/tsl';
+import {
+  cameraPosition,
+  mix,
+  positionWorld,
+  smoothstep,
+  texture,
+  vec2,
+  vec3,
+  vertexColor,
+} from 'three/tsl';
 import type { Course, CoursePlace } from './course';
 
+// Distance, lateral offset 20 m ahead, sightline rise and camera lift.
 const views = [
-  [100, 146, -14, 6],
-  [1340, 1351, -8, 2],
-  [2640, 2668, -14, 7],
-  [4010, 4025, 12, 1.7],
-  [5150, 5183, 30, 3],
-  [6820, 7004, 0, 16],
+  [100, -3.76, 3.45, 0.4],
+  [1340, -10.3, 3.4, 0.45],
+  [2640, -3.8, 4.62, 0.32],
+  [4010, 20.6, 1.92, 0.23],
+  [5150, 23.7, 2.42, 0.31],
+  [6820, 0, 3.28, 0.52],
 ] as const;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+
+/** Falloff for the light cast on the flutes and the two projecting signs. */
+function falloff() {
+  const size = 32;
+  const pixels = new Uint8Array(size * size * 4).fill(255);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const r = Math.hypot((2 * x + 1) / size - 1, (2 * y + 1) / size - 1);
+      pixels[4 * (y * size + x) + 3] = Math.round(255 * Math.max(0, 1 - r) ** 1.33);
+    }
+  }
+  const map = new DataTexture(pixels, size, size);
+  map.needsUpdate = true;
+  return map;
+}
+
+function neon(color: number, map: DataTexture) {
+  return new MeshBasicMaterial({
+    color,
+    map,
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+  });
+}
 
 export class SouthBeachDrive {
   readonly root = new Group();
   readonly materials = {
     OceanDrive: new MeshBasicNodeMaterial({ side: DoubleSide }),
     DecoHotels: new MeshBasicMaterial({ side: DoubleSide }),
-    RoyalPalms: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.4 }),
+    RoyalPalms: new MeshBasicNodeMaterial({ side: DoubleSide, alphaTest: 0.39 }),
     LifeguardTowers: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.4 }),
     SprintPaint: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.35 }),
     AtlanticDawn: new MeshBasicNodeMaterial({
@@ -43,27 +78,25 @@ export class SouthBeachDrive {
       fog: false,
     }),
   };
-  private readonly cleaner = new Group();
-  private readonly broom = new Group();
-  private readonly skater = new Group();
-  private readonly legs = [new Group(), new Group()];
-  private readonly walker = new Group();
-  private readonly sign = new Group();
-  private readonly blocks = new BoxGeometry();
-  private readonly round = new SphereGeometry(1, 10, 8);
-  private readonly tube = new CylinderGeometry(1, 1, 1, 9);
-  private readonly colours = new Map<number, MeshBasicMaterial>();
-  private readonly neon = new MeshBasicMaterial({
-    color: 0x76f9fe,
-    transparent: true,
-    depthWrite: false,
-  });
+  private readonly walk: BeachWalk;
+  private readonly colony = new Group();
+  private readonly carlyle = new Group();
+  private readonly breakwater = new Group();
+  private readonly pennant = new Group();
+  private readonly cloth = new PlaneGeometry(1, 1, 10, 4);
+  private readonly fabric = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  private readonly glow = new PlaneGeometry();
+  private readonly halo = falloff();
+  private readonly blue = neon(0x479bff, this.halo);
+  private readonly mint = neon(0x48ffdc, this.halo);
+  private readonly cyan = neon(0x58eeff, this.halo);
   private readonly point = place();
   private readonly target = place();
   private readonly poses = {
-    broomAngle: null as number | null,
+    colonyLight: null as number | null,
+    carlyleLight: null as number | null,
+    pennantTip: null as number | null,
     neonGlow: null as number | null,
-    skaterKnee: null as number | null,
   };
 
   static async load(course: Course) {
@@ -103,105 +136,128 @@ export class SouthBeachDrive {
       Texture,
     ];
     road.wrapS = road.wrapT = RepeatWrapping;
-    this.materials.OceanDrive.colorNode = texture(road, positionWorld.xz.mul(0.18)).rgb;
+    const asphalt = texture(road, positionWorld.xz.mul(0.44))
+      .rgb.mul(0.54)
+      .add(vec3(0.067, 0.042, 0.048));
     this.materials.DecoHotels.map = hotel;
-    this.materials.RoyalPalms.map = palm;
+    this.materials.OceanDrive.colorNode = asphalt;
+    // Both upright leaves and their projections use the same frond mask. Only the latter
+    // carry black vertices, so they darken the tarmac without losing its grain.
+    const frond = texture(palm);
+    this.materials.RoyalPalms.colorNode = mix(
+      asphalt.mul(vec3(0.48, 0.48, 0.59)),
+      frond.rgb,
+      vertexColor().r,
+    );
+    this.materials.RoyalPalms.opacityNode = frond.a;
     this.materials.LifeguardTowers.map = tower;
     this.materials.SprintPaint.map = paint;
-    this.materials.AtlanticDawn.colorNode = texture(sky).rgb;
-    this.materials.AtlanticDawn.opacityNode = smoothstep(0, 0.38, uv().y)
-      .mul(smoothstep(0, 0.19, uv().x))
-      .mul(smoothstep(0, 0.19, uv().x.oneMinus()));
-    this.root.add(this.cleaner, this.skater, this.walker, this.sign);
-    this.person(this.cleaner, 0x658d8b);
-    this.cleaner.add(this.broom);
-    this.broom.position.set(0.34, 1.17, 0.09);
-    this.part(this.broom, this.tube, 0xb29c71, 0, -0.32, 0, 0.023, 1.64, 0.023);
-    this.part(this.broom, this.blocks, 0x99673d, 0, -1.13, 0, 0.43, 0.14, 0.15);
-    for (const side of [-1, 1])
-      this.part(this.cleaner, this.tube, 0x3f5051, side * 0.14, 0.44, 0, 0.095, 0.82, 0.093);
-    this.person(this.skater, 0xd67185);
-    this.legs.forEach((leg, i) => {
-      this.skater.add(leg);
-      leg.position.set(i === 0 ? -0.14 : 0.14, 0.91, 0);
-      this.part(leg, this.tube, 0x946647, 0, -0.18, 0, 0.089, 0.38, 0.083);
-      const shin = this.part(leg, this.tube, 0x996f53, 0, -0.52, 0.09, 0.075, 0.37, 0.072);
-      shin.rotation.x = -0.34;
-      this.part(leg, this.blocks, 0x315562, 0, -0.71, 0.057, 0.18, 0.18, 0.41);
-      for (const z of [-0.095, 0.02, 0.14, 0.25])
-        this.part(leg, this.round, 0xdda86e, 0, -0.81, z, 0.052, 0.061, 0.061);
-    });
-    this.person(this.walker, 0x9caec4);
-    for (const side of [-1, 1])
-      this.part(
-        this.walker,
-        this.tube,
-        0xa97b60,
-        side * 0.14,
-        0.45,
-        side * 0.09,
-        0.085,
-        0.86,
-        0.084,
-      );
-    this.part(this.walker, this.round, 0xb88055, 0.58, 0.43, -1.65, 0.19, 0.22, 0.44);
-    this.part(this.walker, this.round, 0xa57149, 0.58, 0.65, -1.99, 0.16, 0.17, 0.2);
-    for (const x of [0.46, 0.7])
-      for (const z of [-1.4, -1.89])
-        this.part(this.walker, this.tube, 0x936443, x, 0.23, z, 0.05, 0.42, 0.057);
-    const leash = this.part(
-      this.walker,
-      this.tube,
-      0x534541,
-      0.42,
-      0.86,
-      -1.02,
-      0.012,
-      1.98,
-      0.012,
-    );
-    leash.rotation.x = 1.33;
-    for (const x of [-0.86, 0.86]) {
-      const light = new Mesh(this.blocks, this.neon);
-      light.scale.set(0.065, 8, 0.075);
-      light.position.set(x, 7.9, 0);
-      this.sign.add(light);
+    // Project the 3:1 dawn image onto an east-facing plane at infinity. The disc stays round
+    // and follows a fixed compass bearing through all six camera movements.
+    const ray = positionWorld.sub(cameraPosition);
+    const east = ray.z.max(0.001);
+    const sample = vec2(ray.x.div(east).mul(0.39).add(0.5), ray.y.div(east).mul(-1.17).add(0.684));
+    this.materials.AtlanticDawn.colorNode = texture(sky, sample).rgb;
+    this.materials.AtlanticDawn.opacityNode = smoothstep(0, 0.32, sample.y)
+      .mul(smoothstep(0, 0.2, sample.x))
+      .mul(smoothstep(0, 0.2, sample.x.oneMinus()));
+    this.walk = new BeachWalk(course);
+    this.root.add(this.walk.root, this.colony, this.carlyle, this.breakwater, this.pennant);
+    // Use the same origins as the Blender hotel blocks. Local +x is along the road,
+    // local +z is east towards the kerb.
+    this.illuminate(this.colony, 120, this.blue, 4.24, 14.4, 1.25, 2.52);
+    this.illuminate(this.breakwater, 2660, this.cyan, 5.18, 18.25, 1.13, 2.34);
+    this.locate(this.carlyle, 1358, -11.72);
+    this.carlyle.rotation.y += Math.PI / 2;
+    for (const x of [-4.55, 0, 4.55]) {
+      this.light(this.carlyle, this.mint, x, 7.14, 0.61, 2.52, 8.3);
+      this.light(this.carlyle, this.mint, x, 6.23, 0.616, 0.53, 4);
     }
-    this.locate(this.cleaner, 1351, -8);
-    this.locate(this.sign, 2666, -12.48);
-    this.sign.rotation.y += Math.PI / 2;
+
+    // Anchor the hoist to the post on the near corner of the station deck.
+    this.locate(this.pennant, 5164, 26);
+    this.pennant.rotation.y += Math.PI / 2;
+    const cloth = new Mesh(this.cloth, this.fabric);
+    cloth.position.set(-2.36, 6.36, -1.82);
+    this.pennant.add(cloth);
+    const stripes = [];
+    for (let row = 0; row <= 4; row++) {
+      for (let col = 0; col <= 10; col++) {
+        if (row < 2) stripes.push(1, 0.056, 0.105);
+        else stripes.push(1, 0.68, 0.02);
+      }
+    }
+    this.cloth.setAttribute('color', new Float32BufferAttribute(stripes, 3));
+    this.flutter(0);
     this.update(0, 0);
   }
-  private part(
+
+  private light(
     parent: Group,
-    geo: BufferGeometry,
-    tint: number,
+    material: MeshBasicMaterial,
     x: number,
     y: number,
     z: number,
     w: number,
     h: number,
-    d: number,
+    yaw = 0,
   ) {
-    let mat = this.colours.get(tint);
-    if (!mat) {
-      mat = new MeshBasicMaterial({ color: tint });
-      this.colours.set(tint, mat);
-    }
-    const m = new Mesh(geo, mat);
-    m.position.set(x, y, z);
-    m.scale.set(w, h, d);
-    parent.add(m);
-    return m;
+    const patch = new Mesh(this.glow, material);
+    patch.scale.set(w, h, 1);
+    patch.position.set(x, y, z);
+    patch.rotation.y = yaw;
+    parent.add(patch);
   }
-  private person(g: Group, shirt: number) {
-    this.part(g, this.round, shirt, 0, 1.23, 0, 0.255, 0.37, 0.16);
-    this.part(g, this.round, 0xb78060, 0, 1.79, 0, 0.143, 0.186, 0.14);
-    this.part(g, this.round, 0x513d33, 0, 1.91, 0.015, 0.15, 0.095, 0.145);
+
+  private illuminate(
+    parent: Group,
+    metres: number,
+    material: MeshBasicMaterial,
+    base: number,
+    top: number,
+    half: number,
+    tip: number,
+  ) {
+    this.locate(parent, metres, -11.72);
+    parent.rotation.y += Math.PI / 2;
+    const angle = Math.atan2(tip - 0.9, half);
     for (const side of [-1, 1]) {
-      const arm = this.part(g, this.tube, 0xba8865, side * 0.272, 1.23, -0.045, 0.062, 0.45, 0.067);
-      arm.rotation.x = 0.38;
+      for (const offset of [0.065, 0.935]) {
+        const x = side * half * offset;
+        const z = tip - (tip - 0.9) * offset + 0.058;
+        // A narrow luminous core and its softer cast on both angled panels.
+        this.light(parent, material, x, (base + top) / 2, z, 1.27, top - base + 3, side * angle);
+        this.light(
+          parent,
+          material,
+          x,
+          (base + top) / 2,
+          z + 0.014,
+          0.204,
+          top - base + 5,
+          side * angle,
+        );
+      }
     }
+  }
+
+  private flutter(time: number) {
+    const points = this.cloth.getAttribute('position');
+    for (let col = 0; col <= 10; col++) {
+      const t = col / 10;
+      const wave = 4.32 * time - 8.7 * t;
+      for (let row = 0; row <= 4; row++) {
+        const y = (0.5 - row / 4) * (1.15 - 0.43 * t) + t * 0.107 * Math.cos(wave);
+        points.setXYZ(
+          row * 11 + col,
+          t * (0.93 + 0.256 * Math.sin(wave + row * 0.14)),
+          y,
+          -1.84 * t,
+        );
+      }
+    }
+    points.needsUpdate = true;
+    return points.getX(32);
   }
   private locate(g: Group, d: number, lane: number) {
     const p = this.course.place(d, lane, this.point);
@@ -209,49 +265,50 @@ export class SouthBeachDrive {
     g.rotation.y = p.heading;
   }
   update(metres: number, time: number) {
-    this.cleaner.visible = Math.abs(metres - 1351) < 115;
-    this.skater.visible = this.walker.visible = Math.abs(metres - 4025) < 135;
-    this.sign.visible = Math.abs(metres - 2666) < 200;
-    this.broom.rotation.z = 0.22 + 0.46 * Math.sin(time * 2.35);
-    this.poses.broomAngle = this.cleaner.visible ? this.broom.rotation.z : null;
-    this.neon.opacity = Math.max(0.04, 1 - metres / 4200) * (0.82 + 0.18 * Math.cos(time * 0.81));
-    this.poses.neonGlow = this.sign.visible ? this.neon.opacity : null;
-    if (this.skater.visible) {
-      this.locate(this.skater, 4024 + 9 * Math.sin(time * 0.18), 11);
-      this.locate(this.walker, 4031 + 3 * Math.sin(time * 0.14), 12.2);
-      this.legs.forEach((leg, i) => {
-        leg.rotation.x = 0.1 + 0.46 * Math.sin(time * 2.4 + i * Math.PI);
-        leg.rotation.z = 0.16 * Math.cos(time * 2.4 + i * Math.PI);
-      });
-    }
-    this.poses.skaterKnee = this.skater.visible ? this.legs[0]!.rotation.x : null;
+    this.walk.update(metres, time);
+    this.colony.visible = Math.abs(metres - 120) < 205;
+    this.carlyle.visible = Math.abs(metres - 1358) < 205;
+    this.breakwater.visible = Math.abs(metres - 2660) < 205;
+    this.pennant.visible = Math.abs(metres - 5164) < 175;
+    const dawn = Math.max(0.05, 1 - metres / 5950);
+    this.blue.opacity = dawn * (0.82 + 0.155 * Math.cos(time * 0.88));
+    this.mint.opacity = dawn * (0.88 + 0.11 * Math.sin(time * 0.96));
+    this.cyan.opacity = dawn * (0.86 + 0.13 * Math.cos(time * 0.81));
+    this.poses.colonyLight = this.colony.visible ? this.blue.opacity : null;
+    this.poses.carlyleLight = this.carlyle.visible ? this.mint.opacity : null;
+    this.poses.neonGlow = this.breakwater.visible ? this.cyan.opacity : null;
+    this.poses.pennantTip = this.pennant.visible ? this.flutter(time) : null;
   }
   frameView(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const d = metres;
-    for (const [at, to, lane, lift] of views) {
-      const gap = Math.abs(at - d);
-      if (gap > 49) continue;
-      const r = this.course.place(metres, 0, this.point),
-        p = this.course.place(to, lane, this.target);
-      const w = Math.min(1, (49 - gap) / 24);
-      aimAtLandmark(camera, ahead, r, p, w, lift, 2.35, 4.8, 18.8);
+    // Keep moving forward through each view. A fixed roadside target can snap behind the
+    // rider just before it leaves the frame, especially at the cafe.
+    for (const [at, lane, rise, lift] of views) {
+      const gap = Math.abs(at - metres);
+      if (gap >= 62) continue;
+      const rider = this.course.place(metres, 0, this.point);
+      const target = this.course.place(metres + 20, lane, this.target);
+      const t = 1 - gap / 62;
+      landmarkView(camera, ahead, rider, target, t * t * (3 - 2 * t), rise, lift, false);
+      break;
     }
   }
   report() {
-    return this.poses;
+    return Object.assign(this.poses, this.walk.poses);
   }
   dispose() {
     this.root.clear();
+    this.walk.dispose();
     for (const resource of [
-      this.blocks,
-      this.tube,
-      this.round,
-      this.neon,
+      this.blue,
+      this.mint,
+      this.cyan,
+      this.glow,
+      this.halo,
+      this.cloth,
+      this.fabric,
       ...this.maps,
-      ...this.colours.values(),
       ...Object.values(this.materials),
     ])
       resource.dispose();
-    this.colours.clear();
   }
 }

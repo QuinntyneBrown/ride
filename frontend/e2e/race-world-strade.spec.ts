@@ -9,5 +9,6 @@ test(
     ['Strade gravel bunch', 4590, 'gravelCrank'],
     ['Strade tyre dust', 4590, 'dustTravel'],
     ['Strade tifosi', 6370, 'tifosoFlag'],
+    ['Siena finishing straight', 8200, 'campoFlag'],
   ]),
 );

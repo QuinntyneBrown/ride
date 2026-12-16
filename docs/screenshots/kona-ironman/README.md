@@ -1,5 +1,27 @@
 # Kona Ironman from the saddle
 
+## Current course
+
+[Photographs, plans and design choices](../../worlds/kona/README.md#from-keāhole-to-the-pier) explain how this game compresses the Big Island into one ride. The map card shows [Aliʻi Drive](../../../frontend/projects/ride/public/maps/kona-ironman.jpg) and the course photo looks toward [Māhukona](../../../frontend/projects/ride/public/maps/kona-ironman-photo.jpg).
+
+Both columns use the High WebGL 2 renderer at 1600 × 900 with the HUD hidden. The bike travels at 30 km/h, the ride clock reads 30 seconds and the crank is at 1.2 radians. The camera now looks toward a point that moves with the rider. The earlier column comes from [the previous PR build](https://github.com/QuinntyneBrown/ride/commit/30be70dcae8189a5d77ad482bf46df86b9396688).
+
+| Landmark | Metres | Earlier | Current |
+| --- | ---: | --- | --- |
+| Queen K and Keāhole | 80 | [Previous](../../worlds/kona/scenery/before-80.jpg) | [Rebuilt](../../worlds/kona/scenery/after-80.jpg) |
+| Lava messages | 1,530 | [Previous](../../worlds/kona/scenery/before-1530.jpg) | [Rebuilt](../../worlds/kona/scenery/after-1530.jpg) |
+| Time trial | 3,240 | [Previous](../../worlds/kona/scenery/before-3240.jpg) | [Rebuilt](../../worlds/kona/scenery/after-3240.jpg) |
+| Hāwī handoff | 4,920 | [Previous](../../worlds/kona/scenery/before-4920.jpg) | [Rebuilt](../../worlds/kona/scenery/after-4920.jpg) |
+| Māhukona light | 7,300 | [Previous](../../worlds/kona/scenery/before-7300.jpg) | [Rebuilt](../../worlds/kona/scenery/after-7300.jpg) |
+| Aliʻi Drive | 9,510 | [Previous](../../worlds/kona/scenery/before-9510.jpg) | [Rebuilt](../../worlds/kona/scenery/after-9510.jpg) |
+| Finish clock | 9,837 | [Previous](../../worlds/kona/scenery/before-9837.jpg) | [Rebuilt](../../worlds/kona/scenery/after-9837.jpg) |
+
+Further views show [Passing the time trial bike](../../worlds/kona/scenery/after-3248.jpg), [First Hāwī table](../../worlds/kona/scenery/after-4860.jpg), [Lava shelves and surf](../../worlds/kona/scenery/after-7309.jpg), [Mokuʻaikaua belfry](../../worlds/kona/scenery/after-9380.jpg), [Seaward grandstand](../../worlds/kona/scenery/after-9805.jpg), and [Finish flowers and clock](../../worlds/kona/scenery/after-9828.jpg).
+
+## Archived HUD comparison
+
+The images and measurements below document the earlier implementation.
+
 The original seven stages of GCN’s High Intensity Race Day Effort follow 9.868 km of Queen Kaʻahumanu Highway to Aliʻi Drive. Resistance sets the 97 m of climbing. The class lasts 25:05 and starts three seconds into the video. The six matched comparisons keep the simulated bike at 90 rpm and the HUD visible.
 
 | Viewpoint | Original | Revised | References and details |

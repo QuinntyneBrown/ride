@@ -1,54 +1,34 @@
-// L2-2189. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+// L2-2193. Hold each visible activity when the race pauses, including on lap two.
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { prospectCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
-import type { Page } from '@playwright/test';
-import type { ApiFixture } from './fixtures/api';
-import type { FakeBluetooth } from './fixtures/fake-bluetooth';
-import type { WorldRideProbe } from './fixtures/world-ride-probe';
-
-async function enterPark(
-  metres: number,
-  page: Page,
-  api: ApiFixture,
-  bluetooth: FakeBluetooth,
-  worldRide: WorldRideProbe,
-) {
-  const race = await enterCourse(prospectCourseMap, metres, { page, api, bluetooth, worldRide });
-  return race;
-}
 
 for (const [actor, metres, part] of [
   ['Long Meadow runner on lap two', 7440, 'runnerTravel'],
   ['meadow dog', 1240, 'dogTravel'],
   ['Lullwater swan', 5720, 'swanTravel'],
 ] as const) {
-  test(`the ${actor} moves and holds still on pause`, async ({
-    api,
-    bluetooth,
-    page,
-    worldRide,
-  }) => {
-    const race = await enterPark(metres, page, api, bluetooth, worldRide);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBeNull();
-    const first = await worldRide.coursePose(part);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(first);
-    await race.pause.click();
-    await expect(race.resume).toBeVisible();
-    const held = await worldRide.coursePose(part);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          ),
-        ),
-    );
-    expect(await worldRide.coursePose(part)).toBe(held);
-    await race.resume.click();
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(held);
-  });
+  test(
+    `the ${actor} moves and holds still on pause`,
+    movingLandmarks(prospectCourseMap, [[actor, metres, part]]),
+  );
 }
+
+test(
+  'the meadow disc and market scale follow play and pause',
+  movingLandmarks(prospectCourseMap, [
+    ['Disc above the meadow dog', 1240, 'discFlight'],
+    ['Hanging produce pan on lap two', 10260, 'marketTilt'],
+  ]),
+);
+
+test(
+  'the pedal boat and cygnet move with the race',
+  movingLandmarks(prospectCourseMap, [
+    ['Blue pedal boat by the bridge', 5130, 'pedalBoatTravel'],
+    ['Cygnet at the landing on lap two', 11920, 'cygnetTravel'],
+  ]),
+);
 
 test('two circuits return to East Drive without resetting workout distance', async ({
   page,
@@ -59,7 +39,7 @@ test('two circuits return to East Drive without resetting workout distance', asy
   const geometry = page.waitForResponse(
     (r) => r.url().endsWith('/courses/prospect.course.json') && r.ok(),
   );
-  await enterPark(6200, page, api, bluetooth, worldRide);
+  await enterCourse(prospectCourseMap, 6200, { page, api, bluetooth, worldRide });
   const road = (await (await geometry).json()) as {
     lengthMetres: number;
     startIndex: number;

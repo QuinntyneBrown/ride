@@ -1,0 +1,10 @@
+{
+  "light": "harvest",
+  "side": "both",
+  "skip": [[75, 105], [2748, 2825], [5470, 5550], [8080, 8430], [17581, 17694]],
+  "models": [
+    "poppies",
+    "tussock",
+    "sunflowers"
+  ]
+}

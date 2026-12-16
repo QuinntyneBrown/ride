@@ -11,3 +11,21 @@ test(
     ['Lummus Park skater', 4010, 'skaterKnee'],
   ]),
 );
+
+test(
+  'dawn lights and the rescue pennant pause and resume with the rider',
+  movingLandmarks(southbeachCourseMap, [
+    ['Colony sign', 100, 'colonyLight'],
+    ['Carlyle pier lights', 1340, 'carlyleLight'],
+    ['lifeguard pennant', 5150, 'pennantTip'],
+  ]),
+);
+
+test(
+  'the beachwalk stride and trot pause and resume with the rider',
+  movingLandmarks(southbeachCourseMap, [
+    ['skater ankle', 4010, 'pushAnkle'],
+    ['walker wrist', 4010, 'walkerWrist'],
+    ['dog paw', 4010, 'dogPaw'],
+  ]),
+);

@@ -14,51 +14,94 @@ export function damFaceTexture(): CanvasTexture {
   });
 }
 
-/** A tower's clock: a pale face, its hours marked, its hands at twenty to two. */
+/** One atlas for both state clocks, the welcome board and the boundary
+ * on the crest. Coordinates in hoover_scenery.py are measured from the top. */
 export function clockTexture(): CanvasTexture {
-  return canvasTexture(64, 64, (g) => {
-    g.fillStyle = '#ddd1b6';
-    g.fillRect(0, 0, 64, 64);
-    g.fillStyle = '#f4f0e4';
-    g.beginPath();
-    g.arc(32, 32, 26, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = '#2a2420';
-    g.lineWidth = 2;
-    for (let h = 0; h < 12; h++) {
-      const a = (h / 12) * Math.PI * 2;
+  const dial = canvasTexture(1024, 1024, (g) => {
+    g.fillStyle = '#efdfbe';
+    g.fillRect(0, 0, 1024, 1024);
+    g.textAlign = 'center';
+    // Both clocks show the same time in this summer view.
+    for (const [i, state] of ['ARIZONA', 'NEVADA'].entries()) {
+      const x = 256 + 512 * i;
+      g.fillStyle = '#19354a';
+      g.fillRect(x - 202, 3, 404, 378);
+      g.fillStyle = '#075aaf';
+      g.fillRect(x - 192, 12, 384, 360);
+      g.save();
+      g.translate(x, 190);
+      g.fillStyle = '#fffbe8';
+      for (let j = 0; j < 12; j++) {
+        const major = j % 3 === 0;
+        g.fillRect(major ? -9 : -5, -162, major ? 18 : 10, major ? 52 : 34);
+        g.rotate(Math.PI / 6);
+      }
+      g.rotate(-Math.PI / 3);
+      g.fillRect(-8, -139, 16, 171);
+      g.rotate(1.94);
+      g.fillRect(-12, -95, 24, 103);
       g.beginPath();
-      g.moveTo(32 + Math.sin(a) * 20, 32 - Math.cos(a) * 20);
-      g.lineTo(32 + Math.sin(a) * 24, 32 - Math.cos(a) * 24);
-      g.stroke();
+      g.arc(0, 0, 19, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      g.fillStyle = '#393a30';
+      g.font = 'bold 62px sans-serif';
+      g.fillText(state, x, 442);
+      g.font = 'bold 51px sans-serif';
+      g.fillText('T I M E', x, 501);
     }
-    g.lineWidth = 3;
+    g.fillStyle = '#582b18';
+    g.fillRect(0, 512, 1024, 359);
+    g.strokeStyle = '#fff2d1';
+    g.lineWidth = 12;
     g.beginPath();
-    g.moveTo(32, 32);
-    g.lineTo(32 + Math.sin(-1.05) * 18, 32 - Math.cos(-1.05) * 18);
-    g.moveTo(32, 32);
-    g.lineTo(32 + Math.sin(1.0) * 12, 32 - Math.cos(1.0) * 12);
+    g.roundRect(15, 527, 994, 326, 23);
     g.stroke();
+    g.fillStyle = '#fff4db';
+    g.font = 'bold 53px sans-serif';
+    g.fillText('W E L C O M E   T O', 512, 609);
+    g.font = 'bold 132px sans-serif';
+    g.fillText('HOOVER DAM', 512, 743, 966);
+    g.font = 'bold 43px sans-serif';
+    g.fillText('BLACK CANYON    •    COLORADO RIVER', 512, 822);
+    g.fillStyle = '#32423c';
+    g.fillRect(0, 870, 512, 154);
+    g.fillStyle = '#fde7ae';
+    g.font = 'bold 58px sans-serif';
+    g.fillText('NEVADA', 256, 938);
+    g.fillText('ARIZONA', 256, 1003);
   });
+  dial.flipY = false;
+  return dial;
 }
 
-/** The plaza's terrazzo star map round the Winged Figures. */
+/** Radiating brass inlay, stellar points and granite chips around the two bronzes. */
 export function terrazzoTexture(): CanvasTexture {
-  return canvasTexture(128, 128, (g) => {
-    speckle(g, 128, 128, '#3a3a40', 9501);
-    g.strokeStyle = 'rgba(220,200,150,0.7)';
-    g.lineWidth = 1.5;
-    for (const r of [20, 40, 60]) {
+  return canvasTexture(512, 512, (g) => {
+    speckle(g, 512, 512, '#423842', 9501);
+    g.translate(256, 256);
+    g.strokeStyle = '#f2cd8a';
+    g.lineWidth = 3;
+    for (const r of [46, 67, 98, 122, 162, 199, 224]) {
       g.beginPath();
-      g.arc(64, 64, r, 0, Math.PI * 2);
+      g.arc(0, 0, r, 0, Math.PI * 2);
       g.stroke();
     }
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
+    for (let k = 0; k < 24; k++) {
+      g.rotate(Math.PI / 12);
       g.beginPath();
-      g.moveTo(64, 64);
-      g.lineTo(64 + Math.cos(a) * 62, 64 + Math.sin(a) * 62);
+      g.moveTo(0, 0);
+      g.lineTo(k % 3 ? 200 : 246, 0);
       g.stroke();
+    }
+    const random = seeded(1935);
+    g.fillStyle = '#ede3bf';
+    for (let i = 0; i < 136; i++) {
+      const x = 484 * random() - 242,
+        y = 484 * random() - 242;
+      g.beginPath();
+      g.arc(x, y, 1 + 3.5 * random(), 0, Math.PI * 2);
+      g.fill();
     }
   });
 }

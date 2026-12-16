@@ -1,54 +1,41 @@
 // L2-2196. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
 import { quebecCourseMap } from './fixtures/course';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { expect, test } from './fixtures/test';
-import type { Page } from '@playwright/test';
-import type { ApiFixture } from './fixtures/api';
-import type { FakeBluetooth } from './fixtures/fake-bluetooth';
-import type { WorldRideProbe } from './fixtures/world-ride-probe';
 
-async function enterQuebec(
-  metres: number,
-  page: Page,
-  api: ApiFixture,
-  bluetooth: FakeBluetooth,
-  worldRide: WorldRideProbe,
-) {
-  const race = await enterCourse(quebecCourseMap, metres, { page, api, bluetooth, worldRide });
-  return race;
-}
+test(
+  'the funicular, shop sign, terrace flag and ferry move and hold on pause',
+  movingLandmarks(quebecCourseMap, [
+    ['first funicular car', 1080, 'funicularRise'],
+    ['second funicular car on lap two', 7692.5, 'funicularReturn'],
+    ['Petit-Champlain shop sign on lap two', 7692.5, 'shopSignSwing'],
+    ['terrace flag', 4630, 'flagFold'],
+    ['river ferry', 4630, 'ferryTravel'],
+  ]),
+);
 
-for (const [actor, metres, part] of [
-  ['Petit-Champlain shop sign on lap two', 7692.5, 'shopSignSwing'],
-  ['terrace flag', 4630, 'flagFold'],
-  ['river ferry', 4630, 'ferryTravel'],
-] as const) {
-  test(`the ${actor} moves and holds still on pause`, async ({
-    api,
-    bluetooth,
-    page,
-    worldRide,
-  }) => {
-    const race = await enterQuebec(metres, page, api, bluetooth, worldRide);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBeNull();
-    const first = await worldRide.coursePose(part);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(first);
-    await race.pause.click();
-    await expect(race.resume).toBeVisible();
-    const held = await worldRide.coursePose(part);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          ),
-        ),
+test('reduced motion holds both funicular cars and the hanging sign', async ({
+  page,
+  api,
+  bluetooth,
+  worldRide,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enterCourse(quebecCourseMap, 1080, { page, api, bluetooth, worldRide });
+  const poses = () =>
+    Promise.all(
+      ['funicularRise', 'funicularReturn', 'shopSignSwing'].map((part) =>
+        worldRide.coursePose(part),
+      ),
     );
-    expect(await worldRide.coursePose(part)).toBe(held);
-    await race.resume.click();
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(held);
-  });
-}
+  await expect.poll(poses).not.toContain(null);
+  const held = await poses();
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  );
+  expect(await poses()).toEqual(held);
+});
 
 test('two circuits return to Place Royale without resetting workout distance', async ({
   page,
@@ -59,7 +46,7 @@ test('two circuits return to Place Royale without resetting workout distance', a
   const geometry = page.waitForResponse(
     (r) => r.url().endsWith('/courses/quebec.course.json') && r.ok(),
   );
-  await enterQuebec(6612.5, page, api, bluetooth, worldRide);
+  await enterCourse(quebecCourseMap, 6612.5, { page, api, bluetooth, worldRide });
   const road = (await (await geometry).json()) as {
     lengthMetres: number;
     startIndex: number;

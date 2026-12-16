@@ -1207,9 +1207,23 @@ Render nearby flags and spectators from deterministic instance buffers. Use ride
 
 JFK Drive starts east at the Conservatory of Flowers. The normal Map Select entry uses the original 17-stage class and existing progress rules. Share the course centreline between the rider, race preview, park grade and camera. Take the promenade west and descend from 72 m to 6 m over 6.375 km. Keep skaters, runners and walkers on their side of the car-free promenade.
 
-The glasshouse has a white ribbed dome and glazed wings behind the palms. Stow Lake has rough stone arches and green water. Spreckels Lake has cypress on the far shore, model sails and ducks. The fenced bison meadow is sandy, with the dark shoulder hump and lowered grazing heads recognisable at road speed. Beyond it the four pale sails of the Dutch Windmill stand above Queen Wilhelmina’s flower beds. The Great Highway marks the final transition to coastal grasses and Pacific breakers. Use real 03 and 06 (Murphy Windmill) for construction details. The required west-end landmark is the Dutch Windmill.
+The glasshouse has a white ribbed dome and glazed wings behind the palms. Blue Heron Lake (formerly Stow Lake) has rough stone arches and green water. Spreckels Lake has cypress on the far shore, model sails and ducks. The fenced bison meadow is sandy, with the dark shoulder hump and lowered grazing heads recognisable at road speed. Beyond it the four pale sails of the Dutch Windmill stand above Queen Wilhelmina’s flower beds. The Great Highway marks the final transition to coastal grasses and Pacific breakers. The Dutch Windmill has a rounded wooden tower with cedar shingles. Keep the angular Murphy tower in reference photographs 03 and 06 out of this view.
 
 Draw fog between successive wooded layers. Instance hand-shaped cypress and peeling eucalyptus alongside the existing promenade furniture. Keep the bison and boats anchored to their paddock and lake and drive animation from the ride clock. Keep sightlines through the bends on Low. Dispose shared assets and textures on exit. Verify the six rider views, pause/resume, the mapped class and two headed one-minute Low/WebGL 2 tablet runs.
+
+### Spring on the promenade
+
+Use a spring Saturday with a thin marine layer. White glazing, a striped line of flower beds and date palms draw the eye around the first bend. Shape the Conservatory as a vaulted timber and glass structure with a clerestory, narrow dormers, cresting and a planted valley below. Give the lawns an opening for the stairway and place the floral clock on the east bank. Leave a gap between the palms in the view from the road. Farther along, set the painted piano, yellow chairs and skating area back from the kerb. Break the eucalyptus canopy at Rainbow Falls.
+
+Leave the car-free eastern section free of centre stripes. Mark the western bends with a painted buffer and give pedestrians white crossings with tactile ends. Keep the kerb continuous except at ramps. Place walkers and skaters on separate lines inside each path. Set furniture, foliage and the bases of the acorn lamps beyond the walking line. Turn skaters gradually with their direction of travel. Use motion derived from elapsed race time so pause, seek and resume reproduce the same pose.
+
+Open the view over Blue Heron Lake at 1,680 m. The south bridge has two squat arches with exposed brick soffits, a rough stone parapet and a central date tablet. Carry both ends to land. The red posts of the octagonal pavilion stand behind a pale balustrade. Pedal boats have their own clear patch of green water. At 3,040 m, look across the concrete rim of Spreckels Lake to model yachts with tall mainsails and smaller jibs. Set the clubhouse back among the cypress. On both lakes, base the boats and their wakes on the water level of the basin, independent of the slope of JFK Drive.
+
+Hold a gap through the trees at 4,020 m. Separate the public path from the sandy meadow with a low timber barrier and a second wire fence. Set individual animals at the height of the grass. Shape the shoulder, dark beard, swept horns, haunches and split hooves so a bison reads in silhouette. A grazing animal lowers its muzzle towards the grass, with an occasional glance towards the road.
+
+At 5,550 m, follow the tulip beds to the shingled North Windmill. Mount the four white lattice sails on a projecting shaft ahead of the braced gallery. Beyond the park, line the approach to the Great Highway with wind-shaped trees. Show the upper windows and pale columns of the Beach Chalet, the sea wall steps, sand, breaking surf and offshore rocks. Keep a continuous strip of road beneath the tyres through the final bend.
+
+Use the existing course samples, stages and controls. Ease the chase camera up at the lakes and into the turn by the sea, holding the rider in the central part of the view. Keep an aligned follow camera with reduced motion. The Blender scene supplies the terrain and buildings. Batch static scenery in sections, load only local art when this race is selected and release it when leaving. Keep the same subjects on Low and High.
 
 [conservatory](../../../mocks/pages/race/goldengate-conservatory.html) · [stow](../../../mocks/pages/race/goldengate-stow.html) · [spreckels](../../../mocks/pages/race/goldengate-spreckels.html) · [paddock](../../../mocks/pages/race/goldengate-paddock.html) · [mill](../../../mocks/pages/race/goldengate-mill.html) · [beach](../../../mocks/pages/race/goldengate-beach.html)
 
@@ -1220,6 +1234,10 @@ Map Select binds Desert View Drive to the 32-stage VO2 Max Booster programme. Th
 Model the rim as a pale overhanging limestone cap, followed by alternating stair-step benches and steep bands with original weathered strata. Cut tributary ravines through these layers. Keep the Colorado River far below in the eastern overlooks. Give individual temples and buttes distinct profiles against successive hazed ridges. Bake light from the west and darker recesses on the eastern faces. Build the mortared terraces, tubular rails, visitor groups and parked cars at the turnouts. Share geometry across the pines and keep the forest on the inland side of each open view.
 
 Move a shuttle and passing cloud shadows from the ride clock. Batch repeated props by course section, retain the distant canyon skyline on Low and release the buffers and materials on exit. Verify six matched rider views, pause and resume, original stage fidelity, and two one-minute headed tablet samples.
+
+Compare the [South Rim photographs](../../../worlds/grandcanyon/scenery/README.md) with the six rider views. Give the wooded stop in the west a parked Orange Route bus. The separate shuttle at Navajo Point follows a paved loop, facing in its direction of travel as it turns. Frame the change from tall ponderosas to shorter twisted junipers with yellow centre lines, irregular stone walls and a break at each viewpoint. Keep the forecourt open around the Watchtower and the amphitheater visible beside its low observation room.
+
+Move the bus doors, map, raven, hawk, phone and ranger’s arm with ride time. Limit each animation to its own approach. Use the same ride time for the turning shuttle and the moving cloud shadows. Give the raven a wedge-shaped tail and sharply folding wings. Let the hawk bank on broad wings so its red tail crosses the darker canyon wall. Leave the pale water at Hance Rapid distinct from the green bend around Unkar Delta. Keep the temple, river bend and Watchtower near the centre of the frame on approach.
 
 [forest](../../../mocks/pages/race/grandcanyon-forest.html) · [grandview](../../../mocks/pages/race/grandcanyon-grandview.html) · [moran](../../../mocks/pages/race/grandcanyon-moran.html) · [lipan](../../../mocks/pages/race/grandcanyon-lipan.html) · [navajo](../../../mocks/pages/race/grandcanyon-navajo.html) · [tower](../../../mocks/pages/race/grandcanyon-tower.html)
 
@@ -1243,6 +1261,15 @@ L1 Race, L2-064–066 and L2-159–160 apply to the Map Select → Race Setup �
 - The catalogue provides the course key to the lazy world renderer. Share materials and merge static clifftop geometry by road section. Give fixed stacks a longer visibility range than roadside scrub. Reuse water and spray geometry, advance crests and cloud light from the ride clock and release owned textures, materials and meshes when the ride ends.
 - Capture six matched 1024 × 768 views with the HUD. Measure two headed Chromium low/WebGL2 rides with 4× CPU, DPR 1, 9 s warm-up and 60 s of moving frames on the opening bends and the approach to the stacks. Record distance, frame submission, average FPS, p95, longest frame and peak draw calls beside the Caribana comparison. ADRs 0021, 0023, 0030 and 0034–0035 govern fallback rendering and measurement.
 
+Use the [coastal photographs and field sections](../../../worlds/greatocean/SOURCES.md#rider-view-study) for these rider views. Keep the chase camera and race line fixed. Differences in the height of the stack crowns and the dark notches at the waterline should be apparent on Low.
+
+- Eastern View and Wye River. Set paired heavy timbers into battered stone piers with metal fixings. Hang the road name across the gap under the upper beam. At Wye, lead the eye along a rock cutting to a café verandah on the uphill side. Across the road the estuary curves through wet sand towards breaking waves.
+- Otways. Layer high eucalypt crowns over pale branching trunks and flared roots. Set smaller ferns at the road edge, with bent fronds reaching towards the shoulder. Keep the riding surface free.
+- Shipwreck Coast. Build the limestone in ledges above a dark wet foot. Break up the rims with joints and weathered projections, leaving a strip of vegetation on sheltered tops. Carry a tapered beach into the head of Loch Ard Gorge. Keep the tunnel under London Bridge open and separate from the mainland.
+- Roadside detail. Grade each parking bay into the uphill bank. Align the timber viewing decks with the shoulder and brace them back to the cliff face. Leave an opening in the guardrail at each entrance. Keep the sight line past the people on the deck to the surf below.
+- Surf. Keep the source of each burst on the rocks. Advance a breaker, lift the tips and let the spray fall away on the ride clock. Express the displacement in metres across differently scaled mesh chunks. Drive the reported height from the same movement as the visible burst.
+- On the approach to Loch Ard Gorge, keep a small group of short-tailed shearwaters above the inlet and away from the rider. Stagger their paths and wingbeats. Align the body with the direction of flight and bank towards the inside of the turn. Freeze the flock in a glide for reduced motion.
+
 ### Haleakalā (#2133)
 
 Map Select and Race Setup already open the baked Haleakalā course. Preserve its eleven stages, 15.75 km centre line, 923 m climb, earned progress, three-second class video offset and existing course key. The road, native beach park, ranch homesteads, jacaranda avenues, silversword colonies, summit shelter, crater cones and Science City buildings already ship. Refine surfaces, motion and distant detail within the lazy renderer. All work traces to L1 Race, L2-064–066 and L2-159–160.
@@ -1253,6 +1280,14 @@ Map Select and Race Setup already open the baked Haleakalā course. Preserve its
 - Keep static geometry merged by section. Drive cloud movement and ranch motion from ride time and freeze both on pause. Bound repeated plants and release route-owned buffers, textures and materials on exit. Use the six rider-height mock positions, HUD visible, for a paired comparison with Caribana. Benchmark Pāʻia and the upper silversword section with Chromium low/WebGL2, DPR 1, 1024 × 768, 4× CPU throttle, nine seconds of warm-up and 60 seconds of actual submitted frames as required by ADRs 0021, 0023, 0030 and 0034–0035.
 
 ### Han River Parks, Seoul · L2-2134
+
+#### An evening ride from Yeouido
+
+At 80 m frame the tethered Seoul balloon against the diagonal red braces of Parc1. Along the park, leave a gap between the low picnic shelters and the green bicycle racks for a view of the floating stage. Carry the low twin hulls and windows of the Hangang Bus between illuminated piers. At 4,620 m the warm lower crossing and brighter upper deck recede diagonally. Banpo's nozzles stay attached as the arcs change height in sequence. A light marks the tip of the distant Namsan antenna. Close with small boats off the stepped promenade.
+
+Author the silhouettes, window bands, waterline lights and moving parts as separate Blender meshes. Give each moving assembly a local origin or deform its vertices in the Han River shader. Drive the poses from the ride clock, including the wave through the jets and their broken reflections, so pause holds a complete frame and reduced motion selects a stable pose. Keep the existing landmark projections for the two tablet framing tests. Use the Low scene with the full bicycle in frame for both catalogue crops.
+
+#### Route and lighting
 
 Model the broad Han as a continuous water surface. Keep the 63 Building’s gold taper, paired red Parc1 frames and the IFC slabs on the far bank. Place N Seoul Tower on a separate Namsan ridge. Real 05 and 12–14 establish their relative silhouettes. Real 04 shows the Hàn River in Vietnam and informs only the light reflected on water. Game 01, 03 and 05 set their riding scale behind the cycleway.
 
@@ -1269,6 +1304,14 @@ The original World Ride loops its verge every 400 m. Preserve its sign artwork, 
 Put the warning signs and cattle grid at the foot. Real 08–09 show the roadside boards in context. Keep grass discontinuous down the centre of the damp, narrow tarmac. Carry dry-stone walls on the bank outside the turn, retaining the existing clear road through sharp hairpins. Real 05–06 and 10 inform these wall and bend profiles. Model the fort as low, rectangular stone enclosures with gate gaps on a fixed spur. A meandering Esk, enclosed fields, scattered farms and the summit ridge give the turns a fixed frame of reference. Real 14 supplies a neighbouring beck and bridge study, real 15 a local rock study.
 
 Give Herdwicks stocky grey bodies, white faces and distinct grazing and walking poses. Apply the ride clock to sheep movement, thin strips of mist and broad breaks in the light. Games 01 and 03 inform silhouette and visibility in mist, game 04 the grass texture scale and game 05 the legibility of grade and road markings. Batch stone courses, grass, sheep and scree. Cull roadside detail by distance. Compare the sign, Eskdale, fort, Herdwick verge, upper hairpin and summit approaches with the six race mocks and measure the two tablet sections.
+
+#### Over the cattle grid
+
+Use a damp autumn afternoon for the western approach. The [reference photographs](../../../worlds/hardknott/README.md#from-eskdale-to-the-duddon) distinguish the K6 kiosk and limewashed farm from the stone bridge and gated grid farther up the road. Place the signs to the left on the way up. Expose the dry-stone walls above the turf and vary the width of the grit at the tarmac edge. Keep a pair of worn wheel tracks through the patched surface. Let the lane widen at the bends. The grade, centreline and workout stay fixed.
+
+Mediobogdum occupies a scaled-down spur above Eskdale. Leave grass between the low rooms and put the bath block beyond the enclosing wall. Keep the gates open. At 5.28 km a crossing ewe should already be on its way to the opposite bank. Drive the crossing from the rider’s progress and the gait from the ride clock. Keep at least four metres between the centre of the lane and the ewe as the bike passes. Hold the ewe on the far verge in reduced motion. Stop the grazing, gait and cloud movement on pause.
+
+At the upper hairpin, frame the repaired strip of tarmac, rusty bracken, outcrop and roadside camera. Paint the riders’ encouragement on the last approach to the cairn. The road crests around 7.89 km. The 9.86 km comparison looks into the Duddon on the descent. Keep the lower fields, the meanders and the dark slopes in separate planes. At both detail levels follow the bike through the tightest turns without moving the rear tyre under the route panel.
 
 ### Havana Malecón · L2-2136
 
@@ -1290,6 +1333,10 @@ Place the dam and bypass at fixed positions. The approach road curves towards th
 
 Real 03–06 establish the cut heights and approach signs. Games 01–04 guide their sightlines from rider height. Real 07–10 and 12–14 locate the crest, bypass bridge, downstream river and upstream towers. Use real 11 for the silhouettes only, since the ride takes place in bright daytime. Real 02 and 15 guide the architectural details and plaza. Real 01 is Davis Dam and supplies a comparison for low road furniture only. Real 13 and game 05 guide water-level contrast with the adjoining rock. Retain the credits in the world folder.
 
+Use the [old highway and Lake Mead photographs](../../../worlds/hoover/scenery/README.md) to distinguish the rough volcanic cuts above the road from the rubbed stone copings alongside it. Keep the shadowed Colorado visible between the paired bridge ribs. Separate the two square blue clocks from the downstream rectangular towers and leave space to read the upper glazing. At the plaza, put a star chart beneath the flag and keep the two upturned pairs of bronze wings visible against open sky.
+
+Carry the mineral stain across the reservoir headlands at a common elevation and leave the flat dark cap of Fortification Hill above the sternwheeler. Attach the wheel to the moving stern, vary the ram’s stance with the turn of its head and let the raven glide between slow wingbeats. Use the ride clock and keep each new movement within the same view when paused.
+
 Merge static near scenery into track sections; keep the remote bridge, cliffs and towers independent of the foreground visibility window. The tablet shares materials and instances, uses baked occlusion and runs a small heat shimmer on the ride clock. Release each loaded geometry, texture and instance when the rider leaves. Capture the six mock positions from a simulated solo ride and measure both the opening and busiest crest section on Low/WebGL 2 at 1024 × 768, DPR 1, 4× CPU, following the performance budget design.
 
 The authoring file builds a 380 m crest from sections of a 276 m radius arc. Its taper extends down to the powerhouse level. The bypass spans the actual downstream channel and remains visible through the opening in the western shoulder. A generated volcanic breccia texture and a separate generated Boulder Basin panorama are original game art. The mineral strand, road cuts, spandrel supports, tower ribs, clocks and terrace are geometry or original class artwork. The mounted camera uses the desert class’s longer haze range so the pale concrete reads against the dark volcanic abutments.
@@ -1307,9 +1354,9 @@ The world registry describes Route 1 and supplies its original stage grades. The
 
 | Road section | Rider sightline and craft | Reference files |
 | --- | --- | --- |
-| Western approach and falls | Yellow roadside markers lead to small white farm buildings. Seljalandsfoss has a thin separated jet beneath an overhang. Skógafoss is a broad curtain against a flat basalt lip. Reuse the spray geometry and animate its alpha. | Real 01, 03, 05, 06 and 13. Games 01 and 03. |
-| Vík and Eldhraun | Black sand, a narrow white surf line and dark offshore stacks precede irregular moss caps. Break the lava silhouette with low lobes and reserve surface grain for the near road. | Real 07–09 and 14. Games 02 and 05. |
-| River and lagoon | An open steel bridge frames the braided channels. Model the glacier tongue between darker valley sides and put its crevasses into baked colour. Nearby stocky horses and sheep graze. Pale blue bergs float in front of the glacier as the low sun casts long shadows. | Real 02, 04, 10–12 and 15. Games 01 and 04. |
+| Western approach and falls | Yellow roadside markers with one reflector on the right and two on the left lead to white farm buildings with red roofs. Seljalandsfoss has a thin separated jet beneath an overhang. Skógafoss is a broad curtain against a flat basalt lip. Follow the water from the crest to the plunge pool, with broken spray at the foot and a stair on the opposite bank. | Real 01, 03, 05, 06 and 13. Games 01 and 03. |
+| Vík and Eldhraun | White breakers on black sand and the uneven profiles of Reynisdrangar give way to irregular moss caps. Break the lava silhouette with low lobes and reserve surface grain for the near road. | Real 07–09 and 14. Games 02 and 05. |
+| River and lagoon | An open steel bridge tapers with the road. Hazard boards mark the entrance, with gravel bars visible through the rails. Model the glacier tongue between darker valley sides and put its crevasses into baked colour. Stocky horses lower their heads to graze among the sheep. Necks pivot from the withers and point down in reduced motion. Pale blue bergs drift in front of the glacier as the low sun casts long shadows. Adjacent bergs rise on different swells, freeze on pause and continue from the held position on resume. | Real 02, 04, 10–12 and 15. Games 01 and 04. |
 
 As in Caribana, fix the distant landmark in world space and concentrate geometry in the moving foreground. Isolate the water, grazing and iceberg materials to this course. The course owns their disposal with the route. Retain silhouettes on Low and share each motion across batched geometry. Test Map Select → Race Setup → Ride with fixtures, including pause and resume. Photograph the same six chainages before and after. Measure the opening and lagoon per the performance design with two 60-second submitted-frame samples after nine seconds of warm-up.
 
@@ -1327,6 +1374,21 @@ Restore the historical 35-minute GCN workout and its ordinary unlock behaviour i
 Caribana’s fixed skyline and detailed moving foreground guide the distribution of GPU work. The river and near leaves share bounded materials owned by the scene. Keep the summit lettering legible on Low without changing the HUD. Verify six positions through the simulated bike. Compare the opening and busiest summit approach on Low/WebGL2 with nine seconds of warm-up and a moving one-minute sample per section.
 
 The tree atlas and distant Sawatch range use original generated artwork. The native geometry places the trees, boulders, log cabins, guardrail, summit board and two lake surfaces. The summit board has a separately drawn face so its elevation lettering survives tablet scaling. At the overlook the chase camera swings around the cyclist toward the lakes and eases back onto Highway 82.
+
+#### Aspen shade and the Roaring Fork
+
+Alternate cool shade, scarred white bark and pockets of direct light on the lower road. Place forked trunks and leaf litter between the edge stripe and the taller crowns. Leave the centre open for the rider. The channel on the right needs a break in its tree line so the rider can see stepped rock, downstream foam, a timber crossing and a dark spruce bank. Use a bounded set of drifting leaves and foam patches in the Independence Pass scene, driven by elapsed ride time. Report the height and stream position of actual rendered instances to the existing Low WebGL2 test fixture. Keep all other courses outside this update.
+
+Allow clearance for both crossed tree faces at their full wind deflection, even at the outer white lines. Test the exported terrain on both sides of each tight bend. At the overlook, keep the turn below 0.8 degrees per quarter metre and the rear wheel out of the route panel in both motion modes.
+
+#### The ghost town and the first exposed bends
+
+Set the log buildings above the cut bank with daylight between them. Keep their hillside dark enough to see the corrugated tin roof edges. A ruined wall, timber bracing, interpretive panel and mill remains follow the creek. Near the upper bend, use warmer scree below the conifers and a gravel shoulder. Join the metal rail across successive posts on the drop side. Check both roads against the tyre, the jersey and the chase camera. Use one bird with a heavy bill, tapered tail and articulated primaries and small clusters of flexible grass at the verge.
+
+#### Twin Lakes to the Continental Divide
+
+A saddle between the two lakes separates the sunlit shore from the darker eastern basin. Slide broken reflections over the water with the ride clock. Give the camera time to settle before the road turns away from the lake, keeping the rear tyre above the race controls. At the crest place a freestanding sign in the gravel pullout, tapering from dark brown to cream above stone footings. Face the sign toward approaching riders, clear of steel barriers. Leave the water in view between the weathered rails. Add a turquoise touring bike, paired panniers, warm seed heads and a band of old snow under the peaks. The lakes and the pullout are compressed for the ride.
+
 ### Isle of Man Mountain Course · #2141
 
 Trace the existing Isle of Man registry entry into the race catalogue and its lazy native course (ADRs 0021, 0023, 0030, 0034 and 0035). Restore *Full Gas Sprints*, including the three-second video offset. The condensed A18 covers 8.133 km with its stage distances proportional to target cadence and time. The lower lanes climb toward the Bungalow before the descent to Creg-ny-Baa.
@@ -1340,6 +1402,16 @@ Trace the existing Isle of Man registry entry into the race catalogue and its la
 Use the fixed skyline and batched crowd approach from Caribana. Keep the rails, stairs, pub windows and marshals legible on Low. Release the textures, shared materials and tram geometry when the course leaves the screen. Test the ordinary rider entry, pause and resume through the fixture bike. Compare matching photos and measure two submitted one-minute samples after nine seconds of warm-up.
 
 The native scene models the slate courses, low hawthorn and ash, sheep, Snaefell summit masts, catenary, railway buildings, stair treads, Creg-ny-Baa windows and spectator stand. The train, marshal flag and illumination follow the ride clock. The changing cloud light uses an original generated Manx panorama. Crossing poles stand clear of the carriageway. White dashes share a continuous surface with the asphalt so depth precision on Low preserves the paint.
+
+#### From the low hedges to the Irish Sea
+
+Use the [Mountain Course photo study](../../../worlds/isleofman/README.md#the-road-over-snaefell) for scale and aspect. This is a closed-road cycling event on a compressed A18. Preserve the course profile, cadence, sprint timing and three-second video offset. Show gorse above leaning walls, rushes in wet pockets, grassy cuttings, gaps for gates and reflective posts. Let the two masts and rail cut pick out Snaefell against the sky. Shift cloud shadows through world space so separate slopes catch the light in turn.
+
+Place the mountain line on a diagonal. Two pairs of rails sit flush with the tarmac. Continue the brake rails outside the crossing. Both wires follow their tracks. Give the car a raised vented roof, two braced collectors, divided timber windows, steps and inset bogies. Use a repeatable approach, platform stop and departure driven by ride time. Keep the ends of the carriage away from the race even at the nearest point. The railing and footbridge stairs must stay legible against the hill.
+
+Keep Kate’s Cottage tight to the approach with white gable, green shelter and orange marshals. Let the twin gables, broad balcony and side windows of Creg-ny-Baa Hotel read on entry and exit. Leave a gap between the road and the stepped crowd. Set the flag in the marshal’s raised hand. Make the stakes, kerb and wrapped bales follow the grade through the corner. Let hedges and fields step down to the sea beyond the low shoulder.
+
+Ease each camera turn out before the rider reaches the subject. Keep the tyre clear of the profile strip at both detail levels and leave the chase view alone with reduced motion. Restore the same poses on seeking back, hide the moving groups out of sight and release their geometry and textures on leaving the race.
 
 ### Iten, Kenya · #2142
 
@@ -1355,6 +1427,10 @@ As on Caribana, place individual moving figures near the rider and batch distant
 
 The finished grade rises or falls one percentage point for each resistance level above or below the distance-weighted mean. Over all fourteen stages this gives 378 m of climbing. The compacted laterite, two tree cutouts and distant valley use original generated artwork. Trees and foliage remain in road sections; only the approach to the escarpment reveals the painted valley. The field, dirt oval, covered stand, market, matatu, maize plots, posts and wire are native geometry. Runner packs use bounded instanced joints, and the grazing heads and the boda-boda use the same ride clock. The scene releases each owned texture, instance buffer, geometry and material.
 
+Use the [six Iten views and photo sources](../../../worlds/iten/scenery/README.md) to place the pond, training pack, farm edge, old Kamariny stand, market and Kerio overlook beside the existing ride. Show the historic covered stand on the far straight. Keep the road outside the track. Carry the same rider height across the twin dirt ruts and the town frontage.
+
+Tie the bird’s feeding tilt, the bend of the maize leaves, the coach’s watch arm, the vendor’s reach and the canopy bank to ride time. The clock also controls the runner pack, grazing cattle and boda-boda. Keep the pilot under the wing and the crake’s feet on the shore throughout their motion. Follow the bend in the road as the camera looks across the stadium or rim. Keep a steady chase when the rider prefers reduced motion.
+
 ## Holi in Jaipur (#2143)
 
 The legacy race follows the sprint class through the shared road renderer. Preserve its workout and progression while giving the gates, festival and palace a position along the course. Map Select supplies the original GCN plan to Race Setup. The lazy authored-course renderer loads the same-origin Jaipur GLB and its arc-length profile. Race time owns the dancers, throws and traffic on both rendering backends.
@@ -1364,9 +1440,11 @@ The legacy race follows the sprint class through the shared road renderer. Prese
 | Sanganeri Gate, 0.08 km | Real 01, 05, 11 and game 01 | Recess the arched opening and keep daylight visible through it. Place the first pavement stains and low shop roofs ahead. |
 | Johari Bazaar, 1.36 km | Real 03, 10, 12–14 and game 05 | A repeating pink arcade follows the bend. Broken white linework, fabric awnings and goods distinguish shops while their undersides stay in shadow. |
 | Hawa Mahal, 2.92 km | Real 06, 12–13 and game 04 | Five narrowing tiers of projecting windows read across the street. Deeper oriels and domes break the silhouette above the roofline. |
-| Festival crowd, 4.58 km | Real 02, 04, 07–09, 15 and games 02–03 | Give revellers staggered throws and visible arm movement. Overlapping translucent powder grows above the throw, drifts and clears, leaving the centre line visible. |
+| Festival crowd, 4.58 km | Real 02, 04, 07–09, 15 and games 02–03 | Stagger the dancers’ throws. Follow the raised hand above the head through release and back to chest height. Overlapping translucent powder grows above the throw, drifts and clears, leaving the centre line visible. |
 | Market traffic, 6.21 km | Real 03, 07, 10, 14 and game 01 | An auto-rickshaw has a small front wheel, open sides and canopy. Keep moving traffic, parked scooters and resting cattle at distinct depths. |
 | Chandpole, 8.12 km | Real 01, 05, 11–13 and games 04–05 | Chhatris stand clear of the shop parapets. Behind the second city gate the fort follows a fixed ridge in the spring haze. |
+
+Reserve the middle of the street for the rider. Model the auto on the left with a single front wheel leading two rear wheels. It travels in the same direction as the bike. Leave the shopping aisle behind the piers in shade, with the shopfronts recessed below the jharokhas. Widen the gate openings past the road edges. A pair of domed pavilions stands above the painted flower panels at Sanganeri. Two levels of arches rise over Chandpole. Compare the silhouette and the clear lane at each approach with the [rider view study](../../../worlds/jaipur/SOURCES.md#rider-view-study).
 
 Batch the arcades and road wear by distance and bake shadow into recesses. Use shared actor geometry, a bounded pool of powder puffs and a single race clock. Release the pool, its materials and any generated textures on exit. Match Caribana’s fixed skyline and animate only where the rider can see the result. Compare six HUD-visible views at matched distances. Measure submitted frames, p95, worst interval, peak calls and advancing distance on the opening and the busiest market stretch after nine seconds of warm-up.
 
@@ -1376,14 +1454,32 @@ Keep the existing J’Ouvert soundtrack, Frederick Street identity and GCN sprin
 
 | Rider position | References | How the feature reads on Low |
 | --- | --- | --- |
-| Frederick Street, 0.08 km | Real 01, 07, 11 and 15, games 02 and 03 | Deep balconies, projecting signs and overhead cables enclose the narrow street. Small pools of lamplight leave the hills dark behind its vanishing point. |
-| Blue devils, 1.43 km | Real 02 and 06, games 01 and 05 | Curving horns and loose chains distinguish the blue-painted masqueraders from the mud and paint band. Staggered dancing bodies move towards the verges for each sprint. |
-| Soca truck, 2.68 km | Real 04–06, games 02 and 05 | A rolling truck carries banks of speaker cones below a high rail. Coloured light catches powder above the crowd and pools beneath the rear lamps. |
-| Pan side, 3.67 km | Real 03 and 08, games 03 and 04 | Players in matching shirts strike shallow metal pans; double pans and deep bass drums sit on wheeled frames. Keep mallets and polished rims visible from rider height. |
-| Red House, 4.82 km | Real 09–12 and 14, games 03 and 04 | Model the long red wings, white pilasters and central projecting pavilion beside the square’s fence. Reserve a sightline across the grass between the trees. |
-| Dawn, 5.93 km | Real 01, 07, 09–11 and 13–15, games 01 and 03 | Lift the eastern sky to blue while lit signs and lamps remain visible. Royal palms, almond and flamboyant crowns frame flags and splashed plaster above cups, rags and dirty asphalt. |
+| Frederick Street, 0.08 km | Real 01, 07, 11 and 15, Frederick Street photographs, games 02 and 03 | Lit openings alternate with shutters behind iron galleries. A fabric valance lifts beneath the balcony opposite a mirrored storefront. The hills stay visible above the street. |
+| Blue devils, 1.43 km | Real 02 and 06, Trinidad traditional mas photographs, games 01 and 05 | A blue figure leans into the crowd and swings a loose chain below curved horns. A nearby musician beats a tin drum. Bright pigment rises above the dancers while the centre stays clear. |
+| Soca truck, 2.68 km | Real 04–06, Trinidad sound truck views, games 02 and 05 | Tyres turn beneath a pale cab and an open stage. Twin speaker cones sit behind protective grilles and a diagonal truss carries pools of coloured light. |
+| Pan side, 3.67 km | Real 03 and 08, local pan yard photographs and instrument diagrams, games 03 and 04 | Under a fringed canopy, musicians in matching shirts play shallow silver pans on a wheeled rack. Rubber-tipped sticks rebound from separate notes above the deeper skirts. |
+| Red House, 4.82 km | Real 09–12 and 14, Parliament photographs and Woodford Square study, games 03 and 04 | A red flag with a white-edged black diagonal flies above the square. Light picks out the Red House arches and pediments below a high cupola across the railings. |
+| Dawn, 5.93 km | Real 01, 07, 09–11 and 13–15, skyline and cathedral photographs, games 01 and 03 | Birds cross a pale band of dawn above the promenade. Tall palms and spreading almond branches frame a rose window between two light bell towers. |
 
 Use the local Port of Spain photos for buildings and geography. Real 04–06 depict celebrations in Aruba and Jamaica and inform only crowd density, light and paint. Real 03 informs band spacing; the Trinidad pans in real 08 supply the instrument details. Caribana’s speaker silhouettes, bounded crowd batches and fixed skyline provide comparisons for the original models. Keep the truck, dancers, pan players and powder on race time. Reuse the world music player and its volume control. Release shared geometry, textures and materials on exit. Record six matched rider views and report actual submissions, p95, worst interval, draw calls and advancing distance for both tablet runs.
+
+Frederick Street and the mas band
+
+Break the long shopfront into bays of different heights. The first gallery projects beyond an arcade of slim posts and pierced ironwork. Catch stripes of light on the neighbouring glass and leave the ridge visible between the two sides. A striped shade attached along its top edge lifts at the hem with the breeze.
+
+Let the blue figure crouch and swing the chain from a moving wrist. Follow the tin player’s right stick to the upper face of the drum. Keep sharper, brighter pigment close to the source of each throw and let the softer edges drift. Give each adult a distinct face, costume and stance. Avoid copying individual performers. Reserve the centre for the rider, including on the sprint into the truck section.
+
+The sound truck and the pan side
+
+Give the truck distinct cab, chassis and trailer sections. Keep a clear gap between the dancers and the axle ends. Drive the tyre rotation from the same travel as the cab. Show the rings on the rear bass array, a braced stage rail and a band of light along the upper deck.
+
+Set the lower-pitched instruments beside the short-skirt pans. The shallow instruments have a bright rim and a sunken face with individual note patches. Each player reaches for two different notes. The shorter stick strokes follow the head of the mallet and rebound above the note after the strike. Keep the players, pans and canopy on the same rolling frame.
+
+The square and the morning skyline
+
+Keep the view of Parliament open between the tree crowns. A dark iron fence stands in front of the light arches and the central roof steps back to a columned lantern. The red flag carries a diagonal from the upper hoist to the lower free corner, edged in white. Attach the short edge to the staff throughout its motion.
+
+The final opening suggests a turn towards the eastern end of the promenade. Keep the paired clock and bell towers lighter than the lower stonework, with a circular window between them. Vary the height of the palm crowns and spread the lower almond branches into horizontal tiers. A small flock crosses the lighter sky with alternating flaps and glides. The six moving details use the course clock, with a fixed pose for reduced motion. The following camera eases back to the route after each landmark.
 
 ## Joshua Tree (#2144)
 
@@ -1400,6 +1496,14 @@ The legacy Park Boulevard ride uses a generic class world. Retain its 13-stage r
 
 Use Caribana’s fixed distant skyline and independently culled near detail. Bake rock seams and ground wear, batch roadside plants, and retain the limbs, spines and rock recesses at low detail. Animate climbers from the ride clock with shared geometry. Stop updating distant actors and release buffers and textures when leaving the race. Compare six matched rider-height views with the HUD visible. Measure actual submissions, p95, longest frame time, draw calls and advancing distance through both moving samples.
 
+### The road from the west entrance to Pinto Basin
+
+Use the [field references](../../../worlds/joshuatree/README.md#park-boulevard-at-sunset) for light, scale and silhouettes. The six views above belong to a compressed training route. Keep its order, including Skull Rock before the Jumbo Rocks turn. Put a low sign on a masonry base by the first stand of Joshua trees and repeat brown trail signs only at entrances. Separate dark sandstone-coloured joints, pale sunward granite and lavender shadow. Cast the long plant shadows towards the same side of the road as the bike shadow.
+
+Shape each climbing face as a solid outcrop with an inset crack and footholds. At 4,272 and 12,396 m the rope runs from the climber’s belt over the wall to the belayer. Alternate reaches with planted holds. Use local coordinates for the crack, the top of the rope and the stance so a gradient change cannot leave the belayer suspended. Use the same ride time for the banking raven and its wing beats. Stopping the clock freezes both, seeking back restores the same pose and leaving the site hides each actor. Reduced motion keeps the normal road camera and a fixed pose.
+
+In the saddle view, separate the two sockets of Skull Rock from the nose with a sunlit bridge and let the nearer cheek overlap the base. Turn the camera towards each site on the approach, then ease out while the subject is still ahead. Keep the rear tyre above the route display. Group geometry by distance. Reserve the most detailed spines, torn leaf skirts, flowers, camping furniture and stone fractures for the near side of each scene. Leave the view across the wash open to several ridges at different distances.
+
 ## Junkanoo, Nassau (#2146)
 
 Preserve the 22-stage GCN class and the existing world soundtrack. Give the race a physical Bay Street course with original Nassau landmarks. Map Select and Race Setup pass the rider into the lazy course renderer, which loads the same-origin GLB and its arc-length profile. No other Junkanoo issue appeared in the rider-feedback title search.
@@ -1415,6 +1519,12 @@ Preserve the 22-stage GCN class and the existing world soundtrack. Give the race
 
 Real 10 depicts the Harbour Island band and informs drum scale and carriage. Use the Nassau street photographs for local buildings. Compare the distant harbour and moving parade foreground with Caribana’s skyline and bands. Batch the paper, barriers and musicians, animate from race time and release geometry, materials and textures when the rider exits. Match six HUD-visible viewpoints and record submitted FPS, p95, longest interval, peak calls and distance through the two one-minute tablet rides.
 
+Use [the Nassau photographs and six rider views](../../../worlds/junkanoo/scenery/README.md) for the bleacher height, balcony openings, costume silhouettes and street light. Check that faces sit above the rails, shop names read left to right and upstairs shutters sit above the ground floor. Keep the shop and stand images upright when importing the Blender meshes.
+
+Build original folded and fringed panels around each performer. Let gaps in the fans show the lit crowd behind. Place the musicians beside the riding line. Carry the paving across Rawson Square. Separate the central clock and portico from the outer government buildings. Leave the approach to the harbour open enough to see through the amphitheatre ribs to the ship.
+
+Animate the hand fan from the wrist, the costume petals from their roots and the slide along the trombone’s tubes. Keep the flag attached to the pole, the dancer’s planted foot on the road and the launch at water level. Use ride time for the moving groups and hold every pose and the rear chase in reduced motion.
+
 ## Kīlauea Lava Road (#2147)
 
 The route compresses Crater Rim Drive, the vent fields and Nāhuku into the original class distance. Preserve the six GCN stages and existing soundtrack. A same-origin GLB and arc-length course load through the normal Map Select and Race Setup flow. Keep the existing violet sky, cool moonlight, volcanic haze and sun below the horizon as requested in rider feedback #936. Recoveries can descend while efforts climb. The map preview samples the same physical grade as the race.
@@ -1428,6 +1538,12 @@ The route compresses Crater Rim Drive, the vent fields and Nāhuku into the orig
 | Halemaʻumaʻu, 5.68 km | Real 03–04, 10 and 15 and games 01–03 | A near rim drops through broken benches around a broad recessed basin. A glowing, crusted lake sits on the floor and a drifting plume catches light beneath. |
 | Dusk, 7.24 km | Real 03–05, 11 and 15 and games 01–03 | The low orange reflection concentrates under the crater cloud. The shield and violet dusk remain visible around it. |
 
+At the vents and Nāhuku let the camera turn a little toward the right while moving its target with the bike. Open up a wider, higher view toward the left at both overlooks. Ease the camera into and out of each turn. Avoid locking on a point as it passes behind the rider. Check the submitted shoulder span against the approach, including just past the landmarks where a fixed target can pull the view backwards. Reduced motion keeps the ordinary chase camera.
+
+At Halemaʻumaʻu keep the dark lake plates visible between narrow incandescent seams. Give a few seams a rising lip of fresh lava and a wider, wind-blown plume at the source. Use the submitted height of the moving edge and displacement of the plume to check motion, pause and reduced motion on the ride clock. Preserve a dim band of violet sky above the shield.
+
+Use the [rider view study](../../../worlds/kilauea/SOURCES.md#rider-view-study) to distinguish each approach. Light the edges of the folded flows and the cut faces of clinker. Keep small ʻōhiʻa on the open flow and tall tree ferns in the forest. Clear the dry trail, cedar walk and lit entrance of scattered landscape props. Build the caldera walls as successive steps down to one level lake with dark outcrops. Tint the inward faces with reflected light and fade the distant shield into the existing sky.
+
 Keep near rock, ferns and fissures anchored to the grade; draw the distant shield once. Adapt Caribana’s bounded foreground batches to steam, tree ferns and clinker. Across the street references, Real 01, 02, 07 and 11 show neighbouring Chain of Craters Road and inform surface and vegetation. Real 12 supplies Crater Rim Drive itself. Use the game images for light contrast and approaching silhouettes. Keep the source photographs in their credited reference directory. Release all textures and instance buffers on exit.
 
 ## Knicks Championship Parade (#2148)
@@ -1436,14 +1552,32 @@ Keep the existing championship parade, New York morning light, street banners, m
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Bowling Green, 0.08 km | Real 07, 08, 10 and 13–14 and games 01 and 05 | The bull has a lowered head, curved horns, a humped shoulder and bronze highlights against the park fence. |
-| Float, 1.42 km | Real 01–04 and games 02 and 03 | Rails and team figures ride above the flatbed. Orange and blue fans crowd the blue barriers. Paper tumbles past open windows and accumulates on the road. |
-| Trinity Church, 2.65 km | Real 05, 09 and 15 and games 01–02 | The narrow Gothic spire, churchyard fence and trees break the wall of commercial buildings. |
-| Open bus, 3.88 km | Real 01–06 and 12 and games 03 and 04 | A moving double-decker has an open roof, visible passenger rail and two rows of windows. The lower Broadway street name and signals hang above its lane. |
-| St. Paul’s Chapel, 5.27 km | Real 05, 07, 12 and 15 and games 04 and 05 | A columned porch and pale steeple are seen at the churchyard. Bronze route plaques occupy the granite pavement. Tower shadows leave distinct sunlit bands. |
-| City Hall, 6.69 km | Real 05, 11–12 and 15 and games 01 and 05 | Terra-cotta setbacks and the green copper crown stay at the far end of Broadway and approach the rider. |
+| Bowling Green, 0.08 km | Real 07–08, 10, 13–14, the plaza and Cunard photographs, games 01 and 05 | A bronze bull lowers its head on the cobblestone apron. A city flag ripples by the park fence. Rows of arched windows face the curved corner across Broadway. |
+| Float, 1.42 km | Real 01–04, the parade photographs and games 02 and 03 | A white-cab truck tows a skirted flatbed. A basketball rises above its railings. The wheels turn beneath a deck of celebrating passengers while paper falls from office windows. |
+| Trinity at Wall Street, 2.65 km | Real 09, the Trinity Church entrance and clock photographs and game 04 | A dark and gold clock moves above the bronze doors. Stone buttresses flank the lancet windows. The iron railing and raised churchyard continue behind the Wall Street sign. |
+| Open decks, 3.88 km | Real 06, the bus deck photographs and vehicle diagram, games 02 and 03 | A line of open-top buses rolls with the floats. Passengers wave from rows of seats above a long band of reflective glazing. The rear wheels turn in pairs under orange and blue panels. |
+| St. Paul’s Chapel, 5.27 km | Real 05 and 11–12, the restoration photographs and games 04 and 05 | A pale clock tower rises behind the columned portico. A striped pennant lifts above the Fulton Street corner. Bronze-toned route markers interrupt the grey sidewalk. |
+| City Hall, 6.69 km | Real 05, 11–12 and 15, the skyline and park photographs and games 01 and 05 | A stepped terra-cotta tower and patinated roof rise beyond the park. Water arcs from the fountain between lamp standards and orange and blue celebration banners. |
 
 Real 01–04 show the US women’s national soccer team parade and supply proportions of floats, fan barriers and viewing distance. Real 06 shows a transit bus and supplies vehicle scale. All Knicks colours and designs come from original game assets. Feedback #900 requires continuous float, crowd and ticker motion. Keep wrapped objects outside the visible interval, fade a paper fragment at each end and use the ride clock for pause and reduced motion. Use bounded buffers and release all native course textures and batches.
+
+Bowling Green and the floats
+
+A lowered bronze head, broad shoulders and outward-curving horns distinguish the bull. Show the hoof shadows against the lighter courses of stone. Curve the limestone frontage opposite the arched arcade and keep the opening clear of the repeated canyon blocks. Keep the striped flag attached at its hoist as each section bends in the wind.
+
+On the floats, the axle positions follow the cab and trailer. Integrate wheel angle from the same 2.2 m/s travel as the vehicle positions. The passengers and livery are original designs. Tie the balloons to the deck and use the road slope under both axles. Keep confetti close to the older windows and scatter settled paper near each kerb.
+
+Trinity and the open decks
+
+Show the church from the Broadway entrance with Wall Street opposite, buttresses to either side of the central tower, dark iron railings and the clock below an octagonal spire. Thin gold hands follow the ride clock. Show the sign as a black blade with white lettering.
+
+Keep the buses in the gaps between the rolling flatbeds on the same side of the street. Derive their distance from the shared parade speed so they never reverse or pass through one another. Bind the motion of the upper-deck fans and the wheels to the same clock. Grade the body between the front and rear axles. The bus must stay in its own lane throughout the ride.
+
+St. Paul’s and City Hall Park
+
+Distinguish the chapel from Trinity by the pale clock tower behind its recessed four-column portico and pediment. The corner marks Fulton Street. The honorary street blade and a small striped fan pennant pick up the orange and blue of the passing parade. Preserve the bronze pavement bands and separate the street furniture from the cycling lane.
+
+The park opens a longer sightline to the Woolworth Building. Draw the shaft as grouped bays with glazed openings and narrow light piers. Change the number of bays as the mast rises, then step back to the green roof with dormers and corner turrets. Place the fountain to one side and step the water outwards in parabolas over the basin, cycling the droplets on the ride clock.
 
 ## Kona Ironman (#2149)
 
@@ -1460,6 +1594,16 @@ Use the course renderer from normal Map Select and Race Setup. The distance-weig
 
 Adapt Caribana’s three depths to the foreground cyclists, the mid-distance station or finish and the fixed inland shields and ocean. Batch bike frames, wheel rims, bottles and grass. Wind, distant optical shimmer and the pedalling motion use the race clock. The course owns and releases its instance buffers, original textures and materials. Preserve the full sourced reference folder.
 
+### Keāhole, Hāwī and the return to the pier
+
+The [visual study](../../../worlds/kona/README.md#from-keāhole-to-the-pier) follows the six mock views. Keep the seven-stage centreline, grades, music and UI. Model the following in metres relative to the road tangent.
+
+- Set the top-heavy airport cab on a cream shaft behind hangars. Shape the reddish ʻaʻā as broken plates with deep crevices. Raise the coral on a sloped face with the text running in road order. Keep rocks and grass outside the paved edge. Ground shoreline and road furniture using the same height function as the exported land.
+- Give the three moving cyclists deep front rims, a rear bottle and paired extensions. Keep the solid rear discs in the game brief. The town needs a row of shallow arcades with projecting cornices, striped cones against the lighter pavement, coolers and clustered bottle tops. Place the moving hands outside the shoulder lane.
+- Cut inlets into the lava. Group shallow water, broken foam and bare ledges together. Taper the concrete light to a platform with open rail and lantern. Drive its soft pulse, each volunteer’s reach and a staggered wave in the finish flags from absolute ride seconds. Bound the number of repeated parts and reuse buffers. Dispose with the course.
+- Set a white louvred belfry above dark stone, an open gallery and a busy stretch of shade. Lead the rider onto a dark carpet with red side panels, a framed clock and a spray of flowers. Bake rigid details into the course mesh.
+- Blend the sightline toward a point that travels ahead of the rider. Check the whole course including the last few metres with both camera modes. Compare the exports at 80, 1,530, 3,240, 4,920, 7,300 and 9,510 metres and check the final arch beyond the last mock.
+
 ## Koppenberg Cobbles (#2150)
 
 Load the native course from Map Select and Race Setup. Preserve the ten original stages of GCN Training’s Low Cadence Strength Builder and its three-second video offset. Base the long climbs on the hard stages, concentrating their ascent in short, signposted ramps where the terrain reaches 22%. Ease the settling grade between ramps. Sample that same line for the race profile and riders, spectators and cobbles.
@@ -1475,20 +1619,30 @@ Load the native course from Map Select and Race Setup. Preserve the ten original
 
 Real 01–03 are Koppenberg race views. Real 04–10 show the neighbouring Paterberg and inform barrier scale, cobble patterns and temporary race infrastructure. Real 12–13 establish Melden’s church and the surrounding sightline. Adapt Caribana’s fixed landmark and depth layers to the church, trees and foreground banks. Keep flag deformation, spectator gestures and drifting mist on race time. Batch the crowd and flags, bake stone wear and release all course resources on exit.
 
+Use the [Steengat photographs and rider views](../../../worlds/koppenberg/scenery/README.md) to distinguish the gutters, steep banks and woodland from the concrete approaches. Keep the crown under the tyres through the 22% ramp. Put the plaque flush with the setts at the approach and leave the riding line free of angled barrier feet. Spread the crowd vertically as the cut deepens. Place bluebells in the patches of light behind the first trees.
+
+Turn the cow’s neck toward the grass, the marshal’s arm toward the road and the photographer’s camera toward the rider. Keep both clapping hands in front of the railing and the woodpecker above the road. Spin one of the café’s display wheels above the terrace. Use elapsed ride time for these movements and steady poses in reduced motion. Follow the changing grade through the crest and aim along the lane as the church emerges from the mist.
+
 ## Oude Kwaremont (#2151)
 
 Map Select opens the class-backed solo race. GCN Training’s Cobbled Mayhem has eleven stages over 40:00 with a three-second video offset. The final series of hard intervals carries the 2.2 km cobbled drag from 12.80 to 15.00 km. The village is the steepest part. Use the same physical centre line for the race, camera, gutter stones, crowd rails and elevation profile.
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Kluisbergen approach, 0.08 km | Real 09, 14–15 and games 03–05 | Furrows and clipped hedges mark gently sloping fields around a brick farm gateway. Bare trees line the next bend. |
-| Foot of the Kwaremont, 12.84 km | Real 03–05, 11–12, 15 and games 01 and 05 | The lane changes from tarmac to crowned, damp setts. The smooth strips narrow beside the muddy verges. |
-| Village square, 13.56 km | Real 01–02, 10, 14 and games 01 and 03 | Two-storey brick and rendered cafés face the narrow riding line. Rider names cross the cobbles below a kilometre banner. |
-| Beer tents, 14.12 km | Real 06–08, 13 and games 01–02 | White VIP marquees rise in tiers above temporary boardwalks, with speaker stacks, serving counters and spectators several rows deep. |
-| Upper drag, 14.65 km | Real 03–06, 11–13 and games 02, 04–05 | Yellow lion flags mix with club banners above the metal rails. Fans lean over the edge of the wet cobbles. |
-| Melden and Kluisbergen fields, 15.28 km | Real 07–09, 14–15 and games 03–05 | The crowds thin at the end of the cobbles, revealing muddy field edges, clipped hedges and the village roofs under low April cloud. |
+| Kluisbergen approach, 0.08 km | Real 09, 14–15 and games 03–05 | A tractor sits outside a low brick farm gateway. Pollarded willows, furrows and clipped hedges divide the pastures. |
+| Foot of the Kwaremont, 12.84 km | Real 03–05, 11–12, 15 and games 01 and 05 | Damp, crowned setts climb past a cut bank. Smooth gutters, puddles and muddy verges follow the bend. |
+| Village square, 13.56 km | Real 01–02, 10, 14 and games 01 and 03 | Painted rider names lead between cafés to the white church, stone tower and pollarded lindens of Kwaremontplein. |
+| Beer tents, 14.12 km | Real 06–08, 13 and games 01–02 | White and glazed marquees step up the slope. Fans watch from decks above the bars and speaker stacks beside a course screen. |
+| Upper drag, 14.65 km | Real 03–06, 11–13 and games 02, 04–05 | Fans lift handmade signs and wave yellow lion flags behind the rails. Club colours hang above the damp stones. |
+| Melden and Kluisbergen fields, 15.28 km | Real 07–09, 14–15 and games 03–05 | Past the barriers, a roadside café and the cycling panels frame a view over spring fields, farm roofs and muddy hedges. |
 
 The reference photographs distinguish the deep temporary VIP structures in real 07–08 from the permanent village façades in real 02 and 10. The gate in real 14 belongs to a Kluisbergen farm. Use original lettering and race banners. Adapt Caribana’s close animated participants, middle-distance structures and stable far skyline to the fans, village and fields. Instance animated figures and flags, batch buildings and barriers, and release course-owned textures and geometry at race exit. Rider feedback search found only #2151.
+
+Follow the bend by aiming down the road from the moving rider. A fixed target can pull the camera across the rail once the rider passes it. Ease the sideways look in and out and account for the steep pitch around the square. Leave the chase view straight in reduced motion.
+
+Shape the gutters and damp verges along the existing centre line. Group farm wings around a gateway. Open a gap in the village to show the bell tower and lindens. Step the hospitality decks up the climb and keep the profile display clear of the road. Use the [rider view study](../../../worlds/kwaremont/SOURCES.md#rider-view-study) to distinguish the village from the temporary structures and from the roadside panels beyond the crest.
+
+Keep signs above the front row at the square, the marquees and the last rails. Move each supporter’s hands with the board, bend the elbows and vary the lift along the road. Draw only the nearby groups. Use the same race clock as the flags, including its held pose during pause and reduced motion.
 
 ## Kyoto Hanami (#2152)
 
@@ -1496,14 +1650,26 @@ Use the normal catalogue and solo race entry. The eleven original stages of GCN 
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Nanzen-ji, 0.08 km | Real 13–15 and games 03–04 | The approach passes the timber temple gate, broad tiled eaves and flanking white walls before joining the canal. |
-| Lake Biwa canal, 1.54 km | Real 01–04, 10–11 and games 01 and 03 | The water runs below the narrow path between inclined walls of fitted stone. Pale gravel and rectangular edging separate the rider from the canal. |
-| Granite bridge, 3.28 km | Real 02–03, 05 and 08–11 and games 01 and 05 | A low granite span crosses the canal to the opposite bank. The shaded opening and its reflection stay visible under the parapet. |
-| Hanami walk, 5.42 km | Real 01–03, 06–09 and games 01–03 | Strollers and photographers gather under the pale pink canopy. Clusters of petals drift by and smaller petals float downstream. |
-| Tea shops, 7.46 km | Real 03–05, 09–11 and games 04–05 | Low timber shop fronts, lattice screens, indigo curtains and the carved 哲学の道 path marker frame the near bank. |
-| Ginkaku-ji approach, 10.04 km | Real 04, 10–11 and 13–15 and games 03–05 | Hedges and tiled timber buildings lead toward the Ginkaku-ji entrance, with green Higashiyama ridges beyond the last bridge. |
+| Nanzen-ji, 0.08 km | Real 13–15, the Sanmon photographs and games 03–04 | A visitor turns a red paper parasol beside a single tall stone lantern. Broad steps rise to the open middle bays of a two-tier timber gate under flared tile roofs. |
+| Lake Biwa canal, 1.54 km | Real 01–04 and 10–11, the petal and duck photographs and games 01 and 03 | Two spot-billed ducks part the floating blossoms. Low cherry boughs lean over the sloping stone banks. Long granite slabs run through the gravel path. |
+| Stone bridge, 3.28 km | Real 02–03, 05, 08–11, bridge photographs from both banks and game 05 | A calico cat turns on the near cap of a granite bridge. A short deck, incised nameplate and low, open rails cross the water above a raft of petals. |
+| Hanami, 5.42 km | Real 01–03 and 06–09, travel photographs and games 01–03 | A visitor raises a camera beneath the cherry branches. Pairs of strollers, bright coats and backpacks line both banks, leaving room for the rider between the paving strips. |
+| Tea houses, 7.46 km | Real 06–08, 10 and 11, shopfront and tea photographs, games 02–04 | A split indigo curtain stirs under lanterns at an open timber shop. Bowls and triangular sweets sit on trays beyond the carved path marker. |
+| Ginkaku-ji garden, 10.04 km | Silver Pavilion photographs, elevation, garden plan, real 13–15 and games 03–04 | A grey heron looks over the pond beneath the Silver Pavilion. Dark eaves, bell-shaped windows and a bronze phoenix rise beyond clipped pines and raked sand. |
 
 Real 12 is the Philosopher’s Walk at Tatsuno in Hyōgo and supplies the stone-marker convention only. Real 13–15 establish Nanzen-ji’s gates. The northern gate is an original interpretation of the Ginkaku-ji approach. Use the daytime photographs for spring light and game 02 for contrast between petals and the riding line. Adapt Caribana’s physical separation of near participants and far skyline to visitors, bridges and green mountain ridges. Batch walkers and small drifting petals, keep the visible canal section bounded, and dispose the course-owned textures, batches and materials on exit. The issue title search found only #2152.
+
+At the south end, frame five bays between long tiled walls. The two outer bays lead to stairs. Leave three central openings and place one large stone lantern near the foot of the approach. A visitor holds a paper parasol by its handle, turning its ribs with the ride clock. Keep the steps to the side of the riding line.
+
+Use two bands of granite set in pale gravel to pick up the pattern of the old tram slabs. Visible forks and low blossom sprays lean over the canal. Leave room between the crowns for daylight. Set the ducks just above the water surface, a little way apart. Their dark bills end in yellow and their wakes widen behind them. Pause and reduced motion hold the poses. See [the Kyoto reference photographs](../../../../worlds/kyoto/SOURCES.md).
+
+A low stone bridge reaches from one bank to the other. Give it four larger terminals and open rectangular gaps under the cap. Keep the piers on the banks so the scattered petals can pass under the centre of the bridge. Sit a calico cat on the nearest terminal and let its head turn on a pivot at the neck.
+
+Bring visitors closer together at the hanami bend. A body, hat, bent arms, camera and lens should still read as one person when viewed from the side. Move both arms together at the shoulders with the camera cradled between the hands. Keep the photographer on the shoulder with the passers-by and a break in the branches overhead.
+
+Read the engraved path marker before the shop. Leave space for the overhanging eaves, porch and dogleg of the sales counter. Light the pale timber with a row of lanterns, with the dark indigo curtain in front of the shop. Hang each panel by its upper edge so the hems can lift separately.
+
+The garden is an imagined closing view beside the cycle path. Keep the two-storey Silver Pavilion low against the pines. Contrast gridded openings below with pale upper panels and bell-shaped openings above. The bronze phoenix rises over the roof. Ripples break up the reflection. Flat-topped sand, parallel raked strips, clipped shrubs and rocks lead the eye to a grey heron at the water’s edge. Its crown, eyes and bill turn together.
 
 ## Chicago Lakefront Trail (#2153)
 
@@ -1522,6 +1688,16 @@ Real 04 depicts a trail at Geneva, New York and informs path scale only. Real 14
 
 Model the North Avenue Beach House with a streamlined blue-and-white hull, portholes and an open upper deck. Its current concrete structure was designed by Wheeler Kearns Architects and opened in 2000. [Chicago Park District, North Avenue Beach](https://www.chicagoparkdistrict.com/parks-facilities/north-avenue-beach)
 
+Finish the six views from the saddle using the [additional photographs, plans and elevation drawings](../../../worlds/lakefront/README.md#south-along-lake-michigan).
+
+- Lincoln Park has two-way cycle markings, a white ladder between paths, address bars and a lighter running surface. Globe lamps, stone benches, young trees and low willow branches break the shadow of the canopy. Equip the blue bikes with a curved down tube, mesh rack and rear wheel cover. Move the skaters’ weight over the loaded foot before pushing off.
+- Belmont has three open rings with eight spokes each. Pack the finger piers with furled canvas, stays, fenders and shore power boxes. Leave a channel between them and the outer breakwater. Heel the sailing boats under a curved main and a smaller jib. Trail foam aft of the transom.
+- Present the long north bow first. Use the white repaint with dark bands on the twin stair towers, blue rails and round lights. Open a passage through the centre and put diners under the awning. Arrange courts in rows, with a taped net between the teams. Pass, set and return the ball in arcs timed to the players’ hands.
+- Shape the continuous four-tier shore in sections. Put people on the dry ledges with feet over the edge. Recess ladder rungs into the steel below pairs of hooked rails. Keep the low wet platform and sheet piling darker than the upper steps. Move the spray with each wave.
+- Give Oak Street a lattice gazebo, turquoise umbrellas, low white chairs and a painted wall of original lake patterns. Keep a view across the sand to the Gold Coast.
+- Use five full steel crosses and a short upper bay on the tapered Hancock tower. Stagger all nine shafts of Willis and separate the antenna pairs against the sky. Anchor the white wheel to Navy Pier with splayed legs. Turn the 21 spokes as a unit and counter-rotate 42 blue cabins. Keep each tower and the pier stationary as the path sweeps south.
+- Use a short, smooth approach and return for each camera move. Keep the last look target ahead of the rider as it fades out. Reduced motion leaves the chase view in control. Drive the action from ride time and release the course resources on exit.
+
 ## Lake Louise (#2154)
 
 The 8 km ride compresses the lakeshore and two nearby mountain roads into thirteen stages of GCN Training’s 20 Min Cardio Spin Bike Workout. Keep the lake at a single elevation. Place Victoria Glacier and the ridges in fixed positions so gaps in the trees reveal the same landmarks from different angles. Bake blue-green reflections beneath the cliffs and leave distant water clear enough to read the red canoe silhouettes.
@@ -1537,20 +1713,26 @@ The 8 km ride compresses the lakeshore and two nearby mountain roads into thirte
 
 Use Caribana’s separate skyline and instanced foreground for the mountain profiles, groups of spruce, visitors and moving boats. The shoreline walls and benches follow the gravel path. Animate canoe paddles, hulls, hikers and cyclists on the race clock. Release the course-owned textures, instance buffers and materials on exit. The Lake Louise issue-title search returned #2154.
 
+Use [six views from the shore and the road](../../../worlds/lakelouise/scenery/README.md) to frame the Château’s two wings, the floating dock, the shallow glacial flats, a forest creek crossing, a lookout and the high road. Keep the bicycle on the course beside the boardwalk and footbridge. Give the Bow Valley road two yellow lines and the Moraine Lake bend one. Change the shoulder from loose stone along the water to gravel and fireweed at the top.
+
+Share the ride clock across the three existing movements and six new details. Pin the leading edge of the flag to the pole. Keep the dock attendant on the boards, the nutcracker high over the verge and the foam in the channel. Put the camera in the visitor’s hands and bend the flowers from their roots. Hold the last pose on pause and use steady poses and a rear chase in reduced motion.
+
 ## Alto de Letras (#2155)
 
 Use the original twenty-seven stages of GCN Training’s Hank’s Hardest Training Session on a 22.150 km interpretation of Ruta 50. The lower bends cross coffee country before Fresno. Exposed ridges carry wax palms. Padua marks the transition to cloud forest and the final páramo. Model the distant switchbacks in the same elevation system as the rider and keep tall palms, town façades and rising traffic legible from a moving bike.
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Coffee slopes, 0.08 km | Real 09–10 and games 01 and 04 | Low rows of glossy coffee bushes and broad plantain leaves climb above the first switchback in warm sunlight. |
-| Fresno, 3.62 km | Real 06–08 and game 03 | A painted chiva passes timber balconies, a bakery and a stall selling fruit and arepas. Its roof luggage and open rows of seats stay visible around the bend. |
-| Wax palm ridge, 7.68 km | Real 01, 10–12 and games 01 and 05 | Slender wax palms rise above an exposed green ridge. The road folds back below the rider and local cyclists climb alongside. |
-| Padua, 11.84 km | Real 04, 06–08 and games 02–03 | A loaded lorry climbs past painted shopfronts and an aguapanela stall as the first cloud crosses the road. |
-| Cloud forest, 16.92 km | Real 01, 04–05 and 14–15 and games 02 and 04 | Tree canopies frame switchbacks that disappear into a moving band of mist. Patches of cloud fill the valley beneath the asphalt. |
-| Páramo de Letras, 21.49 km | Real 02–03, 05 and 13–14 and games 02 and 05 | Silver-leaved frailejones, ochre tussocks and moss replace forest near the signed 3,679 m summit under cool grey light. |
+| Coffee slopes, 0.08 km | Real 09–10 and games 01 and 04 | A picker reaches from a cherry-laden branch to a belt basket beside the terraced finca. Glossy coffee bushes alternate with broad plantain leaves and the drying beds catch warm light. |
+| Fresno, 3.62 km | Real 06–08 and game 03 | A painted chiva climbs past timber balconies, a bakery and a stall selling fruit and arepas. Its roof luggage and bench seats stay visible under the red and white clock tower. |
+| Wax palm ridge, 7.68 km | Real 01, 10–12 and games 01 and 05 | Pale ringed palm trunks rise into crowns of individual drooping fronds. The road folds back below the exposed green ridge as the local cyclists climb alongside. |
+| Padua, 11.84 km | Real 04, 06–08 and games 02–03 | The blue church and the cable tower identify Padua. A loaded lorry climbs past painted shopfronts and an aguapanela stall as the first cloud crosses the road. |
+| Cloud forest, 16.92 km | Real 01, 04–05 and 14–15 and games 02 and 04 | Fern crowns and steep rock cuts frame switchbacks that disappear into moving mist. Cloud settles in the valley beneath the asphalt. |
+| Páramo de Letras, 21.49 km | Real 02–03, 05 and 13–14 and games 02 and 05 | A helmetcrest hovers near silver-leaved frailejones and ochre tussocks in the cool grey light. The shelter and wooden board mark the 3,679 m summit. |
 
-The Caldas chivas and Murillo façades in the credited photographs supply construction and paint references for the modelled towns. The Cocora photographs establish wax palm proportions. Use the game views for riding-scale framing and contrast in the fog. Adapt Caribana’s moving traffic and layered skyline to the valley switchbacks, use shared assets for plantings and release route-owned buffers on exit. The issue-title search returned #2155.
+Keep the town vehicles upright in the climbing lane. Follow the road tangent through the grade, turn the wheels with travel and keep local cyclists clear of the rider. Derive all movement from elapsed ride time, including the picker's reach, clouds and the hummingbird's wings. Pause freezes that clock. Fade each camera turn before reaching its target. Keep the camera over the road and within eight metres of the bike so that the rear tyre clears the tablet route panel. Reduced motion holds the scene at its initial pose and keeps the chase behind the bike.
+
+Use the [rider view study](../../../worlds/letras/SOURCES.md#rider-view-study) for the town and mountain silhouettes. The Caldas chivas and Murillo façades in the credited photographs supply construction and paint references for the modelled towns. The Cocora photographs establish wax palm proportions. Use the game views for riding-scale framing and contrast in the fog. Adapt Caribana’s moving traffic and layered skyline to the valley switchbacks, use shared assets for plantings and release route-owned buffers on exit. The issue-title search returned #2155.
 
 ## Lisbon Tram Hills (#2156)
 
@@ -1558,14 +1740,20 @@ GCN Training’s 15 Minute Strength Workout supplies sixteen stages and a three-
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Tram 28 lane, 0.08 km | Real 01–04, 06 and 12 and games 03 and 05 | A yellow Remodelado takes the bend beneath the contact wire. Twin steel rails follow the polished calçada through the lane. |
-| Sé Cathedral, 1.04 km | Real 04, 07 and 10 and games 01 and 04 | The cathedral’s two square towers and recessed rose window close the street. An escadinha branches away from its sunlit forecourt. |
-| Alfama beco, 2.18 km | Real 05 and 07–11 and games 03–05 | Blue and green azulejos, iron balconies and hanging laundry frame a stepped side alley. Locals gather beside café tables beneath bougainvillea. |
-| Santa Luzia, 3.36 km | Real 03, 08, 11 and 13 and games 01–02 | A blue-tiled parapet and flowering pergola open onto terracotta ridges and the broad Tagus. |
-| Portas do Sol, 4.70 km | Real 05, 09 and 13–14 and games 02 and 04 | Low roofs descend from the terrace toward the river. São Vicente’s paired white towers rise above them. |
-| Castelo de São Jorge, 6.02 km | Real 13–15 and games 01–02 | Crenellated stone walls climb to a square keep beyond the final bend. A shaded arch opens beneath the battlements. |
+| Tram 28 lane, 0.08 km | Real 01–04, 06 and 12, games 03 and 05 and the Carris fleet drawings | The driver looks through the divided front windows of a yellow 28E. Steel wheels turn on paired rails beside the rider. The raised collector follows the wire. |
+| Sé Cathedral, 1.04 km | Real 04, 07 and 10, games 01 and 04 and the cathedral survey | The tram lane opens into the cathedral forecourt. A bronze bell swings over the steps, opposite the clock. Twelve spokes surround the centre of the rose window above the recessed portal. |
+| Alfama beco, 2.18 km | Real 05, 07–11 and games 03–05, plus the guitar survey | At a flight of narrow steps a seated player plucks a Lisbon guitar with a curled head. Iron balcony rails, painted tiles, potted plants and washing frame the alley. |
+| Santa Luzia, 3.36 km | Real 03, 08, 11 and 13, games 01–02 and the municipal gallery | Bougainvillea stirs under dark rafters. A tiled seat lines the terrace, with red roofs, white chimneys and the Tagus beyond the columns. |
+| Portas do Sol, 4.70 km | Real 05, 09 and 13–14 and games 02 and 04, plus the maritime museum | A painted varino with a cream mainsail and triangular staysail crosses the river. Above the roofs the white towers of São Vicente stand apart from the dome. |
+| Castelo de São Jorge, 6.02 km | Real 13–15, games 01–02 and the castle wildlife collection | Below the square keep a dressed arch stands out against rough walls. A blue peacock lifts its crested head and fans its train by the steps. |
 
 Use the real streets and municipal tram photographs for proportions and materials. The reference folder has no direct cathedral portrait. The Sé’s twin fortress towers and rose window and São Vicente’s paired white towers follow the issue brief. Keep these silhouettes fixed above the roofs as in Caribana’s skyline. Batch repeated balconies and roof tiles into the street sections, animate tram travel, laundry and pedestrians on race time, and release course-owned resources on exit.
+
+Keep the cyclist between the tracks. Space the two rail pairs apart so the Remodelado leaves a clear lane on a bend. Keep the 90 cm gauge on each pair. Set wheel rotation from distance and wrap the trim around the front and rear lights. Hang the Sé bell from a yoke inside the left opening. Swing the clapper about a separate pivot. Use ride time for both. Ease the view along the bend and let the angle settle before the cyclist draws level with the façade. Keep the normal follow view for reduced motion.
+
+Face the beco down the street so riders can see the steps between the clothes and flowerpots. Put the guitarist’s forearm pivot at the elbow and the fingertips over the soundboard. At Santa Luzia, give the first opening a low seat faced with patterned tiles. Let the rider see the skyline through the second opening. Sway the hanging flowers about the edge of the rafter. Leave the dark beams, posts and climbing stems fixed in place.
+
+At Portas do Sol put the two church towers and the Pantheon on separate terraces. Leave a strip of water clear for the painted hull and sails. At the castle, frame the lower threshold with pale dressed stone. Set the peacock on a low ledge where it reads against the light wall, with a separate pivot for the head and a spread of eye spots across the raised train. Cull each actor outside its approach.
 
 ## Loire Châteaux (#2157)
 
@@ -1584,6 +1772,15 @@ The Saumur photographs (08–10) guide the relationship between cliff, town and 
 
 Use Caribana’s fixed skyline and bounded moving foreground for the towers, the cyclists and the riverboat. Draw the repeating vine rows and avenues in sections along the lane, with softer detail at the opposite bank. Release course-owned materials, textures and buffers on exit. The Loire issue-title search returned #2157.
 
+The route borrows its order from the workout. Use the [additional field photographs and plans](../../../worlds/loire/README.md#the-river-and-the-cher) to place the following details.
+
+- Frame the levee with cool shade on the near bank. Keep its fine aggregate and warm gravel shoulders distinct. Use white direction blades in green frames with a bicycle and a small blue route tile. Separate poplar columns, broad plane crowns and low willow branches. Give the touring bikes loaded racks, keep them to one side and turn their cranks and wheels with distance.
+- At Chambord keep the lantern above a compact square keep. Separate the outer pavilions with long low wings. Set relief on the cornices, contrast dark inlay with pale dormers and reflect the towers in the moat behind a gravel axis and curved beds.
+- Place a single small brick-trimmed shelter among the Vouvray vines. Stagger the stakes along the rise. Split the tuffeau escarpment into ledges with ivy, arched recesses, dark cellar gates and houses with pale stone surrounds.
+- Show the unbroken line of the roof over the five openings at Chenonceau. Vary the rhythm with nine roof lights, four projecting bays, a steep-roofed house, chapel and detached Marques tower. Continue the piers into moving reflections. Keep the canoe in clear water on the near side.
+- In Amboise separate the great round ramp tower and the chapel spire against the sky. Stairs descend from the slate-roofed town to the quay. At Chaumont look into the open side of the court, between mismatched wings. Anchor the terraced village with trees and a stone embankment.
+- Batch the toue’s dark hull, cabin, crew, rig and canvas. Break its reflection with a widening wake. A paddler reaches, pulls and recovers on the Cher. Common terns alternate wingbeats and glides above open water. Derive the movements from the ride clock, including after a seek. The chase camera follows the grade through the approach, turn and exit. Reduced motion skips the turn.
+
 ## Machu Picchu Road (#2158)
 
 Keep the World Ride bend profile of 60 degrees and 48 m and the existing heading function. Rider feedback #939 explicitly calls out these turns. Transfer the alignment to the native race centreline, sampling heading through each bend. Use the original Step It Up workout clock and distance integration. Compress the real sequence from town to citadel into the ride.
@@ -1599,20 +1796,28 @@ Keep the World Ride bend profile of 60 degrees and 48 m and the existing heading
 
 Use Caribana’s fixed skyline for Huayna Picchu and the outer mountains, with separate nearer rock faces and sectioned terraces. Bake shade beneath granite blocks and across the forest floor. Keep original shuttle art separate from shared bus geometry. Move the buses, broken water and drifting cloud on race time. Dispose of course-owned textures, materials and buffers on exit. The photo and game credits are in docs/worlds/machupicchu/SOURCES.md.
 
+Follow the [six road views](../../../worlds/machupicchu/scenery/README.md) from the river to the citadel. Give the road bridge closely spaced silver crosses and the rail bridge open triangles. Place the hiking steps, guide and route board at the inside of the bend, with room for the bus to turn. Leave gaps between the main tree forks for epiphytes and show the hummingbird beside the hanging flowers. Distinguish the guardhouse from the roofless stone gables by its high ridge and deep thatch. Frame the last terrace against Huayna Picchu without routing the rider through the ruins.
+
+Anchor the train, guide and animals to fixed sites. Derive their motions from elapsed ride time. Keep the bird’s bill close to a flower as its wings beat and pivot the llama’s neck low enough for it to crop the grass. Blend the full view into the next bend using the direction of travel. Keep a steady rear chase when the rider prefers reduced motion.
+
 ## Marina Bay Night (#2160)
 
 Rider feedback #913 praises the original night world. Its class street module already has a lit skyline, three leaning hotel towers and the SkyPark. Retain that palette and the open view across the water. The race route places its landmarks at fixed positions around the bay. The original seven-stage GCN class is Fast Paced Cadence Variations.
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Bayfront promenade, 0.08 km | Real 01, 06, 10 and 14. Games 01 and 02. | Three inclined towers support the cantilevered SkyPark across open water. Lamps and palm trunks pass the rider while the hotel stays fixed on the skyline. |
-| Merlion Park, 1.84 km | Real 06, 07 and 11. Games 02 and 05. | The white lion and scaled tail rise on a wave plinth. Its water jet curves into the bay in front of the reflected CBD towers. |
-| Esplanade shore, 3.62 km | Real 03, 06, 07 and 12. Games 01 and 04. | Twin spiked theatre domes catch gold light behind the promenade. Strollers and joggers pass the rail by the dark water. The spherical Apple pavilion in real 12 is a separate south-bank landmark. |
-| Helix Bridge and lotus, 5.36 km | Real 02, 04, 05 and 14. Games 03–05. | Two illuminated spirals twist over the bridge deck. The ArtScience lotus petals open beyond the structure. |
-| Supertree Grove, 7.58 km | Real 08–09. Games 03–05. | Violet and cyan branches spread above a narrow suspended OCBC Skyway. The crowns change colour on the ride clock. |
-| Flyer and light show, 10.12 km | Real 01, 03, 10, 13 and 15. Games 01–02 and 04. | Upright white capsules follow the illuminated Singapore Flyer rim. Narrow beams cross the bay above the reflections. |
+| Bayfront promenade, 0.08 km | Real 01, 06, 10 and 14. Games 01 and 02. | Warm windows run up three curved towers to the cantilevered SkyPark. A low river boat passes through the hotel reflections. The lamp posts, runners and palms leave the opening view clear. |
+| Merlion Park, 1.84 km | Real 06, 07 and 11. Games 02 and 05. | Water spills from the mouth of the white Merlion into the bay. Follow the droplets to the splash beyond the wave plinth and the lit steps, with the downtown reflections behind. |
+| Esplanade shore, 3.62 km | Real 03, 06, 07 and 12. Games 01 and 04. | Two roofs of golden triangular sunshades rise over a glass lobby. The lights of the outdoor stage sweep under a separate white canopy. The glass sphere in real 12 sits across the water. |
+| Helix Bridge and lotus, 5.36 km | Real 02, 04, 05 and 14. Games 03–05. | Two steel spirals wind in opposite directions around an open deck. Moving blue lights lead past the lookout on the water side towards the ten petals of the ArtScience Museum. |
+| Supertree Grove, 7.58 km | Real 08–09. Games 03–05. | The planted trunks broaden into two layers of branches and luminous crowns. The OCBC Skyway curves between them on fine suspension cables. The lighting shifts with the ride clock. |
+| Flyer and light show, 10.12 km | Real 01, 03, 10, 13 and 15. Games 01–02 and 04. | Twenty-eight level glass capsules circle the Flyer. Light catches the paired rims, the spokes and the hub. A lit platform anchors the supports to the ground, with beams over the bay. |
 
-Use Caribana’s fixed skyline and merged window strips for the CBD, and tint their broken reflections on the water plane. Keep the Helix Bridge spirals and lotus geometry separate from the skyline. Batch railings, palm crowns and garden branches along the route. Animate the wheel, tree light and joggers directly from race time. Release course textures and draw buffers when leaving the route. Image credits are in docs/worlds/marinabay/SOURCES.md.
+Use Caribana’s fixed skyline and merged window strips for the CBD, and tint their broken reflections on the water plane. Keep the Helix Bridge spirals and lotus geometry separate from the skyline. [Photographs and structure studies](../../../worlds/marinabay/SOURCES.md#rider-view-study) give the scale of the six views.
+
+Keep the original centreline, grades, paving height, stage boundaries and sky. Frame each stop with a moving sightline that follows the bend. The approach and departure ease back into the ordinary chase. Keep both sides of the camera path free of large fixtures. Place both Helix spirals outside the rideable width where they cross deck height. Step the platforms down to the water.
+
+Batch the fixed architecture, railings, garden branches and light strips in the course model. Keep the existing five textures. Crop each pedestrian group to a single cell of the visitor atlas. Use the same race time for a runner’s legs, the river boat, spray, the stage lighting, the bridge lights and the rotating wheel. Keep capsules level as the wheel turns. Reuse the meshes each frame, and release the geometry, instance buffers, materials and textures on exit.
 
 ## Marrakech Medina (#2161)
 
@@ -1620,14 +1825,20 @@ Use the original Fast Fitness: High Cadence 30 intervals to determine stage leng
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Jemaa el-Fnaa at dusk, 0.08 km | Real 01, 03–06 and 14. Games 01–03. | Koutoubia’s square sandstone minaret rises above the open plaza, beyond grill canopies, palm crowns and glowing café windows. |
-| Night grill stalls, 2.16 km | Real 01–06. Games 01 and 03. | Steam and charcoal smoke drift above rows of numbered canvas stalls. Bare bulbs pick out seated diners and cooks. |
-| Spice and juice market, 4.32 km | Real 02, 11–12. Games 01 and 04. | Orange pyramids, spice mounds and striped awnings narrow the passage. A donkey cart passes the juice sellers. |
-| Souk Semmarine, 6.68 km | Real 07–10 and 15. Games 01 and 05. | Reed screens stripe the lane. Hanging rugs and leather slippers give way to perforated brass lamps. A moped threads between the stalls. |
-| Musicians and performers, 9.24 km | Real 01–04 and 09. Games 02–03. | A half-ring of onlookers gathers around a seated pipe player, a rising snake and a percussionist. A clear line through the square stays visible to the rider. |
-| Ramparts and café terraces, 12.24 km | Real 04–06 and 13–15. Games 02, 04 and 05. | Crenellated red walls and a passage under a horseshoe arch frame the closing lane. Lit rooftop cafés overlook the square, with the Atlas behind the minaret. |
+| Jemaa el-Fnaa at dusk, 0.08 km | Real 01, 03–06 and 14. Games 01–03. Archnet and UNESCO via the source notes. | Koutoubia’s green tile band and gold spheres clear the palm crowns. A server raises a teapot beside the terraced café, with the stone approach open ahead. |
+| Night grill stalls, 2.16 km | Real 01–06. Games 01 and 03. See the night-market photo studies. | Glowing bulbs pick out white sleeves, a curling number sign and skewers over the coals. A cook fans the grill below a drift of smoke. |
+| Spice and juice market, 4.32 km | Real 02, 11–12. Games 01 and 04. See the juice and spice cart reference notes. | A donkey walks along the shoulder pulling a loaded green cart on turning wheels. Across the lane, rows of citrus and scarlet pomegranates rise above a spoked juice wagon. |
+| Souk Semmarine, 6.68 km | Real 07–10 and 15. Games 01 and 05. See the souk photo study. | Reed light stripes geometric rugs, paired slippers and clusters of swinging brass lamps. A moped passes the rider on the edge of the lane. |
+| Musicians and performers, 9.24 km | Real 01–04 and 09. Games 02–03. See the square photo essay. | A half-ring of listeners on the edge of a red carpet watches a seated pipe player and drummer. A painted snake rises from a woven basket. |
+| Ramparts and café terraces, 12.24 km | Real 04–06 and 13–15. Games 02, 04 and 05. See the Agnaou elevation and stork photography. | A stork opens black-tipped wings on the red wall. Layered stone bands surround the horseshoe opening, with a rooftop café, palms and the pale Atlas beyond. |
 
 Adapt Caribana’s baked occlusion and bounded moving foreground. Alternate sun-warmed lime plaster, darker patched areas and small pools of pierced light along the souk passage. Batch reed slats, hanging goods and roof silhouettes. Use a bounded set of smoke planes, a moving scooter and foreground musicians. Course geometry, materials, images and animation buffers follow the renderer lifetime. Reference credits are in docs/worlds/marrakech/SOURCES.md. The issue-title search returned #2161.
+
+**Square and grill aisle.** Frame the shaft above the open side of the plaza. Separate its lit stone tiers with a tiled band, dome and small metal finials. Layer palms, rooftop dining, table lamps and individual grill canopies toward the rider. The teapot and fan follow the elbows of two fictional vendors. Read their poses and place billows from the same ride clock, including on pause and on a direct jump to a landmark. Use station-based phases for steam so the nearest row can recycle behind the camera without making the distant plumes flicker.
+
+**Spices and Semmarine.** Separate the green juice wagon and spice cones from a clear lane for the loaded donkey cart. Articulate its hooves in a four-beat walk. Rotate the paired wheels in proportion to travel over the pavement. In the covered passage, overlap rugs, ordered rows of slippers and strands of brass lamps below the lattice. Keep one light cluster on a high swinging pivot. Give the scooter a companion so a passed vehicle can be recycled behind the rider. Aim relative to the road tangent at every scene and ease the view back onto the lane. This avoids swinging around when the rider passes the previous point of interest at 6,712 m.
+
+**Halqa and ramparts.** Leave the circle of listeners open towards the road. Give the players distinct silhouettes and work the pipe and drum from their arm joints. The woven basket contains a painted snake prop. Use the Agnaou elevation for the arched opening, blue-grey stone courses, corner reliefs and cornice. Widen and straighten the passage for the race. Above it, black primary feathers spread apart against the pale sky as a white stork tends its nest. All moving objects live with the course and follow elapsed ride time.
 
 ## Mardi Gras, New Orleans (#2159)
 
@@ -1644,6 +1855,22 @@ The original class assignment at commit a881e993d pairs this world with GCN Trai
 
 Use Caribana’s bounded parade animation and repeated crowd geometry. Place the St. Charles streetcar on a separate grassy track, with a trolley pole and a shared overhead wire. Keep the band’s instrument silhouettes and float deck moving independently, linked to race time. Bake iron gallery shadows and small throws along the kerb. Release course-owned textures, geometry and materials on exit. Reference credits are in docs/worlds/mardigras/SOURCES.md.
 
+### From the neutral ground to Canal
+
+Keep the class and centreline intact. Compress the neighbourhoods as a progression through the evening. Put the streetcar in the opening section before parade time. Widen the grass, move lamps and planters clear of the rails and give the parade its own lane on the left. A ladder and its crowd should be on the same side of a barrier.
+
+| Distance | Rider view |
+| --- | --- |
+| 80 m | A round-roofed olive car approaches beneath a braced span wire. Lit windows sit between iron-red doors. |
+| 1,560 m | Look between the spreading oaks at a double gallery, with beads in the branches, dark shutters and a stair rising behind the fence. |
+| 3,180 m | A drum major leads a marching band in staggered rows. Show the high step, snare sticks and sousaphone bells in silhouette. |
+| 4,740 m | The masked krewe tosses beads from a jester float. Show a tiered skirt, painted trim, clusters of flowers, a visible undercarriage and light on the pavement. |
+| 6,240 m | Carriers lift the flambeaux above the dancers. Flicker on the backplates and on the road beneath them follows the same clock. |
+| 6,800 to 7,600 m | Pass below the expressway, look across the steps to the column at Harmony Circle and pass the reviewing stand at Gallier Hall. |
+| 7,960 m | A second float reaches the iron galleries, shopfronts and palms at Canal Street. |
+
+Build the road, wires, houses, galleries, civic landmarks and curbside debris in Blender. Reuse the existing texture sheets for small cutouts, painted scenery and parade artwork. Give the moving parade its own geometry. Instance the moving parts, use a bounded set of actors around each stop and release every resource with the world. Compute movement from elapsed ride time so that seeking and pausing need no simulation history. Ease camera angles in and out over distance, keeping the bike in view through each pass. See the [photographic references](../../../worlds/mardigras/README.md#st-charles-at-dusk).
+
 ## Mauna Kea (#2162)
 
 The original 60 Minutes of Brutal Power intervals set the distance of each stage. Place the Onizuka visitor stop at 2,800 m and the summit at 4,207 m. Use a distance-dependent background grade plus the resistance deviation within each section, preserving both landmarks' elevations. Preserve the 4WD gravel transition and the return to black tarmac near the observatories.
@@ -1659,18 +1886,24 @@ The original 60 Minutes of Brutal Power intervals set the distance of each stage
 
 Keep the observatories at fixed ridge positions like Caribana’s CN Tower. Use stepped volcanic material bands, baked underside shade and a layered cloud horizon. Separate moving enclosures from their fixed telescope buildings. The vehicle, enclosure and cloud drift use race time, and their geometry and materials belong to the course renderer. The photographic and game credits are in docs/worlds/maunakea/SOURCES.md. The issue-title search returned #2162.
 
+Use the [photographic study and six views](../../../worlds/maunakea/scenery/README.md) for roadside scale and framing. Separate the access crossing from the gravel turnoff. Build the visitor apron beside the rising grade and put a standing ranger on its lip, clear of both lanes. Layer the gravel cut in the direction of travel. Mark the upper road with reflectors and cable posts. Distinguish Subaru’s upright shutters, the white Keck pair, the low row of dishes, CFHT and the rotating Gemini shell by profile. Group the observatories around the two upper bends for the ride.
+
+Draw moving details on the same clock as the cloud bank. Pivot each wing at the shoulder, each loader arm at the chassis and each cup around a common vertical shaft. Close the shutters over the aperture independently of the building. Keep the camera aimed along the grade, bringing each landmark into view before the rider reaches it. Hold the normal rear chase and all poses in reduced motion.
+
 ## La Mercè, Barcelona (#2163)
 
-The legacy renderer already supplies a violet dusk and a rideable street. The catalogue lacks a native La Mercè race. Restore the original class intervals through the maps API, use the same physical course distance in the HUD and renderer, and lazy-load the native mesh and festival materials on race entry. Preserve the warm violet sky over the stone avenue.
+The course condenses the festival into a warm September evening. Use the [rider view study](../../../worlds/merce/SOURCES.md#rider-view-study) alongside the references below. The final display recalls the return of the Magic Fountain for the 2025 piromusical. The HUD, camera and scene follow the same physical course distance. Load festival materials on race entry.
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Via Laietana, 0.08 km | Real 01, 05–07. Games 01 and 03. | Rows of five- to seven-storey stone office blocks frame the broad striped avenue. Low sodium pools, striped senyeres and spectators at the barriers guide the riding line. |
-| Gegants and capgrossos, 2.24 km | Real 09–12. Games 01 and 04. | A giant in a red barretina and a tall skirted partner turn above their handlers. The big-headed dancers weave below them at the edge of the avenue. |
-| Correfoc, 4.58 km | Real 02–04 and 14–15. Games 02 and 05. | Hooded devils flank a blue horned fire beast. Airborne sparks arc through street smoke, lighting the paving and the faces behind the barriers. |
-| Plaça Sant Jaume, 6.76 km | Real 08–09. Games 01 and 04. | The castellers form a broad pinya under narrowing rows of red shirts, white trousers and dark waist sashes. The Ajuntament and Palau de la Generalitat face each other across the plaza. |
-| Cathedral and Gothic Quarter, 9.32 km | Real 06–07 and 13. Games 02–03. | Narrow limestone lanes open onto the Cathedral’s pointed windows and central spire. Warm light grazes projecting stonework and balconies. |
-| Piromusical finale, 12.26 km | Real 02, 05 and 14–15. Games 03 and 05. | Coloured projection light washes across the avenue façades. Fireworks break above the distant Montjuïc ridge behind lit festival bunting. |
+| Via Laietana, 0.08 km | Real 01, 05–07. Games 01 and 03. | A gold flag with four red stripes ripples over the avenue. A cycle strip and arched ground floors lead past a corner tower. |
+| Gegants and capgrossos, 2.24 km | Real 09–12. Games 01 and 04. | Behind the capgrossos, a pair of giants turn in a red barretina and a fringed shawl. Their carriers step beneath the hems. |
+| Correfoc, 4.58 km | Real 02–04 and 14–15. Games 02 and 05. | Hooded runners gather under a curved lamp. Sparks from a blue dragon trail into the smoke and cast amber light across the paving. |
+| Plaça Sant Jaume, 6.76 km | Real 08–09. Games 01 and 04. | A red-shirted tower rises above the pinya. A hand goes up at the top between the columned Ajuntament and the tiled dome of the Palau. |
+| Cathedral and Gothic Quarter, 9.32 km | Real 06–07 and 13. Games 02–03. | The lane opens onto the Cathedral steps. A circle of dancers joins hands below the pointed portal and central spire. |
+| Piromusical finale, 12.26 km | Real 02, 05 and 14–15. Games 03 and 05. | Coloured jets rise around the Magic Fountain. Fireworks and a fan of searchlights spread above the Palau Nacional. |
+
+Draw the giants as hollow costumes with feet beneath the hems. Give each turn enough clearance beyond the kerb for the widest part of the costume. In Plaça Sant Jaume build a four-person base above the crowd and continue in fours before the small upper group. The enxaneta lifts a hand in the aleta. The sardana joins hands at shoulder level and lowers them together. Use the same race clock for the banner, dancers, salute and fountain jets. With reduced motion use the opening poses. Ease back onto the riding line while each landmark is still ahead.
 
 Keep the Cathedral, civic buildings and the Montjuïc ridge fixed in course coordinates. Batch the barriers, spectators and balconies into visibility sections. Paint recess shade, joints and worn gutters into the local stone and tarmac. Vary seated children, raised phones, clothing and flag placement along the barriers. Animate the giants and bounded pools of sparks and fireworks on race time. The renderer owns and releases the textures, materials, geometry and buffers. Measure the moving rider after assets load on both stretches recorded above. Credits are in docs/worlds/merce/SOURCES.md. A GitHub title search for La Mercè returned #2163.
 
@@ -1680,33 +1913,45 @@ The existing class already rides a wet boulevard, with Atlantic surf on the left
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Colony Hotel and Ocean Drive, 0.08 km | Real 01–03 and 06. Games 02–03. | A blue vertical Colony blade rises between two curved neon eyebrows. Pink and cyan pools break over wet asphalt while the Atlantic opens beyond the palms on the other side. |
-| Carlyle sidewalk cafés, 1.44 km | Real 04–05, 09–11 and 14. Games 02–03. | Rounded Carlyle corner glazing and horizontal eyebrows overlook umbrella tables, diners and a couple strolling past raised café terraces. |
-| Ocean Drive cruisers, 2.88 km | Real 06–08, 11 and 15. Games 02 and 04. | An open convertible passes parked two-tone classics. Red tail lamps and alternating blade signs leave broken streaks in the road. |
-| Lummus Park beach, 4.36 km | Real 01, 06 and 13–14. Games 01 and 05. | A raised pastel lifeguard tower, its ladder and wraparound deck stand between coconut palms. White foam catches the moon beyond the sand. |
-| Breakwater neon frontage, 6.04 km | Real 01–05, 07–08 and 10. Games 02–03. | The stepped Breakwater crown and vertical sign alternate with blue and pink window bands. A little steam crosses the kerb near the busiest café. |
-| Brickell across the bay, 8.06 km | Real 07–08 and 12. Games 01, 03 and 05. | The boulevard opens toward illuminated Brickell and downtown tower silhouettes. Royal palms and streetlight halos frame the rider against the bay. |
+| Colony Hotel and Ocean Drive, 0.08 km | Real 01–03 and 06. Games 02–03. | An inverted blue T spells COLONY above HOTEL. Double doors swing below curved brows, and the neighbouring red façade breaks up the cool reflections on wet pavement. |
+| Carlyle sidewalk cafés, 1.44 km | Real 04–05, 09–11 and 14. Games 02–03. | Three mint flutes rise beside curved glass over the Carlyle terrace. A couple shares an umbrella beside citrus canopies, candlelit tables and diners. |
+| Ocean Drive cruisers, 2.88 km | Real 06–08, 11 and 15. Games 02 and 04. | A coral convertible cruises past a parked yellow and cream classic. White sidewalls roll beneath chrome strips and red reflections trail the tail lamps. |
+| Lummus Park beach, 4.36 km | Real 01, 06 and 13–14. Games 01 and 05. | The path turns under amber lamps. A flag moves over a round pink lifeguard cabin on braced legs, with a railed sun deck above moonlit surf. |
+| Breakwater neon frontage, 6.04 km | Real 01–05, 07–08 and 10. Games 02–03. | The Breakwater’s tall electric-blue sign rises between pink stepped wings. A fan turns above the terrace and steam curls up from a dish by the kerb. |
+| Brickell across the bay, 8.06 km | Real 07–08 and 12. Games 01, 03 and 05. | The boulevard opens onto a lit bridge and towers across the bay. The observation wheel turns above rippled reflections, keeping each passenger cabin level. |
 
 Use the Colony’s central blade, Breakwater’s steps and the Carlyle’s curved corner as the foreground equivalents of Caribana’s recognisable skyline. Put separate rows of umbrellas, palm trunks, beach furniture and surf between the rider and the horizon. Tie the wet streaks to their hotel signs and break them up with asphalt grain. Batch static detail into roadside sections, with fixed buildings and bounded moving car, surf and steam geometry. Release all owned geometry, materials and textures on leaving. Measure the submitted frames through Colony and Breakwater after warm-up. Credits are in docs/worlds/miami/SOURCES.md. The Miami title search returned #2164.
 
+**Ocean Drive.** Riders look right towards original, dimensional façades with legible street-facing signs. Model the Colony’s stepped vertical pier, continuous rounded brows and glazed, hinged doors at the warm lobby. Contrast those blues with red reflections off the next block. At the Carlyle, carry the mint bands around the glass corner and keep the pink name below the three uprights. Leave a promenade between the tables and yellow kerb for two original pedestrians under one umbrella. Give the walkers offset steps and opposing arms. Ease the view back to the road before the rider passes a landmark.
+
+**Park and traffic.** Leave space on the traffic side for a one-way moving convertible outside the rider envelope. Match tyre angle to travel, place a driver behind the screen and echo the rear lamps on the dark road. Light the parked yellow and white classic below green neon. Across the boulevard, open a sightline from the curving path to a candy-coloured round guard tower, with external steps, a continuous rail, shaded glass and a moving pennant. Catch the light on foam beyond the deck.
+
+**From the terrace to the bay.** Step back the hotel wings under the blue central Breakwater pylon. Add a rotating fan on the covered terrace and wisps of steam above a table next to the umbrellas. Across a compressed stretch of water place a violet-lit causeway, layered glass towers with individual crowns and an observation wheel. Keep the A-frame at rest and the 42 cabins upright as the wheel turns once per three minutes of ride time. Leave a gap in the palms for this view.
+
 ## Moab Slickrock (#2165)
+
+See [From the Colorado to the La Sals](../../../worlds/moab/README.md#from-the-colorado-to-the-la-sals) for photo studies and scale. Place the bridge above the water and the path on the riverbank. Put both Windows in one stone fin with a projecting nose. Keep the mountain bikes on the marked slickrock and lead the road past the ranch to the near rim of the bowl. Ease out of each landmark view before the camera would turn back.
 
 The legacy scene supplies fierce sunlight and a winding road. The race catalogue lacks the native map and the six fixed views. Assemble a class-length interpretation of the Highway 128 and Arches landscapes. Keep the original Hurt Locker intervals and bend rhythm. Load the course from the maps API through the native world loader at race entry.
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Highway 128 river canyon, 0.08 km | Real 01–02, 04–06 and 10. Games 01 and 03. | The double yellow line follows the Colorado River between dark Wingate walls. A gap in the canyon opens onto the snow-dusted La Sal Mountains. |
-| Slickrock trailhead, 2.18 km | Real 03, 10–11 and 13. Games 02 and 05. | Two mountain bikers roll over a rounded Navajo sandstone dome off the tarmac. Twisted juniper, sagebrush and dark soil crust mark the trailhead. |
-| Balanced Rock and fins, 4.32 km | Real 08–09 and 13. Games 01 and 03. | Balanced Rock’s large rounded cap meets a narrow pedestal beside the layered Organ fins. Recesses stay dark against the orange sunlit walls. |
-| The Windows, 6.52 km | Real 03, 13–15. Games 02, 04 and 05. | The North Window opens through a thick sandstone fin, framing a second pinnacle. Pale cross-bedded rock and a dark arch underside reveal its depth. |
-| Delicate Arch bowl, 9.24 km | Real 07, 12 and 14. Games 03–04. | A freestanding asymmetrical arch rises from the curved slickrock bowl. Its broad foot and slender opposite leg frame the sky, with the La Sals behind it. |
-| La Sal overlook, 12.28 km | Real 01, 06–08 and 10–12. Games 01, 04 and 05. | The final bends pass low sage and glowing red-orange benches. Snow on distant La Sal summits catches the remaining light beyond the desert. |
+| Highway 128 river canyon, 0.08 km | Real 01–02, 04–06 and 10. Games 01 and 03. | A tandem kayak crosses reflected cliff light beneath the steel spans near Lions Park. A narrow cycle path follows Highway 128 along the Colorado. |
+| Slickrock trailhead, 2.18 km | Real 03, 10–11 and 13. Games 02 and 05. | Two mountain bikers follow white paint dashes over a rose sandstone dome. A trail map and a brown arrow mark the turn. |
+| Balanced Rock and fins, 4.32 km | Real 08–09 and 13. Games 01 and 03. | A dark, tilted cap rests on the lighter neck of Balanced Rock beside the deep clefts of a neighboring fin. |
+| The Windows, 6.52 km | Real 03, 13–15. Games 02, 04 and 05. | Two openings share one thick fin. A stone staircase climbs to North Window, with Turret Arch beyond it. |
+| Delicate Arch bowl, 9.24 km | Real 07, 12 and 14. Games 03–04. | Above a scooped bowl, a slender leg and a heavy buttress support Delicate Arch. A pale ledge edges the red crown. |
+| La Sal overlook, 12.28 km | Real 01, 06–08 and 10–12. Games 01, 04 and 05. | Snow streaks the high La Sal ridges above violet foothills. A stone overlook opens beyond the last banks of juniper and yucca. |
 
-Anchor the rock formations in course coordinates and the La Sal skyline in the distance. Give each arch genuine open space under its lintel and asymmetric supports. Separate the bedding and vertical joints in Wingate walls from wind-carved Navajo domes. Bake recess shade into the geometry and use bounded trail riders, river ripples and dust on the race clock. Release all scene resources when the rider leaves. Compare the opening and the busiest landmark against Caribana’s submitted-frame benchmark. Commit a3b75bcdf restored all 15 real photographs, five game views and the credits in docs/worlds/moab/SOURCES.md. The Moab title search returned #2165.
+Anchor the rock formations in course coordinates and the La Sal skyline in the distance. Give each arch genuine open space under its lintel and asymmetric supports. Separate the bedding and vertical joints in Wingate walls from wind-carved Navajo domes. Bake recess shade into the geometry and use trail riders, rotating wheels, kayak strokes, river ripples and dust on the race clock. Release all scene resources when the rider leaves. Compare the opening and the busiest landmark against Caribana’s submitted-frame benchmark. Commit a3b75bcdf restored all 15 real photographs, five game views and the credits in docs/worlds/moab/SOURCES.md. The Moab title search returned #2165.
 
 ## Monaco Street Circuit (#2166)
 
-The class scene already has a race-weekend harbour and grade-aligned paint, as captured in Monaco iteration 061. The race catalogue lacks this class-length native course. Bind the maps API and the normal race entry to the original Non-Stop Sprinting intervals. Keep the course’s 30-degree bend rhythm and construct each road stripe and kerb against the road samples.
+Keep the 22 stages of Non-Stop Sprinting, the three-second offset and the original 30-degree bend rhythm. Build the kerbs, pit paint and gallery from the road samples.
+
+Use the [photo study and six rider views](../../../worlds/monaco/scenery/README.md) to stage this compressed harbour ride. The Yacht Club and its ferry frame Port Hercule. Assemble the Tabac stand from blue terraces, fans and silver stairs. At the Casino, model the canopy and flanking towers in relief around a working clock. Open the left side of the Louis II tunnel to the water between piers. An overhead timer, starter box and staggered grid mark the pit straight. End with a view of the palace across the quay.
+
+Sample moving parts from elapsed ride time. Use a single transform for each boat, including its fittings, and show the time on the gantry in whole seconds. Keep the skiff behind the tunnel piers and the safety car to the left of the rider. Draw the moving foreground only in the corresponding stretch. Freeze the motion and follow the road directly in reduced motion. Blend the normal chase towards a point that advances with the rider to avoid looking back at a fixed target. Leave the centreline samples and all class stages intact.
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
@@ -1732,7 +1977,14 @@ Rider feedback in #917 asks that the existing golden-afternoon look and feel be 
 | Rue Foyatier, 6.02 km | Real 03, 10–11, 15. Games 02 and 05. | Stone steps and twin iron rails climb beside the steep street. WATTZUP and VAS-Y follow the pavés, with a Wallace fountain and a green Métro entrance at street level. |
 | Sacré-Cœur, 7.91 km | Real 01, 06 and 15. Games 01–02 and 04. | The tall central dome and smaller white domes of Sacré-Cœur rise beyond the rooftops. The nearest stone courses and cornices stay warm in the low sun. |
 
-Keep the basilica fixed on the hill with layered drums, domes and lanterns. Model the steps and iron rails against the road grade, and batch granite gutters, vine rows and garden walls in visible sections. Share café furniture and painter geometry. Advance the painters’ brushes, terrace movement and Wallace fountain on the bounded ride clock. Release loaded materials and actor geometry on exit. Compare the lower lanes and the painters’ square to Caribana’s submitted frames. Photo and game credits are in docs/worlds/montmartre/SOURCES.md.
+Give the uphill approaches as much attention as the six views. Let shutters, chimney pots, zinc roofs, stone gutters and dark garden walls break up the repeated lengths of street. Leave clear space for riders, especially when the camera turns. Fade each turn out on the approach and follow the road throughout with reduced motion. Keep the golden afternoon with cooler shadows in the narrow lanes.
+
+- **Le Consulat and rue de l’Abreuvoir.** Face both façades towards approaching riders. On the café wedge, pull the awning forward over the terrace. The waiter steps with the tray level. At the lower pink corner, fit green shutters and window boxes above the seated accordion player. His left hand opens and closes the bellows.
+- **The Clos and Place du Tertre.** Show vine rows climbing the bank behind a picker lifting a yellow pail. A curving line of green and yellow pickets marks the opposite cabaret. Bring the easels forward under separate parasols. Put an open paintbox and portraits within reach, with the artist’s brush facing the canvas.
+- **Rue Foyatier.** Beside the stair flights, independent cars ride twin tracks on the same slope, with level floors and a short hold at each end. Put the fountain’s stream beneath a green domed cap. The glazed Abbesses entrance here and the fountain are deliberate neighbours in this compressed ride.
+- **Sacré-Cœur.** Step back the portico, paired domes, main drum and tower in depth. Let the view open onto the terrace past a waving tricolour. The glimpse at the café recalls this hilltop across the cut between neighbourhoods.
+
+Batch fixed forms, update only nearby moving parts on ride time and release geometry, textures and materials on exit. Compare the lower lanes and painters’ square to Caribana’s submitted frames. [Photographs, drawings and field details](../../../worlds/montmartre/SOURCES.md#rider-view-study) guide the scenery.
 
 ## Montreal Jazz Fest (#2168)
 
@@ -1740,29 +1992,37 @@ Preserve the festival look praised in #909 and recorded in iteration 001. The cl
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Rue Sainte-Catherine, 0.08 km | Real 01, 08 and 13. Games 01 and 03. | Historic stone shops and glass offices line a closed street. Terrace tables, food stalls and saxophone banners mark the approach to the festival. |
-| Place des Festivals main stage, 1.76 km | Real 03–07 and 10. Games 02–03. | A broad black stage roof, truss legs, stacked speakers and coloured spots frame the live band. Spectators fill the front rail in staggered rows. |
-| Place des Arts and fountain court, 3.31 km | Real 01, 04, 09 and 15. Games 02 and 04. | Fountain jets rise from the plaza paving. The sloping theatre roof, tall bent white light masts and red lighting dots identify the Quartier des spectacles. |
-| Village pink-ball canopy, 4.89 km | Real 02, 08 and 13. Games 03–04. | Pink strands sag across the narrow street. Shop awnings, warm windows and a bike-share dock give the overhead canopy scale. |
-| Food kiosks and summer terrasses, 6.77 km | Real 05–06, 11–12 and 14. Games 02–03. | Festivalgoers move between illuminated food stands, café terraces and a blue Métro entrance. A second set plays beyond the crowd. |
-| Mount Royal cross street, 9.12 km | Real 01, 04, 08, 12 and 15. Games 01 and 05. | A cross street opens onto wooded Mount Royal and its cross. Glass towers frame the hill as dusk deepens and the festival lights brighten. |
+| Rue Sainte-Catherine, 0.08 km | Real 01, 08 and 13. Games 01 and 03. | A street brass duo plays beside the terrace. The trombonist reaches along the slide under warm festoons and saxophone banners. Stone cornices and stepped glass towers break up the evening skyline. |
+| Place des Festivals main stage, 1.76 km | Real 03–07 and 10. Games 02–03. | Tall colour screens and curved speaker arrays frame the players on a raised stage. Drumsticks alternate in the violet light while fans move along the front rail. |
+| Place des Arts and fountain court, 3.31 km | Real 01, 04, 09 and 15. Games 02 and 04. | Rows of red and white jets lead to a burst of nine taller sprays. Bent white light masts and pale steps frame a curved theatre colonnade above the dark plaza. |
+| Village pink-ball canopy, 4.89 km | Real 02, 08 and 13. Games 03–04. | Rose and berry beads sag over awnings and docked bicycles. Near the rainbow fins of Beaudry station a breeze moves one strand against the older façades. |
+| Food kiosks and summer terrasses, 6.77 km | Real 05–06, 11–12 and 14. Games 02–03. | Steam curls above the poutine counter beside wine-red tablecloths, white chairs and a blue Métro entrance. A smaller stage plays beyond the queues. |
+| Mount Royal cross street, 9.12 km | Real 01, 04, 08, 12 and 15. Games 01 and 05. | Between glass offices, the clock at the Roddick Gates ticks beside the path to a green cupola. A white lattice cross stands above the wooded ridge at dusk. |
 
 Use the class’s four-degree bends over 300 m, broad plaza openings and restrained gradients. Separate the fixed Mount Royal silhouette from near shop façades, stage steelwork and overhead strings. Animate band gestures, crowd poses and fountain jets on the ride clock. Batch rows of spectators and pink balls, cull street sections and release textures and instances when the rider leaves. Compare the opening and main-stage sections to Caribana’s tablet measurements. Street geometry and light are based on the credited material in docs/worlds/montreal/SOURCES.md.
 
+**Street and stage.** Keep the route and rider lane fixed. Aim from the rider’s heading and ease the turn in and out with distance so the camera never chases a landmark behind the bike. Carry the street’s lit fabric across sections, with pairs of red dots at entrances. Put observers behind the curb in small groups. On the apron, separate the drums from the standing players and keep the musicians in front of the lit backline. The slide hand follows its brace, the snare sticks alternate and spectators sway. Use the existing ride clock and a fixed pose under reduced motion. Inspect the first street and final hill in both catalogue crops.
+
+**Fountain and Village.** This is a summer montage across different periods. Stage and fountains appear in separate views, as the court normally switches uses. Compress the fountain into two nine-row fans of 113 outlets and a central group of nine white jets. Draw the 150 red, 76 white and nine larger sprays in batches. The Village passage takes its palette from the historic pink installation, leaving gaps to see brick cornices and a sheltered station entrance. Use a small angular motion about the cable for the foreground strand.
+
+**Terrasses and Mount Royal.** Put the serving hatch, plated fries and steam on the left, with a queue clear of the lane and a smaller concert opposite. Leave an open diagonal from the final corner through the Roddick Gates to the cupola and wooded ridge. Separate the near clock face and its moving hand from the more distant luminous cross. This condensed view combines several places. It does not recreate the precise skyline seen from a single intersection.
+
 ## Mont Royal (#2169)
+
+Refer to [Two views from the mountain](../../../worlds/montroyal/README.md#two-views-from-the-mountain) for the east and downtown sightlines. Keep the camera above the player and ease into each view. Separate the shoreline from the pavilion, the cross from the surrounding trees and the nearest rooftops from the river. Preserve every stage and road sample.
 
 The existing class supplies the workout and forty-degree bends, while the shared street scene provides its surroundings. The race needs an autumn park, identifiable lake and summit, and depth between the terrace and downtown. Fit the existing work and recovery stages to repeated efforts on the mountain rather than stretching a single summit to the full workout length.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Voie Camillien-Houde, 0.08 km | Real 01–05 and 07. Games 02–03. | Club cyclists climb in pairs inside the painted bike lane. Québec park markers and maple crowns frame the road. |
-| Camillien-Houde hairpin, 4.42 km | Real 01–04, 06 and 09. Games 01–03. | The sweeping turn cuts through exposed grey stone. Guardrail sections wrap around the outside of the turn and the bike lane holds its width. |
-| Olmsted Road, 8.19 km | Real 04, 06, 08–09 and 14. Games 01 and 04. | Runners use a gravel carriage path beside golden birches and deep red maples. Trunks and overhanging branches cast broken patches of shade. |
-| Lac aux Castors, 13.03 km | Real 06, 09, 13–14. Games 01 and 05. | The trees open onto Beaver Lake, its curved lawn and a low glass pavilion. Reflections shift on the water while the shore stays fixed. |
-| Croix du mont Royal, 18.64 km | Real 06, 09, 12 and 14. Games 01 and 04. | The illuminated lattice cross rises through an opening in the upper forest. Steel bracing and horizontal arms remain legible from the saddle. |
-| Belvédère Kondiaronk, 24.56 km | Real 10–11 and 15. Games 02 and 05. | Stone balustrades frame the chalet terrace, the towers of downtown Montréal and the distant St. Lawrence and bridges. |
+| Voie Camillien-Houde, 0.08 km | Real 01–05 and 07. Games 02–03. | Paired club riders pedal uphill beside white posts and a painted cycle stencil. Maples shade the twin yellow lines on Camillien-Houde. |
+| Camillien-Houde hairpin, 4.42 km | Real 01–04, 06 and 09. Games 01–03. | Cyclists round a limestone cut under mesh fences and curved lamp arms. Beyond the turn the eastern lookout faces the Olympic mast. |
+| Olmsted Road, 8.19 km | Real 04, 06, 08–09 and 14. Games 01 and 04. | A runner passes a switchback staircase on the pale gravel of Chemin Olmsted. Irregular gaps in the canopy light the path. |
+| Lac aux Castors, 13.03 km | Real 06, 09, 13–14. Games 01 and 05. | Model sailboats pass a glass pavilion with a white folded roof and red screens. Bright streaks cross the water between the boats and the shore. |
+| Croix du mont Royal, 18.64 km | Real 06, 09, 12 and 14. Games 01 and 04. | A walker approaches the flared base of the summit cross. Silver latticework and a line of warm lights rise above the trees. |
+| Belvédère Kondiaronk, 24.56 km | Real 10–11 and 15. Games 02 and 05. | Four flags move in front of the chalet arcade. Curved stone rails frame downtown, the Place Ville Marie beacon and the river below. |
 
-Construct the hairpin, bike-lane edges, rail posts and rock cuts against the road samples. Use distinct maple, oak and birch silhouettes. Leave openings through the trees at the lake, the steel cross and the lookout. Fix the skyline, river and bridge behind the stone terrace. Club riders, park runners and water movement share the ride clock. Section and reuse foliage and rail geometry, keep the distant skyline inexpensive and dispose of all resources on exit. Compare the club climb and the lookout approach to Caribana. Credits are in docs/worlds/montroyal/SOURCES.md. The Mont Royal title search returned #2169.
+Construct the hairpin, bike-lane edges, rail posts and rock cuts against the road samples. Use distinct maple, oak and birch silhouettes. Leave openings through the trees at the lake, the steel cross and the lookout. Fix the skyline, river and bridge behind the stone terrace. Drive wheels, pedals, runners, ripples, sails, walkers, flags and the rotating beacon from ride time. Respect pause and reduced motion. Section and reuse foliage and rail geometry, keep the distant skyline inexpensive and dispose of all resources on exit. Compare the club climb and the lookout approach to Caribana. Credits are in docs/worlds/montroyal/SOURCES.md. The Mont Royal title search returned #2169.
 
 ## Mount Washington Auto Road (#2170)
 
@@ -1779,20 +2039,28 @@ The class supplies the original workout, 45-degree bends and resistance-driven c
 
 Anchor the Presidential Range behind a steep Great Gulf. Keep the road free of guardrails, weather the shoulder, step from deciduous canopies to spruce to krummholz and end with low talus. Align the cog locomotive, coach and trestle to the same inclined track. Shape the Sherman Adams building, instrument tower and Tip-Top House separately. Bound steam, cloud and spectator motion by visibility and drive it with race time. Section static detail and release course resources on exit. Compare the forest and summit to Caribana. Credits are in docs/worlds/mountwashington/SOURCES.md. The title search returned #2170.
 
+Use the [photo study and six HUD views](../../../worlds/mountwashington/scenery/README.md) to stage an early autumn climb. The toll cottage and the radiator stop sit on short level cuts into the slope. A narrow yellow stripe and white edges pick out the road above treeline. Keep the gravel on the verges and in the turnouts. The photograph of the Presidential Range must meet a continuous mountainside across the whole Great Gulf view.
+
+On the approach, look towards a point ahead of the rider that advances along the bend. Hold a constant horizontal following distance in reduced motion. Follow the grade with the bike right of centre, and seat both wheels on the 25 mm pavement. Keep an opening above the route panel for the back wheel.
+
+Build the trestle and align the train using the same position, pitch and bearing. Put the engine on the downhill side of the coach and turn the tender wheels by distance along the rack. Separate the cab steam and the stack exhaust. Combine rigid parts into single meshes around the moving pivots. Start the wind sensor at the tip of the mast, above the tilted solar panel. Drive the pennants, water, raven and propeller from the same ride clock as the train, cloud and bell. Hold all eight in reduced motion. Hide each group outside its stretch of road.
+
 ## Día de Muertos Parade (#2171)
 
-The class supplies the original plan and a straight, gently rolling boulevard. Its shared scene lacks the landmark and parade. Place a fixed winged Ángel, Reforma’s towers and layered trees behind the moving foreground. Preserve the original four-degree bends over 300 metres, keeping an open racing lane between the floats and the crowd.
+Journey 7 keeps the 8 km Spicy Maximum Minute Efforts plan, all fifteen stages and the four-degree bends over 300 metres. The route brings several Mexico City celebrations together in one evening. Leave a clear racing lane between the crowds, the raised median and the procession.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Paseo de la Reforma, 0.08 km | Real 01–02, 12 and 14. Games 01–03. | A broad racing lane runs between marigold beds, mature trees, glass towers and lamps. The gilded Ángel glows above the boulevard. |
-| Giant catrinas, 1.44 km | Real 04–09. Games 02–03 and 05. | Tall papier-mâché skeleton puppets in vivid dresses sway above the rail. A painted-face crowd gathers beneath the brim of the Catrina’s hat. |
-| Monarch dancers, 2.68 km | Real 03–04, 08 and 13. Games 03–04. | Monarch dancers lift their veined orange wings over the marigold median. The road remains open between fans and performers. |
-| Ángel de la Independencia, 3.96 km | Real 01–02, 12 and 14. Games 01, 03 and 05. | A winged gold figure crowns the fluted stone column beyond the flower-filled roundabout. Bronze statuary and the lit steps give its base scale. |
-| Alebrije float and lowriders, 5.52 km | Real 06–07, 09–11 and 15. Games 02–04. | An illuminated alebrije floats above a rolling platform, followed by a lowrider. Spectators in calavera make-up fill the pavement. |
-| Papel picado at night, 7.47 km | Real 02, 05, 10–11, 13 and 15. Games 01–03. | Cut-paper flags arc across the avenue above lamps and warm float lights. Lit towers stand beyond the darker street trees. |
+| Paseo de la Reforma, 0.08 km | Real 01–02, 12 and 14. Games 01–03. | A drummer raises a mallet beside beds of cempasúchil. Two bronze lions frame the gate to Chapultepec, with the lit Estela de Luz and glass towers behind them. |
+| Giant catrinas, 1.44 km | Real 04–09. Games 02–03 and 05. | A giant Catrina wears a wide hat edged with flowers. Her sleeves swing above a painted crowd as the carrier turns inside a full skirt. |
+| Monarch dancers, 2.68 km | Real 03–04, 08 and 13. Games 03–04. | Dancers raise the hems of orange skirts beside the open road. Pairs of white spots follow the black edges of their veined monarch wings. |
+| Ángel de la Independencia, 3.96 km | Real 01–02, 05, 12 and 14. Games 01, 03 and 05. | A drum corps steps past the flower beds of the roundabout. A gilded Victory holds up a wreath on the violet column above broad steps and bronze figures. |
+| Alebrije float and lowrider, 5.52 km | Real 06–07, 09–11 and 15. Games 02–04. | A finned alebrije rolls beside a lowrider. The dome of Bellas Artes and the stepped tower of the Latinoamericana mark the turn into the historic centre. |
+| Papel picado at night, 7.47 km | Real 02, 05, 10–11, 13 and 15. Games 01–03. | Light shines through scalloped papel picado moving overhead. The arcade of the Zócalo frames candles and tiers of offerings. |
 
-Use the photographs for costume silhouettes, float proportions, boulevard width and night lighting. Keep the marigold beds and stands tied to the terrain. Advance puppet sway, monarch wings and rolling floats from the race clock. Give the papel picado real cut-outs, share flower and crowd geometry, cull street sections and release all loaded art on exit. Compare the opening and alebrije procession to Caribana. Credits are in docs/worlds/muertos/SOURCES.md. The title search returned #2171.
+Build the gate, skyline, roundabout, stage and street in Blender. Seat each marching group and rolling cart relative to the local road, with the moving parts hinged at the shoulders, hips, axles and suspension cords. Keep the wings, skirts and painted masks legible from the side. Advance all movement from race time and hold the same poses during pause. Reduced motion uses a steady chase view and still props. Let the sightline travel ahead of the bicycle to avoid looking back as each group passes.
+
+Share rigid geometry and materials, cull by distance, and release scene resources when the rider leaves. Compare the opening and alebrije procession to Caribana. [Street and costume references](../../../worlds/muertos/SOURCES.md) distinguish the annual events and their routes.
 
 ## Mulholland Drive (#2172)
 
@@ -1800,27 +2068,35 @@ The original class supplies the resistance and cadence intervals and its rolling
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Ridge road and chaparral, 0.08 km | Real 01–04 and 10. Games 01, 03 and 05. | Double yellow lines turn around a dry chaparral bank, past chevrons, a timber power pole and the first open view of the ridge. |
-| Los Angeles basin, 2.63 km | Real 03, 05, 07 and 13. Games 02–04. | A pull-out opens over the folded Hollywood Hills to the distant downtown towers. Sage and a galvanized rail frame the near edge. |
-| Modernist hillside houses, 5.19 km | Real 08–10 and 14. Games 02–04. | White modernist volumes, shaded glass and decks on stilts step down the hillside above gated driveways. Eucalyptus and palms stand on the bends. |
-| Hollywood Sign on Mount Lee, 8.27 km | Real 01, 06, 12 and 15. Games 01, 03 and 05. | Separate white letters read HOLLYWOOD across the brush-covered flank of Mount Lee. A slender broadcast mast rises above the sign. |
-| San Fernando Valley, 12.06 km | Real 03–05, 07 and 11. Games 02–05. | The northern shoulder opens onto the valley’s straight street grid below the foothills. Golden grass gives way to distant blue-grey mountains. |
-| Scenic overlook, 16.42 km | Real 05–07, 10 and 12–14. Games 01–04. | Visitors use a viewing scope beside curved rails on a paved turnout. Palms and poles silhouette against sunset haze over Los Angeles. |
+| Ridge road and chaparral, 0.08 km | Real 01–04 and 10. Games 01, 03 and 05. | A red convertible follows the double yellow lines past a blue street sign. Sunlit yucca and low sage grow between the layers of the road cut. |
+| Los Angeles basin, 2.63 km | Real 03, 05, 07 and 13. Games 02–04. | A coyote lifts its muzzle from the brush beside the pullout. A ribbon of concrete snakes through the hills below the downtown towers. |
+| Modernist hillside houses, 5.19 km | Real 08–10 and 14. Games 02–04. | A shaded glass house rests on braces above the slope. The fan leaves of a palm flex above its drive as the sage moves near the road. |
+| Hollywood Sign on Mount Lee, 8.27 km | Real 01, 06, 12 and 15. Games 01, 03 and 05. | A California quail raises its crest above the rocks. Beyond the bend, nine white letters step across the flank of Mount Lee below the aerials. |
+| San Fernando Valley, 12.06 km | Real 03–05, 07 and 11. Games 02–05. | A plane crosses above the straight streets of the Valley. The near ridge drops past long studio roofs and an office tower to a blue mountain rim. |
+| Scenic overlook, 16.42 km | Real 05–07, 10 and 12–14. Games 01–04. | A visitor turns a blue scope behind the rust-red rail. The cream arches of the Hollywood Bowl catch the last light below the terrace. |
 
 Align the yellow lines, driveways, guardrails and viewing platforms with the changing grade. The Hollywood letters stand separately on Mount Lee below the mast. Use low sun, pale haze and distinct oak, palm and eucalyptus silhouettes. Give a passing roadster, an overlook visitor and a small group of wind-blown plants bounded motion on race time. Share roadside meshes, section the terrain and release loaded art on exit. Compare the ridge opening and the scenic overlook to Caribana. Credits are in docs/worlds/mulholland/SOURCES.md. The title search returned #2172.
 
+Run the asphalt through alternating cuts and spurs. Bring the double yellow lines down to the level of the tyres. Shape warm bands of stone under the sage and pale yucca stalks and place a blue street blade near the first timber pole. Give the red convertible chrome trim, a driver, cream upholstery and four independently seated wheels. Let the wheels turn with distance along the bend. A second spur frames the downtown view. The coyote stands clear of the road there, sniffing and raising its muzzle above the rocks. Model the winding freeway below the pullout and carry the hills behind the existing skyline to hide the sides and base of the image. Turn the camera by easing a heading relative to the rider’s tangent. Use the ordinary forward view with the clock at zero for secondary motion under reduced motion.
+
+Use steel braces, a thin roof projecting beyond shaded glazing and a terrace above the slope. Give the palm a skirt of older leaves and make the leaf tips move with the breeze. Keep the trunk planted. Cross the slope at Mount Lee with a pale trail below the antennas. Separate and step the nine signs along the ridge and put braces behind them. The lookout quail has a round body, a white rim around its dark bib and a curved plume above the beak. Anchor the feet while the head and crest move together. Below the first overlook, bring both carriageways to life. Cars travel in opposite directions along the curved concrete spans and disappear behind the terrain at the ends.
+
+Open a view north over low white studio buildings and a single dark tower where the foothills meet the grid. Let a small unmarked plane bank in the distance above the Valley. Turn back to a southern view at the final terrace. Give it a stone base, low interpretive panel, rust-red rails and a blue viewing scope supported at both sides. Keep the visitor’s feet on the paving while their hands follow the eyepiece. Model the Hollywood Bowl as a family of nested pale arches set in a green hollow with radial seating below the lookout. Leave the ridge and the distant towers visible above it.
+
 ## Mur de Huy (#2173)
+
+Follow the [photographic notes](../../../worlds/murdehuy/README.md#riding-the-chemin-des-chapelles) for the six numbered chapels, stone parapets, climbing terraces, three-span bridge and church forecourt. Build a near cable and moving cabin, a lower river and launch, and a fixed far bank so that successive layers move across one another when the camera turns. Animate the rider, flag, lift, boat, spectator and timing display from ride time. Freeze secondary movement on pause or in reduced motion. Keep the workout samples intact.
 
 The 26-minute class returns to the climb over successive efforts. Fit each ascent and recovery to the interval profile. At the steep bend put the spectators behind grade-aligned barriers so the rider can see the pitch against the vertical posts.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Lower town, 0.08 km | Real 06, 09 and 10. Games 02 and 05. | Terraces crowd the foot of the climb. Dark wheel tracks and worn white names lead into the lane. |
-| Chemin des Chapelles, 2.34 km | Real 01, 04 and 08. Games 01 and 04. | A white roadside oratory sits inside the chicane. Its pointed roof and recessed niche stand clear of the passing riders. |
-| Steepest bend, 4.81 km | Real 02–05, 07 and 13. Games 01 and 05. | The 26% pitch tips the painted tarmac upward between steel crowd barriers. Spectators reach over the outside rail. |
-| Meuse valley, 6.53 km | Real 14 and 15. Game 03. | The road shoulder opens above the Meuse and Huy rooftops. The fort rises from its rocky bluff beside the river. |
-| Wooded slope, 8.80 km | Real 03, 06, 07 and 12. Games 01 and 04. | Leafy branches arch over the riders while damp patches break up the spring light on the lane. |
-| Notre-Dame de la Sarte, 10.82 km | Real 01, 04 and 11. Games 02 and 05. | The summit finish arch frames the lane beside the church. Flags and spectators line the approach. |
+| Lower town, 0.08 km | Real 06, 09 and 10. Games 02 and 05. | Stepped brick houses and blue stone sills follow the rise. A club rider passes the enamel street plate and the steep hill warning. Flowering bushes hang over a garden wall. |
+| Chemin des Chapelles, 2.34 km | Real 01, 04 and 08. Games 01 and 04. | Two stone columns support a low white arch beneath a hipped slate roof. A grille closes the recessed shrine beside a hedge and a red gate. The climbing cyclist passes the numbered chapel. |
+| Steepest bend, 4.81 km | Real 02–05, 07 and 13. Games 01 and 05. | A Belgian flag flutters above the outside rail at the 26% bend. The blue stone marker and third chapel stand on the grassy bank. Climbing fans have chalked names and Huy on the road. |
+| Meuse valley, 6.53 km | Real 14 and 15. Game 03. | A red and black cabin crosses the valley above a river launch and the three arches of Pont Roi Baudouin. Roofs climb from the quay to the collegiate church and the fort on its crag. |
+| Wooded slope, 8.80 km | Real 03, 06, 07 and 12. Games 01 and 04. | Branching trunks and fresh leaves form a tunnel over the climb. The second rider passes bands of shadow, a stone retaining wall and the sign for the Saint-Joseph path. |
+| Notre-Dame de la Sarte, 10.82 km | Real 01, 04 and 11. Games 02 and 05. | A dark arrival gantry and timing display mark the line. To the right, steps reach a pale arched porch beneath the brick gable, round windows and slate spire of Notre-Dame de la Sarte. A spectator claps behind the rail. |
 
 Keep the citadel fixed above the river and give nearby chapels dimensional roofs, plinths and niches. Repeat the barrier pickets and share crowd geometry. Drive the cyclists, flags and spectators from elapsed race time. Release all course-owned geometry and materials on exit. Reference credits are in docs/worlds/murdehuy/SOURCES.md.
 
@@ -1839,18 +2115,24 @@ Rider feedback in #915 singles out the existing world’s look and feel. Keep th
 
 Build the arcade, bell opening and stone terrace at rider scale. Vary the vineyard row direction and spacing across fields, retain clear driveway openings and use the distant hills to orient riders. Use repeatable geometry for vines, posts and gates. Share moving actors and release loaded images and meshes on exit. Compare the opening and busy winery approach with Caribana. Credits are in docs/worlds/napa/SOURCES.md.
 
+The [six rider views and photo study](../../../worlds/napa/scenery/README.md) show how these details fit together. Keep both road lanes 3.6 m wide and place the bike midway along the paved shoulder on the right. Keep the chase eye on that side of the double yellow when the rider approaches an entrance. Ease the turn as a function of rider distance, aiming along a moving sightline so the camera never points back toward a gate.
+
+Alternate the bare rows of mustard season with leafy hillsides. Use the owl box to set the hawk's scale. Across the valley the rocky crest should still be visible beside the balloon. Keep a clear opening behind the bell, and pivot it at the support beam. The hawk, wind wheel, balloon and bell all read the same ride clock as the moving car, flowers and cyclist.
+
 ## North Shore, Oahu (#2175)
 
 Rider feedback in #912 asks to preserve the existing look and feel. Compare six matching positions before and after building the course. Retain the 14-degree bends over 180 metres, gentle rolling grades and original class stages along Kamehameha Highway.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Haleiwa town, 0.08 km | Real 02, 04, 05 and 12. Games 02 and 03. | The painted surfer sign stands beside timber shops and a fruit stall. A double yellow line runs past a parked board-laden truck. |
-| Anahulu River, 1.33 km | Real 02, 06 and 10. Games 03 and 04. | Rainbow Bridge spans the river between sandy verges. The concrete arches frame the turquoise inlet and wind-bent palms. |
-| Waimea Bay, 2.86 km | Real 01, 08, 10, 11 and 14. Games 01 and 02. | The highway bends above a curved bay. White breakers peel past jumping rock, with the church tower tucked into the green hillside. |
-| Banzai Pipeline, 4.49 km | Real 08, 09, 11 and 13. Games 01 and 04. | A surfer carries a board toward the beach. Beyond the palms a winter swell curls over a turquoise face and breaks white. |
-| Sunset Beach, 6.56 km | Real 03, 06, 14 and 15. Games 02, 04 and 05. | A truss bridge carries the road beside ironwoods. Trade-wind clouds catch golden light offshore and the Koolau ridges remain inland. |
-| Kahuku shrimp trucks, 8.49 km | Real 02, 03, 07 and 12. Games 03 and 05. | Shrimp trucks face a gravel pullout. Written signatures surround the serving hatch, customers queue and picnic benches sit in palm shade. |
+| Haleiwa town, 0.08 km | Real 02, 04, 05 and 12. Games 02 and 03. | A surfer sign points to timber shops with raised false fronts. A fruit scale sways under the awning opposite a pickup with boards on its rack. |
+| Anahulu River, 1.33 km | Real 02, 06 and 10. Games 03 and 04. | Two concrete arches carry Rainbow Bridge over the turquoise river. A paddleboarder crosses the inlet beside the first span. |
+| Waimea Bay, 2.86 km | Real 01, 08, 10, 11 and 14. Games 01 and 02. | The highway rounds the rim of Waimea Bay. A line of white water advances past Jump Rock toward the sand below the church tower. |
+| Banzai Pipeline, 4.49 km | Real 08, 09, 11 and 13. Games 01 and 04. | A surfer carries a board toward the beach below the lookout. Another rides inside the curling lip of a turquoise wave throwing spray across the reef. |
+| Sunset Beach, 6.56 km | Real 03, 06, 14 and 15. Games 02, 04 and 05. | A low road bridge and a separate path cross Paumalu Stream. A bent coconut palm catches the breeze above the golden beach opposite the bakery. |
+| Kahuku shrimp trucks, 8.49 km | Real 02, 03, 07 and 12. Games 03 and 05. | Customers queue at a signed white shrimp truck and gather around picnic tables in the pullout. The turbines of the inland wind farm turn above the ponds. |
+
+Use the two 80-foot spans in the state survey for Anahulu. At Sunset Beach, take the low road deck and path crossing from the Paumalu record linked in the sources. Keep the double yellow line and sand shoulders continuous through each approach. Pan across the bay and into the truck court slowly enough to keep the cyclist in view. Reduced motion holds the camera on the road.
 
 Keep the crest of Waimea’s swell below the highway and give Pipeline a curling lip that moves sideways along the breaker. Build the food truck serving opening, palms, picnic tables and shoreline rock at rider scale. Compare the opening street and queue with Caribana. Share roadside materials and release all animated geometry on exit. Reference credits are in docs/worlds/northshore/SOURCES.md.
 
@@ -1862,27 +2144,35 @@ Place the London streetscape around the original ten-degree bends over 150 metre
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Ladbroke Grove, 0.08 km | Real 01, 04, 13 and 15. Games 01, 03 and 04. | Plane trees frame a broad curve between London terraces. Kerbside crowds leave an open riding line through the August street party. |
-| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | Red and gold plumes turn beside turquoise and coral wings. Riders pass between the edge of the band and the crowd barriers. |
-| Corner sound system, 2.13 km | Real 01–04, 09 and 10. Games 02 and 05. | A stack of bass bins and horns faces Ladbroke Grove from the corner. Caribbean flags hang from the balconies and spectators film from the kerb. |
-| Steel pan float, 3.09 km | Real 03, 09–11. Games 02 and 03. | A flatbed carries polished steel pans on racks, players and overhead bunting through pastel terraces. Confetti and powder mark the road below. |
-| Westway flyover, 4.37 km | Real 01, 04, 13 and 15. Games 01 and 05. | The broad concrete deck crosses above the road on paired supports. The riders move from August sun into its shade and back out to the procession. |
-| Jerk grills and food stalls, 5.61 km | Real 04, 10–12 and 14. Games 01 and 03. | Thin smoke curls up from a split drum grill. Caribbean flags brighten the stall awnings and whistle-blowing spectators stand beside the serving tables. |
+| Ladbroke Grove, 0.08 km | Real 01, 04, 13 and 15. Games 01, 03 and 04. | A Jamaican flag catches the breeze above the corner shop. Spectators watch from iron balconies behind the stewards lining the kerb. |
+| Feathered mas band, 1.04 km | Real 02, 05–09. Games 02 and 04. | A masquerader in a gold and turquoise shoulder fan steps beside the rider. The tall plumes trail the turn of the shoulders. |
+| Corner sound system, 2.13 km | Real 01–04, 09 and 10. Games 02 and 05. | A selector raises an arm between banks of green and gold speaker cabinets. The open horns face the crowd on the corner. |
+| Steel pan float, 3.09 km | Real 03, 09–11. Games 02 and 03. | A balloon garland arches over the pan players. Short sticks strike the bright tenor pans beside the tall bass drums. |
+| Westway flyover, 4.37 km | Real 01, 04, 13 and 15. Games 01 and 05. | Confetti falls through a patch of sun at the Westway. Painted market bays and bright festoons fill the gaps between the concrete piers. |
+| Jerk grills and food stalls, 5.61 km | Real 04, 10–12 and 14. Games 01 and 03. | The cook turns food above a split drum grill. Thin smoke drifts past a striped awning toward a stall selling fruit drinks. |
 
 Model the open speaker mouths, band headdresses, steel pan bowls and the underside of the flyover. Reuse crowd geometry and animate the nearest performers, float and grill smoke from elapsed race time. Release scene-owned assets on exit. Compare the opening and pan float with Caribana. The reference credits are in docs/worlds/nottinghill/SOURCES.md.
 
+Build a projecting shopfront, sash bays, porch steps, balcony spectators and a white Grove street plate. Support the flag along its hoist and let its outer edge move on the ride clock. Give the foreground mas dancer a separate three-dimensional figure with a crown and a fan carried on the shoulders. Swing the arms against the stepping legs. The feather tips follow the shoulder movement with a slight delay. Keep the distant band’s three costume cells, the four crowd cells and the same atlas budget. Blend the look ahead through each landmark so the rider stays in frame through the approach and departure. Use the forward view and the same elapsed time of zero for secondary motion when reduced motion is selected.
+
+Turn the sound system toward the approach. Raise the selector between open scoop boxes, circular drivers and smaller flared horns. Animate the cueing arm from the shoulder. The pan lorry carries the band on a separate open deck. Place the shallow lead pans in stands and the deeper bass pans by the rails. Keep the sticks attached to the wrists and stagger the strokes. Leave space between the musicians and the garland for a view through to the far side of the street.
+
+Keep the Westway’s concrete road deck distinct from the nearby railway. Flare the supports under the beams and set painted market bays back in shadow. Let small pieces of confetti turn through sunlight before the entrance. Open the steel drum along its length so the charred grate and portions remain visible. Animate the cook’s tongs above the grate. Lift the smoke from the food and let it spread as it drifts toward the stalls. Keep both the market and the stalls outside the riding line.
+
 ## Avenida 9 de Julio (#2177)
 
-The 18 km class course adapts the avenue to its 24 stages, with the original two-degree bends over 600 metres. Model the avenue in metres so a line of cars, the bus platform and the 67-metre obelisk give three distinct measures of scale.
+Use the [street and building photographs](../../../worlds/nuevedejulio/README.md#riding-north-on-avenida-9-de-julio) to model the theatre on the west side and the Ministry with two lower wings. Put the bus lanes either side of an eight-metre platform, reversing the normal direction so passengers can board from the right. Separate both paths from the monument. Drive the wheels, taxis, buses, motorcycle, countdown and crossing from ride time. Hold the secondary motion on pause and in reduced motion. Preserve the class and route samples.
+
+The 18 km class course adapts the avenue to its 24 stages, with the original two-degree bends over 600 metres. Model the avenue in metres so a line of cars, the bus platform and the 67.5-metre obelisk give three distinct measures of scale.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Avenida 9 de Julio, 0.08 km | Real 01, 03, 05 and 14. Games 01 and 05. | Seven paved lanes fan out beside the central Metrobus corridor. Long dashed lines, billboard crowns and jacarandas frame the sprint. |
-| Metrobus station, 3.21 km | Real 02, 04, 08–11 and 15. Games 03 and 05. | A colectivo runs beside the red-roofed platforms. The boarding islands carry shelter columns, handrails, stop names and waiting passengers. |
-| Ministry of Health, 6.74 km | Real 04, 12 and 14. Games 01 and 02. | The steel outline of Eva Perón spans the Ministry’s pale window grid. Passing taxis and palms establish its height above the avenue. |
-| Teatro Colón, 9.78 km | Real 03, 06 and 13. Games 01 and 02. | The opera house’s pediment, arched windows, pilasters and stone cornices rise above the planted side plaza. Purple jacarandas shade the pavement. |
-| Multi-stage crossing, 13.62 km | Real 02, 04, 06, 08–10. Games 03–05. | Long zebra crossings break at the raised median islands. Pedestrians wait by signal posts as taxis, buses and motorbikes stream past. |
-| Plaza de la República, 17.53 km | Real 01, 03, 05–07, 11 and 15. Games 01, 02 and 04. | The four-sided Obelisco rises 67 metres over the plaza, tapering toward the pyramidal tip. Evening lights gather along its base and the surrounding avenues. |
+| Avenida 9 de Julio, 0.08 km | Real 01, 03, 05 and 14. Games 01 and 05. | A yellow-roofed black taxi and a helmeted motorcyclist pass violet jacarandas. The seven lanes sit between planted islands, parallel side streets and the central bus corridor. Violet petals collect at the kerb. |
+| Metrobus station, 3.21 km | Real 02, 04, 08–11 and 15. Games 03 and 05. | The green 59 and red 67 pass on opposite sides of a shared island. Both keep their right-hand doors beside the platform. Forked steel supports hold a yellow canopy above green glass, route numbers and a tactile strip. |
+| Ministry of Health, 6.74 km | Real 04, 12 and 14. Games 01 and 02. | The pale Ministry rises above its two lower wings. Look for the tall bronze entrance, a grid of sash windows, the steel profile on the end wall and the red and white mast. |
+| Teatro Colón, 9.78 km | Real 03, 06 and 13. Games 01 and 02. | On the left across Cerrito, three arched openings rise above a ribbed blue canopy. Rows of pediments, small round windows, a balcony and a high gable pick out Teatro Colón beyond the jacarandas. |
+| Multi-stage crossing, 13.62 km | Real 02, 04, 06, 08–10. Games 03–05. | White stripes stop at each planted island. A motorbike waiting box sits ahead of the stop line. A pedestrian walks beside the tactile paving below a countdown signal. Green newspaper stalls and a Subte entrance mark the pavement. |
+| Plaza de la República, 17.53 km | Real 01, 03, 05–07, 11 and 15. Games 01, 02 and 04. | The Obelisco stands inside a metal fence between two planted gardens. Four small windows sit below the pointed tip. Warm uplights, the green BA letters and lit corner signs frame the approach. Through traffic passes clear of the plaza. |
 
 Use a four-sided tapered shaft and distinct cap, the opera house’s architectural bays and the Ministry’s steel portrait. The crossing markings and traffic lanes must meet across each island. Give the colectivo, taxis and waiting or walking pedestrians bounded movement on race time. Share roadside materials and release loaded artwork on exit. Compare the opening and dusk plaza with Caribana. Credits are in docs/worlds/nuevedejulio/SOURCES.md.
 
@@ -1892,14 +2182,22 @@ The island course retains the original twenty-degree bends over 120 metres outsi
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Route 58, 0.08 km | Real 01, 05, 06 and 15. Games 01 and 03. | An orange centre line curves between the coral seawall and subtropical greenery. A Japanese route shield stands at the edge of the village. |
-| Shisa village, 2.76 km | Real 01, 05 and 06. Games 01–03. | A pair of shisa guard the red-tiled house and coral-stone gate. Pandanus and cycads break up the roofline against Yanbaru’s green hills. |
-| Kouri Bridge, 5.47 km | Real 02–04, 07 and 14. Games 01 and 04. | The bridge carries the road on a long low deck above clear shallows. Repeated piers and the distant island reveal the full crossing. |
-| Mushroom islets, 8.91 km | Real 09, 12 and 13. Games 02 and 05. | Limestone islets with narrow eroded feet stand in pale aqua water. Dark reef patches remain visible in the lagoon around their bases. |
-| Coral beach, 11.83 km | Real 08, 11–13 and 15. Games 03–05. | Fine white sand slopes into the lagoon. Parasols and swimmers sit below the road and the water deepens from pale aqua to blue. |
-| Cape Manzamo, 16.19 km | Real 05, 09, 10 and 15. Games 02 and 05. | The grass-covered headland ends in a limestone elephant trunk. Deep water and pale foam show through the opening beneath its arch. |
+| Route 58, 0.08 km | Real 01, 05, 06 and 15. Games 01 and 03. | The Hentona bus approaches on the far side of the orange line. A tiled shelter and yellow bus stop stand beside the sea. The rider keeps left. |
+| Shisa village, 2.76 km | Real 01, 05 and 06. Games 01–03. | The shop banner moves beside turquoise awnings and a bank of drinks. Shisa watch the coral gate and the screened courtyard under a red-tiled roof. |
+| Kouri Bridge, 5.47 km | Real 02–04, 07 and 14. Games 01 and 04. | The bridge crosses pale reef patches. A blue-canopied boat passes the raised footway. The road leads toward Kouri Island and its observation tower. |
+| Mushroom islets, 8.91 km | Real 09, 12 and 13. Games 02 and 05. | Two undercut limestone stacks rise from the same shallow reef. One splits into uneven peaks. The other spreads into a broad ledge above a dark, narrow stem. |
+| Coral beach, 11.83 km | Real 08, 11–13 and 15. Games 03–05. | Blue parasols line the pale crescent. A lifeguard stand overlooks a swimmer inside the floats and a pedal trike farther out. Stepped white terraces wrap the point. |
+| Cape Manzamo, 16.19 km | Real 05, 09, 10 and 15. Games 02 and 05. | A grass path runs to the elephant-trunk cliff. Foam breaks beneath the arch. A white sightseeing boat follows the edge of the darker reef. |
 
 Build the bridge deck, parapet, pier caps and regularly spaced supports in metres. The two eroded limestone landmarks need distinct silhouettes. Keep the opening in Cape Manzamo’s trunk visible to the riding camera. Give the village greenery, swimming figures and cresting foam bounded movement on race time. Compare the village and bridge with Caribana. Credits are in docs/worlds/okinawa/SOURCES.md.
+
+### Left-hand traffic and shoreline views
+
+Use the [photo study](../../../worlds/okinawa/scenery/README.md) for the six views. This ride connects parts of northern Okinawa in 16.88 km and brings beach trails and the cliff close to the road. Preserve the existing route, climb, cadence and resistance. Place the rider in the left lane and bring the chase and shadow to the same lane. The asphalt is 30 mm above the route. Keep the blue-striped Hentona bus to the rider's right in its own lane.
+
+Bake the Route 58 walls and stop, vending machines, red tiles, limestone gate, privacy screen and shop into the verge. On the 1,960 m bridge, keep the raised walkway on the left, beyond the white line. Use 24 piers, a 60 m span at each end and 80 m between piers. Give the two stacks on Thinu Beach different profiles. Set the hotel on a point beyond the swimmers at Manza Beach. Join the elephant's trunk to a headland and show the arch against deep water.
+
+Keep small moving models local to their part of the course. Use the ride clock for travel, cloth and wheels. Reuse geometry, share materials and drop each model's pose when out of range. Route reduced motion through the existing fixed clock and straight chase. Ease into and out of each turn around the bike, following a point ahead as the rider passes. Keep the screen clear for cadence and standings. Refresh both preview crops from a Low ride.
 
 ## Oktoberfest, Munich (#2179)
 
@@ -1907,14 +2205,14 @@ The course follows the original eight-degree bends over 150 metres. Keep enough 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Wiesn main street, 0.08 km | Real 01–03 and 08–09. Games 01 and 03. | The wide festival avenue runs between timber beer halls, their painted gables rising above linked crowds in Dirndls and Lederhosen. |
-| Brass procession, 1.86 km | Real 04–07. Games 01 and 02. | Rows of musicians carry brass instruments and drums past the Schottenhamel bandstand. Blue-and-white pennants cross overhead. |
-| Brewery dray, 3.41 km | Real 04 and 07. Games 02 and 03. | Draught horses pull a decorated brewery wagon past the Paulaner tower. Harness, wheels, casks and greenery move together along the street. |
-| Bavaria and Ruhmeshalle, 5.79 km | Real 02, 11 and 14. Games 04 and 05. | Bavaria raises her wreath on the grassy hill beside the lion. The long Doric colonnade stands behind the bronze statue. |
-| Gingerbread market, 7.71 km | Real 01, 03, 08 and 09. Games 01 and 03. | Heart-shaped Lebkuchen, pretzels and roasted almonds line the lit stalls. People gather beneath striped awnings as the sky warms. |
-| Fairground at night, 10.19 km | Real 02, 10–13 and 15. Games 03 and 05. | Gondolas hang beneath the turning Ferris wheel. The five Olympia Looping rings and carousel canopy stand above the glowing tent roofs. |
+| Wiesn main street, 0.08 km | Real 01–03 and 08–09. Games 01 and 03. | A garlanded gateway spans the crowded Wiesn. A tilted golden stein turns above the timber balconies, striped poles and painted gables. |
+| Brass procession, 1.86 km | Real 04–07. Games 01 and 02. | A trombonist works the slide beside rows of brass players and a drum. Blue-and-white flags cross the avenue in front of Schottenhamel. |
+| Brewery dray, 3.41 km | Real 04 and 07. Games 02 and 03. | Six black draught horses walk in pairs past the beer tents. Blue rosettes, reins, flowers and two tiers of round oak casks travel with the wagon. |
+| Bavaria and Ruhmeshalle, 5.79 km | Real 02, 11 and 14. Games 04 and 05. | Bavaria holds an oak wreath above a seated lion. Balloons rise past musicians on the steps between the two wings of the Ruhmeshalle. |
+| Gingerbread market, 7.71 km | Real 01, 03, 08 and 09. Games 01 and 03. | Red gingham, iced hearts and salted pretzels hang above the stalls. Light glints off a turning almond roaster as dusk falls. |
+| Fairground at night, 10.19 km | Real 02, 10–13 and 15. Games 03 and 05. | Forty upright gondolas circle the lit wheel. Horses turn on a two-storey carousel beside five staggered coaster loops. |
 
-Use the painted entry gables, Bavaria’s raised wreath, the Ferris wheel spokes and the five coloured coaster loops as distinct silhouettes. Keep the horse team and dray together on the changing grade. Anchor crowd feet to the street and share stall geometry and band materials. Use the ride clock for each moving landmark and release all course assets on exit. Compare the crowded avenue and evening fairground to Caribana. Credits are in docs/worlds/oktoberfest/SOURCES.md.
+Treat the two parade scenes and the second Sunday concert as separate moments on a compressed course. Keep the middle of the street open for passing riders. Set each horse's feet down in a four-beat walk and roll the wheels at the same road speed. Keep the cabins upright as their suspension points turn. Group repeated geometry by moving part, share paints and place the streetside details in the Blender course's distance chunks. Release the textures and moving parts on exit. Keep the six views aligned with the [reference notes](../../../worlds/oktoberfest/SOURCES.md#riding-the-wiesn).
 
 ## Old Town Criterium (#2180)
 
@@ -1937,27 +2235,47 @@ Condense the north-to-south Highway 101 landmarks into the historical FTP Builde
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Highway 101, 0.08 km | Real 01–05 and 13. Games 01 and 03. | A rain-darkened two-lane highway curves between wind-shaped Sitka spruce, a silver guardrail and weathered shingle buildings. |
-| Cannon Beach, 3.18 km | Real 06, 07, 13 and 14. Games 01 and 05. | The broad basalt base and blunt, sloping crown of Haystack Rock rise above the Needles. Bleached logs lie across the grey beach. |
-| Yaquina Head, 6.83 km | Real 05, 11 and 15. Games 01 and 04. | The tall white tower and dark lantern stand clear of a low spruce headland. A brown pullout sign and low coastal fog sit nearer the road. |
-| Yaquina Bay Bridge, 9.96 km | Real 03, 10 and 11. Games 02 and 04. | Green through-arch ribs, diagonal trusses and slender vertical hangers frame the rider above a tidal channel. |
-| Heceta Head, 14.34 km | Real 08, 09, 12 and 15. Games 03 and 04. | A short white lighthouse and red-roofed service buildings overlook surf that wraps around the steep wooded point. |
-| Boardman headlands, 18.86 km | Real 02, 05, 12–14. Games 01, 03 and 05. | Water shows through a dark basalt arch. White breakers curl in front of it and wind-shaped spruce bracket the distant stacks. |
+| Highway 101, 0.08 km | Real 01–05 and 13. Games 01 and 03. | A bright fish windsock lifts over a shingled coastal shop. A green cycle marker, baskets of flowers and wet timber-backed guardrails frame the bend through the spruce. |
+| Cannon Beach, 3.18 km | Real 06, 07, 13 and 14. Games 01 and 05. | A tufted puffin returns with a fish across Haystack Rock and the Needles. The retreating tide leaves pools and broken reflections among driftwood and sea stars. |
+| Yaquina Head, 6.83 km | Real 05 and 11. Games 01 and 04. See the BLM photographs in Sources. | A white tower with a black lantern and double flash rises from a fenced basalt shelf. A harbour seal lifts its head beside a pup on dark cobbles below the trail. |
+| Yaquina Bay Bridge, 9.96 km | Real 03, 10 and 11. Games 02 and 04. | The green ribs of the main arch rise from below the deck. Deco pylons, riveted braces and narrow hangers frame a crab boat leaving Newport. |
+| Heceta Head, 14.34 km | Real 08, 09 and 12. Games 03 and 04. | A red-capped lighthouse stands above a steep spruce point. Two oil houses and a white keeper’s duplex follow the path. A grey whale surfaces offshore. |
+| Boardman headlands, 18.86 km | Real 02, 05 and 12–14. Games 01, 03 and 05. | Two natural bridges frame a sheltered blue-green cove. Spruce lean into the wind above them and white spray lifts from a cleft in the rock. |
 
 Use merged native meshes for the rock, truss, roadway and keeper buildings. Vary the silhouette and spacing of spruce clumps. Place beach logs, pale breakers and distant headlands at different depths. Sample wind, beacon and breaker movement from the ride clock. Compare the submitted frames on the forest and lighthouse stretches to Caribana. Credits are in docs/worlds/oregon/SOURCES.md.
 
+### The north coast
+
+Model one change in the weather along a continuous southbound route. Keep a pearly band above the horizon and push the dark spruce closer together on the inland side. The damp highway has a double yellow centreline, broad shoulders, steel rails with timber blocks, green bike markers and brown turnoff signs. Light from one side picks out roof ridges, porch posts, gable trim and planters against shingle siding. The bicycle on the route sign and the bright fish over the shop should read before the text on the signs. Hinge the windsock at the mouth and let the wave travel into the fins.
+
+At Cannon Beach show a broad blunt stack with fissures, grassy ledges and dark wet feet, then two separate spires to the south. Break the waterline into foam, shallow pools and wet sand. Scatter logs on the grey upper strand. A puffin carries a silvery fish above the driftwood. Use dark underwings, gold head plumes, white cheeks and a strong orange bill. Rotate each wing at its shoulder and bend the tips with a short delay. Keep the flight loop clear of the road. Shift the view gradually with distance so the rider remains in view on the way in and out. Reduced motion keeps the forward camera, and a paused clock stops every moving part.
+
+### The two Yaquinas
+
+Yaquina Head is a white brick tower with a black first-order lantern. Use a projecting gallery on radial brackets, a white gabled annex with a chimney, a picket fence and a narrow path across the grassy terrace. Show two soft pulses of light lasting two seconds each, with dark periods of two and fourteen seconds. Down on the algae-covered shelf, a spotted harbour seal lifts its whiskered head beside a pup. Keep the cove below the path and visible from the road.
+
+Yaquina Bay is the crossing in Newport. Bring the green arch out of the water on paired footings and through the deck on either side of the rider. Taper the ribs toward the middle and connect them with overhead braces well above the rider. Separate the subsidiary spans from the main arch with stepped concrete towers. The bridge is compressed to the length of the existing channel. Frame a working boat with a wheelhouse, floats, trap stacks and wake against breakwater stones, marina pilings and bright cannery fronts. Keep the water visible between the pier shafts.
+
+### The southern headlands
+
+Heceta has a much shorter white light with a vermilion cap. The glass lantern turns once every ten seconds. Beyond it on the clifftop path are two oil houses. The mirrored keeper’s duplex and porch sit lower in the spruce. Leave a dark pocket between ridges for the water to turn pale around outcrops below. A grey whale rolls into view and blows a fine split plume as it passes the point. Use a mottled back and a low line of knuckles behind the hump.
+
+At Boardman use two unequal open spans over water. Vary the abutments, tilt the strata and blend hillside above with low vegetation and wind-shaped conifers. The foreground needs a dark rock shelf, pale foam and a brief spout through a cleft as each breaker arrives. Place a second ledge farther offshore so the eye reads the depth of the opening. Leave visible water between the spray and the bridge roof.
+
 ## Outback Highway (#2182)
+
+Use the [Lasseter Highway references](../../../worlds/outback/README.md#from-erldunda-to-the-sunset-viewpoint) for the two station yards, animal signs, wheel groups, red dunes, vegetation and rock profiles. Animate the emu, wheel rotation, trailer motion, dust, fan and eagle from the ride clock. Hold secondary motion when paused or reduced. Preserve the class, centreline, elevation and left lane. Keep every moving vehicle clear of the rider.
 
 Condense the Lasseter Highway into the historical Running on Empty stages. Use the driving side of the Australian highway for the rider and keep the road train in the opposite lane. Use separate silhouettes and distances for the long flat table of Mount Conner, rounded Kata Tjuta domes and the grooved west face of Uluru.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Erldunda turnoff, 0.08 km | Real 01, 06–08 and 15. Games 02 and 03. | Green direction boards lead onto straight bitumen. White edge lines separate the riding surface from red wheel ruts and golden spinifex. |
-| Road train, 1.71 km | Real 01, 05 and 15. Games 02, 03 and 05. | A long-bonneted prime mover and three articulated trailers pass in the opposing lane. Dust trails off the outer wheels and the apparent wind shifts as the vehicle passes. |
-| Curtin Springs, 3.62 km | Real 07, 08, 11 and 14. Games 02 and 03. | Fuel bowsers stand on a red-sand apron below the corrugated roadhouse veranda. The next-fuel sign, desert oaks and timber fencing stand apart from its frontage. |
-| Mount Conner lookout, 5.41 km | Real 06, 10, 13 and 14. Games 02 and 05. | The distant mesa has a long level summit and sloping shoulders. A wedge-tailed eagle circles above roadside scrub and the yellow wildlife-warning signs. |
-| Kata Tjuta, 7.88 km | Real 03, 04, 09 and 15. Games 02–04. | A cluster of rounded rock domes rises beyond the desert oaks. Sunset begins to catch the shoulders of the domes. |
-| Uluru at dusk, 10.21 km | Real 02, 09 and 12. Games 01, 03 and 04. | Uluru rises as a broad single monolith, warm orange-red across a dark spinifex plain. Erosion channels mark its face under a pink and purple sky. |
+| Erldunda turnoff, 0.08 km | Real 01, 06–08 and 15. Games 02 and 03. | A yellow and red canopy shelters the Erldunda fuel pumps. A sculpted kangaroo tops the timber sign. An emu looks up inside the fence. A brown B4 distance board and red wheel ruts lead towards the open highway. |
+| Road train, 1.71 km | Real 01, 05 and 15. Games 02, 03 and 05. | A long bonnet, chrome grille guard and amber warning plates announce a road train approaching in the opposite lane. Wheels turn beneath three articulated stock trailers. Dust rolls off the outer tyres and a brief gust reaches the rider. |
+| Curtin Springs, 3.62 km | Real 07, 08, 11 and 14. Games 02 and 03. | An open metal arch spans the Curtin Springs entrance. Low stone walls, painted tyre planters, blue fingerposts and twin red phone hoods distinguish the forecourt from Erldunda. A ceiling fan turns under the Bough Shed roof. |
+| Mount Conner lookout, 5.41 km | Real 06, 10, 13 and 14. Games 02 and 05. | Mount Conner has a long flat top, a steep band of orange cliff and a fluted apron. The turnout has a shelter and water tank. A wedge-tailed eagle banks over the shoulder with its outer feathers spread. A pale salt pan lies across the road. |
+| Kata Tjuta, 7.88 km | Real 03, 04, 09 and 15. Games 02–04. | Low dunes and groves of slender desert oaks frame the distant Kata Tjuta skyline. The cluster has two high points separated by smaller rounded domes and deep notches. Late light turns the group violet. |
+| Uluru at dusk, 10.21 km | Real 02, 09 and 12. Games 01, 03 and 04. | A brown direction board and a low post and wire fence mark the final approach. Warm light picks out Uluru’s fluted west face. Dark scrub and seed heads frame the ridged silhouette beneath a pink and violet sky. |
 
 Grade the red verge down from the seal and stretch the wheel ruts along the road. Build the three trailers, couplings and wheels at their own physical lengths. Dust and eagle flight follow the ride clock. Use a bounded set of native scrub clusters and warm the rock faces as the sky cools near the finish. Compare the busiest passing sequence with the Caribana tablet evidence. Credits are in docs/worlds/outback/SOURCES.md.
 
@@ -1967,14 +2285,16 @@ Fit the Florida Keys crossing to the original Time to Spin Out stages. Keep both
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Marathon approach, 0.08 km | Real 01, 02 and 15. Games 02–03. | A green US 1 sign and mile marker stand beside white edge stripes. Mangroves and wind-bent palms part around the entrance to the bridge. |
-| Old railway viaduct, 1.51 km | Real 03, 08, 10 and 11. Games 01 and 04. | Repeated masonry arches carry the historic bridge alongside the modern concrete deck. Their openings frame strips of shallow blue-green water. |
-| Pigeon Key, 2.87 km | Real 05–07, 09 and 13. Games 02–04. | Yellow-and-white cottages, palm crowns, the old access ramp and a small timber dock distinguish Pigeon Key from the distant mangrove islands. |
-| Navigation channel, 4.42 km | Real 01–06 and 08. Games 01 and 04. | The only sustained climb lifts the rider above the flats. A fishing boat crosses the deep-water channel below the crest. |
-| Missing railway span, 6.31 km | Real 04, 08, 10–12 and 14. Games 01, 04 and 05. | Open water separates the ends of the abandoned span. Pelicans and gulls skim the chop beside the surviving piers. |
-| Lower Keys landfall, 8.02 km | Real 02, 05, 09, 13–15. Games 02, 03 and 05. | A low key and leaning palms rise ahead of the rails. Sunlit cumulus, dark seagrass patches and white wind chop extend to the horizon. |
+| Marathon, 0.08 km | Real 01, 02 and 15. Games 02–03. | A leaning palm frames the green bridge sign where the striped shoulder and silver rails meet the pale concrete parapet. |
+| Old Seven Mile Bridge, 1.51 km | Real 03, 08, 10 and 11. Games 01 and 04. | The blue and yellow Pigeon Key Express carries two open carriages above blue steel girders and tapered piers on the rider’s right. |
+| Pigeon Key, 2.87 km | Real 05–07, 09 and 13. Games 02–04. | A steep timber ramp reaches the white porches and yellow cottages. A flag flutters above the saltwater pool. |
+| Moser Channel, 4.42 km | Real 01–06 and 08. Games 01 and 04. | From the crest, a white wake leads to a fishing launch passing through a break in the old railway. |
+| Fred the Tree, 6.31 km | Real 04, 08, 10–12 and 14. Games 01, 04 and 05. | A pelican skims the water below a windblown pine and a smaller companion on the old concrete arches. |
+| Little Duck Key, 8.02 km | Real 02, 05, 09, 13–15. Games 02, 03 and 05. | The palms and thatched picnic shelters at Veterans Memorial Beach mark the return to land. A sunshade ripples in the sea breeze. |
 
-Distinguish the old concrete arches from the modern girder deck, and leave the missing span physically open. Use the water depth bands, near rails, island porches and fixed cloud towers for parallax. Animate the fishing launch and birds on the ride clock. Compare opening and Pigeon Key tablet frame submissions with Caribana. Credits are in docs/worlds/overseas/SOURCES.md.
+See [the six camera studies and new photographs](../../../worlds/overseas/scenery/README.md). Give the steel spans and the later concrete arches different lengths. Leave water visible through three gaps in the old line. Place the fishing cart and moving rod on the narrower western pier at 7.16 km. Fit the island around the old piers. Keep the tram wheels on the trail, flags on their masts and the pines above adjacent arch supports.
+
+Use moving targets ahead of the bicycle to ease the camera through each turn. The rider and both tyres stay in front of the camera and clear of the tablet panels. Take animation time from the race clock and omit distant moving groups. Keep the map previews, pier geometry, colour maps and moving parts local for an offline finish. Compare opening and Pigeon Key tablet frame submissions with Caribana. The [original credits](../../../worlds/overseas/SOURCES.md) cover the first reference set.
 
 ## Torres del Paine (#2184)
 
@@ -1982,14 +2302,14 @@ Map Select and Race Setup load the original GCN class and its local authored cou
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Pehoé gravel, 0.08 km | Real 01–02 and 11. Games 02 and 04. | Two wheel ruts and pale loose stone frame wind-bent tussocks on the golden steppe. Low shrubs and a layered lenticular cloud show the direction of the wind. |
-| Cuernos shore, 2.24 km | Real 03–05, 10 and 14. Games 01 and 03. | Across a blue-green bay, almost black Cuernos caps top lighter granite buttresses. Glacier ice and windblown snow collect in the cleft. |
-| Guanaco grazing ground, 4.57 km | Real 06, 09 and 12. Games 01–02. | Several tawny guanacos graze beside the gravel, one upright with alert ears. Their slender legs and cream undersides stand out above the bent grass. |
-| Salto Grande, 7.22 km | Real 07–08 and 15. Games 03–04. | A rocky lip carries turquoise upper water over a broken white curtain into the lower lake. Spray crosses the lip while the road follows the bank. |
-| Torres overlook, 9.82 km | Real 04, 11 and 13–14. Games 03 and 05. | Three steep granite towers stand separately above moraine benches. A hanging glacier and snow apron occupy the shaded basin beneath them. |
-| Lake Pehoé return, 12.54 km | Real 03, 05, 07, 10 and 15. Games 04–05. | Whitecaps cross turquoise Pehoé in streaks under layered cloud. The long slant of the tussocks and the dark foothill cast shadows across the gravel. |
+| Pehoé gravel, 0.08 km | Real 01–02 and 11. Games 02 and 04. | Pale gravel tracks cut through straw coirón and low cushions of yellow mata barrosa. Wind bows the grass below a slatted timber welcome sign. Lenticular clouds hang above the ridges. |
+| Cuernos shore, 2.24 km | Real 03–05, 10 and 14. Games 01 and 03. | A condor banks over turquoise water. Morning light catches pale granite between dark shale caps and a darker base. Snow gullies descend from Paine Grande on the left. |
+| Guanaco grazing ground, 4.57 km | Real 06, 09 and 12. Games 01–02. | A guanaco lowers its grey muzzle into the grass. A pale chulengo and an alert adult with pointed ears stand beside it, their cream bellies bright against the scrub. |
+| Salto Grande, 7.22 km | Real 07–08 and 15. Games 03–04. | The river breaks across dark stepped rock into a basin of blue foam. Bursts of spray cross the falls beyond the wooden rails of the mirador. |
+| Torres overlook, 9.82 km | Real 04, 11 and 13–14. Games 03 and 05. | The three warm granite blades of the Torres rise from a jade tarn and broken moraine. Wind lifts a veil of snow off the ridge. |
+| Lake Pehoé return, 12.54 km | Real 03, 05, 07, 10 and 15. Games 04–05. | A narrow trestle bridge leads to the red Pehoé lodge and its long window wall. A two-hulled passenger boat trails a white wake in the open water. |
 
-Merge the gravel, wheel ruts and tussocks into local sections. Keep both lake levels tied to the waterfall lip and banks. Animate the near guanacos, wind and spray from ride time. Dispose of shared geometry, textures and water materials on exit. Use the Caribana submitted-frame measurement in the opening and at Salto Grande. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/paine/SOURCES.md.
+Merge the gravel, wheel ruts and tussocks into local sections. Keep both lake levels tied to the waterfall lip and banks. Use the ride clock for the grass, the bank of the condor, the grazing neck, the spray, the snow plume and the boat. Tilt the wings into each turn. Keep the long views on an arc about the bike. Let the aim move on with the rider as each near subject passes. Keep the rear tyre above the route display. These viewpoints combine separate landscapes and walking routes into the workout. Dispose of shared geometry, textures and water materials on exit. Use the Caribana submitted-frame measurement in the opening and at Salto Grande. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/paine/SOURCES.md.
 
 ## The Palouse (#2185)
 
@@ -1997,27 +2317,47 @@ Map Select and Race Setup load the historical class into the authored-course ren
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Wheat-hill road, 0.08 km | Real 01, 07 and 13. Games 02 and 04. | A narrow striped country road crests between fresh barley and ripe wheat. The next two folds overlap against a broad afternoon sky. |
-| Red barn hollow, 2.76 km | Real 02, 05 and 10. Games 01 and 04. | A red gambrel barn with white doors sits below the road with a farm silo, gravel apron and a line of tall poplars. |
-| Harvest turn, 5.48 km | Real 03, 09 and 12. Games 01–03. | The gravel section runs beside a weathered hillside combine with a cutting reel. An old grain truck waits at the edge of the stubble. |
-| Colfax grain siding, 8.25 km | Real 02, 07, 12 and 13. Games 03 and 04. | White grain elevators tower over the low country buildings. A rail siding, loading spout and grain hoppers distinguish the elevator from the farm silo. |
-| Steptoe Butte, 12.32 km | Real 01, 06 and 15. Games 02 and 05. | A single steep rounded butte rises above the softer loess ridges. The road skirts its base between contour-ploughed fields. |
-| Golden-hour overlook, 17.62 km | Real 03–04, 06, 11 and 14. Games 01, 03 and 05. | The last crest reveals green lentils, yellow barley and brown stubble in curved strips across the folds. Sunlit shoulders alternate with long blue-brown shadows. |
+| Wheat-hill road, 0.08 km | Real 01, 03, 07 and 13. Games 02 and 04. | Wheat heads bend above the gravel verge near a blue Palouse sign. A meadowlark perches by the wheel fence. Gold and green fields sweep into long violet shadows beyond the crest. |
+| Red barn hollow, 2.76 km | Real 02, 05, 10 and 13. Games 01 and 04. | A red barn with a curved roof and white cross doors faces the gravel drive. A silver wind pump turns beside the stock tank. Across the yard, a grain truck waits by the silo and a poplar windbreak. |
+| Harvest turn, 5.48 km | Real 03, 09 and 12. Games 01–03. | A green hillside combine cuts along the gravel bend. Its reel feeds standing wheat toward the cab. Chaff rises behind the machine. A second machine unloads near the truck beyond. |
+| Colfax grain siding, 8.25 km | Real 02, 07, 12 and 13. Games 03 and 04. | A yellow locomotive shunts covered grain cars in front of white elevators. Loading chutes reach down beside the rails. Brick shops with striped awnings and a timber depot flank the siding. |
+| Steptoe Butte, 12.32 km | Real 01, 06 and 15. Games 02 and 05. | A paraglider banks past a rounded quartzite summit. A single winding road climbs its flank to the radio masts. The foreground apple trees belong to an old orchard. |
+| Golden-hour overlook, 17.62 km | Real 04, 06, 11 and 14. Games 01 and 05. | A hawk glides above the timber lookout rail. A scattering of farm roofs, trees and converging harvest tracks gives scale to successive ridges falling into the evening haze. |
 
 Give farmstead and railroad buildings separate silhouettes. Alternate crop colours across broad plots and run the finer harvest lines along their contours. Bake relief and long field shadows into vertex colours. Use the ride clock for near-field wheat, the reel and grain hoppers. Bound the active actors by distance and release their shared geometry and textures on exit. Compare submitted frames at the opening and grain siding with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/palouse/SOURCES.md.
 
+### Wheat and wind
+
+At the first crest, leave the middle of the view open between a small blue roadside sign and a fence of iron wheels. The nearby post carries a yellow-breasted meadowlark with a dark chevron. Its singing motion is visible in the lifted head and bill. Keep crop roots in the soil as a gust travels along the verge. The hills have separate bands of cut straw and standing grain. Warm light picks out the shoulders of each fold and cooler shade follows the troughs.
+
+Frame the drive from the road with the barn gable on one side and the pump tower on the other. Show the curved roofline, sliding doors, twin vents and the ribs on the adjacent silo in relief. The pump turns as one assembly on the tower head. A crank drives the vertical rod toward the water tank. Both the bird and pump follow the ride clock, including pause, resume and reduced motion. Keep the chase view close enough to see them and ease the turn back toward the road before passing them.
+
+### The harvest and the siding
+
+Separate the working header from the rear dust. Model the drum, spokes and tines around a common axle in front of the cab. Keep a clear strip of stubble behind the machine. Warm flecks and a low plume travel back from the chaffer before fading. The second machine extends its auger over a stationary bed.
+
+At Colfax, the bins, headhouse and gallery have different heights. A dark rail bed leads the eye along the siding to the depot, past the bright engine and the sloped hoppers. All wheels and couplers share the rail datum and the same change of distance. Keep the train on its spur during the whole shunting movement. The locomotive is an interpretation of local grain traffic.
+
+### The two horizons
+
+The summit and the overlook answer different questions. At Steptoe, show how tall the butte stands against the fields. Trace its access road, summit masts and rock ribs in relief. A ribbed, curved canopy carries a seated pilot over the field below. Keep the suspension lines joined throughout the turn.
+
+At the last lookout, open a broad view down into the loess folds. Fields and small farm groups follow the slopes in front of successive softer ridges. The road and timber rail run across the foreground. A Swainson’s hawk turns on broad wings with dark trailing edges and a slightly raised tip. A gradual change of camera bearing keeps the rider in frame. Use a fixed forward chase view with reduced motion.
+
 ## San Fermín, Pamplona (#2186)
+
+Use the [photographic references](../../../worlds/pamplona/README.md#from-santo-domingo-to-the-toril) for the niche, clock and bell silhouette, market, wet stone bands, windows, tunnel and galleries. Use the same ride clock for each runner’s stride, arm swing, newspaper, flags, waving spectators, scarf and confetti. Keep the existing centreline and workout. Preserve the standard chase camera under reduced motion.
 
 Map Select and Race Setup bind the original class to the local authored-course renderer. Extend the real encierro sequence to the workout distance. Rebuild Mercaderes as an actual right-angle turn, widen Plaza Consistorial and align the final tunnel with the road. Keep the crowds behind the double barriers and the racing lane open.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Santo Domingo approach, 0.08 km | Real 01, 07–08 and 10. Games 01 and 02. | Double rows of timber barricades enclose the first sprint. Red pañuelos stand out against white shirts behind the rails. A medic and police officer occupy a fence opening. |
-| Plaza Consistorial, 1.54 km | Real 05–06 and 09–10. Games 04 and 05. | The narrow approach opens onto the baroque Ayuntamiento. A layered stone pediment, balconies and hanging flags stand above the crowd. |
-| Mercaderes turn, 3.16 km | Real 03–04, 07 and 15. Games 02–03. | The marked right-angle turn into Calle Estafeta follows the wall and its two street plaques. Timber barriers protect the outside of the corner. |
-| Calle Estafeta, 5.02 km | Real 02–04, 08 and 09. Games 01 and 03. | Four- and five-storey houses close around the wet stone street. Their iron balconies are packed with spectators and red scarves, with warm light reaching only the upper floors. |
-| Telefónica barriers, 7.17 km | Real 01, 07–08 and 12. Games 01 and 04. | Sashed runners pass waving spectators at the double fence. Damp setts and scattered fiesta confetti lead toward the bullring. |
-| Callejón entrance, 8.92 km | Real 10–11 and 14. Games 02 and 05. | The open entrance tunnel disappears beneath the brick and stone bullring. A glimpse of the ochre arena and the rings of red-and-white spectators draws the rider forward. |
+| Santo Domingo approach, 0.08 km | Real 01, 07–08 and 10. Games 01 and 02. | Three weathered rails lead uphill past the stone niche of San Fermín on the right. Runners hold rolled newspapers under a row of raised scarves. A medic and police officer stand between two numbered fences. The market ahead has arched iron fans and a red inscription. |
+| Plaza Consistorial, 1.54 km | Real 05–06 and 09–10. Games 04 and 05. | In Plaza Consistorial the clock shows eight beneath three bells. A trumpeter stands between the two crests. Tall flags wave above the iron balconies and paired columns flank the central arch. The red and white crowd leaves the road clear. |
+| Mercaderes turn, 3.16 km | Real 03–04, 07 and 15. Games 02–03. | The ochre Mercaderes corner forces a right turn into Estafeta. White enamel street plates, a red direction sign and a timber wall with a small camera opening mark the outside. People watch from rows of iron balconies above the bend. |
+| Calle Estafeta, 5.02 km | Real 02–04, 08 and 09. Games 01 and 03. | Pairs of pale stone bands cross the dark, damp paving. A hanging scarf stirs over the runners. Sashes, balconies full of spectators, glazed galleries and shop shutters line the long street, with warm morning light on the upper storeys. |
+| Telefónica barriers, 7.17 km | Real 01, 07–08 and 12. Games 01 and 04. | The street widens beside the Telefónica building. Its grid of tall windows overlooks the turn towards the plane trees. Spectators lean over the outer fence as red and white confetti tumbles past staff in the passage between rails. |
+| Callejón entrance, 8.92 km | Real 10–11 and 14. Games 02 and 05. | The Callejón narrows under a low white ceiling. Red wooden gates frame the patch of sand ahead. Three tiers of spectators, crimson drapes with gold borders, a covered gallery and the opposite toril enclose the ring. |
 
 Model the urban canyon, cross-street openings, balconies, town hall and the bullring portal in three dimensions. Bake the contrast between blue street shade and sunlit cornices into the building materials. Render the repeated crowds and timber sections in bounded sections. Update runner, hanging scarf and light confetti from ride time, and dispose of their textures, geometries and materials with the route. Compare the opening and packed street with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/pamplona/SOURCES.md.
 
@@ -2027,14 +2367,20 @@ Keep the famous street short within the longer historical class. Approach across
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Morfa Harlech approach, 0.08 km | Real 11–15. Games 01 and 04. | The coastal plain leads toward the castle on its rock. A break in the rain lights the dunes while cloud stays on the mountain ridge. |
-| Stryd Fawr terraces, 3.42 km | Real 04–10. Games 02 and 05. | Slate-roofed stone terraces, narrow shopfronts, chimneys and bilingual street furniture mark the transition from the plain into Harlech. |
-| Ffordd Pen Llech foot, 10.86 km | Real 01–03 and 05–06. Games 02–03. | A Welsh street-name plate and steep-gradient warning guard a narrow wet lane. Mossy walls leave only a single track with no pavement. |
-| The steepest metres, 11.12 km | Real 01–04. Games 02–03 and 05. | The 37.45% section pitches the rider upward between level cottage sills and stepped walls. Locals wave from doorways and the wall top. |
-| Upper left hairpin, 11.20 km | Real 01–04, 07 and 15. Games 02–03. | A tight left-hand bend interrupts the wall. The blockwork and standing spectators stay vertical while the road changes direction on the grade. |
-| Castle and bay overlook, 13.68 km | Real 11–15. Games 01, 04 and 05. | Round towers and curtain walls rise out of the castle rock. Beyond them the coastal fields, Morfa dunes, Tremadog Bay and the mountains recede under broken grey cloud. |
+| Morfa Harlech approach, 0.08 km | Real 11–15. Games 01 and 04. | A yellow cab approaches on the Cambrian Coast line beyond the pasture. Marram grass breaks up the sand above Tremadog Bay. |
+| Stryd Fawr terraces, 3.42 km | Real 04–10. Games 02 and 05. | A teapot sign swings above a red post box on Stryd Fawr. Flowers spill from the baskets of a parked bicycle. |
+| Ffordd Pen Llech foot, 10.86 km | Real 01–03 and 05–06. Games 02–03. | A marshal stands by the no-entry sign at the bottom of the closed race course. The wet lane narrows between stone walls. |
+| The steepest metres, 11.12 km | Real 01–04. Games 02–03 and 05. | Red, white and green pennants hang by a cottage above the ivy. Spectators line the steep slope beside chalk marks. |
+| Upper left hairpin, 11.20 km | Real 01–04, 07 and 15. Games 02–03. | The road turns sharply left around a grassy bank. A lamp and a bank of lilac hydrangeas mark the turn. |
+| Castle and bay overlook, 13.68 km | Real 11–15. Games 01, 04 and 05. | A tyre swing hangs below the footbridge. Beyond it the twin towers of the gatehouse rise above the outer wall. |
 
-Model the castle gatehouse and towers on a fixed rock and shade the far mountains independently of rain over the lane. Use damp asphalt, mossy drystone and slate throughout the upper streets. Limit drizzle particles and animate the near spectator and flag on ride time. Dispose of those assets on exit. Compare the opening and the sustained climb with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/penllech/SOURCES.md.
+Use [the Harlech photo study and six race mocks](../../../worlds/penllech/scenery/README.md) for the view from the saddle. Follow the Cambrian Coast train across the opening, then switch from fences to shop windows and a swinging sign. Show a closed hill climb. Preserve the no-entry disc below the lane and put the spectators behind the road edge.
+
+Ease into the left bend without aiming the camera across the inside verge. Break the enclosing walls at the grass bank. Follow the bridge to the castle entrance between two tall round towers. Keep the playground visible below the bridge.
+
+On the steep bend, a single diagonal across the road can lift the asphalt above the wheel track. Split the surface at the centreline and use quarter-metre sections from 11,192 to 11,228 m. Keep the workout’s existing four-metre route samples. Check the shadow between them at 11,209.5 and 11,214 m.
+
+Animate the train, sign, pennants, spectator, swing and flags on ride time. Keep their motion local and release the meshes and textures on exit. Compare the opening and the sustained climb with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and [the original references](../../../worlds/penllech/SOURCES.md).
 
 ## Pike Place at Dawn (#2188)
 
@@ -2042,14 +2388,14 @@ Map Select and Race Setup load the historical workout into the local authored-co
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Public Market Center clock, 0.08 km | Real 01, 04, 06–08 and 12. Games 01 and 03. | The red Public Market Center letters and round clock rise on a steel frame above the brick intersection. A crosswalk, parked delivery truck and morning shoppers establish scale. |
-| Fish counter, 1.79 km | Real 02, 09 and 13. Games 02 and 04. | Warm pendant lamps light silver salmon on crushed ice, crab and handwritten price cards. A vendor tosses a salmon above the counter. |
-| Farmers Market arcade, 3.38 km | Real 01, 05, 07–08 and 15. Games 01 and 03. | Green columns and a striped awning frame produce pyramids and bouquets. Meet the Producer lettering runs above the stalls opposite the Corner Market. |
-| Post Alley entrance, 5.22 km | Real 03, 08 and 14. Games 02, 04 and 05. | A narrow brick side lane recedes under the Post Alley sign. Dawn catches steam above the café and vent at the opening. |
-| Elliott Bay descent, 7.69 km | Real 03, 10–12. Games 01 and 05. | The downhill street opens onto a white-and-green ferry crossing Elliott Bay. The Great Wheel, piers and Olympic skyline stand beyond the lower market roofs. |
-| Downtown dawn, 10.13 km | Real 03, 05 and 10–12. Games 03–05. | An open view frames downtown glass towers, the Space Needle and warm reflections on Elliott Bay. Brick paving and a final arc of market spectators bring the route home. |
+| Public Market Center clock, 0.08 km | Real 01, 04, 06–08 and 12. Games 01 and 03. | An open lattice carries three lines of red neon and a pale dial over the brick. A timber-sided green flatbed and scarlet umbrellas flank the crossing. |
+| Fish counter, 1.79 km | Real 02, 09 and 13. Games 02 and 04. | A head-first salmon arcs over a sloping bed of ice between the fishmongers. Copper crabs, red-edged cards and a row of warm pendants stand out under the deep canopy. |
+| Farmers Market arcade, 3.38 km | Real 01, 05, 07–08 and 15. Games 01 and 03. | Below Meet the Producer, a hanging scale rocks above pyramids of fruit. Pepper and garlic ropes and buckets of dahlias and sunflowers frame the green columns. |
+| Post Alley entrance, 5.22 km | Real 03, 08 and 14. Games 02, 04 and 05. | Stepped arms hold a turquoise Post Alley crest above the brick opening. Steam drifts from the coffee window past outdoor chairs, arched windows and festoon lamps. |
+| Elliott Bay descent, 7.69 km | Real 03, 10–12. Games 01 and 05. | A double-ended ferry crosses rippled water off the piled pier. The Great Wheel turns above its braced feet while all 42 cabins stay upright. Golden grass and purple alliums line the rail. |
+| Downtown dawn, 10.13 km | Real 03, 05 and 10–12. Games 03–05. | The Space Needle’s gold double-deck lift climbs between the pinched supports. Smith Tower’s pale pyramid and Columbia’s stepped dark glass rise from the far wharves. |
 
-Use brick courses and crosswalk paint aligned with the physical road. Open the Post Alley gap between brick buildings. The Seattle skyline, wheel and Olympic ridgeline are fixed in world space, while a bounded fish toss, coffee steam and ferry read the shared ride clock. Merge repeated stalls and curb detail by section. Release textures, geometry and materials on exit. Compare the submitted frames at the clock and the produce arcade with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/pikeplace/SOURCES.md.
+Use brick courses and crosswalk paint aligned with the physical road. Open the Post Alley gap between brick buildings. Keep the Olympic ridgeline, skyline, pier, wheel axle and Space Needle fixed to the course. Carry the salmon from the pavement side to the far counter on a parabola. Rock the scale from its hanging point. Keep cabins level as their suspension points travel round the rim. The fish, scale, coffee steam, ferry, wheel and lift read the same ride clock, held for reduced motion and on pause. Ease back into the road heading before passing each target. The two catalogue views use the clock and skyline with the cyclist in frame. Merge repeated stalls and curb detail by section. Release textures, geometry and materials on exit. Compare the submitted frames at the clock and the produce arcade with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/pikeplace/SOURCES.md.
 
 ## Playground Park Loop (#2189)
 
@@ -2057,29 +2403,45 @@ Five circuits share the same park furniture and terrain. Distance and elapsed ti
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Tree-lined park gate, 0.08 km | Real 11, 12 and 15. Games 01 and 03. | Worn twin yellow lines lead between mature trees. Gaps in the canopy cast patches of sun across the path beside a wayfinding sign and benches. |
-| Climbing fort, 0.43 km | Real 02, 03, 07 and 09. Games 01 and 02. | Two roofed climbing decks flank a rope bridge. Open steps, a curved slide and a bank of suspended swing seats are visible from the path. |
-| Splash terrace, 0.89 km | Real 01, 03–06 and 13. Games 02 and 05. | Red and green spray stems stand on blue and ochre wet paving under a triangular shade sail. A child runs between staggered jets. |
-| Family promenade, 1.32 km | Real 08–12 and 15. Games 01 and 03. | A parent pushes a hooded stroller along the wide shoulder. A helmeted child on a scooter passes a bench and a double-headed park lamp. |
-| Fountain pond, 1.85 km | Real 04, 06 and 14. Games 04 and 05. | A stone lip follows the pond and its central fountain. Water gleams between reeds, with lawns and the city edge behind. |
-| Picnic meadow, 2.30 km | Real 07, 10, 11 and 13. Games 02–04. | Families sit on checkered blankets beneath spreading shade trees. A pavilion and distant apartment buildings mark the return toward the playground. |
+| Park gate, 0.08 km | Real 11, 12 and 15. Games 01 and 03. | A pair of striped flower wheels turn beside a wrought iron arch. Stone piers, lamps and gold lettering frame the path, with a bicycle parked beside the flowers. |
+| Timber fort, 0.43 km | Real 02, 03, 07, 08 and 09. Games 01 and 02. | Turrets rise above a rope bridge and a pair of bright slides. A woven swing arcs beside the roundabout on the blue play surface. |
+| Splash terrace, 0.89 km | Real 01, 03–06 and 13. Games 02 and 05. | A red water wheel spins beside three blue spray hoops. The yellow bucket tips above two children running through low jets, with the benches under green shade sails. |
+| Family promenade, 1.32 km | Real 08–12 and 15. Games 01 and 03. | On a separate path a runner pushes a three-wheel stroller and a helmeted child kicks a scooter. Green benches and globe lamps line the walk. An ice cream tricycle stands under a striped parasol. |
+| Fountain pond, 1.85 km | Real 04, 06 and 14. Games 04 and 05. | A mallard and her ducklings leave small wakes beneath a willow. Arcs of water fall from a stone fountain beside an open bandstand. |
+| Picnic meadow, 2.30 km | Real 07, 10, 11 and 13. Games 02–04. | Families picnic on checkered blankets near a timber shelter. A red and yellow kite trails ribbons over the open lawn. Apartments rise above the far trees. |
 
 Model the climbing frames, slides, swings, benches and shaded canopy at rider scale. Use fixed meshes for path paint and shadows, batch repeated furniture, and use the shared ride clock for the swing angle, spray and stroller wheels. Release each course resource on exit. Compare the gate and splash terrace with Caribana’s tablet capture. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and docs/worlds/playground/SOURCES.md.
 
+**Gate and fort.** Put a pair of pinwheels with overlapping curved petals at one end of a flowerbed. Turn the two hubs in opposite directions. Keep the stone gate piers off the tarmac and leave the arch high enough for the full camera arc. On the approach to the fort, a ramp and a laced bridge lead up to timber towers above the play surface. Rotate the whole roundabout about its hub. Suspend the woven basket from two pivots on a braced beam. The ropes and rim travel together.
+
+Keep the large trees in groups. Leave breaks in the canopy for the landmarks. A turn toward a landmark eases in on the approach and eases out before the rider has passed it. Use the same local station on every lap. Reduced motion keeps the forward view and holds the play equipment and pinwheels still.
+
+**Water and walkers.** Use a patterned blue pad with a low, dry perimeter under two triangular shade sails. Leave room for the children to run in a loop between the spray hoops and the tipping bucket. A turn of the bucket sends a short stream over the lip. Let the last drops fall as the bucket rights itself. Place the red wheel above the hoops so its spokes stand out against the trees.
+
+A separate walking path curves beside the straight. Move each family along a continuous oval on its side of the promenade. The stroller’s leading wheel and two large rear tyres track the turn. The runner holds the handle as their knees flex. The scooter has two front wheels and a low deck for the planted foot. Both hands follow the bar while the free foot pushes back and lifts.
+
+**Fountain pond.** Open the sightline between the low bank and a column of spray. Water spills from a pair of stone bowls and lands in white rings. Place a bandstand behind the water and a willow over the shore. In the quieter water near the rider, a hen mallard leads five ducklings round a curve. Each turns at the same point with a slight delay. Keep the wakes behind the birds.
+
+**Picnic meadow.** Face the end of the timber shelter toward the path to show its open trusses. Set bread and fruit beside seated people. Break up the tree line above the blankets with a distant group of apartment towers. The kite flyer holds the spool while a diamond sail swings on a line of constant length. Its tail follows the turn with a delay.
+
+Use the gate for the first ride card and the meadow for the return. Keep the cyclist in view above the lower edge at the small map size. Take the six comparison views at the same distance, ride time, graphics tier and viewport as the earlier version.
+
 ## Prague Old Town (#2191)
+
+Use the [Royal Way photo notes](../../../worlds/prague/README.md#from-the-powder-gate-to-hradčany) to place the landmarks. Let the camera turn into each view and return gradually. At the Orloj, turn six figures past each opening. On the bridge, leave views of the upstream weir and the downstream castle hill between statues. Keep the boat clear of the piers and the moving tram on a separate track below Nerudova. Stop secondary movement with the ride clock and in reduced motion.
 
 The Royal Way follows an extended sequence of central Prague streets for the historical class. The tower gate opens into medieval streets and squares. Charles Bridge spans the Vltava before the climbing streets reach Hradčany.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Powder Tower gateway, 0.08 km | Real 02, 03 and 13. Games 01 and 02. | The granite-sett road enters a pointed Gothic gateway beneath a steep dark roof and corner pinnacles. Pale stucco and mosaic pavements frame the portal. |
-| Old Town Square, 3.64 km | Real 04–08, 13 and 14. Games 02 and 03. | The lane opens onto the square. The two many-spired towers of Týn Church rise behind the arcades, the Jan Hus monument anchors the square and soap bubbles drift past sightseers. |
-| Astronomical Clock, 6.12 km | Real 04, 06, 13 and 14. Games 01 and 03. | The gold astrolabe and painted calendar dial read as two distinct faces on the Old Town Hall wall. The Gothic chapel window and copper roof rise above a knot of visitors. |
-| Charles Bridge, 10.84 km | Real 01, 03, 09–11 and 15. Games 02 and 04. | The bridge crosses the Vltava on stone arches. Paired rows of Baroque figures on plinths frame the Gothic bridge tower. A passenger boat passes a low weir and swans swim beside the bridge. |
-| Nerudova climb, 16.48 km | Real 02, 10, 14 and 15. Games 01, 03 and 05. | The road pitches uphill between tight pastel rows. Painted house signs stand over door portals, while a break in the roofline opens onto Malá Strana. |
-| Hradčany overlook, 21.18 km | Real 09–12, 14 and 15. Games 02, 04 and 05. | The St Vitus spires and a long palace wing stand above a terrace. Red tile roofs, a verdigris dome and the river remain visible below the final ramp. |
+| Powder Tower gateway, 0.08 km | Real 02, 03 and 13. Games 01 and 02. | The ribbed arch of the Powder Gate frames the cobbled lane. A steep slate roof, carved niches and projecting gallery rise beside the Municipal House with its curved balcony, half-round mosaic and green glass dome. |
+| Old Town Square, 3.64 km | Real 04–08, 13 and 14. Games 02 and 03. | The two spires of Týn Church rise behind stepped cream gables. Bubbles float above the square between the bronze Jan Hus group and a gilded figure on the Marian column. |
+| Astronomical Clock, 6.12 km | Real 04, 06, 13 and 14. Games 01 and 03. | Gold circles, a blue dial and a separate painted calendar fill the Orloj. Two windows above the dial reveal passing figures on either side of an angel. Visitors gather below the clock. |
+| Charles Bridge, 10.84 km | Real 01, 03, 09–11 and 15. Games 02 and 04. | Stone arches, thirty sculptures and warm lamps frame a view towards two unequal towers. The castle rises above the rooftops to the rider’s right. A dark glazed boat and swans pass below the parapet. A weir crosses the Vltava upstream. |
+| Nerudova climb, 16.48 km | Real 02, 10, 14 and 15. Games 01, 03 and 05. | Beyond a red and cream tram in Malá Strana, the rider follows dark lanterns, enamel street plates and carved house signs up a lane of granite setts. Two yellow gables rise above the sign of the Two Suns. |
+| Hradčany overlook, 21.18 km | Real 09–12, 14 and 15. Games 02, 04 and 05. | Above the terrace, a rose window and three pointed doors sit between the western towers of St Vitus. The copper crown of the south tower stands above the palace and rows of tiled roofs. |
 
-Use a fan-shaped granite sett pattern scaled to the lane and a finer mosaic on each pavement. Keep open arches under the deck, stone plinths between pedestrians and the parapet, and let the rider see the river on both sides. The cathedral is a fixed group of spires and nave, with palace wings and smaller roof rows below. Use ride time for the excursion boat, swan and drifting bubbles. Reuse materials and release all resources on leaving the course. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and docs/worlds/prague/SOURCES.md.
+Use a fan-shaped granite sett pattern scaled to the lane and a finer mosaic on each pavement. Keep open arches under the deck, stone plinths between pedestrians and the parapet, and let the rider see the river on both sides. The cathedral is a fixed group of spires and nave, with palace wings and smaller roof rows below. Use ride time for bubbles, the Orloj procession, the boat, swans, gulls, mill wheel and tram. Reuse materials and release all resources on leaving the course. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035 and docs/worlds/prague/SOURCES.md.
 
 ## The Poggio (#2190)
 
@@ -2087,23 +2449,27 @@ Along the opening Aurelia the Ligurian Sea is on the rider’s left. Climb away 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| SS1 Aurelia, 0.08 km | Real 03, 04, 08, 10 and 15. Games 02 and 05. | The coast road runs between green-shuttered Riviera houses and a stone seawall. Canary palms and a palm-shadowed zebra crossing break up the seafront. |
-| Capo headlands, 1.84 km | Real 05–07, 11 and 14. Games 04 and 05. | The capes overlap over the Ligurian Sea. An arched road tunnel pierces the nearest rocky spur, with moving whitewash at its foot. |
-| Flower terraces, 4.82 km | Real 01, 02, 06 and 12. Games 01 and 03. | A blue sign points to Poggio on the narrow climbing road. Switchbacks turn between retaining walls, glasshouses and terraces of carnations. |
-| Summit church, 7.15 km | Real 02, 09, 12 and 13. Games 01 and 02. | Pastel walls frame the church front, campanile and clock. Tifosi lean over temporary rails and wave Italian flags at the summit. |
-| Walled descent, 8.38 km | Real 01, 05, 11, 12 and 14. Games 03 and 05. | A tight descending bend passes a rough stone wall. Behind the outside rail three coastal ridges fall away toward the water. |
-| Via Roma sprint, 11.41 km | Real 03, 08–10 and 15. Games 02–04. | The final straight narrows between barriers and shuttered shops. Dense spectators and flags line the finish gantry, with painted finish markings under the arch. |
+| SS1 Aurelia, 0.08 km | Real 03, 04, 08, 10 and 15. Games 02 and 05. | White mainsails and bright spinnakers move across the Ligurian Sea beyond the palm promenade. |
+| Capo headlands, 1.84 km | Real 05–07, 11 and 14. Games 04 and 05. | The road hugs a concrete gallery below a white lighthouse and its red keeper’s house. |
+| Flower terraces, 4.82 km | Real 01, 02, 06 and 12. Games 01 and 03. | Tricolour lettering and flower beds pass below vented glasshouses on stone terraces. |
+| Summit church, 7.15 km | Real 02, 09, 12 and 13. Games 01 and 02. | The pale church front overlooks a paved gathering place with a rust-coloured bicycle monument and waving flags. |
+| Walled descent, 8.38 km | Real 01, 05, 11, 12 and 14. Games 03 and 05. | A descending bend passes an olive terrace, metal guardrail and blue bus stop sign above the sea. |
+| Via Roma sprint, 11.41 km | Real 03, 08–10 and 15. Games 02–04. | A digital clock hangs under the white finish gate between distance boards, crowd pens and balconied façades. |
 
-Keep the headlands fixed in world space and show gaps between ridges. Break up the glasshouse roofs with repeated ribs and rows of flowers. Use a local mesh for the campanile and individual rows of shops on Via Roma. Animate whitewash, a summit tricolore and finish pennants on the ride clock. Share materials and release the course resources on exit. Compare both sampling locations with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/poggio/SOURCES.md.
+Keep the headlands fixed in world space and show gaps between ridges. Break up the glasshouse roofs with repeated ribs and rows of flowers. Use a local mesh for the campanile and individual rows of shops on Via Roma. Animate sails, whitewash, a summit tricolore, finish pennants and overhead digits on the ride clock. Apply elapsed time only to visible actors. Hold a stationary pose for reduced motion. Share materials and release the course resources on exit. Compare both sampling locations with Caribana. See the performance-budget design, ADRs 0021, 0023, 0030, 0034 and 0035, and docs/worlds/poggio/SOURCES.md.
 
 ## Prospect Park (#2193)
+
+See [the autumn photo study and six HUD mocks](../../../worlds/prospect/scenery/README.md). Use the wider inner pedestrian lane and narrow outer walk to separate runners from the central cycling route. Keep riders away from the centre line, where the player bike travels. Show striped paint, a matched pair of yellow signals, brownstone rooflines, a lit clearing on Long Meadow and the bronze horses against the sky.
+
+Place the disc in the dog's path, swing the pan under a produce tent and put a blue boat in front of the bridge. The swan family crosses the reflections of the landing below the Boathouse's nine arched bays. Use local lap distance for visibility and absolute workout distance for the HUD. Read the ride clock for motion. Blend the chase view into each landmark and back to the road without turning behind the rider.
 
 Use two laps of the same 6.2 km park drive. One hill rises toward the plaza each lap, with the lake and Lullwater at the low end of the loop. The individual workout stages keep the historical class timing across the lap line. Reuse the autumn scene’s lane paint, runners, green benches and cast-iron lamps as visual cues.
 
 | Rider view | References | Design |
 | --- | --- | --- |
 | East Drive beneath the canopy, 0.08 km | Real 01–04 and 12. Games 01 and 04. | Lane markings separate runners from the weekend pace line. Trees cast broken shadows across the asphalt. Iron park lamps mark the curve ahead. |
-| Long Meadow, 1.24 km | Real 02, 03, 06 and 12. Games 02 and 03. | The near canopy opens onto a broad lawn. A dog chases a ball past picnic blankets while a runner passes the line of green benches. |
+| Long Meadow, 1.24 km | Real 02, 03, 06 and 12. Games 02 and 03. | The near canopy opens onto a broad lawn. A dog chases a pale disc past picnic blankets while a runner passes the line of green benches. |
 | Grand Army Plaza, 2.86 km | Real 01 and 10. Games 01 and 05. | The arch has one deep opening, paired pillars, bronze reliefs and a crowning quadriga. Brownstone stoops and apartment roofs mark the Brooklyn edge. |
 | Weekend market, 4.06 km | Real 01, 13 and 14. Games 03 and 05. | People queue between rows of canvas tents and food trucks. The stall counters, hanging signs and stacked crates sit below the riders’ sightline. |
 | Prospect Park Lake, 5.13 km | Real 05–07 and 11. Games 02 and 04. | Willows bend over the shore. Swans leave wakes across the lake and the green iron bridge spans the narrow end of the water. |
@@ -2130,16 +2496,18 @@ Stage turbine rows at distinct distances along both ridges. Taper each tower and
 
 ## Provence Lavender (#2194)
 
+Use the [July field notes](../../../worlds/provence/README.md#july-on-the-plateau) for materials, scale and place names. Ease the chase view towards each landmark and return it to the road before passing. Keep the vehicle wheels on the field. Align the three cutting heads with the standing lavender and lower the flower layer behind each head to reveal the green foliage. Keep the frame between the hands of the beekeeper. Give the market a round fountain with four arcs of moving water. On the ridge, place the clock above the square tower in front of the bell cage. Freeze secondary motion on pause or reduced motion.
+
 Map Select restores the historical GCN class. Race Setup passes the same course to the lazy renderer and the HUD. Set the public Blender road on the rolling Valensole plateau, with an open view along the rows from the very first turn.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| D8 plateau road, 0.08 km | Real 01–04, 10 and 11. Games 02 and 05. | The narrow patched road runs between gold wheat and violet lavandin. Pale dirt separates the rounded rows. Distant Alpine ridges remain fixed as the rider moves. |
-| Stone mas and almond tree, 3.31 km | Real 04–08 and 14. Games 01 and 03. | Blue shutters and a terracotta roof distinguish the pale limestone farmhouse. An isolated broad almond tree breaks the skyline, and a dry stone borie stands by the track. |
-| Apiary among the rows, 6.44 km | Real 02, 06, 14 and 15. Games 03 and 05. | Coloured wooden hive boxes, honey supers and flying bees are visible at shoulder height. Bent lavender stems and poppies give the sandy verge a different scale from the planted rows. |
-| Mechanical harvest, 9.63 km | Real 02, 12–14. Games 02 and 03. | A yellow tractor tows the blue lavender harvester. The reel turns at the row ends beside cut swaths, a trailer and round straw bales. |
-| Valensole market square, 13.72 km | Real 04, 08, 09 and 11. Games 01, 03 and 04. | Overlapping tiled roofs lead to the church tower. Plane trees shade a lavender stall, visitors and a distillery sign beside the road. |
-| Puimoisson ridge, 17.96 km | Real 03–07 and 09–11. Games 02, 04 and 05. | Sunflowers and wheat border the final ranks of purple. Puimoisson’s village roofs and steeple sit on the near ridge with blue-grey mountains behind. |
+| D8 plateau road, 0.08 km | Real 01–04, 10 and 11. Games 02 and 05. | A harrier glides over alternating wheat and raised purple lavandin. Broken centre dashes, golden grass, a small stone cabanon and a single spreading almond tree lead the eye to the blue limestone ridges. |
+| Stone mas and almond tree, 3.31 km | Real 04–08 and 14. Games 01 and 03. | A gravel track leads past paired cypresses to the blue shutters and tiled eaves of a limestone mas. Beyond its low wall, silver olive trees stand in rows. A dry stone borie sits across the road. |
+| Apiary among the rows, 6.44 km | Real 02, 06, 14 and 15. Games 03 and 05. | A veiled beekeeper lifts a frame above open honey supers. Bees circle mismatched blue, cream and amber hives between the lavender and sunflowers. A timber stall with pink lanterns sells the honey. |
+| Mechanical harvest, 9.63 km | Real 02, 12–14. Games 02 and 03. | A lime and cream harvester gathers three rows at once. The reel turns and green stubble trails behind the cutting heads. A tractor keeps a high trailer under the chute. Round straw bales rest in the next field. |
+| Valensole market square, 13.72 km | Real 04, 08, 09 and 11. Games 01, 03 and 04. | Four streams fall into the circular basin beneath a carved urn. Plane trees shade the market and striped awnings. The rose window, tiled belfry and iron clock tower of Saint-Blaise rise behind the rooftops. |
+| Puimoisson ridge, 17.96 km | Real 03–07 and 09–11. Games 02, 04 and 05. | A blue balloon drifts above stepped ochre houses and a pointed gateway. The square tower of Saint-Michel carries a clock, an open iron bell cage and a pennant above the last rows of sunflowers. |
 
 Use raised rounded rows and warm gaps of bare soil close to the rider. Merge them into larger planted blocks over distance. Keep the Verdon edge and Alpine backdrop fixed behind village roofs and isolated tree silhouettes. Instance verge flowers, bees and harvest reel parts, animate them on ride time, and dispose of textures and geometry on exit. Verify the submitted frames on the plateau and through the busiest market approach. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/provence/SOURCES.md.
 
@@ -2149,14 +2517,20 @@ Use one Blender course for the opening olive road, the lake descent, the limesto
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Olive road, 0.08 km | Real 01, 04, 14 and 15. Games 01 and 02. | Silver olive rows follow the ochre contours beside narrow edge-painted asphalt. The stone wall curves past a break in the orchard, framing distant white houses. |
-| Zahara de la Sierra, 3.42 km | Real 02, 03, 08 and 09. Games 01 and 04. | A square Moorish keep crowns a jagged rock above stacked white roofs, while the road stays low enough to read the castle against the sky. |
-| Zahara-El Gastor reservoir, 6.21 km | Real 03, 08 and 09. Games 01 and 05. | The verge drops away to uneven turquoise coves. A small boat crosses the water below olive terraces, and the distant shoreline stays fixed behind it. |
-| Grazalema pass, 10.66 km | Real 01, 04, 10 and 15. Games 01 and 03. | Oak and pinsapo forest frame the mountain bend. The village appears as a band of white walls against the tilted limestone layers of the sierra. |
-| Puente Nuevo and El Tajo, 15.47 km | Real 11–14. Games 03 and 04. | Before the crossing the rider sees the tall central arch of Puente Nuevo and its upper openings between sheer cliffs. Houses line the rim, with the river far below the bridge deck. |
-| Olvera white streets, 20.91 km | Real 02, 05–08, 12 and 15. Games 02–05. | Iron grilles, hanging geraniums and terracotta pots border a tight whitewashed lane. Beyond it the bell tower, red tile roofs and ruined keep share the hilltop skyline. |
+| Olive road, 0.08 km | Real 01, 04, 14 and 15. Games 01 and 02. | A grey Andalusian donkey lowers its muzzle to a stone trough beneath silver olive branches. A striped rug, paired panniers and low plaster piers mark the entrance to the white mill yard. |
+| Zahara de la Sierra, 3.42 km | Real 02, 03, 08 and 09. Games 01 and 04. | A limestone crag carries the square keep high above tiers of white houses. A blue and white spire breaks the roofline. Striped cloth stirs beside a lamp fountain on the terrace. |
+| Zahara-El Gastor reservoir, 6.21 km | Real 03, 08 and 09. Games 01 and 05. | A tandem kayak passes the rental pontoon. Its two paddlers lean forward together as their blades catch the turquoise water. Rough red banks divide the green headlands. |
+| Grazalema pass, 10.66 km | Real 01, 04, 10 and 15. Games 01 and 03. | Merina sheep graze on the verge beneath the clock tower. Dark green pinsapos frame the stone belfry and staggered façades, with exposed limestone beds high on the ridge. |
+| Puente Nuevo and El Tajo, 15.47 km | Real 11–14. Games 03 and 04. | Three upper arches and one low river arch bridge a sheer gap below Ronda’s pale terraces. A griffon sails past a flock of red-billed choughs above the white water. |
+| Olvera white streets, 20.91 km | Real 02, 05–08, 12 and 15. Games 02–05. | Red geraniums frame the iron balconies over the cobbles. Two octagonal belfries and their lanterns rise above the plaza. A bell swings across one opening while the castle crowns a second outcrop. |
 
 Keep the masonry bridge fixed in the gorge, visible from its approach before the rider crosses the same deck. Place the castle above the roofs and give the white walls hard shade beneath every ledge and balcony. Reuse the silhouettes of the near olive trees on the distant terraces. Drive the boat, bird and bell from ride time. Bound the moving actors and release all course geometry, materials and textures on exit. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/pueblos/SOURCES.md.
+
+Set the trough across the orchard turnout. Keep the donkey’s hooves on the same paving throughout the drinking cycle. Rotate the neck and head together to lower the muzzle just to water level, tip each ear separately and ripple the surface under the nose. Where the road overlooks Zahara, put the keep on exposed limestone and shape a stepped street below it, with white walls, dark shutters and clay tiles in staggered rows. Keep the upper edge of the fabric fixed while the hem responds to the wind.
+
+Place the rental gangway and floating berths at reservoir level. Keep the kayak in open water, with the stern trailing a short wake. Offset the rear paddler’s stroke just behind the front. Turn shoulders into each stroke, then pull the lower blade from feet to hips. Beyond the lake, set Grazalema’s small clock above the three town hall arches. Keep the stone belfry distinct from Zahara’s tiled spire. Let the sheep drop their heads independently, their feet remaining on the grass as their bells swing.
+
+Build the upper arches, lower river arch and deep barrel vaults in sandstone. Put staggered hotel terraces on the rock shoulders and a broken cascade below. Let the red-billed birds bank in a tighter circle than the larger, pale-necked griffon. On Olvera’s approach distinguish the church by its two lanterns and dome. Hang the bell inside one open bay and let the clapper lag the bell’s swing. In both landscapes retain the lane edges and return gently to the chase view.
 
 ## Old Québec (#2196)
 
@@ -2164,12 +2538,14 @@ Set the lower town at the foot of a fixed château cliff. Two circuits climb to 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Place Royale, 0.08 km | Real 01, 12, 13 and 15. Games 01 and 04. | Fieldstone houses with steep dormered roofs frame the cobbled square. A clear gap above the eaves places the copper-roofed château on the cliff. |
-| Petit-Champlain and the steps, 1.08 km | Real 04–07 and 12. Games 01, 02 and 04. | Shop signs, iron globe lamps, flower boxes and café tables line the tight lane. The Escalier Casse-Cou climbs between the façades beside the rider. |
-| Côte de la Montagne, 2.26 km | Real 01, 02, 04, 08 and 14. Games 02 and 03. | The twisting cobbled road climbs sharply between the stone wall and houses. Château Frontenac shows its brick wings, tall central tower and oxidized copper roofs above the bend. |
-| Porte Saint-Louis, 3.39 km | Real 03, 04 and 09. Games 02 and 04. | The road passes beneath the grey limestone gate. A round turret, crenellations and the grass-topped wall read against autumn maples. |
-| Terrasse Dufferin, 4.63 km | Real 08, 10, 11, 14 and 15. Games 03 and 05. | The iron rail and boardwalk run above the St. Lawrence. Green-and-white gazebos, globe lamps, flags and a moving ferry share the view with the far shore. |
-| Porte Kent and the ramparts, 12.17 km | Real 03, 08, 09 and 15. Games 01, 04 and 05. | A second castellated opening and the long grassy glacis carry the penultimate descent. Historic cannon carriages sit along the wall under red and gold maples. |
+| Place Royale, 0.08 km | Real 01, 12, 13 and 15. Games 01 and 04. | Two blue oculi shine above the doors of Notre-Dame-des-Victoires. The stone square meets a row of dormers, shuttered windows and autumn planters. |
+| Petit-Champlain and the steps, 1.08 km | Real 04–07 and 12. Games 01, 02 and 04. | Twin glass funicular cars pass above the yellow frames of Maison Louis-Jolliet. Red café umbrellas and round lamps climb the green rails of the Escalier Casse-Cou beside the shops. |
+| Côte de la Montagne, 2.26 km | Real 01, 02, 04, 08 and 14. Games 02 and 03. | A stone retaining wall and tall, narrow houses frame the climb. The brick wings, dormers and copper spires of Château Frontenac rise above the trees. |
+| Porte Saint-Louis, 3.39 km | Real 03, 04 and 09. Games 02 and 04. | A round turret overlaps a square tower at Porte Saint-Louis. Pale limestone outlines the wide road arch and a separate footway under the battlements. |
+| Terrasse Dufferin, 4.63 km | Real 08, 10, 11, 14 and 15. Games 03 and 05. | Iron arches carry the striped roof of the Victoria kiosk above the timber deck. The blue and white ferry moves below a wooded bluff and the skyline of Lévis. |
+| Porte Kent and the ramparts, 12.17 km | Real 03, 08, 09 and 15. Games 01, 04 and 05. | A square tower with a steep copper roof straddles the footway at Porte Kent. A projecting stone balcony faces the tower across the low road arch, framed by gold and red maples. |
+
+Join the five landmarks that move to the ride clock. Keep the cars level on parallel 45° guideways and ease each independently at both stops. Use the yellow windows and lettering of Maison Louis-Jolliet as the lower station. Compress the incline, crossing and skyline to fit the circuit. Keep the road, video, splits and target resistance unchanged.
 
 Frame the single central tower from each bend with low roofs and clearings in the maples. Make the gate openings and boardwalk plane actual geometry. Place the ferry below the terrace on the river. Merge distant stone frontages, limit moving flags and signs to their local groups and release their resources when leaving the race. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/quebec/SOURCES.md.
 
@@ -2179,14 +2555,16 @@ Restore the historical GCN class through Map Select. Preserve the existing World
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Remouchamps church, 0.08 km | Real 06, 07 and 13–15. Games 02 and 04. | Slate roofs and pale stone houses cluster below the church spire. The old rail arches frame the exit from the village beside the Amblève. |
-| Amblève pastures, 5.43 km | Real 08, 10–12, 14 and 15. Games 01 and 03. | Wire fences, cattle and spring hedges follow the wet road. The river turns beneath wooded valley slopes beyond the pasture. |
-| Campervan approach, 11.64 km | Real 01–05 and 11. Games 02 and 05. | The first motorhomes and a frites stall frame the narrowing lane. Belgian flags rise above spectators behind the barriers. |
-| Painted wall, 12.57 km | Real 01–05, 08 and 09. Games 01–03. | Large hand-painted PHIL names and tricolours run across damp asphalt. The straightest part pitches into double digits between a dense crowd and the hedgerow. |
-| E25 crossing, 13.39 km | Real 01, 06, 08, 11 and 13. Games 01, 04 and 05. | The concrete motorway deck crosses the rider’s road on tall piers near the upper slope. Beech and spruce crowd the verges and a team car passes above. |
-| Redoute summit stone, 15.56 km | Real 08–10, 12, 14 and 15. Games 03–05. | A La Redoute stone stands at the summit turnout. Beyond the wire fence, the wooded Amblève valley and the river are visible beneath an overcast spring sky. |
+| Remouchamps church, 0.08 km | Real 06, 07 and 13–15. Games 02 and 04. | Remouchamps opens between stone shopfronts, iron awnings and the square clock tower. A regional train crosses the masonry arches beyond the village. |
+| Amblève pastures, 5.43 km | Real 08, 10–12, 14 and 15. Games 01 and 03. | A calf stands beside the grazing herd in the Amblève pasture. Wire fences, hay bales and a lime baler lead towards the stone farm. |
+| Campervan approach, 11.64 km | Real 01–05 and 11. Games 02 and 05. | Motorhomes stand behind camping chairs, bicycle racks and tricolours. A yellow frites kiosk and an orange waving hand mark the crowd at the verge. |
+| Painted wall, 12.57 km | Real 01–05, 08 and 09. Games 01–03. | Repeated white PHIL lettering climbs between blue-jointed barriers. An angled cardboard sign and waving flags rise above the cheering crowd. |
+| E25 crossing, 13.39 km | Real 01, 06, 08, 11 and 13. Games 01, 04 and 05. | A bike-laden team car crosses the E25 deck on tall concrete piers. Green steel bracing spans the road under twin-headed lights. |
+| Redoute summit stone, 15.56 km | Real 08–10, 12, 14 and 15. Games 03–05. | A bike rests by the broken crown of the La Redoute memorial. Two bolted plaques face the road above the turnout and the wooded Amblève valley. |
 
-Use pale local stone and slate for the village and an overcast sky above fresh beech and spruce. The old masonry rail arches belong in the valley; the later motorway deck is concrete on tall piers. Bake wet grit beneath hand-painted lettering, retain an open view down the valley from the crest, and merge the crowd into bounded groups. Drive the flags, grazing cattle and moving car from ride time. Release all owned buffers, materials and textures on exit. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/redoute/SOURCES.md.
+The [field notes and six HUD studies](../../../worlds/redoute/scenery/README.md) separate the lower railway from the upper motorway. Retain the existing 16 km training road. Use the pale square church tower, slate roofs and railway arches to establish Remouchamps. Open the wooded bank into grazed and mown fields. Keep the race weekend camp along the approach and leave room for the painted names beneath the rider. Frame the chipped stone on grass so that the double plaque and the valley both read at the crest. Lay the road surface and adjacent verges at the same sample stations to keep the edges closed.
+
+Bake the buildings, parked bikes, terrain and E25 girders in Blender. Keep the moving train on its track and the support car on the deck. Use the same ride clock for the cow’s head, calf’s ears, mitt, sign, cloth and both vehicles. Hold animation on pause and in reduced motion. Only draw each group close to its landmark. Release its buffers, materials and textures on exit. Keep the chase camera centred on the rider and ease the sightlines between landmarks. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance budget.
 
 ## Rome Colosseum Loop (#2198)
 
@@ -2194,27 +2572,35 @@ Lay the avenue and Palatine return as one closed course under three circuits of 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Piazza Venezia, 0.08 km | Real 01, 02 and 13. Games 01 and 04. | The avenue opens beside the Vittoriano. Wide marble steps ascend to its deep colonnade and the two bronze quadrigas on its roof. |
-| Trajan’s Market, 0.52 km | Real 01, 02, 11 and 12. Games 01 and 02. | A low parapet opens onto the excavated brick hemicycle, ranks of columns and the rectangular tower above the market. Tour groups move along the pavement. |
-| Via dei Fori Imperiali, 0.91 km | Real 01–05 and 08. Games 02 and 03. | The worn basalt fans of the wide straight lead towards the elliptical Colosseum. Deep arcades, broken upper walls and warm arch bays stand clear of the pines. |
-| Arch of Constantine, 1.37 km | Real 08–11 and 15. Games 03 and 04. | Beside the amphitheatre stands the marble arch with a high central opening, two lower passages, relief panels and a projecting attic. A guide raises an umbrella. |
-| Via di San Gregorio, 2.21 km | Real 04–07 and 14. Games 02 and 05. | Flat pine crowns rise above the Palatine brick ruins. A red Vespa and white taxi drive along the roadside with a clear lane for the rider. |
-| Piazza del Colosseo, 11.15 km | Real 03, 08–10 and 15. Games 01, 03 and 05. | On the third circuit the rider passes the same travertine piers, stacked arches and irregular rim at close range. Tourists and street sellers give the building scale. |
+| Piazza Venezia, 0.08 km | Real 01, 02, 05 and 13. Games 01 and 04. | Two Italian flags ripple in front of the Vittoriano. A rider in a straw boater pedals a penny-farthing past the marble stairs, bronze horse and two rooftop chariots. |
+| Trajan’s Market, 0.52 km | Real 01, 02, 11 and 12. Games 01 and 02. | A violinist draws the bow beside an iron railing. Behind the player, the brick market curves below the leaning Torre delle Milizie. Broken columns rise from the sunken Forum. |
+| Via dei Fori Imperiali, 0.91 km | Real 01–05 and 08. Games 02 and 03. | An arc of starlings sweeps over the Colosseum beyond the lamps and umbrella pines. Three open tiers carry a high attic with square windows and projecting stone brackets. |
+| Arch of Constantine, 1.37 km | Real 08–11 and 15. Games 03 and 04. | A visitor raises a phone to photograph three open passages. Eight detached yellow columns carry draped figures around an inscribed attic. Paired medallions sit above the smaller arches. |
+| Via di San Gregorio, 2.21 km | Real 04–07 and 14. Games 02 and 05. | A helmeted rider on a red scooter passes a white taxi on the side road. Tall pines, a separate cycle path and worn brick aqueduct arches frame the turn toward the Circus Maximus. |
+| Piazza del Colosseo, 11.15 km | Real 03, 08–10 and 15. Games 01, 03 and 05. | On lap three a guide points past a bright parasol to the exposed inner arcade. Pale blocks trace the missing outer rings. A low iron fence separates the group from the travertine piers. |
 
 Model the amphitheatre openings through the masonry and vary the surviving outer rim by sector. Bake travertine shadow, brick runoff and fan-pattern basalt at physical scale. The fixed skyline and middle-distance Forum terrace stay visible through turns. Batch pines, architectural repeats and pedestrians by local visibility. Advance the guide, Vespa and taxi on ride time and release their owned resources on exit. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
 
+On the first bend, aim across the stepped plaza at two raised end pavilions and the sixteen-column portico between them. Keep the flagpoles and parade on the pedestrian side of the kerb. The large wheel of the penny-farthing drives both cranks. A bent steel spine connects it to the small rear wheel, which turns faster over the same distance. The rider’s feet follow opposite pedals through the full stroke. At the market, keep the eleven lower shop bays and their arched upper windows visible behind the violinist. The bow travels across the strings with the hand and elbow. Give the player an open case and space on the walkway. Freeze the performances with the ride clock, including on laps two and three.
+
+Set out eighty bays around the amphitheatre, with three orders of arches below a solid attic on the surviving outer face. Alternate the upper windows and group the mast brackets in threes. Open a long break toward the road, expose the inner passages and continue the lost piers as low blocks. Keep the two ends of the wall distinct. Add a murmuration above the avenue that contracts, banks and spreads back out in a travelling wave. Time the bank and wing poses with the ride. At the bend, turn gently toward the guide, whose free arm lifts to indicate the ruins while the parasol tilts in the other hand.
+
+Build Constantine’s arch as three open passages beneath a deep attic. Use 25.7 by 7.4 m for its plan and 21 m for the height. Put four figures over the lemon coloured columns on each face and dark red stone behind the paired roundels. Join the visitor’s hands to the phone throughout the lift. On Via di San Gregorio carry the GRAB path past broken arches and place the motor traffic on a separate service loop outside the race corridor. Rotate tyres by distance travelled, bank the scooter into turns and keep the rider’s hands on the bars. On the return, distinguish the long grassy Circus from the round temple, seven-storey brick campanile and inhabited upper floors of the Theatre of Marcellus.
+
 ## Route 66 Desert (#2199)
+
+Use the [Arizona field notes](../../../worlds/route66/README.md#across-northern-arizona) for the order and scale of the landmarks. Change the terrain from pale banded cones and tawny grass to rocky cuts with low yucca. Move the double stacks along the railway behind the court. Roll the whitewalls in proportion to travel. Plant each burro hoof during stance and lift it on the return. Drive all motion from elapsed ride time. Ease each camera turn back to the road while its subject is still ahead.
 
 Set the Arizona towns in east-to-west order on a condensed 8 km course. The Painted Desert opening runs straight before the later bends of the Black Mountains. Keep the existing highway shields, rhyme boards, two-tone cars, diner neon, poles and tumbleweed in the native race. Align each stage to the original class and sample the road elevation for the HUD.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Painted Desert highway, 0.08 km | Real 01, 02, 04 and 06. Games 01, 04 and 05. | A chipped black-and-white shield and yellow centre line stretch towards banded mesas beneath a wide blue sky. Power poles diminish along the red gravel shoulder. |
-| Holbrook Wigwam Motel, 1.16 km | Real 02, 10 and 11. Games 01 and 05. | White concrete wigwams with red trim stand in a staggered row. Turquoise station wagons and finned coupes sit by their low rectangular doors. |
-| Seligman boardwalk, 2.64 km | Real 06 and 11–14. Games 02 and 03. | Bright western false-fronts and a timber boardwalk frame a pastel pickup and a string of original short rhyme boards. |
-| Hackberry General Store, 3.86 km | Real 06, 09 and 12. Games 02 and 04. | A steel awning shades weathered fuel pumps and vintage signs. A red roadside Pegasus and worn storefront stand above rusting car parts. |
-| Kingman chrome diner, 5.13 km | Real 07, 08 and 11. Games 01, 04 and 05. | A roadside diner has chrome bands, pink and turquoise panels, luminous roof trim and a glass-fronted counter with red stools. A classic car passes outside. |
-| Oatman and Sitgreaves Pass, 7.26 km | Real 03, 05 and 13–15. Games 02, 03 and 05. | A burro walks beside timber boardwalks and rough wooden storefronts below the broken skyline of the Black Mountains. The climbing road turns towards Sitgreaves Pass. |
+| Painted Desert highway, 0.08 km | Real 01, 02, 04 and 06. Games 01, 04 and 05. | Frame a worn shield between fluted badlands. Put a wheel-less sedan on the old alignment, a tumbleweed in the wind and unstrung poles on the skyline. |
+| Holbrook Wigwam Motel, 1.16 km | Real 02, 10 and 11. Games 01 and 05. | Look left past the green office sign to fifteen white, zigzag-trimmed cabins around a gravel court. Stagger the parked cars so a freight train is visible through the gaps. |
+| Seligman boardwalk, 2.64 km | Real 06 and 11–14. Games 02 and 03. | Follow five rhyme boards to the Snow Cap cones and pennants, then the barber pole and the Rusty Bolt opposite the motels. |
+| Hackberry General Store, 3.86 km | Real 06, 09 and 12. Games 02 and 04. | A red flying horse rises above the corrugated canopy. Leave room between the shade trees for the pump island, hoses and an open roadster. |
+| Kingman chrome diner, 5.13 km | Real 07, 08 and 11. Games 01, 04 and 05. | Show the turquoise diner with two pink rooflines, a jukebox sign, picnic benches, red booths and chrome stools. A finned coupé passes on the way to Locomotive Park. |
+| Oatman and Sitgreaves Pass, 7.26 km | Real 03, 05 and 13–15. Games 02, 03 and 05. | Pass Cool Springs and wind between dark rock cuts. Follow two burros beside the hotel arcade and timber boardwalk below the jagged skyline. |
 
 Keep mesas fixed in world space. Use physical ledges and sediment bands, baked sun and shade, fine cracked asphalt and dusty shoulders. Model the white motel cones, cars, pump globes, diner counter and false-front boardwalks. Batch roadside plants in sections and move the car, tumbleweed and burro on ride time. Release their owned resources on exit. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
 
@@ -2224,14 +2610,19 @@ Set Cactus Forest Drive on a closed physical route under the full historical wor
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Cactus Forest Drive entrance, 0.08 km | Real 01–03 and 06. Games 01–03. | A brown park sign marks the entrance to the narrow one-way loop. Ribbed saguaros stand above loose red gravel with the Rincon ridgeline beyond. |
-| Dawn cactus stand, 1.21 km | Real 07–09, 11 and 14–15. Games 03 and 04. | Several differently branched saguaros break the orange-pink horizon. Long shadows cross the pavement, a hawk perches on one arm and a balloon drifts beyond the ridge. |
-| Sandy wash crossing, 2.68 km | Real 01, 03–05 and 13. Games 02 and 05. | The undulating drive descends into a sandy arroyo. A dip warning and low masonry culvert announce the crossing; a roadrunner moves near the shoulder. |
-| Cactus forest rollers, 4.81 km | Real 03, 10–13 and 15. Games 02–05. | Tall green saguaros with crooked arms and deep ribs surround the bend. Prickly pear pads, cholla and red-tipped ocotillo grow under palo verde between rocky rollers. |
-| Stone picnic ramada, 7.32 km | Real 02, 04–05, 10 and 13. Games 01 and 05. | At the bollarded gravel pullout a low stone ramada shelters a picnic table. A pair of quail walks across the foreground beneath the palo verde canopy. |
-| Rincon overlook, 9.74 km | Real 03–05, 08–10 and 14–15. Games 02–04. | A sweeping descent turns towards successive blue-grey ridges. Side-lit saguaros and ocotillo frame the valley from the pullout before the return to the entrance. |
+| Cactus Forest Drive entrance, 0.08 km | Real 01–03 and 06. Games 01–03. | A cream Saguaro National Park monument and stepped stone pier lead into the fee kiosk and low visitor centre. Slender saguaros rise from flowering shrubs. |
+| Dawn cactus stand, 1.21 km | Real 07–09, 11 and 14–15. Games 03 and 04. | A Harris’s hawk turns on the crown of a ribbed saguaro. A striped balloon lifts above blue-grey foothills while long shadows cross the road. |
+| Sandy wash crossing, 2.68 km | Real 01, 03–05 and 13. Games 02 and 05. | A roadrunner strides along the shoulder of a sandy wash. A yellow warning sign and low courses of rough stone mark the culvert between tilted bands of gneiss. |
+| Cactus forest rollers, 4.81 km | Real 03, 10–13 and 15. Games 02–05. | A Gila woodpecker probes the side of a saguaro at the Desert Ecology Trail. Prickly pear, cholla and scarlet ocotillo grow beneath flowering palo verde. |
+| Javelina picnic ramada, 7.32 km | Real 02, 04–05, 10 and 13. Games 01 and 05. | A pair of Gambel’s quail steps past bollards and stone picnic furniture. A ribbed metal roof on slender supports shelters the tables at the Javelina pullout. |
+| Rincon overlook, 9.74 km | Real 03–05, 08–10 and 14–15. Games 02–04. | An overlook frames distant layers of the Rincon Mountains. A windmill and two water tanks recall Deer Camp in the valley before the return to the entrance. |
 
-Separate the near ribbed trunks and crooked arms from the distant silhouette belt. Shape continuous sandy arroyo banks below the culvert, bake long morning shadows onto the rocky ground and keep the roadway clear. Grade the sky from warm horizon to clear blue and place fixed rugged mountain ridges on both sides of the basin. Batch local vegetation, animate the birds on ride time and dispose of owned resources when leaving the course. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
+Separate the near ribbed trunks and crooked arms from the distant silhouette belt. Shape continuous sandy arroyo banks below the culvert, bake long morning shadows onto the rocky ground and keep the roadway clear. Grade the sky from warm horizon to clear blue and place fixed rugged mountain ridges on both sides of the basin. Batch local vegetation and dispose of owned resources when leaving the course. The eastern district's metal picnic roof and the Deer Camp windmill are drawn from the [field references](../../../worlds/saguaro/SOURCES.md). This loop compresses the geography. The windmill and distant balloon are scenic cues.
+
+- Given the dawn stand or the Desert Ecology Trail, when the rider pedals, then the balloon changes altitude or the woodpecker moves its bill beside the nest hole. The five moving landmarks keep their pose on pause and move again on resume. Reduced motion holds each at its initial pose.
+- Given Saguaro Desert in the catalogue, when the rider chooses this race, then the thumbnail and larger photo keep the cyclist in frame. Once the simulated race is loaded, losing the connection still lets the rider finish and see the offline XP note.
+
+See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
 
 ## Rio Sambadrome (#2201)
 
@@ -2239,12 +2630,14 @@ Place one fixed 700 m avenue between the stands. Three complete laps of 1,866⅔
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Marquês de Sapucaí, 0.08 km | Real 02, 07, 11 and 13–15. Games 01 and 03. | Floodlights and crowded stepped stands converge on the single concrete runway. The white Apoteose arch marks the far end and the rider lane remains clear. |
-| Feathered alas, 0.21 km | Real 01, 07–11. Games 02 and 04. | Coordinated wings of turquoise, green and pink feathered dancers fill the flanks. Bare concrete, paint joints, cast light and scattered confetti remain visible beneath them. |
-| Carros alegóricos, 0.34 km | Real 01–06 and 12. Games 03–05. | Tall original floats stack moving performers, sculpted tropical birds, gold foliage and luminous blue scrolls. Nearby figures give their three-dimensional decks scale. |
-| Bateria, 2.34 km | Real 07–09 and 11. Games 01, 02 and 04. | Uniformed musicians stand in deep staggered ranks with surdos, raised mallets and tamborims. The foreground drumline performs beneath the stadium lights. |
-| Mestre-sala and porta-bandeira, 4.29 km | Real 03, 05 and 07–11. Games 02–04. | A flag-bearer in a wide embroidered skirt turns an original blue-and-gold school banner beside her partner, with spectators, phones and waving flags on the terraces. |
-| Praça da Apoteose, 6.25 km | Real 01, 02 and 12–15. Games 01, 03 and 05. | The runway opens out beneath Niemeyer’s white arch, with its central suspended sweep and two wide legs. The finish crosses the arch axis against layered Rio hills and favela windows. |
+| Marquês de Sapucaí, 0.08 km | Real 02, 07, 11 and 13–15. Games 01 and 03. | An orrery rises above the first carro. Banks of white and coloured lights pick out the runway between blue rails, speaker stands and tiered boxes. |
+| Feathered alas, 0.21 km | Real 01, 07–11. Games 02 and 04. | Spinning baianas spread their white and turquoise skirts in front of the feathered alas. Gold trim picks out the turns against the concrete. |
+| Carros alegóricos, 0.34 km | Real 01–06 and 12. Games 03–05. | A macaw opens long blue wings above a gold breast on the illuminated carro. The bend of its dark bill frames a white cheek. |
+| Bateria, 2.34 km | Real 07–09 and 11. Games 01, 02 and 04. | Drummers in matching plumes lift their padded mallets and damp the surdos with the opposite palm. The drum rims and tension rods catch the light. |
+| Mestre-sala and porta-bandeira, 4.29 km | Real 03, 05 and 07–11. Games 02–04. | The porta-bandeira presents a radiating blue and white flag with a gold centre. The mestre-sala raises a hand to salute it. |
+| Praça da Apoteose, 6.25 km | Real 01, 02 and 12–15. Games 01, 03 and 05. | The stands open to Praça da Apoteose. A slim stem suspends a broad acoustic plate beneath the illuminated arch, with Catumbi’s bell tower and hillside lights behind. |
+
+Use the [rider comparisons and source notes](../../../worlds/sambadrome/scenery/README.md) for the colour rhythm, costume silhouettes and the shoulder of the arch. Keep four passes aligned to one avenue. Separate the low sound towers from the banks of lamps above the terraces. Leave the carriageway clear below the suspended plate. Place the four moving details on visible articulated groups and freeze their transforms with ride time.
 
 Model Niemeyer’s arch as a continuous sculptural span with clear air under its two openings. Build original carros alegóricos with stepped decks, large figures and lamps. Use batched crowd bands along the stepped stands and animate individual foreground performers, surdo mallets and the couple’s actual cloth banner on ride time. Bake pools of coloured light and bound the confetti particles. Keep the Rio ridge and hillside windows fixed beyond the outer streets. Dispose of owned GPU resources on exit. See ADRs 0021, 0023, 0030, 0034 and 0035, Caribana’s screenshots and performance-budget design.
 
@@ -2254,16 +2647,26 @@ The 8.85 km beach course follows an undulating concrete ribbon north to one fixe
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Marvin Braude beach path, 0.08 km | Real 01, 02, 11 and 12. Games 01 and 04. | A dashed yellow stripe follows a narrow concrete ribbon through windblown sand. Thin fan palms, beach hotels and the Santa Monica Mountains stand inland. |
-| Lifeguard tower, 1.86 km | Real 03, 04, 09 and 11. Games 01 and 02. | A turquoise lifeguard hut stands on legs. Its long wooden access ramp, white safety rails, observation windows, number and flag read above the sand. |
-| Pacific breakers, 3.21 km | Real 06, 08, 10 and 11. Games 01 and 02. | A bend reveals parallel foamy breakers, wet sand and a surfer waiting beyond the break. A low western sun casts a warm reflection on the water. |
-| Palisades palms, 5.06 km | Real 01, 02, 11, 12 and 14. Games 03 and 04. | Slender fan palms line the bluff beyond raised beach houses. A skater and a cruiser travel along the path edge while shadows stretch across the concrete. |
-| Pacific Park, 8.49 km | Real 05–08 and 15. Games 03–05. | The pier crosses the shore on dark timber piles. The turning Pacific Wheel has open spokes and upright passenger cars; the coaster runs over its red-and-yellow track. |
-| Yacht Harbor and Route 66, 8.80 km | Real 05–08, 13 and 15. Games 03–05. | The last sprint reaches the timber pier and its elevated approach with the blue-and-gold Yacht Harbor arch, End of the Trail shield, deck rail and shadow beneath the pilings. |
+| Marvin Braude beach path, 0.08 km | Real 01, 02, 11 and 12. Games 01 and 04. | A striped crossing and a line of low bollards separate the walkers from a cyclist on a beach cruiser. The broken yellow stripe bends between low dunes and fan palms. |
+| Lifeguard tower, 1.86 km | Real 03, 04, 09 and 11. Games 01 and 02. | A flag streams above a blue timber hut with sloping windows, numbered rails, a long ramp and a rescue board. A red pickup sits in the sand beyond its cross-braced legs. |
+| Pacific breakers, 3.21 km | Real 06, 08, 10 and 11. Games 01 and 02. | Staggered foam lines break over the edge of the wet sand. A paddleboarder in teal dips a blade and pulls it back beside the board. |
+| Palisades palms, 5.06 km | Real 01, 02, 11, 12 and 14. Games 03 and 04. | A skater pushes off on quad wheels beside the rider. A spiral footbridge curls above the highway and the top of the bluff carries a line of palms. |
+| Pacific Park, 8.49 km | Real 05–08 and 15. Games 03–05. | Red and gold gondolas stay level as the Pacific Wheel turns. Passengers sit beneath the canopies. A five-car train banks into a turn on the West Coaster. |
+| Yacht Harbor and Route 66, 8.80 km | Real 05–08, 13 and 15. Games 03–05. | The trail shield stands below a blue and gold arch with lit trim. Warm stucco turrets and blue window arches rise above the pier. Timber piles frame the path through the shade. |
 
 Build the timber deck, cross-braces and piles in place. Mount the rotating wheel on its axle with gravity-upright cars. Drive the coaster train along the actual fixed track and animate the skater, cruiser and surf from ride time. Bake plank wear, salt residue and sand drifts. Batch palms and beachgoers by distance, keep a bounded surf band, and release owned geometry and materials on exit. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
 
+At the first beach crossing, tuck the cycle path between a separate walkway and the hotel frontage. Show the cruiser rider pedalling around the crank with both hands on the raised bar. Keep the wheels on the ground and out of the racing line. At the next view, lift a striped flag above the tower and let the free edge follow the moving fabric. Keep paths and signs clear of the rider and the chase camera.
+
+Keep the surf low and stagger the crests in the shallows. Show the blade entering at the front of the board, pulling towards the feet and clearing the water. Bank the upper body of the skater towards each loaded foot, then lift the free skate. Follow the coast through the view change. The camera should keep pointing along the route even as the rider leaves a landmark behind.
+
+Set the wheel in its supports, with 40 spokes and 20 hanging cabins. Keep passengers upright as the wheel gains speed. Tilt the cars through the curves of the fixed coaster. At the final approach, connect the elevated sign to its stepped gold supports, keep the shield beside the bike lane and leave a clear window beneath the timber beams. The camera should carry forward through the finish.
+
 ## Sea Point, Cape Town (#2203)
+
+Use [the waterfront study](../../../worlds/seapoint/README.md#riding-the-atlantic-seaboard) to compress the landmark sequence onto the two 4,225 m laps. Vary the grass verge to fit the rock pool and recessed swimming deck. Keep the walk continuous behind the swimmers. Step small houses up the inland slope but leave a view above their roofs. Keep the six existing targets and ease into and away from each view, checking the rear tyre against the tablet HUD.
+
+Use a bent knee and opposing arm for the runner. Roll the swimmer into a crawl recovery along a lane. Bank the tandem canopy over the hotel lawn, arc dolphins through the water by the kayak beach and turn the wheels beneath the blue locomotive. Sample each pose from elapsed ride time, including on lap two. Batch nearby actors, reuse geometries and release them on exit.
 
 Issue #908 praised the previous scene. Preserve its breaking Atlantic surf, Lion’s Head, Table Mountain, green seafront lawns and square diagonally striped lighthouse. The catalogue selects the native course from Map Select. Each 4.225 km circuit shares fixed scenery, a northbound seaside leg and a southbound inland return. Use sampled physical elevation throughout the race and HUD.
 
@@ -2272,7 +2675,7 @@ Issue #908 praised the previous scene. Preserve its breaking Atlantic surf, Lion
 | Sea Point Promenade, 0.08 km | Real 01, 05, 09 and 14. Games 01 and 03. | Beach Road runs beside a green lawn, broad concrete footway and metal seawall rail. Walkers, runners and a dog share the promenade. |
 | Atlantic rock pools, 0.69 km | Real 03, 04, 10 and 11. Games 01 and 04. | Atlantic breakers fold over exposed dark rock shelves. Green kelp fringes sheltered blue tidal pools below the rail. |
 | Sea Point Pavilion, 1.13 km | Real 05, 06, 09 and 14. Games 02 and 04. | The outdoor seawater pool sits between the promenade and the ocean, with swimming lanes, railings and a stepped spectator terrace. |
-| Mouille Point lighthouse, 1.94 km | Real 07, 08 and 14. Games 02 and 05. | The square Green Point lighthouse has diagonal red stripes, a projecting white gallery and a glazed red lantern. Short buildings cluster around its base. |
+| Green Point Lighthouse in Mouille Point, 1.94 km | Real 07, 08 and 14. Games 02 and 05. | The square Green Point lighthouse has diagonal red stripes, a red cornice, railed gallery and glazed lantern with a white dome. Short buildings cluster around its base. |
 | Lion’s Head and Signal Hill, 3.02 km | Real 02–04, 08, 14 and 15. Games 01–03. | The inland return looks up past palm trunks and the projecting balconies of white flats. A pointed granite cap rises above the long green shoulder of Signal Hill. |
 | Table Mountain, 7.87 km | Real 01, 08 and 15. Games 02, 03 and 05. | The flat summit and near-vertical sandstone faces of Table Mountain show past a gap in the apartment rows. A low tablecloth cloud spills over the ledge. |
 
@@ -2284,12 +2687,16 @@ The catalogue selects the single Passo Sella climb, 11.6375 km, independently of
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Larch wood, 0.08 km | Real 02, 12 and 15. Game 03. | Warm larches and darker spruce enclose the lower SS242. A white edge line and delineator posts follow the road into a sunlit opening. |
-| Numbered tornante, 2.46 km | Real 01, 02 and 04. Games 02 and 04. | Look across the inside of a numbered hairpin toward the next stretch of smooth road. A motorbike leans on the far arm and climbs away. |
-| Hay barn and pasture, 4.92 km | Real 04, 12, 14 and 15. Games 01 and 03. | A dark larch hay barn sits on a stone foot in a sloping meadow. Cattle lower their heads among patches of alpine flowers. |
-| Sassolungo walls, 7.29 km | Real 01, 07–09 and 11. Games 01, 02 and 05. | Three distinct pale towers stand over a continuous scree apron. Their deep clefts and sunlit facets clear the treeline above the cyclist group. |
-| Città dei Sassi, 9.74 km | Real 10–13. Games 04 and 05. | Angular limestone blocks rise alongside the road between dwarf pines. Across the saddle the Sella group has a tiered table-like rim. |
-| Passo Sella summit, 11.58 km | Real 05–07 and 14. Games 01 and 02. | A summit sign reads Passo Sella / Sellajoch 2244 m beside the rifugio. Timber balconies, the gravel forecourt and white road edge remain visible against the mountains. |
+| Larch wood, 0.08 km | Real 02, 12 and 15. Game 03. | A silver coach waits off the SS242 beside the yellow cycle lane. Larches and spruce frame the opening. |
+| Numbered tornante, 2.46 km | Real 01, 02 and 04. Games 02 and 04. | A touring motorbike banks past a numbered bend, silver rails and black chevrons. |
+| Hay barn and pasture, 4.92 km | Real 04, 12, 14 and 15. Games 01 and 03. | Cattle graze beside a log hay barn. Bright flowers and a split rail fence mark the pasture. |
+| Sassolungo walls, 7.29 km | Real 01, 07–09 and 11. Games 01, 02 and 05. | A group of cyclists climbs beneath the three broken towers of Sassolungo and their pale scree slopes. |
+| Città dei Sassi, 9.74 km | Real 10–13. Games 04 and 05. | White lift cabins climb from the timber station above angular boulders and the striped trail 525 arrows. |
+| Passo Sella summit, 11.58 km | Real 05–07 and 14. Games 01 and 02. | The summit board faces the rider between the stepped Hotel Maria Flora and the gabled souvenir shop. |
+
+Use the [photographic study and six rider views](../../../worlds/sella/scenery/README.md) for the buildings, signs and light. The pass compresses both approaches into one climb. Alternate pale ledges and recessed faces under the Sella plateau. Give Sassolungo separate needles and a broken apron of scree that continues below the horizon. The two mountain groups need to read in silhouette from the saddle.
+
+Keep the route samples, workout, rider and controls unchanged. Bake fixed structures with the surrounding ground. Leave space beside the road for the lift, lay-by, grazing herd and hotel. The lift hangers follow parallel cables. The cabins stay upright and the return line descends. Let the cowbells swing as the heads lower. Drive the wheel angles from travel and keep the existing lean through the curve. In the normal chase, fade each glance back to the road before passing its target. Reduced motion keeps a forward view.
 
 Reference signs show 2240 m and several historical names. Use the issue’s required bilingual 2244 m label with the proportions and painted finish of real-05 and real-06. Real-03 and real-09 inform regional road and stone character. Sample the same centre-line elevation in the HUD. Merge fixed scenery by distance, keep distant cliffs visible on Low and advance nearby road traffic and grazing poses on the ride clock. Release scene assets on exit. Measure opening and upper samples as specified in meet-performance-budgets. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2314,14 +2721,20 @@ The existing SerpentineStreet repeats a 500 m section. Preserve its lakeside rai
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Boathouse jetty, 0.08 km | Real 05, 06 and 13. Games 01 and 03. | The timber boating pavilion and stacked blue-and-white pedalos sit beside the north-bank road. The first band of trees leaves a clear view across open water. |
-| Deckchair lawn, 0.62 km | Real 03, 07, 11, 12 and 15. Games 02 and 03. | Mottled plane trunks and dappled tarmac frame striped folding chairs. A jogger moves along the separate lawn path between strolling families. |
-| Bridge approach, 1.29 km | Real 01, 02, 04 and 10. Games 02 and 04. | Five pale stone arches meet the water on tapered piers. The near abutment grows beside the approaching rider while a far tower stays steady above the trees. |
-| South-bank Lido, 2.13 km | Real 05, 09 and 13. Games 03 and 05. | A low lakeside café, west-facing terrace and marked bathing water distinguish the Lido. London plane crowns frame the boathouse on the opposite shore. |
-| Reed-edge birds, 3.04 km | Real 01, 06, 08 and 14. Games 01 and 03. | Curved mute-swan necks, darker geese and small ducks stand out along the near waterline. V-shaped wakes trail the swimming birds. |
-| Long Water vista, 4.51 km | Real 02, 04, 09 and 10. Games 04 and 05. | A moving rowboat crosses a gap in the nearer tree cover. The five-arch bridge and slim Knightsbridge tower overlap at different distances. |
+| Boathouse jetty, 0.08 km | Real 05, 06 and 13. Games 01 and 03. | A timbered boathouse with a brick base stands above a wooden jetty. A blue pedalo carries two people past the moored fleet. |
+| Deckchair lawn, 0.62 km | Real 03, 07, 11, 12 and 15. Games 02 and 03. | Two joggers pass a line of striped deckchairs on a path beside the road. Small groups of chairs turn towards the lake under the plane trees. |
+| Bridge approach, 1.29 km | Real 01, 02, 04 and 10. Games 02 and 04. | A cormorant dries its wings on a post near the bridge. Five pale arches span the water under stone balusters and a projecting cornice. |
+| South-bank Lido, 2.13 km | Real 05, 09 and 13. Games 03 and 05. | A clock turret rises over white columns and a café terrace. Beyond the white parasols, swimmers in bright caps move along a line of buoys. |
+| Reed-edge birds, 3.04 km | Real 01, 06, 08 and 14. Games 01 and 03. | Black and white swans trail narrow wakes past the reeds. One bends down to feed. A grey heron watches from the bank. |
+| Long Water vista, 4.51 km | Real 02, 04, 09 and 10. Games 04 and 05. | A rower feathers the blades above the lake. The ribbed Knightsbridge tower rises behind the bridge and tree line. |
 
 Build the bridge from arch rings, spandrels, a parapet and cutwaters. Use a dark underside and a baked reflection at water level. Near the shore, articulated oars and swimming birds expose their actual pose to the simulated ride. Merge static deckchair frames and benches by section, instance original plane crowns, and keep the most distant skyline in one fixed mesh. Original artwork uses the reference folder for scale and light. Load course data on selection, dispose textures and geometry on exit and measure actual submitted frames for the opening and second bridge approach. ADRs 0021, 0023, 0030, 0034 and 0035 and the performance design govern those checks.
+
+At 80 m and 3,398.75 m the jetty and gable stand behind the blue twin hulls. Animate the front rider’s legs around a shared pedal axle. At 620 m the joggers stay on a separate path between the tarmac and the chairs. Knees flex in recovery and the opposite arm swings forward. Pause freezes the pedal and stride phases. Keep moving parts together by geometry so each arm and leg needs no separate draw call.
+
+Colour the Lido in weathered brick, chalk white and copper green. Rope off a swim lane, leave room for a timber jetty and metal handrails and animate alternating front crawl strokes. Place reeds and purple flowers along short sections of the waterline. Keep the two adult swans close enough to see the difference between their bills. Attach the head and bill to the end of the moving neck. Let the camera turn towards the water as each group approaches and return to the road before it passes behind.
+
+Leave a clear margin between the near cutwater and the riding surface on both laps. Timber posts and sagging chains mark the water beneath the bridge. A cormorant spreads its wings in the foreground. In the wider view on lap two, place a seated rower facing the stern. Match the torso, hands and blades through catch, drive, extraction and recovery. The blades leave the water before they feather. Keep rowing boats clear of the hire jetty and swimming area. As the bike passes a nearby subject, ease the view back along the bank. Check the rotation as well as the rider’s position every 25 cm, particularly alongside the joggers.
 
 ## Seven Sisters Cliffs (#2207)
 
@@ -2329,14 +2742,14 @@ The previous world used rolling road defaults. Restore the historical GCN class 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Coastguard Cottages, 0.10 km | Real 03, 08, 13 and 15. Games 02 and 04. | White cottages with dark pitched roofs and paired chimneys overlook the haven. Their foreground roofs sit below a receding sequence of chalk headlands. |
-| Cuckmere valley, 0.93 km | Real 05, 07 and 10. Games 01 and 03. | The road looks down across a looping tidal river, grazing sheep and a timber field gate. Flint walls flank the chalk lane. |
-| Chalk brows, 2.55 km | Real 03, 09, 12, 13 and 15. Games 02 and 04. | Deep green-swarded saddles separate the white cliff brows. A gull banks above a cliff edge and the grey-blue Channel extends beyond it. |
-| Birling Gap, 5.45 km | Real 09, 11 and 12. Games 01 and 04. | The road rises above a grey flint beach. A low line of whitewater reaches the shingle and recedes beneath the worn chalk faces. |
-| Belle Tout, 6.29 km | Real 02, 04, 06 and 14. Games 02 and 05. | The squat white tower, black-glazed lantern and attached keeper’s house mark the eastward turn. The chalk track curves up to the lighthouse. |
-| Return over the downs, 9.61 km | Real 01, 05, 06 and 07. Games 01 and 03. | The white-edged road pitches over open sheep-grazed downs. Flowering gorse, a National Trust waymarker and split timber fences frame the next crest. |
+| Coastguard Cottages, 0.10 km | Real 03, 08, 13 and 15. Games 02 and 04. | A five-bar gate frames staggered white cottages with clustered chimney pots. The turf ends in fluted chalk beyond the roofs. |
+| Cuckmere valley, 0.93 km | Real 05, 07 and 10. Games 01 and 03. | Kayaks paddle along the Cuckmere meanders below the road. Pale rails open a view across the water to the sheep pasture. |
+| Chalk brows, 2.55 km | Real 03, 09, 12, 13 and 15. Games 02 and 04. | A kittiwake banks across the green saddles. Flint seams cross the chalk above a milky fringe of surf. |
+| Birling Gap, 5.45 km | Real 09, 11 and 12. Games 01 and 04. | The steel stair descends to a grey flint beach. Four cottages stand beside the landing and a blue open-top bus waits inland. |
+| Belle Tout, 6.29 km | Real 02, 04, 06 and 14. Games 02 and 05. | A round glass lantern and gallery stand above a flat-roofed lodge. A striped lighthouse marks the water beyond the headland. |
+| Return over the downs, 9.61 km | Real 01, 05, 06 and 07. Games 01 and 03. | Wind-shaped trees and chalk tracks lead past the village green and flint houses. The Litlington horse appears above the valley on the descent. |
 
-Cut flutes into the chalk, tint flint bands in the surface and round the turf over the lip. A stepped shingle beach takes the tide beneath the brows. Use foreground gates and hedges for parallax and draw the distant profile as a continuous silhouette on Low. The lighthouse is the squat clifftop Belle Tout shown in real-04, 06 and 14. Cuckmere is a river with cut-off oxbows in a flat floodplain. Drive near sheep necks, gull wings and breakers from ride time. Dispose geometry, textures and buffers on exit. Measure the two busiest moving sections as in the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
+Cut flutes into the chalk, tint flint bands in the surface and round the turf over the lip. A stepped shingle beach takes the tide beneath the brows. Use foreground gates and hedges for parallax and draw the distant profile as a continuous silhouette on Low. The lighthouse is the squat clifftop Belle Tout shown in real-04, 06 and 14. Cuckmere is a river with cut-off oxbows in a flat floodplain. Use the [coastal study](../../../worlds/sevensisters/README.md#following-the-south-downs) to stage the loop. Keep the bike clear as the view opens over the water. Drive paddle strokes, sheep necks, gull wings and breakers from ride time. Dispose geometry, textures and buffers on exit. Measure the two busiest moving sections as in the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## San Francisco Hills (#2208)
 
@@ -2344,14 +2757,16 @@ The earlier procedural world combines generic city props and a rolling road. Res
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Russian Hill row houses, 0.10 km | Real 01, 03, 04, 10 and 13. Games 02 and 03. | Stepped, painted bay windows and raised stoops mark each lot. Overhead wires, ficus crowns, a flat zebra crossing and a cast manhole mark the first block. |
-| Powell–Hyde line, 1.38 km | Real 02, 07 and 08. Games 02 and 04. | A red-and-cream cable car moves along the steel running rails and central grip slot. Its clerestory and open riding platform remain distinct at rider height. |
-| Filbert wall, 2.82 km | Real 01, 11, 12 and 13. Games 02 and 05. | A 31.5 percent concrete pitch rises between stepped sidewalks. Parked cars lean with the road, with their wheels turned toward the curb. A level landing breaks the steep block. |
-| Telegraph Hill crest, 4.22 km | Real 03, 04, 09 and 14. Games 01 and 04. | Coit Tower’s pale fluted shaft and arched crown rise above Telegraph Hill. Alcatraz and the Bay Bridge appear beyond the sudden drop in the street. |
-| Lombard switchbacks, 6.72 km | Real 05 and 06. Games 03 and 04. | Eight tight bends wind down a continuous red-brick street. Hydrangea beds fill the inside of each turn. A local car threads the bends below the rider. |
-| Bay overlook, 8.36 km | Real 02, 07, 11 and 15. Games 01 and 05. | A fog bank slides over the water beyond the foreground wires. The island and bridge stay fixed while warm light picks out projecting bay windows on the last descent. |
+| Russian Hill row houses, 0.10 km | Real 01, 03, 04, 10 and 13. Games 02 and 03. | Painted gables, projecting bays and raised stoops step up the block. Ficus crowns frame the skyline across the lawn. Look for overhead wires, a zebra crossing and a cast manhole. |
+| Powell–Hyde line, 1.38 km | Real 02, 07 and 08. Games 02 and 04. | A red-and-cream Powell–Hyde cable car rolls past the signal booth. Its raised clerestory, open platform and running boards sit above steel rails and the narrow grip slot. |
+| Filbert wall, 2.82 km | Real 01, 11, 12 and 13. Games 02 and 05. | Stepped sidewalks and handrails follow the 31.5 percent concrete climb. Nose-in cars lean with the slope, wheels turned to the curb. The road levels at the crest. |
+| Telegraph Hill crest, 4.22 km | Real 03, 04, 09 and 14. Games 01 and 04. | Red-masked parakeets bank across the fluted shaft and open crown of Coit Tower. Cypress trees rise above the stepped houses of Telegraph Hill. |
+| Lombard switchbacks, 6.72 km | Real 05 and 06. Games 03 and 04. | A local car steers through eight red-brick turns. Clipped hedges edge the raised hydrangea beds beneath a blue timbered house. |
+| Bay overlook, 8.36 km | Real 02, 07, 11 and 15. Games 01 and 05. | Beyond the foreground wires a red and white ferry trails a widening wake. Marine fog drifts between Alcatraz, the Bay Bridge and the distant hills. |
 
-Model the bays, dentilled cornices, cable-car roof and Coit Tower’s top openings in silhouette. Reuse original facade elevations over stepped geometry and batch wires and window frames by block. Keep Alcatraz, the bridge and Telegraph Hill fixed across the route; a translucent marine layer moves independently of the landmarks. Measure submitted frames with the whole HUD and loaded meshes, and dispose textures, geometry and scene-local actors on exit. See the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
+Follow the grade beneath the cyclist as Filbert rises and levels off. Centre the rider on the tight turns of Lombard Street without cutting through the flower beds. Keep the rear tyre at least 12 px above the route panel and both shoulders clear of the side panels. Reduced motion keeps the approach distance and skips the turns toward landmarks.
+
+Model the bays, dentilled cornices, cable-car roof and Coit Tower’s top openings in silhouette. Borrow the stepped gables of Steiner Street for the fictional opening block. Batch the sloped sidewalks, utility lines and window frames with the scenery. Keep the parakeets in pairs with staggered wingbeats. Place the ferry in front of Alcatraz and taper its wake toward the bow. Keep Alcatraz, the bridge and Telegraph Hill fixed while a translucent layer of fog drifts across the bay. Measure submitted frames with the whole HUD and loaded meshes, and dispose textures, geometry and scene-local actors on exit. See the performance design and ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Shibuya Crossing (#2209)
 
@@ -2366,22 +2781,34 @@ The race catalogue selects an 8.15 km course comprising two 4.075 km laps. Use o
 | Dogenzaka climb, 2.65 km | Real 03, 09, 10 and 12. Games 01, 02 and 05. | Vertical karaoke and hotel signs stack above narrow shopfronts. Clear umbrellas catch the colour of individual signs as riders climb Dogenzaka. |
 | Station return, 4.79 km | Real 04, 06, 07, 11 and 14. Games 03 and 04. | A second pass brings the screen, waiting pedestrians and elevated train into a single street-level view. The tower lights remain visible above the train. |
 
+Use the [six matched views and photographic notes](../../../worlds/shibuya/scenery/README.md) for the spring evening treatment. Keep the viaduct's cream fascia and dark cross-bracing legible behind Hachikō. Four perimeter zebras and the broader diagonal share rounded waiting areas with ribbed umbrella silhouettes. The QFRONT mullions continue in front of the stacked display. Carry its changing light into the wet lane. Keep the 109 drum silver and gridded, and set its entrance against the passing cab's illuminated roof and rotating wheels. A vermilion gateway, backlit lanterns and shop curtains break the climb into short blocks.
+
+Drive the umbrella height from the gait, wheel rotation from distance traveled, reflected light from the screen clock and the suspended lanterns from a small pendulum swing. Check moving, held and resumed poses through the normal ride probe along with preview framing and a cached finish.
+
 Bake window and shop lighting into shared facade atlases. Draw the near wet-asphalt reflection in the same colours as the screen above it. One pedestrian cycle holds the umbrella groups on both corners and starts the diagonal and straight crossings together. Keep the rider lane clear. The train follows the viaduct, and the taxi follows the road. Batch repeated street and window geometry by block and retain the distinctive silhouettes on Low. Dispose the scene and its materials on exit. Use the performance design and ADRs 0021, 0023, 0030, 0034 and 0035 for the submitted-frame checks.
 
 ## Silverstone Track Day (#2210)
 
-The existing silverstone world palette supplies soft cloud and damp pavement. The race catalogue loads a fixed native course through the course registry. Compress the circuit to two equal 5.544 km laps to retain the 11.0875 km class progression. Orient the projecting roof, garage apron and stands beside the racing surface, with painted kerbs following the actual apex and gravel outside each turn. The original photographs and game references are present with their credits in docs/worlds/silverstone on the default branch.
+Late afternoon sun warms the pit walls below a bank of soft cloud. A narrower grain on the damp asphalt keeps the grid marks legible at cycling speed. The race catalogue loads a fixed native course through the course registry. Compress the circuit to two equal 5.544 km laps to retain the 11.0875 km class progression. Orient the projecting roof, garage apron and stands beside the racing surface, with painted kerbs following the actual apex and gravel outside each turn. Check hedge placement against the entire circuit so the way back through the infield stays clear. The original photographs and game references are present with their credits in docs/worlds/silverstone on the default branch.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Hamilton Straight and the Wing, 0.10 km | Real 01–03 and 09. Games 02 and 04. | The silver folded roof kicks up over the pit exit. Level garage doors, the fenced pit wall and an empty grandstand frame the timing line. |
-| BRDC clubhouse, 1.42 km | Real 04, 06 and 07. Games 01 and 03. | White canopy peaks and a glass front stand beyond the catch fence. A pit crew member rolls a trolley along the service apron. |
-| Maggotts and Becketts, 3.18 km | Real 05, 07, 08 and 13. Games 03 and 05. | Red-and-white inner kerbs alternate through the esses. The racing line switches sides below the long empty roof of the Becketts stand. |
-| Hangar Straight, 4.15 km | Real 08, 11 and 13. Games 01 and 02. | The uninterrupted straight rises gently toward Stowe. Paired distance boards and a sparse line of hedges recede into a grey horizon. |
-| Stowe gravel trap, 4.85 km | Real 10–15. Games 03 and 05. | A track-day sports car steers around the right apex. The grey gravel fan, alternating tyre stacks and orange marshal post follow the outside of the bend. |
-| Club and the pit entrance, 5.48 km | Real 01, 04, 07 and 09. Games 02 and 04. | The white pit-entry divider leads back to the Wing. A marshal waves beside the orange shelter while the second lap begins beneath the start gantry. |
+| Hamilton Straight and the Wing, 0.10 km | Real 01–03 and 09. Games 02 and 04. | Three cyclists warm up on trainers beside the striped pit apron. Numbered bays and a chequered podium sit under the Wing’s folded roof. A glass walkway crosses the grid to the hotel. |
+| BRDC clubhouse, 1.42 km | Real 04, 06 and 07. Games 01 and 03. | A crew member pushes a trolley of slick tyres past two curved glass terraces. White sails stretch between the masts and a flag streams beside the terrace. |
+| Maggotts and Becketts, 3.18 km | Real 05, 07, 08 and 13. Games 03 and 05. | Staggered timber suites overlook the red and white kerbs. The rubbered line changes sides beneath a blue grandstand. Flags stream behind the fence. |
+| Hangar Straight, 4.15 km | Real 08, 11 and 13. Games 01 and 02. | The straight passes under a green bridge between mown banks. Coloured boards and a line of flags carry the eye toward Stowe. |
+| Stowe gravel trap, 4.85 km | Real 10–15. Games 03 and 05. | A winged coupé tracks the bend beside the bike. Its front wheels steer and its tail lamps brighten. Gravel, open bleachers and a line of bell tents lead toward Vale. |
+| Club and the pit entrance, 5.48 km | Real 01, 04, 07 and 09. Games 02 and 04. | A marshal in orange waves a chequered flag beside the pit wall. Grid boxes, the signal bridge and the Wing lead riders into the next lap. |
 
 The asphalt carries the worn rubber line and edge paint. Batch fence posts, seat rows and garage doors into local native sections. Draw the Wing’s folded roof and long grandstand silhouettes from further away than the gravel and wire mesh. Sample track-day car, trolley and marshal poses on ride time and release the geometry and materials on route exit. Verify Low/WebGL 2 from map selection, followed by separate 60-second performance samples through Hamilton Straight and the esses (ADRs 0021, 0023, 0030, 0034 and 0035).
+
+Use the course’s existing Blender rider kit and shared pedal batch for three stationary bikes on the service side of the straight. Pose each at its own cadence before batching. A fixed roller and axle supports hold each rear wheel. Keep the warm-up separate from the race standings and outside the eight-metre half width. Repeat the same installation on lap two and keep the camera and poses still relative to the road when reduced motion is on. The helmet and bike move together, following the baked turn from ADR 0036. Release each rider’s materials and skeleton on course exit.
+
+The flight of garage doors follows the grade into Club. Recess the podium into the silver roof, add a red lip to the upper gallery and carry a glass truss across the road to the hotel balconies. Use the timing line, staggered grid boxes and five banks of lights to frame Hamilton Straight. Shorten both buildings to fit the class and omit advertising.
+
+Build the BRDC clubhouse as a shallow curve. Use eight independent peaks in the canvas roof, two viewing galleries and a flag mast in front of the terraces. Centre the moving trolley on the paved service strip with clear space on either side. Turn the wheels through the distance rolled divided by the tyre radius. Offset the balconies of the timber suites along the approach to Becketts. On Hangar Straight distinguish the opaque green bridge and its wide banking from the glass truss on the pit straight. Group each line of flags into a single piece of cloth geometry, pinned along each mast. Let the free edges follow a travelling wave on ride time. Keep both stands and bridge legible on Low.
+
+Follow a winged coupé through the Stowe turn on both laps. Turn the front axle toward the next few metres of road and derive wheel rotation from the distance rolled. Keep the car to the left of the cyclist, below the open seating bank. Place a gravel trap and red and white kerbs at the road edge, brake boards before the turn and rows of canvas tents beyond the fence. The two Low previews show the Wing and Club approaches. Check the full-size High and Low views at matching ride times, with the bike’s contact point in frame.
 
 ## Isle of Skye Fog (#2211)
 
@@ -2389,14 +2816,14 @@ Retain the muted light and moist single-track road of the existing world palette
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Carbost crofts, 0.10 km | Real 02, 03 and 14. Games 01 and 02. | White harled houses, a chapel bellcote and dark slate roofs step down to Loch Harport. A white diamond marks a passing place on the narrow damp road. |
-| Loch Harport, 1.78 km | Real 03, 12 and 14. Games 01 and 05. | Grey water and a handful of moorings lie below the grassy bank. The road leaves the coastal strip for rough heather, with rounded red granite ahead. |
-| Red Cuillin shoulder, 3.98 km | Real 06, 11 and 15. Games 03 and 05. | The Red Cuillin rises in smooth russet screes. A horned Highland cow turns its head beside the passing bay while sheep crop the unfenced verge. |
-| Fairy Pools burn, 6.32 km | Real 04, 05 and 07. Games 03 and 04. | A short white cascade drops over a rocky bank into a blue-green pool. Face the cascade toward the road, bend the surface at the rock lip and spread the pool toward the verge. Check the projected triangle area when the rider draws level. The dark gabbro skyline rises behind the boulders. |
-| Black Cuillin mist, 8.84 km | Real 01, 05, 08, 09 and 13. Games 02 and 04. | A ragged gabbro ridge appears through moving low cloud. The white passing-place diamond and near sheep stay readable against the heather. |
-| Glen Brittle shore, 12.14 km | Real 01, 04, 10 and 11. Games 01 and 05. | The glen opens onto grey sea water below the crofts. A shaft of light touches the last grassy shoulder; the dark ridge stays fixed on the horizon. |
+| Carbost crofts, 0.10 km | Real 02, 03 and 14. Games 01 and 02. | The shore road squeezes between a white distillery warehouse and the rail. Ahead, the inn, coffee cabin and slate roofs give way to a white church with paired round windows. |
+| Loch Harport, 1.78 km | Real 03, 12 and 14. Games 01 and 05. | A timber pier reaches into the loch. A saltire moves over a two-masted sailing ship. Yachts line up at yellow moorings below a continuous, inhabited hillside. |
+| Red Cuillin shoulder, 3.98 km | Real 06, 11 and 15. Games 03 and 05. | A Highland cow grazes near a white diamond and a field gate. Rough wire fences rise and dip over the heather below the rounded russet summits. |
+| Fairy Pools burn, 6.32 km | Real 04, 05 and 07. Games 03 and 04. | The trail marker stands beside a sinuous gravel path. White cascades plunge between dark ledges into a green pool on the right. A sharp cleft splits the mountain above them. |
+| Black Cuillin mist, 8.84 km | Real 01, 05, 08, 09 and 13. Games 02 and 04. | Pale threads of cloud cut across the dark peaks above a belt of conifers. A small flock grazes near the passing place in front of the ridge. |
+| Glen Brittle shore, 12.14 km | Real 01, 04, 10 and 11. Games 01 and 05. | Beyond the burn and hostel, the road skirts black sand and turns past the green campsite café with a red telephone kiosk. Pale breakers pick out the edge of the bay. |
 
-The ridge is fixed beyond the travelling bike. Place low moving fog in the glen between rider and peaks, keeping nearby signs and the HUD clear. A separate water surface carries the falls over the lip of the rock cut. Keep the two lochs in their own valleys. Batch bracken, stones and roadside clumps, use one reusable rig for grazing cattle, and release the glen materials and moving groups on exit. Use the budgets and backends in ADRs 0021, 0023, 0030, 0034 and 0035.
+Follow the [photo study](../../../worlds/skye/README.md#following-the-glen-brittle-road). Join both lochs to sloping banks. Fold the corries into the hillside and vary cloud opacity with altitude. Drive the ship flag with the ride clock and freeze it on pause. The ridge is fixed beyond the travelling bike. Place low moving fog in the glen between rider and peaks, keeping nearby signs and the HUD clear. A separate water surface carries the falls over the lip of the rock cut. Keep the two lochs in their own valleys. Batch bracken, stones and roadside clumps, use one reusable rig for grazing cattle, and release the glen materials and moving groups on exit. Use the budgets and backends in ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Songkran, Bangkok (#2212)
 
@@ -2404,16 +2831,22 @@ The four-lap race uses one original 2.9375 km district loop to cover the full 11
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Khao San shopfronts, 0.10 km | Real 05, 07, 08 and 10. Games 01 and 05. | Hostel balconies, projecting guesthouse signs and awnings squeeze the view down the wet street. The rider has a clear lane between the two lines of revellers. |
-| Songkran water fight, 0.48 km | Real 01–04, 06, 11 and 13. Games 01 and 04. | Festivalgoers in floral shirts lean from the kerbs. A bucket tips, a hose arcs and bright water toys send streams into the wet street. Chalk paste is visible on cheeks. |
-| Pad thai and fruit carts, 0.96 km | Real 07–10 and 14. Games 02 and 03. | Stainless carts with woks, fruit trays, umbrella shades and warm bulbs stand against the shopfronts. Puddle reflections break around tyre marks. |
-| Tuk-tuk rank, 1.42 km | Real 02, 08, 10 and 14. Games 03 and 05. | A three-wheel taxi with a curved blue canopy and chrome passenger rails noses forward from the kerb. Parked tuk-tuks and overhead shop signs mark the rank. |
-| Wat Chana Songkhram approach, 2.34 km | Real 07–10 and 15. Games 02 and 04. | Layered red temple roofs with golden chofa finials rise past a pale gate at the end of the street. The surrounding shophouses stay below the roofline. |
-| Evening on Khao San, 9.31 km | Real 05, 06, 09, 11–13. Games 01 and 05. | On the final lap, neon Thai signs and warm stall lamps reflect on the tarmac. Overhead bulbs trace the narrow street above the water fight. |
+| Khao San shopfronts, 0.10 km | Real 05, 07, 08 and 10. Games 01 and 05. | The blue Thanon Khao San plate and a white distance marker flank a festival truss. Above the soaked granite, banners sway over a clear riding lane between hostel signs and awnings. |
+| Songkran water fight, 0.48 km | Real 01–04, 06, 11 and 13. Games 01 and 04. | Bright drops break away from a water arc between blue refill drums and the lane. A bucket tips beside festivalgoers in floral shirts with white chalk paste on their cheeks. |
+| Pad thai and fruit carts, 0.96 km | Real 07–10 and 14. Games 02 and 03. | Steam rises from a dark wok. Shaded pushcarts carry stacks of mangoes and bottles behind small menu boards. Light catches the metal rails and spoked wheels. |
+| Tuk-tuk rank, 1.42 km | Real 02, 08, 10 and 14. Games 03 and 05. | A three-wheel taxi rolls past the rank. Other tuk-tuks face the rider with three round lamps, colored seats, arched canopies and polished passenger rails. |
+| Wat Chana Songkhram approach, 2.34 km | Real 07–10 and 15. Games 02 and 04. | The maroon and gold nameplate marks Wat Chana Songkhram. White chedis and a bell tower rise beside the red tiled gables above a walled courtyard. |
+| Evening on Khao San, 9.31 km | Real 05, 06, 09, 11–13. Games 01 and 05. | On the last lap, colored lamps chase across the truss. Thai signs and warm bulbs shine above the spray and cast broken bands of color onto wet granite. |
 
-Use original daylit shophouse fronts and transparent festival portraits alongside fixed roof and cart geometry. Keep riders clear of the kerb activities. One clock drives the falling water and tuk-tuk. The evening transition uses course progression to strengthen emissive signs and reflections. Batch repeating facades and people by street block. Dispose the course materials, vehicles and water meshes on exit, following ADRs 0021, 0023, 0030, 0034 and 0035.
+Read the [Bangkok photo notes](../../../worlds/songkran/SOURCES.md#khao-san-street-study) alongside the original references. Match the handedness of each shophouse to the side of the road. Repeat signs and stalls in small clusters with open sight lines between them. Keep the brightest reflected strips near the gutters to preserve contrast behind the rider. Batch the static art and street fronts by block. The ride clock drives banners, water, taxi wheels, steam and festival lamps. Reduced motion holds them still while distance sets the transition to evening. Loading remains local to this course. Dispose of course textures, merged vehicle geometry and water meshes on exit (ADRs 0021, 0023, 0030, 0034 and 0035).
 
 ## South Beach Sunrise (#2213)
+
+[Views and photographic references](../../../worlds/southbeach/scenery/README.md) follow the six mock distances. This is a compressed ride through South Beach. The GCN grade, street order and closing vista are specific to the game.
+
+**Street and shoreline.** Keep the rider on the same two-way asphalt, with a rose park path on the east and a yellow café curb on the west. Cut window bays from the local hotel sheet for the side and background buildings. Reserve each named elevation for its own block, with a projecting double-faced sign at the Colony and Breakwater and three rounded fluted piers at the Carlyle. Use round whitewall wheels, chrome bumpers, canvas shades, planters and separate chair seats. Vary the skyline with recessed alleys, projecting brows and a stepped, finned tower between contrasting balcony wings at the line. Place a run of exhibition panels on the grass and build the actual huts on skids with cross braces, rails and stairs facing the ocean. Leave space in the palms and dune planting for the sunlit horizon. Sample the local Atlantic image across the open sky without changing the course profile.
+
+**Two motion checks.** First follow the sign and pier lights from the street, then the pennant at the beach. Expose the live light opacity and cloth deflection to the ride probe. Keep the glow local to the signs, and hold the attachment edge of the cloth to the pole. In the second pass keep the people over paving. Ground the cleaner’s broom at the terrace. Give the skater a supporting leg and a free skate that comes back under the hip, with elbow swing for balance. Connect the hand and dog collar with a dipped lead. Alternate the dog’s diagonal pairs as the walker steps. Sample the ankle, wrist and paw positions on ride time, freeze them on pause and bound all movement to these short sections. Use the same Low and High course geometry for the named views, with individual gallery and street props baked into the scenery. Release all per-ride resources on exit.
 
 The current Race selector maps South Beach to the Vice City GLB because Vice City shares its World Ride palette. Distinguish the requested catalogue world when selecting a native asset, keeping Vice City’s independent race and class preparation intact. South Beach loads its own 7.025 km Ocean Drive. Keep the pastel hotels, Caribbean colours, open Atlantic, painted road writing and closing deco tower praised in rider feedback #898 and documented in the earlier bend captures. The course derives the grade of each stage from its resistance.
 
@@ -2434,14 +2867,20 @@ Keep the thirteen-stage GCN class and use its resistance changes for the grade. 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Downtown parade, 0.12 km | Real 01–05 and 15. Games 01 and 03. | The red observation deck of Calgary Tower rises above sandstone façades and a kerb packed with white cowboy hats. Brass players march past bunting and a mounted parade rider. |
-| Western parade float, 2.23 km | Real 01–05 and 10. Games 01 and 02. | A decorated flatbed rolls past the crowd. Straw bales and split rails separate the riders from plaid shirts, boots and Smithbilt hats. |
-| Chuckwagon track, 4.54 km | Real 06, 07 and 13. Games 02 and 05. | Four horses in two pairs pull a canvas-topped wagon around a packed ochre oval. A low timber rail keeps the team outside the race lane. |
-| Grandstand and chutes, 6.91 km | Real 08, 09, 13 and 14. Games 01 and 04. | The long canopy shades two tiers of spectators; white numbered bucking chutes face the dusty infield. The tower and pale Rockies remain on the horizon. |
-| Elbow River Camp, 9.12 km | Real 02, 04 and 12. Games 03 and 05. | Tipis stand in a grassy clearing by the river. Participants and visitors gather along the footpath; the downtown towers remain visible beyond the trees. |
-| Stampede Park midway, 12.65 km | Real 10–13 and 15. Games 01 and 04. | A Ferris wheel turns over striped food booths and flags. The high prairie sun casts short shadows across the closing straight. |
+| Downtown parade, 0.12 km | Real 01–05 and 15. Games 01 and 03. | A line of white-hatted musicians in red plays under the Calgary Tower. A mallet strikes a bass drum beside the brass section. Sandstone arches, red flags and a glazed Plus 15 walkway frame the avenue. |
+| Parade float, 2.23 km | Real 01–05 and 10. Games 01 and 02. | A white cowboy hat with an upturned brim and red band tips to the spectators from a moving, gold-trimmed wagon. Rails and bleachers separate the float from the crowd. |
+| Chuckwagon track, 4.54 km | Real 06, 07 and 13. Games 02 and 05. | Two pairs of horses in bright blue harness pull the driver and a blue and cream covered wagon along the dirt track. A white rail separates the angled turn from the rider. |
+| Grandstand and chutes, 6.91 km | Real 08, 09, 13 and 14. Games 01 and 04. | Mounted flag bearers in red pass white numbered chutes below a scalloped roof. A glass clubhouse separates the shadowed upper seats from the sunlit crowd. |
+| Elbow River Camp, 9.12 km | See the park and bridge references in the course notes. Games 03 and 05. | Ripples pass beneath the dark steel arch of Weadick Crossing. A grassy circle of 26 plain canvas tipis stands across the water, with a paved path, trees and skyline beyond. |
+| Stampede Park midway, 12.65 km | Real 10–13 and 15. Games 01 and 04. | Turquoise two-seat chairs pass above the food stalls as the wheel turns with twenty upright gondolas. The curved Saddledome roof rises behind the midway. |
 
 Batch distant hats, railings and canopy supports; keep the four articulated horses and their wagon near the rider. Advance their legs, the float axle and the wheel on ride time. Bake dirt ruts, storefront wear and recessed shadows into the low-tier surfaces. Release section buffers, atlas textures and moving assemblies on exit. Compare six matching rider captures and measure one minute at each tablet station. See ADRs 0021, 0023, 0030, 0034 and 0035.
+
+Build the sandstone hotel frontage, steel and glass walkways, tower and stepped viewing areas in Blender. Reserve western shopfronts for the approach to the park. In the race, batch each instrument row separately from its moving mallets. Turn the hat on its own pivot over a rolling flatbed, leaving the cycle lane open. Follow the local grade through both views.
+
+Give the horses a four-beat stride with separate foreleg and hock motion. Put the two wheel horses behind the leaders. Keep the wagon beside the rider during the camera turn. Face the stands across a separate patch of dirt, leaving sightlines to the glass clubhouse and a moving row of mounted flags. Keep repeated details in batches.
+
+Place the camp across the Elbow River. Use the bridge survey proportions for its through arch. Keep the view on the public path, with canvas and lodge poles in a circle around the common lawn. Leave family paintings out. At the midway, keep the twenty gondolas upright as the rim turns. Move turquoise chairs in opposite directions on paired cables above head height. The two catalogue views use the opening band and the midway with an orange jersey.
 
 ## Stanley Park Seawall (#2215)
 
@@ -2462,18 +2901,18 @@ Give the suspension deck depth, carry its cable down to the anchored ends and br
 
 ## Great St Bernard Pass (#2216)
 
-Keep the grade tied to the GCN climbing efforts. Above the gallery the route turns back across the valley and then enters the rocky saddle around the lake. Place the hospice, customs and statue on the same summit approach so they grow in the view as the rider climbs. Real 10 documents the scale and setting of a different memorial; use it for the knoll and bronze silhouette.
+Keep the grade tied to the GCN climbing efforts. Above the gallery the route turns back across the valley and then enters the rocky saddle around the lake. Place the hospice, customs and statue on the same summit approach so they grow in the view as the rider climbs. Use the [additional photographs](../../../worlds/stbernard/README.md#riding-up-from-valais) for the road furniture, shore and buildings. Preserve the order of the workout scenes and keep the ice below the road edge.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Avalanche gallery, 0.12 km | Real 01, 04 and 06. Games 01 and 03. | Heavy concrete piers and a thick roof shelter the road. Spaced openings reveal a rising granite wall, roadside snow poles and the cold light at the gallery mouth. |
-| Granite switchbacks, 4.12 km | Real 01, 03–06, 13 and 15. Games 02 and 05. | The narrow road doubles back across scree and rough tundra. Hairpins remain visible on the opposing slope; roadside posts and granite blocks mark the outside of the bend. |
-| Snow cutting, 8.24 km | Real 02, 04 and 14. Games 01–04. | A tall cut bank stands just outside the tarmac. Dirty melt layers, wind scallops and shallow runoff interrupt the pale face; high cloud moves past jagged peaks. |
-| Summit lake, 12.75 km | Real 08, 09, 12 and 14. Games 01 and 05. | The cold lake fills its rocky basin beside the road. Wind shifts patches of exposed water between irregular sheets of shore ice. The roof of the hospice rises at the far end. |
-| Hospice and kennels, 15.51 km | Real 07, 09 and 11. Games 01 and 03. | The steep grey roofs, many rows of small windows and contrasting granite wings form the hospice court. A heavy-coated Saint Bernard turns its head by the kennel rail. |
-| Swiss–Italian border, 17.09 km | Real 07, 10 and 11. Games 02 and 04. | Customs huts and flags mark the road across the col. A bronze figure stands on a rocky knoll beyond the border signs while the flags move in the wind. |
+| Avalanche gallery, 0.12 km | Real 01, 04 and 06. Games 01 and 03. | Spaced ribs cast bands of shade over the road. Behind the columns, a broken rock face catches the light on the left and the blue solar pontoons of Lac des Toules appear through double rails on the right. |
+| Granite switchbacks, 4.12 km | Real 01, 03–06, 13 and 15. Games 02 and 05. | The road wraps around a dry stone wall under fractured crags. Black bands pick out the white posts along the outer rail and the next traverse cuts across green alpine pasture. |
+| Snow cutting, 8.24 km | Real 02, 04 and 14. Games 01–04. | A narrow blue line of meltwater follows the toe of the snow cutting. A stepped bank on one side and a lower broken shelf on the other reveal the skyline between them. |
+| Summit lake, 12.75 km | Real 08, 09, 12 and 14. Games 01 and 05. | Dark water ripples around the cross on its small island. Thick sheets of ice catch the light in front of the hotel and the gabled market stalls on the far shore. |
+| Hospice and kennels, 15.51 km | Real 07, 09 and 11. Games 01 and 03. | The hospice and inn meet above the road in a covered footbridge. A Swiss flag moves beside the court and a Saint Bernard turns its head at the entrance to three copper-coloured kennel bays. |
+| Swiss–Italian border, 17.09 km | Real 07, 10 and 11. Games 02 and 04. | A blue pass sign, an engraved boundary stone and a grey customs house flank the road into Italy. Wind catches the two flags below a bronze figure pointing back towards the hospice. |
 
-Model the snow gallery roof and piers, the hospice wings and their slate roof planes. Use original granite, compacted snow and pale stone surface textures. Batch scree and snow poles by section; use a fixed far ridge. The lake ripples through gaps in the ice, a dog turns in the kennel and border flags move with ride time. Release the scene resources on exit. Compare six matched rider captures and measure actual submissions through the gallery and hospice. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Build the gallery beams along the grade and project bands of light across the lane. Keep the skyline fixed in world space and vary the folds of rock in front of it. Cap the gables under ribbed copper roofs. Given a rider beside the kennel, when they pause, the head and the courtyard flag both hold their poses. On resume the head turns and the flag waves again. Drive these, the water and the border flags from the same ride clock. Release the scene resources on exit. Compare six matched rider captures and measure actual submissions through the gallery and hospice. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Stelvio Pass (#2217)
 
@@ -2481,12 +2920,14 @@ The original scene paints the wall of hairpins and fixes its horizon as the ride
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Trafoi larches, 0.10 km | Real 01, 02 and 15. Games 04 and 05. | Tall larch and pine frame the lower road, a rider climbs ahead and the first tornante plaque counts down from 48. The inner rock cut and outside posts follow the grade. |
-| Stone retaining wall, 1.57 km | Real 01–03, 06 and 12. Games 02 and 05. | The next traverse sits on a battered dry-stone wall. A motorbike leans through the bend between white edge markings and scuffed stone parapets. |
-| Trafoi wall of hairpins, 3.83 km | Real 04, 05, 07–09, 12 and 13. Games 02–04. | A view across the slope shows real traverses stacked above and below. The stone walls keep their positions as the rider turns through the numbered bend. |
-| Painted climbers’ bend, 5.21 km | Real 01, 05 and 14. Games 03 and 05. | Original rider names and encouragement follow the worn tarmac uphill. A slow camper takes the outside of the next bend while other cyclists climb on the right. |
-| Ortler snowfield, 6.73 km | Real 02, 06–08 and 14. Games 01–04. | The larches give way to fractured grey scree and lingering banks. Pale glacier tongues cut the dark Ortler massif while cloud moves below the peaks. |
-| Passo dello Stelvio summit, 8.05 km | Real 10, 11 and 14. Games 01 and 05. | The last numbered tornante opens below the pale yellow summit hotel, sausage stand and souvenir shops. The 2,757 m sign and snowfields remain visible past the finish. |
+| Trafoi larches, 0.10 km | Real 01, 02 and 15. Games 04 and 05. | The dark spire and clock at Trafoi rise over the red shutters and moving flag of the Bella Vista. A rider pedals between flowering shrubs, pines and the first white numbered sign. |
+| Stone retaining wall, 1.57 km | Real 01–03, 06 and 12. Games 02 and 05. | A motorbike leans past a tall stone cut and a low downhill parapet. Bright stone caps, white edges and sunlit larches separate the traverses. |
+| Trafoi wall of hairpins, 3.83 km | Real 04, 05, 07–09, 12 and 13. Games 02–04. | The rider rounds a numbered bend above Franzenshöhe. Open meadow reveals the ascending ribbons of asphalt and their stone supports. |
+| Painted climbers’ bend, 5.21 km | Real 01, 05 and 14. Games 03 and 05. | Broad uphill lettering and tricolour stripes point past a cream camper with a rear carrier. Supporters line the outside of the hairpin. |
+| Ortler snowfield, 6.73 km | Real 02, 06–08 and 14. Games 01–04. | Giro fans wave a tricolour beside a rough snowbank. The Ortler glacier rises beyond a slope of broken scree and narrow ledges. |
+| Passo dello Stelvio summit, 8.05 km | Real 10, 11 and 14. Games 01 and 05. | At turn one the Trincerone cable car crosses behind the summit hotel, souvenir shop and orange grill. A bilingual sign marks the 2,757 m pass. |
+
+Given a rider on the lower approach, the high snow traverse or the finish, when the ride clock advances, the hotel flag, a supporter’s tricolour and the Trincerone cabin move in their respective scenes. Pause freezes each pose and resume continues from there. Keep the poles and paired ropes fixed in course space. See [field references](../../../worlds/stelvio/SOURCES.md).
 
 Set the station and number of each physical turn from the same course geometry used by its sign. Fit the ground between adjacent traverses. Keep the Ortler massif fixed and use distance-limited sections for wall stones, larches, lettering and stalls. Animate the fellow rider, motorbike and camper on ride time. Dispose their meshes and shared material maps on exit. Retain the historical captures alongside six matched rider views, with one-minute measurements in the forest and at the upper wall. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2496,14 +2937,16 @@ Use the original eighteen class stages to place the rises and hollows of the gra
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Branching double-track, 0.12 km | Real 01–04. Games 01 and 03. | Twin strips of pale gravel cut across the grass. An older pair branches off and rejoins over the rise. The broad horizon stays open between the rider and the blue hills. |
-| Ger camp, 3.16 km | Real 05, 06 and 14. Games 02 and 05. | A cluster of round white felt gers sits below a ridge. Roof poles, low chimneys, dark binding ropes and orange timber doors read against the grass. |
-| Running horses, 6.55 km | Real 09, 10 and 15. Games 01 and 03. | Stocky dun and brown horses with short upright manes run beside the rider. Their legs lift in staggered groups, then the herd crosses the far track. |
-| Ovoo cairn, 9.74 km | Real 07, 08 and 13. Games 01 and 04. | Irregular stone piles rise beside the crest. Blue khadag scarves flutter on the poles; far below, tracks diverge across a treeless river valley. |
-| Herders and livestock, 13.42 km | Real 09–13. Games 02 and 05. | A mounted herder in a deel collects sheep, goats and shaggy yaks off the track. Small wildflowers and gravel pick out the near verge. |
-| Evening grassland, 18.74 km | Real 03, 05, 13–15. Games 01 and 05. | Low warm light stretches the horse and ger shadows across the grass. The silhouettes of the hills remain fixed below the clouds. |
+| Branching double-track, 0.12 km | Real 01–04. Games 01 and 03. | Two sunken wheel marks curve through short grass and an older pair peels away across the plain. Cloud shadows stretch over the rolling hills beyond the split. |
+| Ger camp, 3.16 km | Real 05, 06 and 14. Games 02 and 05. | White felt gers have painted orange doors, blue trim and dark ropes. Smoke curls downwind from the nearest stovepipe above the camp. |
+| Running horses, 6.55 km | Real 09, 10 and 15. Games 01 and 03. | Dun and chestnut horses lift their hooves in a staggered gallop. Dark manes and tails stand out above puffs of dust beside the track. |
+| Ovoo cairn, 9.74 km | Real 07, 08 and 13. Games 01 and 04. | Blue khadag scarves stream from the narrow crown of poles above a mound of broken stone. Tied fabric hangs in folds below the moving tips. |
+| Herders and livestock, 13.42 km | Real 09–13. Games 02 and 05. | A mounted herder wears a blue deel and a warm sash. Horned goats and shaggy yaks graze among pale sheep at the flowered verge. |
+| Evening grassland, 18.74 km | Real 03, 05, 13–15. Games 01 and 05. | A low sun catches the warm grass beyond grazing horses and a pair of gers. Long shadows stretch towards the rider under the cool upper sky. |
 
-Use the same grade for the track, ger platforms and mounted actors. Keep felt roofs, rope bands and the stone cairn in distance-limited geometry. Bound the galloping herd, grazing flock and moving scarves; tie movement and cloud shadow to ride time. Release their buffers, geometry and textures on exit. Compare six matched captures and measure submitted frames in the opening and beside the moving horses. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Map the cloud panorama around the viewer with an unbroken horizon and enough vertical coverage for the whole chase view. Ease each turn back towards the road as its target comes alongside. Keep the foreground grass short, let older ruts narrow as they meet and hold the distant ridges fixed in world space.
+
+Use the track grade for the ger platforms and livestock. Render nearby animals as a bounded batch. Tie smoke, gait, grazing heads, scarf folds and cloud shadows to ride time. Release buffers, geometry and textures on exit. Compare the six [rider views and field references](../../../worlds/steppe/scenery/README.md) and measure submitted frames at the opening and beside the moving horses. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## St. Patrick’s Day, Dublin (#2219)
 
@@ -2511,12 +2954,12 @@ Stretch the parade itinerary to the original class distance. Keep the Spire in w
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Luas median, 0.12 km | Real 06, 07 and 09. Games 01 and 04. | Steel Luas rails run beside the planted median. Pale March light picks out wet wheel tracks, overhead wires, plane trees and tricolour bunting. |
-| The Spire, 2.18 km | Real 07, 09 and 15. Games 02 and 05. | The Spire rises from its broad brushed-steel base to a needle point 120 metres above the stone island. The street turns just enough to separate its silhouette from the flags. |
-| General Post Office, 4.29 km | Real 06, 08 and 10. Games 03 and 05. | Six Ionic columns cast shadows beneath the GPO pediment. Across the street, a projecting clock and recessed shop windows mark Clerys. |
-| Pipe band, 6.58 km | Real 01, 02, 04 and 05. Games 01 and 03. | Pipers in dark tunics, patterned kilts and tall caps march in ranks. Drones, upright bass drums and moving drumsticks stand above rows of spectators in green behind steel barriers. |
-| Parade puppet, 8.71 km | Real 03, 11, 12 and 14. Games 01 and 04. | An oversized puppet nods above a rolling float. Spectators wave Irish flags beside a camera platform and a temporary grandstand. |
-| O’Connell Bridge, 11.79 km | Real 09, 10, 13 and 15. Games 02 and 05. | The bronze O’Connell Monument marks the bridge approach. Stone balusters and lanterns open onto the Liffey; the shopfronts drop away until the opposite quay. |
+| Luas median, 0.12 km | Real 06, 07 and 09. Games 01 and 04. | Large green shamrock flags and tricolours rise above packed barriers beside the Luas tracks. A granite island, open-branched trees and saucer lamps break up the wet boulevard. |
+| The Spire, 2.18 km | Real 07, 09 and 15. Games 02 and 05. | The lower ten metres of the Spire pick up fragments of street colour above a bronze spiral. Pale steel tapers out of the frame between the avenue’s lamps. |
+| General Post Office, 4.29 km | Real 06, 08 and 10. Games 03 and 05. | The camera turns towards the six pale Ionic columns, their decorated frieze, gable and roof figures. Across the tracks a gold clock projects from Clerys’ iron windows. |
+| Pipe band, 6.58 km | Real 01, 02, 04 and 05. Games 01 and 03. | A scarlet sash, red drums and blue tartan pick out a moving line of pipers and drummers. Black drones with pale mounts rise above the shoulders beside a packed grandstand. |
+| Parade puppet, 8.71 km | Real 03, 11, 12 and 14. Games 01 and 04. | A large river salmon nods above a wheeled parade cart. Scaled green flanks, orange fins, gold trim and bright parasols lift the pageant above the railings. |
+| O’Connell Bridge, 11.79 km | Real 09, 10, 13 and 15. Games 02 and 05. | Beyond the O’Connell Monument, three-light standards flank the stone balustrade. A red launch sits on the Liffey below the pale arch of the Ha’penny Bridge. |
 
 Model six Ionic columns, a tapered steel Spire, bridge piers and the bronze monument. Batch the static crowd and animate bounded near figures on the ride clock. Wet stone uses baked highlights and dark recesses. Scale curb and track height to the class grade. Capture the six rider views and measure the opening and pipe band on the simulated tablet. Dispose of route textures, figures and instance buffers on exit. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2526,12 +2969,14 @@ The class fixes the grade and the 8.25 km length. The course compresses the grav
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| White gravel sector, 0.12 km | Real 01, 02 and 05. Games 01 and 02. | Pale crushed limestone follows the contour of a bare ridge. The worn wheel lines and loose darker stones read separately at riding speed. A race sector board stands at the verge. |
-| Cypress avenue, 1.54 km | Real 02, 04, 05 and 09. Games 03 and 04. | Tall pencil cypresses frame the crest. A narrow drive rises to a stone farmhouse with a terracotta roof and an olive grove. |
-| Crete Senesi, 3.10 km | Real 03, 07, 10 and 11. Games 03 and 04. | Spring green and harvested ochre fields sweep over the clay hills. Chalk cuts form pale ribs in the calanchi beyond the turn. |
-| Dust behind the bunch, 4.59 km | Real 01, 05 and 06. Games 01 and 02. | A small racing group attacks the white rise. Dust trails from the rear tyres and drifts over the verge below the cypresses. |
-| Tifosi on the gravel bank, 6.37 km | Real 01, 08 and 15. Games 01 and 05. | Fans lean over barriers and wave flags on the last gravel bank. A numbered sector arch spans the road. The brick Mangia tower stands in the distance. |
-| Piazza del Campo, 8.05 km | Real 12–15. Games 03 and 05. | The brick pavement opens into the Campo beneath the narrow Torre del Mangia. The striped Duomo bell tower and pale dome rise on their own ridge. Finish barriers guide the rider into the square. |
+| White gravel sector, 0.12 km | Real 01, 02 and 05. Games 01 and 02. | A peaked stone and claret sector markers flank pale wheel lines. Loose dark gravel breaks into tufts of grass at the shoulders. |
+| Cypress avenue, 1.54 km | Real 02, 04, 05 and 09. Games 03 and 04. | Pencil cypresses cast long shadows over a curving farm drive. Stone gateposts, stepped terracotta roofs and an olive grove sit above the road. |
+| Crete Senesi, 3.10 km | Real 03, 07, 10 and 11. Games 03 and 04. | Ribbed cuts of pale clay emerge from spring crops. The field boundaries bend with the slope and bushes cluster along the gullies. |
+| Dust behind the bunch, 4.59 km | Real 01, 05 and 06. Games 01 and 02. | Riders turn their cranks under a line of utility poles. White dust lifts off their tyres, drifts to the verge and thins out. |
+| Tifosi on the gravel bank, 6.37 km | Real 01, 08 and 15. Games 01 and 05. | Spectators stand on the stone bank at Le Tolfe. A tricolour waves above the claret barriers near the numbered arch and a raised viewing terrace. |
+| Piazza del Campo, 8.05 km | Real 12–15. Games 03 and 05. | A grey stone course leads into the nine wedges of the Campo. The clock tower and open chapel stand to the left of the finish, with the striped bell tower and dome across the square. |
+
+Follow the [rider photo guide](../../../worlds/strade/README.md#checking-the-ride-against-photographs). Carry the stone road under the two arches of the Fontebranda gate. Let shutters and lanterns frame the descent before the piazza opens up. Place the timing line on the grey outer paving, with the brick fan to its right. Stop the rural planting before the first city wall.
 
 Build the Torre del Mangia with its brick shaft, projecting pale crown and bell opening. Give the Duomo its striped campanile and separate dome. Merge repeated cypresses, roof geometry and sector signs. Animate a bounded number of riders, fans and translucent dust patches on ride time. Release shared textures, geometry and instance buffers on exit. Capture the six rider views and measure the opening and dust sections on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2541,14 +2986,14 @@ Extend the market itinerary to the original 10.15 km class distance. Keep the ca
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Garland lane, 0.12 km | Real 01, 02, 07 and 09. Games 01, 03 and 04. | Golden star garlands cross a narrow sandstone lane. The damp cobbles carry short broken highlights between the coloured timber frames. |
-| Cathedral square, 1.83 km | Real 03, 06, 08 and 12. Games 01 and 03. | The asymmetrical pink sandstone west front rises above the market roofs. One tall openwork spire, its rose window and recessed portals stand in warm floodlight against the deep blue sky. |
-| Market chalets, 3.57 km | Real 03, 04, 07, 10 and 11. Games 02 and 05. | Low wooden chalets display gingerbread hearts, bredele and painted ornaments beneath pine garlands. Steam lifts from a hot-drink stall beside winter shoppers. |
-| Rue Mercière, 5.32 km | Real 01, 08, 09 and 15. Games 01 and 02. | Large teddy bears and wrapped gifts cling to projecting half-timbered upper floors. Illuminated blue-and-gold angel motifs cross above the cyclists. |
-| Place Kléber, 7.21 km | Real 05, 10 and 13. Games 03 and 05. | The square opens to the enormous fir. Warm bulbs, baubles and the star brighten the branches; shoppers in hats and scarves gather at its foot. |
-| Ponts Couverts, 9.87 km | Real 09 and 14. Games 04 and 05. | The route follows the Ill to the stone bridge. The defensive towers break the low skyline, and reflections of the towers and amber lamps ripple in the dark water. |
+| Garland lane, 0.12 km | Real 01, 02, 07 and 09. Games 01, 03 and 04. | The Porte des Lumières spans the damp cobbles. Golden stars, two bright bears and a fan of white rays frame the red light curtains beyond. |
+| Cathedral square, 1.83 km | Real 03, 06, 08 and 12. Games 01 and 03. | A single sandstone spire rises above the amber rose window. A two-tier carousel with pale horses and a scalloped crown lights the opposite side of the square. |
+| Market chalets, 3.57 km | Real 03, 04, 07, 10 and 11. Games 02 and 05. | Steam rises from copper pots on the left. Striped light canes and hanging baubles mark the entrance to the Christkindelsmärik. |
+| Rue Mercière, 5.32 km | Real 01, 08, 09 and 15. Games 01 and 02. | Five blue and gold trumpet angels alternate over the lane. Bears and wrapped gifts perch on projecting timber bays. |
+| Place Kléber, 7.21 km | Real 05, 10 and 13. Games 03 and 05. | A star crowns the Grand Sapin above red ornaments and a village of lantern houses. A sandstone arcade frames the square. |
+| Ponts Couverts, 9.87 km | Real 09 and 14. Games 04 and 05. | Violet arches span the Ill between brick towers. The quay lanterns and golden embankments cast broken reflections over the dark water. |
 
-Use baked highlights on wet cobbles and lit facade recesses. Share materials across repeated roof timbers, market roofs and overhead lights. Tie cup steam, tree bulbs and rippling canal highlights to the ride clock. Bound translucent layers and release their textures and geometry on exit. Capture six rider views and measure the opening and Place Kléber on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Break warm highlights over individual paving stones. Compress the market into a single lane, drawing on decorations from several winters. See the [photographic references](../../../worlds/strasbourg/SOURCES.md). Share materials across repeated roof timbers, market roofs and overhead lights. Vary the lanes between landmarks with ice-blue stars and three-tier chandeliers. Tie the steam from the copper pots, tree bulbs and rippling canal highlights to the ride clock. Bound translucent layers and release their textures and geometry on exit. Capture six rider views and measure the opening and Place Kléber on the simulated tablet. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Suburban Sunrise (#2222)
 
@@ -2556,14 +3001,19 @@ The register of the street changes from a straight tree tunnel to gently curved 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Maple canopy, 0.12 km | Real 01–04 and 10. Games 01 and 04. | Warm dawn light catches mature maple leaves above the narrow lane. Parked family cars, long tree shadows and overhead wires frame the rider. |
-| Porch row, 1.19 km | Real 05–08 and 12. Games 02 and 03. | Two-storey clapboard houses sit back from the curb behind mown lawns. Three wooden steps lead to each columned porch; a mailbox stands at a driveway. |
-| Lawn sprinklers, 2.46 km | Real 04, 07, 13 and 14. Games 01 and 03. | Small sprinklers sweep glittering arcs of droplets across a dewy lawn and adjoining concrete sidewalk. The grass strip breaks at a driveway. |
-| Newspaper delivery, 3.73 km | Real 01, 03, 06 and 12. Games 02 and 04. | A delivery cyclist follows the curb with a stack of folded papers. One rolled paper arcs from the moving rider toward a porch lawn. |
-| The waking block, 4.91 km | Real 05, 08, 11 and 12. Games 03 and 05. | A neighbour raises a coffee cup and waves from a porch. A jogger and dog walker pass a fire hydrant and a basketball hoop farther along the sidewalk. |
-| Cul-de-sac loop, 6.35 km | Real 08–10, 14 and 15. Games 01 and 05. | The pavement widens and the course bends around the end of the cul-de-sac. Cars, stop signs and wooden poles outline the return under a pink-orange sky. |
+| Maple canopy, 0.12 km | Real 01–04 and 10. Games 01 and 04. | At dawn, gold maple branches arch over the rider and cast long broken shadows. Paired globe lamps and parked family cars frame the street. |
+| Porch row, 1.19 km | Real 05–08 and 12. Games 02 and 03. | A dormer crowns a two-storey home. Warm windowpanes, porch rails, painted columns and flowerpots face the sidewalk. |
+| Lawn sprinklers, 2.46 km | Real 04, 07, 13 and 14. Games 01 and 03. | Bright jets fan out from a hose-fed sprinkler and break into drops over the lawn beside the sidewalk. |
+| Newspaper delivery, 3.73 km | Real 01, 03, 06 and 12. Games 02 and 04. | A courier with a cream canvas bag cycles past the mailboxes. A rolled paper with a red band arcs toward a front walk. |
+| The waking block, 4.91 km | Real 05, 08, 11 and 12. Games 03 and 05. | A neighbour in blue waves from the porch with a mug in hand. A jogger passes a dog walker holding a red leash. |
+| Cul-de-sac loop, 6.35 km | Real 08–10, 14 and 15. Games 01 and 05. | The road curves around a green with an octagonal bandstand. Cream crossed rails stand out against the teal woodwork. |
 
 Keep distant trees stationary behind the near maple branches and the delivery cyclist. Cast long dawn shadows along the road and grass strips. Set porch steps, driveways and moving actors on the course grade. Share geometry for cars and street furniture and bound the moving water droplets and paper. Dispose of their meshes and textures on exit. Capture six rider views and measure the opening and delivery scenes. See ADRs 0021, 0023, 0030, 0034 and 0035.
+
+[Ontario reference photos and visual decisions](../../../worlds/suburbia/README.md) supplement the original sources. Keep the neighbourhood fictional.
+
+1. Given a rider on Low, when Maple Avenue opens, reaches the porch row and rounds the green, then the crowns close above the rider, lit panes show between porch posts and the teal skirt and crossed rails identify the bandstand. Keep the branch shadows on the pavement. Keep trunks and parked cars outside the riding line.
+2. Given a moving ride, when the rider passes the sprinkler, delivery and porch, then the spray breaks into drops, the banded paper leaves a visible canvas bag and the dog steps with its walker. Pause freezes the poses. Resume restarts them. Home, Map Select and Race Setup show the same avenue and framed rider when online and cached.
 
 ## Surfers Paradise (#2223)
 
@@ -2571,12 +3021,12 @@ Extend the beachfront itinerary and its inland tram section to the 13.2 km class
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| The Esplanade, 0.12 km | Real 01, 04, 09 and 12. Games 01 and 03. | The rider follows a two-lane road between apartment balconies and the foreshore path. Parked cars, pandanus and tall palms break up the near edge of the sand. |
-| Q1 above the foreshore, 2.23 km | Real 03, 05, 06 and 07. Games 01 and 03. | Q1 rises above its neighbouring towers, with a sloping glass crown and a single long gold-tipped mast. White balcony slabs and turquoise glass separate the surrounding high-rises. |
-| Breakers and surfers, 4.42 km | Real 07 and 09–12. Games 02 and 04. | Long Pacific breakers advance across bands of wet sand. A board and surfer lift over a swell, with swimmers and cumulus beyond. |
-| Cavill Avenue arch, 6.63 km | Real 01, 02 and 04. Games 01 and 05. | The curved steel Surfers Paradise arch spans the pedestrian entrance at Cavill Avenue. Its lettering reads above the path and the ocean shows through the opening. |
-| Patrolled beach, 9.05 km | Real 05, 07, 09 and 13. Games 04 and 05. | Paired red-and-yellow flags mark the swimming area beside a raised lookout and warning signs. The cloth bends in the sea breeze above the reflective shore. |
-| Cavill Avenue station, 12.88 km | Real 08, 14 and 15. Games 01 and 03. | A yellow and blue G:link tram passes the station platform. Glazed doors, articulations, paved track and overhead wire distinguish the tram corridor from the beachfront road. |
+| The Esplanade, 0.12 km | Real 01, 04, 09 and 12. Games 01 and 03. | Curved banner lights and shaded shop windows line the apartment side of the Esplanade. A clear marked lane separates parked cars from a foreshore of timber loungers, silver rails and palms. |
+| Q1 above the foreshore, 2.23 km | Real 03, 05, 06 and 07. Games 01 and 03. | Q1 rises above low shop awnings. White bands wrap the blue glass, a dark observation deck sits beneath the open steel sail and an offset mast catches the sun. |
+| Breakers and surfers, 4.42 km | Real 07 and 09–12. Games 02 and 04. | Silver gulls and a row of blue surf-school boards lead down the sand to paddlers and surfers. Broken crests advance across turquoise swells into a bright line of foam over wet sand. |
+| Cavill Avenue arch, 6.63 km | Real 01, 02 and 04. Games 01 and 05. | Curved steel fins on dark plinths frame the Pacific beyond the Surfers Paradise lettering. Green-striped parasols shade white picnic tables beside a blue and gold wave pattern and a beach access ramp. |
+| Patrolled beach, 9.05 km | Real 05, 07, 09 and 13. Games 04 and 05. | Two red and yellow flags flank the yellow cabin of Tower 34. The lookout stands on cross-braced legs above a beach notice, a rescue buggy and its roof-mounted board. |
+| Cavill Avenue station, 12.88 km | Real 08, 14 and 15. Games 01 and 03. | A yellow seven-section tram with dark cab glass, flexible joints and a pantograph passes a folded orange station canopy. A raised tactile edge and rails set into concrete separate the platform from the road. |
 
 Merge repeated tower floors and palms, with taller skyline forms visible beyond the street. Model Q1’s wedge crown and mast, the entrance arch and the tram articulations. Move bounded surf bands, cloth and tram doors or carriage bodies on ride time. Keep water and flags readable in low detail and dispose of course textures and geometry on exit. Capture the six viewpoints and measure both tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2586,14 +3036,14 @@ The class fixes the itinerary at 12.45 km. Keep the paired steel arches and pylo
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Circular Quay, 0.12 km | Real 06, 08, 09 and 14. Games 01 and 04. | Lit towers frame the quay. Yellow-green ferries and spectator boats sit on dark water, with the bridge arch beyond the wharf lights. |
-| Bennelong Point, 2.36 km | Real 01, 04, 08 and 10. Games 03 and 05. | Distinct ribbed Opera House sails rise from Bennelong Point. Their pale surfaces catch colour above the spectator-lined steps. |
-| Granite pylons, 4.58 km | Real 07, 09 and 12–15. Games 01 and 03. | The granite portals flank the wide Bradfield Highway deck. Riveted steel, lane paint and suspended lamps frame the climb onto the bridge. |
-| Midnight over the span, 6.77 km | Real 01–06 and 11. Games 01 and 04. | Shell-shaped trails expand over the arch and over barges. Smoke drifts between the bursts and red, white and gold streaks shimmer on the water. |
-| Bridge waterfall, 9.23 km | Real 02, 04, 07 and 11. Games 02 and 05. | A falling curtain of golden light follows the outside of the span. The opposite steelwork changes colour and remains visible through the glow. |
-| Milsons Point, 12.13 km | Real 03, 06, 08 and 15. Games 02 and 04. | The route descends toward Luna Park’s illuminated entrance face and towers. Moored boats and the skyline remain visible across the harbour. |
+| Circular Quay, 0.12 km | Real 06, 08, 09 and 14. Games 01 and 04. | Wharf gates and a lit three-masted ship frame a green and yellow ferry moving across Circular Quay. |
+| Bennelong Point, 2.36 km | Real 01, 04, 08 and 10. Games 03 and 05. | Overlapping shells rise above glazed concert halls, broad steps and a busy waterside terrace. |
+| Granite pylons, 4.58 km | Real 07, 09 and 12–15. Games 01 and 03. | The rider passes the gabled warehouses of Campbell’s Cove with the granite towers and steel arch ahead. |
+| Midnight over the span, 6.77 km | Real 01–06 and 11. Games 01 and 04. | Midnight bursts light up the lattice above six lane signals and a double-deck train. |
+| Bridge waterfall, 9.23 km | Real 02, 04, 07 and 11. Games 02 and 05. | A golden curtain falls below the bridge between the granite pylons, with coloured bursts above the arch. |
+| Milsons Point, 12.13 km | Real 03, 06, 08 and 15. Games 02 and 04. | The illuminated wheel rises behind Luna Park’s entrance towers and waterfront arcade. |
 
-Model the bridge from paired curved trusses, intermediate hangers, cross-bracing and four pylons. Render bounded batches of sparks and falling lights on ride time. Smoke and harbour highlights take their colour from the same display. Keep the Opera House shells distinct behind the foreshore, and provide an open sightline to the Luna Park entrance. Release all geometry, textures and instance buffers with the course. Capture six fixed rider views and measure both tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Separate the two approach turns in plan so that a returning road cannot pass through the rider. Fit the parapets to the grade. Model the 503 m opening as two 28-panel trusses with a narrower waist at the crown. Add paired hangers, overhead crosses, six lane signals and a train outside the road. Anchor the stepped granite pylons to the shore. The deck follows the workout profile, so the distance to the water is compressed. Render bounded batches of sparks and falling lights on ride time. Smoke and harbour highlights take their colour from the same display. Keep the Opera House shells distinct behind the foreshore, and provide an open sightline to the Luna Park entrance. Release all geometry, textures and instance buffers with the course. Capture six fixed rider views and measure both tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Mount Teide (#2227)
 
@@ -2601,14 +3051,14 @@ The existing Teide street supplies the summit, Roques, cable and sea of clouds. 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Canary pine approach, 0.12 km | Real 03, 05, 06 and 11. Games 01 and 03. | TF-21 climbs between Canary pines rooted in black scoria. White edge paint leads toward the snow-streaked brown summit. |
-| Above the cloud sea, 2.78 km | Real 06, 11, 12 and 15. Games 01 and 05. | A low stone wall gives way to a white inversion below the road. The western ridge and distant island break through the cloud. |
-| La Tarta, 5.31 km | Real 02, 03 and 07. Games 02 and 04. | Cream pumice separates dark basalt and red ash in the exposed cut. Three pro riders climb the bend past flowering tajinaste. |
-| Roques de García, 7.93 km | Real 01, 08–10, 13 and 14. Games 03 and 04. | Roque Cinchado balances an ochre cap on a narrow darker waist. Companion pinnacles and the Parador sit on the caldera floor. |
-| Llano de Ucanca, 10.48 km | Real 01, 08, 12–15. Games 02 and 05. | Frozen black lava tongues cross pale pumice beds beneath Pico del Teide. A cable car glides up the flank beyond retama and red flowers. |
-| Izaña observatory, 13.19 km | Real 03, 04, 06 and 15. Games 01 and 04. | White telescope domes, shutter seams, service buildings and the taller solar tower stand above the ridge against a deep blue sky. |
+| Canary pine approach, 0.12 km | Real 03, 05, 06 and 11. Games 01 and 03. | TF-21 threads between deep green Canary pines on dark scoria. Recessed rose stone blocks guard the bend under a clear blue sky. |
+| Above the cloud sea, 2.78 km | Real 06, 11, 12 and 15. Games 01 and 05. | A rust-coloured park marker stands at the timber rail. The inversion rolls below the shoulder into the blue distance without a visible edge. |
+| La Tarta, 5.31 km | Real 02, 03 and 07. Games 02 and 04. | A broad cream wedge dips between ochre ash and charcoal beds on the right. Timber follows the gravel toe beside three climbing riders and scarlet flower spikes. The camera keeps following the lane as the rider passes the cut. |
+| Roques de García, 7.93 km | Real 01, 08–10, 13 and 14. Games 03 and 04. | Roque Cinchado rises from a broken red rock spur opposite the ochre chapel and low Parador roofs. Guajara steps up behind the buildings. |
+| Llano de Ucanca, 10.48 km | Real 01, 08, 12–15. Games 02 and 05. | A blue and white cabin travels between steel lattice supports above black lava. Red tajinaste and pale flowering broom flank the road below the summit. |
+| Izaña observatory, 13.19 km | Real 03, 04, 06 and 15. Games 01 and 04. | A square VTT tower with a projecting gallery rises above the smaller domes. GREGOR and the round THEMIS cap step along the ridge under blue sky. |
 
-Use Caribana’s fixed skyline and moving near group as the reference for the volcano silhouette and training pack. Model the towers, domes, lava tongues and tajinaste at their roadside scale. Give the cloud deck bounded motion below the road, with the cable car on its own wire. Merge static details by section, keep the summit visible on low, and dispose of the actors, textures and materials on exit. Capture all six rider views. Advance distance while measuring submitted frames through both sixty-second benchmarks. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Maintain one daylight sky above the full length of the climb. Let the summit’s snow streaks show through gaps in the lower pines. Ground the rock spur and the observatory terraces on the same modelled slopes as the road. Set a late spring palette with pale broom and red tajinaste against the dark flow fronts. Keep the geometry out of the rider’s lane. See the [Teide field references](../../../worlds/teide/SOURCES.md). Model the towers, domes, lava tongues and tajinaste at their roadside scale. Give the cloud deck bounded motion below the road, with the cable car on its own wire. Merge static details by section, keep the summit visible on low, and dispose of the actors, textures and materials on exit. Capture all six rider views. Advance distance while measuring submitted frames through both sixty-second benchmarks. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Mount Tamalpais (#2226)
 
@@ -2616,12 +3066,12 @@ The existing world supplies wet asphalt and a fog palette. Race needs a selectab
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Muir Woods approach, 0.12 km | Real 03, 08 and 09. Games 01 and 02. | Furrowed redwood trunks rise beside the striped two-lane road, with cool shade, fern banks, a timber rail and pools of sunlight. |
-| Panoramic Highway, 2.31 km | Real 01, 08 and 09. Games 01, 03 and 05. | A club group pedals through the uphill bend. Its jerseys stand out against the red bark and the dark cut bank. |
-| Marine inversion, 4.77 km | Real 02, 05, 06 and 15. Games 03 and 04. | Fog curls around the shoulder below the road. The crest, oak and red-barked manzanita stay clear against the golden grass. |
-| Golden Gate turnout, 6.95 km | Real 01, 02, 06 and 13. Games 03 and 04. | A timber rail overlooks the two vermilion towers above the fog, with the San Francisco skyline and bay beyond. |
-| Ridgecrest Boulevard, 9.42 km | Real 07, 10–12 and 15. Games 03 and 05. | The land drops away through chaparral to the arc of Stinson Beach. Thin lines of surf move onto the sand below the ridge. |
-| East Peak, 11.92 km | Real 04, 12–14. Games 02 and 03. | A glass-walled fire lookout and its railed walkway stand on the East Peak rocks above a gravel turnout and trailhead sign. |
+| Muir Woods approach, 0.12 km | Real 03, 08 and 09. Games 01 and 02. | In Muir Woods, the striped climb passes a stone and timber marker, shaded fern banks, fallen logs and groups of furrowed redwoods. |
+| Panoramic Highway, 2.31 km | Real 01, 08 and 09. Games 01, 03 and 05. | A club group pedals past the green Four Corners direction board with a steel rail above the wooded valley. |
+| Marine inversion, 4.77 km | Real 02, 05, 06 and 15. Games 03 and 04. | A spreading oak stands above the moving inversion while patches of green chaparral break up the sunlit grass. |
+| Golden Gate turnout, 6.95 km | Real 01, 02, 06 and 13. Games 03 and 04. | Two vermilion Golden Gate towers and hanging cables cross a misty arm of the bay with San Francisco behind. |
+| Ridgecrest Boulevard, 9.42 km | Real 07, 10–12 and 15. Games 03 and 05. | Lines of white surf approach the curve of Stinson Beach below chaparral on Ridgecrest Boulevard. |
+| East Peak, 11.92 km | Real 04, 12–14. Games 02 and 03. | The fire lookout rises on a stone crag opposite the timber Gravity Car Barn and its maroon carriage. |
 
 Caribana keeps its landmark skyline fixed and its near participants dimensional. Here the far Pacific and bay stay fixed while the trees, gravel turnouts, bridge towers and fire lookout have separate geometry. Local rider joints share the ride clock with the fog and surf. Merge the static trunks and rail sections, bound the club group, and release every course allocation on exit. Compare six rider views on low detail and count frames submitted during sixty seconds of moving tablet footage in both benchmark sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2631,14 +3081,14 @@ The original TahoeStreet repeats 360 m of shoreline. Retain its clear summer lig
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| The shore highway, 0.12 km | Real 01–05 and 15. Games 01–04. | Paired yellow lines and an edge stripe lead around a granite cut. Jeffrey pine trunks interrupt the lake view beyond a low guard rail. |
-| Sand Harbor, 3.82 km | Real 06, 08, 09 and 11. Games 02 and 05. | Pale rounded boulders sit partly below the surface. The sand bed and dark underwater stones show through turquoise shallows that deepen to sapphire. |
-| Zephyr Cove, 7.18 km | Real 08, 10 and 12. Games 02 and 04. | A paddler dips a blade beside the sandy beach and timber pier. Swimmers and the pine-covered headland give scale to the cove. |
-| Emerald Bay overlook, 11.24 km | Real 04, 05, 07 and 14. Games 01 and 05. | Guard rails open a view down to Fannette Island with its tiny stone tea house. Dark green slopes enclose the bay and a snowy Sierra ridge stands beyond. |
-| Tahoe City marina, 15.63 km | Real 03, 10, 12 and 13. Games 03 and 05. | Moored boats bob at finger piers below the highway. A green-roofed timber lodge faces the slips while light catches the windows and hulls. |
-| East Shore pines, 19.38 km | Real 01, 02, 06 and 15. Games 01, 03 and 04. | Tall Jeffrey and sugar pines shade a needle-covered shoulder. A yellow curve sign stands against the forest and the lake opens between branches. |
+| The shore highway, 0.12 km | Real 01–05 and 15. Games 01–04. | The double yellow highway bends between granite and a weathering steel trail bridge. Trout panels line the lake rail below a continuous sky. |
+| Sand Harbor, 3.82 km | Real 06, 08, 09 and 11. Games 02 and 05. | Four small trees grow from the slanted crown of Bonsai Rock. Pale boulders cluster along turquoise shallows above a visible lake bed. |
+| Zephyr Cove, 7.18 km | Real 08, 10 and 12. Games 02 and 04. | Kayakers paddle between a sandy rental beach and a timber pier. The white decks, twin stacks and red sternwheel of the M.S. Dixie II stand clear of the rider. |
+| Emerald Bay overlook, 11.24 km | Real 04, 05, 07 and 14. Games 01 and 05. | The open windows of a roofless stone tea house crown Fannette Island. A rocky spit points into a bay framed by forested headlands and a snowy ridge. |
+| Tahoe City marina, 15.63 km | Real 03, 10, 12 and 13. Games 03 and 05. | White hulls rock beside finger piers. Masts, a fuel kiosk and dormers on a green metal roof rise above the moorings, with curved sails farther out. |
+| East Shore pines, 19.38 km | Real 01, 02, 06 and 15. Games 01, 03 and 04. | Jeffrey pines shade the double yellow lines and a needle-covered bank. Granite, low brush and a yellow curve sign frame a last opening onto the lake. |
 
-Use the Caribana skyline technique for the fixed Sierra rim. Place dimensional boulders at the waterline and vary pine trunks and crowns along the road. Grade the water from clear shallow sand to deep blue according to distance from the shore. Batch the static roadside objects, keep the paddle, water and hull animations bounded and release the assets on exit. Compare six rider views, then measure submitted frames for sixty seconds on low/WebGL2 at the highway and marina. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Blend the upper Sierra panorama into the sky. Preserve the existing road, grade and chase targets. Break up the forest with a Spooner Meadow clearing and west shore timber piers. Place dimensional boulders at the waterline and vary pine trunks and crowns along the road. Grade the water from clear shallow sand to deep blue according to distance from the shore. Batch the static roadside objects, keep the paddle, water and hull animations bounded and release the assets on exit. Compare six rider views, then measure submitted frames for sixty seconds on low/WebGL2 at the highway and marina. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Tel Aviv Promenade (#2228)
 
@@ -2646,12 +3096,12 @@ The existing seafront preset supplies the warm light. The Race catalogue resolve
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Herbert Samuel promenade, 0.12 km | Real 01–05 and 07. Games 01 and 03. | The red bike lane passes circles of cream and brown stone. Date palms cast long shadows between the path and the white hotel balconies. |
-| Gordon Pool and marina, 2.08 km | Real 04, 07, 12 and 15. Games 01 and 02. | Lane ropes stripe an open-air swimming pool. Masts and bobbing sailboats rise beyond its fence inside the rock breakwater. |
-| Frishman Beach courts, 4.25 km | Real 06, 08 and 09. Games 02 and 04. | A volleyball crosses a net on the sand while a pair plays matkot nearer the water. Ochre lifeguard huts and tall lamps overlook the courts. |
-| Beachfront cafés, 6.47 km | Real 01, 03, 09, 10 and 14. Games 01, 03 and 05. | Timber shade pergolas, parasols, sunbeds and café tables face the sea. White apartment and hotel towers rise behind the palms. |
-| Banana Beach, 8.36 km | Real 09–14. Games 03 and 04. | Turquoise surf breaks over warm sand as the setting sun reflects on the Mediterranean. The stone Jaffa headland marks the southern end of the coast. |
-| Old Jaffa, 10.41 km | Real 10–13. Games 02 and 05. | The clock tower, St Peter’s bell tower and stepped sandstone buildings stand above the beach ahead, behind benches and promenade lamps. |
+| Herbert Samuel promenade, 0.12 km | Real 01–05 and 07. Games 01 and 03. | A dashed red cycle lane and circular stone paving pass pale palms, paired globe lamps and the changing blue, gold and coral fins of a seafront hotel. |
+| Gordon Pool and marina, 2.08 km | Real 04, 07, 12 and 15. Games 01 and 02. | At Gordon Pool, four long and three shorter lanes lead into an aqua basin. White parasols overlook a timber deck, a splash pool and a marina of bobbing sailboats. |
+| Frishman Beach courts, 4.25 km | Real 06, 08 and 09. Games 02 and 04. | Blue tape outlines the sand court. A yellow-edged net divides two teams as the volleyball rises above them. Matkot players swing wooden paddles beside the court. |
+| Beachfront cafés, 6.47 km | Real 01, 03, 09, 10 and 14. Games 01, 03 and 05. | A turquoise café and its counter sit under slatted timber shades. Warm lights cross the terrace above tables, parasols and chairs. |
+| Banana Beach, 8.36 km | Real 09–14. Games 03 and 04. | Golden reflections break up the sea below a single setting sun. White surf rolls towards the lifeguard station, surfboards and flagpoles on the wet sand. |
+| Old Jaffa, 10.41 km | Real 10–13. Games 02 and 05. | A planted bank and stone promenade frame the approach to the clock tower. The bell tower and tiered sandstone houses overlook the masts and small fishing boats of Jaffa. |
 
 Keep Caribana’s fixed skyline and animate a small group in the near field. Tile the stone circles at walking scale, keep the shore and breakwaters continuous and layer the coastal town behind the beach. Group the hotel elevations, palms and shade shelters by course section. Share the court, sailboat and foam materials, animate from ride time and release every course resource on exit. Compare six reference positions. Count submitted frames and advancing distance in both sixty-second benchmarks. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2661,14 +3111,14 @@ The legacy Tempelhof street already depicts the broad runway, kites and radar to
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Runway threshold, 0.12 km | Real 01–05, 14 and 15. Games 01 and 03. | Worn threshold bars, slab joints, tyre marks and inset centreline lights lead across the broad runway under a moving Berlin sky. |
-| The terminal apron, 2.48 km | Real 06–09, 14 and 15. Games 02 and 03. | The curved limestone terminal, glazed hangar doors and projecting apron canopy stretch along the field. The old radar tower rises above the roof. |
-| The kite runway, 4.91 km | Real 01–04, 11 and 14. Games 01 and 04. | A kite-skater follows the wind under a swept canopy and taut lines. More colourful kites move beyond the mown runway edge. |
-| Allmende-Kontor gardens, 7.16 km | Real 10–13. Games 01 and 05. | The ring road passes raised timber beds, garden sheds, picnic tables, a red information container and people tending or using the park. |
-| Skylark meadow, 9.52 km | Real 05–07 and 11–15. Games 01, 02 and 04. | Tall meadow grass behind a wire fence gives way to Neukölln apartments and church spires, with the Fernsehturm sphere on its slender mast. |
-| The windsock taxiway, 12.64 km | Real 01–05, 09 and 14. Games 03 and 05. | Taxiway arrows and yellow signs guide the return to concrete. A striped windsock turns beside the old airfield lights while skaters cross the apron. |
+| Runway threshold, 0.12 km | Real 01–05, 14 and 15. Games 01 and 03. | White piano keys and worn ochre chevrons cross the runway. A pink circuit line follows the edge past inset lights and narrow black distance boards. |
+| The terminal apron, 2.48 km | Real 06–09, 14 and 15. Games 02 and 03. | Sliding mint doors and square sandstone stair towers step around an apron of pale slabs. Steel trusses carry the airport name above the dark gates. |
+| The kite runway, 4.91 km | Real 01–04, 11 and 14. Games 01 and 04. | A black-edged yellow foil pulls a helmeted skater. Other wings bank beyond a pink dash and bicycle, skater and runner markings. |
+| Allmende-Kontor gardens, 7.16 km | Real 10–13. Games 01 and 05. | Sunflowers rise from slatted beds beside a pale garden sail, timber shelters and a red field café. Joggers keep to the edge of the ring road. |
+| Skylark meadow, 9.52 km | Real 05–07 and 11–15. Games 01, 02 and 04. | Berry-red habitat markers front wild grass. The TV tower and church spires rise over homes and treetops beyond the striped circus tents. |
+| The windsock taxiway, 12.64 km | Real 01–05, 09 and 14. Games 03 and 05. | An orange-red and white windsock pulls across the sky above yellow stand boards. A retired blue-bellied passenger plane rests behind a fence. |
 
-Use Caribana’s fixed skyline, occupied middle distance and moving foreground to set the scale of the open field. Keep the concrete slab pattern continuous through the threshold, use real geometry for the canopy and terminal arc, and merge fence posts, beds and hangar details by course section. Share a bounded set of actors, kite lines and park furniture, animate on ride time and release all resources on exit. Compare six rider views and collect sixty seconds of submitted-frame timings for each tablet section. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Keep [the skyline and the two long strips](../../../worlds/tempelhof/SOURCES.md) legible between landmarks. The workout unfolds the park into consecutive straights. Bring Cabuwazi, the Allmende plots, the retired aircraft and the terminal into separate bends and approaches. Preserve the narrow yellow taxiway line through turns. Mark the circuit in pink along the open runway. Stagger dark treetops against paler housing, then use visible gaps in the trees to reveal the towers. The chase camera follows the local road tangent as it eases towards each scene. Keep the concrete slab pattern continuous through the threshold, use real geometry for the canopy and terminal arc, and merge fence posts, beds and hangar details by course section. Share a bounded set of actors, kite lines and park furniture, animate on ride time and release all resources on exit. Compare six rider views and collect sixty seconds of submitted-frame timings for each tablet section. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Teotihuacán (#2230)
 
@@ -2698,6 +3148,8 @@ Stretch the Broadway approach and crowd pens to fit Give Me One Minute’s 8.70 
 | One Times Square, 7.22 km | Real 02, 06–07, 09–10 and games 01 and 05 | A live countdown ticks beneath the illuminated faceted ball. The ball slides along the rooftop mast as spectators look up. |
 | Midnight on Broadway, 8.52 km | Real 01, 06–10, 14–15 and games 01 and 04 | The 2027 sign shines above the clearing. Coloured paper flutters into the light and gathers on the marked road by the barriers. |
 
+Use warm canopies and vertical theatre signs at the first crossing. Show original playbills the right way round on both sides, with a curved LED corner and a lit band above the crowd. Give the booth 27 widening red glass steps, silver rails and matching upright signs. Leave a sightline from the cleared avenue to its monument. Separate the broadcast platform, camera operators and vans from the moving rider. Mount clocks on open trusses. Put the tower in the run-out beyond the 8,700 m line so neither the front panel nor the building cuts through the end of the ride.
+
 Use the Caribana crowd and skyline depth arrangement to separate shoulder-height barricades, crowd pens and towers. Chunk the street fronts and repeat original LED artwork over distinct planes. Bake reflection colour and lettering into the low-tier surfaces, share crowd cutouts, and bound the number of moving confetti sheets and breath sprites. Derive the countdown, ball drop and moving effects from the race clock so pause holds every element. Compare six rider views and sample sixty seconds at each tablet position. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Toronto Waterfront Trail (#2232)
@@ -2706,12 +3158,12 @@ Keep downtown on the north side of Queens Quay and open Lake Ontario to the sout
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Queens Quay trailhead, 0.14 km | Real 01–03, 10–11 and games 01–02 | A red cycleway, square granite curbs and pale maple-leaf markers lead past summer joggers and bike-share riders. |
-| The Queens Quay streetcar, 2.63 km | Real 01–03, 12 and games 01, 02 and 04 | An articulated red streetcar rolls under overhead wires on its own rails, with glazed condo balconies on the north side. |
-| Simcoe WaveDeck, 4.91 km | Real 01, 03–04, 12, 15 and games 03 and 05 | Long curved timber ribs dip toward the harbour edge. The Rogers Centre dome and CN Tower rise behind the condo roofs. |
-| HTO Park, 7.05 km | Real 04, 08, 11 and 14 and games 03–05 | Canary-yellow parasols and Muskoka chairs stand in pale sand. Breezy water, railings and white sails separate the park from the islands. |
-| Jack Layton Ferry Terminal, 9.88 km | Real 05–06, 09, 12–13 and 15 and games 02–03 | A double-ended white island ferry glides away from the landing with a wake. Lake Ontario extends past the low island shore. |
-| Sugar Beach, 12.81 km | Real 07–08, 12–15 and games 03 and 05 | Pink umbrellas and waterfront boardwalk seating open a final sightline across the harbour. Local pedestrians and cyclists use the red trail. |
+| Queens Quay trailhead, 0.14 km | Real 01–03, 10–11 and games 01–02 | Lake-blue and green stripes follow the red Martin Goodman Trail under the CN Tower. A jogger passes granite paving and long timber benches on red brackets. |
+| The Queens Quay streetcar, 2.63 km | Real 01–03, 12 and games 01, 02 and 04 | A five-section red and white 509 glides past glass balconies, its raised pantograph touching the overhead wire. A silver shelter marks the stop on Queens Quay. |
+| Simcoe WaveDeck, 4.91 km | Real 01, 03–04, 12, 15 and games 03 and 05 | Two compact timber swells lead up from the level walkway at Simcoe WaveDeck. Silver handrails frame a three-masted schooner across the slip. |
+| HTO Park, 7.05 km | Real 04, 08, 11 and 14 and games 03–05 | Yellow ribbed sunshades and sloping timber chairs dot the sand beside the grassy mounds of HTO Park. Railings mark the lake edge. |
+| Jack Layton Ferry Terminal, 9.88 km | Real 05–06, 09, 12–13 and 15 and games 02–03 | The white island ferry passes the red gable of Pier 6 and the blue Jack Layton Ferry Terminal canopy. Blue water reaches the pier below its wake. |
+| Sugar Beach, 12.81 km | Real 07–08, 12–15 and games 03 and 05 | Pink scalloped umbrellas and white Muskoka chairs flank the striped rock at Sugar Beach. Jets rise and fall from the granite maple leaf beside the promenade. |
 
 Caribana’s skyline, middle-distance street activity and close silhouettes guide the composition. Render the glass balconies and foliage on shared original atlases. Build curving WaveDeck ribs, streetcar rails and umbrella canopies in sectioned geometry. Reuse the Toronto tower dimensions and silhouette. Float the double-ended ferry at lake level, run the streetcar along its own rails and keep joggers on the trail shoulder. Tie motion to ride time, bound actor counts, release all materials, and measure both sections for sixty seconds. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2721,12 +3173,14 @@ Climb from the Leventina side to 2,106 m in 10.875 km. Carry the historic Low Ca
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| The historic road, 0.14 km | Real 01–03, 08, 12 and games 01–02 | Hand-set granite fans lead uphill between low granite bollards, a yellow pass sign and the historic Tremola plaque. |
-| Val Tremola turns, 2.34 km | Real 02–06, 10–13 and games 02–04 | The returning road climbs above massive dry-stone retaining walls. Several carriageways can be seen at different heights across the valley. |
-| The Ticino crossing, 4.61 km | Real 06, 09, 11–13 and games 03–04 | A stone arch spans the stream. Bright water crosses grey blocks below lingering snow patches on the rock face. |
-| Airolo overlook, 6.55 km | Real 04–05, 08, 10–13 and games 03–05 | Houses and a motorway viaduct lie far below the stone parapet, with switchbacks winding into the Leventina valley. |
-| The PostAuto bend, 8.46 km | Real 01–03, 06–07, 12 and games 02–03 | A yellow postbus passes a burgundy vintage car. A road cyclist climbs at low cadence alongside the granite edge stones. |
-| The summit hospice, 10.69 km | Real 08, 13–15 and games 03–05 | The pink hospice and stone museum overlook a small summit lake at 2,106 m. A yellow sign gives the pass name. |
+| The historic road, 0.14 km | Real 01–03, 08, 12 and games 01–02 | The rose porphyry line and overlapping granite fans run between tapered marker posts, a red-capped distance stone and wildflowers. |
+| Val Tremola turns, 2.34 km | Real 02–06, 10–13 and games 02–04 | The returning road climbs above massive dry-stone retaining walls. A series of parallel terraces wrap around projecting rock faces. |
+| The Ticino crossing, 4.61 km | Real 06, 09, 11–13 and games 03–04 | See the old arch broadside with wedge-shaped stones, a turquoise current, white rapids and split granite blocks. |
+| Airolo overlook, 6.55 km | Real 04–05, 08, 10–13 and games 03–05 | Look down across the campanile, houses and open-spandrel concrete viaduct to a succession of blue ridges. |
+| The PostAuto bend, 8.46 km | Real 01–03, 06–07, 12 and games 02–03 | A yellow postbus with a protruding bonnet and split glazing rounds the bend near a burgundy touring car. A road cyclist climbs at low cadence alongside the granite edge stones. |
+| The summit hospice, 10.69 km | Real 08, 13–15 and games 03–05 | The old hospice has a cream gable, metal roof, dormers and bellcote. The pink hotel and museum stand separately on a flagged terrace beside the lake. |
+
+Keep the old road on its workout centreline. Form a shoulder, a cut and a fall on the terrain at each station, and carve channels and basins below water level. Extend the silhouettes with irregular, overlapping ridges so the peaks do not repeat across the sky. Blend moving camera aims smoothly on both sides of the six views. Use the [photo study](../../../worlds/tremola/SOURCES.md) for proportions.
 
 Adapt Caribana’s separation of fixed landmarks, moving middle distance and textured foreground. Lay the setts by distance along the road and across its width to keep the fans aligned through each bend. Model the curved wall, edge stones, arch and viaduct in depth. Share a small fleet and cyclist geometry and animate from the ride clock. Use original artwork for stone, vehicles and the hospice with the world folder retaining source attribution. Release resources on exit and measure sixty seconds in each tablet section. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2747,6 +3201,8 @@ Use the Caribana tablet crowd batching and landmark silhouettes for the finish. 
 
 ## Trollstigen (#2235)
 
+Use the [six rider studies](../../../worlds/trollstigen/README.md#six-rider-studies) to separate the wooded valley, cliff cuts and exposed summit. Follow the road with the guard stones, retaining walls and wet shoulder markings. Leave an opening in the slope under the bridge. Split the torrent around ledges above the arch, then narrow it into a gorge. Tuck traffic into the passing bay. At the top, step the path down to a second lookout and fold the café roof above the water terraces. Keep the horizon continuous as the camera swings between traverses.
+
 The map catalogue and course renderer currently have no Trollstigen entry. Restore its historical class plan, expose the climb through Race and load its assets only after selection. Trace 12 km from Isterdalen to the summit. Lay eleven direction reversals into the route itself so riders encounter the same bridge, peaks and valley from different angles.
 
 | Rider view | References | Design |
@@ -2766,29 +3222,29 @@ The Race catalogue and native course registry currently lack the Dutch Tulip Fie
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Bollenstreek road, 0.14 km | Real 01–04, 11 and games 01–02 | Long red, white and yellow beds cross the view under the open April sky. The narrow lane has grass verges. |
-| The drainage ditch, 2.16 km | Real 04–06, 10, 15 and games 02–03 | A straight water-filled ditch reflects a row of clipped willows between the road and the next bulb plot. |
-| Keukenhof mill, 4.17 km | Real 08, 12–13 and games 01, 04 | Four lattice sails turn around the cap of a tall Dutch smock mill above its timber gallery. |
-| The mixed bulb beds, 5.89 km | Real 05–07, 09, 14 and games 02–04 | Blocks of violet hyacinths and yellow daffodils break the tulip stripes; small groups of tourists stop to photograph them. |
-| The bulb farm, 7.64 km | Real 01, 03, 10–11, 15 and games 03, 05 | Brick farmhouses, low storage sheds and a line of poplars enclose the fields behind an upright Dutch cyclist. |
-| The windmill sprint, 9.92 km | Real 07, 12–15 and games 01, 04–05 | A second mill marks the sprint with a canal and swaying red and white tulips beside the finish. |
+| Bollenstreek road, 0.14 km | Real 01–04, 11 and games 01–02 | Dense red, yellow and white rows rise above sandy furrows beside the unmarked lane. A red-edged cycling sign and flower stall stand under an unbroken spring sky. |
+| The drainage ditch, 2.16 km | Real 04–06, 10, 15 and games 02–03 | An ochre steel cycle bridge crosses the water beside the lane. Clipped willows, reeds and dark banks break up the reflected sky. |
+| Keukenhof mill, 4.17 km | Real 08, 12–13 and games 01, 04 | Cream sail beams and open lattice turn above a white gallery with sloping supports. A brick base, yellow flowers and a white drawbridge face the canal. |
+| The mixed bulb beds, 5.89 km | Real 05–07, 09, 14 and games 02–04 | Bands of blue hyacinths contrast with yellow and cream daffodils. Visitors stop with their bikes to photograph the blooms from the verge. |
+| The bulb farm, 7.64 km | Real 01, 03, 10–11, 15 and games 03, 05 | An upright cyclist pedals an orange city bike past a stepped brick gable, shuttered bulb shed and row of poplars. |
+| The windmill sprint, 9.92 km | Real 07, 12–15 and games 01, 04–05 | Green trim, a low thatched body and long ground sails mark the second mill. A moored boat and a timber fence border swaying red and white fields. |
 
 Use Caribana’s separation of textured foreground, moving middle-distance subjects and fixed horizon. Model the tapered smock and gallery in depth, share geometry across the four sails, and group nearer bloom heads and distant planted rows separately. Willow trunks, water banks and farm buildings establish parallax. Load artwork with the course and release materials, textures and geometry on exit. Compare the six marked rider views and measure both sixty-second sections on the low tier. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Utrecht Bike City (#2237)
 
-The Race catalogue and native course registry currently lack Utrecht. Bind the historical class to a 22.59 km route with short rises at canal bridges. Give the water, wharf, cellar fronts and upper road separate heights, seen together from the opposite bank. Use a fixed Dom Tower with square lower tiers, an open octagonal belfry and a spire.
+Interpret Utrecht as a sequence of recognisable places, with distances adapted to the workout. Bind the historical class to a 22.59 km route with short rises at canal bridges. Give the water, wharf, cellar fronts and upper road separate heights, seen together from the opposite bank. Use a fixed Dom Tower with square lower tiers, an open octagonal belfry and a spire.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Oudegracht aan de Werf, 0.14 km | Real 01–03, 10, 13 and games 01–02 | An upper brick street looks across a lower cafe terrace, vaulted cellar doors and the green canal beneath the gabled houses. |
-| The Dom Tower approach, 4.25 km | Real 01, 04, 12–13 and games 02–03 | A straight street frames the square Gothic tower. The open bell lantern rises above the rooftops. |
-| Stationsplein bicycle garage, 8.36 km | Real 05, 07–09 and game 05 | A red two-way bicycle ramp leads under the station canopy. Two tiers of parked bikes line the illuminated garage entrance. |
-| The red cycle lane, 12.32 km | Real 05–07, 12, 15 and games 03–04 | White shark teeth and dashed lane markings lead up to traffic lights where a cargo bike joins waiting Dutch cyclists. |
-| Nieuwegracht bridge, 16.78 km | Real 02–03, 10–11, 14 and games 01, 04 | A low brick arch with iron railings spans the green canal. A tour boat and a paddler pass beneath the trees. |
-| The wharf finish, 22.32 km | Real 01–03, 10, 13–14 and games 01–02 | Gabled trading houses, lit cellar cafes, hanging greenery and the distant Dom mark the return to the old wharves. |
+| Oudegracht aan de Werf, 0.14 km | Real 01–03, 10, 13 and games 01–02 | Over the iron railing, stone steps descend to red café parasols and a tour boat sits below the vaulted cellar doors. |
+| The Dom Tower approach, 4.25 km | Real 01, 04, 12–13 and games 02–03 | Shop awnings frame the clock, the open octagonal lantern and the slate spire. Widen the real Jacob van Eyckpassage to clear the whole cycle lane and camera. |
+| Stationsplein bicycle garage, 8.36 km | Real 05, 07–09 and game 05 | A sweeping glass station wall frames seven flared supports and a scalloped canopy of 49 round cushions. Timber fins and a ramp flank the illuminated double racks. |
+| The red cycle lane, 12.32 km | Real 05–07, 12, 15 and games 03–04 | A cross street opens on both sides. White crossing blocks, give-way triangles on the approaches, a rainbow crossing and striped signal poles flank the cycle route. |
+| Nieuwegracht bridge, 16.78 km | Real 02–03, 10–11, 14 and games 01, 04 | A single brick arch carries iron X braces and parked bikes. A paddler passes the tour boat under closely spaced lindens. |
+| The wharf finish, 22.32 km | Real 01–03, 10, 13–14 and games 01–02 | Oudaen’s stepped silhouette rises over warm café lights. Two blue-lit brick arches are reflected in the canal. |
 
-Adapt Caribana’s tower proportions, layered skyline and animated middle distance. Build cellar-front walls and narrow canal houses in runs; vary frontage, roof, greenery and terraces. Share geometry for the garage racks, boats and street traffic, render distant landmarks at low detail, and release the course-specific resources on exit. Capture the six rider locations and measure the two tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Use the surveyed Dom proportions and simplify the stonework for a moving rider. Build cellar-front walls and narrow canal houses in runs with varied shop fronts, roofs and planting. Keep the red lane and the view through the Dom free of scattered plants. Share geometry for the garage racks, boats and street traffic, render distant landmarks at low detail, and release the course-specific resources on exit. Capture the six rider locations and measure the two tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Valais Ski Stations (#2238)
 
@@ -2806,6 +3262,8 @@ Restore the historical Zone 2 class to the Race catalogue and give the world its
 Adapt Caribana’s fixed horizon, varied middle distance, animated foreground and shared materials. Build peaked roofs, wooden galleries, stilt footings, chairs and cables in depth. Keep summer lift machinery stationary. Animate the cow’s head, bell and bus from the ride clock, gate the bell audio on the rider’s sound setting, and release media and GPU resources on exit. Compare all six positions and measure both 60-second tablet sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Valparaíso Stairways (#2239)
+
+Use connected streets, retaining walls and a continuous sky across these views. Turn each stair mouth toward approaching riders. Keep the lower landing inside the kerb on the pedestrian side. Put the church and café on the upper terraces, with the murals behind the steps. Set El Peral on a steep planted bank with two parallel tracks, level tricolour cars on inclined underframes and an open station beside Palacio Baburizza. The trolley has its own paved lane on the plaza side and two trailing collectors. Line the last terrace with green ironwork above layered roofs, smaller launches, a loaded ship and blue gantries. Use the [street and harbour studies](../../../worlds/valparaiso/README.md) for the proportions and colours.
 
 Restore the historical Reverse Steps class to the Race catalogue and register a lazy native hillside course. Use the hard intervals for the climbs and the lighter stages for the descent through the port neighbourhoods. Set the stairs apart from the road so all twenty-four stages remain rideable. Place the rails, wires, stacked houses and port beyond them at distinct depths.
 
@@ -2826,12 +3284,12 @@ The existing VegasStreet class scene supplies the Welcome sign, cruising traffic
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| The Welcome sign, 0.14 km | Real 01, 06, 08–09 and games 02–03 | The white diamond and starburst stand on a planted median. Palm crowns frame the first stretch of broad boulevard beneath the Luxor beam. |
-| New York-New York, 1.86 km | Real 01–04, 06–08 and games 01–03 | Art Deco towers rise beyond red and yellow marquees. Taxis and a stretch limousine cruise in the neighbouring lanes. |
-| Bellagio fountain lake, 3.84 km | Real 02, 10–11, 14–15 and games 03–05 | Rows of white jets rise at different heights in front of the illuminated hotel and reflect in the lake. |
-| Paris and Caesars, 4.78 km | Real 02, 04–06, 12 and games 01, 03–04 | The Eiffel lattice and blue globe rise across the road from classical colonnades. Light from LED boards shifts across the asphalt. |
-| The Venetian footbridge, 6.33 km | Real 03, 05–08, 12 and games 03–05 | The campanile and gilded arcades stand behind a pedestrian bridge, lit palms, crowds and a party bus. |
-| The northern skyline, 8.81 km | Real 01, 04, 12–14 and games 01–03 | The High Roller turns above the hotel terraces while the narrow Strat shaft and its observation pod mark the next light. |
+| The Welcome sign, 0.14 km | Real 01, 06, 08–09 and games 02–03 | A warm bulb border and seven round letters surround the Welcome sign beneath its star. Beyond the planted median the Luxor beam rises into a continuous dark sky. |
+| New York-New York, 1.86 km | Real 01–04, 06–08 and games 01–03 | Art Deco setbacks, red coaster track and a Brooklyn walkway mark the west side. The limousine cruises past the sign lights. |
+| Bellagio fountain lake, 3.84 km | Real 02, 10–11, 14–15 and games 03–05 | Fans of white spray rise above the west lake. Their reflections follow the moving jets under the curved hotel and its single luminous cupola. |
+| Paris and Caesars, 4.78 km | Real 02, 04–06, 12 and games 01, 03–04 | The cobalt balloon and amber tower rise above mansard roofs opposite a classical colonnade. Neon colours wash across the pavement. |
+| The Venetian footbridge, 6.33 km | Real 03, 05–08, 12 and games 03–05 | A lit glass footbridge carries pedestrians above the road. A brick campanile and illuminated arcades overlook the turquoise canal beside the party bus. |
+| The northern skyline, 8.81 km | Real 01, 04, 12–14 and games 01–03 | The High Roller turns its level glass cabins over the shops. The STRAT pod and interlocking City Gateway arches frame the last stretch. |
 
 Use Caribana’s fixed skyline and moving detail for the Strat, Eiffel lattice, High Roller, fountain rows and traffic. Group emissive surfaces and bake reflected colours into road materials on low. Draw nearby jets and vehicles from shared geometry, keep distant architecture in broad sections and release all local resources on exit. Compare six rider-height views and measure two moving sixty-second samples. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2841,12 +3299,14 @@ Restore the historical class to the Race catalogue and register a native 25.25 k
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Pradollano approach, 0.14 km | Real 02, 05, 12–14 and games 02–03 | A maintained A-395 lane passes the ski village, lift terminal and lower pines. The bare summit rises beyond the roofs. |
-| The long switchbacks, 5.47 km | Real 01, 03–05, 08 and games 01–02 | A return bend cuts through slate and broom. The carriageway above the rider shows the next switchback. |
-| The Granada overlook, 10.62 km | Real 03, 06, 11–12, 14 and games 02, 04 | The Vega and Granada lie far below the edge of the road. Brown foothills recede into blue haze. |
-| The observatory ridge, 15.26 km | Real 05, 07, 10, 13 and games 02–03 | The IRAM dish tilts above its pedestal beside the observatory domes. Snow gullies run below the crest. |
-| The upper barrier, 20.61 km | Real 01, 04, 07–09, 13 and games 01, 05 | The surface narrows and breaks up. A red-white barrier stands open beside scree and the last roadside snow. |
-| The summit ridge, 24.98 km | Real 04, 07–09, 11, 15 and games 03–05 | From Veleta, Mulhacén and a glacial lake fill the open ridge beyond the summit post. No trees reach this elevation. |
+| Pradollano approach, 0.14 km | Real 02, 05, 12–14 and games 02–03 | Blue Borreguiles cabins hang over a salmon plaza with café parasols, slate roofs and pines. |
+| The long switchbacks, 5.47 km | Real 01, 03–05, 08 and games 01–02 | Pale traverses wind above yellow broom and a guardrail beneath the orange Mojón del Trigo observatory. |
+| The Granada overlook, 10.62 km | Real 03, 06, 11–12, 14 and games 02, 04 | At a timber rail the Vega fades into the sky beyond pale villages and the blue Canales reservoir. |
+| The observatory ridge, 15.26 km | Real 05, 07, 10, 13 and games 02–03 | Four struts rise from the silver bowl against one blue sky. Two optical domes share a white building nearby. |
+| The upper barrier, 20.61 km | Real 01, 04, 07–09, 13 and games 01, 05 | A red and white arm rises across the view beside timber huts, pale green vaults and the pointed stone arch. |
+| The summit ridge, 24.98 km | Real 04, 07–09, 11, 15 and games 03–05 | A deep blue lake sits in a snow-streaked stone bowl below Mulhacén. The final wheel tracks lead to bare stone. |
+
+Keep the class timing and centreline. The landmark order compresses the real geography. In particular the Hoya de la Mora gate follows the observatory in the race, and La Caldera is brought into the final view. The lift hangs from a sagging pair of cables and the dish turns slowly on its own bearings. On both graphics tiers the upper panorama merges with the sky, the Granada panel tapers into haze and the chase leaves the tyres above the HUD. See [photo study](../../../worlds/veleta/SOURCES.md).
 
 Adapt Caribana’s landmark geometry, surface wear and depth separation to the dish pedestal, village and battered upper tarmac. Share the existing animated course cyclist and simplify the distant ski machinery and snowfields at low tier. Release the local scene on exit. Match six locations and measure the two busiest moving sections. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
@@ -2867,6 +3327,8 @@ The 8.725 km session covers 34 full 250 m laps and a final 225 m. Use the same p
 
 Keep the pier rooted in the coast and the bike path independent of the wider pedestrian promenade. Rise and fall by four metres of cumulative climb across 6.95 km. Use concrete joint strips, sand and dune variation, palm silhouettes at three depths, and merged shop fronts. Model the Muscle Beach exercise rigs, skatepark bowl profiles, lifeguard tower ramp and the pier on piles in Blender. Animate skaters along the bowl contours, the busker's strumming arm and the gondolas using the ride clock. Dispose of moving meshes and textures on leaving. Benchmark the market and bowls on the normal race route.
 
+Follow the [Venice rider views](../../../worlds/venice/README.md#rider-views). Frame the weight pen against its concrete barbell, group the arcade around a side street, and sink the pool floors below the coping. Leave sightlines to the art and the water across the path. Beyond the boardwalk, separate the blue huts and the Brooks Avenue tower with open sand. Keep the wheel upright above a continuous pier deck. The cabins swing level as the wheel rotates once every 24 seconds of ride time.
+
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
 | Muscle Beach, 0.14 km | Real 01, 04–05 and games 01, 03 | The lifting platforms and steel exercise frames sit inside the open gym fence. Ocean Front Walk runs beside the bike path. |
@@ -2882,14 +3344,16 @@ Fit the climb from the forest below Chalet Reynard to the 1,910 m crest to the c
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
-| Lower cedar road, 0.14 km | Real 07–09 and games 01, 03 | A pair of amateur cyclists climb between cedar and pine. The shade ends sharply above the junction. |
-| Chalet Reynard, 1.72 km | Real 01, 09, 11–12 and game 01 | The broad wooden restaurant and its terrace stand at the fork. The striped summit mast rises beyond the treeline. |
-| Limestone scree, 3.32 km | Real 01–05, 11 and games 02, 05 | The white D974 edges curve across pale broken limestone. Painted encouragement remains visible on the tarmac. |
-| Mistral shelter, 4.94 km | Real 04, 10, 13, 15 and games 02–03 | A flag snaps behind a low wall. Beyond the winding road, Provence fields, the Vaucluse hills and distant Alps fill the view. |
-| Tom Simpson memorial, 6.83 km | Real 03, 06, 14 and games 01, 04 | The granite stele rises above its stone steps with a portrait plaque, bottles and caps at the foot. Passing riders stand on their pedals. |
-| Summit observatory, 8.22 km | Real 01–02, 05, 10–12, 15 and games 04–05 | The cream weather station and red-white mast stand on the ridge behind the summit sign. Supporters applaud the final turn. |
+| Lower cedar road, 0.14 km | Real 07–09 and games 01, 03 | Patches of shade cross the tarmac between dense cedar stands, the pair of climbing riders and the rough verge. |
+| Chalet Reynard, 1.72 km | Real 01, 09, 11–12 and game 01 | The pale two-storey Chalet Reynard and its covered timber terrace face the Sault fork and an open forecourt. |
+| Limestone scree, 3.32 km | Real 01–05, 11 and games 02, 05 | Fontaine de la Grave sits in the broken limestone on the right. Yellow and black poles mark the drop on the left. |
+| Mistral shelter, 4.94 km | Real 04, 10, 13, 15 and games 02–03 | A fluttering flag marks a low stone wind shelter. Beyond the striped poles, the land falls away to blue ridges. |
+| Tom Simpson memorial, 6.83 km | Real 03, 06, 14 and games 01, 04 | Thirteen granite steps lead up the right bank to the memorial and its offerings of bottles and caps. |
+| Summit observatory, 8.22 km | Real 01–02, 05, 10–12, 15 and games 04–05 | The red and white mast, square station and timber weather tower stand above a stepped forecourt and cheering supporters. |
 
 ### Verona Arena Finale (#2245)
+
+Use the [six rider compositions](../../../worlds/verona/README.md#rider-view-study) to set the skyline, gaps and colours. Seat the vineyard posts on the slope and break the long sightline with low walls. Build the bridge tower over the lane and frame the market with arcades. Exclude generic furniture from these spaces and both ends of the Arena. Keep an open corridor beneath the seating with the pink carpet flush to the ride surface. Share the facade, masonry and spectator atlases between the two detail levels.
 
 The 24 km race starts on the Torricelle, reaches 273 m, then descends to the Adige and the historic streets. Cross a modelled Ponte Pietra above the water. Give Portoni della Bra two open arches and a clock between them. Align an entrance in the arena's two-tier arcade with the racing line. Place the finish inside the ellipse with sightlines across the stepped seating. Real 09 depicts Bucharest and supplies no evidence of Veronese architecture. The ride clock controls the lead riders, river ripples and scarves. Release each scene resource when the rider leaves.
 
@@ -2921,12 +3385,12 @@ Follow the road grade from 5 m behind the rider. In normal motion ease toward th
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
-| Wiener Staatsoper, 0.14 km | Real 01, 08, 13, 14 and games 01, 05 | The opera loggia and copper roof rise across the tram rails. A red and ivory tram runs beside the rider. |
-| Maria-Theresien-Platz, 1.19 km | Real 03, 04, 05, 14 and games 02, 04 | The twin museum domes flank the bronze Maria Theresa monument beyond a tree-lined forecourt. |
-| Parliament and Athena, 2.02 km | Real 02, 11, 12, 15 and games 02, 04 | The white Greek portico stands above broad steps. The Athena fountain plays beneath a gilded figure. |
-| Rathaus and Burgtheater, 2.55 km | Real 02, 09, 10 and games 01, 05 | The pointed Rathaus tower and smaller pinnacles face the projecting Burgtheater facade across the Ring. |
-| Votivkirche approach, 3.12 km | Real 03, 05, 09, 10 and games 01, 04 | Two narrow openwork spires rise beyond the trees and overhead tram wires. |
-| Stadtpark boulevard, 4.71 km | Real 03-07 and games 03, 05 | The path follows mature trees and the park fence. A commuter rolls past as trams continue around the Ring. |
+| Wiener Staatsoper, 0.14 km | Real 01, 08, 13, 14 and games 01, 05 | Frame both bronze finials, the copper roof and loggia behind the two fountains. On a striped crossing set grooved rails into concrete on either side of three lanes. Align both sides of the red and ivory tram with one overhead contact. |
+| Maria-Theresien-Platz, 1.19 km | Real 03, 04, 05, 14 and games 02, 04 | Turn the long façades to face each other across a cross path with four planted quarters. Slate domes and lanterns rise to either side of the central bronze. |
+| Parliament and Athena, 2.02 km | Real 02, 11, 12, 15 and games 02, 04 | Frame the pale robe and gilded helmet against the shadow of eight portico columns. Curve the two ramps up to the portico without disturbing the ten jets. |
+| Rathaus and Burgtheater, 2.465 km | Real 02, 09, 10 and games 01, 05 | Open a paved approach between the two parts of Rathauspark. Eight pale statues lead to the long white and red city banners below the clock. Set the surrounding blocks back from the rider’s view of the tower. |
+| Votivkirche approach, 3.035 km | Real 03, 05, 09, 10 and games 01, 04 | Frame the two narrow openwork spires and rose window with trees. Leave an open lawn with red chairs in Sigmund-Freud-Park. |
+| Stadtpark boulevard, 4.71 km | Real 03-07 and games 03, 05 | Follow a commuter along the green path between mature trees and park railings. Leave a view through the gates to the red and cream flower clock and the arcades of the Kursalon. |
 
 ### Westminster Rush Hour (#2248)
 
@@ -2960,6 +3424,10 @@ Follow the existing race catalogue into a Blender-built course and its own lazil
 
 ### Wicklow Gap (#2249)
 
+Fit two-metre yellow marks to the R756 and leave breaks for the access roads. Keep the granite gateposts, planted farmyard and stone caps in the same terrain batches as the banks. Bake the open hillside, irregular peat margins and grass groups in Blender, keeping conifers to the lower valleys. The sunny meadows frame a cooler, exposed pass. Leave the animated flock, flag and water clear on both detail settings.
+
+Compress the landmarks along the race profile. Give the intake a cylindrical shaft, railed deck and truss bridge. A dogleg timber walk reaches the summit lookout. On the descent place the roofless Old Hero office across the road from the three Foxrock spoil heaps. At Glendalough set four openings below the round tower cap, with a smaller belfry growing from the west gable of St Kevin’s Church. Keep the sightline across the lake to the opposite wooded slope. [Photographic references and framing notes](../../../worlds/wicklow/scenery/README.md) guide the six views.
+
 Draw the flock in separate batches for wool and facial features, legs and contact shade. Ground the flock on the sampled verge and keep the original grazing and stepping rhythm. Cluster heather and gorse in alternating patches at the verge. Bake cool cloud shadows into peat and road, retain the grain of the tarmac and fit dashed paint to the grade. Lift the eye at Turlough Hill to see water over the bank and hold the view through the turn. Follow the road grade from a fixed distance in reduced motion. Otherwise ease toward each landmark on an arc and return to the road before passing the target. Keep the rider below the reservoir and above the route panel. Place the tyres and contact shade on the R756 surface 56 mm above the elevation profile.
 
 The older street module establishes the race chalk, granite, tricolour, flowers and marshals at the opening. The Race map needs fixed valleys and a true descent through the Glendalough lake district. Use original repeatable ground material at metre scale. Model the bog pools, granite outcrops, reservoir wall and tower as fixed terrain features. Place cutout vegetation in road sections, keeping the crest open. Middle-distance spruce blocks follow the lower hillside. Draw the sheep’s black heads and legs separately from their fleece so their grazing and steps remain legible beside the road. Move a near flag and low cloud on ride time. Share geometry and materials on low and release all resources with the course. Reference 01 and 06–07 show Lough Tay and inform the treatment of water and terrain. Use 08–09 for Glendalough’s actual valley and tower.
@@ -2990,6 +3458,10 @@ Trace the normal Race entry to its catalogue profile and lazily loaded GLB. Mode
 
 ### Yosemite Valley (#2252)
 
+Work from the six rider views below. Extend the valley beyond the landmarks with overlapping ridges in aerial perspective. Use the sky dome for drifting, rim-lit clouds. Bake the skyline and cliff profiles from irregular sections, separating the warm granite plane from cool gullies. Carry shadows across changes of material on the floor. Lay the centre and fog lines in road coordinates to keep them on the surface through bends. Blend grit into gravel, root clumps of grasses and wildflowers just beyond it, and break up the tree line with layered groves. Protect the clearings from foreground planting.
+
+At Swinging Bridge bring the bank into the rider’s sightline, look over the water toward the crossing and use rippled reflections in place of an extra scene pass. Align the three plunges with their rock ledges and feather the spray. Give the Northside shuttle a detailed rear and undercarriage. Let a small flock bank above the treetops. Fade slanting shafts into gaps in the forest on the approach to the clearings. Use the course sun direction and keep light away from the cyclist. Use fixed-size batches and course-local materials, with the same geography on Low. All animation samples ride time and holds at zero under reduced motion. Keep centre line, stages, HUD and controls unchanged. Check composition, surface continuity and depth against game references 03–05.
+
 Frame the granite with two uneven rows of ponderosa pine and incense cedar behind the meadow. Keep the trunks rooted in the terrain and leave a gap towards both waterfalls. The forest should extend across most of each panorama. Use the existing tree atlas and material. Break up repeated granite streaks with a second scale of stone, shade the base and vary the falling water along the length of the drop.
 
 At the six viewpoints, turn the camera on an arc around the bicycle and ease both ends of the turn. Keep the wheels clear of the route and the waterfall beside the rider. At the broadside views keep the eye within 3.5 m of the cyclist so the signposts, visitors and trees stay behind it. Follow the road at a constant distance with reduced motion, including the grid and finish. Check the opening, first acceleration and two-tier waterfall with the HUD visible.
@@ -3006,7 +3478,7 @@ Place the granite landmarks as separate, grounded masses rather than a single pi
 | El Capitan Meadow, 2.90 km | Real 04–06, 11, 12 and games 02, 03 | Split rails bound an open meadow under El Capitan’s sheer pale wall. Climbers appear as tiny flecks. |
 | Bridalveil Fall, 4.82 km | Real 06, 08, 11 and games 01, 04 | Across the valley a thin white fall bends from its lip toward the trees. |
 | Merced and Swinging Bridge, 6.91 km | Real 06, 10, 13, 14 and games 03, 05 | Green water and pale sand flank the bridge, below the high granite walls. |
-| Yosemite Falls, 9.64 km | Real 07, 12, 13 and games 01, 05 | Upper and lower falls are separated by a rock shelf. Spray hangs at their feet. |
+| Yosemite Falls, 9.64 km | Real 07, 12, 13 and games 01, 05 | Keep the spray and the rock shelf clear to the left of the rider. On the right, a timber shelter on granite piers marks the trail crossing. Leave the two travel lanes unobstructed. |
 | Half Dome outlook, 12.74 km | Real 03, 09, 11, 15 and games 02, 03 | The sliced face and curved crown of Half Dome glow above a meadow and shady pine foreground. |
 
 ### Winterlude, Ottawa (#2251)

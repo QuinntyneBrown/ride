@@ -11,3 +11,19 @@ test(
     ['JR train', 4790, 'trainPosition'],
   ]),
 );
+
+test(
+  'umbrella and reflected display freeze with the scramble',
+  movingLandmarks(shibuyaCourseMap, [
+    ['umbrella canopy', 720, 'canopyHeight'],
+    ['screen reflection', 810, 'pavementGlow'],
+  ]),
+);
+
+test(
+  'taxi wheels and lanterns hold on the climb',
+  movingLandmarks(shibuyaCourseMap, [
+    ['taxi wheel', 1480, 'frontWheelAngle'],
+    ['shop lantern', 2650, 'lanternSwing'],
+  ]),
+);

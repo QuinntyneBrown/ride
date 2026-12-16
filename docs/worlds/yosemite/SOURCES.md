@@ -25,3 +25,14 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“Triple Flat Loops” Route Details (Watopia)](https://zwiftinsider.com/route/triple-flat-loops/) (g0172) | © Zwift |
 | game-04.jpg | Zwift: [“Southern Coast Cruise” Route Details (Watopia)](https://zwiftinsider.com/route/southern-coast-cruise/) (g0144) | © Zwift |
 | game-05.jpg | Zwift: [“Snowman” Route Details (Watopia)](https://zwiftinsider.com/route/snowman/) (g0143) | © Zwift |
+
+## Northside Drive field references
+
+The following photographs guided the shapes and spacing in the scene. They stay with their publishers.
+
+| Location | Detail |
+| --- | --- |
+| Northside Drive | The [Valley Loop Trail walk](https://noahlangphotography.com/blog/yosemite-valley-loop-trail-yosemite-national-park) shows the painted trail crossings and paths through the meadow. |
+| El Capitan Meadow | Compare the [single low rail](https://www.wunderschoene-usa.de/wp-content/uploads/Yosemite-El-Capitan-Meadow.jpg) with the [interlocking cedar rails](https://parkplanning.nps.gov/showFile.cfm?projectID=42639&sfid=153077#page=15) used for the later meadow. |
+| Yosemite Falls | The [architect’s photographs](https://www.rothlamotte.com/yosemite-falls), [shuttle stop](https://www.nps.gov/places/000/valleywide-shuttle-stop-6-lower-yosemite-fall.htm) and [park design guide](https://www.nps.gov/yose/learn/management/upload/senseofplace.pdf#page=193) show the offset roof, timber trusses, granite piers and curved seat wall. The [meadow view](https://www.oceanlight.com/spotlight.php?img=26903) shows the scale of the falls above the trees. |
+| Eastern meadow | The [parallel path](https://www.kuhl.com/borninthemountains/yosemite-national-park-hikes) and [cyclists at the meadow edge](https://www.latimes.com/travel/la-tr-yosemite-weekend-storm-alert-20180406-story.html) show short wooden posts, warm gravel and a yellow stripe distinct from the roadway. |

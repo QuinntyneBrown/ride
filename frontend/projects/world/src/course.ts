@@ -443,11 +443,32 @@ const paving = new Map<string, Paving>([
   ['furka', alpineRoad],
   ['galibier', alpineRoad],
   ['gardena', alpineRoad],
+  ['grandcanyon', 0.01],
   ['giza', 0.024],
   ['granite', crown(0.065, 0.01, 3.05)],
+  // The two shoulders of the centre strip sit at 26% of the half-width.
+  ['koppenberg', 0.0344],
+  // Bay Street's pavers are level across the entire road.
+  ['junkanoo', () => 0],
+  ['iten', 0.037],
+  ['hardknott', crown(0.014, -0.019, 2.7, 1.32)],
+  ['hoover', 0.015],
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
+  ['napa', 0.025],
+  ['mountwashington', 0.025],
+  ['monaco', 0.008],
+  // The crossing and road paint are flush. A flat profile uses the same
+  // tyre clearance as other measured surfaces, even at zero elevation.
+  ['maunakea', () => 0],
+  // Paving lies exactly at road level. Keep the wheel in contact through the switchbacks.
+  ['machupicchu', () => 0],
+  // Louise is paved on the centre line. A numeric zero means an unknown surface.
+  ['lakelouise', () => 0],
   ['nottinghill', 0.072],
+  ['overseas', 0.039],
+  ['okinawa', 0.03],
   ['pamplona', 0.06],
+  ['penllech', 0.038],
   ['pikeplace', 0.063],
   ['playground', 0.057],
   ['poggio', 0.055],
@@ -521,6 +542,21 @@ export class Course {
   pavedPlace(metres: number, lane: number, into: CoursePlace): CoursePlace {
     const p = this.place(metres, lane, into);
     p.y += typeof this.pavement === 'number' ? this.pavement : this.pavement(Math.abs(lane));
+    if (this.file.id === 'hardknott') {
+      // Match the quadratic vertical curves in hardknott.py. The sampled
+      // centre line still determines the workout grade and the race clock.
+      const { step, startIndex } = this.file;
+      const sample = metres / step + startIndex;
+      const i = Math.round(sample);
+      if (i > 0 && i < this.count - 1) {
+        const k = i * 3 + 1;
+        const riseIn = this.points[k]! - this.points[k - 3]!;
+        const riseOut = this.points[k + 3]! - this.points[k]!;
+        const t = sample - i;
+        p.y += 0.5 * (riseOut - riseIn) * (0.5 - Math.abs(t)) ** 2;
+        p.pitch = Math.atan2(riseIn + (riseOut - riseIn) * (t + 0.5), step);
+      }
+    }
     if (this.file.id === 'winnats') {
       // The tops of the two 3.7 m cattle grids are 81 mm above the tarmac.
       const gap = Math.min(Math.abs(metres - 4853), Math.abs(metres - 7878));

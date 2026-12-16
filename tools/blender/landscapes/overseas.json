@@ -1,0 +1,15 @@
+{
+  "light": "marine",
+  "side": "both",
+  "models": [
+    "chevron",
+    "harbour",
+    "palm"
+  ],
+  "skip": [
+    [
+      40,
+      8140
+    ]
+  ]
+}

@@ -124,12 +124,15 @@ export class WestminsterTraffic {
             .mul(0.5)
             .add(0.5),
         );
-      const wet = color(base).mul(aggregate.mul(0.54).add(0.68));
-      const diffuse = mix(wet, color(lit), glint.mul(0.35));
+      // Thin broken reflections follow the projected lamp columns along the kerbs.
+      const edge = road.y.abs().sub(3.2).add(glint.mul(0.77)).abs();
+      const streak = smoothstep(0.07, 0.68, edge).oneMinus().mul(pool).mul(aggregate);
+      const wet = color(base).mul(aggregate.mul(0.34).add(0.78));
+      const diffuse = mix(wet, color(lit), glint.mul(0.61));
       m.colorNode = mix(
         diffuse,
         color(0xffb568),
-        pool.mul(side).mul(aggregate.mul(0.52).add(0.19)),
+        pool.mul(side).mul(aggregate.mul(0.45).add(0.16)).add(streak.mul(0.56)).clamp(),
       );
       return m;
     };
@@ -150,15 +153,15 @@ export class WestminsterTraffic {
       .mul(0.5)
       .add(0.5);
     water.colorNode = mix(
-      color(0x414657),
-      color(0xc69876),
+      color(0x233c59),
+      color(0xebb875),
       ripple.pow(6).mul(sin(xz.x.mul(0.062)).mul(0.5).add(0.5).pow(4)),
     );
     this.materials = {
-      LondonAsphalt: surface(0x4b4b53, 0x9b8477),
-      LondonBusLane: surface(0x894b50, 0xbb8d77),
+      LondonAsphalt: surface(0x30374a, 0x707999),
+      LondonBusLane: surface(0x87323f, 0xa86268),
       LondonPaving: paving,
-      LondonBanks: new MeshBasicMaterial({ color: 0x787479, side: DoubleSide }),
+      LondonBanks: new MeshBasicMaterial({ color: 0x646579, side: DoubleSide }),
       WestminsterStone: flat(palace!),
       CountyHall: flat(county!),
       BigBenFace: flat(clock!),
@@ -173,12 +176,15 @@ export class WestminsterTraffic {
     const block = new BoxGeometry(),
       wheel = new CylinderGeometry(1, 1, 1, 10);
     const pearl = material(0xd3c6bd),
-      rubber = material(0x302e33),
-      red = material(0xb4383e),
-      black = material(0x302f34),
-      glass = material(0x65717b),
+      rubber = material(0x19181e),
+      red = material(0xc92428),
+      black = material(0x151721),
+      glass = material(0x303d52),
       amber = material(0xffca62),
-      tail = material(0xe64c3e);
+      tail = material(0xff2917),
+      headlamp = material(0xfff9d8),
+      cabin = material(0xffbb51),
+      chrome = material(0xa1acbe);
     this.geometries.push(block, wheel);
     const box = (
       g: Group,
@@ -225,7 +231,8 @@ export class WestminsterTraffic {
       this.geometries.push(geo);
       for (const side of [-1, 1]) {
         const wall = new Mesh(geo, skin);
-        wall.rotation.y = (side * Math.PI) / 2;
+        // Both flanks face forward (-Z). The skin is double-sided.
+        wall.rotation.y = -Math.PI / 2;
         wall.position.set(side * width * 0.501, height * 0.52, 0);
         g.add(wall);
         for (const sign of [-1, 1]) {
@@ -238,6 +245,13 @@ export class WestminsterTraffic {
             sign * length * 0.32,
           );
           g.add(tyre);
+          const hub = new Mesh(wheel, chrome);
+          const r = bus ? 0.22 : 0.19;
+          hub.scale.set(r, 0.045, r);
+          hub.position.copy(tyre.position);
+          hub.position.x = side * (width * 0.5 + 0.03);
+          hub.rotation.z = Math.PI / 2;
+          g.add(hub);
         }
       }
       box(g, 0, height * 0.4, 0, width * 0.96, height * 0.51, length * 0.94, bus ? red : black);
@@ -261,11 +275,88 @@ export class WestminsterTraffic {
         length * (bus ? 0.91 : 0.48),
         bus ? red : black,
       );
-      if (bus) box(g, 0, height * 0.64, 0, width * 0.96, 0.18, length * 0.94, red);
-      else box(g, 0, height * 1.04, -0.24, 0.43, 0.16, 0.23, amber);
-      for (const x of [-0.35, 0.35]) {
-        box(g, x * width, height * 0.32, -length * 0.475, 0.24, 0.15, 0.08, amber);
-        box(g, x * width, height * 0.33, length * 0.475, 0.2, 0.15, 0.08, tail);
+      // Bake the ends into the same instance as the shell. They are seen much
+      // longer than the painted flanks when drafting and passing a bus.
+      const round = (x: number, y: number, z: number, r: number, m: MeshBasicMaterial) => {
+        const lens = new Mesh(wheel, m);
+        lens.rotation.x = Math.PI / 2;
+        lens.scale.set(r, 0.07, r);
+        lens.position.set(x, y, z);
+        g.add(lens);
+      };
+      const rear = length * 0.47;
+      const plate = (x: number, y: number, z: number, w: number, h: number, m: MeshBasicMaterial) =>
+        box(g, x, y, z, w, h, 0.048, m);
+      if (bus) {
+        const heritage = v === 0;
+        for (const side of [-1, 1]) {
+          const end = side * rear;
+          const panel = (
+            x: number,
+            y: number,
+            w: number,
+            h: number,
+            m: MeshBasicMaterial,
+            layer = 0,
+          ) => plate(side * x, y, end + side * (0.01 + layer * 0.034), w, h, m);
+          panel(0, 2.24, 2.34, 3.63, red);
+          panel(0, 3.3, 2.15, 1.04, black, 1);
+          panel(0, 3.36, 1.98, 0.75, cabin, 2);
+          panel(0, 3.32, 0.084, 0.94, black, 3);
+          for (const x of [-0.75, -0.31, 0.31, 0.75]) {
+            panel(x, 3.13, 0.33, 0.27, glass, 3);
+          }
+          panel(0, 2.56, 1.91, 0.44, black, 1);
+          panel(0, 0.49, 2.3, 0.13, rubber, 1);
+          panel(0, 0.76, 0.53, 0.185, side > 0 ? amber : pearl, 1);
+          if (side < 0 || !heritage) {
+            panel(0, 1.8, 2.12, 1.07, black, 1);
+            panel(0, 1.82, 2, 0.9, glass, 2);
+            panel(0, 1.82, 0.061, 0.97, black, 3);
+            panel(0, 2.2, 1.98, 0.082, amber, 3);
+            for (let i = 0; i < 3; i++) panel(0, 0.98 + i * 0.106, 1.4, 0.05, rubber, 1);
+          } else {
+            panel(-0.52, 1.49, 0.87, 1.64, black, 1);
+            panel(-0.81, 1.45, 0.055, 1.72, amber, 2);
+            for (let j = 0; j < 3; j++)
+              panel(-0.48, 0.74 + j * 0.16, 0.69 - j * 0.09, 0.061, chrome, 2);
+            panel(0.5, 1.85, 0.73, 0.81, glass, 1);
+          }
+          // Upper and lower strokes of a route blind, reading 24 or 148.
+          const glyphs = heritage ? [0x5b, 0x66] : [0x06, 0x66, 0x7f];
+          for (const [j, mask] of glyphs.entries()) {
+            const cx = (j - (glyphs.length - 1) / 2) * 0.222;
+            for (let n = 0; n < 7; n++) {
+              if (!(mask & (1 << n))) continue;
+              const row = [0, 3, 6].includes(n);
+              const x = row ? 0 : n < 3 ? 0.074 : -0.074;
+              const y = [0.146, 0.073, -0.073, -0.146, -0.073, 0.073, 0][n]!;
+              panel(cx + x, 2.56 + y, row ? 0.18 : 0.046, row ? 0.046 : 0.15, headlamp, 2);
+            }
+          }
+          for (const x of [-1, 1]) {
+            round(x, 0.84, end + side * 0.1, 0.104, side > 0 ? tail : headlamp);
+            round(x, 1.08, end + side * 0.1, 0.063, amber);
+            panel(x, 3.97, 0.1, 0.075, amber, 1);
+          }
+        }
+      } else {
+        // The cab's high roof light, radiator slats and paired round lenses.
+        box(g, 0, 1.75, -0.32, 0.56, 0.24, 0.31, black);
+        plate(0, 1.75, -0.49, 0.47, 0.146, amber);
+        plate(0, 1.36, -1.128, 1.41, 0.46, glass);
+        plate(0, 1.36, -1.157, 0.057, 0.46, rubber);
+        plate(0, 0.74, -rear - 0.018, 0.78, 0.62, chrome);
+        plate(0, 0.74, -rear - 0.056, 0.706, 0.546, rubber);
+        for (let i = -4; i <= 4; i++) plate(i * 0.073, 0.74, -rear - 0.088, 0.025, 0.49, chrome);
+        for (const side of [-1, 1]) {
+          plate(0, 0.385, side * (rear + 0.057), 1.76, 0.135, chrome);
+          plate(0, 0.385, side * (rear + 0.092), 0.57, 0.159, side > 0 ? amber : pearl);
+          round(side * 0.61, 0.76, -rear - 0.023, 0.184, chrome);
+          round(side * 0.61, 0.76, -rear - 0.077, 0.142, headlamp);
+          round(side * 0.792, 0.551, -rear - 0.073, 0.063, amber);
+          plate(side * 0.73, 0.775, rear + 0.041, 0.155, 0.424, tail);
+        }
       }
       const solid: BufferGeometry[] = [],
         panels: BufferGeometry[] = [];
@@ -312,32 +403,60 @@ export class WestminsterTraffic {
       }
     }
     // The observation wheel stands over its two raking legs at County Hall.
-    const hoop = new TorusGeometry(55, 0.59, 6, 80),
-      spoke = new CylinderGeometry(0.074, 0.1, 55, 4);
-    this.geometries.push(hoop, spoke);
+    // Each sector has a pair of crossed cables and the two diagonals
+    // between the rim chords. Reuse one geometry for all 32 sectors.
+    const rod = (a: Vector3, b: Vector3, radius: number) => {
+      const mid = a.clone().lerp(b, 0.5);
+      const axis = b.clone().sub(a);
+      return new CylinderGeometry(radius, radius, axis.length(), 4)
+        .applyQuaternion(
+          new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), axis.normalize()),
+        )
+        .translate(mid.x, mid.y, mid.z);
+    };
+    const span = Math.PI / 16;
+    const ribs: BufferGeometry[] = [];
+    for (const side of [-1, 1]) {
+      ribs.push(rod(new Vector3(0, 0, side * 3.1), new Vector3(0, 55, -side * 1.5), 0.119));
+      ribs.push(
+        rod(
+          new Vector3(0, 55, side * 1.5),
+          new Vector3(55 * Math.sin(span), 55 * Math.cos(span), -side * 1.5),
+          0.295,
+        ),
+      );
+    }
+    const spoke = mergeGeometries(ribs);
+    for (const part of ribs) part.dispose();
+    const hoop = new TorusGeometry(55, 0.72, 6, 96),
+      axle = new CylinderGeometry(3.2, 3.2, 9, 16).rotateX(Math.PI / 2);
+    this.geometries.push(hoop, spoke, axle);
     this.eye.position.set(-79, 67, 687);
     this.eye.rotation.y = Math.PI / 2;
+    this.eye.add(new Mesh(axle, pearl));
     this.root.add(this.eye);
-    const rim = material(0x8278fc);
+    const rim = material(0x7165ff);
     for (const z of [-1.5, 1.5]) {
-      const m = new Mesh(hoop, rim);
-      m.position.z = z;
-      this.eye.add(m);
+      const ring = new Mesh(hoop, rim);
+      ring.position.z = z;
+      this.eye.add(ring);
     }
-    const spokes = new InstancedMesh(spoke, pearl, 32);
+    const spokes = new InstancedMesh(spoke, material(0xacbcff), 32);
     this.eye.add(spokes);
     this.spokes = spokes;
-    const m = new Group();
-    for (let i = 0; i < 32; i++) {
-      const angle = (i * Math.PI) / 16;
-      m.rotation.z = angle;
-      m.position.set(-27.5 * Math.sin(angle), 27.5 * Math.cos(angle), 0);
-      m.updateMatrix();
-      spokes.setMatrixAt(i, m.matrix);
+    for (let i = 0; i < 32; i++) spokes.setMatrixAt(i, new Matrix4().makeRotationZ(i * span));
+    const pod = new SphereGeometry(1, 16, 10);
+    const position = pod.getAttribute('position');
+    const colours = new Float32Array(position.count * 3);
+    for (let j = 0; j < position.count; j++) {
+      const y = Math.abs(position.getY(j));
+      const frame = y > 0.56 || Math.abs(position.getX(j)) < 0.08;
+      const pane = y < 0.09 ? rim : glass;
+      (frame ? pearl : pane).color.toArray(colours, 3 * j);
     }
-    const pod = new SphereGeometry(1, 9, 6);
+    pod.setAttribute('color', new Float32BufferAttribute(colours, 3));
     this.geometries.push(pod);
-    this.capsules = new InstancedMesh(pod, material(0xb3afff), 32);
+    this.capsules = new InstancedMesh(pod, body, 32);
     this.capsules.frustumCulled = false;
     this.root.add(this.capsules);
     this.update(0, 0);

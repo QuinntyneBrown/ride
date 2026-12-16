@@ -1,4 +1,6 @@
 # Lake Louise
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 The lakeshore road. An easy, scenic spin beside a turquoise glacial lake, framed by Rocky Mountain peaks and the Victoria Glacier.
 
 ## 10 critical details

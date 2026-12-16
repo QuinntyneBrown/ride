@@ -1,4 +1,6 @@
 # Koppenberg Cobbles
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 The Koppenberg. Racing should feel like a misty Flemish spring classic: rolling farm lanes, then a brutal grind up wet cobbles between roaring banks.
 
 ## 10 critical details

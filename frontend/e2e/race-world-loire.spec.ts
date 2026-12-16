@@ -7,7 +7,11 @@ test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(loireCourseMap, [
     ['Loire à Vélo touring cyclist', 80, 'touringStation'],
+    ['common tern', 80, 'ternWing'],
+    ['canoe paddle', 6580, 'paddleAngle'],
     ['Chenonceau arch reflection', 6580, 'archRipple'],
     ['Amboise riverboat', 8920, 'toueStation'],
+    ['toue sail', 8920, 'sailBillow'],
+    ['Chaumont terns', 11600, 'ternWing'],
   ]),
 );

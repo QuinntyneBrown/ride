@@ -1,6 +1,5 @@
 import { mix, positionWorld, texture, uniform, uv, vertexColor } from 'three/tsl';
 import {
-  BoxGeometry,
   Color,
   DoubleSide,
   Group,
@@ -15,18 +14,36 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
-  TorusGeometry,
   type Texture,
 } from 'three/webgpu';
 import type { Course } from './course';
+import { ItenVerges } from './iten-verges';
 import { canvasTexture } from './world-kit';
 
+// Metres, easing range, pan in degrees, extra distance and lift in metres.
+const VIEWS = [
+  [80, 125, -10, 0.24, 0.08],
+  [2840, 136, 2, 0.18, 0.04],
+  [5610, 171, 13.6, 0.2, 0.06],
+  [8720, 252, -48, 2.72, 1.51],
+  [12810, 142, 3, 0.23, 0.08],
+  [16940, 362, 51, 1.31, 0.58],
+] as const;
 const RUNNERS = 12;
+const RUN_SPEED = 3.4;
+const RUN_PHASE_RATE = 8.7;
+
+/** Repeat road traffic every 204 m, recycling only between a point behind the
+ * camera and one in the distant haze. At constant time each copy stays put. */
+function nearRider(position: number, rider: number) {
+  const interval = 204;
+  return position + interval * Math.ceil((rider - 24 - position) / interval);
+}
 const CATTLE = 7;
 const CLOTHING = [0xd4553e, 0x5f955a, 0x365c90, 0xe4b950, 0x964359];
 const SKIN = [0x785742, 0x664437, 0x75503c, 0x6f4a38, 0x79523b];
 
-function placard(text: string, width: number, base: string) {
+function placard(text: string, width: number, base: string, ink = '#eee4c4') {
   const map = canvasTexture(1024, 160, (g) => {
     g.fillStyle = base;
     g.fillRect(0, 0, 1024, 160);
@@ -36,7 +53,7 @@ function placard(text: string, width: number, base: string) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = 'bold 95px sans-serif';
-    g.fillStyle = '#eee4c4';
+    g.fillStyle = ink;
     g.fillText(text, 512, 86, 965);
   });
   return new Mesh(
@@ -50,19 +67,18 @@ export class ItenTraining {
   readonly root = new Group();
   private readonly shape = new SphereGeometry(1, 10, 7);
   private readonly surface = new MeshLambertMaterial();
-  private readonly athletes = new InstancedMesh(this.shape, this.surface, RUNNERS * 12);
-  private readonly herd = new InstancedMesh(this.shape, this.surface, CATTLE * 11);
+  private readonly athletes = new InstancedMesh(this.shape, this.surface, RUNNERS * 23);
+  private readonly herd = new InstancedMesh(this.shape, this.surface, CATTLE * 23);
   private readonly joint = new Object3D();
   private readonly pose = new Group();
   private slot = 0;
   private readonly scratch = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
-  private readonly bike = new Group();
-  private readonly wheels = new TorusGeometry(0.29, 0.052, 6, 18);
-  private readonly bikeBox = new BoxGeometry(1, 1, 1);
-  private readonly bikeMaterials = new Map<number, MeshBasicMaterial>();
+  private readonly verges: ItenVerges;
+  private readonly bike: Mesh;
   private readonly signs = [
-    placard('KAMARINY STADIUM', 5.4, '#446954'),
-    placard('ITEN MARKET', 7, '#386467'),
+    placard('KAMARINY STADIUM', 4.21, '#256454'),
+    placard('ITEN • HOME OF CHAMPIONS', 9.15, '#1e644a'),
+    placard('SLOW DOWN  •  RUNNERS', 2.31, '#f4f0e1', '#184f9a'),
   ];
   private readonly flora: MeshBasicMaterial;
   private readonly rim: MeshBasicNodeMaterial;
@@ -107,68 +123,84 @@ export class ItenTraining {
     const skyImage = texture(valley, uv());
     this.rim.colorNode = skyImage.rgb;
     const horizontal = uv().x.mul(uv().x.oneMinus()).mul(19).clamp(0, 1);
-    const upper = uv().y.mul(12).clamp(0, 1);
+    const upper = uv().y.mul(5.8).clamp(0, 1);
     this.rim.opacityNode = this.approach.mul(horizontal).mul(upper);
     dirt.wrapS = dirt.wrapT = MirroredRepeatWrapping;
     dirt.colorSpace = SRGBColorSpace;
     dirt.anisotropy = 4;
-    const aggregate = texture(dirt, positionWorld.xz.mul(0.57)).rgb;
+    const aggregate = texture(dirt, positionWorld.xz.mul(0.21)).rgb;
+    const grit = texture(dirt, positionWorld.zx.mul(0.71)).r;
+    const relief = aggregate.r.mul(2.284).add(grit.mul(1.278)).clamp(0.53, 1.53);
     const local = vertexColor().rgb;
-    this.murram.colorNode = mix(aggregate.mul(local.mul(1.3).add(0.55)), local, 0.22);
+    this.murram.colorNode = mix(local.mul(relief), aggregate, 0.197);
+    this.verges = new ItenVerges(course);
+    this.root.add(this.verges.root);
     this.pose.add(this.joint);
     this.athletes.frustumCulled = false;
     this.herd.frustumCulled = false;
+    this.bike = this.verges.motorbike();
+    for (const [n, side, text, paint] of [
+      [1, 1, 'DUKA', '#1d6457'],
+      [2, 1, 'CHAI · CHAPATI', '#95422e'],
+      [3, 1, 'MATUNDA', '#1d6789'],
+      [2, -1, 'SOKO', '#9b3429'],
+      [3, -1, 'MAZIWA', '#264f87'],
+    ] as const) {
+      const label = placard(text, 4.915, paint);
+      const p = course.place(12804 + 8.248 * n, -side * (side > 0 ? 6.645 : 8.54));
+      label.position.set(p.x, p.y + 3.088, p.z);
+      label.rotation.y = p.heading + (side * Math.PI) / 2;
+      this.signs.push(label);
+    }
     this.root.add(this.athletes, this.herd, this.bike, ...this.signs);
     for (let i = 0; i < RUNNERS; i++) {
-      const tones = [CLOTHING[i % CLOTHING.length]!, SKIN[i % SKIN.length]!];
+      const tone = SKIN[i % SKIN.length]!;
+      const tones = [
+        CLOTHING[i % CLOTHING.length]!,
+        0x151c2b,
+        tone,
+        0x201a1a,
+        0xfbefcf,
+        0x704633,
+        0x292d36,
+      ];
       for (let side = 0; side < 2; side++)
-        tones.push(
-          0x323e49,
-          SKIN[i % SKIN.length]!,
-          i % 2 ? 0xedcb74 : 0xcbdbd4,
-          SKIN[i % SKIN.length]!,
-          SKIN[i % SKIN.length]!,
-        );
-      tones.forEach((tone, j) => this.athletes.setColorAt(i * 12 + j, new Color(tone)));
+        tones.push(tone, tone, i % 2 ? 0xffbc2c : 0x30bbb8, 0xf4eddb, tone, tone, tone, 0xeceadc);
+      tones.forEach((tone, j) => this.athletes.setColorAt(i * 23 + j, new Color(tone)));
     }
     for (let i = 0; i < CATTLE; i++) {
-      const coat = [0xaf885d, 0xa0704c, 0xd2bd99, 0x6e5648, 0xb39a73, 0xb8a88b, 0x806952][i]!;
+      const coat = [0xf2e4c8, 0x813e22, 0xe4d19a, 0xab6641, 0xf2d794, 0xeadeca, 0x85553f][i]!;
+      const patch = i % 2 ? 0xfff3d6 : 0x30241f;
       [
         coat,
+        patch,
+        patch,
+        0x73594b,
+        0xcbbb98,
+        0xcbbb98,
         coat,
         coat,
-        0x98754d,
-        0xcbba91,
-        0xcbba91,
-        0x57483e,
-        0x58483b,
-        0x5a4a3c,
-        0x554940,
-        0x65513f,
-      ].forEach((t, j) => this.herd.setColorAt(i * 11 + j, new Color(t)));
-    }
-    const wheelMat = this.paint(0x353936);
-    for (const x of [-0.7, 0.7]) {
-      const wheel = new Mesh(this.wheels, wheelMat);
-      wheel.position.set(x, 0.32, 0);
-      this.bike.add(wheel);
-      this.box(x, 0.32, 0, 0.11, 0.12, 0.15, 0xb6b0a3);
-      this.box(x + 0.05, 0.52, 0, 0.07, 0.47, 0.08, 0x7c7b70, -0.16);
-    }
-    this.box(-0.1, 0.63, 0, 0.86, 0.32, 0.31, 0x9b493b);
-    this.box(-0.31, 0.88, 0, 0.85, 0.14, 0.32, 0x393a34);
-    this.box(0.54, 0.91, 0, 0.27, 0.24, 0.2, 0xa9a59a);
-    this.box(0.47, 0.99, 0, 0.15, 0.07, 0.62, 0x545b53);
-    this.box(-0.14, 1.23, 0, 0.37, 0.59, 0.41, 0xb8a741, -0.16);
-    this.box(-0.03, 1.66, 0, 0.28, 0.29, 0.28, 0x45463d);
-    for (const side of [-1, 1]) {
-      this.box(-0.02, 0.84, 0.2 * side, 0.53, 0.16, 0.16, 0x454b53);
-      this.box(0.17, 0.61, 0.18 * side, 0.14, 0.38, 0.15, 0x40454a);
-      this.box(0.21, 1.21, 0.2 * side, 0.51, 0.1, 0.12, 0x9b8345, -0.38);
+        coat,
+        coat,
+        patch,
+        patch,
+        patch,
+        0xf8eedf,
+        0xf8eedf,
+        0xf8eedf,
+        0xf8eedf,
+        0x403731,
+        0x493727,
+        0x493727,
+        0x493727,
+        0x493727,
+        0x605632,
+      ].forEach((t, j) => this.herd.setColorAt(i * 23 + j, new Color(t)));
     }
     for (const [mesh, metres, lane, lift] of [
-      [this.signs[0]!, 8759, -8.5, 2.2],
-      [this.signs[1]!, 12865, -8.0, 2.83],
+      [this.signs[0]!, 8738, -6.5, 1.97],
+      [this.signs[1]!, 12843, 0.0, 5.27],
+      [this.signs[2]!, 2851, -5.07, 1.52],
     ] as const) {
       const p = course.place(metres, lane);
       mesh.position.set(p.x, p.y + lift, p.z);
@@ -177,30 +209,6 @@ export class ItenTraining {
   }
   get materials() {
     return { ItenFlora: this.flora, KerioRim: this.rim, Murram: this.murram };
-  }
-  private paint(tone: number) {
-    let mat = this.bikeMaterials.get(tone);
-    if (!mat) {
-      mat = new MeshBasicMaterial({ color: tone });
-      this.bikeMaterials.set(tone, mat);
-    }
-    return mat;
-  }
-  private box(
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    tone: number,
-    angle = 0,
-  ) {
-    const mesh = new Mesh(this.bikeBox, this.paint(tone));
-    mesh.scale.set(w, h, d);
-    mesh.position.set(x, y, z);
-    mesh.rotation.z = angle;
-    this.bike.add(mesh);
   }
   private body(
     batch: InstancedMesh,
@@ -223,60 +231,122 @@ export class ItenTraining {
     holder.position.set(p.x, p.y + lift, p.z);
     holder.rotation.y = p.heading + Math.PI / 2;
   }
+  /** The centre of each shoe travels backwards at road speed until toe-off.
+   * Recover on a higher arc, then solve for a forward-bent knee between hip and ankle. */
+  private leg(phase: number, side: number, hip: number) {
+    const cycle = (2 * Math.PI) / RUN_PHASE_RATE,
+      plant = 0.215;
+    const t = ((phase + (side > 0 ? Math.PI : 0)) % (2 * Math.PI)) / RUN_PHASE_RATE;
+    const swing = Math.max(0, (t - plant) / (cycle - plant));
+    const a = Math.PI * swing;
+    const ankle =
+      t <= plant
+        ? RUN_SPEED * (plant * 0.5 - t)
+        : -RUN_SPEED *
+          (plant * 0.5 * Math.cos(a) + ((cycle - plant) * Math.sin(2 * a)) / (2 * Math.PI));
+    const height = 0.063 + 0.398 * Math.sin(a) ** 1.65 * (1 + 0.34 * Math.cos(a));
+    const dy = hip - height;
+    const bend = Math.sqrt(Math.max(0, 0.466 ** 2 / (ankle ** 2 + dy ** 2) - 0.25));
+    const kx = 0.5 * ankle + dy * bend,
+      ky = hip - 0.5 * dy + ankle * bend;
+    const b = this.athletes,
+      lane = 0.094 * side;
+    this.body(b, 0.5 * kx, 0.5 * (hip + ky), lane, 0.084, 0.251, 0.086, Math.atan2(kx, hip - ky));
+    const calf = Math.atan2(ankle - kx, ky - height);
+    this.body(b, 0.5 * (kx + ankle), 0.5 * (ky + height), lane, 0.058, 0.235, 0.059, calf);
+    const roll = -0.82 * Math.sin(a) * Math.max(0, Math.cos(a));
+    this.body(b, ankle + 0.051, height, lane, 0.146, 0.057, 0.065, roll);
+    this.body(
+      b,
+      ankle + 0.21 * (kx - ankle),
+      height + 0.21 * (ky - height),
+      lane,
+      0.047,
+      0.082,
+      0.052,
+      calf,
+    );
+    // Arm swing opposes the leg. Hands stay well forward of the elbow.
+    const arm = -0.13 + side * 0.81 * Math.cos(phase + 0.26);
+    const x = 0.06 + 0.27 * Math.sin(arm),
+      y = hip + 0.42 - 0.27 * Math.cos(arm),
+      z = side * 0.187;
+    const fore = 1.76 + arm * 0.73;
+    this.body(b, 0.5 * (x + 0.06), 0.5 * (hip + 0.42 + y), z, 0.056, 0.149, 0.054, arm);
+    this.body(
+      b,
+      x + 0.119 * Math.sin(fore),
+      y - 0.119 * Math.cos(fore),
+      z,
+      0.045,
+      0.132,
+      0.048,
+      fore,
+    );
+    this.body(
+      b,
+      x + 0.252 * Math.sin(fore),
+      y - 0.252 * Math.cos(fore),
+      z,
+      0.05,
+      0.068,
+      0.044,
+      fore,
+    );
+    this.body(
+      b,
+      ankle + 0.055 + 0.038 * Math.sin(roll),
+      height - 0.038 * Math.cos(roll),
+      lane,
+      0.147,
+      0.021,
+      0.066,
+      roll,
+    );
+  }
+  private trackRunner(i: number, time: number) {
+    // Kamariny's two 86 m straights and two arcs share their centre with the baked oval.
+    const centre = this.course.place(8760, -57, this.scratch);
+    const radius = 34 + (i % 2) * 1.12,
+      half = 86 + Math.PI * radius;
+    const distance =
+      (RUN_SPEED * time + (Math.floor(i / 4) * half * 2) / 3 + 2.6 * (i % 4) + 52) % (2 * half);
+    const along = distance % half,
+      sign = distance < half ? 1 : -1;
+    const arc = Math.max(0, (along - 86) / radius);
+    const u = sign * (Math.min(86, along) - 43 + radius * Math.sin(arc));
+    const v = -sign * radius * Math.cos(arc);
+    const h = centre.heading + Math.PI / 2,
+      c = Math.cos(h),
+      s = Math.sin(h);
+    this.pose.position.set(centre.x + c * u - s * v, centre.y - 1.875, centre.z - s * u - c * v);
+    this.pose.rotation.set(0, h + arc + (sign === 1 ? 0 : Math.PI), 0);
+  }
   private run(metres: number, time: number) {
-    const start = metres > 7500 ? 8672 : 2740;
     this.slot = 0;
     for (let i = 0; i < RUNNERS; i++) {
-      const phase = time * 8.7 + i * 1.9;
-      const stride = Math.sin(phase);
-      if (i === 0) this.stride = stride;
-      const pack = Math.floor(i / 4);
-      const distance = start + ((time * 3.4 + pack * 54 + (i % 4) * 2.3 + 82) % 162);
-      this.anchor(this.pose, distance, 2.55 + (i % 2) * 0.58, -0.07 + Math.abs(stride) * 0.065);
+      const phase = time * RUN_PHASE_RATE + i * 1.9;
+      if (i === 0) this.stride = Math.sin(phase);
+      if (metres > 7500) this.trackRunner(i, time);
+      else {
+        const start = 2742 + 51 * Math.floor(i / 3) + (i % 3) * 1.32;
+        const distance = nearRider(start + RUN_SPEED * time, metres);
+        const lane = 2.35 + 0.66 * (i % 2);
+        this.anchor(this.pose, distance, lane, -0.01 - (0.06 * (lane - 2.06)) / 1.29);
+        this.pose.rotation.z = this.scratch.pitch;
+      }
       this.pose.updateMatrixWorld();
       const b = this.athletes;
-      this.body(b, 0.045, 1.14, 0, 0.151, 0.281, 0.187, -0.12);
-      this.body(b, 0.083, 1.56, 0, 0.113, 0.144, 0.115);
-      for (const side of [-1, 1]) {
-        const hip = 0.74 * side * stride,
-          shin = hip - 0.34 - Math.max(0, -side * stride) * 0.68;
-        const kneeX = 0.41 * Math.sin(hip),
-          kneeY = 0.88 - 0.41 * Math.cos(hip);
-        this.body(b, kneeX / 2, (0.88 + kneeY) * 0.5, side * 0.096, 0.093, 0.225, 0.09, hip);
-        this.body(
-          b,
-          kneeX + 0.2 * Math.sin(shin),
-          kneeY - 0.2 * Math.cos(shin),
-          side * 0.1,
-          0.063,
-          0.212,
-          0.067,
-          shin,
-        );
-        this.body(
-          b,
-          kneeX + 0.4 * Math.sin(shin) + 0.052,
-          kneeY - 0.4 * Math.cos(shin),
-          side * 0.1,
-          0.136,
-          0.055,
-          0.073,
-        );
-        const arm = -0.62 * side * stride;
-        const elbowX = 0.23 * Math.sin(arm),
-          elbowY = 1.32 - 0.23 * Math.cos(arm);
-        this.body(b, elbowX * 0.5, (1.32 + elbowY) * 0.5, side * 0.184, 0.054, 0.14, 0.06, arm);
-        this.body(
-          b,
-          elbowX + 0.115 * Math.sin(arm + 1.17),
-          elbowY - 0.115 * Math.cos(arm + 1.17),
-          side * 0.185,
-          0.046,
-          0.133,
-          0.052,
-          arm + 1.17,
-        );
-      }
+      const hip = 0.846 - 0.031 * Math.cos(2 * (phase - 0.93));
+      this.body(b, 0.038, hip + 0.253, 0, 0.134, 0.272, 0.181, -0.16);
+      this.body(b, 0, hip + 0.012, 0, 0.142, 0.135, 0.17);
+      this.body(b, 0.116, hip + 0.623, 0, 0.105, 0.139, 0.108, -0.12);
+      this.body(b, 0.108, hip + 0.693, 0, 0.109, 0.088, 0.11, -0.15);
+      this.body(b, 0.062, hip + 0.37, 0, 0.14, 0.054, 0.187, -0.16);
+      this.body(b, -0.087, 0.014, -0.042, 0.54, 0.005, 0.194);
+      this.body(b, 0, hip + 0.088, 0, 0.138, 0.031, 0.165);
+      this.leg(phase, -1, hip);
+      this.leg(phase, 1, hip);
     }
     this.athletes.instanceMatrix.needsUpdate = true;
   }
@@ -285,70 +355,72 @@ export class ItenTraining {
     for (let i = 0; i < CATTLE; i++) {
       const goat = i > 3,
         scale = goat ? 0.55 : 1;
-      const tilt = 0.16 + 0.15 * Math.sin(time * 0.83 + i);
+      const tilt = 0.23 + 0.21 * Math.sin(time * 0.83 + i);
       if (i === 0) this.head = tilt;
-      this.anchor(this.pose, 5628 + i * 4.1, 5.6 + (i % 3) * 1.35, -0.28);
-      this.pose.rotation.y += i * 0.86;
+      this.anchor(this.pose, 5620.6 + i * 3.24, 5.43 + (i % 2) * 1.48, -0.303);
+      this.pose.rotation.y += 0.87 + i * 1.61;
+      this.pose.rotation.z = this.scratch.pitch * Math.cos(0.87 + i * 1.61);
       this.pose.scale.setScalar(scale);
       this.pose.updateMatrixWorld();
       const b = this.herd;
       this.body(b, 0, 0.99, 0, 0.94, 0.42, 0.34);
-      this.body(b, 0.64, 1.05, 0, 0.39, 0.3, 0.24, -0.44);
-      this.body(b, 1.0, 0.57 + tilt, 0, 0.28, 0.225, 0.18, -0.82 + tilt);
-      this.body(b, 1.17, 0.42 + tilt, 0, 0.12, 0.11, 0.16);
+      this.body(b, 0.72, 0.69 + tilt * 0.67, 0, 0.475, 0.247, 0.259, -0.89 + tilt);
+      this.body(b, 1.0, 0.315 + tilt, 0, 0.28, 0.225, 0.18, -0.82 + tilt);
+      this.body(b, 1.157, 0.15 + tilt, 0, 0.12, 0.11, 0.16);
       for (const sign of [-1, 1])
-        this.body(b, 0.93, 0.8 + tilt, 0.13 * sign, 0.064, 0.18, 0.047, -0.38);
+        this.body(b, 0.93, 0.51 + tilt, 0.13 * sign, 0.064, 0.18, 0.047, -0.38);
       for (const x of [-0.62, 0.6])
-        for (const side of [-1, 1]) this.body(b, x, 0.44, 0.19 * side, 0.087, 0.48, 0.075);
+        for (const side of [-1, 1]) this.body(b, x, 0.49, 0.19 * side, 0.087, 0.38, 0.075);
       this.body(b, -0.89, 0.65, 0.14, 0.045, 0.32, 0.043, -0.15);
+      this.body(b, 0.46, 1.03, 0.005, 0.341, 0.369, 0.335);
+      this.body(b, -0.475, 1.146, 0.04, 0.226, 0.266, 0.301);
+      for (const x of [-0.62, 0.6])
+        for (const side of [-1, 1]) this.body(b, x, 0.14, 0.19 * side, 0.069, 0.152, 0.067);
+      this.body(b, 1.085, 0.387 + tilt, 0, 0.035, 0.04, 0.18);
+      for (const x of [-0.62, 0.6])
+        for (const side of [-1, 1])
+          this.body(b, x + 0.008, 0.036, 0.19 * side, 0.081, 0.051, 0.075);
+      this.body(b, -0.127, 0.016, -0.171, 1.073, 0.012, 0.594);
     }
     this.pose.scale.setScalar(1);
     this.herd.instanceMatrix.needsUpdate = true;
   }
   private readonly viewRider = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
-  private readonly viewTarget = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
+  /** A rotating road tangent never inverts as the rider passes a landmark.
+   * The horizontal chase radius stays fixed throughout reduced motion. */
   sightline(
     metres: number,
     camera: { x: number; y: number; z: number },
     ahead: { x: number; y: number; z: number },
+    reduced: boolean,
   ) {
-    let centre: number, range: number, focus: number, offset: number, rise: number;
-    if (metres > 8410 && metres < 9030) {
-      centre = 8720;
-      range = 310;
-      focus = 8781;
-      offset = -51;
-      rise = 1.25;
-    } else if (metres > 16320 && metres < 17560) {
-      centre = 16940;
-      range = 620;
-      focus = 17460;
-      offset = 660;
-      rise = 1.5;
-    } else if (metres > 5400 && metres < 5820) {
-      centre = 5610;
-      range = 210;
-      focus = 5650;
-      offset = 8;
-      rise = 0.55;
-    } else return;
-    const share = Math.cos(((metres - centre) * Math.PI) / (2 * range)) ** 2;
-    const rider = this.course.place(metres, 0, this.viewRider);
-    const target = this.course.place(focus, offset, this.viewTarget);
-    const dx = target.x - rider.x,
-      dz = target.z - rider.z,
-      length = Math.hypot(dx, dz);
-    const ux = dx / length,
-      uz = dz / length;
-    camera.x += (rider.x - 5 * ux - camera.x) * share;
-    camera.z += (rider.z - 5 * uz - camera.z) * share;
-    camera.y += rise * share;
-    ahead.x += (rider.x + 14 * ux - ahead.x) * share;
-    ahead.z += (rider.z + 14 * uz - ahead.z) * share;
-    ahead.y +=
-      (rider.y + (centre === 16940 ? 2.8 : centre === 8720 ? 0.45 : 0.35) - ahead.y) * share;
+    let yaw = 0,
+      distance = 5.36,
+      rise = 0;
+    if (!reduced) {
+      for (const [centre, range, pan, zoom, lift] of VIEWS) {
+        const t = (metres - centre) / range;
+        if (Math.abs(t) > 1) continue;
+        const blend = Math.cos((t * Math.PI) / 2) ** 2;
+        yaw = (pan * blend * Math.PI) / 180;
+        distance += zoom * blend;
+        rise = lift * blend;
+        break;
+      }
+    }
+    const p = this.course.place(metres, 0, this.viewRider);
+    const dx = -Math.sin(p.heading - yaw),
+      dz = -Math.cos(p.heading - yaw);
+    const grade = Math.tan(p.pitch) * Math.cos(yaw);
+    camera.x = p.x - distance * dx;
+    camera.z = p.z - distance * dz;
+    camera.y = p.y + 1.94 + rise - distance * grade;
+    ahead.x = p.x + 14 * dx;
+    ahead.z = p.z + 14 * dz;
+    ahead.y = p.y + 0.11 + 14 * grade;
   }
   update(metres: number, time: number) {
+    this.verges.update(metres, time);
     this.approach.value = Math.min(1, Math.max(0, (metres - 14800) / 1050));
     this.athletes.visible = Math.abs(metres - 2840) < 220 || Math.abs(metres - 8760) < 190;
     this.herd.visible = Math.abs(metres - 5632) < 210;
@@ -356,12 +428,14 @@ export class ItenTraining {
     if (this.athletes.visible) this.run(metres, time);
     if (this.herd.visible) this.graze(time);
     if (this.bike.visible) {
-      this.motorcyclePosition = 12720 + ((time * 6.8 + 65) % 196);
-      this.anchor(this.bike, this.motorcyclePosition, -2.46, 0.03);
+      this.motorcyclePosition = nearRider(12816 + time * 6.8, metres);
+      this.anchor(this.bike, this.motorcyclePosition, -2.46, -0.026);
+      this.bike.rotation.z = this.scratch.pitch;
     }
   }
   report() {
     return {
+      ...this.verges.report(),
       runnerStride: this.athletes.visible ? this.stride : null,
       grazingHead: this.herd.visible ? this.head : null,
       motorbikePosition: this.bike.visible ? this.motorcyclePosition : null,
@@ -369,13 +443,12 @@ export class ItenTraining {
   }
   dispose() {
     this.root.removeFromParent();
+    this.verges.dispose();
     this.athletes.dispose();
     this.herd.dispose();
     this.shape.dispose();
     this.surface.dispose();
-    this.wheels.dispose();
-    this.bikeBox.dispose();
-    for (const mat of this.bikeMaterials.values()) mat.dispose();
+    this.bike.geometry.dispose();
     for (const mesh of this.signs) {
       mesh.geometry.dispose();
       mesh.material.map?.dispose();

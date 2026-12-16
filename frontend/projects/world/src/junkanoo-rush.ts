@@ -1,19 +1,17 @@
-import { roadView } from './road-view';
-import { color, mix, positionWorld, texture, uniform, uv } from 'three/tsl';
+import { GROUPS, JunkanooLandmarks } from './junkanoo-landmarks';
+import { color, mix, positionLocal, positionWorld, texture, uniform, vec3 } from 'three/tsl';
 import type { Vector3 } from 'three/webgpu';
 import {
   BoxGeometry,
-  Color,
-  CylinderGeometry,
   DoubleSide,
   Group,
   InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
-  MeshLambertMaterial,
   Object3D,
   PlaneGeometry,
+  MirroredRepeatWrapping,
   RepeatWrapping,
   SphereGeometry,
   SRGBColorSpace,
@@ -23,11 +21,6 @@ import {
 import type { Course, CoursePlace } from './course';
 import { canvasTexture } from './world-kit';
 
-const GROUPS = [
-  { at: 2310, name: 'VALLEY BOYS', ink: '#f1a424', field: '#4e242d', costume: 0 },
-  { at: 4760, name: 'SAXONS', ink: '#91edda', field: '#3e315c', costume: 1 },
-  { at: 9480, name: 'ROOTS', ink: '#ffbee9', field: '#512954', costume: 2 },
-];
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 export class JunkanooRush {
@@ -40,11 +33,11 @@ export class JunkanooRush {
   });
   private readonly dome = new Mesh(new SphereGeometry(6700, 48, 16), this.sky);
   private readonly road = new MeshBasicNodeMaterial({ side: DoubleSide });
-  private readonly fronts = new MeshBasicMaterial({ side: DoubleSide, color: 0xc3b6c5 });
+  private readonly fronts = new MeshBasicMaterial({ side: DoubleSide, color: 0xf9dabc });
   private readonly spectators = new MeshBasicMaterial({
     side: DoubleSide,
     alphaTest: 0.46,
-    color: 0xc4b4be,
+    color: 0xe7cbdd,
   });
   readonly materials = {
     Ground: this.road,
@@ -54,16 +47,32 @@ export class JunkanooRush {
   private readonly grain = canvasTexture(512, 512, (g) => {
     let seed = 2146;
     const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
-    g.fillStyle = '#504953';
+    // Warm interlocking pavers under the lamps. Start before the edge
+    // so the running bond can repeat on a square texture.
+    g.fillStyle = '#4f3940';
     g.fillRect(0, 0, 512, 512);
+    const stone = ['#866054', '#85655d', '#80605e', '#73535a', '#91665a', '#7b5251'];
+    for (let row = 0; row < 32; row++) {
+      for (let col = -1; col < 16; col++) {
+        const x = col * 32 + (row % 2) * 16,
+          y = row * 16;
+        g.fillStyle = '#b3846c';
+        g.fillRect(x, y, 31, 15);
+        g.fillStyle = stone[Math.floor(rnd() * stone.length)]!;
+        g.fillRect(x + 0.75, y + 0.75, 30, 14);
+      }
+    }
+    g.globalAlpha = 0.37;
+
     for (let i = 0; i < 17000; i++) {
       const x = rnd() * 512,
         y = rnd() * 512;
       g.fillStyle = i % 2 ? '#594f59' : '#453f49';
       g.fillRect(x, y, 1 + rnd() * 2, 1.6);
     }
-    const paper = ['#db916d', '#bda247', '#549fab', '#a46a94', '#86a965', '#dbba9a'];
-    for (let i = 0; i < 420; i++) {
+    g.globalAlpha = 1;
+    const paper = ['#ff8f42', '#ffdd4f', '#2fd9d6', '#ef408a', '#7bc64b', '#ffefc4'];
+    for (let i = 0; i < 570; i++) {
       g.save();
       g.translate(rnd() * 512, rnd() * 512);
       g.rotate(rnd() * Math.PI);
@@ -72,17 +81,41 @@ export class JunkanooRush {
       g.restore();
     }
   });
+  private readonly cloud = canvasTexture(256, 256, (g) => {
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 96; i++) {
+      const x = 127 + 118 * Math.sin(i * 372.5),
+        y = 129 + 119 * Math.sin(i * 755.327);
+      const r = 17 + 17 * Math.cos(i * 1.62);
+      const veil = g.createRadialGradient(x, y, 0, x, y, r);
+      veil.addColorStop(0, 'rgba(255,255,255,.55)');
+      veil.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = veil;
+      g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+  });
+  private readonly shade = canvasTexture(64, 64, (g) => {
+    const shadow = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+    shadow.addColorStop(0, 'rgba(18,8,28,.78)');
+    shadow.addColorStop(0.49, 'rgba(28,16,39,.49)');
+    shadow.addColorStop(1, 'rgba(38,19,50,0)');
+    g.fillStyle = shadow;
+    g.fillRect(0, 0, 64, 64);
+  });
+  private readonly shadows = new InstancedMesh(
+    new PlaneGeometry(1, 1),
+    new MeshBasicMaterial({ map: this.shade, transparent: true, depthWrite: false }),
+    76,
+  );
   private readonly joint = new Object3D();
   private readonly pose = place();
-  private readonly landmark = place();
-  private readonly colour = new Color();
-  private readonly tint = new MeshLambertMaterial({ emissive: 0x171018 });
-  private readonly parts = [
-    new InstancedMesh(new BoxGeometry(), this.tint, 320),
-    new InstancedMesh(new SphereGeometry(1, 8, 6), this.tint, 320),
-    new InstancedMesh(new CylinderGeometry(0.8, 1, 1, 14), this.tint, 220),
-  ];
-  private readonly used = [0, 0, 0];
+  private readonly poles = new InstancedMesh(
+    new BoxGeometry(),
+    new MeshBasicMaterial({ color: 0xe6cd98 }),
+    24,
+  );
+  private readonly landmarks: JunkanooLandmarks;
   private readonly costumes: InstancedMesh<PlaneGeometry, MeshBasicMaterial>[] = [];
   private readonly counts = [0, 0, 0, 0];
   private readonly flagPrint = canvasTexture(192, 96, (g) => {
@@ -112,27 +145,36 @@ export class JunkanooRush {
       g.fillStyle = ink;
       g.textAlign = 'center';
       g.font = 'bold 67px sans-serif';
-      g.fillText(name, 256, 84, 456);
+      g.fillText(name, 256, 86, 398);
+      for (let i = 0; i < 24; i++) {
+        g.fillRect(17 + i * 20, 12 + (i % 2) * 4, 11, 7);
+        g.fillRect(17 + i * 20, 106 - (i % 2) * 4, 11, 7);
+      }
+      for (const x of [33, 479]) {
+        g.save();
+        g.translate(x, 64);
+        g.rotate(Math.PI / 4);
+        g.fillRect(-10, -10, 20, 20);
+        g.restore();
+      }
     });
     const mesh = new Mesh(
-      new PlaneGeometry(4.5, 1.12),
+      new PlaneGeometry(7.14, 1.74),
       new MeshBasicMaterial({ map, side: DoubleSide }),
     );
     this.root.add(mesh);
     return mesh;
   });
-  private readonly submitted = {
-    rushCrown: null as number | null,
-    drumHand: null as number | null,
-    cowbellHand: null as number | null,
-  };
   static async load(course: Course) {
     const figures = await new TextureLoader().loadAsync('courses/junkanoo-costumes.webp');
     const rush = new JunkanooRush(course, figures);
     try {
       rush.fronts.map = await new TextureLoader().loadAsync('courses/junkanoo-shops.webp');
+      // These two images use Blender's exported top-origin texture coordinates.
+      rush.fronts.map.flipY = false;
       rush.fronts.map.colorSpace = SRGBColorSpace;
       rush.spectators.map = await new TextureLoader().loadAsync('courses/junkanoo-gallery.webp');
+      rush.spectators.map.flipY = false;
       rush.spectators.map.colorSpace = SRGBColorSpace;
       return rush;
     } catch (error) {
@@ -144,6 +186,8 @@ export class JunkanooRush {
     private readonly course: Course,
     private readonly figures: Texture,
   ) {
+    this.landmarks = new JunkanooLandmarks(course);
+    this.root.add(this.landmarks.root);
     figures.colorSpace = SRGBColorSpace;
     for (let i = 0; i < 4; i++) {
       const geometry = new PlaneGeometry(1, 1),
@@ -162,21 +206,36 @@ export class JunkanooRush {
       this.root.add(batch);
     }
     this.grain.wrapS = this.grain.wrapT = RepeatWrapping;
-    this.road.colorNode = texture(this.grain, positionWorld.xz.mul(0.136)).rgb;
-    const height = uv().y.sub(0.48).mul(5).clamp(0, 1);
-    this.sky.colorNode = mix(
-      mix(color(0x584263), color(0x101733), height),
-      mix(color(0xf4a6a0), color(0x697fad), height),
-      this.dawn,
+    this.road.colorNode = texture(this.grain, positionWorld.xz.mul(0.181)).rgb.mul(
+      mix(color(0xb1a7a6), color(0xffe4c9), this.dawn),
     );
+    // The sun is a direction, so its disc stays round as the camera swings
+    // past the clock tower. Thin ribbons of cloud catch the warm lower light.
+    const direction = positionLocal.normalize();
+    const [x, y, z] = course.file.sun;
+    const glare = direction.dot(vec3(x, y, z).normalize()).max(0);
+    const elevation = direction.y.max(0);
+    const high = elevation.smoothstep(0.025, 0.43);
+    const night = mix(color(0x41284a), color(0x0c1335), high);
+    const horizon = mix(color(0xffb967), color(0xfa8478), elevation.smoothstep(0, 0.23));
+    const dawn = mix(horizon, color(0x4e6fb0), high);
+    this.cloud.wrapT = this.cloud.wrapS = MirroredRepeatWrapping;
+    const mist = texture(this.cloud, direction.xz.div(elevation.add(0.27)).mul(0.54)).r.mul(
+      elevation.smoothstep(0.01, 0.155),
+    );
+    const clouds = mix(color(0x725979), color(0xffd89f), this.dawn);
+    const halo = glare.pow(89).mul(0.69).add(glare.pow(16).mul(0.33));
+    const sun = glare.smoothstep(0.99966, 0.99977).mul(1.58);
+    this.sky.colorNode = mix(mix(night, dawn, this.dawn), clouds, mist.mul(0.62))
+      .add(color(0xffbd5c).mul(halo.mul(this.dawn)))
+      .add(color(0xffefb1).mul(sun.mul(this.dawn)));
     this.flags.frustumCulled = false;
     this.root.add(this.flags);
     this.dome.renderOrder = -0.5;
     this.root.add(this.dome);
-    for (const mesh of this.parts) {
-      mesh.frustumCulled = false;
-      this.root.add(mesh);
-    }
+    this.poles.frustumCulled = false;
+    this.shadows.frustumCulled = false;
+    this.root.add(this.poles, this.shadows);
   }
   private transform(
     p: CoursePlace,
@@ -199,26 +258,20 @@ export class JunkanooRush {
     this.joint.scale.set(w, h, z);
     this.joint.updateMatrix();
   }
-  private part(
-    kind: number,
-    p: CoursePlace,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    l: number,
-    colour: number,
-    tilt = 0,
-  ) {
-    this.transform(p, x, y, z, w, h, l, tilt);
-    const mesh = this.parts[kind]!,
-      index = this.used[kind]!;
-    mesh.setMatrixAt(index, this.joint.matrix);
-    mesh.setColorAt(index, this.colour.setHex(colour));
-    this.used[kind] = index + 1;
+  /** Project a soft contact shadow onto the slope under each pair of feet. */
+  private shadow(p: CoursePlace, width: number) {
+    this.joint.position.set(p.x, p.y + 0.017, p.z);
+    this.joint.rotation.set(-Math.PI / 2 + p.pitch, p.heading, 0, 'YXZ');
+    this.joint.scale.set(width, 1.18, 1);
+    this.joint.updateMatrix();
+    this.shadows.setMatrixAt(this.shadows.count++, this.joint.matrix);
+  }
+  private pole(place: CoursePlace, lane: number, height: number) {
+    this.transform(place, lane, height * 0.5, 0, 0.053, height, 0.053);
+    this.poles.setMatrixAt(this.poles.count++, this.joint.matrix);
   }
   private performer(p: CoursePlace, slot: number, h: number, w: number, bob: number, sway: number) {
+    this.shadow(p, w * 1.16);
     this.transform(p, 0, h * 0.5 + bob, 0, w, h, 1, sway);
     const count = this.counts[slot]!;
     this.costumes[slot]!.setMatrixAt(count, this.joint.matrix);
@@ -227,173 +280,112 @@ export class JunkanooRush {
   update(metres: number, time: number) {
     this.flags.count = 0;
     this.counts.fill(0);
-    this.used.fill(0);
-    this.submitted.rushCrown = this.submitted.drumHand = this.submitted.cowbellHand = null;
+    this.poles.count = 0;
+    this.shadows.count = 0;
+    this.landmarks.update(metres, time);
+    for (const feet of this.landmarks.feet)
+      if (feet.group.visible) this.shadow(feet.place, feet.width);
     this.dawn.value = Math.max(0, Math.min(1, (metres / this.course.length - 0.38) / 0.59));
     const rider = this.course.place(metres, 0, this.pose);
     this.dome.position.set(rider.x, rider.y, rider.z);
-    const first = Math.floor((metres - 14) / 3);
-    for (let i = 0; i < 66; i++) {
-      const id = first + i,
+    // Keep foreground musicians clear of the background ranks. The
+    // spectator behind the fan and both harbour views need open sightlines.
+    const first = Math.floor((metres - 11) / 3);
+    for (let i = 0; i < 64; i++) {
+      const id = first + i;
+      const station = id * 3,
         side = id % 2 ? 1 : -1;
+      if ((station >= 7216 && station <= 7293) || (station >= 12088 && station <= 12179)) continue;
+      if (
+        (station > 66 && station < 101 && side < 0) ||
+        (station > 2301 && station < 2343) ||
+        (station > 4751 && station < 4793) ||
+        (station > 9471 && station < 9513)
+      )
+        continue;
+      if (id % 7 === 0) {
+        const flag = this.course.place(station, side * 5.14, this.pose);
+        const wave = Math.sin(time * 3.6 + id * 0.81);
+        this.pole(flag, 0, 3.32);
+        const w = 1.1 - 0.17 * Math.abs(wave);
+        this.transform(flag, w * 0.49, 3.01 + 0.054 * wave, 0, w, 0.58, 1, 0.09 * wave);
+        this.flags.setMatrixAt(this.flags.count++, this.joint.matrix);
+      }
       const beat = time * 2.7 + id * 1.47;
+      const slot = Math.abs(id + 3 * Math.floor(id / 5)) % 4;
       const p = this.course.place(
-        id * 3 + 0.29 * Math.sin(beat),
-        side * (3.25 + Math.abs(id % 4) * 0.43),
+        station + 0.2 * Math.sin(beat),
+        side * (3.49 + Math.abs(id % 4) * 0.275),
         this.pose,
       );
-      if (id % 7 === 0) {
-        const flag = this.course.place(id * 3, side * 5.9, this.pose);
-        const wave = Math.sin(time * 3.6 + id * 0.81);
-        this.part(0, flag, 0, 1.62, 0, 0.038, 3.06, 0.038, 0xb1a181);
-        this.transform(
-          flag,
-          0.48,
-          2.77 + 0.05 * wave,
-          0,
-          0.96 - 0.15 * Math.abs(wave),
-          0.55,
-          1,
-          0.09 * wave,
-        );
-        this.flags.setMatrixAt(this.flags.count++, this.joint.matrix);
-        this.course.place(
-          id * 3 + 0.29 * Math.sin(beat),
-          side * (3.25 + Math.abs(id % 4) * 0.43),
-          this.pose,
-        );
-      }
-      const slot = Math.abs(id + 3 * Math.floor(id / 5)) % 4;
       this.performer(
         p,
         slot,
-        slot % 2 ? 1.95 : 2.35,
-        slot % 2 ? 1.13 : 1.85,
-        0.09 * Math.abs(Math.sin(beat)),
-        0.06 * Math.sin(beat),
+        slot % 2 ? 1.95 : 2.29,
+        slot % 2 ? 1.13 : 1.78,
+        0.021 * Math.abs(Math.sin(beat)) - 0.017,
+        0.036 * Math.sin(beat),
       );
-      if (id % 3 === 0) {
-        const back = this.course.place(
-          id * 3 + 1.3,
-          side * (6.4 + Math.abs(id % 3) * 0.71),
-          this.pose,
-        );
-        this.performer(
-          back,
-          (slot + 1) % 4,
-          2.04,
-          1.25,
-          0.31 + 0.27 * Math.abs(id % 3),
-          0.04 * Math.sin(beat),
-        );
-      }
     }
-    GROUPS.forEach(({ at, costume }, index) => {
+    GROUPS.forEach(({ at }, index) => {
       const banner = this.banners[index]!;
-      banner.visible = Math.abs(metres - at) < 160;
+      banner.visible = Math.abs(metres - at) < 161;
       if (!banner.visible) return;
-      const march = 1.7 * Math.sin(time * 0.24);
-      const standard = this.course.place(at + 31 + march, 1.1, this.pose);
-      this.transform(standard, 0, 4.16, 0, 1, 1, 1, 0.035 * Math.sin(time * 1.85));
+      const p = this.course.place(at + 28 + 0.61 * Math.sin(time * 0.67), 0, this.pose);
+      const sway = 0.036 * Math.sin(time * 1.85);
+      this.transform(p, 0, 4.38, 0, 1, 1, 1, sway);
       banner.position.copy(this.joint.position);
       banner.rotation.copy(this.joint.rotation);
-      for (const side of [-1, 1])
-        this.part(0, standard, side * 2.17, 2.0, 0, 0.054, 4.04, 0.054, 0xb5a47f);
-      const lead = this.course.place(at + 22 + march, -2.62, this.pose);
-      const rock = 0.12 * Math.sin(time * 2.5);
-      this.performer(lead, costume, 4.25, 3.65, 0.08 * Math.cos(time * 5), rock);
-      if (!index) this.submitted.rushCrown = rock;
-      for (let row = 0; row < 6; row++) {
-        const p = this.course.place(at + 7 + row * 2.9 + march, 2.63, this.pose);
-        const beat = time * 7.4 + row * 0.97;
-        this.performer(
-          p,
-          index === 2 ? 3 : 1,
-          2.13,
-          1.42,
-          0.035 * Math.sin(beat / 2),
-          0.024 * Math.cos(beat),
-        );
-        if (row === 5 && index !== 2) {
-          // The raised brass horn has a narrow mouthpiece, tube, flared bell and dark opening.
-          this.part(0, p, 0.13, 1.61, -0.25, 0.32, 0.044, 0.055, 0xe2be64, -0.24);
-          this.part(1, p, 0.31, 1.67, -0.24, 0.084, 0.1, 0.073, 0xdfac47);
-          this.part(1, p, 0.44, 1.73, -0.24, 0.12, 0.16, 0.16, 0xe8c369);
-          this.part(1, p, 0.48, 1.74, -0.33, 0.084, 0.11, 0.058, 0x785736);
-        } else if (index === 2) {
-          for (const side of [-1, 1]) {
-            const lift = 0.17 * Math.sin(beat + side);
-            this.part(
-              0,
-              p,
-              side * 0.37,
-              1.16 + lift,
-              -0.24,
-              0.115,
-              0.22,
-              0.13,
-              0xb2a37c,
-              side * 0.35,
-            );
-            if (!row && side === 1) this.submitted.cowbellHand = 1.16 + lift;
-          }
-        } else {
-          this.part(2, p, 0, 0.84, -0.32, 0.37, 0.53, 0.37, 0x975d35);
-          this.part(2, p, 0, 1.116, -0.32, 0.395, 0.033, 0.395, 0xdbc49e);
-          for (const side of [-1, 1]) {
-            const lift = 0.14 * Math.sin(beat + side * 1.25);
-            this.part(
-              0,
-              p,
-              side * 0.19,
-              1.26 + lift,
-              -0.34,
-              0.035,
-              0.27,
-              0.034,
-              0xc89f67,
-              -side * 0.45,
-            );
-            this.part(1, p, side * 0.22, 1.18 + lift, -0.35, 0.054, 0.063, 0.052, 0xe1c8a8);
-            if (index === 1 && !row && side === 1) this.submitted.drumHand = 1.18 + lift;
-          }
-        }
-      }
+      this.pole(p, -3.56, 5.24 - 3.56 * sway);
+      this.pole(p, 3.56, 5.24 + 3.56 * sway);
     });
     this.flags.instanceMatrix.needsUpdate = true;
-    this.parts.forEach((m, i) => {
-      m.count = this.used[i]!;
-      m.instanceMatrix.needsUpdate = true;
-      if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    });
+    this.poles.instanceMatrix.needsUpdate = true;
+    this.shadows.instanceMatrix.needsUpdate = true;
     this.costumes.forEach((m, i) => {
       m.count = this.counts[i]!;
       m.instanceMatrix.needsUpdate = true;
     });
   }
-  sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const wharf = metres > 11500,
-      focus = wharf ? 12120 : 7240;
-    const fade = 1 - Math.abs(metres - focus) / 100;
-    if (fade <= 0) return;
+  sightline(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
     const p = this.course.place(metres, 0, this.pose);
-    const t = this.course.place(wharf ? 12150 : 7280, wharf ? -58 : -23, this.landmark);
-    const share = Math.min(1, fade * 1.45);
-    roadView(camera, ahead, p, t.x, t.z, share, 0, 0, 5.4);
+    const wharf = metres > 11500;
+    const focus = wharf ? 12120 : 7240;
+    // Rotate on a fixed arc about the rear wheel. Follow a tangent parallel
+    // to the sightline through the square, never looking back over the rider.
+    const offset = metres - focus;
+    const t = Math.max(0, 1 - Math.abs(offset) / (offset < 0 ? 125 : 102));
+    const pan = reducedMotion ? 0 : t * t * (3 - 2 * t);
+    const angle = pan * (wharf ? 1.03 : 0.81) + p.heading;
+    const grade = Math.tan(p.pitch);
+    const follow = 5.58,
+      forward = 14;
+    camera.set(
+      p.x + follow * Math.sin(angle),
+      p.y + 1.94 - grade * follow + pan * 0.14,
+      p.z + follow * Math.cos(angle),
+    );
+    ahead.x = p.x - forward * Math.sin(angle);
+    ahead.z = p.z - forward * Math.cos(angle);
+    ahead.y = p.y + grade * forward + 0.11 + pan * 1.09;
   }
   report() {
-    return this.submitted;
+    return this.landmarks.drawn;
   }
   dispose() {
     this.dome.geometry.dispose();
     this.sky.dispose();
     this.grain.dispose();
+    this.cloud.dispose();
+    this.shade.dispose();
+    this.shadows.geometry.dispose();
+    this.shadows.material.dispose();
+    this.shadows.dispose();
     this.road.dispose();
-    for (const mesh of this.parts) {
-      mesh.geometry.dispose();
-      mesh.dispose();
-    }
-    this.tint.dispose();
+    this.landmarks.dispose();
+    this.poles.geometry.dispose();
+    this.poles.material.dispose();
+    this.poles.dispose();
     for (const mesh of this.costumes) {
       mesh.geometry.dispose();
       mesh.material.dispose();

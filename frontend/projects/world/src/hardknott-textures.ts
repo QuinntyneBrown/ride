@@ -75,3 +75,107 @@ export function cloudTexture(): CanvasTexture {
     }
   });
 }
+
+/** The two warning triangles on the Eskdale side, seen head on. */
+export function eskdaleWarnings(): CanvasTexture {
+  return canvasTexture(1024, 512, (g) => {
+    const ink = '#181b1e';
+    for (const x of [256, 768]) {
+      g.beginPath();
+      g.moveTo(x, 55);
+      g.lineTo(x - 221, 450);
+      g.lineTo(x + 221, 450);
+      g.closePath();
+      g.lineJoin = 'round';
+      g.lineWidth = 54;
+      g.fillStyle = '#fffef5';
+      g.fill();
+      g.strokeStyle = '#d51632';
+      g.stroke();
+    }
+    g.fillStyle = ink;
+    g.beginPath();
+    g.moveTo(91, 421);
+    g.lineTo(392, 329);
+    g.lineTo(444, 421);
+    g.closePath();
+    g.fill();
+    g.save();
+    g.translate(272, 329);
+    g.rotate(-0.29);
+    g.font = 'bold 99px Arial, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('30%', 0, 0, 186);
+    g.restore();
+    g.beginPath();
+    g.moveTo(740, 173);
+    g.lineTo(796, 173);
+    g.lineTo(786, 324);
+    g.lineTo(750, 324);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.arc(768, 376, 28, 0, Math.PI * 2);
+    g.fill();
+  });
+}
+
+/** One sheet for the plates at the pass, the farm fingerpost and the fort.
+ * The vertical bounds are the pixel rows used in hardknott_landmarks.py. */
+export function passBoards(): CanvasTexture {
+  return canvasTexture(1024, 1024, (g) => {
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const plate = (top: number, height: number, lines: string[], size: number, blue = false) => {
+      const ink = blue ? '#fffef3' : '#202422';
+      g.fillStyle = blue ? '#15558d' : '#f6f4e8';
+      g.fillRect(0, top, 1024, height);
+      g.lineWidth = 10;
+      g.strokeStyle = ink;
+      g.strokeRect(12, top + 12, 1000, height - 24);
+      g.fillStyle = ink;
+      g.font = 'bold ' + size + 'px Arial, sans-serif';
+      lines.forEach((line, i) =>
+        g.fillText(
+          line,
+          512,
+          top + height * 0.5 + (i - (lines.length - 1) * 0.5) * size * 1.03,
+          930,
+        ),
+      );
+    };
+    plate(0, 200, ['Narrow route', 'severe bends'], 82);
+    plate(204, 200, ['Unsuitable for', 'caravans'], 82);
+    plate(
+      408,
+      288,
+      ['Hardknott Pass', 'Light vehicles only', 'Avoid in winter conditions'],
+      79,
+      true,
+    );
+    plate(700, 122, ['ESKDALE'], 90);
+    plate(826, 88, ['TELEPHONE'], 76);
+    plate(918, 106, ['HARDKNOTT ROMAN FORT'], 69);
+  });
+}
+
+export function lastRamp(): CanvasTexture {
+  return canvasTexture(640, 512, (g) => {
+    const random = seeded(7824);
+    g.font = 'bold 160px Arial, sans-serif';
+    g.textAlign = 'center';
+    g.fillStyle = '#efebd9';
+    ['A', 'GOOD', 'EFFORT'].forEach((word, i) => {
+      g.save();
+      g.translate(320, 148 + i * 162);
+      g.transform(1, random() * 0.05 - 0.025, -0.09, 1, 0, 0);
+      g.fillText(word, 0, 0, 564);
+      g.restore();
+    });
+    // The centre and a pair of wheel tracks have lost most of the paint.
+    for (let i = 0; i < 6200; i++) {
+      const x = random() * 640;
+      g.clearRect(x, random() * 512, Math.abs(Math.sin(x / 65)) < 0.42 ? 10 : 3, 2 + random() * 6);
+    }
+  });
+}

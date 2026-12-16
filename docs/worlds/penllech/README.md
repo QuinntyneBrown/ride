@@ -1,5 +1,7 @@
 # Ffordd Pen Llech
-Ffordd Pen Llech. A short, savage wall up a narrow Welsh street, grinding out every pedal stroke between stone cottages.
+Ride from the railway on Morfa Harlech into a closed hill climb on Ffordd Pen Llech. The road climbs past cottages and a cheering crowd before a sharp left turn. Look for the castle beyond the playground.
+
+[Compare six stations and see the photographs behind them](scenery/README.md).
 
 ## 10 critical details
 1. **The 37.45% gradient** — the street's brutal ramp, visibly tilting houses, walls and the rider's whole view.

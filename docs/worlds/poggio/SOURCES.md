@@ -27,3 +27,28 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-05.jpg | Zwift: [“Coast Crusher” Route Details (Watopia)](https://zwiftinsider.com/route/coast-crusher/) (g0020) | © Zwift |
 
 The villa and shop fronts, rubble stone, rows of flowers, palms, tifosi, church elevations, olive trees, bedrock and the distant Ligurian coastal panorama are original artwork created for this course with OpenAI ImageGen. The road lettering, terrain, tunnels, campanile, glasshouses and Via Roma finish are original course assets. The photographs and game images above informed proportions, surfaces and rider sightlines.
+
+## Rider view references
+
+These are visual references for original geometry, planting and motion. No additional photographs, sponsor graphics or models ship with the course.
+
+- [Milano–Sanremo route](https://www.milanosanremo.it/en/tappe/milano-sanremo-2026/) — Keep the order of the capes and the tight descent into the last city turns. Distances follow the shorter workout.
+- [North Sails in Sanremo](https://www.northsails.com/en-au/blogs/north-sails-blog/2022-dragon-europeans) — A white mainsail leans away from a rounded, brightly coloured spinnaker.
+- [Yacht Club Sanremo regatta coverage](https://www.sail-world.com/news/222988/Dragon-90th-Anniversary-Regatta-day-4) — The slim bow breaks through short chop. The fleet is an interpretation of local sailing in spring.
+- [Dragon dimensions](https://sailboatdata.com/sailboat/dragon-int/) — Use the relative hull, boom and mast lengths for the sailing silhouettes.
+- [Capo Mele from Laigueglia](https://climbfinder.com/es/subidas/capo-mele-laigueglia) — Round columns open to the sea under a concrete roof. Steel rails run between road and cliff.
+- [André M. Winter at Capo Mele](https://www.carto.net/andre.mw/photos/2011/07/22_b_faro_capo_mele_cervo_melosa/20110722-124033_faro_di_capo_mele.shtml) — The faceted lantern has black glazing bars, white gallery rails and a warm corbel course above the red keeper’s house.
+- [Capo Mimosa](https://climbfinder.com/nl/beklimmingen/capo-mimosa-andora) — Stone bays with red studs and bright pink trailing shrubs break up the inside wall.
+- [Via Duca d’Aosta](https://climbfinder.com/en/climbs/poggio-di-sanremo) — The road runs between a silver rail and a bank of glasshouses on pale rubble walls.
+- [Sanremo Institute for Floriculture study](https://www.mdpi.com/2071-1050/10/3/855) — The glass span is roughly nine metres across. The ventilated ridge rises just over 1.6 metres above the eaves.
+- [Poggio documentary](https://www.tuttobiciweb.it/article/1616002599) — Glazing catches the light behind dense beds of white, red and yellow flowers.
+- [Chris Auld at the Poggio](https://www.bandofclimbers.com/products/the-poggio) — A local inscription splits the name into three pairs of coloured letters on a wall below a fence.
+- [SanremoStoria, Santa Margherita](https://www.sanremostoria.it/en/the-town/religiosity/churches-of-the-hamlets/332-poggio-di-sanremo/790-church-of-santa-margherita-poggio.html) — Pilasters and paired cornices frame a lobed opening below a rounded gable.
+- [Race organiser, Piazza della Libertà](https://www.milanosanremo.it/en/news/the-poggio-of-sanremo-gets-a-new-look/) — Three linked bicycles inspire the original weathered steel forms at the summit. The course brings the square and church together.
+- [Sanremo News at the inauguration](https://www.sanremonews.it/2026/07/29/sommario/sport/leggi-notizia/argomenti/sport/articolo/inaugurata-la-piazza-di-poggio-con-la-scultura-dedicata-alla-classicissima-milano-sanremo-ospite-d.html) — Lighter travertine bands cross grey Verezzo paving. Trees and benches frame the square.
+- [Via Val d’Olivi](https://www.sanremonews.it/2025/05/20/leggi-notizia/argomenti/cronaca/articolo/sanremo-semaforo-in-via-val-dolivi-da-due-mesi-dal-comune-tempo-necessario-per-valutare-il-movim.html) — Use the wall and the metal fence overlooking the sea. Omit temporary works.
+- [Riviera Trasporti timetable](https://rivieratrasporti.it/images/_ORARI/Tascabile_Urbano_Sanremo-i2.pdf#page=1) — Local service links the church and Via Val d’Olivi.
+- [Sanremo stop furniture](https://www.sanremonews.it/2026/05/21/leggi-notizia/argomenti/al-direttore-1/articolo/sanremo-fermata-rt-fantasma-in-via-galileo-galilei-cartello-ce-ma-gli-orari-ancora-no-p.html) — The blue post and flat timetable case are a city detail adapted to the return road.
+- [Italia.it on Via Roma](https://www.italia.it/it/liguria/imperia/via-roma-sanremo) — The final shopping street opens up at Corso Mombello.
+- [Sanremo News on the finish line](https://www.sanremonews.it/2023/03/18/sommario/sport/leggi-notizia/argomenti/sport/articolo/116a-milano-sanremo-dalle-16-il-passaggio-nella-nostra-provincia-arrivo-previsto-dopo-le-17-in-vi.html) — Rose and ochre façades with iron balcony rails flank a wide white banner. The clock hangs on the rider’s right.
+- [Via Roma in 2026](https://cyclinguptodate.com/cycling/results-milano-sanremo-2026-tadej-pogacar-makes-history-wins-photo-finish-ahead-of-tom-pidcock-after-crash-chaos-and-cipressa-attacks) — The spectators stand behind bright barrier panels, with distance boards counting down to the stripe.
