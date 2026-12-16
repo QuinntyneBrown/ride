@@ -1,0 +1,10 @@
+{
+  "light": "ember",
+  "side": "both",
+  "models": [
+    "neon",
+    "palm",
+    "hibiscus",
+    "cafe"
+  ]
+}
