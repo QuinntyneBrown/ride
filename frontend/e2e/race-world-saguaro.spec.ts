@@ -9,5 +9,7 @@ test(
     ['wash roadrunner', 2680, 'roadrunnerStride'],
     ['ramada quail', 7320, 'quailStep'],
     ['dawn hawk', 1210, 'hawkTurn'],
+    ['dawn balloon', 1210, 'balloonHeight'],
+    ['Gila woodpecker', 4810, 'woodpeckerPitch'],
   ]),
 );

@@ -2218,14 +2218,19 @@ Set Cactus Forest Drive on a closed physical route under the full historical wor
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Cactus Forest Drive entrance, 0.08 km | Real 01–03 and 06. Games 01–03. | A brown park sign marks the entrance to the narrow one-way loop. Ribbed saguaros stand above loose red gravel with the Rincon ridgeline beyond. |
-| Dawn cactus stand, 1.21 km | Real 07–09, 11 and 14–15. Games 03 and 04. | Several differently branched saguaros break the orange-pink horizon. Long shadows cross the pavement, a hawk perches on one arm and a balloon drifts beyond the ridge. |
-| Sandy wash crossing, 2.68 km | Real 01, 03–05 and 13. Games 02 and 05. | The undulating drive descends into a sandy arroyo. A dip warning and low masonry culvert announce the crossing; a roadrunner moves near the shoulder. |
-| Cactus forest rollers, 4.81 km | Real 03, 10–13 and 15. Games 02–05. | Tall green saguaros with crooked arms and deep ribs surround the bend. Prickly pear pads, cholla and red-tipped ocotillo grow under palo verde between rocky rollers. |
-| Stone picnic ramada, 7.32 km | Real 02, 04–05, 10 and 13. Games 01 and 05. | At the bollarded gravel pullout a low stone ramada shelters a picnic table. A pair of quail walks across the foreground beneath the palo verde canopy. |
-| Rincon overlook, 9.74 km | Real 03–05, 08–10 and 14–15. Games 02–04. | A sweeping descent turns towards successive blue-grey ridges. Side-lit saguaros and ocotillo frame the valley from the pullout before the return to the entrance. |
+| Cactus Forest Drive entrance, 0.08 km | Real 01–03 and 06. Games 01–03. | A cream Saguaro National Park monument and stepped stone pier lead into the fee kiosk and low visitor centre. Slender saguaros rise from flowering shrubs. |
+| Dawn cactus stand, 1.21 km | Real 07–09, 11 and 14–15. Games 03 and 04. | A Harris’s hawk turns on the crown of a ribbed saguaro. A striped balloon lifts above blue-grey foothills while long shadows cross the road. |
+| Sandy wash crossing, 2.68 km | Real 01, 03–05 and 13. Games 02 and 05. | A roadrunner strides along the shoulder of a sandy wash. A yellow warning sign and low courses of rough stone mark the culvert between tilted bands of gneiss. |
+| Cactus forest rollers, 4.81 km | Real 03, 10–13 and 15. Games 02–05. | A Gila woodpecker probes the side of a saguaro at the Desert Ecology Trail. Prickly pear, cholla and scarlet ocotillo grow beneath flowering palo verde. |
+| Javelina picnic ramada, 7.32 km | Real 02, 04–05, 10 and 13. Games 01 and 05. | A pair of Gambel’s quail steps past bollards and stone picnic furniture. A ribbed metal roof on slender supports shelters the tables at the Javelina pullout. |
+| Rincon overlook, 9.74 km | Real 03–05, 08–10 and 14–15. Games 02–04. | An overlook frames distant layers of the Rincon Mountains. A windmill and two water tanks recall Deer Camp in the valley before the return to the entrance. |
 
-Separate the near ribbed trunks and crooked arms from the distant silhouette belt. Shape continuous sandy arroyo banks below the culvert, bake long morning shadows onto the rocky ground and keep the roadway clear. Grade the sky from warm horizon to clear blue and place fixed rugged mountain ridges on both sides of the basin. Batch local vegetation, animate the birds on ride time and dispose of owned resources when leaving the course. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
+Separate the near ribbed trunks and crooked arms from the distant silhouette belt. Shape continuous sandy arroyo banks below the culvert, bake long morning shadows onto the rocky ground and keep the roadway clear. Grade the sky from warm horizon to clear blue and place fixed rugged mountain ridges on both sides of the basin. Batch local vegetation and dispose of owned resources when leaving the course. The eastern district's metal picnic roof and the Deer Camp windmill are drawn from the [field references](../../../worlds/saguaro/SOURCES.md). This loop compresses the geography. The windmill and distant balloon are scenic cues.
+
+- Given the dawn stand or the Desert Ecology Trail, when the rider pedals, then the balloon changes altitude or the woodpecker moves its bill beside the nest hole. The five moving landmarks keep their pose on pause and move again on resume. Reduced motion holds each at its initial pose.
+- Given Saguaro Desert in the catalogue, when the rider chooses this race, then the thumbnail and larger photo keep the cyclist in frame. Once the simulated race is loaded, losing the connection still lets the rider finish and see the offline XP note.
+
+See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
 
 ## Rio Sambadrome (#2201)
 
