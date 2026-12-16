@@ -6160,7 +6160,7 @@ export class CourseRenderer implements WorldRenderer {
       });
     }
     if (this.panorama) {
-      Object.assign(drawn, this.panorama.state);
+      Object.assign(drawn, this.panorama.state, this.panorama.landmarks.report());
       for (const { key, centre } of this.monuments) {
         const screen = this.projected.copy(centre).project(this.camera);
         (drawn as Record<string, unknown>)[key] = screen.z < 1 ? screen.x : Infinity;

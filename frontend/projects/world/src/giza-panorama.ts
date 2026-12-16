@@ -11,6 +11,7 @@ import {
   Vector3,
 } from 'three/webgpu';
 import type { Course } from './course';
+import { plateauStops } from './giza-landmarks';
 
 /** Saddled dromedaries and a two-wheeled horse cart at Panorama Point. Local +Z faces forward. */
 export function gizaPanorama(course: Course) {
@@ -174,14 +175,17 @@ export function gizaPanorama(course: Course) {
     group.add(batch);
     return { batch, items };
   });
+  const landmarks = plateauStops(course, group);
   const pose = course.place(6810, 9);
   const state = { camelHead: 0, cartPosition: 0 };
   function update(time: number, metres: number) {
-    group.visible =
+    landmarks.update(time, metres);
+    const nearAnimals =
       Math.abs(metres - 128) < 150 ||
       Math.abs(metres - 1541) < 150 ||
       Math.abs(metres - 6850) < 190;
-    if (!group.visible) return;
+    for (const { batch } of batches) batch.visible = nearAnimals;
+    if (!nearAnimals) return;
     camels.forEach((neck, i) => {
       neck.rotation.x = 0.065 * Math.sin(time * 1.35 + i * 1.84);
       neck.rotation.y = 0.16 * Math.sin(time * 0.63 + i);
@@ -209,9 +213,11 @@ export function gizaPanorama(course: Course) {
   update(0, 0);
   return {
     group,
+    landmarks,
     state,
     update,
     dispose() {
+      landmarks.dispose();
       group.removeFromParent();
       for (const { batch } of batches) batch.dispose();
       for (const geometry of Object.values(shapes)) geometry.dispose();
