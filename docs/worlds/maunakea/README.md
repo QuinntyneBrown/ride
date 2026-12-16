@@ -1,4 +1,6 @@
 # Mauna Kea
+
+[Compare the six rider views with photographs from the route.](scenery/README.md)
 The summit road. Racing should feel like a brutal, lonely climb from tropical cloud into a thin-aired Martian landscape crowned by gleaming observatories.
 
 ## 10 critical details

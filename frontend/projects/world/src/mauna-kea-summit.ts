@@ -1,4 +1,5 @@
-import { landmarkView } from './road-view';
+import { MaunaKeaLandmarks } from './maunakea-landmarks';
+import { roadView } from './road-view';
 import { mix, positionWorld, smoothstep, texture, vec2, vertexColor } from 'three/tsl';
 import {
   CanvasTexture,
@@ -19,13 +20,14 @@ import type { Course, CoursePlace } from './course';
 import { SummitEquipment } from './summit-equipment';
 
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Metres, lateral aim 36 m ahead, rise over 14 m, eye lift.
 const stops = [
-  [80, 148, 7, 2],
-  [4420, 4460, -8, 2],
-  [8980, 9014, 16, 2.25],
-  [14740, 14800, 2, 2],
-  [21960, 22017, 37, 4.1],
-  [25240, 25315, 39, 5],
+  [80, 3.5, 1.04, 0.26],
+  [4420, -5.5, 1.62, 0.12],
+  [8980, 7.84, 1.48, 0.37],
+  [14740, 5.2, 1.48, 0.42],
+  [21960, 1.72, 2.66, 0.22],
+  [25240, 7.34, 2.62, 0.12],
 ] as const;
 
 function cloudBrush() {
@@ -33,23 +35,31 @@ function cloudBrush() {
   canvas.width = 256;
   canvas.height = 96;
   const ctx = canvas.getContext('2d')!;
-  ctx.scale(1, 0.59);
-  for (let i = 0; i < 17; i++) {
-    const x = 26 + i * 12.5,
-      y = 87 + 12 * Math.sin(i * 2.3),
-      radius = 22 + 13 * Math.sin(i * 0.72) ** 2;
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    glow.addColorStop(0, 'rgba(243,239,228,.82)');
-    glow.addColorStop(0.55, 'rgba(231,230,226,.65)');
-    glow.addColorStop(1, 'rgba(209,214,221,0)');
+  // Keep the upper edge irregular. Blue shade under the rim separates
+  // the cloud deck from the high streaks already painted into the sky.
+  for (let i = 0; i < 26; i++) {
+    const x = 27 + i * 8.1,
+      y = 48 + 8.21 * Math.sin(i * 2.37) + 7 * Math.cos(i * 1.14),
+      radius = 16 + 14 * Math.sin(i * 0.72) ** 2;
+    const glow = ctx.createRadialGradient(x, y - 7, 1, x, y, radius);
+    glow.addColorStop(0, 'rgba(255,246,218,.88)');
+    glow.addColorStop(0.57, 'rgba(228,231,242,.65)');
+    glow.addColorStop(1, 'rgba(163,192,219,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   }
+  const shadow = ctx.createLinearGradient(0, 36, 0, 72);
+  shadow.addColorStop(0, 'rgba(115,159,199,0)');
+  shadow.addColorStop(1, 'rgba(87,144,193,.94)');
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.fillStyle = shadow;
+  ctx.fillRect(0, 36, 256, 60);
   return new CanvasTexture(canvas);
 }
 
 export class MaunaKeaSummit {
   readonly root = new Group();
+  private readonly roadside: MaunaKeaLandmarks;
   private readonly equipment = new SummitEquipment();
   private readonly brush = cloudBrush();
   private readonly cloudPaint = new MeshBasicMaterial({
@@ -108,6 +118,8 @@ export class MaunaKeaSummit {
     private readonly course: Course,
     private readonly images: Texture[],
   ) {
+    this.roadside = new MaunaKeaLandmarks(course);
+    this.root.add(this.roadside.root);
     const [basalt, scoria, gravel, grass, plants, signs, station, gable, aluminium, cladding] =
       images as [
         Texture,
@@ -133,10 +145,10 @@ export class MaunaKeaSummit {
       0.125,
     );
     this.materials.DomePanels.colorNode = texture(aluminium, metalUv).rgb.mul(
-      vertexColor().rgb.mul(0.8).add(0.35),
+      vertexColor().rgb.mul(1.16).add(0.073),
     );
     this.materials.ObservatoryBase.colorNode = texture(cladding, metalUv.mul(0.72)).rgb.mul(
-      vertexColor().rgb.mul(0.65).add(0.55),
+      vertexColor().rgb.mul(1.14).add(0.036),
     );
     this.equipment.clad(aluminium);
 
@@ -145,13 +157,16 @@ export class MaunaKeaSummit {
     const uv = positionWorld.xz.mul(0.18),
       color = vertexColor().rgb;
     const low = mix(texture(basalt, uv).rgb, texture(grass, uv.mul(0.38)).rgb, 0.23);
-    const rocky = texture(scoria, positionWorld.xz.mul(0.027).add(positionWorld.y.mul(0.011))).rgb;
-    this.materials.Peaks.colorNode = color.mul(rocky.mul(0.81).add(0.57));
+    const rocky = texture(scoria, positionWorld.xz.mul(0.014).add(positionWorld.y.mul(0.008))).rgb;
+    this.materials.Peaks.colorNode = color.mul(rocky.mul(1.53).add(0.56));
     this.materials.CinderSlope.colorNode = mix(
       low,
       texture(scoria, uv.mul(0.72)).rgb,
       smoothstep(2770, 2840, positionWorld.y),
-    ).mul(color.mul(0.58).add(0.71));
+    )
+      .mul(1.96)
+      .add(0.17)
+      .mul(color.mul(1.31).add(0.097));
     this.materials.SummitRoad.colorNode = color.mul(
       texture(gravel, uv.mul(3)).rgb.mul(0.82).add(0.67),
     );
@@ -161,26 +176,29 @@ export class MaunaKeaSummit {
     this.clouds.frustumCulled = false;
   }
   update(metres: number, time: number) {
+    this.roadside.update(metres, time);
     const center = this.course.place(metres, 0, this.origin);
     this.clouds.visible = metres > 1800;
     this.drawn.cloudDrift = null;
     if (this.clouds.visible) {
       const drift = Math.sin(time * 0.034) * 24;
+      const sunset = Math.min(1, Math.max(0, (metres - 20000) / 5300));
+      this.cloudPaint.color.setRGB(1 + sunset * 0.31, 1 - sunset * 0.11, 1 - sunset * 0.28);
       this.drawn.cloudDrift = drift;
       for (let i = 0; i < this.clouds.count; i++) {
         const a = i * 2.39996,
-          r = 380 + (i % 5) * 117;
+          r = 242 + (i % 5) * 87;
         const pose = this.brushPose;
         pose.position.set(
           center.x + r * Math.cos(a) + drift,
           center.y -
-            24 -
-            Math.min(60, Math.max(0, (center.y - 2800) * 0.045)) +
-            9 * Math.sin(i * 3.3),
+            8 -
+            Math.min(15, Math.max(0, (center.y - 2800) * 0.024)) +
+            11 * Math.sin(i * 3.3),
           center.z + r * Math.sin(a),
         );
         pose.rotation.y = Math.PI / 2 - a;
-        pose.scale.set(220 + (i % 4) * 81, 54 + (i % 5) * 10, 1);
+        pose.scale.set(278 + (i % 4) * 85, 113 + (i % 5) * 16, 1);
         pose.updateMatrix();
         this.clouds.setMatrixAt(i, pose.matrix);
       }
@@ -190,33 +208,60 @@ export class MaunaKeaSummit {
     truck.visible = Math.abs(metres - 14740) < 500;
     this.drawn.serviceStation = null;
     if (truck.visible) {
-      const station = 14774 + ((time * 3.6) % 85);
+      // The uphill-facing pickup backs down to the work site, then pulls forward.
+      // Reversing avoids a teleport or a sudden lane change on the bend.
+      const station = 14787 + 17 * Math.sin(time * 0.18);
       const p = this.course.place(station, 1.88, this.p);
-      truck.position.set(p.x, p.y + 0.12, p.z);
-      truck.rotation.set(-p.pitch, p.heading, 0, 'YXZ');
+      truck.position.set(p.x, p.y + 0.012, p.z);
+      truck.rotation.set(-p.pitch, p.heading + Math.PI, 0, 'YXZ');
       this.drawn.serviceStation = station;
     }
     const dome = this.equipment.dome;
     dome.visible = Math.abs(metres - 25315) < 1700;
     this.drawn.enclosureAngle = null;
     if (dome.visible) {
-      dome.rotation.y = 1.4 + 0.6 * Math.sin(time * 0.09);
+      dome.rotation.y = 0.23 + 0.625 * Math.sin(time * 0.09);
       this.drawn.enclosureAngle = dome.rotation.y;
     }
   }
-  sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const stop = stops.find((s) => Math.abs(metres - s[0]) < 94);
-    if (!stop) return;
-    const blend = Math.min(1, (1 - Math.abs(metres - stop[0]) / 94) * 1.65);
-    const p = this.course.place(metres, 0, this.origin),
-      t = this.course.place(stop[1], stop[2], this.p);
-    landmarkView(camera, ahead, p, t, blend, stop[3]);
+  frameView(metres: number, camera: Vector3, ahead: CoursePlace, reducedMotion: boolean) {
+    const p = this.course.place(metres, 0, this.origin);
+    const grade = Math.tan(p.pitch),
+      x = Math.sin(p.heading),
+      z = Math.cos(p.heading);
+    camera.set(p.x + 6.24 * x, p.y + 1.78 - 6.24 * grade, p.z + 6.24 * z);
+    ahead.x = p.x - 14 * x;
+    ahead.z = p.z - 14 * z;
+    ahead.y = p.y + 14 * grade + 1.021;
+    if (reducedMotion) return;
+    // Advance the aim along the bend. A fixed target crosses behind the eye.
+    for (const [at, lane, rise, lift] of stops) {
+      const gap = Math.abs(at - metres);
+      if (gap >= 124) continue;
+      const t = Math.min(1, (124 - gap) / 109);
+      const q = this.course.place(metres + 36, lane, this.p);
+      const distance = 5.91 + 0.75 * rise + 1.2 * lift;
+      roadView(
+        camera,
+        ahead,
+        p,
+        q.x,
+        q.z,
+        t * t * (3 - 2 * t),
+        lift - distance * grade,
+        rise + 14 * grade,
+        distance,
+      );
+      break;
+    }
   }
+
   report() {
-    return this.drawn;
+    return Object.assign(this.drawn, this.roadside.drawn);
   }
   dispose() {
     this.root.clear();
+    this.roadside.dispose();
     this.equipment.dispose();
     this.clouds.dispose();
     for (const item of [

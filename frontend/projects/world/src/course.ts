@@ -448,6 +448,9 @@ const paving = new Map<string, Paving>([
   ['napa', 0.025],
   ['mountwashington', 0.025],
   ['monaco', 0.008],
+  // The crossing and road paint are flush. A flat profile uses the same
+  // tyre clearance as other measured surfaces, even at zero elevation.
+  ['maunakea', () => 0],
   ['nottinghill', 0.072],
   ['overseas', 0.039],
   ['okinawa', 0.03],
