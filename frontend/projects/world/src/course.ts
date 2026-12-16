@@ -448,6 +448,7 @@ const paving = new Map<string, Paving>([
   ['koppenberg', 0.0344],
   // Bay Street's pavers are level across the entire road.
   ['junkanoo', () => 0],
+  ['iten', 0.037],
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
   ['napa', 0.025],
   ['mountwashington', 0.025],

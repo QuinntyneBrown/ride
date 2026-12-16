@@ -5571,7 +5571,7 @@ export class CourseRenderer implements WorldRenderer {
       this.ventoux?.frameView(metres, this.camera.position, ahead);
       this.verona?.frameView(metres, this.camera.position, ahead);
     }
-    this.trainingHighlands?.sightline(metres, this.camera.position, ahead);
+    this.trainingHighlands?.sightline(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion && this.holi && Math.abs(metres - 2920) < 100) {
       const palace = Math.max(0, 1 - Math.abs(metres - 2920) / 100);
       const facade = course.place(2992, -38);
