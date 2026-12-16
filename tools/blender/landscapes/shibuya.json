@@ -1,0 +1,11 @@
+{
+  "light": "night",
+  "side": "both",
+  "skip": [[78, 230], [660, 880], [1430, 1580], [2580, 2750]],
+  "models": [
+    "neon",
+    "boulevard",
+    "planter"
+  ],
+  "lap": 4075
+}
