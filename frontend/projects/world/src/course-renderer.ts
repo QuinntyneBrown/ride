@@ -573,6 +573,7 @@ const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, numb
   bathsheba: { Land: 400, Foliage: 400 },
   winterlude: { RideauDragon: 175, Land: 440 },
   southbeach: { OceanDrive: 330 },
+  overseas: { KeysFlats: 3600, StraitsCumulus: 3400, KeysMarkers: 520, KeysMangroves: 1000 },
   serpentine: { ParkVisitors: 195 },
   silverstone: { CircuitBoards: 420 },
   // Distant groves need their underlying ridge on the Low tier as well.

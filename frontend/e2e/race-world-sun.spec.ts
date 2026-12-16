@@ -16,6 +16,7 @@ import {
   graniteCourseMap,
   kwaremontCourseMap,
   nottingHillCourseMap,
+  overseasCourseMap,
   pamplonaCourseMap,
   penllechCourseMap,
   pikeplaceCourseMap,
@@ -209,6 +210,17 @@ for (const [map, samples] of [
     [
       [80, 72],
       [3090, 72],
+    ],
+  ],
+  [
+    overseasCourseMap,
+    [
+      [80, 39],
+      [1510, 39],
+      [2870, 39],
+      [4420, 39],
+      [6310, 39],
+      [8020, 39],
     ],
   ],
   [
