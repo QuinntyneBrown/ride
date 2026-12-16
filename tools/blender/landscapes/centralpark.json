@@ -1,0 +1,10 @@
+{
+  "light": "dawn",
+  "side": "both",
+  "models": [
+    "lantern",
+    "maple",
+    "fern",
+    "bench"
+  ]
+}
