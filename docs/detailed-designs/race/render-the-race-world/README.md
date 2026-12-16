@@ -1537,14 +1537,16 @@ Use the original twenty-seven stages of GCN Training’s Hank’s Hardest Traini
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Coffee slopes, 0.08 km | Real 09–10 and games 01 and 04 | Low rows of glossy coffee bushes and broad plantain leaves climb above the first switchback in warm sunlight. |
-| Fresno, 3.62 km | Real 06–08 and game 03 | A painted chiva passes timber balconies, a bakery and a stall selling fruit and arepas. Its roof luggage and open rows of seats stay visible around the bend. |
-| Wax palm ridge, 7.68 km | Real 01, 10–12 and games 01 and 05 | Slender wax palms rise above an exposed green ridge. The road folds back below the rider and local cyclists climb alongside. |
-| Padua, 11.84 km | Real 04, 06–08 and games 02–03 | A loaded lorry climbs past painted shopfronts and an aguapanela stall as the first cloud crosses the road. |
-| Cloud forest, 16.92 km | Real 01, 04–05 and 14–15 and games 02 and 04 | Tree canopies frame switchbacks that disappear into a moving band of mist. Patches of cloud fill the valley beneath the asphalt. |
-| Páramo de Letras, 21.49 km | Real 02–03, 05 and 13–14 and games 02 and 05 | Silver-leaved frailejones, ochre tussocks and moss replace forest near the signed 3,679 m summit under cool grey light. |
+| Coffee slopes, 0.08 km | Real 09–10 and games 01 and 04 | A picker reaches from a cherry-laden branch to a belt basket beside the terraced finca. Glossy coffee bushes alternate with broad plantain leaves and the drying beds catch warm light. |
+| Fresno, 3.62 km | Real 06–08 and game 03 | A painted chiva climbs past timber balconies, a bakery and a stall selling fruit and arepas. Its roof luggage and bench seats stay visible under the red and white clock tower. |
+| Wax palm ridge, 7.68 km | Real 01, 10–12 and games 01 and 05 | Pale ringed palm trunks rise into crowns of individual drooping fronds. The road folds back below the exposed green ridge as the local cyclists climb alongside. |
+| Padua, 11.84 km | Real 04, 06–08 and games 02–03 | The blue church and the cable tower identify Padua. A loaded lorry climbs past painted shopfronts and an aguapanela stall as the first cloud crosses the road. |
+| Cloud forest, 16.92 km | Real 01, 04–05 and 14–15 and games 02 and 04 | Fern crowns and steep rock cuts frame switchbacks that disappear into moving mist. Cloud settles in the valley beneath the asphalt. |
+| Páramo de Letras, 21.49 km | Real 02–03, 05 and 13–14 and games 02 and 05 | A helmetcrest hovers near silver-leaved frailejones and ochre tussocks in the cool grey light. The shelter and wooden board mark the 3,679 m summit. |
 
-The Caldas chivas and Murillo façades in the credited photographs supply construction and paint references for the modelled towns. The Cocora photographs establish wax palm proportions. Use the game views for riding-scale framing and contrast in the fog. Adapt Caribana’s moving traffic and layered skyline to the valley switchbacks, use shared assets for plantings and release route-owned buffers on exit. The issue-title search returned #2155.
+Keep the town vehicles upright in the climbing lane. Follow the road tangent through the grade, turn the wheels with travel and keep local cyclists clear of the rider. Derive all movement from elapsed ride time, including the picker's reach, clouds and the hummingbird's wings. Pause freezes that clock. Fade each camera turn before reaching its target. Keep the camera over the road and within eight metres of the bike so that the rear tyre clears the tablet route panel. Reduced motion holds the scene at its initial pose and keeps the chase behind the bike.
+
+Use the [rider view study](../../../worlds/letras/SOURCES.md#rider-view-study) for the town and mountain silhouettes. The Caldas chivas and Murillo façades in the credited photographs supply construction and paint references for the modelled towns. The Cocora photographs establish wax palm proportions. Use the game views for riding-scale framing and contrast in the fog. Adapt Caribana’s moving traffic and layered skyline to the valley switchbacks, use shared assets for plantings and release route-owned buffers on exit. The issue-title search returned #2155.
 
 ## Lisbon Tram Hills (#2156)
 
