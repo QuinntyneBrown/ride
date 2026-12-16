@@ -1,54 +1,34 @@
-// L2-2187. Each moving landmark follows the ride clock while it is in view.
-import { enterCourse } from './fixtures/landmarks';
+// L2-2187. Exercise the moving landmarks and road shape from the saddle.
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { penllechCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
-import type { Page } from '@playwright/test';
-import type { ApiFixture } from './fixtures/api';
-import type { FakeBluetooth } from './fixtures/fake-bluetooth';
-import type { WorldRideProbe } from './fixtures/world-ride-probe';
-
-async function enterPenLlech(
-  metres: number,
-  page: Page,
-  api: ApiFixture,
-  bluetooth: FakeBluetooth,
-  worldRide: WorldRideProbe,
-) {
-  const race = await enterCourse(penllechCourseMap, metres, { page, api, bluetooth, worldRide });
-  return race;
-}
 
 for (const [actor, metres, part] of [
   ['Harlech drizzle', 80, 'rainFall'],
   ['wall-top spectator', 11120, 'spectatorWave'],
   ['castle flag', 13680, 'flagFold'],
 ] as const) {
-  test(`the ${actor} moves and holds still on pause`, async ({
-    api,
-    bluetooth,
-    page,
-    worldRide,
-  }) => {
-    const race = await enterPenLlech(metres, page, api, bluetooth, worldRide);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBeNull();
-    const first = await worldRide.coursePose(part);
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(first);
-    await race.pause.click();
-    await expect(race.resume).toBeVisible();
-    const held = await worldRide.coursePose(part);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          ),
-        ),
-    );
-    expect(await worldRide.coursePose(part)).toBe(held);
-    await race.resume.click();
-    await expect.poll(() => worldRide.coursePose(part)).not.toBe(held);
-  });
+  test(
+    `the ${actor} moves and holds still on pause`,
+    movingLandmarks(penllechCourseMap, [[actor, metres, part]]),
+  );
 }
+
+test(
+  'the Cambrian train and tea shop sign follow play and pause',
+  movingLandmarks(penllechCourseMap, [
+    ['Cambrian Coast train', 80, 'trainTravel'],
+    ['Stryd Fawr tea shop sign', 3420, 'teaSwing'],
+  ]),
+);
+
+test(
+  'the climb pennants and playground tyre move with the ride',
+  movingLandmarks(penllechCourseMap, [
+    ['Race pennants on the steep wall', 11120, 'raceFlutter'],
+    ['Tyre swing below the bridge', 13680, 'tyreSwing'],
+  ]),
+);
 
 test('the steep lane reaches 37.45% and turns left at the upper hairpin', async ({
   page,
@@ -59,7 +39,7 @@ test('the steep lane reaches 37.45% and turns left at the upper hairpin', async 
   const geometry = page.waitForResponse(
     (r) => r.url().endsWith('/courses/penllech.course.json') && r.ok(),
   );
-  await enterPenLlech(11120, page, api, bluetooth, worldRide);
+  await enterCourse(penllechCourseMap, 11120, { page, api, bluetooth, worldRide });
   const road = (await (await geometry).json()) as {
     startIndex: number;
     step: number;
