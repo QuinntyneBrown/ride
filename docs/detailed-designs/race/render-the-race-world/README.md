@@ -1187,6 +1187,14 @@ The class already draws wet tarmac, grey air and short sightlines. Its generic b
 
 Register the physical course in the race loader and use the same sampled centre line for route progress, grade and the chase camera. Batch the streets in view, reuse façade materials, and bake recessed-window shading. Use cheap wet reflections, a bounded rain and spray buffer, and shared umbrella geometry on both graphics backends. The ride clock holds animation on pause. Release geometry, materials, textures and listeners on leaving the race. Apply ADRs 0021, 0023, 0030, 0034 and 0035 and measure submitted frames at the opening and busy crowd section after nine seconds of warm-up.
 
+### From the station corner to the finish
+
+Use the [rider view study](../../../worlds/glasgow/SOURCES.md#rider-view-study) to distinguish the turns. Keep the central Doric column on its stepped base. Use globe clusters, pale coping and a darker plinth to pick out the memorial in front of the municipal building. Across the lawn, bring the golden canopy out over the station glass and terrace the stone hotel behind it. The gantry stays in front of the square from the finish approach.
+
+The street fronts use deep window bays, shop glass and awnings below a broken row of chimney pots. Turn a corner under arched openings in the market district. Leave a gap for the gallery forecourt and frame the existing cone with columns, cornice mouldings and a darker entrance. Use a small set of original faces, recessed frames and wet highlights in the same batches. Keep the turns and lane widths unchanged.
+
+The spectators face the road. The hand moves the pole, with the elbow bent between grip and shoulder. Give the shaft a short coloured handle, anchor the crown to its upper tip and tilt both together. Check the distance from palm centre to the actual pole over two distinct heights. Uncovered spectators can wave over the rail. Keep canopy motion, sleeves and hands on the ride clock, and return to a resting pose in reduced motion. Reuse the existing bounded pools for coats, limbs and umbrellas.
+
 ## Glastonbury Fields (#2128)
 
 The original festival world supplies the panel trackway, wet shoulders, tents, flags, stalls, Pyramid Stage, Ribbon Tower and Tor. Give the authored 10.515 km loop a common physical centreline for the rider, elevation, signage and scenery. Bind the original 35-stage Sprint to the Music programme to this map in the catalogue. Use the existing race HUD and progression.
