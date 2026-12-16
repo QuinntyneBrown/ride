@@ -1195,6 +1195,8 @@ The street fronts use deep window bays, shop glass and awnings below a broken ro
 
 The spectators face the road. The hand moves the pole, with the elbow bent between grip and shoulder. Give the shaft a short coloured handle, anchor the crown to its upper tip and tilt both together. Check the distance from palm centre to the actual pole over two distinct heights. Uncovered spectators can wave over the rail. Keep canopy motion, sleeves and hands on the ride clock, and return to a resting pose in reduced motion. Reuse the existing bounded pools for coats, limbs and umbrellas.
 
+Raise a few blue and white Saltires over the crowd, including the approach to the uphill turn. Pin the cloth at one edge and animate the other columns along the pole’s local axes. Keep the white diagonals on that same surface. Use a single shared fabric batch and the existing post batch. Sample the height of one free corner from its submitted position so that pause, resume and reduced motion can be verified on the approach.
+
 ## Glastonbury Fields (#2128)
 
 The original festival world supplies the panel trackway, wet shoulders, tents, flags, stalls, Pyramid Stage, Ribbon Tower and Tor. Give the authored 10.515 km loop a common physical centreline for the rider, elevation, signage and scenery. Bind the original 35-stage Sprint to the Music programme to this map in the catalogue. Use the existing race HUD and progression.

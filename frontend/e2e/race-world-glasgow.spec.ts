@@ -1,5 +1,5 @@
 // L2-065. The umbrella crowd and the spray behind the bikes follow the ride clock.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { glasgowCourseMap } from './fixtures/course';
 import { ECHELON_NOTIFY, resistanceFrame, workoutFrame } from './fixtures/echelon';
 import { expect, test } from './fixtures/test';
@@ -75,3 +75,8 @@ test('the spectator keeps a hand on the umbrella as it moves', async ({
     .toBeGreaterThan(0.025);
   expect(await grip()).toBeLessThan(0.09);
 });
+
+test(
+  'the free corner of the Saltire lifts above the umbrellas',
+  movingLandmarks(glasgowCourseMap, [['Saltire', 9240, 'saltireHeight']]),
+);
