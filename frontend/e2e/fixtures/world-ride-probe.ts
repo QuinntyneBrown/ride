@@ -251,7 +251,16 @@ export class WorldRideProbe {
     );
   }
   async glastonburyMotion(
-    part: 'flagTip' | 'walkerPosition' | 'lampLevel',
+    part:
+      | 'flagTip'
+      | 'walkerPosition'
+      | 'lampLevel'
+      | 'fanAngle'
+      | 'wheelTurn'
+      | 'eqHeight'
+      | 'spiderPan'
+      | 'ribbonEdge'
+      | 'vaneAngle',
   ): Promise<number | null> {
     return this.page.evaluate(
       (name) =>

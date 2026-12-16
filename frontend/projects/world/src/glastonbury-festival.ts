@@ -16,6 +16,7 @@ import {
   RepeatWrapping,
   Object3D,
 } from 'three/webgpu';
+import { festivalShow } from './glastonbury-show';
 import type { Course } from './course';
 import { Figures, seeded } from './world-kit';
 
@@ -36,6 +37,7 @@ const wardrobe = { tops: palette, bottoms: ['#263546'], skins: ['#b78561'] };
 export function glastonburyFestival(course: Course) {
   const group = new Group(),
     owned: { dispose(): void }[] = [];
+  const show = festivalShow(course, group, owned);
   interface Station {
     at: ReturnType<Course['place']>;
     station: number;
@@ -44,6 +46,7 @@ export function glastonburyFestival(course: Course) {
   const flags: (Station & { height: number; width: number; colour: Color; pennant: boolean })[] =
     [];
   const people: (Station & {
+    lane: number;
     scale: number;
     direction: number;
     range: number;
@@ -55,8 +58,17 @@ export function glastonburyFestival(course: Course) {
   const withinField = (metres: number) =>
     [140, 3450, 3720, 5692, 7901, 10380].some((at) => Math.abs(at - metres) < 190);
   for (let station = 0; station < course.length; station += 8 + rng() * 5) {
-    const lane = (rng() < 0.5 ? -1 : 1) * (6.7 + rng() * 6.5);
+    const lane = (rng() < 0.5 ? -1 : 1) * (7.15 + rng() * 0.44);
     const at = course.place(station, lane);
+    if (
+      (station > 1567 && station < 1599 && lane < 0) ||
+      (station > 78 && station < 217 && lane > 0) ||
+      (station > 3448 && station < 3539 && lane > 0) ||
+      (station > 5610 && station < 5742 && lane > 0) ||
+      (station > 7828 && station < 7936 && lane < 0) ||
+      (station > 10378 && station < 10434 && lane < 0)
+    )
+      continue;
     flags.push({
       at,
       station,
@@ -67,12 +79,14 @@ export function glastonburyFestival(course: Course) {
       pennant: rng() < 0.37,
     });
   }
-  for (let station = 0; station < course.length; station += withinField(station) ? 1.45 : 6.3) {
-    const lane = (rng() < 0.5 ? -1 : 1) * (4.75 + rng() * 4.5),
+  for (let station = 0; station < course.length; station += withinField(station) ? 1.9 : 6.3) {
+    const lane = (rng() < 0.5 ? -1 : 1) * (4.41 + rng() * 1.51),
       at = course.place(station, lane);
+    if (station > 1569 && station < 1600 && lane < 0) continue;
     people.push({
       station,
       at,
+      lane,
       phase: rng() * 6.28,
       scale: 0.85 + rng() * 0.27,
       direction: rng() < 0.5 ? 1 : -1,
@@ -110,12 +124,14 @@ export function glastonburyFestival(course: Course) {
   const figures = new Figures(group, owned, 210, wardrobe, 2027, false);
   const pose = new Object3D(),
     state = { flagTip: 0, walkerPosition: 0, lampLevel: 0 };
-  const outfitGeometry = new SphereGeometry(1, 7, 5);
+  const outfitGeometry = new SphereGeometry(1, 6, 4);
   const outfitMaterial = new MeshLambertMaterial();
-  const clothes = new InstancedMesh(outfitGeometry, outfitMaterial, 210 * 6);
+  const clothes = new InstancedMesh(outfitGeometry, outfitMaterial, 210 * 11);
   clothes.frustumCulled = false;
   group.add(clothes);
   owned.push(clothes, outfitGeometry, outfitMaterial);
+  const footprint = new Color(0x503c2c),
+    floor = course.place(0);
   const bootColour = new Color(0x384237),
     lamps = new MeshBasicMaterial({ color: 0xffdfa1 });
   owned.push(lamps);
@@ -145,6 +161,8 @@ export function glastonburyFestival(course: Course) {
   function update(time: number, metres: number, reduced: boolean) {
     const station = ((metres % course.length) + course.length) % course.length,
       t = reduced ? 0 : time;
+    show.update(t, station);
+    Object.assign(state, show.state);
     pose.rotation.set(0, 0, 0);
     let count = 0,
       vertex = 0,
@@ -153,8 +171,8 @@ export function glastonburyFestival(course: Course) {
       const gap = distance(station, f.station);
       if (gap > radius || count >= maxFlags) continue;
       const { x, y, z } = f.at;
-      pose.position.set(x, y + f.height / 2, z);
-      pose.scale.set(1, f.height, 1);
+      pose.position.set(x, y + f.height / 2 - 0.21, z);
+      pose.scale.set(1, f.height + 0.45, 1);
       pose.updateMatrix();
       masts.setMatrixAt(count++, pose.matrix);
       for (let strip = 0; strip < strips; strip++) {
@@ -193,25 +211,47 @@ export function glastonburyFestival(course: Course) {
       if (gap > radius || i >= 210) continue;
       const walk = p.direction * p.range * Math.sin(t * 0.71 + p.phase),
         h = p.at.heading;
-      const x = p.at.x - Math.sin(h) * walk,
-        z = p.at.z - Math.cos(h) * walk;
-      figures.set(
-        i,
+      course.place(p.station + walk, p.lane, floor);
+      const { x, z } = floor,
+        y = floor.y + 0.007;
+      figures.set(i, x, y, z, h + (p.direction < 0 ? Math.PI : 0), p.scale, 0);
+      const facing =
+        h + Math.PI * (0.5 - 0.5 * p.direction * Math.tanh(5 * Math.cos(t * 0.71 + p.phase)));
+      const fs = Math.sin(facing),
+        fc = Math.cos(facing);
+      garment(pieces++, x, y + 0.025, z, 0.34, 0.02, 0.45, facing, 0, footprint);
+      garment(
+        pieces++,
         x,
-        p.at.y,
+        y + 1.691 * p.scale,
         z,
-        h + (p.direction < 0 ? Math.PI : 0),
-        p.scale,
-        0.033 * Math.abs(Math.sin(t * 3.8 + p.phase)),
+        0.137 * p.scale,
+        0.092 * p.scale,
+        0.151 * p.scale,
+        facing,
+        0,
+        p.trousers,
       );
-      const facing = h + (p.direction < 0 ? Math.PI : 0);
+      if (p.phase < 3.51)
+        garment(
+          pieces++,
+          x + fs * 0.17,
+          y + 1.19 * p.scale,
+          z + fc * 0.17,
+          0.214,
+          0.28,
+          0.16,
+          facing,
+          0,
+          p.trousers,
+        );
       for (const side of [-1, 1]) {
         const dx = Math.cos(facing) * side * p.scale,
           dz = -Math.sin(facing) * side * p.scale;
         garment(
           pieces++,
           x + dx * 0.12,
-          p.at.y + 0.2 * p.scale,
+          y + 0.2 * p.scale,
           z + dz * 0.12,
           0.1,
           0.22 * p.scale,
@@ -220,10 +260,23 @@ export function glastonburyFestival(course: Course) {
           0,
           bootColour,
         );
+        const foot = 0.083 + 0.11 * side * Math.sin(walk * 5.2);
+        garment(
+          pieces++,
+          x + dx * 0.12 - fs * foot,
+          y + 0.09 * p.scale,
+          z + dz * 0.12 - fc * foot,
+          0.1,
+          0.102 * p.scale,
+          0.169,
+          facing,
+          0,
+          bootColour,
+        );
         garment(
           pieces++,
           x + dx * 0.222,
-          p.at.y + 1.03 * p.scale,
+          y + 1.03 * p.scale,
           z + dz * 0.222,
           0.087,
           0.217 * p.scale,
@@ -235,7 +288,7 @@ export function glastonburyFestival(course: Course) {
         garment(
           pieces++,
           x + dx * 0.25,
-          p.at.y + 0.83 * p.scale,
+          y + 0.83 * p.scale,
           z + dz * 0.25,
           0.064,
           0.079,
