@@ -2199,16 +2199,18 @@ Model the amphitheatre openings through the masonry and vary the surviving outer
 
 ## Route 66 Desert (#2199)
 
+Use the [Arizona field notes](../../../worlds/route66/README.md#across-northern-arizona) for the order and scale of the landmarks. Change the terrain from pale banded cones and tawny grass to rocky cuts with low yucca. Move the double stacks along the railway behind the court. Roll the whitewalls in proportion to travel. Plant each burro hoof during stance and lift it on the return. Drive all motion from elapsed ride time. Ease each camera turn back to the road while its subject is still ahead.
+
 Set the Arizona towns in east-to-west order on a condensed 8 km course. The Painted Desert opening runs straight before the later bends of the Black Mountains. Keep the existing highway shields, rhyme boards, two-tone cars, diner neon, poles and tumbleweed in the native race. Align each stage to the original class and sample the road elevation for the HUD.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Painted Desert highway, 0.08 km | Real 01, 02, 04 and 06. Games 01, 04 and 05. | A chipped black-and-white shield and yellow centre line stretch towards banded mesas beneath a wide blue sky. Power poles diminish along the red gravel shoulder. |
-| Holbrook Wigwam Motel, 1.16 km | Real 02, 10 and 11. Games 01 and 05. | White concrete wigwams with red trim stand in a staggered row. Turquoise station wagons and finned coupes sit by their low rectangular doors. |
-| Seligman boardwalk, 2.64 km | Real 06 and 11–14. Games 02 and 03. | Bright western false-fronts and a timber boardwalk frame a pastel pickup and a string of original short rhyme boards. |
-| Hackberry General Store, 3.86 km | Real 06, 09 and 12. Games 02 and 04. | A steel awning shades weathered fuel pumps and vintage signs. A red roadside Pegasus and worn storefront stand above rusting car parts. |
-| Kingman chrome diner, 5.13 km | Real 07, 08 and 11. Games 01, 04 and 05. | A roadside diner has chrome bands, pink and turquoise panels, luminous roof trim and a glass-fronted counter with red stools. A classic car passes outside. |
-| Oatman and Sitgreaves Pass, 7.26 km | Real 03, 05 and 13–15. Games 02, 03 and 05. | A burro walks beside timber boardwalks and rough wooden storefronts below the broken skyline of the Black Mountains. The climbing road turns towards Sitgreaves Pass. |
+| Painted Desert highway, 0.08 km | Real 01, 02, 04 and 06. Games 01, 04 and 05. | Frame a worn shield between fluted badlands. Put a wheel-less sedan on the old alignment, a tumbleweed in the wind and unstrung poles on the skyline. |
+| Holbrook Wigwam Motel, 1.16 km | Real 02, 10 and 11. Games 01 and 05. | Look left past the green office sign to fifteen white, zigzag-trimmed cabins around a gravel court. Stagger the parked cars so a freight train is visible through the gaps. |
+| Seligman boardwalk, 2.64 km | Real 06 and 11–14. Games 02 and 03. | Follow five rhyme boards to the Snow Cap cones and pennants, then the barber pole and the Rusty Bolt opposite the motels. |
+| Hackberry General Store, 3.86 km | Real 06, 09 and 12. Games 02 and 04. | A red flying horse rises above the corrugated canopy. Leave room between the shade trees for the pump island, hoses and an open roadster. |
+| Kingman chrome diner, 5.13 km | Real 07, 08 and 11. Games 01, 04 and 05. | Show the turquoise diner with two pink rooflines, a jukebox sign, picnic benches, red booths and chrome stools. A finned coupé passes on the way to Locomotive Park. |
+| Oatman and Sitgreaves Pass, 7.26 km | Real 03, 05 and 13–15. Games 02, 03 and 05. | Pass Cool Springs and wind between dark rock cuts. Follow two burros beside the hotel arcade and timber boardwalk below the jagged skyline. |
 
 Keep mesas fixed in world space. Use physical ledges and sediment bands, baked sun and shade, fine cracked asphalt and dusty shoulders. Model the white motel cones, cars, pump globes, diner counter and false-front boardwalks. Batch roadside plants in sections and move the car, tumbleweed and burro on ride time. Release their owned resources on exit. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance-budget design.
 

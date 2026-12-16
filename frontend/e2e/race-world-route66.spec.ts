@@ -7,7 +7,10 @@ test(
   'moving landmarks follow the ride clock and hold on pause',
   movingLandmarks(route66CourseMap, [
     ['highway tumbleweed', 80, 'weedRoll'],
-    ['Oatman burro', 7260, 'burroStep'],
+    ['Holbrook freight locomotive', 1160, 'freightTravel'],
     ['Kingman classic car', 5130, 'chevyTravel'],
+    ['Kingman whitewall', 5130, 'tyreAngle'],
+    ['Oatman burro', 7260, 'burroStep'],
+    ['Oatman foal', 7260, 'foalStep'],
   ]),
 );
