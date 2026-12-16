@@ -4651,7 +4651,7 @@ export class CourseRenderer implements WorldRenderer {
     if (this.zoncolan) Object.assign(materials, this.zoncolan.materials);
     if (this.yosemite) Object.assign(materials, this.yosemite.materials);
     if (this.winterlude) Object.assign(materials, this.winterlude.materials);
-    if (this.mountain) materials['ManxMoor'] = this.mountain.moor;
+    if (this.mountain) materials['ManxMoor'] = this.mountain.pasture(detail);
     if (this.rush) Object.assign(materials, this.rush.materials);
     if (this.caldera) Object.assign(materials, this.caldera.materials);
     if (this.broadway) Object.assign(materials, this.broadway.materials);
@@ -5478,8 +5478,8 @@ export class CourseRenderer implements WorldRenderer {
     this.maunaKeaSummit?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.urubambaGorge?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.rush?.sightline(metres, this.camera.position, ahead, reducedMotion);
+    this.mountain?.frameView(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {
-      this.mountain?.frameView(metres, this.camera.position, ahead);
       this.vents?.sightline(metres, this.camera.position, ahead);
       this.broadway?.sightline(metres, this.camera.position, ahead);
       this.queenK?.sightline(metres, this.camera.position, ahead);
