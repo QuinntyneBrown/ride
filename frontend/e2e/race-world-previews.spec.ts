@@ -8,6 +8,7 @@ import {
   ibizaCourseMap,
   veronaArenaCourseMap,
   leeValleyCourseMap,
+  veniceBeachCourseMap,
   victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
@@ -38,6 +39,7 @@ async function preview(image: Locator, src: string) {
 const refreshed = [
   veronaArenaCourseMap,
   leeValleyCourseMap,
+  veniceBeachCourseMap,
   victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,
