@@ -1,0 +1,19 @@
+{
+  "light": "alpine",
+  "side": "both",
+  "models": [
+    "meadow",
+    "granite",
+    "fir"
+  ],
+  "skip": [
+    [
+      2865,
+      2919
+    ],
+    [
+      3375,
+      3448
+    ]
+  ]
+}
