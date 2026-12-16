@@ -1,9 +1,6 @@
 {
   "light": "arena",
   "side": "both",
-  "models": [
-    "neon",
-    "raceflags"
-  ],
+  "models": [],
   "lap": 166
 }
