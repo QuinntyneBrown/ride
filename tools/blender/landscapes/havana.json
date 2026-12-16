@@ -1,0 +1,13 @@
+{
+  "light": "ember",
+  "side": "right",
+  "models": [
+    "palm",
+    "harbour",
+    "lantern"
+  ],
+  "widths": [
+    14.9,
+    5.1
+  ]
+}
