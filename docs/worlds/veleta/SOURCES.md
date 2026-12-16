@@ -25,3 +25,14 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | MyWhoosh: [MyWhoosh World](https://wpcdn-prod.mywhoosh.com/wp-content/uploads/2024/08/MyWhoosh-World.jpg) (g0684) | © MyWhoosh |
 | game-04.jpg | Zwift: [“One Ride To Rule Them All” Route Details (Watopia)](https://zwiftinsider.com/route/one-ride-to-rule-them-all/) (g0113) | © Zwift |
 | game-05.jpg | Zwift: [“Mountain Mash” Route Details (Watopia)](https://zwiftinsider.com/route/mountain-mash/) (g0102) | © Zwift |
+
+## Summer approach study
+
+The links below inform the geometry and colours. The scene ships no new photographs.
+
+- [Pradollano plaza](https://treksierranevada.com/walks/start-point/nw-sierra-nevada/pradollano) and [Borreguiles lift](https://sierranevada.es/es/medianet/blog/posts/sierra-nevada-instala-el-nuevo-telecabina-borreguiles/) show the salmon paving, slate eaves and blue cabins on dark cables.
+- [Michael Blann’s road photograph](https://www.michaelblann.com/product/pico-del-veleta-02/) and the [juniper and broom study](https://wastemagazine.es/sierranevada-enebral-piornal.htm) show switchbacks, yellow cushions and isolated snow alongside the shoulder. Compare real-10 for the old observatory.
+- The [Ahí de Cara lookout](https://www.juntadeandalucia.es/medioambiente/portal/web/ventanadelvisitante/detalle-buscador-mapa/-/asset_publisher/Jlbxh2qB3NwR/content/ah%C3%AD-de-cara), its [west-facing interpretation panel](https://www.juntadeandalucia.es/medioambiente/portal/documents/20151/ce989fef-ae1d-9b1b-5da2-37577967752d) and [Güéjar Sierra](https://treksierranevada.com/walks/start-point/nw-sierra-nevada/guejar-sierra) place timber rails, green gullies and the village above Canales.
+- [IRAM at midday](https://commons.wikimedia.org/wiki/File:IRAM_30m_midday.jpg), [telescope design](https://lss.fnal.gov/archive/other1/iram-298.pdf) and [antenna parameters](https://www.gb.nrao.edu/MetConf/talks/Tuesday/Penalver.pdf) give a 30 m primary, seven rings, four struts and a 2 m secondary. [OSN history](https://www.osn.iaa.es/general/breve-historia-osn) gives the 10 × 20 m building beneath the two optical domes.
+- [Open gate at Hoya de la Mora](https://es.wikiloc.com/rutas-carrera/uphill-road-hoya-de-la-mora-veleta-13967581), real-13 and [Virgen de las Nieves](https://arrabal.eu/virgen-nieves-sierra-nevada/) show the striped arm, matching roofs and a 9 m pointed arch.
+- [Cycling UK’s trip](https://www.cyclinguk.org/cycle-magazine/great-rides-pico-de-veleta-spain), [the summit pillar](https://datos-geodesia.ign.es/Red_Geodesica/Hoja1027/102743.pdf), [La Caldera](https://sierranevada.es/en/medianet/blog/posts/laguna-caldera/) and the [basin in August](https://granadanatural.com/ficha_paisajes.php?cod=358) informed the broken approach and the water below the snowy ridges.
