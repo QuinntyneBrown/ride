@@ -1444,14 +1444,32 @@ Keep the existing championship parade, New York morning light, street banners, m
 
 | Rider view | Real and game references | What the rider sees on Low |
 | --- | --- | --- |
-| Bowling Green, 0.08 km | Real 07, 08, 10 and 13–14 and games 01 and 05 | The bull has a lowered head, curved horns, a humped shoulder and bronze highlights against the park fence. |
-| Float, 1.42 km | Real 01–04 and games 02 and 03 | Rails and team figures ride above the flatbed. Orange and blue fans crowd the blue barriers. Paper tumbles past open windows and accumulates on the road. |
-| Trinity Church, 2.65 km | Real 05, 09 and 15 and games 01–02 | The narrow Gothic spire, churchyard fence and trees break the wall of commercial buildings. |
-| Open bus, 3.88 km | Real 01–06 and 12 and games 03 and 04 | A moving double-decker has an open roof, visible passenger rail and two rows of windows. The lower Broadway street name and signals hang above its lane. |
-| St. Paul’s Chapel, 5.27 km | Real 05, 07, 12 and 15 and games 04 and 05 | A columned porch and pale steeple are seen at the churchyard. Bronze route plaques occupy the granite pavement. Tower shadows leave distinct sunlit bands. |
-| City Hall, 6.69 km | Real 05, 11–12 and 15 and games 01 and 05 | Terra-cotta setbacks and the green copper crown stay at the far end of Broadway and approach the rider. |
+| Bowling Green, 0.08 km | Real 07–08, 10, 13–14, the plaza and Cunard photographs, games 01 and 05 | A bronze bull lowers its head on the cobblestone apron. A city flag ripples by the park fence. Rows of arched windows face the curved corner across Broadway. |
+| Float, 1.42 km | Real 01–04, the parade photographs and games 02 and 03 | A white-cab truck tows a skirted flatbed. A basketball rises above its railings. The wheels turn beneath a deck of celebrating passengers while paper falls from office windows. |
+| Trinity at Wall Street, 2.65 km | Real 09, the Trinity Church entrance and clock photographs and game 04 | A dark and gold clock moves above the bronze doors. Stone buttresses flank the lancet windows. The iron railing and raised churchyard continue behind the Wall Street sign. |
+| Open decks, 3.88 km | Real 06, the bus deck photographs and vehicle diagram, games 02 and 03 | A line of open-top buses rolls with the floats. Passengers wave from rows of seats above a long band of reflective glazing. The rear wheels turn in pairs under orange and blue panels. |
+| St. Paul’s Chapel, 5.27 km | Real 05 and 11–12, the restoration photographs and games 04 and 05 | A pale clock tower rises behind the columned portico. A striped pennant lifts above the Fulton Street corner. Bronze-toned route markers interrupt the grey sidewalk. |
+| City Hall, 6.69 km | Real 05, 11–12 and 15, the skyline and park photographs and games 01 and 05 | A stepped terra-cotta tower and patinated roof rise beyond the park. Water arcs from the fountain between lamp standards and orange and blue celebration banners. |
 
 Real 01–04 show the US women’s national soccer team parade and supply proportions of floats, fan barriers and viewing distance. Real 06 shows a transit bus and supplies vehicle scale. All Knicks colours and designs come from original game assets. Feedback #900 requires continuous float, crowd and ticker motion. Keep wrapped objects outside the visible interval, fade a paper fragment at each end and use the ride clock for pause and reduced motion. Use bounded buffers and release all native course textures and batches.
+
+Bowling Green and the floats
+
+A lowered bronze head, broad shoulders and outward-curving horns distinguish the bull. Show the hoof shadows against the lighter courses of stone. Curve the limestone frontage opposite the arched arcade and keep the opening clear of the repeated canyon blocks. Keep the striped flag attached at its hoist as each section bends in the wind.
+
+On the floats, the axle positions follow the cab and trailer. Integrate wheel angle from the same 2.2 m/s travel as the vehicle positions. The passengers and livery are original designs. Tie the balloons to the deck and use the road slope under both axles. Keep confetti close to the older windows and scatter settled paper near each kerb.
+
+Trinity and the open decks
+
+Show the church from the Broadway entrance with Wall Street opposite, buttresses to either side of the central tower, dark iron railings and the clock below an octagonal spire. Thin gold hands follow the ride clock. Show the sign as a black blade with white lettering.
+
+Keep the buses in the gaps between the rolling flatbeds on the same side of the street. Derive their distance from the shared parade speed so they never reverse or pass through one another. Bind the motion of the upper-deck fans and the wheels to the same clock. Grade the body between the front and rear axles. The bus must stay in its own lane throughout the ride.
+
+St. Paul’s and City Hall Park
+
+Distinguish the chapel from Trinity by the pale clock tower behind its recessed four-column portico and pediment. The corner marks Fulton Street. The honorary street blade and a small striped fan pennant pick up the orange and blue of the passing parade. Preserve the bronze pavement bands and separate the street furniture from the cycling lane.
+
+The park opens a longer sightline to the Woolworth Building. Draw the shaft as grouped bays with glazed openings and narrow light piers. Change the number of bays as the mast rises, then step back to the green roof with dormers and corner turrets. Place the fountain to one side and step the water outwards in parabolas over the basin, cycling the droplets on the ride clock.
 
 ## Kona Ironman (#2149)
 
