@@ -2692,6 +2692,8 @@ Stretch the Broadway approach and crowd pens to fit Give Me One Minute’s 8.70 
 | One Times Square, 7.22 km | Real 02, 06–07, 09–10 and games 01 and 05 | A live countdown ticks beneath the illuminated faceted ball. The ball slides along the rooftop mast as spectators look up. |
 | Midnight on Broadway, 8.52 km | Real 01, 06–10, 14–15 and games 01 and 04 | The 2027 sign shines above the clearing. Coloured paper flutters into the light and gathers on the marked road by the barriers. |
 
+Use warm canopies and vertical theatre signs at the first crossing. Show original playbills the right way round on both sides, with a curved LED corner and a lit band above the crowd. Give the booth 27 widening red glass steps, silver rails and matching upright signs. Leave a sightline from the cleared avenue to its monument. Separate the broadcast platform, camera operators and vans from the moving rider. Mount clocks on open trusses. Put the tower in the run-out beyond the 8,700 m line so neither the front panel nor the building cuts through the end of the ride.
+
 Use the Caribana crowd and skyline depth arrangement to separate shoulder-height barricades, crowd pens and towers. Chunk the street fronts and repeat original LED artwork over distinct planes. Bake reflection colour and lettering into the low-tier surfaces, share crowd cutouts, and bound the number of moving confetti sheets and breath sprites. Derive the countdown, ball drop and moving effects from the race clock so pause holds every element. Compare six rider views and sample sixty seconds at each tablet position. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## Toronto Waterfront Trail (#2232)
