@@ -1,76 +1,57 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
+import { Workshop } from './north-shore-kit';
+import { BeachWalk, Paddleboard, queue, scale } from './north-shore-people';
+import { Breakers } from './north-shore-reef';
+import { bentPalm, spectators, turbines } from './north-shore-wind';
 import {
-  BoxGeometry,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
   DoubleSide,
-  Float32BufferAttribute,
   Group,
-  Mesh,
   MeshBasicMaterial,
   MeshBasicNodeMaterial,
-  MeshLambertMaterial,
-  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
-  type Object3D,
   type Texture,
   type Vector3,
 } from 'three/webgpu';
 import { positionWorld, sin, vertexColor } from 'three/tsl';
 import type { Course, CoursePlace } from './course';
+
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
-const stops = [
-  [80, 108, -5.5, 1.9],
-  [1330, 1360, -2.4, 2.0],
-  [2860, 2902, -42, 1.6],
-  [4490, 4544, -47, 1.7],
-  [6560, 6599, -8, 2.25],
-  [8490, 8506, 12.2, 1.75],
+
+// The look direction follows the bicycle down the shore. Avoid the abrupt
+// reverse pan that comes from aiming at a fixed arch once the rider passes it.
+const views = [
+  { at: 80, aim: 107, lane: 1.89, follow: 0.93, span: 98, eye: 2.01, pitch: 2.05, back: 5.63 },
+  {
+    at: 1330,
+    aim: 1358,
+    lane: -14.1,
+    follow: 0.88,
+    span: 112,
+    eye: 3.77,
+    pitch: -0.58,
+    back: 6.85,
+  },
+  {
+    at: 2860,
+    aim: 2894,
+    lane: -32.4,
+    follow: 0.84,
+    span: 157,
+    eye: 3.71,
+    pitch: 1.188,
+    back: 7.36,
+  },
+  { at: 4490, aim: 4510, lane: -30, follow: 0.91, span: 137, eye: 4.99, pitch: -1.08, back: 7.28 },
+  { at: 6560, aim: 6581, lane: -3.91, follow: 0.93, span: 96, eye: 2.02, pitch: 2.21, back: 6.18 },
+  { at: 8490, aim: 8500, lane: 14.12, follow: 0.94, span: 136, eye: 2.48, pitch: 1.37, back: 6.41 },
 ] as const;
-function winterSwell() {
-  const geo = new BufferGeometry(),
-    xyz: number[] = [],
-    rgb: number[] = [],
-    uv: number[] = [],
-    idx: number[] = [];
-  const cross = [
-    [0, 0, 0x318e9a],
-    [2.9, 0.5, 0x2698a4],
-    [4.6, 1.9, 0x208793],
-    [5.5, 3.3, 0x218b94],
-    [6.1, 3.8, 0xa8dcd4],
-    [7.3, 3.34, 0xe4f4e8],
-    [7.85, 2.16, 0xd9eee5],
-    [7.22, 2.21, 0x9ccbc2],
-  ];
-  for (let i = 0; i <= 30; i++) {
-    const u = i / 30,
-      taper = Math.pow(Math.sin(Math.PI * u), 0.7);
-    for (const [j, [x, y, tint]] of cross.entries()) {
-      xyz.push(
-        (x! - 4) * (0.53 + taper * 0.47) + 1.7 * Math.cos(u * 8),
-        y! * taper * (1 + 0.1 * Math.sin(u * 13)),
-        (u - 0.5) * 42,
-      );
-      const c = new Color(tint!);
-      rgb.push(0.58 + 0.42 * c.r, 0.69 + 0.31 * c.g, 0.72 + 0.28 * c.b);
-      uv.push(u, 0.9 - (0.59 * y!) / 3.8);
-      if (i > 0 && j > 0) {
-        const n = i * cross.length + j,
-          b = n - cross.length;
-        idx.push(n, n - 1, b - 1, n, b - 1, b);
-      }
-    }
-  }
-  geo.setAttribute('position', new Float32BufferAttribute(xyz, 3));
-  geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  geo.setAttribute('color', new Float32BufferAttribute(rgb, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
-}
+const spots = [
+  { stop: 2860, at: 2903, lane: -49, turn: -0.18 },
+  { stop: 4490, at: 4505.74, lane: -34.2, turn: -0.349 },
+  { stop: 6560, at: 6606, lane: -49, turn: 0.07 },
+] as const;
+
 export class NorthShoreSurf {
   readonly root = new Group();
   readonly materials = {
@@ -84,23 +65,29 @@ export class NorthShoreSurf {
     TradeClouds: new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
     OahuBreakers: new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
   };
-  private readonly cube = new BoxGeometry(1, 1, 1);
-  private readonly ball = new SphereGeometry(1, 12, 8);
-  private readonly tyre = new CylinderGeometry(1, 1, 1, 14);
-  private readonly swellGeo = winterSwell();
-  private readonly swellPaint = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
-  private readonly swell = new Mesh(this.swellGeo, this.swellPaint);
-  private readonly surfer = new Group();
-  private readonly customer = new Group();
-  private readonly shoulders = new Group();
-  private readonly legs = [new Group(), new Group()];
-  private readonly dyes = new Map<number, MeshLambertMaterial>();
+
   private readonly p = point();
   private readonly t = point();
-  private readonly shown = {
+  private readonly shop = new Workshop();
+  private readonly fruit = scale(this.shop);
+  private readonly paddle = new Paddleboard(this.shop);
+  private readonly set: Breakers;
+  private readonly sand = new Group();
+  private readonly walker = new BeachWalk(this.shop);
+  private readonly crowd = spectators(this.shop);
+  private readonly palm = bentPalm(this.shop);
+  private readonly customers = queue(this.shop);
+  private readonly turbines = turbines(this.shop);
+  private readonly pose = {
     waveCrest: null as number | null,
     surferStride: null as number | null,
     queueTurn: null as number | null,
+    fruitScale: null as number | null,
+    paddleReach: null as number | null,
+    foamFront: null as number | null,
+    boardRoll: null as number | null,
+    frondBend: null as number | null,
+    bladeTurn: null as number | null,
   };
   static async load(course: Course) {
     const results = await Promise.allSettled(
@@ -116,40 +103,11 @@ export class NorthShoreSurf {
     }
     return new NorthShoreSurf(course, textures);
   }
-  private piece(
-    group: Group,
-    geo: BufferGeometry,
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    l: number,
-  ) {
-    let paint = this.dyes.get(c);
-    if (!paint) {
-      paint = new MeshLambertMaterial({ color: c, side: DoubleSide });
-      this.dyes.set(c, paint);
-    }
-    const m = new Mesh(geo, paint);
-    m.position.set(x, y, z);
-    m.scale.set(w, h, l);
-    group.add(m);
-    return m;
-  }
-  private stand(group: Object3D, d: number, off: number, up = 0) {
-    const p = this.course.place(d, off, this.p);
+
+  private place(group: Group, metres: number, lane: number, up = 0, turn = 0) {
+    const p = this.course.place(metres, lane, this.p);
     group.position.set(p.x, p.y + up, p.z);
-    group.rotation.y = p.heading;
-  }
-  private torso(group: Group, shirt: number, skin: number) {
-    this.piece(group, this.ball, shirt, 0, 1.15, 0, 0.245, 0.35, 0.175);
-    this.piece(group, this.ball, skin, 0, 1.63, 0, 0.138, 0.17, 0.13);
-    this.piece(group, this.ball, 0x46372b, 0, 1.74, 0.012, 0.14, 0.085, 0.137);
-    for (const side of [-1, 1])
-      this.piece(group, this.ball, skin, side * 0.24, 1.12, -0.045, 0.07, 0.24, 0.073).rotation.x =
-        0.18;
+    group.rotation.y = p.heading + Math.PI / 2 + turn;
   }
   private constructor(
     private readonly course: Course,
@@ -160,7 +118,7 @@ export class NorthShoreSurf {
       t.colorSpace = SRGBColorSpace;
     }
     const [flora, shop, truck, signs, ridge, breaker, clouds, swell] = textures;
-    this.swellPaint.map = swell!;
+    this.set = new Breakers(this.shop, swell!);
     this.materials.TradeClouds.map = clouds!;
     this.materials.ShoreFlora.map = flora!;
     this.materials.HaleiwaFronts.map = shop!;
@@ -168,113 +126,100 @@ export class NorthShoreSurf {
     this.materials.NorthShoreSigns.map = signs!;
     this.materials.KoolauRidges.map = ridge!;
     this.materials.OahuBreakers.map = breaker!;
-    this.materials.KamHighway.colorNode = vertexColor().rgb.mul(
-      sin(positionWorld.x.mul(68).add(positionWorld.z.mul(59)))
-        .mul(0.053)
-        .add(0.94),
+
+    const road = vertexColor().rgb;
+    const x = positionWorld.x,
+      z = positionWorld.z;
+    const grain = sin(x.mul(58.51).add(z.mul(94.13)))
+      .mul(175.115)
+      .fract()
+      .sub(0.5);
+    const patches = sin(x.mul(0.98).add(sin(z.mul(3.14))));
+    this.materials.KamHighway.colorNode = road.mul(
+      grain.mul(0.209).add(patches.mul(0.043)).add(0.992),
     );
-    this.materials.NorthShoreSea.colorNode = vertexColor().rgb.mul(
-      sin(positionWorld.x.mul(2.7).add(sin(positionWorld.z.mul(0.75))))
-        .mul(0.035)
-        .add(0.97),
+
+    // Crossing ripples break up the straight colour bands in the shallows.
+    const swash = sin(x.mul(0.938).add(sin(z.mul(0.727))));
+    const chop = sin(z.mul(4.8).add(x.mul(0.51)).add(swash.mul(3.51)));
+    this.materials.NorthShoreSea.colorNode = road.mul(
+      swash.mul(0.048).add(chop.mul(0.055)).add(0.977),
     );
-    this.torso(this.surfer, 0x4b858f, 0xaa7958);
-    for (const [i, g] of this.legs.entries()) {
-      g.position.set(i === 0 ? -0.112 : 0.112, 0.9, 0);
-      this.surfer.add(g);
-      this.piece(g, this.cube, 0x315b69, 0, -0.16, 0, 0.19, 0.34, 0.23);
-      this.piece(g, this.ball, 0xa77552, 0, -0.57, 0, 0.073, 0.31, 0.073);
-      this.piece(g, this.ball, 0xaa7958, 0, -0.84, -0.061, 0.08, 0.058, 0.136);
-    }
-    this.piece(this.surfer, this.ball, 0xe5bd72, 0.34, 0.91, 0, 0.085, 0.29, 1.33).rotation.x = 0.2;
-    this.customer.add(this.shoulders);
-    this.torso(this.shoulders, 0xe4a746, 0xad795a);
-    for (const side of [-1, 1])
-      this.piece(this.customer, this.cube, 0x3e5455, side * 0.11, 0.46, 0, 0.17, 0.91, 0.2);
-    this.stand(this.customer, 8503, 9.56);
-    this.customer.rotation.y -= Math.PI / 2;
-    this.root.add(this.customer, this.surfer, this.swell);
-    for (const [i, d] of [8501, 8506, 8509, 8529, 8555].entries()) {
-      const person = this.customer.clone();
-      this.stand(person, d, 9.2 + (i % 2) * 0.85);
-      person.rotation.y -= 1.13;
-      person.scale.setScalar(0.88 + 0.04 * (i % 4));
-      this.root.add(person);
-    }
-    const pickup = new Group();
-    this.stand(pickup, 138, 5.49);
-    this.piece(pickup, this.cube, 0x58898b, 0, 0.76, 0, 1.84, 0.56, 4.49);
-    this.piece(pickup, this.cube, 0x88aab0, 0, 1.35, -0.44, 1.64, 0.71, 1.61);
-    this.piece(pickup, this.cube, 0x477376, 0, 1.74, -0.44, 1.83, 0.13, 1.77);
-    for (const x of [-0.9, 0.9])
-      for (const z of [-1.37, 1.37])
-        this.piece(pickup, this.tyre, 0x383a3a, x, 0.43, z, 0.4, 0.21, 0.4).rotation.z =
-          Math.PI / 2;
-    for (const x of [-0.41, 0.41])
-      this.piece(pickup, this.ball, 0xe6cb8e, x, 1.9, -0.38, 0.26, 0.075, 1.53);
-    this.root.add(pickup);
+
+    this.place(this.fruit, 93, 5.98, 2.68);
+    this.place(this.paddle.root, 1351.39, -17.49, 0, -0.314);
+    this.paddle.root.position.y = 0.159;
+    this.paddle.root.scale.setScalar(1.13);
+    this.sand.add(this.walker.root);
+    this.place(this.sand, 4502.8, -7.62);
+    this.place(this.crowd, 4512.6, -6.38, -0.111);
+    this.place(this.palm.palm, 6572.5, -8.13, -0.33);
+    this.place(this.customers, 8502.46, 9.34);
+    this.place(this.turbines.root, 8490, 0);
+    this.root.add(
+      this.fruit,
+      this.paddle.root,
+      this.set.root,
+      this.sand,
+      this.crowd,
+      this.palm.palm,
+      this.customers,
+      this.turbines.root,
+    );
   }
+
   update(metres: number, time: number) {
-    const stop = [2860, 4490, 6560].find((d) => Math.abs(metres - d) < 170);
-    this.swell.visible = stop !== undefined;
-    this.shown.waveCrest = null;
-    if (stop !== undefined) {
-      const d = stop + 53 + 3.2 * Math.sin(time * 0.29);
-      const width =
-        31 +
-        8 * Math.sin(d / 99) +
-        18 * Math.cos(d / 375) +
-        18 * (1 - Math.exp(-(((d - 2920) / 285) ** 2)));
-      this.stand(this.swell, d, -width - 13 - 2.2 * Math.cos(time * 0.44));
-      this.swell.position.y = 0.21;
-      this.swell.scale.y = 1.58 + 0.23 * Math.sin(time * 0.73);
-      this.swell.rotation.z = 0.04 * Math.sin(time * 0.55);
-      this.shown.waveCrest = this.swell.scale.y;
+    const pose = this.pose;
+    this.fruit.visible = Math.abs(metres - 93) < 113;
+    this.fruit.rotation.z = 0.113 * Math.sin(2.68 * time);
+    pose.fruitScale = this.fruit.visible ? this.fruit.rotation.z : null;
+
+    this.paddle.root.visible = Math.abs(metres - 1346) < 166;
+    pose.paddleReach = this.paddle.root.visible ? this.paddle.update(time) : null;
+
+    const spot = spots.find((s) => Math.abs(metres - s.stop) < 249);
+    if (spot) {
+      this.place(this.set.root, spot.at, spot.lane, 0, spot.turn);
+      this.set.root.position.y = 0.154;
     }
-    this.surfer.visible = Math.abs(metres - 4490) < 150;
-    this.shown.surferStride = null;
-    if (this.surfer.visible) {
-      this.stand(this.surfer, 4505, -6.3 - 1.55 * (1 + Math.sin(time * 0.24)), -0.3);
-      this.surfer.rotation.y += 1.36;
-      const stride = 0.36 * Math.sin(time * 4.1);
-      this.legs[0]!.rotation.x = stride;
-      this.legs[1]!.rotation.x = -stride;
-      this.shown.surferStride = stride;
+    Object.assign(pose, this.set.update(spot?.stop, time));
+
+    this.sand.visible = Math.abs(metres - 4503) < 119;
+    this.crowd.visible = this.sand.visible;
+    pose.surferStride = this.sand.visible ? this.walker.update(time) : null;
+
+    this.palm.palm.visible = Math.abs(metres - 6572) < 193;
+    this.palm.head.rotation.x = 0.122 * Math.sin(time * 1.38) + 0.048 * Math.cos(time * 3.02);
+    this.palm.head.rotation.z = 0.078 * Math.sin(time * 1.668);
+    pose.frondBend = this.palm.palm.visible ? this.palm.head.rotation.x : null;
+
+    this.customers.visible = Math.abs(metres - 8504) < 138;
+    const turn = 0.317 * Math.sin(time * 0.89);
+    this.customers.children[0]!.rotation.y = turn - Math.PI / 2;
+    pose.queueTurn = this.customers.visible ? turn : null;
+
+    this.turbines.root.visible = Math.abs(metres - 8490) < 438;
+    for (const [i, b] of this.turbines.blades.entries()) {
+      b.rotation.z = time * (0.719 + i * 0.024) + i;
     }
-    this.customer.visible = Math.abs(metres - 8503) < 150;
-    this.shown.queueTurn = null;
-    if (this.customer.visible) {
-      this.shoulders.rotation.y = 0.4 * Math.sin(time * 0.83);
-      this.shown.queueTurn = this.shoulders.rotation.y;
-    }
+    pose.bladeTurn = this.turbines.root.visible ? this.turbines.blades[0]!.rotation.z : null;
   }
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const s = stops.find((s) => Math.abs(metres - s[0]) < 90);
+    const s = views.find((v) => Math.abs(metres - v.at) < v.span);
     if (!s) return;
-    const blend = Math.min(1, (1 - Math.abs(metres - s[0]) / 90) * 1.65);
-    const p = this.course.place(metres, 0, this.p),
-      t = this.course.place(s[1], s[2], this.t);
-    landmarkView(camera, ahead, p, t, blend, s[3], 0.36);
+    const offset = metres - s.at;
+    const f = Math.min(1, (1 - Math.abs(offset) / s.span) * 1.19);
+    const r = this.course.place(metres, 0, this.p);
+    const t = this.course.place(s.aim + s.follow * offset, s.lane, this.t);
+    roadView(camera, ahead, r, t.x, t.z, f, s.eye - 1.8, s.pitch, s.back, 'panorama');
   }
   report() {
-    return this.shown;
+    return this.pose;
   }
   dispose() {
     this.root.clear();
-    this.surfer.clear();
-    this.customer.clear();
-    this.shoulders.clear();
-    for (const r of [
-      this.cube,
-      this.ball,
-      this.tyre,
-      this.swellGeo,
-      this.swellPaint,
-      ...Object.values(this.materials),
-      ...this.dyes.values(),
-      ...this.textures,
-    ])
-      r.dispose();
-    this.dyes.clear();
+    this.set.dispose();
+    this.shop.dispose();
+    for (const item of [...Object.values(this.materials), ...this.textures]) item.dispose();
   }
 }
