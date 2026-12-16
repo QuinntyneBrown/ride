@@ -19,6 +19,7 @@ import {
   mountWashingtonCourseMap,
   monacoCourseMap,
   maunakeaCourseMap,
+  machupicchuCourseMap,
   nottingHillCourseMap,
   overseasCourseMap,
   okinawaCourseMap,
@@ -252,6 +253,17 @@ for (const [map, samples] of [
       [14740, 0],
       [21960, 0],
       [25240, 0],
+    ],
+  ],
+  [
+    machupicchuCourseMap,
+    [
+      [80, 0],
+      [1740, 0],
+      [3880, 0],
+      [6220, 0],
+      [8400, 0],
+      [10370, 0],
     ],
   ],
   [

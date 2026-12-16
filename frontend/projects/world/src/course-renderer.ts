@@ -5472,6 +5472,7 @@ export class CourseRenderer implements WorldRenderer {
     this.estafetaFestival?.sightline(metres, this.camera.position, ahead, reducedMotion, distance);
     this.monacoHarbour?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.maunaKeaSummit?.frameView(metres, this.camera.position, ahead, reducedMotion);
+    this.urubambaGorge?.frameView(metres, this.camera.position, ahead, reducedMotion);
     if (!reducedMotion) {
       this.mountain?.frameView(metres, this.camera.position, ahead);
       this.rush?.sightline(metres, this.camera.position, ahead);
@@ -5487,7 +5488,6 @@ export class CourseRenderer implements WorldRenderer {
       this.letras?.sightline(metres, this.camera.position, ahead);
       this.lisbonHills?.sightline(metres, this.camera.position, ahead);
       this.loireRiver?.sightline(metres, this.camera.position, ahead);
-      this.urubambaGorge?.sightline(metres, this.camera.position, ahead);
       this.bayfrontNight?.sightline(metres, this.camera.position, ahead);
       this.jemaaSquare?.sightline(metres, this.camera.position, ahead);
       this.merceFestival?.sightline(metres, this.camera.position, ahead);

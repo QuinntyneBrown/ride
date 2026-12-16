@@ -451,6 +451,8 @@ const paving = new Map<string, Paving>([
   // The crossing and road paint are flush. A flat profile uses the same
   // tyre clearance as other measured surfaces, even at zero elevation.
   ['maunakea', () => 0],
+  // Paving lies exactly at road level. Keep the wheel in contact through the switchbacks.
+  ['machupicchu', () => 0],
   ['nottinghill', 0.072],
   ['overseas', 0.039],
   ['okinawa', 0.03],
