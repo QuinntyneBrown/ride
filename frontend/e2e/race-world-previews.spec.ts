@@ -5,6 +5,7 @@ import { appCached } from './fixtures/app-cache';
 import {
   brickyardCourseMap,
   caribanaCourseMap as map,
+  hanRiverCourseMap,
   ibizaCourseMap,
   veronaArenaCourseMap,
   leeValleyCourseMap,
@@ -184,6 +185,7 @@ const refreshed = [
   jouvertCourseMap,
   independenceCourseMap,
   hooverCourseMap,
+  hanRiverCourseMap,
   victoriaHarbourCourseMap,
   viennaRingCourseMap,
   westminsterRushCourseMap,

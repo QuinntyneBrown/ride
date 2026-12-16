@@ -1257,6 +1257,14 @@ Map Select and Race Setup already open the baked Haleakalā course. Preserve its
 
 ### Han River Parks, Seoul · L2-2134
 
+#### An evening ride from Yeouido
+
+At 80 m frame the tethered Seoul balloon against the diagonal red braces of Parc1. Along the park, leave a gap between the low picnic shelters and the green bicycle racks for a view of the floating stage. Carry the low twin hulls and windows of the Hangang Bus between illuminated piers. At 4,620 m the warm lower crossing and brighter upper deck recede diagonally. Banpo's nozzles stay attached as the arcs change height in sequence. A light marks the tip of the distant Namsan antenna. Close with small boats off the stepped promenade.
+
+Author the silhouettes, window bands, waterline lights and moving parts as separate Blender meshes. Give each moving assembly a local origin or deform its vertices in the Han River shader. Drive the poses from the ride clock, including the wave through the jets and their broken reflections, so pause holds a complete frame and reduced motion selects a stable pose. Keep the existing landmark projections for the two tablet framing tests. Use the Low scene with the full bicycle in frame for both catalogue crops.
+
+#### Route and lighting
+
 Model the broad Han as a continuous water surface. Keep the 63 Building’s gold taper, paired red Parc1 frames and the IFC slabs on the far bank. Place N Seoul Tower on a separate Namsan ridge. Real 05 and 12–14 establish their relative silhouettes. Real 04 shows the Hàn River in Vietnam and informs only the light reflected on water. Game 01, 03 and 05 set their riding scale behind the cycleway.
 
 The path dips below the lit concrete bridge deck and passes its fountain face on a bend. Preserve clearance under the deck. Alternate warm pier lights and cool fascia lights, reflected in narrow broken streaks. Model Banpo’s jets as shared curved ribbons with ride-clock colour and flow. Real 02–03 and 08–09 show the arc spacing and the open space between piers. Game 04 guides the approaching sightline.

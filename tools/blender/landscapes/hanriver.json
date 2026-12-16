@@ -1,0 +1,9 @@
+{
+  "light": "night",
+  "side": "right",
+  "models": [
+    "cherry",
+    "boulevard",
+    "bench"
+  ]
+}
