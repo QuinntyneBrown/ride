@@ -1909,14 +1909,14 @@ The course follows the original eight-degree bends over 150 metres. Keep enough 
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Wiesn main street, 0.08 km | Real 01–03 and 08–09. Games 01 and 03. | The wide festival avenue runs between timber beer halls, their painted gables rising above linked crowds in Dirndls and Lederhosen. |
-| Brass procession, 1.86 km | Real 04–07. Games 01 and 02. | Rows of musicians carry brass instruments and drums past the Schottenhamel bandstand. Blue-and-white pennants cross overhead. |
-| Brewery dray, 3.41 km | Real 04 and 07. Games 02 and 03. | Draught horses pull a decorated brewery wagon past the Paulaner tower. Harness, wheels, casks and greenery move together along the street. |
-| Bavaria and Ruhmeshalle, 5.79 km | Real 02, 11 and 14. Games 04 and 05. | Bavaria raises her wreath on the grassy hill beside the lion. The long Doric colonnade stands behind the bronze statue. |
-| Gingerbread market, 7.71 km | Real 01, 03, 08 and 09. Games 01 and 03. | Heart-shaped Lebkuchen, pretzels and roasted almonds line the lit stalls. People gather beneath striped awnings as the sky warms. |
-| Fairground at night, 10.19 km | Real 02, 10–13 and 15. Games 03 and 05. | Gondolas hang beneath the turning Ferris wheel. The five Olympia Looping rings and carousel canopy stand above the glowing tent roofs. |
+| Wiesn main street, 0.08 km | Real 01–03 and 08–09. Games 01 and 03. | A garlanded gateway spans the crowded Wiesn. A tilted golden stein turns above the timber balconies, striped poles and painted gables. |
+| Brass procession, 1.86 km | Real 04–07. Games 01 and 02. | A trombonist works the slide beside rows of brass players and a drum. Blue-and-white flags cross the avenue in front of Schottenhamel. |
+| Brewery dray, 3.41 km | Real 04 and 07. Games 02 and 03. | Six black draught horses walk in pairs past the beer tents. Blue rosettes, reins, flowers and two tiers of round oak casks travel with the wagon. |
+| Bavaria and Ruhmeshalle, 5.79 km | Real 02, 11 and 14. Games 04 and 05. | Bavaria holds an oak wreath above a seated lion. Balloons rise past musicians on the steps between the two wings of the Ruhmeshalle. |
+| Gingerbread market, 7.71 km | Real 01, 03, 08 and 09. Games 01 and 03. | Red gingham, iced hearts and salted pretzels hang above the stalls. Light glints off a turning almond roaster as dusk falls. |
+| Fairground at night, 10.19 km | Real 02, 10–13 and 15. Games 03 and 05. | Forty upright gondolas circle the lit wheel. Horses turn on a two-storey carousel beside five staggered coaster loops. |
 
-Use the painted entry gables, Bavaria’s raised wreath, the Ferris wheel spokes and the five coloured coaster loops as distinct silhouettes. Keep the horse team and dray together on the changing grade. Anchor crowd feet to the street and share stall geometry and band materials. Use the ride clock for each moving landmark and release all course assets on exit. Compare the crowded avenue and evening fairground to Caribana. Credits are in docs/worlds/oktoberfest/SOURCES.md.
+Treat the two parade scenes and the second Sunday concert as separate moments on a compressed course. Keep the middle of the street open for passing riders. Set each horse's feet down in a four-beat walk and roll the wheels at the same road speed. Keep the cabins upright as their suspension points turn. Group repeated geometry by moving part, share paints and place the streetside details in the Blender course's distance chunks. Release the textures and moving parts on exit. Keep the six views aligned with the [reference notes](../../../worlds/oktoberfest/SOURCES.md#riding-the-wiesn).
 
 ## Old Town Criterium (#2180)
 
