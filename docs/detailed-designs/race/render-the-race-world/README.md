@@ -2715,12 +2715,14 @@ Climb from the Leventina side to 2,106 m in 10.875 km. Carry the historic Low Ca
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| The historic road, 0.14 km | Real 01–03, 08, 12 and games 01–02 | Hand-set granite fans lead uphill between low granite bollards, a yellow pass sign and the historic Tremola plaque. |
-| Val Tremola turns, 2.34 km | Real 02–06, 10–13 and games 02–04 | The returning road climbs above massive dry-stone retaining walls. Several carriageways can be seen at different heights across the valley. |
-| The Ticino crossing, 4.61 km | Real 06, 09, 11–13 and games 03–04 | A stone arch spans the stream. Bright water crosses grey blocks below lingering snow patches on the rock face. |
-| Airolo overlook, 6.55 km | Real 04–05, 08, 10–13 and games 03–05 | Houses and a motorway viaduct lie far below the stone parapet, with switchbacks winding into the Leventina valley. |
-| The PostAuto bend, 8.46 km | Real 01–03, 06–07, 12 and games 02–03 | A yellow postbus passes a burgundy vintage car. A road cyclist climbs at low cadence alongside the granite edge stones. |
-| The summit hospice, 10.69 km | Real 08, 13–15 and games 03–05 | The pink hospice and stone museum overlook a small summit lake at 2,106 m. A yellow sign gives the pass name. |
+| The historic road, 0.14 km | Real 01–03, 08, 12 and games 01–02 | The rose porphyry line and overlapping granite fans run between tapered marker posts, a red-capped distance stone and wildflowers. |
+| Val Tremola turns, 2.34 km | Real 02–06, 10–13 and games 02–04 | The returning road climbs above massive dry-stone retaining walls. A series of parallel terraces wrap around projecting rock faces. |
+| The Ticino crossing, 4.61 km | Real 06, 09, 11–13 and games 03–04 | See the old arch broadside with wedge-shaped stones, a turquoise current, white rapids and split granite blocks. |
+| Airolo overlook, 6.55 km | Real 04–05, 08, 10–13 and games 03–05 | Look down across the campanile, houses and open-spandrel concrete viaduct to a succession of blue ridges. |
+| The PostAuto bend, 8.46 km | Real 01–03, 06–07, 12 and games 02–03 | A yellow postbus with a protruding bonnet and split glazing rounds the bend near a burgundy touring car. A road cyclist climbs at low cadence alongside the granite edge stones. |
+| The summit hospice, 10.69 km | Real 08, 13–15 and games 03–05 | The old hospice has a cream gable, metal roof, dormers and bellcote. The pink hotel and museum stand separately on a flagged terrace beside the lake. |
+
+Keep the old road on its workout centreline. Form a shoulder, a cut and a fall on the terrain at each station, and carve channels and basins below water level. Extend the silhouettes with irregular, overlapping ridges so the peaks do not repeat across the sky. Blend moving camera aims smoothly on both sides of the six views. Use the [photo study](../../../worlds/tremola/SOURCES.md) for proportions.
 
 Adapt Caribana’s separation of fixed landmarks, moving middle distance and textured foreground. Lay the setts by distance along the road and across its width to keep the fans aligned through each bend. Model the curved wall, edge stones, arch and viaduct in depth. Share a small fleet and cyclist geometry and animate from the ride clock. Use original artwork for stone, vehicles and the hospice with the world folder retaining source attribution. Release resources on exit and measure sixty seconds in each tablet section. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
