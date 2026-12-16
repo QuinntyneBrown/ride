@@ -1805,16 +1805,18 @@ Align the yellow lines, driveways, guardrails and viewing platforms with the cha
 
 ## Mur de Huy (#2173)
 
+Follow the [photographic notes](../../../worlds/murdehuy/README.md#riding-the-chemin-des-chapelles) for the six numbered chapels, stone parapets, climbing terraces, three-span bridge and church forecourt. Build a near cable and moving cabin, a lower river and launch, and a fixed far bank so that successive layers move across one another when the camera turns. Animate the rider, flag, lift, boat, spectator and timing display from ride time. Freeze secondary movement on pause or in reduced motion. Keep the workout samples intact.
+
 The 26-minute class returns to the climb over successive efforts. Fit each ascent and recovery to the interval profile. At the steep bend put the spectators behind grade-aligned barriers so the rider can see the pitch against the vertical posts.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Lower town, 0.08 km | Real 06, 09 and 10. Games 02 and 05. | Terraces crowd the foot of the climb. Dark wheel tracks and worn white names lead into the lane. |
-| Chemin des Chapelles, 2.34 km | Real 01, 04 and 08. Games 01 and 04. | A white roadside oratory sits inside the chicane. Its pointed roof and recessed niche stand clear of the passing riders. |
-| Steepest bend, 4.81 km | Real 02–05, 07 and 13. Games 01 and 05. | The 26% pitch tips the painted tarmac upward between steel crowd barriers. Spectators reach over the outside rail. |
-| Meuse valley, 6.53 km | Real 14 and 15. Game 03. | The road shoulder opens above the Meuse and Huy rooftops. The fort rises from its rocky bluff beside the river. |
-| Wooded slope, 8.80 km | Real 03, 06, 07 and 12. Games 01 and 04. | Leafy branches arch over the riders while damp patches break up the spring light on the lane. |
-| Notre-Dame de la Sarte, 10.82 km | Real 01, 04 and 11. Games 02 and 05. | The summit finish arch frames the lane beside the church. Flags and spectators line the approach. |
+| Lower town, 0.08 km | Real 06, 09 and 10. Games 02 and 05. | Stepped brick houses and blue stone sills follow the rise. A club rider passes the enamel street plate and the steep hill warning. Flowering bushes hang over a garden wall. |
+| Chemin des Chapelles, 2.34 km | Real 01, 04 and 08. Games 01 and 04. | Two stone columns support a low white arch beneath a hipped slate roof. A grille closes the recessed shrine beside a hedge and a red gate. The climbing cyclist passes the numbered chapel. |
+| Steepest bend, 4.81 km | Real 02–05, 07 and 13. Games 01 and 05. | A Belgian flag flutters above the outside rail at the 26% bend. The blue stone marker and third chapel stand on the grassy bank. Climbing fans have chalked names and Huy on the road. |
+| Meuse valley, 6.53 km | Real 14 and 15. Game 03. | A red and black cabin crosses the valley above a river launch and the three arches of Pont Roi Baudouin. Roofs climb from the quay to the collegiate church and the fort on its crag. |
+| Wooded slope, 8.80 km | Real 03, 06, 07 and 12. Games 01 and 04. | Branching trunks and fresh leaves form a tunnel over the climb. The second rider passes bands of shadow, a stone retaining wall and the sign for the Saint-Joseph path. |
+| Notre-Dame de la Sarte, 10.82 km | Real 01, 04 and 11. Games 02 and 05. | A dark arrival gantry and timing display mark the line. To the right, steps reach a pale arched porch beneath the brick gable, round windows and slate spire of Notre-Dame de la Sarte. A spectator claps behind the rail. |
 
 Keep the citadel fixed above the river and give nearby chapels dimensional roofs, plinths and niches. Repeat the barrier pickets and share crowd geometry. Drive the cyclists, flags and spectators from elapsed race time. Release all course-owned geometry and materials on exit. Reference credits are in docs/worlds/murdehuy/SOURCES.md.
 
