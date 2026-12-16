@@ -443,6 +443,7 @@ const paving = new Map<string, Paving>([
   ['furka', alpineRoad],
   ['galibier', alpineRoad],
   ['gardena', alpineRoad],
+  ['giza', 0.024],
   ['granite', crown(0.065, 0.01, 3.05)],
   ['kwaremont', (distance) => (distance < 2.71 ? 0.09 * (1 - (distance / 3.05) ** 2) : -0.035)],
   ['nottinghill', 0.072],

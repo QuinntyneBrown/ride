@@ -303,6 +303,9 @@ export class SunShadow {
     // The strip is laid row by row on the road's own profile, so it neither cuts into a dip nor floats over a
     // crest. Sample both axes so the projection also follows a banked track.
     const positions = this.geometry.getAttribute('position') as BufferAttribute;
+    // At the foot of the Sphinx the two edges straddle the change of grade.
+    // The flat asphalt carries only 12 mm of paint, so the strip can sit closer.
+    const lift = course.file.id === 'giza' ? 0.04 : LIFT;
     for (let row = 0; row <= ROWS; row++) {
       const along = near + (length * row) / ROWS;
       for (let side = 0; side < 2; side++) {
@@ -314,7 +317,7 @@ export class SunShadow {
           lane - dx * forwardZ + dz * forwardX,
           this.under,
         ).y;
-        positions.setXYZ(row * 2 + side, place.x + dx, height + LIFT, place.z + dz);
+        positions.setXYZ(row * 2 + side, place.x + dx, height + lift, place.z + dz);
       }
     }
     positions.needsUpdate = true;

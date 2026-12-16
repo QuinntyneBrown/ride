@@ -415,7 +415,7 @@ export function plateauStops(course: Course, root: Group) {
     item.rotation.y = p.heading + yaw;
     return item;
   }
-  const roost = place('Khafre flock', 104, -10.66, 0, 0),
+  const roost = place('Khafre flock', 104, -8.16, 1.83, 0),
     birds = pigeons(roost, paint);
   const visitorStop = place('Khufu visitor', 1449, 7.15, -0.25, -2.07);
   const guideStop = place('Queens walkway', 2968, -7.05, -0.25, 0.266);
@@ -439,14 +439,15 @@ export function plateauStops(course: Course, root: Group) {
   function contact(parent: Group, w: number, l: number) {
     const pad = new Mesh(new PlaneGeometry(w, l), shadow);
     pad.rotation.x = -Math.PI / 2;
-    pad.position.y = 0.027;
+    pad.position.y = 0.036;
     parent.add(pad);
   }
-  for (const parent of [visitorStop, guideStop, camelStop]) contact(parent, 0.96, 0.85);
-  contact(shelter, 3.611, 7.012);
+  for (const parent of [visitorStop, guideStop, camelStop]) contact(parent, 1.57, 1.24);
+  contact(shelter, 4.321, 8.823);
 
   let flagTip = 0;
   return {
+    contactMaterial: shadow,
     pigeonWing: roost,
     cameraPitch,
     guideArm,

@@ -23,10 +23,11 @@ export function gizaSurfaces() {
       for (let x = 0; x < 512; x++) {
         const u = (x / 512) * Math.PI * 2,
           v = (y / 512) * Math.PI * 2;
-        const grain = (rng() - 0.5) * (kind === 'asphalt' ? 96 : 45);
+        const grain = (rng() - 0.5) * (kind === 'asphalt' ? 101 : 46);
         const ripple =
-          kind === 'sand' ? 25 * Math.sin(12 * v + 3 * Math.sin(u) + Math.cos(2 * u + v)) : 0;
-        const bed = kind === 'limestone' ? 12 * Math.sin(7 * v + Math.cos(3 * u)) : 0;
+          kind === 'sand' ? 15 * Math.sin(8 * v + 1.33 * Math.sin(u) + Math.cos(2 * u + v)) : 0;
+        const bed =
+          kind === 'limestone' ? 18 * Math.sin(4 * v + Math.cos(3 * u)) + 6 * Math.cos(v + u) : 0;
         const shade = Math.round(211 + grain + ripple + bed + 7 * Math.sin(2 * u + v));
         const i = (y * 512 + x) * 4;
         data.data.set([shade, shade, shade, 255], i);
@@ -52,7 +53,7 @@ export function gizaSurfaces() {
     owned.push(map, material);
     return material;
   }
-  const stone = surface('limestone', 3.4);
+  const stone = surface('limestone', 4.25);
   const carving = new TextureLoader().load('courses/giza-sphinx-relief.webp');
   carving.colorSpace = SRGBColorSpace;
   const relief = new MeshBasicMaterial({ map: carving, alphaTest: 0.44, side: DoubleSide });
@@ -64,8 +65,8 @@ export function gizaSurfaces() {
       Menkaure: stone,
       Sphinx: stone,
       Relief: relief,
-      Dunes: surface('sand', 2.7),
-      Tarmac: surface('asphalt', 1.9),
+      Dunes: surface('sand', 4.87),
+      Tarmac: surface('asphalt', 2.86),
     },
     dispose() {
       for (const item of owned) item.dispose();
