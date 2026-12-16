@@ -33,12 +33,12 @@ type Riders = Awaited<ReturnType<typeof caribanaCyclists>>;
 const place = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
 
 const views = [
-  [140, 180, 24, 12],
-  [1190, 1225, -32, 10],
+  [140, 184, 33, 12],
+  [1190, 1245, -78, 11],
   [2020, 2070, -33, 6],
   [2465, 2584, -131, 33],
   [3035, 3154, -131, 29],
-  [4710, 4750, -14, 2],
+  [4710, 4754, -25, 4],
 ] as const;
 export class ViennaRing {
   readonly root = new Group();
@@ -97,8 +97,8 @@ export class ViennaRing {
     const asphalt = new MeshBasicNodeMaterial({ side: DoubleSide });
     const xz = positionWorld.xz;
     asphalt.colorNode = mix(
-      color(0x494952),
-      color(0x89847d),
+      color(0x393b40),
+      color(0x737273),
       texture(aggregate!, xz.mul(0.22)).g.mul(3).clamp(),
     ).mul(vertexColor().rgb);
     const paving = new MeshBasicNodeMaterial({ side: DoubleSide });
@@ -111,9 +111,9 @@ export class ViennaRing {
     this.materials = {
       RingAsphalt: asphalt,
       RingPaving: paving,
-      RingCycle: new MeshBasicMaterial({ color: 0xa8776c, vertexColors: true }),
-      RingRails: new MeshBasicMaterial({ color: 0xbabbb9 }),
-      RingLawns: new MeshBasicMaterial({ color: 0x859668 }),
+      RingCycle: new MeshBasicMaterial({ color: 0x699c85, vertexColors: true }),
+      RingRails: new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }),
+      RingLawns: new MeshBasicMaterial({ color: 0x718746 }),
       Staatsoper: flat(oper!),
       RingPalaces: flat(palaces!),
       RingGothic: flat(gothic!),
@@ -127,11 +127,11 @@ export class ViennaRing {
     const block = new BoxGeometry();
     this.geo.add(block);
     const shell = paint(0xffffff);
-    const panels = new InstancedMesh(block, shell, 16);
+    const panels = new InstancedMesh(block, shell, 26);
     const part = new Object3D();
-    const red = new Color(0xaa3933),
-      roof = new Color(0xc6c0b2),
-      window = new Color(0x5b7074),
+    const red = new Color(0xbc2724),
+      roof = new Color(0xe5dcca),
+      window = new Color(0x304149),
       black = new Color(0x383a3d);
     panels.count = 0;
     this.tram.add(panels);
@@ -147,8 +147,9 @@ export class ViennaRing {
       box(0, 2.06, centre, 2.43, 1.08, 7.64, window);
       box(0, 2.72, centre, 2.54, 0.3, 7.65, roof);
     }
-    // The transparent side illustration includes the trucks, doors and collector.
-    const side = new PlaneGeometry(24.8, 7.05);
+    // Keep the double-sided panels aligned. Mirroring one puts a second
+    // collector at the opposite end of the tram.
+    const side = new PlaneGeometry(24.8, 6.5);
     const uv = side.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
     this.geo.add(side);
@@ -156,15 +157,20 @@ export class ViennaRing {
     this.local.push(skin);
     for (const sign of [-1, 1]) {
       const m = new Mesh(side, skin);
-      m.rotation.y = (sign * Math.PI) / 2;
-      m.position.set(1.28 * sign, 3.5, 0);
+      m.rotation.y = Math.PI / 2;
+      m.position.set(1.28 * sign, 3.09, 0);
       this.tram.add(m);
     }
     for (const sign of [-1, 1]) {
-      box(0, 1.64, sign * 11.8, 2.58, 0.13, 0.25, roof);
-      for (const x of [-0.87, 0.87]) box(x, 1.12, sign * 11.84, 0.26, 0.23, 0.18, roof);
+      box(0, 1.68, sign * 11.8, 2.55, 0.13, 0.25, roof);
+      box(0, 0.5, sign * 11.8, 2.57, 0.21, 0.25, black);
+      box(0, 1.02, sign * 11.85, 0.31, 0.3, 0.18, new Color(0xffdd9c));
+      box(0, 2.76, sign * 11.8, 1.47, 0.22, 0.15, black);
+      box(0, 2.76, sign * 11.9, 0.92, 0.061, 0.1, new Color(0xffad4b));
+      box(-0.8, 3.09, sign * 10.9, 0.44, 0.48, 0.45, black);
     }
-    box(0, 3.01, 6, 0.13, 0.16, 2.3, black);
+    for (const z of [-9.6, -3.9, 3.9, 9.6]) box(0, 0.29, z, 2.33, 0.49, 2.7, black);
+    box(0, 6.04, -7.68, 2.6, 0.09, 0.28, black);
     const patch = new PlaneGeometry(3.8, 26).rotateX(-Math.PI / 2).translate(0, 0.014, 0);
     this.geo.add(patch);
     const shadow = new MeshBasicNodeMaterial({
@@ -203,7 +209,7 @@ export class ViennaRing {
   }
   update(metres: number, t: number) {
     const lap = ((metres % 5300) + 5300) % 5300;
-    const tramStation = (93 + 5.3 * t) % 5300;
+    const tramStation = (8 + 5.3 * t) % 5300;
     const p = this.course.place(tramStation, 6.7, this.point);
     this.tram.position.set(p.x, p.y + 0.06, p.z);
     this.tram.rotation.set(p.pitch, p.heading, 0, 'YXZ');
