@@ -1244,6 +1244,7 @@ Use the [coastal photographs and field sections](../../../worlds/greatocean/SOUR
 - Shipwreck Coast. Build the limestone in ledges above a dark wet foot. Break up the rims with joints and weathered projections, leaving a strip of vegetation on sheltered tops. Carry a tapered beach into the head of Loch Ard Gorge. Keep the tunnel under London Bridge open and separate from the mainland.
 - Roadside detail. Grade each parking bay into the uphill bank. Align the timber viewing decks with the shoulder and brace them back to the cliff face. Leave an opening in the guardrail at each entrance. Keep the sight line past the people on the deck to the surf below.
 - Surf. Keep the source of each burst on the rocks. Advance a breaker, lift the tips and let the spray fall away on the ride clock. Express the displacement in metres across differently scaled mesh chunks. Drive the reported height from the same movement as the visible burst.
+- On the approach to Loch Ard Gorge, keep a small group of short-tailed shearwaters above the inlet and away from the rider. Stagger their paths and wingbeats. Align the body with the direction of flight and bank towards the inside of the turn. Freeze the flock in a glide for reduced motion.
 
 ### Haleakalā (#2133)
 

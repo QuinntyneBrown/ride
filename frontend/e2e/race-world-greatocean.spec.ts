@@ -1,5 +1,5 @@
 // L2-065. Southern Ocean surf and passing cloud light follow the ride clock.
-import { enterCourse } from './fixtures/landmarks';
+import { enterCourse, movingLandmarks } from './fixtures/landmarks';
 import { greatoceanCourseMap } from './fixtures/course';
 import { expect, test } from './fixtures/test';
 
@@ -89,3 +89,10 @@ test('spray rises above the Apostles foam and settles on the rock', async ({
   await race.resume.click();
   await expect.poll(lift).not.toBe(still);
 });
+
+test(
+  'shearwaters skim the open mouth of Loch Ard Gorge',
+  movingLandmarks(greatoceanCourseMap, [
+    ['the nearest shearwater', 6550, 'shearwaterBank'],
+  ]),
+);
