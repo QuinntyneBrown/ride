@@ -1516,6 +1516,16 @@ Real 04 depicts a trail at Geneva, New York and informs path scale only. Real 14
 
 Model the North Avenue Beach House with a streamlined blue-and-white hull, portholes and an open upper deck. Its current concrete structure was designed by Wheeler Kearns Architects and opened in 2000. [Chicago Park District, North Avenue Beach](https://www.chicagoparkdistrict.com/parks-facilities/north-avenue-beach)
 
+Finish the six views from the saddle using the [additional photographs, plans and elevation drawings](../../../worlds/lakefront/README.md#south-along-lake-michigan).
+
+- Lincoln Park has two-way cycle markings, a white ladder between paths, address bars and a lighter running surface. Globe lamps, stone benches, young trees and low willow branches break the shadow of the canopy. Equip the blue bikes with a curved down tube, mesh rack and rear wheel cover. Move the skaters’ weight over the loaded foot before pushing off.
+- Belmont has three open rings with eight spokes each. Pack the finger piers with furled canvas, stays, fenders and shore power boxes. Leave a channel between them and the outer breakwater. Heel the sailing boats under a curved main and a smaller jib. Trail foam aft of the transom.
+- Present the long north bow first. Use the white repaint with dark bands on the twin stair towers, blue rails and round lights. Open a passage through the centre and put diners under the awning. Arrange courts in rows, with a taped net between the teams. Pass, set and return the ball in arcs timed to the players’ hands.
+- Shape the continuous four-tier shore in sections. Put people on the dry ledges with feet over the edge. Recess ladder rungs into the steel below pairs of hooked rails. Keep the low wet platform and sheet piling darker than the upper steps. Move the spray with each wave.
+- Give Oak Street a lattice gazebo, turquoise umbrellas, low white chairs and a painted wall of original lake patterns. Keep a view across the sand to the Gold Coast.
+- Use five full steel crosses and a short upper bay on the tapered Hancock tower. Stagger all nine shafts of Willis and separate the antenna pairs against the sky. Anchor the white wheel to Navy Pier with splayed legs. Turn the 21 spokes as a unit and counter-rotate 42 blue cabins. Keep each tower and the pier stationary as the path sweeps south.
+- Use a short, smooth approach and return for each camera move. Keep the last look target ahead of the rider as it fades out. Reduced motion leaves the chase view in control. Drive the action from ride time and release the course resources on exit.
+
 ## Lake Louise (#2154)
 
 The 8 km ride compresses the lakeshore and two nearby mountain roads into thirteen stages of GCN Training’s 20 Min Cardio Spin Bike Workout. Keep the lake at a single elevation. Place Victoria Glacier and the ridges in fixed positions so gaps in the trees reveal the same landmarks from different angles. Bake blue-green reflections beneath the cliffs and leave distant water clear enough to read the red canoe silhouettes.
