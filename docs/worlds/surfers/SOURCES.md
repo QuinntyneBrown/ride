@@ -25,3 +25,21 @@ are Zwift (via ZwiftInsider) and MyWhoosh images, kept for internal reference an
 | game-03.jpg | Zwift: [“1 x 3 Min Lightning Lap” Route Details (Watopia)](https://zwiftinsider.com/route/1-x-3-min-lightning-lap/) (g0001) | © Zwift |
 | game-04.jpg | Zwift: [“Fine and Sandy” Route Details (Makuri Islands)](https://zwiftinsider.com/route/fine-and-sandy/) (g0046) | © Zwift |
 | game-05.jpg | Zwift: [“Coast Crusher” Route Details (Watopia)](https://zwiftinsider.com/route/coast-crusher/) (g0020) | © Zwift |
+
+## Street and skyline study
+
+The reconstruction uses original geometry and the existing local textures. The linked photographs informed colours, proportions and sightlines. The compressed itinerary adapts real buildings to a low rider camera.
+
+- [RCP foreshore works](https://www.rcp.net.au/projects/surfers-paradise-foreshore-redevelopment/), [ACO promenade detail](https://www.acoaus.com.au/drain/case-studies/surfers-paradise-foreshore.pdf) and [Gold Coast Urban Design Awards](https://architectureau.com/articles/gold-coast-urban-design-awards-2011/) show the promenade edge, linear drains, banded bollards, silver handrail and curved timber seats beneath pandanus. See also [Place Design Group’s foreshore photographs](https://worldlandscapearchitect.com/surfers-paradise-foreshore-redevelopment-surfers-paradise-australia-place-design-group/).
+- [Q1 façade details](https://www.networkarchitectural.com.au/projects/q1-tower-surfers-paradise/), [steel crown](https://orrcon.com.au/resources/case-studies/q1-tower-project/) and [the SkyPoint gallery](https://www.skypoint.com.au/q1-resort-spa) explain the white bands, curved glass and open sail seen in real-03 and real-05. [Jewel](https://www.dbi.com.au/project/jewel) inspired the faceted group near the opening.
+
+## Pacific and Cavill Avenue study
+
+- [Aerial foam patterns](https://www.jonwrightphoto.com/products/surfer-swirls-2-gold-coast-qld-australia), [Surf in Paradise](https://experiencegoldcoast.com/places-to-go/central-gold-coast/things-to-do/surf-in-paradise-au0377899) and [the local surf school](https://gorideawave.com.au/surfers-paradise/) informed the broken crests, blue boards and paddling groups. Real-10 and real-11 show the distinction between the deep blue horizon, silver wash and wet beach.
+- [Paradise Centre](https://paradisecentre.net.au/gctm-reader-offers) and real-02 show daylight between two steel ribbons and dark tapered bases. [Accessible Beaches](https://accessiblebeaches.com/beach-directory/abc-beach-template-a49nk) documents the steel ramp rails and blue mat.
+- [The City’s pedestrianisation project](https://gchaveyoursay.com.au/surfersparadise) covers a 250 m section of the Esplanade. [ABC photographs](https://www.abc.net.au/news/2025-09-22/gold-coast-schoolies-beach-parties-in-limbo-due-to-erosion/105767042) show striped parasols, picnic benches and painted paving during the trial. The ride borrows this treatment beside the through lane.
+
+## Tower 34 and light rail study
+
+- [Surfers Paradise Local](https://www.surfersparadiselocal.com/2018/02/lifeguard-tower-surfers-paradise-beach.html) shows the yellow raised cabin, mesh windows and peaked roof of Tower 34. [Surf Life Saving Queensland](https://lifesaving.com.au/community-awareness-careers) shows the red and yellow rescue vehicle and flags beside it. The lookout and arch occupy separate moments in the compressed route.
+- [Cavill Avenue photography](https://railgallery.wongm.com/gold-coast-light-rail/page/3/), [the light rail project](https://plenary.com/project/gold-coast-light-rail) and [the Queensland transport evaluation, page 172](https://www.statedevelopment.qld.gov.au/__data/assets/pdf_file/0041/99896/burleigh-heads-to-coolangatta-public-transport-preliminary-evaluation-redacted.pdf#page=172) informed the seven-module vehicle, curved cab, blue trim and yellow side panels. Real-14 and real-15 show the flush track, railings, station kiosks and angular orange shades.
