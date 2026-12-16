@@ -1,5 +1,8 @@
 import {
+  BufferGeometry,
   CanvasTexture,
+  Color,
+  Float32BufferAttribute,
   DoubleSide,
   Group,
   Mesh,
@@ -9,6 +12,7 @@ import {
 } from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { SceneStreet, StreetFactory } from './world-kit';
+import { loadScenicModels, streetPlantings, type StreetPlanting } from './world-street-models';
 
 const SECTION = 24;
 const LOOP = 360;
@@ -18,12 +22,15 @@ const MARCH_METRES_PER_SECOND = 0.6;
 /** The authored blocks have local origins on the road centre at the start of each section. */
 export async function loadTabletCaribana(): Promise<StreetFactory> {
   const loader = new GLTFLoader();
-  const [asset, boulevard] = await Promise.all([
+  const [asset, boulevard, models] = await Promise.all([
     loader.loadAsync('worlds/caribana/caribana-tablet.glb'),
     loader.loadAsync('worlds/caribana/boulevard.glb'),
+    loadScenicModels(['festival', 'planter', 'oak', 'hydrangea']),
   ]);
   return (track, disposables): SceneStreet => {
     const group = new Group();
+    const gardens = paradeGardens(group, models);
+    disposables.push(gardens);
     // One feathered contact patch on the same plane as the tyres, independent of bike lean.
     const canvas = document.createElement('canvas');
     canvas.width = 64;
@@ -113,6 +120,7 @@ export async function loadTabletCaribana(): Promise<StreetFactory> {
         march = (seconds * MARCH_METRES_PER_SECOND) % LOOP;
       },
       place(distance, heightAt) {
+        gardens.place(distance, heightAt);
         for (const section of sections) {
           const start = section.start + (section.marching ? march : 0);
           const ahead = ((((start - distance + 48) % LOOP) + LOOP) % LOOP) - 48;
@@ -139,4 +147,83 @@ export async function loadTabletCaribana(): Promise<StreetFactory> {
       },
     };
   };
+}
+
+const POLE = 7.65;
+const FESTIVAL_SCALE = 1.8;
+
+/** The strings hang from pairs of festival poles, clear of the moving floats. */
+function pennants() {
+  const xyz: number[] = [],
+    rgb: number[] = [];
+  const ink = new Color();
+  const colours = [0xffb617, 0x08b3b3, 0xe72b5b, 0xff6c24, 0x873bbc];
+  const point = (t: number, drop: number, hex: number, shade = 1) => {
+    xyz.push((2 * t - 1) * POLE, FESTIVAL_SCALE * 3.84 - 3.8 * t * (1 - t) - drop, -drop * 0.42);
+    ink.setHex(hex).multiplyScalar(shade);
+    rgb.push(ink.r, ink.g, ink.b);
+  };
+  const count = 27;
+  for (let i = 0; i < count; i++) {
+    const a = i / count,
+      b = (i + 1) / count;
+    const cord = 0x66573b;
+    point(a, 0, cord);
+    point(b, 0, cord);
+    point(b, 0.035, cord);
+    point(b, 0.035, cord);
+    point(a, 0.035, cord);
+    point(a, 0, cord);
+    const hex = colours[i % colours.length]!;
+    point(a + 0.002, 0.01, hex);
+    point(b - 0.002, 0.01, hex, 1.4);
+    point((a + b) / 2 + 0.004 * Math.sin(i), 0.63, hex, 0.72);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(xyz, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(rgb, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+export function paradeGardens(group: Group, models: Map<string, BufferGeometry>) {
+  const sites: StreetPlanting[] = [];
+  if (models.has('festival')) models.set('pennants', pennants());
+  for (let start = 0; start < LOOP; start += SECTION) {
+    const index = start / SECTION;
+    const offset = start + 10;
+    const arch = index % 2 === 0;
+    if (arch) sites.push({ name: 'pennants', offset, x: 0, y: 0.15 });
+    for (const side of [-1, 1]) {
+      sites.push({
+        name: 'festival',
+        offset,
+        x: side * POLE,
+        y: 0.15,
+        scale: arch ? FESTIVAL_SCALE : 1.23,
+      });
+      for (const shift of [-3.5, 6.8]) {
+        sites.push({ name: 'planter', offset: offset + shift, x: side * 7.64, y: 0.15 });
+      }
+      // The sidewalk ends at 12.2 m, with the lawn 5 cm lower on both verges.
+      for (let k = 0; k < 3; k++) {
+        sites.push({
+          name: 'hydrangea',
+          offset: start + 4 + k * 3,
+          x: side * 12.92,
+          y: 0.1,
+          scale: 1.1 + 0.24 * Math.cos(index * 5 + k + side),
+        });
+      }
+      sites.push({
+        name: 'oak',
+        offset: start + 13 + side * 4,
+        x: side * 16.2,
+        y: 0.1,
+        scale: 1.22 + 0.23 * Math.sin(index * 2 + side),
+        yaw: index * 2.41,
+      });
+    }
+  }
+  return streetPlantings(group, models, sites, LOOP, SECTION);
 }
