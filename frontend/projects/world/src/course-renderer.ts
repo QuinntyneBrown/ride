@@ -575,6 +575,8 @@ const COURSE_DRAW_DISTANCE: Readonly<Record<string, Readonly<Record<string, numb
   southbeach: { OceanDrive: 330 },
   serpentine: { ParkVisitors: 195 },
   silverstone: { CircuitBoards: 420 },
+  // Distant groves need their underlying ridge on the Low tier as well.
+  tamalpais: { MarinRidge: 1750, MuirRedwoods: 970, RedwoodBark: 970, PanoramicRoad: 960 },
 };
 /** The start lights are drawn until the rider is this many metres up the road. */
 const START_LIGHTS = 150;
