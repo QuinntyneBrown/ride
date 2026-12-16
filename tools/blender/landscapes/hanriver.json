@@ -1,6 +1,6 @@
 {
   "light": "night",
-  "side": "both",
+  "side": "right",
   "models": [
     "cherry",
     "boulevard",
