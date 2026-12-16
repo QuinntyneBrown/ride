@@ -1,10 +1,7 @@
-import { landmarkView } from './road-view';
+import { roadView } from './road-view';
+import { balloon, redTail, roadster, windWheel, wineryBell } from './napa-landmarks';
 import {
-  BoxGeometry,
-  BufferGeometry,
-  CylinderGeometry,
   DoubleSide,
-  Float32BufferAttribute,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -12,7 +9,6 @@ import {
   Color,
   MeshLambertMaterial,
   PlaneGeometry,
-  SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
   type Texture,
@@ -21,78 +17,58 @@ import {
 import type { Course, CoursePlace } from './course';
 import { CourseCyclistKit, type RiderModel } from './course-cyclist';
 import type { RiderBody } from './rider-body';
+
 const point = (): CoursePlace => ({ x: 0, y: 0, z: 0, heading: 0, pitch: 0 });
+// Aim at the moving road tangent, so the camera keeps looking forward as it
+// passes a driveway. Each row sets station, lateral aim at 42 m, rise and lift.
 const stops = [
-  [80, 135, -2, 1.6],
-  [1460, 1518, -31, 1.72],
-  [3120, 3152, 19, 2.1],
-  [4630, 4656, -9, 1.85],
-  [6180, 6285, 57, 2.5],
-  [7840, 7887, 23, 3.2],
+  [80, -5.2, 1.62, 0.41],
+  [1460, -10, 2.39, 0.77],
+  [3120, 29, 2.24, 0.81],
+  [4630, -15.8, 2.36, 0.57],
+  [6180, 15, 2.64, 0.86],
+  [7840, 25, 2.74, 0.83],
 ] as const;
-function roadsterBody() {
-  const vertices: number[] = [],
-    indices: number[] = [];
-  for (const [i, [z, w, y]] of [
-    [-2.15, 0.72, 0.62],
-    [-1.81, 0.92, 0.81],
-    [-0.74, 0.96, 0.88],
-    [0.4, 0.94, 0.83],
-    [1.55, 0.92, 0.84],
-    [2.06, 0.8, 0.71],
-  ].entries()) {
-    for (const [x, up] of [
-      [-w! * 0.84, 0.33],
-      [-w!, y! - 0.13],
-      [-w! * 0.85, y!],
-      [w! * 0.85, y!],
-      [w!, y! - 0.13],
-      [w! * 0.84, 0.33],
-    ])
-      vertices.push(x!, up!, z!);
-    if (i)
-      for (let j = 0; j < 6; j++) {
-        const a = (i - 1) * 6 + j,
-          b = (i - 1) * 6 + ((j + 1) % 6);
-        indices.push(a, a + 6, b + 6, a, b + 6, b);
-      }
-  }
-  for (let j = 1; j < 5; j++) indices.push(0, j, j + 1, 30, 31 + j, 30 + j);
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new Float32BufferAttribute(vertices, 3));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
+
 export class SilveradoTrail {
   readonly root = new Group();
   readonly materials = {
     SilveradoTarmac: new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }),
     TrellisedVines: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.38 }),
     ValleyOaks: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.43 }),
-    NapaFlowers: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.39 }),
+    NapaFlowers: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.29 }),
     WineryStone: new MeshBasicMaterial({ side: DoubleSide }),
-    NapaRange: new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
+    NapaRange: new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }),
     WinerySigns: new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.42 }),
   };
   private readonly p = point();
   private readonly t = point();
-  private readonly car = new Group();
+
+  readonly lane = 4.46;
+  private readonly paint = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  private readonly car = new Mesh(roadster(), this.paint);
+  private readonly pump = new Group();
+  private readonly wheel = new Mesh(windWheel(), this.paint);
+  private readonly bell = new Mesh(wineryBell(), this.paint);
+  private readonly thermal = new Group();
+  private readonly hawk = new Mesh(redTail(), this.paint);
+  private readonly field = new Group();
+  private readonly fieldHeight: number;
+  private readonly basket = new Mesh(balloon(), this.paint);
   private readonly flowers = new Group();
   private readonly kit: CourseCyclistKit;
   private readonly cyclist: RiderModel;
   private readonly plain = new MeshLambertMaterial({ vertexColors: true });
-  private readonly body = roadsterBody();
-  private readonly cube = new BoxGeometry(1, 1, 1);
-  private readonly ball = new SphereGeometry(1, 12, 8);
-  private readonly wheel = new CylinderGeometry(1, 1, 1, 16);
   private readonly blade = new PlaneGeometry(2.85, 0.82);
   private readonly foliage = new MeshBasicMaterial({ side: DoubleSide, alphaTest: 0.43 });
-  private readonly paints = new Map<number, MeshLambertMaterial>();
   private readonly shown = {
     carTravel: null as number | null,
     flowerSway: null as number | null,
     cyclistPedal: null as number | null,
+    hawkBank: null as number | null,
+    sailAngle: null as number | null,
+    basketHeight: null as number | null,
+    bellSwing: null as number | null,
   };
   static async load(course: Course, body: RiderBody) {
     const res = await Promise.allSettled(
@@ -108,31 +84,7 @@ export class SilveradoTrail {
     }
     return new SilveradoTrail(course, imgs, body);
   }
-  private material(c: number) {
-    let m = this.paints.get(c);
-    if (!m) {
-      m = new MeshLambertMaterial({ color: c, side: DoubleSide });
-      this.paints.set(c, m);
-    }
-    return m;
-  }
-  private part(
-    g: Group,
-    geo: BufferGeometry,
-    c: number,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-  ) {
-    const m = new Mesh(geo, this.material(c));
-    m.position.set(x, y, z);
-    m.scale.set(w, h, d);
-    g.add(m);
-    return m;
-  }
+
   private constructor(
     private readonly course: Course,
     private readonly images: Texture[],
@@ -144,111 +96,172 @@ export class SilveradoTrail {
     }
     const [road, vines, oaks, flowers, stone, signs, range] = images;
     road!.wrapS = road!.wrapT = MirroredRepeatWrapping;
+    range!.wrapS = MirroredRepeatWrapping;
     this.materials.SilveradoTarmac.map = road!;
     this.materials.TrellisedVines.map = vines!;
     this.materials.ValleyOaks.map = oaks!;
     this.materials.NapaFlowers.map = flowers!;
+    this.materials.NapaFlowers.color.setRGB(1.48, 1.19, 0.42);
     this.materials.NapaRange.map = range!;
     this.materials.WineryStone.map = stone!;
     this.materials.WinerySigns.map = signs!;
     this.kit = new CourseCyclistKit(this.plain, body, false, true);
     this.cyclist = this.kit.make(new Color(0x327683), 37, false, 0.65);
-    this.car.add(new Mesh(this.body, this.material(0x49796b)));
-    this.part(this.car, this.cube, 0x363a39, 0, 0.88, 0.2, 1.56, 0.07, 1.19);
-    for (const x of [-0.47, 0.47]) {
-      this.part(this.car, this.ball, 0x6b4c40, x, 1.02, 0.45, 0.28, 0.28, 0.18);
-      this.part(this.car, this.ball, 0x594035, x, 1.24, 0.53, 0.18, 0.14, 0.12);
-    }
-    this.part(this.car, this.ball, 0xad8066, -0.45, 1.38, 0.37, 0.12, 0.15, 0.12);
-    this.part(this.car, this.cube, 0x91a9a7, 0, 1.09, -0.53, 1.59, 0.53, 0.065).rotation.x = -0.39;
-    for (const x of [-1, 1]) {
-      for (const z of [-1.28, 1.29]) {
-        this.part(this.car, this.wheel, 0x302f2e, x * 0.85, 0.41, z, 0.36, 0.22, 0.36).rotation.z =
-          Math.PI / 2;
-        this.part(this.car, this.wheel, 0xa29e94, x * 0.96, 0.41, z, 0.19, 0.045, 0.19).rotation.z =
-          Math.PI / 2;
-      }
-      this.part(this.car, this.cube, 0xe4be82, x * 0.61, 0.64, -2.14, 0.37, 0.13, 0.05);
-      this.part(this.car, this.cube, 0x862e32, x * 0.58, 0.62, 2.07, 0.4, 0.13, 0.05);
-    }
+
     this.foliage.map = flowers!;
+    this.foliage.color.copy(this.materials.NapaFlowers.color);
     const uv = this.blade.attributes['uv']!;
     for (let i = 0; i < uv.count; i++) {
       uv.setXY(i, uv.getX(i), 1 - uv.getY(i));
     }
-    const patch = course.place(1480, -6.34, this.p);
-    this.flowers.position.set(patch.x, patch.y + 0.03, patch.z);
+
+    this.seat(this.flowers, 1475, -8.1, -0.19);
     for (let i = 0; i < 4; i++) {
-      const m = new Mesh(this.blade, this.foliage);
-      m.position.set(i * 0.58, 0.41, -i * 0.67);
-      m.rotation.y = 0.55 * i;
-      this.flowers.add(m);
+      const flower = new Mesh(this.blade, this.foliage);
+      flower.position.set(0, 0.4, -i * 1.32);
+      flower.rotation.y = 1.1 + 0.33 * i;
+      this.flowers.add(flower);
     }
-    this.root.add(this.car, this.flowers, this.cyclist.group);
+    this.seat(this.thermal, 1472, -2.2, 7.7);
+    this.thermal.add(this.hawk);
+    this.hawk.scale.setScalar(1.19);
+    this.seat(this.pump, 4664, -21.2, 9.7);
+    this.pump.rotation.y += 0.31;
+    this.wheel.position.z = 0.84;
+    this.pump.add(this.wheel);
+    this.wheel.scale.set(1.22, 1.22, 1);
+    this.seat(this.field, 6310, 53, 0);
+    this.fieldHeight = this.field.position.y;
+    this.field.add(this.basket);
+    const far = this.basket.clone();
+    far.position.set(105, 32, -119);
+    far.rotation.y = 1.1;
+    this.field.add(far);
+    far.scale.setScalar(0.72);
+    this.seat(this.bell, 7872, 16, 11.7);
+    this.bell.rotation.order = 'YXZ';
+    this.bell.rotation.y -= 0.41;
     const parked = this.car.clone();
-    const v = course.place(3157, 12.6, this.p);
-    parked.position.set(v.x, v.y + 0.08, v.z);
-    parked.rotation.y = v.heading + 0.96;
-    this.root.add(parked);
+    this.seat(parked, 3166, 12.75, 0.105);
+    parked.rotation.y += 0.97;
+    this.root.add(this.car, this.cyclist.group);
   }
-  update(metres: number, time: number) {
-    this.car.visible = Math.abs(metres - 6180) < 290 || Math.abs(metres - 7850) < 140;
+
+  private seat(item: Group | Mesh, d: number, lane: number, height: number) {
+    const p = this.course.place(d, lane, this.p);
+    item.position.set(p.x, p.y + height, p.z);
+    item.rotation.y = p.heading;
+    this.root.add(item);
+  }
+
+  update(metres: number, time: number, reducedMotion: boolean) {
+    // Let traffic come into view at a distance, pace the rider briefly and
+    // draw away. The extra lead grows toward a limit so neither rolls
+    // backwards when the player coasts to a stop.
+    const where = metres < 7000 ? 6180 : 7840;
+    const gap = metres - where;
+    this.car.visible = Math.abs(gap) < 440;
     this.shown.carTravel = null;
     if (this.car.visible) {
-      const d = metres + 18 + 4 * Math.sin(time * 0.16),
-        p = this.course.place(d, -1.96, this.p);
-      this.car.position.set(p.x, p.y + 0.035, p.z);
-      this.car.rotation.set(-p.pitch, p.heading, 0, 'YXZ');
+      const d = reducedMotion
+        ? where + 19
+        : metres + 3 + Math.hypot(15, gap * 0.83) + 8 * Math.atan(time / 650);
+      const p = this.course.pavedPlace(d, 1.74, this.p);
+      this.car.position.set(p.x, p.y + 0.004, p.z);
+      this.car.rotation.set(p.pitch, p.heading, 0, 'YXZ');
       this.shown.carTravel = d;
     }
-    this.flowers.visible = Math.abs(metres - 1480) < 175;
-    this.shown.flowerSway = null;
-    if (this.flowers.visible) {
-      this.flowers.rotation.z = 0.058 * Math.sin(time * 1.77);
-      this.shown.flowerSway = this.flowers.rotation.z;
-    }
     const rider = this.cyclist.group;
-    rider.visible = Math.abs(metres - 7840) < 245 || Math.abs(metres - 100) < 185;
+    const centre = metres < 3000 ? 80 : where;
+    const from = metres - centre;
+    rider.visible = Math.abs(from) < 355;
     this.shown.cyclistPedal = null;
     if (rider.visible) {
-      const p = this.course.place(metres + 11.3 + 2.4 * Math.sin(time * 0.23), 4.34, this.p);
-      rider.position.set(p.x, p.y + 0.03, p.z);
-      rider.rotation.set(-p.pitch, p.heading, 0, 'YXZ');
+      const d = reducedMotion
+        ? centre + 12
+        : metres + Math.hypot(12.2, from * 0.74) + 3 * Math.atan(time / 530);
+      // Leave room to pass the stationary rider when motion is reduced.
+      const p = this.course.pavedPlace(d, reducedMotion ? 5.27 : 4.39, this.p);
+      rider.position.set(p.x, p.y + 0.005, p.z);
+      rider.rotation.set(p.pitch, p.heading, 0, 'YXZ');
       const angle = time * 8.1;
       this.cyclist.pose(angle, 0.06);
       this.shown.cyclistPedal = angle;
     }
+
+    this.flowers.visible = this.thermal.visible = Math.abs(metres - 1480) < 235;
+    const turn = time * 0.57;
+    this.hawk.position.set(
+      3.8 * Math.cos(turn),
+      0.82 * Math.sin(0.47 * turn),
+      -3.8 * Math.sin(turn),
+    );
+    this.hawk.rotation.set(
+      0.025 * Math.cos(turn),
+      turn,
+      0.35 + 0.28 * Math.sin(0.73 * turn),
+      'YXZ',
+    );
+    this.flowers.rotation.z = 0.088 * Math.sin(time * 1.77);
+    this.shown.hawkBank = this.thermal.visible ? this.hawk.rotation.z : null;
+    this.shown.flowerSway = this.flowers.visible ? this.flowers.rotation.z : null;
+
+    this.pump.visible = Math.abs(metres - 4664) < 380;
+    this.wheel.rotation.z = time * 1.18;
+    this.shown.sailAngle = this.pump.visible ? this.wheel.rotation.z : null;
+
+    this.field.visible = Math.abs(metres - 6310) < 800;
+    this.field.position.y = this.fieldHeight + 1.7 * Math.sin(time * 0.024);
+    this.basket.position.set(
+      19 * Math.sin(time * 0.041),
+      14.5 + 4.6 * Math.sin(time * 0.075),
+      -6.2 * Math.cos(time * 0.042),
+    );
+    this.basket.rotation.z = 0.024 * Math.sin(0.36 * time);
+    this.shown.basketHeight = this.field.visible
+      ? this.basket.position.y + this.field.position.y
+      : null;
+
+    this.bell.visible = Math.abs(metres - 7872) < 350;
+    this.bell.rotation.z = 0.295 * Math.sin(time * 3.15);
+    this.shown.bellSwing = this.bell.visible ? this.bell.rotation.z : null;
   }
+
   sightline(metres: number, camera: Vector3, ahead: CoursePlace) {
-    const s = stops.find((s) => Math.abs(metres - s[0]) < 90);
-    if (!s) return;
-    const blend = Math.min(1, (1 - Math.abs(metres - s[0]) / 90) * 1.65);
-    const p = this.course.place(metres, 0, this.p),
-      t = this.course.place(s[1], s[2], this.t);
-    landmarkView(camera, ahead, p, t, blend, s[3], 0.36);
+    for (const [at, lane, rise, lift] of stops) {
+      const gap = Math.abs(metres - at);
+      if (gap >= 110) continue;
+      const t = Math.min(1, (110 - gap) / 94);
+      const p = this.course.place(metres, this.lane, this.p);
+      const q = this.course.place(metres + 42, lane, this.t);
+      const grade = Math.tan(p.pitch);
+      roadView(
+        camera,
+        ahead,
+        p,
+        q.x,
+        q.z,
+        t * t * (3 - 2 * t),
+        lift - 5 * grade,
+        rise + 14 * grade,
+        5.2 + lift + 0.52 * rise,
+      );
+      break;
+    }
   }
   report() {
     return this.shown;
   }
   dispose() {
     this.root.clear();
-    this.car.clear();
     this.flowers.clear();
     for (const item of this.cyclist.owned) item.dispose();
     this.kit.dispose();
     this.plain.dispose();
-    for (const item of [
-      this.body,
-      this.cube,
-      this.ball,
-      this.wheel,
-      this.blade,
-      this.foliage,
-      ...this.paints.values(),
-      ...this.images,
-      ...Object.values(this.materials),
-    ])
+    for (const model of [this.basket, this.wheel, this.hawk, this.bell, this.car])
+      model.geometry.dispose();
+    this.paint.dispose();
+    for (const item of [this.blade, this.foliage, ...this.images, ...Object.values(this.materials)])
       item.dispose();
-    this.paints.clear();
   }
 }
