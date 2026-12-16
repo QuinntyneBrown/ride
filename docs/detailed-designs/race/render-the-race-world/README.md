@@ -2175,14 +2175,16 @@ Restore the historical GCN class through Map Select. Preserve the existing World
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Remouchamps church, 0.08 km | Real 06, 07 and 13–15. Games 02 and 04. | Slate roofs and pale stone houses cluster below the church spire. The old rail arches frame the exit from the village beside the Amblève. |
-| Amblève pastures, 5.43 km | Real 08, 10–12, 14 and 15. Games 01 and 03. | Wire fences, cattle and spring hedges follow the wet road. The river turns beneath wooded valley slopes beyond the pasture. |
-| Campervan approach, 11.64 km | Real 01–05 and 11. Games 02 and 05. | The first motorhomes and a frites stall frame the narrowing lane. Belgian flags rise above spectators behind the barriers. |
-| Painted wall, 12.57 km | Real 01–05, 08 and 09. Games 01–03. | Large hand-painted PHIL names and tricolours run across damp asphalt. The straightest part pitches into double digits between a dense crowd and the hedgerow. |
-| E25 crossing, 13.39 km | Real 01, 06, 08, 11 and 13. Games 01, 04 and 05. | The concrete motorway deck crosses the rider’s road on tall piers near the upper slope. Beech and spruce crowd the verges and a team car passes above. |
-| Redoute summit stone, 15.56 km | Real 08–10, 12, 14 and 15. Games 03–05. | A La Redoute stone stands at the summit turnout. Beyond the wire fence, the wooded Amblève valley and the river are visible beneath an overcast spring sky. |
+| Remouchamps church, 0.08 km | Real 06, 07 and 13–15. Games 02 and 04. | Remouchamps opens between stone shopfronts, iron awnings and the square clock tower. A regional train crosses the masonry arches beyond the village. |
+| Amblève pastures, 5.43 km | Real 08, 10–12, 14 and 15. Games 01 and 03. | A calf stands beside the grazing herd in the Amblève pasture. Wire fences, hay bales and a lime baler lead towards the stone farm. |
+| Campervan approach, 11.64 km | Real 01–05 and 11. Games 02 and 05. | Motorhomes stand behind camping chairs, bicycle racks and tricolours. A yellow frites kiosk and an orange waving hand mark the crowd at the verge. |
+| Painted wall, 12.57 km | Real 01–05, 08 and 09. Games 01–03. | Repeated white PHIL lettering climbs between blue-jointed barriers. An angled cardboard sign and waving flags rise above the cheering crowd. |
+| E25 crossing, 13.39 km | Real 01, 06, 08, 11 and 13. Games 01, 04 and 05. | A bike-laden team car crosses the E25 deck on tall concrete piers. Green steel bracing spans the road under twin-headed lights. |
+| Redoute summit stone, 15.56 km | Real 08–10, 12, 14 and 15. Games 03–05. | A bike rests by the broken crown of the La Redoute memorial. Two bolted plaques face the road above the turnout and the wooded Amblève valley. |
 
-Use pale local stone and slate for the village and an overcast sky above fresh beech and spruce. The old masonry rail arches belong in the valley; the later motorway deck is concrete on tall piers. Bake wet grit beneath hand-painted lettering, retain an open view down the valley from the crest, and merge the crowd into bounded groups. Drive the flags, grazing cattle and moving car from ride time. Release all owned buffers, materials and textures on exit. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/redoute/SOURCES.md.
+The [field notes and six HUD studies](../../../worlds/redoute/scenery/README.md) separate the lower railway from the upper motorway. Retain the existing 16 km training road. Use the pale square church tower, slate roofs and railway arches to establish Remouchamps. Open the wooded bank into grazed and mown fields. Keep the race weekend camp along the approach and leave room for the painted names beneath the rider. Frame the chipped stone on grass so that the double plaque and the valley both read at the crest. Lay the road surface and adjacent verges at the same sample stations to keep the edges closed.
+
+Bake the buildings, parked bikes, terrain and E25 girders in Blender. Keep the moving train on its track and the support car on the deck. Use the same ride clock for the cow’s head, calf’s ears, mitt, sign, cloth and both vehicles. Hold animation on pause and in reduced motion. Only draw each group close to its landmark. Release its buffers, materials and textures on exit. Keep the chase camera centred on the rider and ease the sightlines between landmarks. See ADRs 0021, 0023, 0030, 0034 and 0035 and the performance budget.
 
 ## Rome Colosseum Loop (#2198)
 

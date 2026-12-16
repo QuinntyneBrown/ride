@@ -14,3 +14,5 @@ The Redoute. A brutal, all-in punch up an Ardennes wall between roaring Belgian 
 10. **Grey spring Belgian light** — soft overcast with damp tarmac and fresh green leaves.
 
 Images: `real-01`–`real-15` (photos), `game-01`–`game-05` (Zwift / MyWhoosh); credits in [SOURCES.md](SOURCES.md).
+
+The [photograph study and six rider views](scenery/README.md) show how the village, pasture and race weekend translate to this training route.
