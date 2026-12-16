@@ -2490,14 +2490,16 @@ Use the original eighteen class stages to place the rises and hollows of the gra
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Branching double-track, 0.12 km | Real 01–04. Games 01 and 03. | Twin strips of pale gravel cut across the grass. An older pair branches off and rejoins over the rise. The broad horizon stays open between the rider and the blue hills. |
-| Ger camp, 3.16 km | Real 05, 06 and 14. Games 02 and 05. | A cluster of round white felt gers sits below a ridge. Roof poles, low chimneys, dark binding ropes and orange timber doors read against the grass. |
-| Running horses, 6.55 km | Real 09, 10 and 15. Games 01 and 03. | Stocky dun and brown horses with short upright manes run beside the rider. Their legs lift in staggered groups, then the herd crosses the far track. |
-| Ovoo cairn, 9.74 km | Real 07, 08 and 13. Games 01 and 04. | Irregular stone piles rise beside the crest. Blue khadag scarves flutter on the poles; far below, tracks diverge across a treeless river valley. |
-| Herders and livestock, 13.42 km | Real 09–13. Games 02 and 05. | A mounted herder in a deel collects sheep, goats and shaggy yaks off the track. Small wildflowers and gravel pick out the near verge. |
-| Evening grassland, 18.74 km | Real 03, 05, 13–15. Games 01 and 05. | Low warm light stretches the horse and ger shadows across the grass. The silhouettes of the hills remain fixed below the clouds. |
+| Branching double-track, 0.12 km | Real 01–04. Games 01 and 03. | Two sunken wheel marks curve through short grass and an older pair peels away across the plain. Cloud shadows stretch over the rolling hills beyond the split. |
+| Ger camp, 3.16 km | Real 05, 06 and 14. Games 02 and 05. | White felt gers have painted orange doors, blue trim and dark ropes. Smoke curls downwind from the nearest stovepipe above the camp. |
+| Running horses, 6.55 km | Real 09, 10 and 15. Games 01 and 03. | Dun and chestnut horses lift their hooves in a staggered gallop. Dark manes and tails stand out above puffs of dust beside the track. |
+| Ovoo cairn, 9.74 km | Real 07, 08 and 13. Games 01 and 04. | Blue khadag scarves stream from the narrow crown of poles above a mound of broken stone. Tied fabric hangs in folds below the moving tips. |
+| Herders and livestock, 13.42 km | Real 09–13. Games 02 and 05. | A mounted herder wears a blue deel and a warm sash. Horned goats and shaggy yaks graze among pale sheep at the flowered verge. |
+| Evening grassland, 18.74 km | Real 03, 05, 13–15. Games 01 and 05. | A low sun catches the warm grass beyond grazing horses and a pair of gers. Long shadows stretch towards the rider under the cool upper sky. |
 
-Use the same grade for the track, ger platforms and mounted actors. Keep felt roofs, rope bands and the stone cairn in distance-limited geometry. Bound the galloping herd, grazing flock and moving scarves; tie movement and cloud shadow to ride time. Release their buffers, geometry and textures on exit. Compare six matched captures and measure submitted frames in the opening and beside the moving horses. See ADRs 0021, 0023, 0030, 0034 and 0035.
+Map the cloud panorama around the viewer with an unbroken horizon and enough vertical coverage for the whole chase view. Ease each turn back towards the road as its target comes alongside. Keep the foreground grass short, let older ruts narrow as they meet and hold the distant ridges fixed in world space.
+
+Use the track grade for the ger platforms and livestock. Render nearby animals as a bounded batch. Tie smoke, gait, grazing heads, scarf folds and cloud shadows to ride time. Release buffers, geometry and textures on exit. Compare the six [rider views and field references](../../../worlds/steppe/scenery/README.md) and measure submitted frames at the opening and beside the moving horses. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
 ## St. Patrick’s Day, Dublin (#2219)
 
