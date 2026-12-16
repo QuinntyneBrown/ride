@@ -2801,6 +2801,8 @@ Adapt Caribana’s fixed horizon, varied middle distance, animated foreground an
 
 ## Valparaíso Stairways (#2239)
 
+Use connected streets, retaining walls and a continuous sky across these views. Turn each stair mouth toward approaching riders. Keep the lower landing inside the kerb on the pedestrian side. Put the church and café on the upper terraces, with the murals behind the steps. Set El Peral on a steep planted bank with two parallel tracks, level tricolour cars on inclined underframes and an open station beside Palacio Baburizza. The trolley has its own paved lane on the plaza side and two trailing collectors. Line the last terrace with green ironwork above layered roofs, smaller launches, a loaded ship and blue gantries. Use the [street and harbour studies](../../../worlds/valparaiso/README.md) for the proportions and colours.
+
 Restore the historical Reverse Steps class to the Race catalogue and register a lazy native hillside course. Use the hard intervals for the climbs and the lighter stages for the descent through the port neighbourhoods. Set the stairs apart from the road so all twenty-four stages remain rideable. Place the rails, wires, stacked houses and port beyond them at distinct depths.
 
 | Rider view | References | Design |
