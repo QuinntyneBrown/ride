@@ -1,3 +1,4 @@
+import type { Landscape } from './landscape';
 import { roadView } from './road-view';
 import type { cornwallVisitors } from './cornwall-visitors';
 import type { CornwallHarbour } from './cornwall-harbour';
@@ -680,6 +681,7 @@ export class CourseRenderer implements WorldRenderer {
   private marktSquare: MarktSquare | null = null;
   private southBeachDrive: SouthBeachDrive | null = null;
   private stampede: StampedeGrounds | null = null;
+  private landscape: Landscape | null = null;
   private seawall: StanleySeawall | null = null;
   private hospiceRoad: HospiceRoad | null = null;
   private stelvio: StelvioHairpins | null = null;
@@ -1188,7 +1190,10 @@ export class CourseRenderer implements WorldRenderer {
       }
       this.body = body;
       this.disposables.push(body);
-      const parsed = parseCourse(file);
+      let parsed = parseCourse(file);
+      const scenery = parsed.landscape ? await import('./landscape') : null;
+      if (this.disposed) return false;
+      if (scenery) parsed = scenery.illuminate(parsed);
       this.course = new Course(
         parsed.id === 'cherryblossom' && options.sunrise
           ? {
@@ -1201,6 +1206,16 @@ export class CourseRenderer implements WorldRenderer {
             }
           : parsed,
       );
+      if (scenery) {
+        const bank = await scenery.Landscape.load(this.course);
+        if (this.disposed) {
+          bank.dispose();
+          return false;
+        }
+        this.landscape = bank;
+        this.scene.add(bank.root);
+        this.disposables.push(bank);
+      }
       if (this.path === 'courses/cornwall') {
         const [{ CornwallHarbour }, { cornwallVisitors }] = await Promise.all([
           import('./cornwall-harbour'),
@@ -3781,6 +3796,7 @@ export class CourseRenderer implements WorldRenderer {
       if (typeof from === 'number') this.benchFrom = from;
     }
     const metres = Math.min(ridden + this.benchFrom, course.end);
+    this.landscape?.update(metres, this.tier === 0);
     this.shore?.at(metres, frame.reducedMotion ? 0 : frame.time);
     this.lakes?.at(frame.reducedMotion ? 0 : frame.time, metres);
     this.etna?.at(frame.reducedMotion ? 0 : frame.time, metres);
@@ -4177,6 +4193,7 @@ export class CourseRenderer implements WorldRenderer {
     this.southBeachDrive = null;
     this.stampede = null;
     this.seawall = null;
+    this.landscape = null;
     this.hospiceRoad = null;
     this.stelvio = null;
     this.steppe = null;
@@ -4754,6 +4771,9 @@ export class CourseRenderer implements WorldRenderer {
     if (this.glastonbury) Object.assign(materials, this.glastonbury.materials);
     if (this.park) Object.assign(materials, this.park.materials);
     if (this.canyon) Object.assign(materials, this.canyon.materials);
+    // Moving meshes share the original vertex paint. World-space grit belongs on static terrain.
+    const vehiclePaint = materials['Land'];
+    this.landscape?.surface(materials, detail);
     // Only the shared daylight road and explicitly supported custom surfaces
     // participate. Animated light and street lamps already own their shadows.
     let sharedRoad = false;
@@ -4787,6 +4807,7 @@ export class CourseRenderer implements WorldRenderer {
       this.northFace?.landmark(group, mesh);
       this.canyon?.landmark(group, mesh);
       const ownSky = [
+        this.landscape?.solar,
         this.seawall,
         this.mountain,
         this.caldera,
@@ -4851,7 +4872,7 @@ export class CourseRenderer implements WorldRenderer {
         group === 'TouringBike' ||
         group === 'Commissaire' ||
         group === 'TeamCar';
-      const material = materials[useLandMaterial ? 'Land' : group];
+      const material = useLandMaterial ? vehiclePaint : materials[group];
       if (!material) return;
       for (const loaded of [mesh.material].flat()) loaded.dispose();
       mesh.material = material;
@@ -5046,7 +5067,8 @@ export class CourseRenderer implements WorldRenderer {
           this.muertosParade?.night,
           Boolean(this.wiesnParade),
           Boolean(this.lasseterRoadTrain),
-          Boolean(this.winterlude || this.seawall),
+          Boolean(this.winterlude || this.seawall || this.landscape?.solar),
+          !!this.landscape,
         );
       this.skyClock = sky.at;
       this.sky = new Mesh(dome, sky.material);

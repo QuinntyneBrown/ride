@@ -52,6 +52,7 @@ export function skyMaterial(
   intoNight = false,
   desertTwilight = false,
   showSunDisc = false,
+  highCloud = false,
 ): Sky {
   const colours = look.sky.map((hex) => new Color(hex));
   const stop = (i: number) => vec3(colours[i]!.r, colours[i]!.g, colours[i]!.b);
@@ -121,6 +122,19 @@ export function skyMaterial(
   if (showSunDisc) {
     const disc = smoothstep(0.99961, 0.99973, near);
     sky = sky.add(vec3(1, 0.57, 0.27).mul(near.pow(110).mul(1.25).add(disc.mul(7))));
+  }
+
+  if (highCloud && !night && !desertTwilight) {
+    // A thin layer above the broken lower cloud. The same wind drives both.
+    const high = ceiling.mul(vec2(0.22, 0.85)).add(drift.mul(0.55));
+    const veil = texture(detail, high)
+      .g.mul(0.62)
+      .add(texture(detail, high.mul(2.7)).g.mul(0.38));
+    const streaks = smoothstep(0.49, 0.77, veil)
+      .mul(smoothstep(0.04, 0.35, height))
+      .mul(cover.oneMinus());
+    const lining = near.pow(14).mul(cover).mul(cover.oneMinus()).mul(1.45);
+    sky = mix(sky, lit, streaks.mul(0.35)).add(vec3(light.r, light.g, light.b).mul(lining));
   }
 
   if (coastalSquall) {

@@ -20,6 +20,14 @@ export interface CourseStage {
 
 /** `<id>.course.json` as the Blender pipeline writes it. */
 export interface CourseFile {
+  readonly atmosphere?: string;
+  readonly scenicLap?: number;
+  readonly landscape?: readonly {
+    readonly model: string;
+    readonly kind: 'bed' | 'tree' | 'fixture';
+    /** Metres along, metres right, rise from the unbanked centre, in triplets. */
+    readonly sites: readonly number[];
+  }[];
   readonly id: string;
   readonly name: string;
   readonly lengthMetres: number;
@@ -374,6 +382,43 @@ export function parseCourse(value: unknown): CourseFile {
     if (!KINDS.includes(stage.kind ?? '') || !numbers.every(isNumber) || stage.to! < stage.from!) {
       throw new Error('A stage of the course is malformed.');
     }
+  }
+  if (file.scenicLap !== undefined && (!isNumber(file.scenicLap) || file.scenicLap <= 0))
+    throw Error('Invalid scenery lap');
+  if (file.landscape !== undefined) {
+    if (
+      !Array.isArray(file.landscape) ||
+      file.landscape.length > 12 ||
+      !file.landscape.every((layer) => {
+        if (
+          !layer ||
+          typeof layer.model !== 'string' ||
+          !['bed', 'tree', 'fixture'].includes(layer.kind) ||
+          !Array.isArray(layer.sites) ||
+          layer.sites.length % 3
+        )
+          return false;
+        let last = -Infinity;
+        for (let i = 0; i < layer.sites.length; i += 3) {
+          const at = layer.sites[i],
+            lane = layer.sites[i + 1],
+            height = layer.sites[i + 2];
+          if (
+            !isNumber(at) ||
+            !isNumber(lane) ||
+            !isNumber(height) ||
+            at < last ||
+            at < 0 ||
+            at > file.lengthMetres! ||
+            Math.abs(lane) <= file.roadHalfWidth!
+          )
+            return false;
+          last = at;
+        }
+        return true;
+      })
+    )
+      throw Error('Invalid course landscape');
   }
   return file as CourseFile;
 }

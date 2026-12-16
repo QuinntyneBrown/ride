@@ -1,5 +1,11 @@
 # Render the race world
 
+## Course landscapes
+
+Choose a palette, roadside and small set of local models in the individual course's landscape file. Place the models on the built terrain, with varied scale and spacing for planting and regular intervals for street furniture. Skip gaps beside water, steep drops and obstructed sites. Keep the track free. Preserve each venue's principal landmarks, night lighting and weather transitions. Use one Blender source library, with instancing in Three.js and a shorter drawing range on Low. Release model buffers, scene objects and materials when leaving the ride. Track arenas use trackside fixtures outside the banking.
+
+Compare the original and updated chase views at the same landmarks with time, distance and crank phase held. Use the course's existing preview positions for the map and setup pictures.
+
 ## Course preview capture (#2667)
 
 The Home Race tiles and Map Select rows use the catalogue thumbnail. Next ride and Race Setup use the full photo. Both views come from the course’s Low WebGL 2 chase camera. Each course chooses two landmarks in its opt-in views script. At each landmark, check that cadence and both targets are visible and the text contrast reaches 4.5 to 1 over both white and black scenery. Capture only the scene at the viewport scale. Always restore the panels and detach the capture session. Keep buttons and the route profile in HTML and SVG outside the JPEG.
