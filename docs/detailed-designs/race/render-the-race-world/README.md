@@ -2876,12 +2876,12 @@ Fit the climb from the forest below Chalet Reynard to the 1,910 m crest to the c
 
 | Rider view | References | What the rider sees |
 | --- | --- | --- |
-| Lower cedar road, 0.14 km | Real 07–09 and games 01, 03 | A pair of amateur cyclists climb between cedar and pine. The shade ends sharply above the junction. |
-| Chalet Reynard, 1.72 km | Real 01, 09, 11–12 and game 01 | The broad wooden restaurant and its terrace stand at the fork. The striped summit mast rises beyond the treeline. |
-| Limestone scree, 3.32 km | Real 01–05, 11 and games 02, 05 | The white D974 edges curve across pale broken limestone. Painted encouragement remains visible on the tarmac. |
-| Mistral shelter, 4.94 km | Real 04, 10, 13, 15 and games 02–03 | A flag snaps behind a low wall. Beyond the winding road, Provence fields, the Vaucluse hills and distant Alps fill the view. |
-| Tom Simpson memorial, 6.83 km | Real 03, 06, 14 and games 01, 04 | The granite stele rises above its stone steps with a portrait plaque, bottles and caps at the foot. Passing riders stand on their pedals. |
-| Summit observatory, 8.22 km | Real 01–02, 05, 10–12, 15 and games 04–05 | The cream weather station and red-white mast stand on the ridge behind the summit sign. Supporters applaud the final turn. |
+| Lower cedar road, 0.14 km | Real 07–09 and games 01, 03 | Patches of shade cross the tarmac between dense cedar stands, the pair of climbing riders and the rough verge. |
+| Chalet Reynard, 1.72 km | Real 01, 09, 11–12 and game 01 | The pale two-storey Chalet Reynard and its covered timber terrace face the Sault fork and an open forecourt. |
+| Limestone scree, 3.32 km | Real 01–05, 11 and games 02, 05 | Fontaine de la Grave sits in the broken limestone on the right. Yellow and black poles mark the drop on the left. |
+| Mistral shelter, 4.94 km | Real 04, 10, 13, 15 and games 02–03 | A fluttering flag marks a low stone wind shelter. Beyond the striped poles, the land falls away to blue ridges. |
+| Tom Simpson memorial, 6.83 km | Real 03, 06, 14 and games 01, 04 | Thirteen granite steps lead up the right bank to the memorial and its offerings of bottles and caps. |
+| Summit observatory, 8.22 km | Real 01–02, 05, 10–12, 15 and games 04–05 | The red and white mast, square station and timber weather tower stand above a stepped forecourt and cheering supporters. |
 
 ### Verona Arena Finale (#2245)
 
