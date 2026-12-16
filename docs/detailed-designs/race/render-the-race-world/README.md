@@ -1229,6 +1229,10 @@ Model the rim as a pale overhanging limestone cap, followed by alternating stair
 
 Move a shuttle and passing cloud shadows from the ride clock. Batch repeated props by course section, retain the distant canyon skyline on Low and release the buffers and materials on exit. Verify six matched rider views, pause and resume, original stage fidelity, and two one-minute headed tablet samples.
 
+Compare the [South Rim photographs](../../../worlds/grandcanyon/scenery/README.md) with the six rider views. Give the wooded stop in the west a parked Orange Route bus. The separate shuttle at Navajo Point follows a paved loop, facing in its direction of travel as it turns. Frame the change from tall ponderosas to shorter twisted junipers with yellow centre lines, irregular stone walls and a break at each viewpoint. Keep the forecourt open around the Watchtower and the amphitheater visible beside its low observation room.
+
+Move the bus doors, map, raven, hawk, phone and ranger’s arm with ride time. Limit each animation to its own approach. Use the same ride time for the turning shuttle and the moving cloud shadows. Give the raven a wedge-shaped tail and sharply folding wings. Let the hawk bank on broad wings so its red tail crosses the darker canyon wall. Leave the pale water at Hance Rapid distinct from the green bend around Unkar Delta. Keep the temple, river bend and Watchtower near the centre of the frame on approach.
+
 [forest](../../../mocks/pages/race/grandcanyon-forest.html) · [grandview](../../../mocks/pages/race/grandcanyon-grandview.html) · [moran](../../../mocks/pages/race/grandcanyon-moran.html) · [lipan](../../../mocks/pages/race/grandcanyon-lipan.html) · [navajo](../../../mocks/pages/race/grandcanyon-navajo.html) · [tower](../../../mocks/pages/race/grandcanyon-tower.html)
 
 ## Col du Granit (#2131)

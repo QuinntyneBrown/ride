@@ -371,7 +371,7 @@ const FOLLOW_DISTANCE = new Map<string, number>([
   ['glasgow', 4.25],
   ['glastonbury', 4.25],
   ['goldengate', 4.25],
-  ['grandcanyon', 4.25],
+  ['grandcanyon', 5.85],
 ]);
 /**
  * How far the picture is raised in the frame, as a share of its height: the race's panel lies over the foot of the
@@ -551,7 +551,7 @@ const DRAW_DISTANCE: Readonly<Record<string, number>> = {
   Land: 950,
   Pave: 180,
   Foliage: 110,
-  CanyonStrata: 5800,
+  CanyonStrata: 14500,
   GrandviewTemple: 5800,
   ColoradoBend: 13900,
   FarRim: 13800,
@@ -3099,6 +3099,7 @@ export class CourseRenderer implements WorldRenderer {
       if (this.course.file.id === 'grandcanyon') {
         const { desertViewDrive } = await import('./desert-view-drive');
         if (this.disposed) return false;
+        landmarkLens(this.camera, 60, 0.155);
         this.canyon = desertViewDrive(this.course);
         this.scene.add(this.canyon.group);
         this.disposables.push(this.canyon);
@@ -5327,7 +5328,9 @@ export class CourseRenderer implements WorldRenderer {
                             ? 2.1
                             : this.dam
                               ? 2.48
-                              : CAMERA_UP;
+                              : this.canyon
+                                ? 2.48
+                                : CAMERA_UP;
     // Leave the tyre and its contact patch above the route panel, including
     // on the pursuit bank. Reduced motion keeps the camera at a fixed distance.
     const tyreClearance = FOLLOW_DISTANCE.get(course.file.id);
@@ -5419,7 +5422,7 @@ export class CourseRenderer implements WorldRenderer {
         : 0;
     // On tight bends a long sightline turns past the rider before the bike reaches the apex.
     const steepBends = this.fells || this.harlechWeather || this.rivieraRace || this.stelvio;
-    const lookAhead = calobra ? 24 : this.arena || steepBends ? 7.5 : LOOK_AHEAD;
+    const lookAhead = calobra ? 24 : this.canyon ? 20 : this.arena || steepBends ? 7.5 : LOOK_AHEAD;
     const ahead = this.dam
       ? course.place(metres + 22, this.dam.lookAcross(metres), this.there)
       : this.malecon
@@ -5478,6 +5481,7 @@ export class CourseRenderer implements WorldRenderer {
     this.winnats?.frameView(metres, this.camera.position, ahead, reducedMotion);
     this.wicklow?.frameView(metres, this.camera.position, ahead, reducedMotion);
     // Keep the tyre above the route and follow the grade without swinging toward landmarks.
+    if (this.canyon) ahead.y -= LOOK_UP - 1.72;
     if (this.zoncolan) ahead.y -= 0.85;
     if (this.dam) ahead.y -= 0.23;
     if (!reducedMotion) this.yosemite?.frameView(metres, this.camera.position, ahead);

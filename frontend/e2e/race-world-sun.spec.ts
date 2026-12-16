@@ -25,6 +25,7 @@ import {
   koppenbergCourseMap,
   junkanooCourseMap,
   hooverCourseMap,
+  grandcanyonCourseMap,
   nottingHillCourseMap,
   overseasCourseMap,
   okinawaCourseMap,
@@ -324,6 +325,17 @@ for (const [map, samples] of [
       [4910, 15],
       [5090, 15],
       [10630, 15],
+    ],
+  ],
+  [
+    grandcanyonCourseMap,
+    [
+      [80, 10],
+      [2050, 10],
+      [4480, 10],
+      [7220, 10],
+      [10160, 10],
+      [13240, 10],
     ],
   ],
   [

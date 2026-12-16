@@ -443,6 +443,7 @@ const paving = new Map<string, Paving>([
   ['furka', alpineRoad],
   ['galibier', alpineRoad],
   ['gardena', alpineRoad],
+  ['grandcanyon', 0.01],
   ['granite', crown(0.065, 0.01, 3.05)],
   // The two shoulders of the centre strip sit at 26% of the half-width.
   ['koppenberg', 0.0344],
