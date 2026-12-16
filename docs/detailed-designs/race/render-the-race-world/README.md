@@ -2760,12 +2760,12 @@ The Race catalogue and native course registry currently lack the Dutch Tulip Fie
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Bollenstreek road, 0.14 km | Real 01–04, 11 and games 01–02 | Long red, white and yellow beds cross the view under the open April sky. The narrow lane has grass verges. |
-| The drainage ditch, 2.16 km | Real 04–06, 10, 15 and games 02–03 | A straight water-filled ditch reflects a row of clipped willows between the road and the next bulb plot. |
-| Keukenhof mill, 4.17 km | Real 08, 12–13 and games 01, 04 | Four lattice sails turn around the cap of a tall Dutch smock mill above its timber gallery. |
-| The mixed bulb beds, 5.89 km | Real 05–07, 09, 14 and games 02–04 | Blocks of violet hyacinths and yellow daffodils break the tulip stripes; small groups of tourists stop to photograph them. |
-| The bulb farm, 7.64 km | Real 01, 03, 10–11, 15 and games 03, 05 | Brick farmhouses, low storage sheds and a line of poplars enclose the fields behind an upright Dutch cyclist. |
-| The windmill sprint, 9.92 km | Real 07, 12–15 and games 01, 04–05 | A second mill marks the sprint with a canal and swaying red and white tulips beside the finish. |
+| Bollenstreek road, 0.14 km | Real 01–04, 11 and games 01–02 | Dense red, yellow and white rows rise above sandy furrows beside the unmarked lane. A red-edged cycling sign and flower stall stand under an unbroken spring sky. |
+| The drainage ditch, 2.16 km | Real 04–06, 10, 15 and games 02–03 | An ochre steel cycle bridge crosses the water beside the lane. Clipped willows, reeds and dark banks break up the reflected sky. |
+| Keukenhof mill, 4.17 km | Real 08, 12–13 and games 01, 04 | Cream sail beams and open lattice turn above a white gallery with sloping supports. A brick base, yellow flowers and a white drawbridge face the canal. |
+| The mixed bulb beds, 5.89 km | Real 05–07, 09, 14 and games 02–04 | Bands of blue hyacinths contrast with yellow and cream daffodils. Visitors stop with their bikes to photograph the blooms from the verge. |
+| The bulb farm, 7.64 km | Real 01, 03, 10–11, 15 and games 03, 05 | An upright cyclist pedals an orange city bike past a stepped brick gable, shuttered bulb shed and row of poplars. |
+| The windmill sprint, 9.92 km | Real 07, 12–15 and games 01, 04–05 | Green trim, a low thatched body and long ground sails mark the second mill. A moored boat and a timber fence border swaying red and white fields. |
 
 Use Caribana’s separation of textured foreground, moving middle-distance subjects and fixed horizon. Model the tapered smock and gallery in depth, share geometry across the four sails, and group nearer bloom heads and distant planted rows separately. Willow trunks, water banks and farm buildings establish parallax. Load artwork with the course and release materials, textures and geometry on exit. Compare the six marked rider views and measure both sixty-second sections on the low tier. See ADRs 0021, 0023, 0030, 0034 and 0035.
 
