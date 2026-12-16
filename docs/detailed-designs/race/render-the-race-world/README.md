@@ -2124,16 +2124,18 @@ Stage turbine rows at distinct distances along both ridges. Taper each tower and
 
 ## Provence Lavender (#2194)
 
+Use the [July field notes](../../../worlds/provence/README.md#july-on-the-plateau) for materials, scale and place names. Ease the chase view towards each landmark and return it to the road before passing. Keep the vehicle wheels on the field. Align the three cutting heads with the standing lavender and lower the flower layer behind each head to reveal the green foliage. Keep the frame between the hands of the beekeeper. Give the market a round fountain with four arcs of moving water. On the ridge, place the clock above the square tower in front of the bell cage. Freeze secondary motion on pause or reduced motion.
+
 Map Select restores the historical GCN class. Race Setup passes the same course to the lazy renderer and the HUD. Set the public Blender road on the rolling Valensole plateau, with an open view along the rows from the very first turn.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| D8 plateau road, 0.08 km | Real 01–04, 10 and 11. Games 02 and 05. | The narrow patched road runs between gold wheat and violet lavandin. Pale dirt separates the rounded rows. Distant Alpine ridges remain fixed as the rider moves. |
-| Stone mas and almond tree, 3.31 km | Real 04–08 and 14. Games 01 and 03. | Blue shutters and a terracotta roof distinguish the pale limestone farmhouse. An isolated broad almond tree breaks the skyline, and a dry stone borie stands by the track. |
-| Apiary among the rows, 6.44 km | Real 02, 06, 14 and 15. Games 03 and 05. | Coloured wooden hive boxes, honey supers and flying bees are visible at shoulder height. Bent lavender stems and poppies give the sandy verge a different scale from the planted rows. |
-| Mechanical harvest, 9.63 km | Real 02, 12–14. Games 02 and 03. | A yellow tractor tows the blue lavender harvester. The reel turns at the row ends beside cut swaths, a trailer and round straw bales. |
-| Valensole market square, 13.72 km | Real 04, 08, 09 and 11. Games 01, 03 and 04. | Overlapping tiled roofs lead to the church tower. Plane trees shade a lavender stall, visitors and a distillery sign beside the road. |
-| Puimoisson ridge, 17.96 km | Real 03–07 and 09–11. Games 02, 04 and 05. | Sunflowers and wheat border the final ranks of purple. Puimoisson’s village roofs and steeple sit on the near ridge with blue-grey mountains behind. |
+| D8 plateau road, 0.08 km | Real 01–04, 10 and 11. Games 02 and 05. | A harrier glides over alternating wheat and raised purple lavandin. Broken centre dashes, golden grass, a small stone cabanon and a single spreading almond tree lead the eye to the blue limestone ridges. |
+| Stone mas and almond tree, 3.31 km | Real 04–08 and 14. Games 01 and 03. | A gravel track leads past paired cypresses to the blue shutters and tiled eaves of a limestone mas. Beyond its low wall, silver olive trees stand in rows. A dry stone borie sits across the road. |
+| Apiary among the rows, 6.44 km | Real 02, 06, 14 and 15. Games 03 and 05. | A veiled beekeeper lifts a frame above open honey supers. Bees circle mismatched blue, cream and amber hives between the lavender and sunflowers. A timber stall with pink lanterns sells the honey. |
+| Mechanical harvest, 9.63 km | Real 02, 12–14. Games 02 and 03. | A lime and cream harvester gathers three rows at once. The reel turns and green stubble trails behind the cutting heads. A tractor keeps a high trailer under the chute. Round straw bales rest in the next field. |
+| Valensole market square, 13.72 km | Real 04, 08, 09 and 11. Games 01, 03 and 04. | Four streams fall into the circular basin beneath a carved urn. Plane trees shade the market and striped awnings. The rose window, tiled belfry and iron clock tower of Saint-Blaise rise behind the rooftops. |
+| Puimoisson ridge, 17.96 km | Real 03–07 and 09–11. Games 02, 04 and 05. | A blue balloon drifts above stepped ochre houses and a pointed gateway. The square tower of Saint-Michel carries a clock, an open iron bell cage and a pennant above the last rows of sunflowers. |
 
 Use raised rounded rows and warm gaps of bare soil close to the rider. Merge them into larger planted blocks over distance. Keep the Verdon edge and Alpine backdrop fixed behind village roofs and isolated tree silhouettes. Instance verge flowers, bees and harvest reel parts, animate them on ride time, and dispose of textures and geometry on exit. Verify the submitted frames on the plateau and through the busiest market approach. See ADRs 0021, 0023, 0030, 0034 and 0035, the performance-budget design and docs/worlds/provence/SOURCES.md.
 
