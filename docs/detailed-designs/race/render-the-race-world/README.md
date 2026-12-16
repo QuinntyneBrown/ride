@@ -1777,18 +1777,20 @@ Anchor the Presidential Range behind a steep Great Gulf. Keep the road free of g
 
 ## Día de Muertos Parade (#2171)
 
-The class supplies the original plan and a straight, gently rolling boulevard. Its shared scene lacks the landmark and parade. Place a fixed winged Ángel, Reforma’s towers and layered trees behind the moving foreground. Preserve the original four-degree bends over 300 metres, keeping an open racing lane between the floats and the crowd.
+Journey 7 keeps the 8 km Spicy Maximum Minute Efforts plan, all fifteen stages and the four-degree bends over 300 metres. The route brings several Mexico City celebrations together in one evening. Leave a clear racing lane between the crowds, the raised median and the procession.
 
 | Rider view | References | Design |
 | --- | --- | --- |
-| Paseo de la Reforma, 0.08 km | Real 01–02, 12 and 14. Games 01–03. | A broad racing lane runs between marigold beds, mature trees, glass towers and lamps. The gilded Ángel glows above the boulevard. |
-| Giant catrinas, 1.44 km | Real 04–09. Games 02–03 and 05. | Tall papier-mâché skeleton puppets in vivid dresses sway above the rail. A painted-face crowd gathers beneath the brim of the Catrina’s hat. |
-| Monarch dancers, 2.68 km | Real 03–04, 08 and 13. Games 03–04. | Monarch dancers lift their veined orange wings over the marigold median. The road remains open between fans and performers. |
-| Ángel de la Independencia, 3.96 km | Real 01–02, 12 and 14. Games 01, 03 and 05. | A winged gold figure crowns the fluted stone column beyond the flower-filled roundabout. Bronze statuary and the lit steps give its base scale. |
-| Alebrije float and lowriders, 5.52 km | Real 06–07, 09–11 and 15. Games 02–04. | An illuminated alebrije floats above a rolling platform, followed by a lowrider. Spectators in calavera make-up fill the pavement. |
-| Papel picado at night, 7.47 km | Real 02, 05, 10–11, 13 and 15. Games 01–03. | Cut-paper flags arc across the avenue above lamps and warm float lights. Lit towers stand beyond the darker street trees. |
+| Paseo de la Reforma, 0.08 km | Real 01–02, 12 and 14. Games 01–03. | A drummer raises a mallet beside beds of cempasúchil. Two bronze lions frame the gate to Chapultepec, with the lit Estela de Luz and glass towers behind them. |
+| Giant catrinas, 1.44 km | Real 04–09. Games 02–03 and 05. | A giant Catrina wears a wide hat edged with flowers. Her sleeves swing above a painted crowd as the carrier turns inside a full skirt. |
+| Monarch dancers, 2.68 km | Real 03–04, 08 and 13. Games 03–04. | Dancers raise the hems of orange skirts beside the open road. Pairs of white spots follow the black edges of their veined monarch wings. |
+| Ángel de la Independencia, 3.96 km | Real 01–02, 05, 12 and 14. Games 01, 03 and 05. | A drum corps steps past the flower beds of the roundabout. A gilded Victory holds up a wreath on the violet column above broad steps and bronze figures. |
+| Alebrije float and lowrider, 5.52 km | Real 06–07, 09–11 and 15. Games 02–04. | A finned alebrije rolls beside a lowrider. The dome of Bellas Artes and the stepped tower of the Latinoamericana mark the turn into the historic centre. |
+| Papel picado at night, 7.47 km | Real 02, 05, 10–11, 13 and 15. Games 01–03. | Light shines through scalloped papel picado moving overhead. The arcade of the Zócalo frames candles and tiers of offerings. |
 
-Use the photographs for costume silhouettes, float proportions, boulevard width and night lighting. Keep the marigold beds and stands tied to the terrain. Advance puppet sway, monarch wings and rolling floats from the race clock. Give the papel picado real cut-outs, share flower and crowd geometry, cull street sections and release all loaded art on exit. Compare the opening and alebrije procession to Caribana. Credits are in docs/worlds/muertos/SOURCES.md. The title search returned #2171.
+Build the gate, skyline, roundabout, stage and street in Blender. Seat each marching group and rolling cart relative to the local road, with the moving parts hinged at the shoulders, hips, axles and suspension cords. Keep the wings, skirts and painted masks legible from the side. Advance all movement from race time and hold the same poses during pause. Reduced motion uses a steady chase view and still props. Let the sightline travel ahead of the bicycle to avoid looking back as each group passes.
+
+Share rigid geometry and materials, cull by distance, and release scene resources when the rider leaves. Compare the opening and alebrije procession to Caribana. [Street and costume references](../../../worlds/muertos/SOURCES.md) distinguish the annual events and their routes.
 
 ## Mulholland Drive (#2172)
 
